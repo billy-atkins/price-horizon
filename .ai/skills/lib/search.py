@@ -1310,8 +1310,10 @@ class Search:
     answers rests on one. `cover`, given by a test, names the files to cover in place of the canon's listing, each
     still told for its kind by where it stands."""
 
-    def __init__(self, root, cover=None, scratch=None, quiet=False, target=CURRENT_OPERATIVE, commit=None, paths=None):
+    def __init__(self, root, cover=None, scratch=None, quiet=False, target=CURRENT_OPERATIVE, commit=None, paths=None,
+                 verify_contents=False):
         self.root = Path(root).resolve()
+        self.verify_contents = verify_contents
         check_requirements(self.root)
         if target not in TARGETS:
             raise ValueError(f"no target `{target}`: a target is one of {', '.join(TARGETS)}")
@@ -1475,6 +1477,9 @@ class Search:
                     continue
                 stamp, size, mtime = "", stat.st_size, stat.st_mtime_ns
                 same = was and was[1] == size and was[2] == mtime
+                if same and self.verify_contents:
+                    data = (self.root / rel).read_bytes()
+                    same = hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest() == was[0]
             if same:
                 if was[4] != target:
                     db.execute("update placed set target=? where target=? and path=?", (target, was[4], rel))
@@ -2315,14 +2320,15 @@ class Search:
         return self._finish(result)
 
 
-def snapshot(root, target=CURRENT_OPERATIVE, paths=None, commit=None, cover=None, scratch=None):
+def snapshot(root, target=CURRENT_OPERATIVE, paths=None, commit=None, cover=None, scratch=None, verify_contents=False):
     """-> the snapshot code of the files of a target as they stand, fresh: the files are walked, a file whose size or
     time of change moved is read again, as the index is brought up to date today, and the code is built from the path
     and the content of each file, in the order of their paths. One code for the whole target, whatever paths a search
     is narrowed to; for the working files, the code of the paths named. The code is built one way whatever the target,
     so the files a commit held and the files as they stand take one code where each file holds the same. Nothing is
     kept running between calls."""
-    search = Search(root, cover=cover, scratch=scratch, quiet=True, target=target, commit=commit, paths=paths if target == WORKING else None)
+    search = Search(root, cover=cover, scratch=scratch, quiet=True, target=target, commit=commit,
+                    paths=paths if target == WORKING else None, verify_contents=verify_contents)
     try:
         return search.snapshot_code()
     finally:

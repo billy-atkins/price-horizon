@@ -906,6 +906,12 @@
       **Reads:**
         - `docs/guide.md § The Ferry`
 
+      **Research Scope:** initial sweep \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
       ## Searches
 
       **Records:**
@@ -936,12 +942,12 @@
 
       **Records:**
         - **Area:** `docs/guide.md § The Ferry` \
-          **Impact:**
-            - changes
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
 
-          **Reason:** The section names the ferry and is where its times are to stand. \
-          **Goals:**
-            - guide-says-when-the-ferry-runs
+              **Reason:** The section names the ferry and is where its times are to stand.
       ```
 
   - **Fixture:** research-taken-up-searching-both-ways \
@@ -1153,6 +1159,12 @@
       **Reads:**
         - `docs/guide.md § The Ferry`
 
+      **Research Scope:** initial sweep \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
       ## Searches
 
       **Records:**
@@ -1183,12 +1195,12 @@
 
       **Records:**
         - **Area:** `docs/guide.md § The Ferry` \
-          **Impact:**
-            - changes
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
 
-          **Reason:** The section names the ferry and is where its times are to stand. \
-          **Goals:**
-            - guide-says-when-the-ferry-runs
+              **Reason:** The section names the ferry and is where its times are to stand.
       ```
 
   - **Fixture:** research-searching-both-ways-under-an-earlier-target-name \

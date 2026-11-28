@@ -724,9 +724,10 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/AGENTS.md § Design, Refactor, Refine`](/specs/AGENTS.md#design-refactor-refine)
 
     **Rule:** [`specs/AGENTS.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research`](/specs/AGENTS.md#research) \
-    **Leaves:** a report of research leaving a place a Search matched outside the design document, or a place the builder named, within no Read Assessment's Area \
+    **Leaves:** a named or matched place outside the design with an assigned goal for which research provides no verdict \
     **Caught By:**
       - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-assessed]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: research-covers-its-matches]`](/specs/methodology/working-files/main.md#script-checks-1)
 
   - **Failure:** a sweep unrecorded \
     **Sections:**

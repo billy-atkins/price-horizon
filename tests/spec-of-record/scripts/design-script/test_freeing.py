@@ -140,3 +140,68 @@ def test_design_in_no_plans_folder_is_not_freed(fixtures, work, monkeypatch, cap
 def test_file_that_is_not_there_is_refused(fixtures, work, monkeypatch, capsys):
     assert acted(monkeypatch, workstack(work, fixtures), dd.free_design, ".ai/plans/design-specs/no-such-file.md") == 2
     assert "no design document" in capsys.readouterr().err
+
+
+def ferry_admission(fixtures, work, monkeypatch, report_key, admission_key, rebuild=True):
+    source = REPORTS + "/handed-off-judgment/1.md"
+    design_key = "ferry-design-approved-researched-naming-a-gone-design" if rebuild else "ferry-design-agreed-researched"
+    root = workstack(work, fixtures, {design_key: DESIGN,
+                                      report_key: source, "island-guide": "docs/guide.md"})
+    monkeypatch.chdir(root)
+    path = root / source
+    original = path.read_text(encoding="utf-8")
+    cold, settlement = original.split("## Hand-back", 1)[0].rstrip(), original.split("## Settlement", 1)[1]
+    original = cold + "\n\n" + "\n".join(dd.hand_back_part(cold, dd.JUDGMENT, root)) + "\n\n## Settlement" + settlement
+    digest = dd.report_hash(root, original, [])
+    original = dd.with_report_stamp(original, "2026-01-01T00:00:00Z " + digest)
+    path.write_text(original, encoding="utf-8")
+    if rebuild:
+        assert acted(monkeypatch, root, dd.free_design, DESIGN) == 0
+        assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "goals-agreed"]) == 0
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    goal = dd.read_plan(text)["goals"][0]
+    area = dd.place_of("`docs/guide.md § The Ferry`")
+    block = fixtures[admission_key].strip()
+    block = block.replace("REPORT-DIGEST", dd.fingerprint(original.splitlines()))
+    block = block.replace("AREA-DIGEST", dd.evidence_fingerprint(root, area, []))
+    text = text.replace("### Approach\n", block + "\n\n### Approach\n")
+    plan = dd.read_plan(text)
+    return root, text, plan, area, goal, source, original
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward
+@pytest.mark.passes
+@pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")
+@pytest.mark.reads("design-script-researched.md", "research-taken-up", "direct-ferry-verdict-admission")
+@pytest.mark.reads("design-script-ferry.md", "island-guide", "island-guide-with-new-timetable")
+def test_rebuilt_frame_admits_one_original_verdict_and_detects_changed_evidence(fixtures, work, monkeypatch):
+    root, text, plan, area, goal, source, original = ferry_admission(
+        fixtures, work, monkeypatch, "research-taken-up", "direct-ferry-verdict-admission")
+    path = root / source
+    evidence, _, problems = dd.admitted_research(root / DESIGN, text, plan)
+    assert problems == []
+    assert evidence == {(area, goal): ({"changes"}, source)}
+    guide = root / "docs/guide.md"
+    guide.write_text(fixtures["island-guide-with-new-timetable"], encoding="utf-8")
+    evidence, _, problems = dd.admitted_research(root / DESIGN, text, plan)
+    assert not evidence and any("evidence has changed" in issue for issue in problems)
+    revised = text.replace(dd.evidence_marks(dd.read_report(original))[area], dd.evidence_fingerprint(root, area, []))
+    assert not dd.admitted_research(root / DESIGN, revised, plan)[0]
+    assert path.read_text(encoding="utf-8") == original
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward
+@pytest.mark.reports
+@pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched", "search-only-original-ferry-verdict", "direct-original-ferry-verdict",
+                   "direct-ferry-verdict-admission", "ferry-admission-quoting-a-modern-verdict", "ferry-admission-in-source-major")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.parametrize("original,admission,rebuild,reason", [
+    ("search-only-original-ferry-verdict", "direct-ferry-verdict-admission", True, "direct assignment"),
+    ("direct-original-ferry-verdict", "ferry-admission-quoting-a-modern-verdict", True, "Attribution"),
+    ("direct-original-ferry-verdict", "ferry-admission-in-source-major", False, "earlier major"),
+])
+def test_ineligible_original_evidence(fixtures, work, monkeypatch, original, admission, rebuild, reason):
+    root, text, plan, *_ = ferry_admission(fixtures, work, monkeypatch, original, admission, rebuild)
+    evidence, _, problems = dd.admitted_research(root / DESIGN, text, plan)
+    assert not evidence
+    assert any(reason in problem for problem in problems), problems

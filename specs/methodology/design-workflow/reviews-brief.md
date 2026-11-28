@@ -25,8 +25,9 @@ You are a cold agent doing research for a Spec of Record design. You are cold: y
 Design: {design document}
 Report: {report file}
 Entry: {the entry the research's check is logged as}
+Research Scope: {initial sweep or focused research, as the builder assigned it}
 Cause: {the research's cause, as specs/AGENTS.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research and specs/AGENTS.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out name it, by the entry, report or key recording it}
-Places to read: {each place the builder knows to read within your share, one to a line}
+Places to read: {each directly assigned place and the goals to judge there, one place to a line. For the initial sweep assign every agreed goal. For later research assign the goals the question reaches.}
 Share: {each place of your share, one to a line; or none, where the research is not shared}
 Searches: {each Search, its key, what it is for, the goals it serves, its kind, its target, what it asks and, where the research is shared, the paths of your share it is narrowed to, one to a line}
 
