@@ -1,4 +1,319 @@
 **Records:**
+  - **Fixture:** entered-ferry-review-missing-the-recorded-table \
+    **Holds:** a pre-apply ferry review with a recorded obligation for the ferry table and no Trace for it \
+    **Snippet:**
+
+      ````markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** self-review-1 \
+      **Goal Comparison:** compared with reviewed goals
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+        - `docs/guide.md`
+
+      ## Goal Judgments
+
+      **Records:**
+        - **Goal:** guide-says-when-the-ferry-runs \
+          **Wording:** The guide says when the ferry runs. \
+          **Outcome Only:** met \
+          **Genuine Change:** met
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** steers-read-against-the-messages \
+          **Kind:** steers against the user's messages \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+
+          **Result:** The design records no steer, and the user gave none.
+
+        - **Check:** work-handed-on \
+          **Kind:** linked work \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Out of Scope`
+
+          **Result:** The design hands no work on.
+
+        - **Check:** problem-read-against-the-guide \
+          **Kind:** problem re-evaluation \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+
+          **Result:** The section still names the ferry and gives no time.
+
+      ## Script Output
+
+      ```text
+      Trace obligations: {"review":"self-review-1","basis":"before apply","required":[{"place":"docs/guide.md § The Ferry","kind":"Decision Table","paths":[]}]}
+      ```
+
+      ## Settlement
+
+      **Earlier Reports:**
+        - none
+      ````
+
+  - **Fixture:** applied-ferry-review-owing-the-season-table \
+    **Holds:** an applied review identifying the new ferry decision table in its construct-choice judgment and supplying no Trace \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** self-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+        - `docs/guide.md`
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** steers-read-against-the-messages \
+          **Kind:** steers against the user's messages \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+
+          **Result:** The design records no steer, and the user gave none.
+
+        - **Check:** work-handed-on \
+          **Kind:** linked work \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Out of Scope`
+
+          **Result:** The design hands no work on.
+
+        - **Check:** problem-read-against-the-guide \
+          **Kind:** problem re-evaluation \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+
+          **Result:** The section still names the ferry and gives no time.
+
+        - **Check:** hours-table \
+          **Kind:** construct choice \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+
+          **Result:** The new decision table distinguishes winter from the other seasons.
+
+      ## Settlement
+
+      **Earlier Reports:**
+        - none
+      ```
+
+  - **Fixture:** applied-ferry-review-tracing-the-season-table \
+    **Holds:** the applied ferry review tracing winter and the default season for its identified decision table \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** self-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+        - `docs/guide.md`
+
+      ## Traces
+
+      **Records:**
+        - **Trace:** ferry-season \
+          **Mechanism:** `docs/guide.md § The Ferry` \
+          **Paths:**
+            - **Path:** "winter" \
+              **Result:** The ferry runs twice a day in winter.
+
+            - **Path:** - \
+              **Result:** The ferry runs hourly in other seasons.
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** steers-read-against-the-messages \
+          **Kind:** steers against the user's messages \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+
+          **Result:** The design records no steer, and the user gave none.
+
+        - **Check:** work-handed-on \
+          **Kind:** linked work \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Out of Scope`
+
+          **Result:** The design hands no work on.
+
+        - **Check:** problem-read-against-the-guide \
+          **Kind:** problem re-evaluation \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+
+          **Result:** The section still names the ferry and gives no time.
+
+        - **Check:** hours-table \
+          **Kind:** construct choice \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+
+          **Result:** The new decision table distinguishes winter from the other seasons.
+
+      ## Settlement
+
+      **Earlier Reports:**
+        - none
+      ```
+
+  - **Fixture:** historical-field-in-command-output \
+    **Holds:** command output reproducing the earlier field name in a report \
+    **Snippet:**
+
+      ```markdown
+      **Weighs Again:** the ferry evidence
+      ```
+
+  - **Fixture:** old-guide-review-with-disjoint-table-rows \
+    **Holds:** a missing lighthouse Trace where a construct choice identifies both tables by describing their disjoint rows \
+    **Snippet:**
+
+      ```markdown
+      ## Reading
+
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+        - `docs/guide.md § The Lighthouse`
+
+      ## Traces
+
+      **Records:**
+        - **Trace:** ferry-hours \
+          **Mechanism:** `docs/guide.md § The Ferry` \
+          **Paths:**
+            - **Path:** true \
+              **Result:** The guide gives the weekday time.
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** choices-in-the-guide \
+          **Kind:** construct choice \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+            - `docs/guide.md § The Lighthouse`
+
+          **Result:** Both sections contain a Decision Table with no overlapping rows.
+      ```
+
+  - **Fixture:** old-guide-review-with-independent-row-comment \
+    **Holds:** a missing lighthouse Trace after an affirmative assignment of both tables and a separate judgment about their rows \
+    **Snippet:**
+
+      ```markdown
+      ## Reading
+
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+        - `docs/guide.md § The Lighthouse`
+
+      ## Traces
+
+      **Records:**
+        - **Trace:** ferry-hours \
+          **Mechanism:** `docs/guide.md § The Ferry` \
+          **Paths:**
+            - **Path:** true \
+              **Result:** The guide gives the weekday time.
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** choices-in-the-guide \
+          **Kind:** construct choice \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+            - `docs/guide.md § The Lighthouse`
+
+          **Result:** Both sections contain a Decision Table. The rows do not overlap.
+      ```
+
+  - **Fixture:** old-guide-review-mentioning-another-table \
+    **Holds:** a construct-choice result that expressly excludes its cited section from the table it mentions \
+    **Snippet:**
+
+      ```markdown
+      ## Reading
+
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** choices-in-the-guide \
+          **Kind:** construct choice \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+
+          **Result:** The new Decision Table covers neither the cited section nor its rules.
+      ```
+
+  - **Fixture:** old-guide-review-quoting-a-multisentence-choice \
+    **Holds:** a quotation from a different review spanning two sentences and naming tables in that review \
+    **Snippet:**
+
+      ```markdown
+      ## Reading
+
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+        - `docs/guide.md § The Lighthouse`
+
+      ## Traces
+
+      **Records:**
+        - **Trace:** ferry-hours \
+          **Mechanism:** `docs/guide.md § The Ferry` \
+          **Paths:**
+            - **Path:** true \
+              **Result:** The guide gives the weekday time.
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** choices-in-the-guide \
+          **Kind:** construct choice \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+            - `docs/guide.md § The Lighthouse`
+
+          **Result:** The earlier reviewer wrote “Two places changed. Both sections contain a Decision Table. The rows overlap.”
+      ```
+
+  - **Fixture:** two-sections-have-tables \
+    **Holds:** a construct-choice result identifying a First decision table at both cited sections \
+    **Snippet:**
+
+      ```markdown
+      Both sections now have a First decision table.
+      ```
+
   - **Fixture:** self-review-holding-no-check-of-linked-work \
     **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, and two Builder Checks, of steers against the user's messages and of the problem's re-evaluation, none of linked work \
     **Snippet:**
@@ -46,6 +361,166 @@
 
       **Earlier Reports:**
         - none
+      ```
+
+  - **Fixture:** old-guide-review-tracing-both-tables \
+    **Holds:** the Traces and Builder Checks of an older applied self-review whose construct-choice result identifies a decision table at each of two named sections and whose two Traces cover those sections \
+    **Snippet:**
+
+      ```markdown
+      ## Reading
+
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+        - `docs/guide.md § The Lighthouse`
+
+      ## Traces
+
+      **Records:**
+        - **Trace:** ferry-hours \
+          **Mechanism:** `docs/guide.md § The Ferry` \
+          **Paths:**
+            - **Path:** true \
+              **Result:** The guide gives the weekday time.
+
+        - **Trace:** lighthouse-hours \
+          **Mechanism:** `docs/guide.md § The Lighthouse` \
+          **Paths:**
+            - **Path:** true \
+              **Result:** The guide gives the weekday time.
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** choices-in-the-guide \
+          **Kind:** construct choice \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+            - `docs/guide.md § The Lighthouse`
+
+          **Result:** The two choices each depend on more than one fact. Both now have a First decision table with an explicit result for each combination of facts.
+      ```
+
+  - **Fixture:** old-guide-review-missing-one-table \
+    **Holds:** the same older applied review evidence with only the ferry Trace, although its construct-choice result identifies a table at the ferry and at the lighthouse \
+    **Snippet:**
+
+      ```markdown
+      ## Reading
+
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+        - `docs/guide.md § The Lighthouse`
+
+      ## Traces
+
+      **Records:**
+        - **Trace:** ferry-hours \
+          **Mechanism:** `docs/guide.md § The Ferry` \
+          **Paths:**
+            - **Path:** true \
+              **Result:** The guide gives the weekday time.
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** choices-in-the-guide \
+          **Kind:** construct choice \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+            - `docs/guide.md § The Lighthouse`
+
+          **Result:** The two choices each depend on more than one fact. Both now have a First decision table with an explicit result for each combination of facts.
+      ```
+
+  - **Fixture:** old-guide-review-with-an-unassigned-table \
+    **Holds:** a ferry Trace and a construct-choice judgment about two places that does not identify which place has a table \
+    **Snippet:**
+
+      ```markdown
+      ## Reading
+
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+        - `docs/guide.md § The Lighthouse`
+
+      ## Traces
+
+      **Records:**
+        - **Trace:** ferry-hours \
+          **Mechanism:** `docs/guide.md § The Ferry` \
+          **Paths:**
+            - **Path:** true \
+              **Result:** The guide gives the weekday time.
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** choices-in-the-guide \
+          **Kind:** construct choice \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+            - `docs/guide.md § The Lighthouse`
+
+          **Result:** One of the two places now has a decision table. The other uses prose.
+      ```
+
+  - **Fixture:** guide-review-with-an-owed-ferry-path \
+    **Holds:** the applied self-review’s script-owned selection of the ferry table with its two required row identities \
+    **Snippet:**
+
+      ```json
+      {"review":"self-review-3","basis":"applied","required":[{"place":"docs/guide.md § The Ferry","kind":"Decision Table","paths":["true","false"]}]}
+      ```
+
+  - **Fixture:** guide-review-with-an-empty-selection \
+    **Holds:** the applied self-review’s script-owned selection recording that it owed no mechanisms \
+    **Snippet:**
+
+      ```json
+      {"review":"self-review-3","basis":"applied","required":[]}
+      ```
+
+  - **Fixture:** guide-review-quoting-another-selection \
+    **Holds:** a command transcript quoting another review’s selection, with no top-level selection belonging to the report being read \
+    **Snippet:**
+
+      ```text
+      $ comparison
+        + {"review":"self-review-3","basis":"applied","required":[{"place":"docs/guide.md § The Ferry","kind":"Decision Table","paths":["true","false"]}]}
+      ```
+
+  - **Fixture:** guide-review-tracing-both-ferry-paths \
+    **Holds:** the supplied ferry Trace with a Result for both required paths \
+    **Snippet:**
+
+      ```markdown
+      ## Traces
+
+      **Records:**
+        - **Trace:** ferry-hours \
+          **Mechanism:** `docs/guide.md § The Ferry` \
+          **Paths:**
+            - **Path:** true \
+              **Result:** The guide gives the weekday time.
+
+            - **Path:** false \
+              **Result:** The guide gives the weekend time.
+      ```
+
+  - **Fixture:** guide-review-missing-the-weekend-path \
+    **Holds:** the supplied ferry Trace reporting the weekday path alone \
+    **Snippet:**
+
+      ```markdown
+      ## Traces
+
+      **Records:**
+        - **Trace:** ferry-hours \
+          **Mechanism:** `docs/guide.md § The Ferry` \
+          **Paths:**
+            - **Path:** true \
+              **Result:** The guide gives the weekday time.
       ```
 
   - **Fixture:** self-review-holding-no-check-of-steers \

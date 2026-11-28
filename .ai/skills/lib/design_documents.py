@@ -3697,6 +3697,11 @@ def design_changes(root, design_text):
         runs = []
     if runs and all(run.returncode == 0 for run in runs):
         return {p.strip() for run in runs for p in run.stdout.splitlines() if p.strip()}
+    return declared_design_changes(design_text)
+
+
+def declared_design_changes(design_text):
+    """File and directory scope available from the design without a commit."""
     target = re.search(r"^\*\*Target:\*\*(.*)$", design_text, re.M)
     paths = set(re.findall(r"`([^`]+)`", target.group(1))) if target else set()
     paths |= {place.split(" § ")[0].strip().strip("`") for kind, _, f in log_entries(design_text)
@@ -4360,12 +4365,146 @@ def required_checks(ctx, reads=None):
     return out
 
 
+TRACE_HEADER = "Trace obligations: "
+
+
+def trace_output(ctx, selected):
+    """The first line of this self-review's Script Output, covered by its stamp."""
+    required = [{"place": cite(places[-1])[1:-1], "kind": kind, "paths": paths}
+                for places, kind, paths in selected]
+    evidence = {"review": ctx["entry"], "basis": "applied" if ctx["applied"] else "before apply", "required": required}
+    if ctx["applied"] and not ctx["trace_baseline"]:
+        evidence["complete"] = False
+    return TRACE_HEADER + json.dumps(evidence, ensure_ascii=False) + "\n"
+
+
+# Earlier applied reports state the construct choice in prose. Recognize complete
+# affirmative assignments; a mention of a table, a quotation or an ambiguous
+# assignment to one of several places does not locate a required mechanism.
+CONSTRUCT_TERM = r"(?:(?:first|unique|collect|priority|any|rule order|output order) )?(decision table|state machine)s?"
+COLLECTIVE_CHOICE = re.compile(
+    r"(both|each|all|these two|the two|this)(?: (?:of the )?(?:cited |changed )?(?:sections?|places?|choices?))?"
+    r" (?:now )?(?:have|has|use|uses|contain|contains|hold|holds) (?:an? |its own )?" + CONSTRUCT_TERM
+    + r"(?: with ([\w ,'-]+))?", re.I)
+SINGLE_CHOICE = re.compile(
+    r"(?:the|this) (?:new|changed|revised) " + CONSTRUCT_TERM
+    + r" (?:distinguishes .+ from .+|(?:distinguishes|records|decides|sets|defines|covers|gives) (?:an?|the|each|every|both) .+)",
+    re.I)
+QUOTED_RESULT = re.compile(
+    r'"[^"]*(?:"|$)|“[^”]*(?:”|$)|‘[^’]*(?:’|$)'
+    r"|(?<!\w)'[^']*(?:'|$)|(`+).*?(?:\1|$)", re.S)
+QUALIFIED_CHOICE = re.compile(
+    r"\b(?:if|unless|no|not|never|neither|nor|except|would|could|might|elsewhere|outside|one of|only one|example|quoted?)\b",
+    re.I)
+
+
+def assigned_construct(result, count):
+    """Read a direct affirmative assignment in the check's own result. Leave qualifications to the reader."""
+    kinds = set()
+    unquoted = QUOTED_RESULT.sub(" [quotation] ", " ".join(result.split()))
+    for sentence in re.split(r"(?<=[.!?])\s+", unquoted):
+        if "?" in sentence or "[quotation]" in sentence:
+            continue
+        sentence = sentence.rstrip(".!")
+        match = COLLECTIVE_CHOICE.fullmatch(sentence)
+        if match:
+            subject, kind, description = match.groups()
+            if description and re.search(r"\b(?:if|unless|except|would|could|might)\b", description, re.I):
+                continue
+            required = {"both": 2, "the two": 2, "these two": 2, "this": 1}.get(subject.lower())
+            if required is None or required == count:
+                kinds.add(kind.title())
+        elif count == 1 and not QUALIFIED_CHOICE.search(sentence):
+            single = SINGLE_CHOICE.fullmatch(sentence)
+            if single:
+                kinds.add(single[1].title())
+    return kinds.pop() if len(kinds) == 1 else None
+
+
+def earlier_trace_requirements(rep, ctx):
+    if not ctx["applied"]:
+        return []
+    selected = {}
+    for check in rep["records"]["Builder Checks"]:
+        if check.get("Kind") != CONSTRUCT_CHOICE:
+            continue
+        raw = str(check.get("Places Checked", "")).splitlines()
+        places = [place_of(line) for line in raw]
+        if not places or any(not p or not p[1] or p[2] for p in places) or len(set(places)) != len(places):
+            continue
+        kind = assigned_construct(check.get("Result", ""), len(places))
+        if kind is None:
+            continue
+        for place in places:
+            if not ctx.get("proving") or covered(own_reads(rep), place):
+                selected[place] = ([place], kind, [])
+    return list(selected.values())
+
+
+def current_trace_requirements(rep, ctx):
+    if not ctx["applied"] or ctx["trace_baseline"]:
+        return traced_constructs(ctx, own_reads(rep) if ctx.get("proving") else None)
+    # Without a diff, the target identifies files but cannot identify changed sections.
+    # A contemporaneous construct choice can identify them. Read their current paths.
+    texts = spec_texts(ctx["root"])
+    scope = declared_design_changes(ctx["design_text"])
+    required = []
+    for places, kind, _ in earlier_trace_requirements(rep, ctx):
+        place = places[0]
+        if not any(path == "." or place[0] == path or place[0].startswith(path + "/") for path in scope):
+            continue
+        paths = next((paths for found, name, paths in constructs_in(place[0], texts.get(place[0], ""))
+                      if found == place and name == kind), [])
+        required.append((places, kind, paths))
+    return required
+
+
+def recorded_trace_requirements(rep, ctx):
+    """Read only the leading record in this report's own output, never a quoted command transcript."""
+    lines = rep["lines"]
+    header = next((n for name, n in rep["parts"] if name == "Script Output"), None)
+    pos = header + 1 if header is not None else len(lines)
+    while pos < len(lines) and not lines[pos].strip():
+        pos += 1
+    if (pos + 1 >= len(lines) or not re.fullmatch(r"`{3,}text", lines[pos])
+            or not lines[pos + 1].startswith(TRACE_HEADER.rstrip())):
+        return earlier_trace_requirements(rep, ctx), []
+    problem = (ctx["rule"]("Traces"), "invalid review-time trace obligations in Script Output")
+    try:
+        data = json.loads(lines[pos + 1][len(TRACE_HEADER):])
+    except (ValueError, RecursionError):
+        return [], [problem]
+    basis = "applied" if ctx["applied"] else "before apply"
+    if (not isinstance(data, dict) or data.get("review") != ctx["entry"] or data.get("basis") != basis
+            or not isinstance(data.get("complete", True), bool) or not isinstance(data.get("required"), list)):
+        return [], [problem]
+    selected, errors = [], []
+    for item in data["required"]:
+        if not isinstance(item, dict):
+            errors.append(problem)
+            continue
+        raw, kind, paths = item.get("place"), item.get("kind"), item.get("paths")
+        place = place_of("`" + raw + "`") if isinstance(raw, str) else None
+        if (not place or not place[1] or place[2] or kind not in ("Decision Table", "State Machine")
+                or not isinstance(paths, list) or not all(isinstance(p, str) and p.strip() for p in paths)
+                or (not ctx["applied"] and paths)):
+            errors.append(problem)
+            continue
+        selected.append(([place], kind, paths))
+    return selected, errors[:1]
+
+
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: traces-name-their-paths]
 def trace_problems(rep, ctx):
     """-> [(rule, message)]: a construct a self-review's phase traces with no Trace, or a Trace leaving out a path."""
     out, rule = [], ctx["rule"]
-    reads = own_reads(rep) if ctx.get("proving") else None
-    for mechanisms, name, paths in traced_constructs(ctx, reads):
+    if ctx.get("logged"):
+        selected, out = recorded_trace_requirements(rep, ctx)
+    elif "trace_selection" in ctx:
+        selected = ctx["trace_selection"]
+    else:
+        selected = current_trace_requirements(rep, ctx)
+    for mechanisms, name, paths in selected:
         traced = [t for t in rep["records"]["Traces"] if set(cited_places(t.get("Mechanism", ""))) & set(mechanisms)]
         if not traced:
             out.append((rule("Traces"), "no Trace of the %s at %s" % (name, cite(mechanisms[-1]))))
@@ -4585,11 +4724,12 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
             "counted": counted_reports(root, design, entries[:own]) | {rel_to(path, root)},
             "round": round_change_followed(design, entries, applied, root) if kind == "self-review" else None,
             "changes": work_changes(root, commit)[0] if commit else {},
+            "trace_baseline": commit,
             "taken_up": frozenset(),
             "rule": lambda part: rules.get(part, FORM_RULE)}
 
 
-def entry_report_problems(root, design, design_text, kind, n, report_text=None, compared=None, judgments=None):
+def entry_report_problems(root, design, design_text, kind, n, report_text=None, compared=None, judgments=None, script_output=None):
     """-> ([(rule, message)] refusing a check's entry, the report read): the report held to its form and its layout,
     each value holding places in its form, each Finding settled once, each key naming a record, each Search's matches
     covered, each place its Reads hold assessed where it holds Read Assessments, each marked Finding anchored in the
@@ -4605,7 +4745,8 @@ def entry_report_problems(root, design, design_text, kind, n, report_text=None, 
     own = next((i for i, (k, m, _) in enumerate(full) if k == kind and m == n), None)
     entries = full[:len(full) if own is None else own]
     path = report_file(design, kind, n)
-    rep = read_report(read(path) if report_text is None else report_text)
+    raw_report = read(path) if report_text is None else report_text
+    rep = read_report(raw_report)
     ctx = report_context(root, design, design_text, kind, n, entries)
     if kind in REVIEWS:
         ctx["unrecorded_judgments"] = own is not None and SETTLED_JUDGMENTS not in full[own][2]
@@ -4613,6 +4754,12 @@ def entry_report_problems(root, design, design_text, kind, n, report_text=None, 
             judgments = round_judgments(design, entries, full[own][2] if own is not None else None)
         ctx["judgment_settlements"] = judgments.settlements
     ctx["logged"], ctx["compared"] = own is not None, compared
+    if script_output is not None:
+        selected = current_trace_requirements(rep, ctx)
+        ctx["trace_selection"] = selected
+        raw_report = with_script_output(raw_report, trace_output(ctx, selected) + script_output)
+        rep = read_report(raw_report)
+        rep["checked_text"] = raw_report
     taken_up = ctx["taken_up"] = cold_lines(rep, kind)
     # a report the log holds already, settled before each field none of its Settlements holds: one holding no Order
     # read as it stands and refused for neither its assessment nor its order, and one holding no Required By refused for
@@ -5446,8 +5593,8 @@ def show_kept_test_times(value):
 def self_review_output(root, design, design_text):
     """-> the output of the design script's checks the self-review runs for its phase: before the apply,
     --check-cited-headings, --check-target-kind, and --show-reach where it records Retired Phrases; at the apply, --check-constructs on each file of the Target holding a
-    construct the diff changed, --check-work, --check-retired-wording and --check-changed-files. The kept tests are no
-    part of it: kept_tests_run runs them as the entry is appended alone."""
+    construct the diff changed, --check-work, --check-retired-wording and --check-changed-files. Stamping an applied
+    self-review adds the output of kept_tests_run."""
     value = str(design)
     if not over_applied(log_entries(design_text)):
         runs = [("--check-cited-headings", check_cited_headings, value), ("--check-target-kind", check_target_kind, value)]
@@ -5471,29 +5618,23 @@ def self_review_output(root, design, design_text):
     return out.getvalue()
 
 
-def write_script_output(path, output):
-    """Write a self-review's Script Output part into its report, replacing any it holds, where the form orders it."""
-    raw = path.read_bytes().decode("utf-8")
-    text = with_script_output(raw, output)
-    path.write_bytes((text.replace("\n", "\r\n") if "\r\n" in raw else text).encode("utf-8"))
-
-
 def with_script_output(raw, output):
     """-> a self-review's report text with its Script Output part replaced by output, or added where the form orders
     it."""
     lines = raw.replace("\r\n", "\n").rstrip("\n").split("\n")
-    fence = "````" if "```" in output else "```"
+    fence = "`" * max([3] + [len(m[1]) + 1 for m in re.finditer(r"^\s*(`{3,})", output, re.M)])
     part = ["## Script Output", "", fence + "text"] + output.rstrip("\n").split("\n") + [fence]
     secs = sections("\n".join(lines))
     order = [p for p, _, _, _ in report_parts()]
     if "Script Output" in secs:
         h, end = secs["Script Output"]
-        lines = lines[:h] + part + [""] + lines[end:]
+        before, after = lines[:h], lines[end:]
     else:
         later = order[order.index("Script Output") + 1:] if "Script Output" in order else []
         at = min((secs[p][0] for p in later if p in secs), default=None)
-        lines = lines + [""] + part if at is None else lines[:at] + part + [""] + lines[at:]
-    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines).rstrip("\n") + "\n")
+        before, after = lines[:at], lines[at:] if at is not None else []
+    return "\n\n".join(block for block in ("\n".join(before).strip("\n"), "\n".join(part),
+                                          "\n".join(after).strip("\n")) if block) + "\n"
 
 
 def report_of(value):
@@ -5731,9 +5872,8 @@ def check_settled_report(value):
     # a self-review's report read with the Script Output its validation would write into it, unless the log holds its
     # entry
     logged = any(k == kind and m == n for k, m, _ in log_entries(text))
-    held = with_script_output(read(Path(value)), self_review_output(root, design, text)) \
-        if kind == "self-review" and not logged else None
-    problems, _ = entry_report_problems(root, design, text, kind, n, held)
+    output = self_review_output(root, design, text) if kind == "self-review" and not logged else None
+    problems, _ = entry_report_problems(root, design, text, kind, n, script_output=output)
     if problems:
         problems = returned_report(root, design, kind, n, Path(value)) or problems
     return report("check-settled-report " + rel_to(value, root), problems)
@@ -5819,14 +5959,17 @@ def stamp_settled_report(value):
         return 2
     files = report_stamp_files(root, text, kind, entries)
     judgments = round_judgments(design, entries) if kind in REVIEWS else None
-    unpassed, compared = [], None
+    unpassed, compared, output = [], None, None
     if kind == "self-review":
         output = self_review_output(root, design, text)
         if over_applied(entries):
             kept_output, unpassed, compared = kept_tests_run(root, set(files))
             output += "$ --check-kept-tests\n" + kept_output
-        write_script_output(path, output)
-    problems, _ = entry_report_problems(root, design, text, kind, n, compared=compared, judgments=judgments)
+    problems, rep = entry_report_problems(root, design, text, kind, n, compared=compared,
+                                          judgments=judgments, script_output=output)
+    if output is not None:
+        checked = rep["checked_text"]
+        path.write_bytes((checked.replace("\n", "\r\n") if b"\r\n" in path.read_bytes() else checked).encode("utf-8"))
     problems = [(rule, "%s: %s" % (rel_to(path, root), msg)) for rule, msg in unpassed] + problems
     if problems:
         write_report_stamp(path, None)
