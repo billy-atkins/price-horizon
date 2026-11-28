@@ -22,6 +22,17 @@
   - **Name:** {a slug (`specs/methodology/working-files/main.md § Design Goal`)} \
     **Description:** {what the goal asks (`specs/methodology/working-files/main.md § Design Goal`)}
 
+## Name Bindings
+
+{Include this section when a goal or step Objective first changes name or retires. Record its original binding and each later change as `specs/methodology/working-files/main.md § Design Goal § Name Binding` specifies.}
+
+**Records:**
+  - **Binding:** {unique binding slug} \
+    **Record:** {stable identity} \
+    **Kind:** {goal or objective} \
+    **From:** {first effective version} \
+    **Name:** {spelling, omitted at retirement}
+
 ## The Design Frame
 
 ### Scope
@@ -42,7 +53,39 @@
     **Impact:**
       - {an impact, one to an item (`specs/methodology/working-files/main.md § A Design Document § Assessed Area`)}
 
-    **Assessment:** {a report, as a place (`specs/methodology/working-files/main.md § A Design Document § Assessed Area`)}
+    **Assessments:**
+      - **Goal:** {current contributing goal (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Assessment Source`)} \
+        **Report:** {original report cited as a place (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Assessment Source`)}
+
+### Research Carried Forward
+
+{Include this section only for admissions after agreeing the rebuilt goals or for an individually attributed older assessment. Use the Verdicts and Searches fields defined by `specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward`. Search coverage can stand on its own for a search that returned no matches.}
+
+**Verdicts:**
+  - **Admission:** {key (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward § Verdict Admission`)} \
+    **For Major:** {current major (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward § Verdict Admission`)} \
+    **Original Goal:** {historical spelling (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward § Verdict Admission`)} \
+    **Goal:** {current goal (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward § Verdict Admission`)} \
+    **Report:** {original report (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward § Verdict Admission`)} \
+    **Fingerprint:** {report fingerprint (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward § Verdict Admission`)} \
+    **Area:** {exact area (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward § Verdict Admission`)} \
+    **Evidence Fingerprint:** {verified original area fingerprint (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward § Verdict Admission`)} \
+    **Impact:** {admitted components (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward § Verdict Admission`)} \
+    **Searches:** {renewed search keys or none (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward § Verdict Admission`)} \
+    **Attribution:** {only for a joint verdict (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward § Verdict Admission`)} \
+    **Basis:** {comparison (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward § Verdict Admission`)}
+
+**Searches:**
+  - **Admission:** {key (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward § Search Admission`)} \
+    **For Major:** {current major (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward § Search Admission`)} \
+    **Original Goal:** {historical spelling (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward § Search Admission`)} \
+    **Goal:** {current goal (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward § Search Admission`)} \
+    **Report:** {original report (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward § Search Admission`)} \
+    **Fingerprint:** {report fingerprint (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward § Search Admission`)} \
+    **Search:** {original Search key (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward § Search Admission`)} \
+    **Rerun Report:** {only for a rerun (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward § Search Admission`)} \
+    **Rerun Search:** {only for a rerun (`specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward § Search Admission`)} \
+    **Basis:** {comparison of the question and the ground searched}
 
 ### Approach
 

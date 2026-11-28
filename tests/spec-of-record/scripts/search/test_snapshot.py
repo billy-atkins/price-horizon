@@ -168,3 +168,20 @@ def test_show_snapshot_code_refuses_the_committed_files_of_a_project_under_no_ve
     printed = capsys.readouterr().out
     assert "under no version control the search reads" in printed and not any(search.SNAPSHOT.fullmatch(line) for line in printed.split("\n"))
     assert not (root / search.SCRATCH).exists()
+
+
+@pytest.mark.reads("design-script-ferry.md", "island-guide", "island-guide-with-south-pier")
+def test_admission_snapshot_reads_content_even_with_unchanged_metadata(fixtures, work):
+    root = heron(work, fixtures)
+    relative = HERON["heron-spec"]
+    path = root / relative
+    project(root, fixtures, {"island-guide": relative})
+    before = code_of(root, work, verify_contents=True)
+    previous = path.stat()
+    project(root, fixtures, {"island-guide-with-south-pier": relative})
+    assert previous.st_size == path.stat().st_size
+    os.utime(path, ns=(previous.st_atime_ns, previous.st_mtime_ns))
+    assert code_of(root, work) == before
+    verified = code_of(root, work, verify_contents=True)
+    assert verified != before
+    assert code_of(root, work) == verified

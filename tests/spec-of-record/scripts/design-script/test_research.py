@@ -297,3 +297,105 @@ def test_research_of_a_design_past_its_approval_is_not_read_again(fixtures, work
     root = researched(work, fixtures, design, **{"ferry-research-report-reading-the-lighthouse": RESEARCH})
     assert acted(monkeypatch, root, dd.check_design, DESIGN) == 0
     assert "== check-design %s\n0 problems" % NAME in capsys.readouterr().out
+
+
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-handed-back.md", "research-handed-back")
+def test_later_research_keeps_other_goals_and_narrow_none(fixtures):
+    plan = dd.read_plan(fixtures["ferry-design-drafted"])
+    original, second = plan["goals"][0], "passenger-fares"
+    plan["goals"].append(second)
+    first = dd.read_report(fixtures["research-handed-back"])
+    area = first["records"]["Read Assessments"][0]
+    area["Area"] = "`docs/guide.md`"
+    area["Verdicts"].append({"Goal": second, "Impact": "applies", "Reason": "The guide sets the fare."})
+    evidence = {}
+    dd.fold_verdicts(plan, [(RESEARCH, first)], evidence)
+    later = dd.read_report(fixtures["research-handed-back"])
+    verdict = later["records"]["Read Assessments"][0]["Verdicts"][0]
+    verdict["Impact"] = "none"
+    dd.fold_verdicts(plan, [(SECOND, later)], evidence)
+    ferry = dd.place_of(FERRY)
+    assert dd.at_place(evidence, ferry) == {original: ({"none"}, SECOND), second: ({"applies"}, RESEARCH)}
+    assert dd.at_place(evidence, dd.place_of(LIGHTHOUSE))[original] == ({"changes"}, RESEARCH)
+    verdict["Goal"] = second
+    dd.fold_verdicts(plan, [(SECOND, later)], evidence)
+    assert all(impact == {"none"} for impact, _ in dd.at_place(evidence, ferry).values())
+    assert dd.at_place(evidence, dd.place_of(LIGHTHOUSE))[second] == ({"applies"}, RESEARCH)
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-assessed]
+@pytest.mark.action("--check-handed-back")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-times-and-fares-drafted")
+@pytest.mark.reads("design-script-handed-back.md", "ferry-and-fares-missing-verdict")
+def test_missing_goal_at_hand_back(fixtures, work, monkeypatch, capsys):
+    root = researched(work, fixtures, "ferry-times-and-fares-drafted", **{"ferry-and-fares-missing-verdict": RESEARCH})
+    unchanged(root, monkeypatch, dd.check_handed_back, RESEARCH)
+    assert "lacks a verdict for passenger-fares" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-assessed]
+@pytest.mark.action("--take-up-report")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-times-and-fares-drafted")
+@pytest.mark.reads("design-script-handed-back.md", "ferry-and-fares-both-verdicts")
+def test_take_up_both_verdicts_can_be_retried(fixtures, work, monkeypatch):
+    root = researched(work, fixtures, "ferry-times-and-fares-drafted", **{"ferry-and-fares-both-verdicts": RESEARCH})
+    assert acted(monkeypatch, root, dd.take_up_report, RESEARCH) == 0
+    unchanged(root, monkeypatch, dd.take_up_report, RESEARCH, code=0)
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-assessed]
+@pytest.mark.action("--check-handed-back")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-handed-back.md", "ferry-assessment-broader-than-assignment", "initial-ferry-claiming-focused",
+                   "first-ferry-verdict-with-cause")
+@pytest.mark.parametrize("key,message", [
+    ("ferry-assessment-broader-than-assignment", "unassigned verdict"),
+    ("initial-ferry-claiming-focused", "first sweep"),
+    ("first-ferry-verdict-with-cause", "first verdict cannot name"),
+])
+def test_hand_back_refuses_invalid_scope_or_replacement(fixtures, work, monkeypatch, capsys, key, message):
+    root = researched(work, fixtures, "ferry-design-drafted", **{key: RESEARCH})
+    unchanged(root, monkeypatch, dd.check_handed_back, RESEARCH)
+    assert message in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
+@pytest.mark.action("--check-handed-back")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched", "lighthouse-research-scope-absent")
+@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
+def test_later_share_must_identify_its_scope(fixtures, work, monkeypatch, capsys):
+    root = assessed_again(work, fixtures, "lighthouse-research-scope-absent")
+    unchanged(root, monkeypatch, dd.check_handed_back, SECOND)
+    assert "Research Scope" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-assessed]
+@pytest.mark.action("--check-handed-back")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-winter-crossing")
+@pytest.mark.reads("design-script-handed-back.md", "no-ferry-matches", "ferry-verdict-for-keyed-search-hit")
+@pytest.mark.parametrize("key", ["no-ferry-matches", "ferry-verdict-for-keyed-search-hit"])
+def test_search_only_hand_back(fixtures, work, monkeypatch, key):
+    root = project(work, fixtures, {"ferry-design-drafted": DESIGN, "island-guide-with-winter-crossing": "docs/guide.md",
+                                    key: RESEARCH})
+    unchanged(root, monkeypatch, dd.check_handed_back, RESEARCH, code=0)
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-assessed]
+@pytest.mark.action("--check-handed-back")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-winter-crossing")
+@pytest.mark.reads("design-script-handed-back.md", "keyed-part-as-verdict-area")
+def test_keyed_part_is_not_an_assessment_area(fixtures, work, monkeypatch, capsys):
+    root = project(work, fixtures, {"ferry-design-drafted": DESIGN, "island-guide-with-winter-crossing": "docs/guide.md",
+                                    "keyed-part-as-verdict-area": RESEARCH})
+    unchanged(root, monkeypatch, dd.check_handed_back, RESEARCH)
+    assert "must be a file or section" in capsys.readouterr().out

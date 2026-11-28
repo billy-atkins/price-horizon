@@ -11,11 +11,17 @@
 **Reads:**
   - {a place the check read, or `none` alone where it read nothing ([`specs/methodology/working-files/main.md § A Check's Report § The Reading and the Settlement`](/specs/methodology/working-files/main.md#the-reading-and-the-settlement))}
 
+**Research Scope:** {initial sweep for every share of the initial sweep, or focused research ([`specs/methodology/working-files/main.md § A Check's Report § The Reading and the Settlement`](/specs/methodology/working-files/main.md#the-reading-and-the-settlement))} \
+**Assignments:**
+  - **Place:** {a directly assigned place from the brief ([`specs/methodology/working-files/main.md § A Check's Report § The Reading and the Settlement`](/specs/methodology/working-files/main.md#the-reading-and-the-settlement))} \
+    **Goals:**
+      - {each goal assigned to that place, or write `none` on the Assignments field when the brief assigns only searches ([`specs/methodology/working-files/main.md § A Check's Report § The Reading and the Settlement`](/specs/methodology/working-files/main.md#the-reading-and-the-settlement))}
+
 ## Findings
 
 {kept where the check found anything ([`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report)), left out with its heading otherwise: this note removed with its braces}
 
-{the cold agent's part ([`specs/methodology/working-files/main.md § A Check's Report § Who Writes Each Part`](/specs/methodology/working-files/main.md#who-writes-each-part)): this note removed with its braces once the part is written}
+{the cold agent's part ([`specs/methodology/working-files/main.md § A Check's Report § Who Writes Each Part`](/specs/methodology/working-files/main.md#who-writes-each-part)): omit this section when no area was assessed, including a search-only share with no matches; otherwise remove this note once the part is written}
 
 **Records:**
   - **Finding:** {its key, its reviewer's file's name before it ([`specs/methodology/working-files/main.md § A Check's Report § Finding`](/specs/methodology/working-files/main.md#finding))} \
@@ -79,14 +85,13 @@
 
 **Records:**
   - **Area:** {the area it judges, a file or a section, one place as the section A Value Holding Places has a value holding places written ([`specs/methodology/working-files/main.md § A Check's Report § Read Assessment`](/specs/methodology/working-files/main.md#read-assessment))} \
-    **Impact:**
-      - {a list, each item a member of the section Read Assessment Impacts: `none` alone, or one or both of `applies` and `changes` ([`specs/methodology/working-files/main.md § A Check's Report § Read Assessment`](/specs/methodology/working-files/main.md#read-assessment))}
+    **Verdicts:**
+      - **Goal:** {one assigned goal as named at the Design Version ([`specs/methodology/working-files/main.md § A Check's Report § Read Assessment § Goal Verdict`](/specs/methodology/working-files/main.md#goal-verdict))} \
+        **Impact:**
+          - {`none` alone, or `applies`, `changes`, or both ([`specs/methodology/working-files/main.md § A Check's Report § Read Assessment § Goal Verdict`](/specs/methodology/working-files/main.md#goal-verdict))}
 
-    **Reason:** {why the area bears on the design as its Impact says, the words it draws on quoted among it ([`specs/methodology/working-files/main.md § A Check's Report § Read Assessment`](/specs/methodology/working-files/main.md#read-assessment))} \
-    **Goals:**
-      - {a list, each item the Name of a design goal (the section Design Goal) the assessment was made for, so a change at the goals finds the assessments it reaches ([`specs/methodology/working-files/main.md § A Check's Report § Read Assessment`](/specs/methodology/working-files/main.md#read-assessment))}
-
-    **Assessed Again For:** {kept where a research report binding the design already assesses its Area: the cause the area is assessed again for, as the section Research has an area assessed again: the Entry of the `steer` entry marking a set of steers, or a finding, cited as a part of the report holding it ([`specs/methodology/working-files/main.md § A Check's Report § Read Assessment`](/specs/methodology/working-files/main.md#read-assessment))}
+        **Reason:** {quote the evidence and explain how it establishes this goal’s Impact ([`specs/methodology/working-files/main.md § A Check's Report § Read Assessment § Goal Verdict`](/specs/methodology/working-files/main.md#goal-verdict))} \
+        **Assessed Again For:** {on replacement, cite the qualifying steer entry or Finding for this exact Area and goal ([`specs/methodology/working-files/main.md § A Check's Report § Read Assessment § Goal Verdict`](/specs/methodology/working-files/main.md#goal-verdict))}
 
 ## Hand-back
 

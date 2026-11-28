@@ -177,3 +177,40 @@ def test_design_failing_validation_is_not_stamped(fixtures, work, monkeypatch, c
     assert acted(monkeypatch, root, dd.stamp_validation, at) == 1
     out = capsys.readouterr().out
     assert "== stamp-validation, not stamped" in out and said in out and held(root) == before
+
+
+@pytest.mark.reads("design-script-designs.md", "ferry-design-with-renamed-timetable")
+@pytest.mark.reads("design-script-taken-up.md", "review-taken-up-settling-another-finding")
+def test_settlement_uses_its_own_log_position(fixtures):
+    text = fixtures["ferry-design-with-renamed-timetable"]
+    text, _ = dd.with_entry(text, "adversarial-review", [], read_version=(1, 0, 0))
+    text, _ = dd.with_entry(text, "plan-change", [])
+    rep = dd.read_report(fixtures["review-taken-up-settling-another-finding"])
+    st = rep["settlements"][0]
+    st["Required By"], st["Justifying Goals"] = "the goals", GOAL
+    ctx = {"rule": lambda name: name, "design_text": text, "entries": dd.log_entries(text),
+           "entry": "adversarial-review-1", "report_rel": "review.md", "kind": "adversarial-review"}
+    def goal_errors():
+        return [msg for _, msg in dd.justified_problems(rep, ctx) if "Justifying Goals name" in msg]
+    assert not goal_errors()
+    st["Justifying Goals"] = "new-timetable"
+    assert goal_errors()
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.action("--check-design")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-step-with-goal-source")
+def test_step_has_goal_evidence_for_its_section(fixtures, work, monkeypatch):
+    root = a_design(work, fixtures, "ferry-step-with-goal-source", **{"ferry-research-report": RESEARCH})
+    assert acted(monkeypatch, root, dd.check_design, DESIGN) == 0
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.action("--check-design")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "guide-step-with-ferry-source")
+def test_section_evidence_cannot_authorize_a_whole_file(fixtures, work, monkeypatch, capsys):
+    root = a_design(work, fixtures, "guide-step-with-ferry-source", **{"ferry-research-report": RESEARCH})
+    assert acted(monkeypatch, root, dd.check_design, DESIGN) == 1
+    assert "no surviving change verdict for its goals at `docs/guide.md`" in capsys.readouterr().out

@@ -85,10 +85,10 @@ IMPACT = "Impact on the Application Specs"  # a canon design's, and no other des
 # @canon-spec specs/methodology/working-files/main.md § A Design Document
 RETIRED = "Retired Phrases"
 # @canon-spec specs/methodology/working-files/main.md § A Design Document
-SECTIONS = ("The Problem", "Design Goals", "The Design Frame", "Steering Decisions", "Design Plan Steps", RETIRED, IMPACT, LOG, "Out of Scope")
+SECTIONS = ("The Problem", "Design Goals", "Name Bindings", "The Design Frame", "Steering Decisions", "Design Plan Steps", RETIRED, IMPACT, LOG, "Out of Scope")
 # @canon-spec specs/methodology/working-files/main.md § A Design Document
 # the log is required once its first entry is appended, so a design with none holds no section
-OPTIONAL = ("Steering Decisions", RETIRED, LOG)
+OPTIONAL = ("Name Bindings", "Steering Decisions", RETIRED, LOG)
 # @canon-spec specs/methodology/working-files/main.md § A Design Document
 # the goals, required as the frame is, but in a design complete or abandoned
 UNTIL_FINISHED = ("Design Goals",)
@@ -737,6 +737,18 @@ def content_hash(text, leave_out=UNSTAMPED, leave_out_sections=UNSTAMPED_SECTION
         if (not dropping or n in kept) and not re.match(r"\*\*(?:%s):\*\*" % keys, l):
             lines.append(l)
     digest = hashlib.sha256("\n".join(lines).encode("utf-8"))
+    if LOG in leave_out_sections and "### Research Carried Forward" in raw:
+        body = frame_parts(text).get("Research Carried Forward")
+        sources = set()
+        for group in ("Verdicts", "Searches"):
+            for item in records_read(body, group) or []:
+                fields = values_of(item)
+                value = record_types.value_of(fields["Report"]) if "Report" in fields else ""
+                place = place_of(str(value))
+                if place and re.fullmatch(r"\.ai/tmp/(?:design|implement)-specs/[a-z0-9-]+/reports/handed-off-judgment/[1-9][0-9]*\.md", place[0]):
+                    sources.add(place[0])
+        root = repo_root()
+        others = list(others) + [(p, (root / p).read_bytes() if (root / p).is_file() else None) for p in sources]
     for path, data in sorted(others, key=lambda o: o[0]):
         digest.update(b"\n" + path.encode("utf-8"))
         if data is not None:
@@ -1077,7 +1089,8 @@ def check_frame_records(plural, body, field="Records", label=None):
     problems, seen = [], set()
     for it in items:
         keys = [f["key"] for f in record_types.record_fields(it)]
-        if not typed(it, fields, required):
+        legacy_area = plural == AREAS and keys == ["Area", "Impact", "Assessment"]
+        if not legacy_area and not typed(it, fields, required):
             problems.append(constructs.block_refusal(label, keys, fields, required))
             continue
         values = values_of(it)
@@ -1092,13 +1105,89 @@ def check_frame_records(plural, body, field="Records", label=None):
             if not names_of(values["Goals"]):
                 problems.append("%s %s's Goals is not a list of goals' Names, one to an item" % (noun, key))
             continue
-        for k in ("Area", "Assessment"):
+        for source in (record_types.value_of(values["Assessments"]) if "Assessments" in values else []):
+            rec = as_record(source) if isinstance(source, list) else {}
+            if list(rec)[1:] != ["Goal", "Report"] or not place_of(rec.get("Report", "")):
+                problems.append("assessed area %s needs a goal and its original report in each Assessment" % key)
+        for k in (("Area", "Assessment") if legacy_area else ("Area",)):
             if not place_of(str(record_types.value_of(values[k]))):
                 problems.append("assessed area %s's %s is no one place cited with its path" % (key, k))
         impact = names_of(values["Impact"])
         if not impact or any(i not in members for i in impact) or len(set(impact)) != len(impact):
             problems.append("assessed area %s's Impact is not a list of %s, one to an item" % (key, " or ".join(members)))
     return problems
+
+
+def name_history(text, plan):
+    """Read each record's succession of names. Check ownership at every change of name."""
+    history = collections.defaultdict(list)
+    problems = []
+    bindings = set()
+    events = records(section(text, "Name Bindings"))
+    if events is None and section(text, "Name Bindings") is not None:
+        problems.append("Name Bindings needs a Records field")
+    for row in events or []:
+        event = dict(row)
+        kind, record, key = (event.get(k, "") for k in ("Kind", "Record", "Binding"))
+        version = parse_version(event.get("From"))
+        name = event.get("Name")
+        fields = ["Binding", "Record", "Kind", "From"] + (["Name"] if name is not None else [])
+        if ([k for k, _ in row] != fields or not version or kind not in ("goal", "objective")
+                or not all(s and kebab(s) == s for s in (key, record))
+                or name is not None and (not name or kebab(name) != name)):
+            problems.append("malformed Name Binding " + key)
+            continue
+        if key in bindings:
+            problems.append("duplicate Name Binding " + key)
+        bindings.add(key)
+        history[version[0], kind, record].append((version, name))
+    entries = log_entries(text)
+    current = design_version(entries, steer_changes(text))
+    plan["major"] = current[0]
+    owners = collections.defaultdict(dict)
+    for (major, kind, record), events in history.items():
+        events.sort(key=lambda event: event[0])
+        for i, (since, name) in enumerate(events):
+            if since > current or i and (events[i-1][0] == since or events[i-1][1] is None):
+                problems.append("conflicting, future or post-retirement binding for " + record)
+            if name is None:
+                if not i:
+                    problems.append("no original spelling for " + record)
+                continue
+            end = events[i+1][0] if i + 1 < len(events) else (major + 1, 0, 0)
+            intervals = owners[major, kind].setdefault(name, [])
+            if any(start < end and since < stop for start, stop in intervals):
+                problems.append("overlapping ownership of %s name %s" % (kind, name))
+            intervals.append((since, end))
+        if major == current[0]:
+            active = events[-1][1]
+            if active and active not in plan[kind + "s"]:
+                problems.append("the current %s name %s is absent from the design" % (kind, active))
+    for (major, kind), names in owners.items():
+        if major == current[0]:
+            for name, intervals in names.items():
+                if name in plan[kind + "s"] and not any(start <= current < end for start, end in intervals):
+                    problems.append("reused %s name %s needs its own binding" % (kind, name))
+    return history, problems
+
+
+def resolve_report_name(plan, kind, name, version):
+    """Return (stable identity, current spelling or None if retired), or None for an unresolved reference."""
+    history = plan["name_history"]
+    candidates = []
+    known = False
+    for (major, record_kind, record), events in history.items():
+        if record_kind != kind or version and major != version[0]:
+            continue
+        known |= any(spelling == name for _, spelling in events)
+        at_read = [spelling for start, spelling in events if version and start <= version]
+        if at_read and at_read[-1] == name:
+            candidates.append((record, events[-1][1]))
+    if known:
+        return candidates[0] if len(candidates) == 1 else None
+    if version and version[0] != plan["major"]:
+        return None
+    return (name, name) if name in plan[kind + "s"] else None
 
 
 def read_plan(text):
@@ -1136,8 +1225,10 @@ def read_plan(text):
             whole = whole and list(v) == list(ob_fields)
             if ob["name"] and "Goals" in v and "Upholds Frame Outcomes" in v:
                 objectives[ob["name"]] = (step["name"], names_of(v["Goals"]) or [], names_of(v["Upholds Frame Outcomes"]) or [])
-    return {"goals": goals, "cases": framed["Scope"], "principles": framed["Approach"], "outcomes": outcomes,
+    plan = {"goals": goals, "cases": framed["Scope"], "principles": framed["Approach"], "outcomes": outcomes,
             "steps": steps, "objectives": objectives, "areas": areas, "whole": whole}
+    plan["name_history"], plan["binding_problems"] = name_history(text, plan)
+    return plan
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
@@ -1146,7 +1237,7 @@ def reference_problems(text, plan):
     Outcomes hold, and a case's and a principle's Goals, naming a part the design holds; no Name two kinds of part take; each goal served by a step Objective
     and each Frame Outcome upheld by one, once each step and each Objective holds its type's fields; and no step
     depending on itself through the steps it depends on, nor standing before a step it depends on."""
-    problems = []
+    problems = list(plan["binding_problems"])
     goals, outcomes = plan["goals"], plan["outcomes"]
     steps = [s["name"] for s in plan["steps"] if s["name"]]
     kinds = collections.defaultdict(list)
@@ -1445,8 +1536,11 @@ def check_form(design):
                                                  want, noun="section", owner="its form"))
     frame = frame_parts(text)
     heads = [title for title, _ in level_three(section(text, "The Design Frame") or "")]
-    if "The Design Frame" in sections and heads != list(FRAME):
-        problems.append(constructs.block_refusal("its design frame", heads, FRAME, FRAME, noun="heading", owner="its form"))
+    expected_heads = list(FRAME)
+    if "Research Carried Forward" in heads:
+        expected_heads.insert(2, "Research Carried Forward")
+    if "The Design Frame" in sections and heads != expected_heads:
+        problems.append(constructs.block_refusal("its design frame", heads, expected_heads, expected_heads, noun="heading", owner="its form"))
     if values.get("Status") in ("approved", "applying", "complete"):
         problems += [values["Status"] + ", but its design frame's " + part + " is not yet stated" for part in FRAME if not_stated(frame.get(part))]
     for plural in (AREAS, OUTCOMES):
@@ -1854,9 +1948,9 @@ def named_places(text):
 def reaches(a, b):
     """Whether place a reaches place b, as a What reaches an Area: a is b, lies within it or holds it, a directory
     holding each file under it and a part a keyed instance holds lying within its section."""
-    inside = lambda x, y: x[0] == y[0] or (y[0].endswith("/") and x[0].startswith(y[0]))
-    within = lambda x, y: inside(x, y) and (y[1] is None or (x[1] is not None and (x[1] == y[1] or x[1].startswith(y[1] + " § "))))
-    return within(a, b) or within(b, a)
+    return (covers(a, b) or covers(b, a)
+            or a[0].endswith("/") and b[0].startswith(a[0])
+            or b[0].endswith("/") and a[0].startswith(b[0]))
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area
@@ -1878,6 +1972,13 @@ def lineage_problems(design, text, plan=None):
     entries = log_entries(text)
     reports = [(rel_to(report_file(design, entries[i][0], entries[i][1]), root),
                 load_report(design, entries[i][0], entries[i][1])) for i in read_entries(entries, steer_changes(text), design)]
+    frozen = dict(read_design(design)[1]).get("Status") in ("approved", "applying", "complete")
+    needs_attribution = not frozen and any(len(names_of_text(a.get("Goals"))) > 1 for _, rep in reports
+                                          for a in rep["records"]["Read Assessments"])
+    if ("Research Carried Forward" in frame_parts(text) or any("Assessments" in values_of(it) for it in records_read(body))
+            or needs_attribution
+            or any("Verdicts" in a for _, rep in reports for a in rep["records"]["Read Assessments"])):
+        return verdict_lineage(design, text, plan, reports)
     latest = {}
     for path, rep in reports:
         for ra in rep["records"].get("Read Assessments", []):
@@ -1926,6 +2027,272 @@ def lineage_problems(design, text, plan=None):
             problems.append("%s, assessed %s in %s, is neither an Assessed Area nor, its Impact holding changes, named right "
                             "after the bold lead-in of an item of the Out of Scope or of the Impact on the Application "
                             "Specs" % (cite(place), ", ".join(impact), path))
+    return problems
+
+
+def evidence_fingerprint(root, area, kept):
+    """Hash the named section and its children, or the file when a verdict covers it all."""
+    filename, lineage, selector = area
+    if Path(filename).is_absolute() or ".." in Path(filename).parts:
+        return None
+    source = text_at(root, filename, kept)
+    if source is None:
+        return None
+    lines = source.splitlines()
+    if lineage:
+        headings = sections(source)
+        if lineage not in headings:
+            return None
+        lines = [lines[i] for i in sorted(whole_section(headings, lineage)) if i < len(lines)]
+    return fingerprint(lines)
+
+
+def directly_assigned(rep, area, goal):
+    reading = {f["key"]: record_types.value_of(f) for f in rep["blocks"].get("Reading", [])}
+    if "Assignments" not in reading:
+        # The previous form reserved Reads for the places the builder assigned.
+        return any(covers(p, area) for p in place_list(reading.get(OWN_READING, "")))
+    assignments = reading["Assignments"]
+    for item in assignments if isinstance(assignments, list) else []:
+        row = as_record(item)
+        place = place_of(row.get("Place", ""))
+        if place and covers(place, area) and goal in names_of_text(row.get("Goals")):
+            return True
+    return False
+
+
+def search_reaches_area(search, area):
+    return any(covers(area, hit) for hit in place_list(search.get("Places", "")))
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward
+def admitted_research(design, text, plan):
+    """Verify each admission against the original report. Renewed search coverage is independent of verdicts."""
+    evidence, searches, problems = {}, [], []
+    body = frame_parts(text).get("Research Carried Forward")
+    if body is None:
+        return evidence, searches, problems
+    entries = log_entries(text)
+    major = current_major(entries)
+    root = repo_root()
+    seen = set()
+    sources = {}
+    eligible = {}
+    judged_names = {}
+    boundaries = major_starts(entries) + [len(entries)]
+    for end in boundaries:
+        for i in read_entries(entries[:end], steer_changes(text), design):
+            kind, n, _ = entries[i]
+            path = report_file(design, kind, n)
+            if not path.is_file():
+                continue
+            rel = rel_to(path, root)
+            rep = load_report(design, kind, n)
+            sources[rel] = (i, path, rep)
+            for a in rep["records"]["Read Assessments"]:
+                for goal in (names_of_text(a.get("Goals")) or [v.get("Goal") for v in assessment_verdicts(a)]):
+                    resolved = resolve_report_name(plan, "goal", goal, report_version(rep))
+                    record = resolved[0] if resolved else goal
+                    eligible[entry_version(entries[i])[0], place_of(a.get("Area", "")), record] = rel
+                    judged_names[entry_version(entries[i])[0], place_of(a.get("Area", "")), record] = (
+                        resolved[1] if resolved else goal)
+    frozen = dict(read_design(design)[1]).get("Status") in ("approved", "applying", "complete")
+    kept = [] if frozen else kept_changes(root, text)
+    keys = set()
+    renewed = {}
+    for group, plural in (("Searches", "Search Admissions"), ("Verdicts", "Verdict Admissions")):
+        schema = report_types().get(plural, {})
+        for item in records_read(body, group) or []:
+            row = {key: str(record_types.value_of(v)).strip() for key, v in values_of(item).items()}
+            key = row.get("Admission")
+            if not schema or not key or key in keys or not typed(item, schema["fields"], schema["required"]):
+                problems.append("%s needs a unique admission in its declared form" % group)
+                continue
+            keys.add(key)
+            report = place_of(row.get("Report", ""))
+            original = row.get("Original Goal", "")
+            current = row.get("Goal", "")
+            source = sources.get(report[0]) if report and not any(report[1:]) else None
+            if (not source or current not in plan["goals"] or not row.get("Basis") or not original
+                    or row.get("For Major") != str(major) or not agreed_before(entries, len(entries))):
+                problems.append("research admission needs a logged source, agreed goal, current major and basis: " + str(row))
+                continue
+            i, path, rep = source
+            source_major = entry_version(entries[i])[0]
+            if source_major >= major:
+                problems.append("an admission needs an original report from an earlier major version")
+                continue
+            if (row.get("Fingerprint") != fingerprint(rep["text"].splitlines()) or
+                    stamp_problems(root, text, JUDGMENT, entries[:i], path) or cold_parts_problems(rep, JUDGMENT)):
+                problems.append("unverified stamp or hand-back for " + report[0])
+                continue
+            if group == "Searches":
+                key = row.get("Search")
+                asked = next((s for s in rep["records"]["Searches"] if s.get("Search") == key), None)
+                if not asked or original not in names_of_text(asked.get("Goals")) or not asked.get("Snapshot"):
+                    problems.append("no attributable search %s for %s in %s" % (key, original, report[0]))
+                    continue
+                if "Rerun Report" in row or "Rerun Search" in row:
+                    rerun_place = place_of(row.get("Rerun Report", ""))
+                    rerun = sources.get(rerun_place[0]) if rerun_place and not any(rerun_place[1:]) else None
+                    found = next((s for s in rerun[2]["records"]["Searches"]
+                                  if s.get("Search") == row.get("Rerun Search")), None) if rerun else None
+                    parameters = ("Kind", "Query", "Exact")
+                    old_target, old_commit, old_paths = search_target(asked)
+                    expected_target = old_target
+                    if kept or frozen and found and search_target(found)[0] in (COMMITTED_FILES, COMMITTED_FIXTURES):
+                        expected_target = {CURRENT_FILES: COMMITTED_FILES, CURRENT_FIXTURES: COMMITTED_FIXTURES}.get(old_target, old_target)
+                    # Ranking Part records returned positions. A changed result count is expected on new ground.
+                    old_part = unquoted(asked.get("Ranking Part", "none"))
+                    new_part = unquoted(found.get("Ranking Part", "none")) if found else "none"
+                    if (not found or current not in names_of_text(found.get("Goals")) or
+                            entry_version(entries[rerun[0]])[0] != major or
+                            any(found.get(field) != asked.get(field) for field in parameters) or
+                            search_target(found) != (expected_target, old_commit, old_paths) or
+                            ("none" not in (old_part, new_part) and old_part.split()[:1] != new_part.split()[:1]) or
+                            cold_parts_problems(rerun[2], JUDGMENT) or
+                            stamp_problems(root, text, JUDGMENT, entries[:rerun[0]], rerun[1])):
+                        problems.append("the rerun must verify the original question and search scope for " + current)
+                        continue
+                    asked = dict(found, Search=key)
+                target, commit, narrowed = search_target(asked)
+                if not frozen:
+                    try:
+                        import search as searching
+                        ground = {CURRENT_FILES: COMMITTED_FILES, CURRENT_FIXTURES: COMMITTED_FIXTURES}.get(target, target) if kept else target
+                        snapshot = searching.snapshot(root, target=ground, commit=commit, paths=narrowed, verify_contents=True)
+                    except Exception as exc:
+                        problems.append("cannot verify search %s: %s" % (key, exc))
+                        continue
+                    if unquoted(asked.get("Snapshot", "")) != snapshot:
+                        problems.append("rerun search %s on the rebuilt ground and assess newly reached places for %s" % (key, current))
+                        continue
+                searches.append((report[0], dict(asked, Goals=current)))
+                renewed[report[0], original, current, key] = asked
+                continue
+            area = place_of(row.get("Area", ""))
+            assessment = next((a for a in rep["records"]["Read Assessments"] if place_of(a.get("Area", "")) == area), None)
+            identified = resolve_report_name(plan, "goal", original, report_version(rep))
+            record = identified[0] if identified else original
+            spellings = {original, current, identified[1] if identified else original} - {None}
+            later = any(source_major < m < major and a == area and spelling in spellings
+                        for (m, a, _), spelling in judged_names.items())
+            if not area or not assessment or later or eligible.get((source_major, area, record)) != report[0]:
+                problems.append("superseded or missing original verdict in " + report[0])
+                continue
+            key = (area, current)
+            verdict = next((v for v in assessment_verdicts(assessment) if v.get("Goal") == original), None)
+            impacts = set(names_of_text(row.get("Impact")))
+            joint = "Verdicts" not in assessment and len(names_of_text(assessment.get("Goals"))) > 1
+            if ("Attribution" in row) != joint:
+                problems.append("Attribution belongs only on an older joint verdict")
+                continue
+            if not verdict and original in names_of_text(assessment.get("Goals")):
+                quote = row.get("Attribution", "")
+                if quote and quote in assessment.get("Reason", ""):
+                    verdict = assessment
+            if (not verdict or not impacts or not impacts <= set(names_of_text(verdict.get("Impact"))) or
+                    ("Verdicts" in assessment and impacts != set(names_of_text(verdict.get("Impact")))) or key in seen):
+                problems.append("unattributed, duplicate or unsupported verdict for %s at %s" % (current, cite(area)))
+                continue
+            supporting = names_of_text(row.get("Searches"))
+            if supporting == ["none"]:
+                supported = directly_assigned(rep, area, original)
+            else:
+                originals = {s["Search"] for s in rep["records"]["Searches"]
+                             if original in names_of_text(s.get("Goals")) and search_reaches_area(s, area)}
+                supported = bool(originals) and set(supporting) == originals and all(
+                    search_reaches_area(renewed.get((report[0], original, current, k), {}), area) for k in originals)
+            if not supported:
+                problems.append("re-establish the direct assignment or supporting searches for %s at %s" % (current, cite(area)))
+                continue
+            digest = row.get("Evidence Fingerprint", "")
+            original_digest = evidence_marks(rep).get(area)
+            legacy_ground = not original_digest and any(
+                path == report[0] and search["Goals"] == current and search.get("Snapshot") == original_search.get("Snapshot")
+                and search_target(original_search)[0] in (CURRENT_FILES, COMMITTED_FILES)
+                and any(covers(p, area) or covers(area, p) for p in place_list(original_search.get("Places", "")))
+                for path, search in searches for original_search in rep["records"]["Searches"]
+                if search.get("Search") == original_search.get("Search"))
+            if (not re.fullmatch(r"[0-9a-f]{64}", digest) or not (original_digest == digest or legacy_ground)
+                    or not frozen and evidence_fingerprint(root, area, kept) != digest):
+                problems.append("the evidence has changed or cannot be verified for %s at %s" % (current, cite(area)))
+                continue
+            seen.add(key)
+            evidence[key] = impacts, report[0]
+    return evidence, searches, problems
+
+
+def fold_verdicts(plan, reports, evidence):
+    for path, rep in reports:
+        for assessment in rep["records"]["Read Assessments"]:
+            area = place_of(assessment.get("Area", ""))
+            if not area:
+                continue
+            for verdict in assessment_verdicts(assessment):
+                goal = resolve_report_name(plan, "goal", verdict.get("Goal"), report_version(rep))
+                if goal and goal[1]:
+                    evidence[area, goal[1]] = (set(names_of_text(verdict.get("Impact"))), path)
+
+
+def at_place(evidence, place):
+    """Most specific covering verdict, independently for each goal. Keep explicit none for shadowing."""
+    selected = {}
+    for (area, goal), verdict in evidence.items():
+        if covers(area, place) and (goal not in selected or covers(selected[goal][0], area)):
+            selected[goal] = (area, verdict)
+    return {goal: verdict for goal, (_, verdict) in selected.items()}
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+def verdict_lineage(design, text, plan, reports):
+    evidence, _, problems = admitted_research(design, text, plan)
+    fold_verdicts(plan, reports, evidence)
+    locations = {area for area, _ in evidence}
+    frame = {}
+    for item in records_read(frame_parts(text).get(AREAS)) or []:
+        fields = values_of(item)
+        if "Area" not in fields:
+            continue
+        place = place_of(str(record_types.value_of(fields["Area"])))
+        if not place:
+            continue
+        frame[place] = set(names_of(fields["Impact"]) or []) if "Impact" in fields else set()
+        sources = {}
+        raw = record_types.value_of(fields["Assessments"]) if "Assessments" in fields else []
+        for row in raw if isinstance(raw, list) else []:
+            source = as_record(row)
+            goal, path = source.get("Goal"), place_of(source.get("Report", ""))
+            if goal in sources or not path:
+                problems.append("duplicate or invalid Assessment Source for %s in %s" % (goal, cite(place)))
+            sources[goal] = path[0] if path else ""
+        expected = {g: v for g, v in at_place(evidence, place).items() if v[0] - {"none"}}
+        if place not in locations or not expected:
+            problems.append("no contributing verdict for assessed area " + cite(place))
+        if frame[place] != set().union(*(impact for impact, _ in expected.values())):
+            problems.append("combined Impact disagrees with the effective verdicts for " + cite(place))
+        if sources != {g: path for g, (_, path) in expected.items()}:
+            problems.append("Assessments must identify every contributing goal and original report for " + cite(place))
+    items = (section(text, "Out of Scope") or "") + "\n" + (section(text, IMPACT) or "")
+    left = {place_of("`%s`" % m) for m in re.findall(r"^\s*- \*\*[^\n]+?\*\*\s*`([^`]+)`", items, re.M)}
+    for place in locations:
+        impact = set().union(*(v[0] for v in at_place(evidence, place).values())) - {"none"}
+        if impact and place not in frame and not ("changes" in impact and place in left):
+            problems.append("effective verdict for %s needs a frame entry or a supported scope decision" % cite(place))
+    reached = set()
+    for step in plan["steps"]:
+        goals = {g for _, (parent, gs, _) in plan["objectives"].items() if parent == step["name"] for g in gs}
+        for place in named_places(str(record_types.value_of(step["fields"]["What"]))) if "What" in step["fields"] else []:
+            supported = set()
+            for area, impacts in frame.items():
+                if "changes" not in impacts or not covers(area, place):
+                    continue
+                if any("changes" in impact for g, (impact, _) in at_place(evidence, place).items() if g in goals):
+                    supported.add(area)
+            if not supported:
+                problems.append("step %s has no surviving change verdict for its goals at %s" % (step["name"], cite(place)))
+            reached.update(supported)
+    problems.extend("no step reaches the change at " + cite(p) for p, impacts in frame.items() if "changes" in impacts and p not in reached)
     return problems
 
 
@@ -2292,7 +2659,7 @@ def stamp_validation(value):
     if own_names(design) is None:
         return report("stamp-validation, not stamped", [(design.stem, NO_PLANS_FOLDER)])
     name, fields, _, text = read_design(design)
-    if validation(text, fields)[0] == "validated":
+    if validation(text, fields)[0] == "validated" and "Research Carried Forward" not in frame_parts(text):
         print("== stamp-validation\nalready validated, the stamp current: %s\n" % dict(fields)["Validated"])
         return 0
     # every check but the stamp's own absence, which this is about to write; the design's place in the workstack is
@@ -3049,12 +3416,17 @@ def goal_judgment_problems(rep, ctx):
         if basis != required:
             out.append((FORM_RULE, "Goal Comparison must read %s" % required))
     findings = {f.get("Finding"): f for f in rep["records"]["Findings"]}
+    plan = read_plan(ctx["design_text"])
     seen = set()
     for judgment in judgments:
         goal = judgment.get("Goal", "")
         if goal in seen:
             out.append((FORM_RULE, "repeated goal judgment for " + goal))
         seen.add(goal)
+        if (not logged and any(spelling == goal for (_, kind, _), events in plan["name_history"].items()
+                               if kind == "goal" for _, spelling in events)
+                and not resolve_report_name(plan, "goal", goal, version)):
+            out.append((FORM_RULE, "no historical binding for goal judgment " + goal))
         if expected is not None and (goal not in expected or judgment.get("Wording") != expected[goal]):
             out.append((FORM_RULE, "unrecognized goal or wording for " + goal))
         for question in ("Outcome Only", "Genuine Change"):
@@ -3130,6 +3502,10 @@ def form_problems(rep, ctx, types, parts):
     # written with
     keys = [f["key"] for f in rep["blocks"].get("Reading", [])]
     want = [READ_VERSION, REVIEW_READING if review else OWN_READING]
+    if "Assignments" in keys or "Read Assessments" in held and reviewer:
+        if reviewer or "Research Scope" in keys:
+            want.append("Research Scope")
+        want.append("Assignments")
     reading = "Reading" in held and at["Reading"] not in taken_up
     if reading and keys != want and not (ctx.get("logged") and keys == want[1:]):
         out.append((rule("Reading"), constructs.block_refusal("its Reading", keys, want, want, owner="its form")))
@@ -3197,34 +3573,23 @@ def form_problems(rep, ctx, types, parts):
                 require(cond, where + "'s Possible Fix", fix, "Fix", fix.get("Kind") == "tactical fix", "where its Kind is tactical fix")
                 require(cond, where + "'s Possible Fix", fix, "Delivers", fix.get("Kind") == "revision", "where its Kind is revision")
     out += [(rule("Findings"), c) for c in cond]
-    # a Read Assessment's Impact, a list of the members of Read Assessment Impacts: `none` alone, or one or both others
     members = impact_members()[0]
-    for a in own["Read Assessments"]:
-        if "Impact" not in a:  # a record wanting its Impact is out of its type, reported with the record's form
-            continue
-        impact = names_of_text(a["Impact"])
-        if not impact or any(i not in members for i in impact) or len(set(impact)) != len(impact) \
-                or ("none" in impact and len(impact) > 1):
-            out.append((rule("Read Assessments"), "line %d, Read Assessment %s's Impact is not a list holding none alone, "
-                        "or one or both of %s, one to an item" % (a["_line"] + 1, a.get("Area", ""),
-                                                                   " and ".join(m for m in members if m != "none"))))
-    # a Read Assessment's Goals, and a Search's: each item a goal's Name the design holds. A Search written before its
-    # record held a Kind holds its Goals in a report of research alone, as it was written. One written in the form
-    # names its goals whoever recorded it, or `none` alone where it was made for a check, a finding or a defect naming
-    # no goal of the design
-    cond = []
-    for r in own["Read Assessments"]:
-        where = "line %d, Read Assessment %s" % (r["_line"] + 1, r.get("Area", ""))
-        require(cond, where, r, "Goals", True, "of every Read Assessment")
-        cond += ["%s's Goals name %s, which is no design goal's Name" % (where, g)
-                 for g in names_of_text(r.get("Goals", "")) if g not in ctx["goals"]]
-    out += [(rule("Read Assessments"), c) for c in cond]
+    plan = read_plan(ctx["design_text"])
+    for assessment in own["Read Assessments"]:
+        area = assessment.get("Area", "")
+        for verdict in assessment_verdicts(assessment):
+            goal = verdict.get("Goal", "")
+            if not resolve_report_name(plan, "goal", goal, report_version(rep)):
+                out.append((rule("Read Assessments"), "%s's Goals name %s, which is no design goal's Name" % (area, goal)))
+            impact = names_of_text(verdict.get("Impact", ""))
+            if not impact or set(impact) - set(members) or len(set(impact)) != len(impact) or "none" in impact and len(impact) > 1:
+                out.append((rule("Read Assessments"), "%s for %s: Impact is not a list holding none alone or one or both of applies and changes" % (area, goal)))
     cond = []
     for s in own["Searches"]:
         where = "line %d, Search %s" % (s["_line"] + 1, s.get("Search", ""))
         named = names_of_text(s.get("Goals", ""))
         if logged_form(s):
-            require(cond, where, s, "Goals", bool(recs["Read Assessments"]), "where it stands in a report of research")
+            require(cond, where, s, "Goals", research_report(rep), "where it stands in a report of research")
         else:
             cond += search_form_problems(s, where)
             if named == ["none"]:
@@ -3234,7 +3599,8 @@ def form_problems(rep, ctx, types, parts):
                 continue
             if "none" in named:
                 cond.append("%s's Goals hold none beside a goal, where none stands alone" % where)
-        cond += ["%s's Goals name %s, which is no design goal's Name" % (where, g) for g in named if g not in ctx["goals"] and g != "none"]
+        cond += ["%s's Goals name %s, which is no design goal's Name" % (where, g)
+                 for g in named if g != "none" and not resolve_report_name(plan, "goal", g, report_version(rep))]
     out += [(rule("Searches"), c) for c in cond]
     cond = []
     for t in own["Traces"]:
@@ -3394,8 +3760,14 @@ def justified_problems(rep, ctx):
         if named is not None:
             for key in ("Justifying Goals", "Justifying Rules"):
                 require(cond, where, s, key, key in named, "where its Required By names the %s" % key.split()[1].lower())
-        out += [(rule, "%s's Justifying Goals name %s, which is no design goal's Name" % (where, g))
-                for g in names_of_text(s.get("Justifying Goals", "")) if g not in ctx["goals"]]
+        plan = read_plan(ctx["design_text"])
+        entries = ctx["entries"]
+        # The builder writes the settlement after hand-back. The log position preserves its version at entry.
+        own = next((i for i, (kind, n, _) in enumerate(entries) if "%s-%d" % (kind, n) == ctx["entry"]), len(entries))
+        settled_at = design_version(entries[:own], steer_changes(ctx["design_text"]))
+        out += [(rule, "%s's Justifying Goals name %s, which is no design goal's Name at settlement" % (where, g))
+                for g in names_of_text(s.get("Justifying Goals", ""))
+                if not resolve_report_name(plan, "goal", g, settled_at)]
         # a Fix Authority held only where the finding is kept, a dropped finding having no fix
         require(cond, where, s, "Fix Authority", s.get("Verdict") != "dropped", "where its Verdict is other than dropped")
         why = users_call(s, rep, ctx["report_rel"], ctx["kind"])
@@ -3850,7 +4222,7 @@ def serves_no_goal(s, rep, ctx):
     """Whether a Search may hold `none` in its Goals: a reviewer's, one in the report of an audit's triage, or one a
     tactical fix's Proposed Change names where each Finding its Cause settles names no goal in its Affected Goals. A
     Search in a report of research never may."""
-    if rep["records"].get("Read Assessments"):
+    if research_report(rep):
         return False
     key = s.get("Search", "")
     if ctx["kind"] in AUDITS or (reviewer_keys(rep) and key.startswith(reviewer_keys(rep))):
@@ -3970,7 +4342,7 @@ def exact_owed(s, rep):
     same = lambda a, b: unquoted(a.get("Kind", "")) == unquoted(b.get("Kind", "")) and unquoted(a.get("Query", "")) == unquoted(b.get("Query", ""))
     if any(n is s for n in named) or (search_target(s)[0] == CURRENT_FIXTURES and any(same(n, s) for n in named)):
         return "a round's tactical fix's", True
-    if rep["records"].get("Read Assessments"):
+    if research_report(rep):
         return "research's", False
     return "the builder's, a reviewer's or another cold agent's own", False
 
@@ -3989,7 +4361,7 @@ def search_problems(rep, ctx):
     refuses its report. A Search by meaning is never run. A Search logged holding a Pattern is read as it was before
     the record held a Kind, its Pattern run over its ground and its matches held to its Places, a research's held here
     to nothing."""
-    out, research = [], bool(rep["records"].get("Read Assessments"))
+    out, research = [], research_report(rep)
     for s in rep["records"]["Searches"]:
         key = s.get("Search", "")
         if s["_line"] in ctx["taken_up"]:
@@ -4064,18 +4436,76 @@ def reads_assessed_problems(rep, ctx):
     research-covers-its-matches. The Reads and the Read Assessments are a cold agent's, held as its report is handed
     back and as it is taken up, and by no check after, where ctx["taken_up"] gives their lines."""
     assessed = [a for a in rep["records"]["Read Assessments"] if a["_line"] not in ctx["taken_up"]]
-    if not assessed:
+    fields = {f["key"]: record_types.value_of(f) for f in rep["blocks"].get("Reading", [])}
+    if ctx["taken_up"] or not assessed and "Assignments" not in fields:
         return []
-    areas = [p for p in (place_of(a.get("Area", "")) for a in assessed) if p]
-    reads = place_list(next((record_types.value_of(f) for f in rep["blocks"].get("Reading", []) if f["key"] == OWN_READING), ""))
+    reads = place_list(fields.get(OWN_READING, ""))
+    assignments = {}
     out = []
-    places = [(p, "its Reads hold") for p in reads]
-    seen = set()
-    for place, how in places:
-        if place[0] == ctx["design_rel"] or place_key(place) in seen or covered(areas, place):
+    rule = ctx["rule"]("Read Assessments")
+    direct = fields.get("Assignments", "")
+    if not isinstance(direct, list) and str(direct).strip("\x60") != "none":
+        out.append((rule, "research Reading must give the assigned places and goals"))
+    for item in direct if isinstance(direct, list) else []:
+        rec = as_record(item)
+        place = place_of(rec.get("Place", ""))
+        goals = names_of_text(rec.get("Goals", ""))
+        if not place or not goals or place in assignments or len(goals) != len(set(goals)):
+            out.append((rule, "invalid or duplicate direct research assignment"))
             continue
-        seen.add(place_key(place))
-        out.append((ctx["rule"]("Read Assessments"), "%s, a place %s, lies within no Read Assessment's Area" % (cite(place), how)))
+        assignments[place] = set(goals)
+    plan = read_plan(ctx["design_text"])
+    named_goals = set(plan["goals"])
+    prior = research_indexes(ctx["design_path"], ctx["entries"], binding(ctx["entries"], ctx["design_path"]))
+    first_sweep = not prior and not major_starts(ctx["entries"])
+    scope = fields.get("Research Scope")
+    if scope and scope not in ("initial sweep", "focused research"):
+        out.append((rule, "Research Scope must identify the initial sweep or focused research"))
+    if first_sweep and scope == "focused research":
+        out.append((rule, "Research Scope must identify the first sweep as initial sweep"))
+    initial = first_sweep or scope == "initial sweep"
+    for p, goals in assignments.items():
+        if p not in reads:
+            out.append((rule, "the assigned place %s is missing from Reads" % cite(p)))
+        if initial and goals != named_goals:
+            out.append((rule, "the initial assignment for %s must cover every agreed goal" % cite(p)))
+    matches = {}
+    for search in rep["records"]["Searches"]:
+        goals = set(names_of_text(search.get("Goals", ""))) - {"none"}
+        if initial and goals:
+            goals = named_goals
+        for p in place_list(search.get("Places", "")):
+            matches.setdefault(p, set()).update(goals)
+    areas = {}
+    for a in assessed:
+        p = place_of(a.get("Area", ""))
+        if p:
+            if p[2]:
+                out.append((rule, "a Read Assessment Area must be a file or section: " + cite(p)))
+            goals = [v.get("Goal", "") for v in assessment_verdicts(a)]
+            if p in areas or len(set(goals)) != len(goals):
+                out.append((rule, "duplicate verdict for %s" % cite(p)))
+            areas[p] = set(goals)
+            assigned = set().union(*(gs for where, gs in assignments.items() if covers(where, p)))
+            for hit, search_goals in matches.items():
+                if covers((hit[0], hit[1], None), p):
+                    assigned.update(search_goals)
+            for g in sorted(set(goals) - assigned):
+                out.append((rule, "%s has an unassigned verdict for %s" % (cite(p), g)))
+    for p in reads:
+        if p[0] == ctx["design_rel"]:
+            continue
+        if not any(covers(area, p) for area in areas):
+            out.append((rule, "%s, a place its Reads hold, lies within no Read Assessment's Area" % cite(p)))
+        if p not in assignments and p not in matches and not any(covers(p, hit) for hit in matches):
+            out.append((rule, "%s has no assigned goals" % cite(p)))
+    # Search matches can be shared between reports. Direct reads must be answered in this hand-back.
+    for p, assigned in assignments.items():
+        if p[0] == ctx["design_rel"] or p not in reads and not covered(areas, p):
+            continue
+        for goal in sorted(assigned):
+            if not any(covers(area, p) and goal in goals for area, goals in areas.items()):
+                out.append((rule, "%s lacks a verdict for %s" % (cite(p), goal)))
     return out
 
 
@@ -4102,8 +4532,16 @@ def anchor_problems(rep, ctx):
                     if f.get("Finding") in (j.get("Outcome Only"), j.get("Genuine Change"))}
         for key, kind in ANCHORS.items():
             historical = recorded if key == "Affected Goals" and (comparison == REVIEWER_ACCOUNT or ctx.get("logged")) else set()
-            out += [(rule, "%s's %s names %s, which the design %s does not hold" % (where, key, n, ctx["design"]))
-                    for n in named[key] if n not in plan[kind] and n not in historical]
+            for n in named[key]:
+                if kind == "outcomes":
+                    identified = n in plan[kind]
+                else:
+                    identified = resolve_report_name(plan, kind[:-1], n, report_version(rep))
+                    if not identified and n in historical:
+                        identified = not any(n == spelling for (_, k, _), events in plan["name_history"].items()
+                                             if k == kind[:-1] for _, spelling in events)
+                if not identified:
+                    out.append((rule, "%s's %s names %s, which the design %s does not hold" % (where, key, n, ctx["design"])))
     return out
 
 
@@ -4250,7 +4688,7 @@ def round_judgments(design, entries, recorded=None):
         except (OSError, UnicodeError) as exc:
             problems.append(f"cannot read judgment reference {key}: {exc}")
             continue
-        if rep["records"]["Read Assessments"]:
+        if research_report(rep):
             if recorded is not None:
                 problems.append(f"judgment reference {key} names research settled on its own")
             continue
@@ -4697,7 +5135,8 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
         """-> the Area of each Read Assessment in the report of a handed-off judgment the design's log names, read once."""
         if not held:
             # the research of the current major version alone stands
-            held.append([p for k, m, _ in (entries[i] for i in binding(entries, design)) if k == JUDGMENT
+            admitted, _, _ = admitted_research(design, design_text, read_plan(design_text))
+            held.append([p for p, _ in admitted] + [p for k, m, _ in (entries[i] for i in binding(entries, design)) if k == JUDGMENT
                          for a in load_report(design, k, m)["records"]["Read Assessments"]
                          for p in [place_of(a.get("Area", ""))] if p])
         return held[0]
@@ -4808,10 +5247,30 @@ def earlier_paths(rep):
     return {p[0] for p in place_list(value)}
 
 
+def research_report(rep):
+    return bool(rep["records"].get("Read Assessments") or
+                any(f["key"] == "Assignments" for f in rep["blocks"].get("Reading", [])))
+
+
 def research_indexes(design, entries, among):
     """-> the indexes among `among` of the `handed-off-judgment` entries whose reports hold Read Assessments, research."""
-    return [i for i in among if entries[i][0] == JUDGMENT
-            and load_report(design, entries[i][0], entries[i][1])["records"]["Read Assessments"]]
+    indices = []
+    for i in among:
+        kind, n, _ = entries[i]
+        if kind == JUDGMENT:
+            rep = load_report(design, kind, n)
+            if research_report(rep):
+                indices.append(i)
+    return indices
+
+
+def assessment_verdicts(assessment):
+    """Older joint reasons require explicit attribution before they can supply a goal's verdict."""
+    verdicts = assessment.get("Verdicts")
+    if isinstance(verdicts, list):
+        return [v for v in verdicts if isinstance(v, dict)]
+    goals = names_of_text(assessment.get("Goals", ""))
+    return [dict(assessment, Goal=goals[0])] if len(goals) == 1 else []
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
@@ -4827,13 +5286,25 @@ def cause_problems(rep, ctx, design, entries, named):
     if ctx["kind"] != JUDGMENT or not rep["records"]["Read Assessments"]:
         return []
     root, by_area = ctx["root"], {}
+    plan = read_plan(ctx["design_text"])
+    admitted, _, _ = admitted_research(design, ctx["design_text"], plan)
+    for (area, name), (_, source) in admitted.items():
+        for i, (k, n, _) in enumerate(entries):
+            if k == JUDGMENT and rel_to(report_file(design, k, n), root) == source:
+                identity = resolve_report_name(plan, "goal", name, report_version(rep))
+                if identity:
+                    by_area[place_key(area), identity[0]] = [(i, source, load_report(design, k, n))]
+                break
     for i in research_indexes(design, entries, binding(entries, design)):
         k, n, _ = entries[i]
         erep = load_report(design, k, n)
         for a in erep["records"]["Read Assessments"]:
             p = place_of(a.get("Area", ""))
             if p:
-                by_area.setdefault(place_key(p), []).append((i, rel_to(report_file(design, k, n), root), erep))
+                for verdict in assessment_verdicts(a):
+                    identity = resolve_report_name(plan, "goal", verdict.get("Goal"), report_version(erep))
+                    if identity:
+                        by_area[place_key(p), identity[0]] = [(i, rel_to(report_file(design, k, n), root), erep)]
     out = []
 
     def why_not(cause, i, epath, erep):
@@ -4863,13 +5334,17 @@ def cause_problems(rep, ctx, design, entries, named):
             return "names a finding of %s, which %s could have weighed, its Earlier Reports naming it" % (fpath, epath)
         return None
 
-    for a in rep["records"]["Read Assessments"]:
+    pairs = [(area, v) for area in rep["records"]["Read Assessments"] for v in assessment_verdicts(area)]
+    for a, verdict in pairs:
         p = place_of(a.get("Area", ""))
-        earlier = by_area.get(place_key(p), []) if p else []
+        identity = resolve_report_name(plan, "goal", verdict.get("Goal"), report_version(rep))
+        earlier = by_area.get((place_key(p), identity[0]), []) if p and identity else []
         if not earlier:
+            if ASSESSED_AGAIN_FOR in verdict:
+                out.append((ctx["rule"]("Read Assessments"), "a first verdict cannot name a replacement cause"))
             continue
         where = "Read Assessment %s" % cite(p)
-        cause = a.get(ASSESSED_AGAIN_FOR, "").strip().strip("`")
+        cause = verdict.get(ASSESSED_AGAIN_FOR, "").strip().strip("`")
         if not cause:
             out.append((CAUSE_RULE, "%s assesses again an Area %s already assess%s, and names no cause in its %s"
                         % (where, ", ".join(e[1] for e in earlier), "es" if len(earlier) == 1 else "", ASSESSED_AGAIN_FOR)))
@@ -4905,8 +5380,11 @@ def union_coverage_problems(root, design, design_text, entries, ctx=None, among=
     idx = research_indexes(design, entries, binding(entries, design)) if among is None else among
     reports = [(rel_to(report_file(design, entries[i][0], entries[i][1]), root),
                 load_report(design, entries[i][0], entries[i][1])) for i in idx]
-    if not reports:
-        return []
+    plan = read_plan(design_text)
+    evidence, renewed, issues = admitted_research(design, design_text, plan)
+    if not reports and not renewed:
+        return [(RESEARCH_COVERS_RULE, issue) for issue in issues]
+    fold_verdicts(plan, reports, evidence)
     if ctx is None:
         fields = dict(read_design(design)[1])
         kept = [] if over_applied(entries) else kept_changes(root, design_text)
@@ -4914,10 +5392,10 @@ def union_coverage_problems(root, design, design_text, entries, ctx=None, among=
                                        re.findall(r"`([^`]+)`", fields.get("Target", "")), kept),
                "kept": bool(kept), "root": root,
                "steps": step_lines(design_text), "design_rel": rel_to(design, root)}
-    areas = [p for _, rep in reports for a in rep["records"]["Read Assessments"] for p in [place_of(a.get("Area", ""))] if p]
-    out, seen = [], set()
-    for path, rep in reports:
-        for s in rep["records"]["Searches"]:
+    out, seen = [(RESEARCH_COVERS_RULE, issue) for issue in issues], set()
+    historical = [(path, rep, rep["records"]["Searches"]) for path, rep in reports]
+    for path, rep, searches in historical + [(path, None, [search]) for path, search in renewed]:
+        for s in searches:
             if logged_form(s):
                 matched = search_matches(s, ctx)
                 gave, verb = [] if isinstance(matched, re.error) else matched, "matches in"
@@ -4931,11 +5409,16 @@ def union_coverage_problems(root, design, design_text, entries, ctx=None, among=
                     out.append((RESEARCH_COVERS_RULE, "Search %s of %s cannot be run: %s" % (s.get("Search", ""), path, why)))
                 gave, verb = places or [], "gives"
             for p in gave:
-                if p[0] == ctx["design_rel"] or covered(areas, p) or place_key(p) in seen:
+                if p[0] == ctx["design_rel"]:
                     continue
-                seen.add(place_key(p))
-                out.append((RESEARCH_COVERS_RULE, "Search %s of %s %s %s, which no binding research report's "
-                            "Read Assessment's Area covers" % (s.get("Search", ""), path, verb, cite(p))))
+                for name in names_of_text(s.get("Goals")):
+                    resolved = resolve_report_name(plan, "goal", name, report_version(rep)) if rep else (name, name)
+                    goal = resolved[1] if resolved else name
+                    if not goal or goal in at_place(evidence, p) or (place_key(p), goal) in seen:
+                        continue
+                    seen.add((place_key(p), goal))
+                    out.append((RESEARCH_COVERS_RULE, "Search %s of %s %s %s, which no binding research report's "
+                                "Read Assessment's Area covers for %s" % (s.get("Search", ""), path, verb, cite(p), goal)))
     return out
 
 
@@ -4970,17 +5453,21 @@ def goals_searched_problems(root, design, design_text, entries, among=None, file
     entries read, else every binding research report; files, given by a test, the operative files asked of."""
     idx = research_indexes(design, entries, binding(entries, design)) if among is None else among
     reports = [load_report(design, entries[i][0], entries[i][1]) for i in idx]
-    if not reports:
+    plan = read_plan(design_text)
+    _, renewed, _ = admitted_research(design, design_text, plan)
+    if not reports and not renewed and (not major_starts(entries) or not agreed_before(entries, len(entries))):
         return []
     asked = {}
-    for rep in reports:
-        for s in rep["records"]["Searches"]:
+    for rep, searches in [(r, r["records"]["Searches"]) for r in reports] + [(None, [s]) for _, s in renewed]:
+        for s in searches:
             kind = unquoted(s.get("Kind", ""))
             target, commit, narrowed = search_target(s)
             if logged_form(s) or kind not in dict(COVERING_KINDS) or target not in (CURRENT_FILES, COMMITTED_FILES) or commit:
                 continue
             for goal in names_of_text(s.get("Goals", "")):
-                asked.setdefault((goal, kind), []).append([n.rstrip("/") for n in narrowed])
+                identified = resolve_report_name(plan, "goal", goal, report_version(rep)) if rep else (goal, goal)
+                if identified and identified[1]:
+                    asked.setdefault((identified[1], kind), []).append([n.rstrip("/") for n in narrowed])
     out, held = [], None
     for goal in read_plan(design_text)["goals"]:
         for kind, how in COVERING_KINDS:
@@ -5671,7 +6158,31 @@ def check_handed_back(value):
     design_text = read(design).replace("\r\n", "\n")
     rep = read_report(read(Path(value)))
     ctx = report_context(root, design, design_text, kind, n, log_entries(design_text), reviewer=True)
-    return report("check-handed-back " + rel_to(value, root), handed_back_problems(root, design, kind, n, value))
+    issues = handed_back_problems(root, design, kind, n, value)
+    if not issues and rep["records"]["Read Assessments"]:
+        show_replacements(design, design_text, rep, rel_to(value, root))
+    return report("check-handed-back " + rel_to(value, root), issues)
+
+
+def show_replacements(design, text, candidate, path):
+    plan = read_plan(text)
+    evidence, _, _ = admitted_research(design, text, plan)
+    entries = log_entries(text)
+    reports = [(rel_to(report_file(design, entries[i][0], entries[i][1]), repo_root()),
+                load_report(design, entries[i][0], entries[i][1])) for i in binding(entries, design) if entries[i][0] == JUDGMENT]
+    fold_verdicts(plan, reports, evidence)
+    previous = evidence.copy()
+    fold_verdicts(plan, [(path, candidate)], evidence)
+    for (area, goal), (impact, report_path) in evidence.items():
+        before = previous.get((area, goal))
+        if before and before != (impact, report_path):
+            print("%s for %s: %s in %s -> %s in %s" % (
+                cite(area), goal, ", ".join(sorted(before[0])), before[1], ", ".join(sorted(impact)), report_path))
+    for area in {a for a, _ in evidence}:
+        old = set().union(*(v[0] for v in at_place(previous, area).values())) - {"none"}
+        new = set().union(*(v[0] for v in at_place(evidence, area).values())) - {"none"}
+        if old - new:
+            print("%s loses %s" % (cite(area), ", ".join(sorted(old - new))))
 
 
 def handed_back_problems(root, design, kind, n, value):
@@ -5719,7 +6230,15 @@ def fingerprint(lines):
     return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
 
 
-def hand_back_part(text, kind):
+EVIDENCE_MARK = re.compile(r"^- Evidence for (`[^`]+`): ([0-9a-f]{64})$")
+
+
+def evidence_marks(rep):
+    lines = part_texts(rep["text"]).get(HAND_BACK, [])
+    return {place_of(match[1]): match[2] for line in lines if (match := EVIDENCE_MARK.fullmatch(line))}
+
+
+def hand_back_part(text, kind, root=None, kept=()):
     """-> the Hand-back part's lines for a report as its cold agent handed it back: a fingerprint of each part it wrote,
     in the report's order, a review's Searches with the count of the lines it covers."""
     out = ["## " + HAND_BACK, ""]
@@ -5730,6 +6249,12 @@ def hand_back_part(text, kind):
             out.append("- %s: %s, %d lines" % (p, fingerprint(lines), len(lines)))
         else:
             out.append("- %s: %s" % (p, fingerprint(lines)))
+    if kind == JUDGMENT and root is not None:
+        for assessment in read_report(text)["records"]["Read Assessments"]:
+            area = place_of(assessment.get("Area", ""))
+            digest = evidence_fingerprint(root, area, kept) if area else None
+            if digest:
+                out.append("- Evidence for %s: %s" % (cite(area), digest))
     return out
 
 
@@ -5788,7 +6313,8 @@ def cold_parts_problems(rep, kind):
                                   "--take-up-report before the builder writes its parts")]
     lines = [line.strip() for line in texts[HAND_BACK][1:] if line.strip()]
     held = {m["part"] for m in map(FINGERPRINT.match, lines) if m}
-    out = [(COLD_PARTS_KEPT, "a Hand-back line that is no part's fingerprint: " + line) for line in lines if not FINGERPRINT.match(line)]
+    out = [(COLD_PARTS_KEPT, "a Hand-back line that is no part's fingerprint: " + line) for line in lines
+           if not FINGERPRINT.match(line) and not (kind == JUDGMENT and EVIDENCE_MARK.fullmatch(line))]
     out += unmatched_cold_parts(texts)
     for p in texts:
         if p in REVIEWER_PARTS and p not in held and not (p == SEARCHES_PART and kind in REVIEWS):
@@ -5847,11 +6373,21 @@ def take_up_report(value):
                          "folder, .ai/tmp/<skill-name>/<design>/reports/<kind>/{n}.md: %s\n" % value)
         return 2
     design, kind, n = found
+    existing = read_report(read(Path(value)))
+    if kind == JUDGMENT and research_report(existing) and HAND_BACK in dict(existing["parts"]):
+        problems = cold_parts_problems(existing, kind)
+        if not problems and "Settlement" not in dict(existing["parts"]):
+            show_replacements(design, read(design), existing, rel_to(value, root))
+            return report("take-up-report " + rel_to(value, root), [])
     problems = handed_back_problems(root, design, kind, n, value)
     if problems:
         return report("take-up-report, not taken up " + rel_to(value, root), problems)
     text = read(Path(value)).replace("\r\n", "\n").rstrip("\n")
-    Path(value).write_text(text + "\n\n" + "\n".join(hand_back_part(text, kind)) + "\n", encoding="utf-8")
+    candidate = read_report(text)
+    if candidate["records"]["Read Assessments"]:
+        show_replacements(design, read(design), candidate, rel_to(value, root))
+    kept = kept_changes(root, read(design)) if kind == JUDGMENT else []
+    Path(value).write_text(text + "\n\n" + "\n".join(hand_back_part(text, kind, root, kept)) + "\n", encoding="utf-8")
     return report("take-up-report " + rel_to(value, root), [])
 
 
