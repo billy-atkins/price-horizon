@@ -11,10 +11,13 @@ and so always within the run's folder, and reads the model's files from where it
 which are no run's output. A test file takes these names by `from search_set import ...`, the name this file is
 registered under as the runner reads it.
 """
+import json
 import os
 import re
 import subprocess
 import sys
+import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -178,6 +181,199 @@ def shared(request, run_folder):
         folder.rmdir()
     except OSError:
         pass
+
+
+# What the tests of the serving process share. A test holds the serving process over a project it wrote, naming that
+# project as the one served: its process owns the serving process, and its teardown disposes of it (`served`). Its
+# bounds are shortened, so a process lost or never ready is found in seconds. Searches made at once are made by
+# searcher processes of the test's own, each calling the search's code directly (`Serving.searcher`).
+
+# where the served project's fixtures stand in it: the heron project, the seven wading birds a search by meaning ranks,
+# a fixture file of the project's own kept tests, and the long run of one letter a pattern takes long to match
+SERVED = dict(HERON, **{"seven-wading-birds": "specs/birds.md", "herons-text-holding-a-sentence-of-the-reeds": spec_text.FIXTURES + "/herons.md",
+                        "a-long-run-of-one-letter": "specs/letters.md"})
+READS_SERVED = [pytest.mark.reads("search-heron-project.md", *HERON, "seven-wading-birds", "herons-text-holding-a-sentence-of-the-reeds"),
+                pytest.mark.reads("search-served.md", "a-long-run-of-one-letter")]
+SHORT = {"LIVE": 2, "READY": 20, "KEEP": 5, "STAND": 5, "POLL": 1, "TRIES": 3, "STARTS": 2}
+RUN_OF_ONE_LETTER = 64   # the letters a of the long run, after which the line holds another letter
+
+
+def slow(letters):
+    """-> a pattern taking a time doubling with each letter of the long run it is left to match, the run then failing
+    to end its line: some twenty letters take a moment, some twenty-seven seconds, and sixty never end."""
+    return r"^a{%d}(a+)+$" % (RUN_OF_ONE_LETTER - letters)
+
+
+SEARCHER = r"""
+import json, os, sys
+sys.path.insert(0, sys.argv[1])
+import search
+given = json.loads(sys.argv[2])
+for name, value in given["bounds"].items():
+    setattr(search, name, value)
+owner = os.getpid() if given["owner"] == "self" else given["owner"]
+asked = search.search_of(given["root"], target=given["target"], paths=given["paths"], project=given["project"], owner=owner)
+try:
+    found = getattr(asked, given["call"])(*given["args"])
+    said = {"places": [str(p) for p in getattr(found, "places", [found])], "served": getattr(found, "served", None)}
+except Exception as e:
+    said = {"error": type(e).__name__, "said": str(e)}
+print(json.dumps(said), flush=True)
+"""
+
+
+class Serving:
+    """The serving processes and the searcher processes of one test, each ended as the test ends."""
+
+    def __init__(self):
+        self.roots, self.searchers = [], []
+
+    def __call__(self, root, owner=None):
+        """-> the SDK's search over a project the test wrote, named as the one served, its serving process the test's."""
+        self.roots.append(Path(root))
+        return search.search_of(root, project=root, owner=owner or os.getpid())
+
+    def searcher(self, root, call, *args, target=None, paths=None, served=True, owner=None):
+        """-> a searcher process asking one search of a project, by the search's code called directly, the project
+        named as the one served unless told not to; the serving process it starts owned by the test unless `owner`
+        is "self", the searcher itself."""
+        given = {"root": str(root), "call": call, "args": list(args), "target": target or search.CURRENT_OPERATIVE, "paths": paths,
+                 "project": str(root) if served else None, "owner": owner or os.getpid(), "bounds": {n: getattr(search, n) for n in search.BOUNDS}}
+        if served:
+            self.roots.append(Path(root))
+        started = subprocess.Popen([sys.executable, "-B", "-c", SEARCHER, str(LIB), json.dumps(given)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.searchers.append(started)
+        return started
+
+    def end(self):
+        for started in self.searchers:
+            if started.poll() is None:
+                end_tree(started.pid)
+            started.communicate()
+        for root in self.roots:
+            search.dispose(root)
+
+
+@pytest.fixture
+def served(work, monkeypatch):
+    """-> a Serving: the bounds shortened, and every serving process and searcher process the test started ended as
+    it ends, before its folder is cleared."""
+    for name, value in SHORT.items():
+        monkeypatch.setattr(search, name, value)
+    held = Serving()
+    yield held
+    held.end()
+
+
+def answer_of(started, seconds=120):
+    """-> what a searcher process printed of its search: its places and how it was served, or its error."""
+    out, _ = started.communicate(timeout=seconds)
+    return json.loads(out.decode("utf-8").strip().splitlines()[-1])
+
+
+def live(root):
+    """-> the liveness answer of the process serving a project, or None where none answers."""
+    address = search.read_address(Path(root) / search.PROCESS)
+    try:
+        status, _, body = search._request(address, "GET", "/health/live") if address else (None, None, None)
+    except search.ANSWERED_NOT:
+        return None
+    return body if status == 200 else None
+
+
+def until(holds, seconds=60, every=0.05):
+    """-> once `holds()` is true, waiting up to the seconds given; a test failing where it never comes."""
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        found = holds()
+        if found:
+            return found
+        time.sleep(every)
+    raise AssertionError("waited %s seconds for what never came" % seconds)
+
+
+def run_record(root):
+    """-> the run record of the process serving a project, or {}."""
+    address = search.read_address(Path(root) / search.PROCESS)
+    return (search.read_run(Path(root) / search.PROCESS, address["pid"]) or {}) if address else {}
+
+
+class Asking(threading.Thread):
+    """A search asked in a thread of the test's own process, so the test acts while it waits: its answer or its error."""
+
+    def __init__(self, ask):
+        super().__init__(daemon=True)
+        self.ask, self.found, self.error = ask, None, None
+        self.start()
+
+    def run(self):
+        try:
+            self.found = self.ask()
+        except Exception as e:
+            self.error = e
+
+    def answer(self, seconds=120):
+        self.join(seconds)
+        assert not self.is_alive(), "the search never answered"
+        return self.found
+
+
+def parents():
+    """-> {process id: its parent's id} of every process the system runs."""
+    if os.name == "nt":
+        import ctypes
+        from ctypes import wintypes
+
+        class Entry(ctypes.Structure):
+            _fields_ = [("dwSize", wintypes.DWORD), ("cntUsage", wintypes.DWORD), ("th32ProcessID", wintypes.DWORD), ("th32DefaultHeapID", ctypes.c_void_p),
+                        ("th32ModuleID", wintypes.DWORD), ("cntThreads", wintypes.DWORD), ("th32ParentProcessID", wintypes.DWORD),
+                        ("pcPriClassBase", ctypes.c_long), ("dwFlags", wintypes.DWORD), ("szExeFile", ctypes.c_wchar * 260)]
+        k = ctypes.WinDLL("kernel32", use_last_error=True)
+        k.CreateToolhelp32Snapshot.argtypes, k.CreateToolhelp32Snapshot.restype = (wintypes.DWORD, wintypes.DWORD), wintypes.HANDLE
+        k.Process32FirstW.argtypes = k.Process32NextW.argtypes = (wintypes.HANDLE, ctypes.POINTER(Entry))
+        k.CloseHandle.argtypes = (wintypes.HANDLE,)
+        snap, entry, out = k.CreateToolhelp32Snapshot(0x2, 0), Entry(), {}
+        entry.dwSize = ctypes.sizeof(Entry)
+        more = k.Process32FirstW(snap, ctypes.byref(entry))
+        while more:
+            out[entry.th32ProcessID] = entry.th32ParentProcessID
+            more = k.Process32NextW(snap, ctypes.byref(entry))
+        k.CloseHandle(snap)
+        return out
+    if Path("/proc/self/stat").is_file():
+        out = {}
+        for stat in Path("/proc").glob("[0-9]*/stat"):
+            try:
+                text = stat.read_text()
+            except OSError:
+                continue
+            out[int(stat.parent.name)] = int(text[text.rindex(")") + 2:].split()[1])
+        return out
+    listed = subprocess.run(["ps", "-A", "-o", "pid=,ppid="], capture_output=True, text=True).stdout.split()
+    return {int(listed[i]): int(listed[i + 1]) for i in range(0, len(listed) - 1, 2)}
+
+
+def end_tree(pid):
+    """End a process and every process found beneath it by its parent links, as an agent's tool ends a call it cuts off."""
+    links, tree = parents(), [pid]
+    for held in tree:
+        tree += [child for child, parent in links.items() if parent == held and child not in tree and child != held]
+    for held in tree:
+        search.end_outright(held, search.process_started(held))
+
+
+def suspend(pid):
+    """Stop a process where it stands, holding all it holds, so it answers nothing."""
+    if os.name == "nt":
+        import ctypes
+        k, nt = search._kernel(), ctypes.WinDLL("ntdll")
+        nt.NtSuspendProcess.argtypes = (ctypes.c_void_p,)
+        handle = k.OpenProcess(0x0800, False, int(pid))
+        nt.NtSuspendProcess(handle)
+        k.CloseHandle(handle)
+    else:
+        import signal
+        os.kill(int(pid), signal.SIGSTOP)
 
 
 sys.modules["search_set"] = sys.modules[__name__]

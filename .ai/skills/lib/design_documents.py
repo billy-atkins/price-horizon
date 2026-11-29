@@ -4290,11 +4290,9 @@ def run_search(s, ctx):
         return held[asked]
     reads = {CURRENT_FILES: COMMITTED_FILES, CURRENT_FIXTURES: COMMITTED_FIXTURES}.get(target, target) if ctx.get("kept") else target
     try:
-        engines = ctx.setdefault("engines", {})
-        at = (reads, commit, tuple(narrowed) if reads == WORKING_FILES_TARGET else ())
-        if at not in engines:
-            engines[at] = searching.Search(ctx["root"], quiet=True, target=reads, commit=commit, paths=narrowed if reads == WORKING_FILES_TARGET else None)
-        engine = engines[at]
+        # asked through the search's SDK, as every searcher asks: a search of the project's own files is answered by
+        # the project's serving process, and one of a copy's files in this process under that folder's search lock
+        engine = searching.search_of(ctx["root"], target=reads, commit=commit, paths=narrowed if reads == WORKING_FILES_TARGET else None)
         if kind == "citers":
             result = engine.citers(query, narrowed)
         elif kind == "cited sections":
@@ -4312,6 +4310,8 @@ def run_search(s, ctx):
             raise ValueError("no kind of search giving every place: %s" % (kind or "none named"))
         places = [p for p in (search_place(x) for x in result.places) if p]
         held[asked] = ([p for i, p in enumerate(places) if p not in places[:i]], list(result.names_nothing), None, False)
+    except searching.NotServed as exc:
+        held[asked] = (None, None, "the search cannot be run, since no process serving the project could answer it: %s" % exc, False)
     except searching.MissingRequirements as exc:
         held[asked] = (None, None, "the search cannot be run, since something it requires is missing: %s" % exc, False)
     except searching.CannotSearch as exc:
@@ -6571,20 +6571,23 @@ def phrase_places(root, phrases, committed=False, fixtures=None):
     asked = [(searching.COMMITTED_OPERATIVE if committed else searching.CURRENT_OPERATIVE, lambda path: True)]
     if fixtures is not None:
         asked.append((searching.COMMITTED_FIXTURE if committed else searching.CURRENT_FIXTURE, fixtures))
-    out, texts = [], {}
+    out, texts, trees = [], {}, {}
     for target, read_of in asked:
-        engine = searching.Search(root, quiet=True, target=target)
+        engine = searching.search_of(root, target=target)
         try:
             for phrase, replacement, stays in phrases:
                 # asked for exact, as the canon's table of who asks has --show-reach and --check-retired-wording ask:
                 # each judges a retired phrase's exact wording, and words standing apart are other wording
-                for place in engine.terms(phrase, exact=True).places:
+                found = engine.terms(phrase, exact=True)
+                for place in found.places:
                     path, lineage = place.path, place.lineage or ""
                     if not read_of(path) or any(p == path and (s is None or lineage == s or lineage.startswith(s + " § ")) for p, s in stays):
                         continue
                     if path not in texts:
                         try:
-                            data = (engine.tree / path).read_bytes() if committed else (Path(root) / path).read_bytes()
+                            if committed and found.last_commit not in trees:
+                                trees[found.last_commit] = searching.spec_text.CommitTree(root, found.last_commit, run_git=searching.asked)
+                            data = (trees[found.last_commit] / path).read_bytes() if committed else (Path(root) / path).read_bytes()
                             texts[path] = data.decode("utf-8", "replace").replace("\r\n", "\n").split("\n")
                         except (OSError, ValueError, KeyError):
                             texts[path] = []
@@ -6593,7 +6596,7 @@ def phrase_places(root, phrases, committed=False, fixtures=None):
                         if (path, n, phrase) not in {(a, b, c) for a, b, _, c, _ in out}:
                             out.append((path, n, line, phrase, replacement))
         finally:
-            engine.db.close()
+            engine.close()
     return sorted(out)
 
 
@@ -7033,11 +7036,11 @@ def citing_places(root):
     each citation the operative files as they stand hold, found by the search the skills share, its search for every
     cited section, and by no pattern of the design script's own."""
     import search as searching
-    engine = searching.Search(root, quiet=True)
+    engine = searching.search_of(root)
     try:
         given = engine.cited_sections().places
     finally:
-        engine.db.close()
+        engine.close()
     out = []
     for place in given:
         m = re.match(r"`([^`]+)` lines? (\d+).* cites `([^`]+)`$", str(place))

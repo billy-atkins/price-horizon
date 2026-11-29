@@ -235,7 +235,54 @@
       ```
 
   - **Fixture:** working-files-result-naming-its-paths \
-    **Holds:** a result of the word heron over the working files, narrowed to the one path it was given \
+    **Holds:** a result of the word heron over the working files, narrowed to the one path it was given, holding the snapshot code of the operative files it read against \
+    **Snippet:**
+
+      ```markdown
+      # Search Result
+
+      The places are places to read, never findings. They are every place the search found.
+
+      **Records:**
+        - **Result:** terms-heron-9f08a0-e2a0f0af.md \
+          **Kind:** terms \
+          **Query:** heron \
+          **Target:** working-files \
+          **Narrowed To:**
+            - `.ai/plans/design-specs`
+
+          **Snapshot:** 2f509deed56230ca \
+          **Operative Snapshot:** 7c1d0e94a3b25f68 \
+          **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `reeds`. The glossary gives the term no other name \
+          **Completeness:** complete \
+          **Places:**
+            - `.ai/plans/design-specs/a-design.md § The Problem` line 5
+      ```
+
+  - **Fixture:** working-files-result-naming-no-path \
+    **Holds:** a result of the working files holding no Narrowed To and the snapshot code of the operative files it read against, its name ending with the hash of its content \
+    **Snippet:**
+
+      ```markdown
+      # Search Result
+
+      The places are places to read, never findings. They are every place the search found.
+
+      **Records:**
+        - **Result:** terms-heron-9f08a0-3707227a.md \
+          **Kind:** terms \
+          **Query:** heron \
+          **Target:** working-files \
+          **Snapshot:** 2f509deed56230ca \
+          **Operative Snapshot:** 7c1d0e94a3b25f68 \
+          **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `reeds`. The glossary gives the term no other name \
+          **Completeness:** complete \
+          **Places:**
+            - `.ai/plans/design-specs/a-design.md § The Problem` line 5
+      ```
+
+  - **Fixture:** working-files-result-holding-no-operative-snapshot \
+    **Holds:** a result of the word heron over the working files naming the path it was given and holding no Operative Snapshot, its name ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -258,8 +305,8 @@
             - `.ai/plans/design-specs/a-design.md § The Problem` line 5
       ```
 
-  - **Fixture:** working-files-result-naming-no-path \
-    **Holds:** a result of the working files holding no Narrowed To, its name ending with the hash of its content \
+  - **Fixture:** current-result-holding-an-operative-snapshot \
+    **Holds:** a result of the word reeds over the operative files as they stand holding an Operative Snapshot, its name ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -268,15 +315,16 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-heron-9f08a0-9b3dea29.md \
+        - **Result:** terms-reeds-e72fd3-0214e004.md \
           **Kind:** terms \
-          **Query:** heron \
-          **Target:** working-files \
+          **Query:** reeds \
+          **Target:** current-operative-files \
           **Snapshot:** 2f509deed56230ca \
+          **Operative Snapshot:** 7c1d0e94a3b25f68 \
           **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `reeds`. The glossary gives the term no other name \
           **Completeness:** complete \
           **Places:**
-            - `.ai/plans/design-specs/a-design.md § The Problem` line 5
+            - `specs/target.md § Target` line 5
       ```
 
   - **Fixture:** ranked-result-holding-its-part \

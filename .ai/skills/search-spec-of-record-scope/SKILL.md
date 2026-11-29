@@ -9,7 +9,7 @@ A change to a fact reaches every place citing it, and `specs/methodology/sourcin
 
 Two rules send an agent here. A heading whose title changes has every citation naming it updated in the same edit (`specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading`), and the search lists the places citing it. A change's zoom-out reaches every passage citing what it changes, and every passage still stating what it replaced (`specs/AGENTS.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out`). The search lists the citing passages, and ranks candidates for the passages still stating what was replaced.
 
-The search's code is `.ai/skills/lib/search.py`, shared code, so another skill's script calls it directly. This skill's script runs it for an agent. The search knows nothing of who asked. It leaves out no place for the section or the table the place stands in. Each place says where it stands, and a caller leaves out what it does not want. A search by meaning ranks only part of what a file holds, and sets some places apart when asked by a citation. `§ Workflow` and `§ What a search by meaning does not find` state both.
+The search's code is `.ai/skills/lib/search.py`, shared code. One process serves every search of the project, and that code is its client: another skill's script asks through it, and this skill's script runs it for an agent. `§ Where its output goes § The serving process` states the process. The search knows nothing of who asked. It leaves out no place for the section or the table the place stands in. Each place says where it stands, and a caller leaves out what it does not want. A search by meaning ranks only part of what a file holds, and sets some places apart when asked by a citation. `§ Workflow` and `§ What a search by meaning does not find` state both.
 
 ## Workflow
 
@@ -74,6 +74,14 @@ python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "desi
 python <skill-dir>/scripts/search-spec-of-record-scope.py --show-snapshot-code --target committed-operative-files
 ```
 
+To stop the project's serving process, run the script with `--dispose`, from the project root:
+
+```text
+python <skill-dir>/scripts/search-spec-of-record-scope.py --dispose
+```
+
+It has the process stand down and waits for it to end, as `§ Where its output goes § The serving process` has a dispose. Each search the process held is still answered. The process finishes the search it is running where that search finishes within a minute. Where it does not, the dispose ends the process outright, and the next process answers that search. Every search queued behind it is answered by the next process, which the next search starts.
+
 `--paths` takes files and folders, and the search then answers over those alone. `--exact` asks a search by terms for exact, and no other kind of search takes it. A citation is given as `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation` writes one for a place in another file, without its backticks, and loose white space in it is squeezed. A structure is one of `defines`, `calls`, `constructs`, `extends`, `implements`, `references` and `annotated-with`.
 
 **Read the result's file, then read the places.** The script prints the file's name, the count of its places and whether they are every place or a part of a ranking. It prints the places too where they are few. The file holds all of them, in the form `§ Search Result` states. A place is a place to read and never a finding.
@@ -130,7 +138,7 @@ A search of the operative files or of the fixture files as they stand, or of the
 
 A search answers over the files it is run in. It finds them as the nearest folder at or above the working directory that holds this skill, which is the project root or the folder of a copy of the project's files. So the same files give the same answer wherever they stand, a copy kept beneath the project's working files among them.
 
-The indexes and the results sit in `.ai/tmp/search-spec-of-record-scope/`, this skill's scratch space, beside those files, as `specs/methodology/working-files/main.md § The Working Files` gives a skill one. Deleting the scratch space loses nothing but the time to build an index again.
+The indexes and the results sit in `.ai/tmp/search-spec-of-record-scope/`, this skill's scratch space, beside those files, as `specs/methodology/working-files/main.md § The Working Files` gives a skill one. Deleting an index or the results costs the next search nothing but the time to build the index again. Deleting the model's files, which sit in the project root's scratch space, stops every search needing them until `--install-model` installs them again. The scratch space can be deleted whenever no search runs, since the serving process holds none of its files open while idle.
 
 The search keeps an index of the operative files and an index of the fixture files, each a file of its own:
 
@@ -145,9 +153,9 @@ Neither index holds a file of the other's kind. So a search of the operative fil
 
 The project root holds the shared offline model in this skill’s scratch space. Existing workspaces use the `model/` cache. On installation or repair, `--install-model` reuses a cache that can embed a passage offline. Otherwise it downloads a fresh generation, verifies it offline, and switches the active cache only after verification succeeds. Copies of the project’s files use the same cache.
 
-Results go to `results/` beside the index. Each filename preserves the search kind, question hash and result hash. Descriptive query words use the space left within the filesystem’s component and absolute path limits. POSIX counts encoded bytes and Windows counts UTF-16 units on a long-path-enabled runtime and volume. If the identifying name cannot fit, the search reports the directory and available budget. Each ranked page and each exact query keeps its own identity.
+Results go to `results/` in the scratch space beside the files the search works over. A result's name holds the kind of search, a hash of what was asked and a hash of its content, and as many of the words asked as fit. The words fit within the folder's own limits on a name and on a whole path: POSIX counts encoded bytes, and Windows counts UTF-16 units on a runtime and a volume with long paths enabled. Where even the kind and the two hashes do not fit, the search stops, naming the folder and the room it allows. Each part of a ranking is a result of its own, and a search by terms asked for exact is a result apart from the same search asked by default.
 
-The search publishes a complete result by replacing its destination in one operation. Readers can reopen an earlier result by its reported path through a refresh, failure or retry. The snapshot and target identify the inputs it answered over. A changed snapshot retires the cached answer for current use. Its saved file remains available as historical evidence until the caller clears the scratch space. Searches of other targets keep their own snapshots.
+The search publishes a result whole, replacing its file in one operation, so no reader opens a result half written, and a publish that fails leaves every earlier result as it stood. Once a result is published, an earlier result of the same question under another name is deleted. A result stays while the files it answered from stand as they did, whatever another target's files do, and a search deletes a result of its own target alone once those files have changed, as `§ Where its output goes § When a result is deleted` has it. A caller that wants to keep a result moves its file to a folder of its own before the files change, and the file's name still says what its content must be.
 
 The search keeps each answer it computes of a kind whose answer rests on the files of its Target alone, in the index it read. It keeps the answer under each of these:
 - what was asked: the Kind, the Query, whether a search by terms asked for exact, the Target with the Commit, and the paths the search was narrowed to;
@@ -157,7 +165,80 @@ The search keeps each answer it computes of a kind whose answer rests on the fil
 
 Asked the same again while each of those stands, the search gives the answer it kept and computes nothing anew. Where any differs it computes anew. It keeps no answer of a search by meaning, which ranks over every content its index holds, so each part of a ranking is computed as it is asked. It keeps none of a search of the code structure `constructs`, which reads the classes every content its index holds defines. What the search keeps is its own: it is no result's file, a caller cannot move it, and nothing reads it but the search.
 
-The search's kept tests leave nothing in this scratch space. Each test searches a project it writes within the kept tests' run folder, which `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests § A Run` sets, and builds its index and writes its results there. So a run of the tests leaves no index and no result in the scratch space of the project or of any copy of its files. The tests read the model's files where they sit and write none.
+The search's kept tests leave nothing in this scratch space. Each test searches a project it writes within the kept tests' run folder, which `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests § A Run` sets, and builds its index and writes its results there. So a run of the tests leaves no index and no result in the scratch space of the project or of any copy of its files. The tests read the model's files where they sit and write none. A serving process a test starts serves the project the test wrote, and keeps its own folder and every file it writes within the run's folder. The test's teardown disposes of it, and it ends with the test's process however that ends, so a run cut off leaves no process behind.
+
+### When a result is deleted
+
+A search deletes a result of its own target alone, decided by what the result's file records against the files as they stand. A result's codes still match where each snapshot code it records equals the code of the same files as they stand. Its Snapshot is compared with the code of its target's files, over the paths it was narrowed to where its target is the working files. Its Operative Snapshot, where it holds one, is compared with the code of the operative files as they stand.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** commit named?, codes still match?
+
+| commit named? | codes still match? | Deleted? |
+|---|---|---|
+| true | - | false |
+| false | true | false |
+| false | false | true |
+
+### The serving process
+
+One process serves the searches of the project's own folder. It holds them in one queue and runs them one at a time, in the order they arrive. It keeps the model loaded between them. So they share the one limit `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests § A Run` sets, however many callers ask at once.
+
+The search's code is the process's client, and acts for its caller. Where it finds no process, it starts one and waits for it to be ready. Where the process it asked is lost before answering, it asks the search again of the next process. It stops, saying why, where five processes in turn are lost while running the one search, or where three processes it starts never come to be ready.
+
+A search of a copy of the project's files, a worktree among them, is never sent to the project's process. The search's code answers it in its caller's own process, where it waits its turn under the copy's own search lock.
+
+The process is a service on the machine's own address. It keeps the files it is found and reached by in `.ai/tmp/search-spec-of-record-scope-process/`, apart from the scratch space, as `specs/methodology/working-files/main.md § The Working Files` gives a skill's serving process a folder: its serving lock, held for its life, and its address, which names the process and holds the key a request must bear. It answers no request made without that key, and no search reads that folder. A search starts the process where it finds none. The process ends in any of these cases:
+- fifteen minutes after its last search;
+- when it is disposed of, as `--dispose` has it;
+- when a search is asked of it after the search's own code, as the files hold it, has changed from the code the process started with. The process serves only the code the files hold, and the next search starts a process running the code as it now stands.
+
+A watcher, a small process started beside it, ends it outright where a search has run for more than an hour, taking that search as one that never ends. That search then stops, saying why, and is not asked again.
+
+From starting on, the process answers its liveness check. It answers its readiness check as ready only while idle or searching, whatever the search it runs is doing. Its life, the states it moves through, their guards and timers reading the facts `§ Facts` declares:
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
+**Table Name:** States
+
+| State | Description | Initial | Terminal |
+|---|---|---|---|
+| waiting for the lock | started while another process holds the project's serving lock, waiting for it | Yes | No |
+| starting | holding the serving lock, its address written, live and not yet ready | No | No |
+| idle | ready, running no search and holding no file of the scratch space open | No | No |
+| searching | running the searches it holds one at a time in the order they arrived | No | No |
+| standing down | live and not ready, its address kept, finishing any search it runs, each search queued behind it withdrawn, each finished or withdrawn status kept until its caller deletes it or a minute passes | No | No |
+| ended | the process gone, its serving lock freed | No | Yes |
+
+**Table Name:** Transitions
+
+| From | To | Trigger | Guard |
+|---|---|---|---|
+| waiting for the lock | starting | it takes the serving lock | none |
+| waiting for the lock | ended | another process's address is written | none |
+| waiting for the lock | ended | at started at + @"PT1M" | none |
+| starting | idle | it comes to be ready | none |
+| starting | ended | it fails before it is ready | none |
+| starting | ended | at started at + @"PT1M" | none |
+| starting | standing down | it is disposed of | none |
+| idle | searching | a search is requested | code = "as started" |
+| idle | standing down | a search is requested | code = "changed" |
+| searching | standing down | a search is requested | code = "changed" |
+| searching | idle | a search ends | searches held = 0 |
+| idle | standing down | it is disposed of | none |
+| searching | standing down | it is disposed of | none |
+| standing down | ended | none | searches held = 0 and statuses kept = 0 |
+| idle | ended | after @"PT15M" | none |
+| waiting for the lock | ended | its test's process ends | none |
+| starting | ended | its test's process ends | none |
+| idle | ended | its test's process ends | none |
+| searching | ended | its test's process ends | none |
+| standing down | ended | its test's process ends | none |
+| starting | ended | it is ended outright | none |
+| idle | ended | it is ended outright | none |
+| searching | ended | it is ended outright | none |
+| standing down | ended | it is ended outright | none |
+
+A process ending of itself deletes its address as it ends, while it still holds the serving lock. A process ended outright leaves its address, which blocks nothing: the next process takes the freed lock and writes its own address over it.
 
 ## A Place
 
@@ -218,6 +299,7 @@ What a search gave, written by the script as one file, the same form whoever ask
 | Ranking Part | no | where the Completeness is "ranked" | | text | the part of the ranking the Places are, by the numbers its places hold in the ranking, as `1 to 20`; `none` where the ranking holds no place there |
 | Places | no | yes | | text | a list, the places to read, each in the form `§ A Place` states; in a result of the Kind "cited sections" each is a citing place followed by `cites` and the citation it cites, the list ordered by what is cited; `none` where it found nothing |
 | Notes | no | no | none | text | a list, an item to each place the script says more of |
+| Operative Snapshot | no | where the Target is "working-files" | | text | the snapshot code of the current operative files as the search of the working files read against them, written as sixteen hexadecimal digits |
 
 A result's name ends with a hash of its content, so a file whose content was changed no longer gives the hash in its name. The script's `--check-result` checks a result's file against this form, each place against the form of a place, and its name against its content.
 
@@ -233,6 +315,28 @@ A search by meaning is held to pairs of passages by its kept tests. The passages
 **A place sharing the passage's words on another subject.** A place that uses the words of what was asked in another sense may be given among a ranking's first twenty places. Asked with "A held item is kept at the desk for seven days and then goes to the next member in the queue", the search gives the library's sentences "A desk in the reading room is kept for a reader who leaves a slip on it, until closing that day" and "The desk is never left empty while a member is in the building", which share its words and say nothing of a held item. Read each place a ranking gives before counting it as a restatement.
 
 **A place beside the original, on the same subject.** A place in the original's own section that says something else of the same subject may be given among a ranking's first twenty places. Asked with the library's sentence "A loan may be renewed twice, unless another member is waiting for the item", the search gives the paragraph of the same section that opens "A renewal is made at the desk, by telephone or by a note through the door". A caller that wants no such place leaves it out by its citation.
+
+## Facts
+
+**Records:**
+  - **Name:** started at \
+    **Type:** date and time \
+    **Means:** the instant the serving process started
+
+  - **Name:** statuses kept \
+    **Type:** number \
+    **Values:** >= 0 \
+    **Means:** the number of finished or withdrawn search statuses the serving process keeps, each let go once its caller deletes it or a minute after it was set
+
+  - **Name:** code \
+    **Type:** string \
+    **Values:** "as started", "changed" \
+    **Means:** whether the search's own code as the files hold it, read as a search is requested, is the code the serving process started with
+
+  - **Name:** searches held \
+    **Type:** number \
+    **Values:** >= 0 \
+    **Means:** the number of searches the serving process holds, the one it runs among them
 
 ## What went wrong before this skill
 

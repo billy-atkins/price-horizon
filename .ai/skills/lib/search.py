@@ -1,7 +1,13 @@
 """The search of Spec of Record's scope and the code, one copy the skills' scripts share: who cites a place, which sections are cited and
 from where, which lines a citation names, where a term is used, which units of code hold a structure, which places say
 the same as a passage, and which places match a pattern. .ai/skills/search-spec-of-record-scope/ runs it for an agent,
-and another skill's script calls `Search` directly.
+and another skill's script calls it through `search_of`, the one way in for every caller.
+
+A search of the project's own files is answered by the one process serving the project (`serve`), reached over HTTP on
+the machine's own address: its one queue holds the searches in the order they arrive and its one queue processor runs
+them one at a time, keeping the model loaded. The SDK (`search_of`, `Served`, `dispose`) starts that process where none
+is up and sends a search again where its process is lost. A search of a copy of the project's files, a worktree among
+them, or of a project a kept test wrote, runs in its asker's own process under that folder's search lock (`Local`).
 
 Every use first checks everything the search requires and stops where any is missing (`check_requirements`). It
 answers from an index kept in its skill's scratch space, built whole on first use and brought up to date by reading
@@ -35,17 +41,24 @@ its own reading stand (`Search.kept_answer`, `own_reading`). It tells its caller
 of (`Result.names_nothing`).
 """
 import ast
+import collections
 import hashlib
+import hmac
+import http.client
+import http.server
 import importlib.util
 import io
 import json
 import os
 import re
+import secrets
 import shutil
+import socketserver
 import sqlite3
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import tokenize
 from pathlib import Path
@@ -116,33 +129,45 @@ NOT_KEPT_STRUCTURES = ("constructs",)
 
 
 _OWN_READING = None
+_IMPORTED = {}   # the hash of a module's text -> the modules of the shared code it imports, read once for each text
 
 
-def own_reading():
-    """-> the code of the search's own reading: built from what this script and each module of the shared code it
-    imports hold, as the files running it have them, with the form of its index and the name of its model. An answer
-    the search kept is given again only under the reading that computed it."""
-    global _OWN_READING
-    if _OWN_READING is None:
-        lib, seen, todo = Path(__file__).resolve().parent, {}, [Path(__file__).resolve()]
-        while todo:
-            script = todo.pop()
-            if script.name in seen:
-                continue
-            data = script.read_bytes().replace(b"\r\n", b"\n")
-            seen[script.name] = hashlib.sha256(data).hexdigest()
+def code_reading():
+    """-> the code of the search's own code as the files hold it now, read afresh: built from what the search's entry
+    script, this script and each module of the shared code it imports hold, with the form of its index and the name of
+    its model. A serving process compares it, as each search is requested, with the reading it started with."""
+    lib, seen, todo = Path(__file__).resolve().parent, {}, [Path(__file__).resolve()]
+    while todo:
+        script = todo.pop()
+        if script.name in seen:
+            continue
+        data = script.read_bytes().replace(b"\r\n", b"\n")
+        sha = seen[script.name] = hashlib.sha256(data).hexdigest()
+        if sha not in _IMPORTED:
+            found = []
             try:
                 tree = ast.parse(data.decode("utf-8-sig"))
             except (SyntaxError, UnicodeDecodeError):
-                continue
-            for node in ast.walk(tree):
+                tree = None
+            for node in ast.walk(tree) if tree else ():
                 names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module] if isinstance(node, ast.ImportFrom) and node.module and not node.level else []
-                for name in names:
-                    module = lib / (name.split(".")[0] + ".py")
-                    if module.is_file():
-                        todo.append(module)
-        held = "\n".join(f"{name}\0{sha}" for name, sha in sorted(seen.items())) + "\n" + SCHEMA + "/" + MODEL
-        _OWN_READING = hashlib.sha256(held.encode()).hexdigest()[:16]
+                found += [name.split(".")[0] for name in names]
+            _IMPORTED[sha] = found
+        todo += [lib / (name + ".py") for name in _IMPORTED[sha] if (lib / (name + ".py")).is_file()]
+    entry = lib.parent / SKILL / "scripts" / (SKILL + ".py")
+    if entry.is_file():
+        seen["\0entry"] = hashlib.sha256(entry.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    held = "\n".join(f"{name}\0{sha}" for name, sha in sorted(seen.items())) + "\n" + SCHEMA + "/" + MODEL
+    return hashlib.sha256(held.encode()).hexdigest()[:16]
+
+
+def own_reading():
+    """-> the code of the search's own reading: the code of its own code as the files running it had it when it was
+    first asked (`code_reading`), or, in a serving process, the reading it started with. An answer the search kept is
+    given again only under the reading that computed it."""
+    global _OWN_READING
+    if _OWN_READING is None:
+        _OWN_READING = code_reading()
     return _OWN_READING
 
 
@@ -275,6 +300,24 @@ def model_folder():
     if not re.fullmatch(r"model-[a-zA-Z0-9_-]+", name):
         raise MissingRequirements(f"{SKILL}: invalid active-model name in {scratch}")
     return scratch / name
+
+
+_EMBEDDERS, _LOADING = {}, threading.Lock()
+MODEL_LOADS = 0   # how many times this process has loaded the model
+
+
+def embedder():
+    """-> the model, loaded on the first search needing a vector and kept for the process's life, on the threads
+    `model_threads` gives: so no later search the process makes, or serves, loads it again."""
+    global MODEL_LOADS
+    threads = model_threads()
+    with _LOADING:
+        if threads not in _EMBEDDERS:
+            from fastembed import TextEmbedding
+            os.environ.setdefault("HF_HUB_OFFLINE", "1")
+            _EMBEDDERS[threads] = TextEmbedding(model_name=MODEL, cache_dir=str(model_folder()), local_files_only=True, threads=threads)
+            MODEL_LOADS += 1
+        return _EMBEDDERS[threads]
 
 
 def _model_present(root):
@@ -1190,8 +1233,9 @@ class Result:
         # the commit its asker named to the search, and the last commit where a search of the committed files named
         # none: a result holds the first only where one was asked for, so a record copied from it pins no search
         self.target, self.commit, self.last_commit = target, commit, None
-        # the snapshot code of the files of the target as the search answered
-        self.snapshot = None
+        # the snapshot code of the files of the target as the search answered, and, for a search of the working files,
+        # the snapshot code of the operative files as it read against them
+        self.snapshot = self.operative = None
         # where the question names nothing to ask of, each one of NAMES_NOTHING, and whether the answer is one the
         # search kept and gave again
         self.names_nothing, self.kept = list(names_nothing), False
@@ -1217,6 +1261,8 @@ class Result:
         if self.narrowed:
             out += "    **Narrowed To:**\n" + items(f"`{p}`" for p in self.narrowed) + "\n"
         out += f"    **Snapshot:** {self.snapshot} \\\n"
+        if self.operative:
+            out += f"    **Operative Snapshot:** {self.operative} \\\n"
         out += f"    **Run As:** {self.run_as} \\\n    **Completeness:** {self.completeness} \\\n"
         if self.completeness == "ranked":
             out += f"    **Ranking Part:** {self.ranking_part()} \\\n"
@@ -1231,7 +1277,12 @@ class Result:
                 + "\n\n**Records:**\n  - **Result:** " + self.name + " \\\n" + self.body())
 
     def write(self, folder):
-        """Publish a complete, snapshot-specific result in its final directory."""
+        """Name the result from the kind of search, what was asked and its content, and publish it whole in one
+        operation. The name tells the result apart by its two hashes, and holds as many of the words asked as fit
+        within MAX_NAME and the folder's own limits on a name and a whole path (`result_name_budget`). Once it is
+        published, an earlier result of the same question under another name is cleared, another part of the same
+        ranking being another question; a publish that fails clears nothing. A result of another question stays
+        until a search of its own target finds the files it answered from changed (`Search.sweep`)."""
         part = "\0" + self.run_as if self.completeness == "ranked" else ""
         part += "\0exact" if self.exact else ""   # a search asked for exact is another question than one asked by default
         asked = hashlib.sha256((self.kind + "\0" + self.query + "\0" + "\0".join(self.narrowed) + "\0" + self.target + "\0" + (self.commit or "") + part).encode()).hexdigest()[:6]
@@ -1262,8 +1313,27 @@ class Result:
                     temporary.unlink(missing_ok=True)
         except OSError as error:
             raise CannotSearch(f"{SKILL}: cannot publish a search result in {folder}: {error}") from error
+        for stale in folder.glob(f"{kind}-*{asked}-*.md"):
+            if stale.name != self.name:
+                stale.unlink(missing_ok=True)
         self.path = path
         return self.path
+
+    FIELDS = ("Kind", "Query", "Exact", "Target", "Commit", "Last Commit", "Snapshot", "Operative Snapshot", "Run As", "Completeness", "Ranking Part", "Places")
+
+    @staticmethod
+    def recorded(text):
+        """-> {field: its value} of each field of FIELDS a result's text holds, and its `Narrowed To` as the list of
+        paths it holds where it holds one."""
+        held = {}
+        for field in Result.FIELDS:
+            f = re.search(r"^    \*\*" + field + r":\*\*(?: (.*?))?(?: \\)?$", text, re.M)
+            if f:
+                held[field] = (f.group(1) or "").strip()
+        narrowed = re.search(r"^    \*\*Narrowed To:\*\*\n((?:      - .*\n)*)", text, re.M)
+        if narrowed:
+            held["Narrowed To"] = [line.strip()[2:].strip().strip("`") for line in narrowed.group(1).splitlines()]
+        return held
 
     @staticmethod
     def check(path):
@@ -1277,12 +1347,9 @@ class Result:
         problems = []
         if m.group(1) != path.name:
             problems.append(f"{path.name}: its Result names `{m.group(1)}`, another file")
-        held = {}
-        for field in ("Kind", "Query", "Exact", "Target", "Commit", "Last Commit", "Snapshot", "Run As", "Completeness", "Ranking Part", "Places"):
-            f = re.search(r"^    \*\*" + field + r":\*\*(?: (.*?))?(?: \\)?$", text, re.M)
-            if f:
-                held[field] = (f.group(1) or "").strip()
-            elif field not in ("Exact", "Commit", "Last Commit", "Ranking Part"):
+        held = Result.recorded(text)
+        for field in Result.FIELDS:
+            if field not in held and field not in ("Exact", "Commit", "Last Commit", "Operative Snapshot", "Ranking Part"):
                 problems.append(f"{path.name}: it holds no {field}")
         if held.get("Kind") not in KINDS + (None,):
             problems.append(f"{path.name}: its Kind is `{held['Kind']}`, no kind of search")
@@ -1305,6 +1372,14 @@ class Result:
             problems.append(f"{path.name}: its Snapshot is `{held['Snapshot']}`, not a snapshot code, sixteen hexadecimal digits")
         if held.get("Target") == WORKING and "\n    **Narrowed To:**" not in text:
             problems.append(f"{path.name}: it answered over the working files and holds no Narrowed To, the paths it was given")
+        # an Operative Snapshot is the code of the operative files a search of the working files read against, which
+        # such a result alone holds
+        if held.get("Target") == WORKING and "Operative Snapshot" not in held:
+            problems.append(f"{path.name}: it answered over the working files and holds no Operative Snapshot, the code of the operative files it read against")
+        elif "Operative Snapshot" in held and held.get("Target") != WORKING:
+            problems.append(f"{path.name}: it names an Operative Snapshot, and its Target is not the working files")
+        elif "Operative Snapshot" in held and not SNAPSHOT.fullmatch(held["Operative Snapshot"]):
+            problems.append(f"{path.name}: its Operative Snapshot is `{held['Operative Snapshot']}`, not a snapshot code, sixteen hexadecimal digits")
         listed = re.search(r"^    \*\*Places:\*\*\n((?:      - .*(?:\n|\Z))*)", text, re.M)
         count = len(listed.group(1).splitlines()) if listed else 0
         if (held.get("Completeness") == "ranked") != ("Ranking Part" in held) and "Completeness" in held:
@@ -1395,12 +1470,14 @@ class Search:
     the fixture files the same two ways; or WORKING, the working files under `paths`, which that target requires. It
     opens the index of the kind of durable file its target reads, which holds no file of the other kind, so nothing it
     answers rests on one. `cover`, given by a test, names the files to cover in place of the canon's listing, each
-    still told for its kind by where it stands."""
+    still told for its kind by where it stands. `locked` has it hold the search lock of its scratch space, taken once
+    it has passed its checks of what it requires and of the commit it was given, until it is closed (`close`), as a
+    search run in its asker's process does (`Local`)."""
 
     def __init__(self, root, cover=None, scratch=None, quiet=False, target=CURRENT_OPERATIVE, commit=None, paths=None,
-                 verify_contents=False):
+                 verify_contents=False, locked=False):
         self.root = Path(root).resolve()
-        self.verify_contents = verify_contents
+        self.verify_contents, self.db, self._lock = verify_contents, None, None
         check_requirements(self.root)
         if target not in TARGETS:
             raise ValueError(f"no target `{target}`: a target is one of {', '.join(TARGETS)}")
@@ -1426,8 +1503,24 @@ class Search:
         self.cover, self.quiet, self.embedder = cover, quiet, None
         self.read_count, self.built, self.seconds, self._lineages, self.repeated = 0, False, 0.0, {}, set()
         self.scratch.mkdir(parents=True, exist_ok=True)
-        self.db = self._open()
-        self.update()
+        if locked:
+            self._lock = FileLock(self.scratch / SEARCH_LOCK)
+            self._lock.take()
+        try:
+            self.db = self._open()
+            self.update()
+        except BaseException:
+            self.close()
+            raise
+
+    def close(self):
+        """Close the index, and free the search lock where the search holds it, so the search holds no file of the
+        scratch space open."""
+        if self.db is not None:
+            self.db.close()
+        if self._lock is not None:
+            self._lock.free()
+            self._lock = None
 
     # -- the files a search covers
 
@@ -1439,16 +1532,21 @@ class Search:
         search was given. A cache a tool leaves among them is not listed."""
         target = target or self.target
         if target == WORKING:
-            found = set()
-            for p in self.paths:
-                base = self.root / p
-                found.update([p] if base.is_file() else self._under(base) if base.is_dir() else [])
-            own = SCRATCH + "/"   # the search's own index and results are no place a search reads
-            return sorted(f for f in found if not f.startswith(own) and (self.cover is None or f in self.cover))
+            return self._working(self.paths)
         tree, kind = self.tree if target in OF_A_COMMIT else self.root, DURABLE_KIND[target]
         if self.cover is not None:
             return sorted(f for f in self.cover if spec_text.durable_kind(f) == kind and (target not in OF_A_COMMIT or (tree / f).is_file()))
         return listed(tree, self.root, kind)
+
+    def _working(self, paths):
+        """-> [path from the root] of every working file under the paths given, as they stand."""
+        found = set()
+        for p in paths:
+            base = self.root / p
+            found.update([p] if base.is_file() else self._under(base) if base.is_dir() else [])
+        # the search's own index and results, and its serving process's folder, are no place a search reads
+        own = (SCRATCH + "/", PROCESS + "/")
+        return sorted(f for f in found if not f.startswith(own) and (self.cover is None or f in self.cover))
 
     def _under(self, base):
         return under(base, self.root)
@@ -1461,6 +1559,9 @@ class Search:
         content of that index's files alone."""
         import sqlite_vec
         db = sqlite3.connect(self.scratch / INDEX[self.kind])
+        # kept in write-ahead mode, so a process reading the index beside the search writing it, as a comparison's
+        # seeding copies it, holds none of its writes back and is held back by none
+        db.execute("pragma journal_mode=wal")
         db.enable_load_extension(True)
         sqlite_vec.load(db)
         db.enable_load_extension(False)
@@ -1521,13 +1622,16 @@ class Search:
         return db
 
     def update(self):
-        """Refresh this index. Snapshot checks retire stale answers; published evidence remains readable."""
+        """Bring the index up to date for the search's target, and for the operative files as they stand where a search
+        of the working files reads what its places cite against them, then delete each result of the search's own
+        target whose files have changed (`sweep`)."""
         started = time.perf_counter()
         if self.target == WORKING:
             self._bring(CURRENT_OPERATIVE)
         listed, _ = self._bring(self.target, own=True)
         self._codes.clear()
         self.db.commit()
+        self.sweep()
         self.seconds = time.perf_counter() - started
         if not self.quiet:
             if self.built:
@@ -1728,10 +1832,7 @@ class Search:
     def _vectors(self, texts):
         import sqlite_vec
         if self.embedder is None:
-            from fastembed import TextEmbedding
-            os.environ.setdefault("HF_HUB_OFFLINE", "1")
-            self.embedder = TextEmbedding(model_name=MODEL, cache_dir=str(model_folder()), local_files_only=True,
-                                          threads=model_threads())
+            self.embedder = embedder()
         return [sqlite_vec.serialize_float32([float(x) for x in v]) for v in self.embedder.embed(texts, batch_size=EMBED_BATCH)]
 
     # -- helpers the searches share
@@ -1772,6 +1873,7 @@ class Search:
         result.target = self.target
         result.commit, result.last_commit = (self.commit, None) if self.named else (None, self.commit)
         result.snapshot = self.snapshot_code()
+        result.operative = self.snapshot_code(CURRENT_OPERATIVE) if self.target == WORKING else None
         for path, lineage in sorted(self.repeated):
             result.notes.append(self._shared(path, lineage))
         self.repeated.clear()
@@ -1795,6 +1897,57 @@ class Search:
                 held.update(f"{path}\0{sha}\n".encode())
             self._codes[target] = held.hexdigest()[:16]
         return self._codes[target]
+
+    def sweep(self):
+        """Delete each result of the search's own target whose files no longer stand as it answered for them, told from
+        the result's file alone against the files as they stand, whatever search brought an index up to date in
+        between: a result of a commit its asker named never; a result of the last commit once another commit is the
+        last; a result of the files as they stand once their snapshot code no longer matches the one it records, a
+        result of the working files compared over its own paths and over the operative files it read against. A
+        result of another target is never deleted here."""
+        folder = self.scratch / "results"
+        for path in sorted(folder.glob("*.md")) if folder.is_dir() else ():
+            try:
+                held = Result.recorded(path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError):
+                continue
+            if held.get("Target") != self.target or not self._changed(held):
+                continue
+            try:
+                path.unlink()
+            except FileNotFoundError:
+                pass
+
+    def _changed(self, held):
+        """Whether the files a result recorded answering from no longer stand as it recorded them."""
+        if held.get("Commit"):
+            return False
+        if self.target in OF_A_COMMIT:
+            # a search naming a commit is not told which commit is the last, and leaves such a result as it stands
+            return not self.named and held.get("Last Commit") != self.commit
+        if self.target == WORKING:
+            paths = held.get("Narrowed To") or []
+            code = self.snapshot_code() if sorted(paths) == sorted(self.paths) else self._standing_code(paths)
+            return held.get("Snapshot") != code or held.get("Operative Snapshot") != self.snapshot_code(CURRENT_OPERATIVE)
+        return held.get("Snapshot") != self.snapshot_code()
+
+    def _standing_code(self, paths):
+        """-> the snapshot code of the working files under the paths given as they stand, built as `snapshot_code`
+        builds one: a file whose size and time of change are the index's is taken at the content it holds, and any
+        other is read."""
+        known = {p: (sha, size, mtime) for p, sha, size, mtime in self.db.execute(
+            "select path, sha, size, mtime_ns from placed where target in (?, ?)", (WORKING, HELD))}
+        held = hashlib.sha256()
+        for rel in self._working([p.replace("\\", "/").strip("/") for p in paths]):
+            try:
+                stat = (self.root / rel).stat()
+                sha = known.get(rel, (None, None, None))
+                if (sha[1], sha[2]) != (stat.st_size, stat.st_mtime_ns):
+                    sha = (hashlib.sha256((self.root / rel).read_bytes().replace(b"\r\n", b"\n")).hexdigest(),)
+            except OSError:
+                continue
+            held.update(f"{rel}\0{sha[0]}\n".encode())
+        return held.hexdigest()[:16]
 
     def _asked(self, kind, query, narrowed, exact=False):
         """-> the name the search keeps an answer under: the kind of search, what was asked, whether a search by terms
@@ -2410,14 +2563,1023 @@ def snapshot(root, target=CURRENT_OPERATIVE, paths=None, commit=None, cover=None
     time of change moved is read again, as the index is brought up to date today, and the code is built from the path
     and the content of each file, in the order of their paths. One code for the whole target, whatever paths a search
     is narrowed to; for the working files, the code of the paths named. The code is built one way whatever the target,
-    so the files a commit held and the files as they stand take one code where each file holds the same. Nothing is
-    kept running between calls."""
-    search = Search(root, cover=cover, scratch=scratch, quiet=True, target=target, commit=commit,
-                    paths=paths if target == WORKING else None, verify_contents=verify_contents)
+    so the files a commit held and the files as they stand take one code where each file holds the same. It is asked
+    through the SDK as every search is (`search_of`)."""
+    return search_of(root, target=target, commit=commit, paths=paths if target == WORKING else None, cover=cover, scratch=scratch,
+                     verify_contents=verify_contents).snapshot_code()
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The process serving the project's searches, and the SDK every searcher reaches it by
+
+IDLE = 15 * 60      # seconds after its last search before a serving process ends
+VERSION = "v1"      # the version of the service a searcher requests, the first part of every path of a search
+TRIES = 5           # processes lost while running one search before it stops and says why
+STARTS = 3          # starts that never serve before a search stops and says why
+READY = 60          # seconds a started process has to come to be ready; past them it ends itself, its start never serving
+LIVE = 10           # seconds a liveness check may go unanswered before its silence is weighed
+KEEP = 60           # seconds a finished or withdrawn search's status is kept while its searcher has not deleted it
+STAND = 60          # seconds a dispose gives the running search to finish before it ends the process outright
+RUN = 3600          # seconds a search may run before its process is ended outright
+POLL = 5            # the most seconds a poll of a status asks the process to wait for the search to end
+# @canon-spec specs/methodology/working-files/main.md § The Working Files
+PROCESS = ".ai/tmp/" + SKILL + "-process"   # the serving process's own folder among the working files, apart from SCRATCH
+# the bounds a kept test may shorten, which the SDK hands each process it starts
+BOUNDS = ("IDLE", "TRIES", "STARTS", "READY", "LIVE", "KEEP", "STAND", "RUN", "POLL")
+# the files of PROCESS: the serving lock, the address with the key and the process it is reached at, and why the last
+# process to fail before it was ready failed; each process's run record stands beside them as run-<its id>.json
+ADDRESS, SERVING_LOCK, FAILURE = "address.json", "serving.lock", "failure.txt"
+SEARCH_LOCK = "search.lock"   # the search lock of a folder searched in its asker's own process, in its scratch space
+# the headers naming, in every answer, the project root a process serves and its own process
+ROOT_HEADER, PROCESS_HEADER = "X-Project-Root", "X-Serving-Process"
+# the calls a search is requested by, each a search of `Search`
+CALLS = ("citers", "cited_sections", "lines", "terms", "code_structure", "pattern", "meaning", "snapshot_code")
+# what a run record says of the search it names: running, ended by its process, run past RUN, or ended by a dispose
+RUNNING, ENDED, RUN_PAST, DISPOSED = "running", "ended", "run past", "disposed"
+# what a searcher finds at an address: the project's own process ready, one live and not ready, one silent while a
+# search it began within RUN runs, or an address left by a process gone
+READY_NOW, NOT_READY, BUSY, GONE = "ready", "not ready", "busy", "gone"
+
+
+class NotServed(MissingRequirements):
+    """A search no serving process could answer: it stops as on a missing requirement, and is never read as the search
+    refusing what it was asked."""
+
+
+# -- the processes, known by their id and when they started
+
+_KERNEL = []
+QUERY, TERMINATE, SYNCHRONIZE, STILL_ACTIVE = 0x1000, 0x0001, 0x00100000, 259
+
+
+def _kernel():
+    """Windows: -> the system's kernel functions a process is known and ended by."""
+    if not _KERNEL:
+        import ctypes
+        from ctypes import wintypes
+        k = ctypes.WinDLL("kernel32", use_last_error=True)
+        k.OpenProcess.argtypes, k.OpenProcess.restype = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD), wintypes.HANDLE
+        k.GetExitCodeProcess.argtypes, k.GetExitCodeProcess.restype = (wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)), wintypes.BOOL
+        k.GetProcessTimes.argtypes, k.GetProcessTimes.restype = (wintypes.HANDLE,) + (ctypes.POINTER(wintypes.FILETIME),) * 4, wintypes.BOOL
+        k.TerminateProcess.argtypes, k.TerminateProcess.restype = (wintypes.HANDLE, wintypes.UINT), wintypes.BOOL
+        k.WaitForSingleObject.argtypes, k.WaitForSingleObject.restype = (wintypes.HANDLE, wintypes.DWORD), wintypes.DWORD
+        k.CloseHandle.argtypes, k.CloseHandle.restype = (wintypes.HANDLE,), wintypes.BOOL
+        _KERNEL.append(k)
+    return _KERNEL[0]
+
+
+def _started_of(handle):
+    """Windows: -> when the process a handle opens started, while it runs, or None."""
+    import ctypes
+    from ctypes import wintypes
+    k, code = _kernel(), wintypes.DWORD()
+    if not k.GetExitCodeProcess(handle, ctypes.byref(code)) or code.value != STILL_ACTIVE:
+        return None
+    times = [wintypes.FILETIME() for _ in range(4)]
+    if not k.GetProcessTimes(handle, *(ctypes.byref(t) for t in times)):
+        return None
+    return str(times[0].dwHighDateTime << 32 | times[0].dwLowDateTime)
+
+
+def process_started(pid):
+    """-> when the process of an id started, as the system tells it, or None where no process of that id is alive. A
+    process is known by its id and this together, so an id the system has given again names no process it once named."""
     try:
-        return search.snapshot_code()
+        pid = int(pid)
+    except (TypeError, ValueError):
+        return None
+    if pid <= 0:
+        return None
+    if os.name == "nt":
+        k = _kernel()
+        handle = k.OpenProcess(QUERY, False, pid)
+        if not handle:
+            return None
+        try:
+            return _started_of(handle)
+        finally:
+            k.CloseHandle(handle)
+    if Path("/proc/self/stat").is_file():
+        try:
+            text = (Path("/proc") / str(pid) / "stat").read_text()
+        except OSError:
+            return None
+        fields = text[text.rindex(")") + 2:].split()
+        return None if fields[0] in ("Z", "X") else fields[19]
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return None
+    except PermissionError:
+        pass
+    said = subprocess.run(["ps", "-o", "stat=,lstart=", "-p", str(pid)], capture_output=True, text=True).stdout.split()
+    return None if not said or said[0].startswith("Z") else " ".join(said[1:])
+
+
+def end_outright(pid, started):
+    """End outright, from outside it, the process recorded by its id and when it started, and only where the process
+    alive with that id started then, never by what any answer names -> whether it was so ended. It returns once the
+    process is gone."""
+    if not started or process_started(pid) != started:
+        return False
+    if os.name == "nt":
+        k = _kernel()
+        handle = k.OpenProcess(QUERY | TERMINATE | SYNCHRONIZE, False, int(pid))
+        if not handle:
+            return False
+        try:
+            if _started_of(handle) != started:
+                return False
+            k.TerminateProcess(handle, 1)
+            k.WaitForSingleObject(handle, 10000)
+        finally:
+            k.CloseHandle(handle)
+        return True
+    import signal
+    os.kill(int(pid), signal.SIGKILL)
+    until = time.monotonic() + 10
+    while process_started(pid) == started and time.monotonic() < until:
+        time.sleep(0.02)
+    return True
+
+
+class FileLock:
+    """A lock of the operating system's on a file, freed by the system where the process holding it dies."""
+
+    def __init__(self, path):
+        self.path, self.fd = Path(path), None
+
+    def take(self, wait=True):
+        """Take the lock, waiting for it while another holds it unless told not to -> whether it was taken."""
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(self.path, os.O_RDWR | os.O_CREAT, 0o666)
+        while True:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    os.lseek(fd, 0, os.SEEK_SET)
+                    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(fd, fcntl.LOCK_EX | (0 if wait else fcntl.LOCK_NB))
+                self.fd = fd
+                return True
+            except OSError:
+                if not wait:
+                    os.close(fd)
+                    return False
+                time.sleep(0.05)
+
+    def free(self):
+        if self.fd is None:
+            return
+        try:
+            if os.name == "nt":
+                import msvcrt
+                os.lseek(self.fd, 0, os.SEEK_SET)
+                msvcrt.locking(self.fd, msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(self.fd, fcntl.LOCK_UN)
+        except OSError:
+            pass
+        os.close(self.fd)
+        self.fd = None
+
+
+# -- the files the serving process keeps in its folder
+
+def _write_json(path, data):
+    """Write a file whole, so a reader finds either the file it replaces or this one."""
+    path = Path(path)
+    temporary = path.with_name(f"{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+    temporary.write_text(json.dumps(data), encoding="utf-8")
+    for _ in range(100):
+        try:
+            os.replace(temporary, path)
+            return
+        except PermissionError:   # a reader holds it open for a moment, on a system that keeps it from being replaced
+            time.sleep(0.02)
+    os.replace(temporary, path)
+
+
+def _read_json(path):
+    for _ in range(25):
+        try:
+            data = json.loads(Path(path).read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return None
+        except (OSError, ValueError):
+            time.sleep(0.02)
+            continue
+        return data if isinstance(data, dict) else None
+    return None
+
+
+def read_address(folder):
+    """-> what the serving folder records of the process that wrote its address, its port, key, process id and when
+    that process started among it, or None where no address is written."""
+    held = _read_json(Path(folder) / ADDRESS)
+    return held if held and all(k in held for k in ("port", "key", "pid", "started")) else None
+
+
+def _run_record(folder, pid):
+    return Path(folder) / f"run-{int(pid)}.json"
+
+
+def read_run(folder, pid):
+    """-> the run record of a process, by its id: which search it runs or ran last, when it began it and how it ended."""
+    return _read_json(_run_record(folder, pid))
+
+
+def mark_run(folder, pid, disposed=False):
+    """Before a process is ended outright: mark the search its run record names, where that search has not ended, as
+    run past RUN where it began more than RUN ago, whatever ends the process, and else as ended by a dispose where a
+    dispose ends it, so the search's searcher reads one ending whoever acts first."""
+    record = read_run(folder, pid)
+    if not record or record.get("state") != RUNNING:
+        return
+    if time.time() - record.get("began", 0) > RUN:
+        record["state"] = RUN_PAST
+    elif disposed:
+        record["state"] = DISPOSED
+    else:
+        return
+    try:
+        _write_json(_run_record(folder, pid), record)
+    except OSError:
+        pass
+
+
+def _end_recorded(folder, address, disposed=False):
+    """End outright the process an address records, where it is the one alive, marking its run record first."""
+    if not address or process_started(address["pid"]) != address["started"]:
+        return False
+    mark_run(folder, address["pid"], disposed)
+    return end_outright(address["pid"], address["started"])
+
+
+def _wait_gone(pid, started, seconds):
+    until = time.monotonic() + seconds
+    while started and process_started(pid) == started and time.monotonic() < until:
+        time.sleep(0.05)
+    return not started or process_started(pid) != started
+
+
+# -- the service's requests, made over HTTP on the machine's own address
+
+def _quoted(root):
+    from urllib.parse import quote
+    return quote(str(Path(root)), safe="")
+
+
+def _request(address, method, path, body=None, timeout=None, headers=()):
+    """-> (status, headers, the JSON body or None) of one request to the address, bearing its key. It raises
+    TimeoutError where no answer comes within `timeout`, LIVE where none is given, and OSError, an HTTPException or a
+    ValueError where anything but an answer in the service's form comes."""
+    connection = http.client.HTTPConnection(address.get("host", "127.0.0.1"), int(address["port"]), timeout=LIVE if timeout is None else timeout)
+    try:
+        sent = {"Authorization": "Bearer " + str(address["key"]), **dict(headers)}
+        data = None if body is None else json.dumps(body).encode("utf-8")
+        if data is not None:
+            sent["Content-Type"] = "application/json"
+        connection.request(method, path, body=data, headers=sent)
+        answer = connection.getresponse()
+        payload = answer.read()
+        return answer.status, answer.headers, (json.loads(payload) if payload else None)
     finally:
-        search.db.close()
+        connection.close()
+
+
+def _names(headers, root, pid):
+    """Whether an answer names the project root and the process its folder records: the project's own process's."""
+    return headers is not None and headers.get(ROOT_HEADER) == _quoted(root) and headers.get(PROCESS_HEADER) == str(pid)
+
+
+def _retry(headers):
+    try:
+        return max(0.05, float(headers.get("Retry-After") or 1))
+    except (TypeError, ValueError):
+        return 1.0
+
+
+ANSWERED_NOT = (OSError, http.client.HTTPException, ValueError)
+
+
+# -- the routing of a search, decided from the folder its files stand in
+
+def is_served(root, project=None):
+    """-> whether a search of the files standing in `root` is sent to a serving process: where the folder is the
+    project's own folder, `project` where a test names the project it wrote, else `home()`. It is decided from the
+    folder alone, never from the project root it resolves to, so a worktree copy of the project, whose project root is
+    the project's, is searched in its asker's own process."""
+    served = Path(project).resolve() if project else home()
+    return os.path.normcase(str(Path(root).resolve())) == os.path.normcase(str(served))
+
+
+def search_of(root, target=CURRENT_OPERATIVE, commit=None, paths=None, project=None, owner=None, cover=None, scratch=None,
+              verify_contents=False, quiet=True):
+    """-> what answers a search over the files standing in `root`, the SDK's one entry for every caller: a `Served`
+    requesting each search of the project's serving process where `root` is the project's own folder (`is_served`),
+    else a `Local`, searching in the asker's own process under that folder's search lock. `owner`, given by a test,
+    is the process a serving process the SDK starts ends with; `cover` and `scratch`, given by a test, reach a search
+    in the asker's process alone."""
+    if is_served(root, project):
+        if cover is not None or scratch is not None:
+            raise ValueError("a search of the project's own folder covers the project's files in its own scratch space")
+        return Served(root, target, commit, paths, owner=owner, verify_contents=verify_contents)
+    return Local(root, target, commit, paths, cover=cover, scratch=scratch, verify_contents=verify_contents, quiet=quiet)
+
+
+class Searcher:
+    """A search over one project's files and one target, as the SDK gives it: each search method of `Search`, and
+    `snapshot_code`, asked of whatever answers it. Nothing stays open between calls."""
+
+    def __init__(self, root, target=CURRENT_OPERATIVE, commit=None, paths=None, verify_contents=False):
+        self.root = Path(root).resolve()
+        self.target, self.commit, self.named = target or CURRENT_OPERATIVE, commit, bool(commit)
+        self.paths = [p.replace("\\", "/").strip("/") for p in paths or []]
+        self.verify_contents = verify_contents
+
+    def _given(self):
+        return {"target": self.target, "commit": self.commit if self.named else None, "paths": self.paths or None,
+                "verify_contents": bool(self.verify_contents)}
+
+    def citers(self, citation, narrowed=None):
+        return self._call("citers", [citation, narrowed])
+
+    def cited_sections(self, narrowed=None):
+        return self._call("cited_sections", [narrowed])
+
+    def lines(self, citation, narrowed=None):
+        return self._call("lines", [citation, narrowed])
+
+    def terms(self, term, narrowed=None, exact=False):
+        return self._call("terms", [term, narrowed], {"exact": exact})
+
+    def code_structure(self, structure, name, narrowed=None):
+        return self._call("code_structure", [structure, name, narrowed])
+
+    def pattern(self, expression, narrowed=None):
+        return self._call("pattern", [expression, narrowed])
+
+    def meaning(self, passage, narrowed=None, limit=None, start=None):
+        return self._call("meaning", [passage, narrowed], {"limit": limit, "start": start})
+
+    def snapshot_code(self):
+        return self._call("snapshot_code")
+
+    def close(self):
+        """Nothing stays open between calls, so nothing is closed."""
+
+    def _answered(self, value, commit):
+        if not self.named:
+            self.commit = commit
+        return value
+
+
+def _searched(root, given, call, args=(), kwargs=None, cover=None, scratch=None, quiet=True, locked=False):
+    """-> (what one search gives, the commit it read): a `Search` opened over the target given, asked one call, and
+    closed, so nothing of the scratch space stays open once it answers."""
+    if call not in CALLS:
+        raise ValueError(f"no search `{call}`: a search is one of {', '.join(CALLS)}")
+    search = Search(root, cover=cover, scratch=scratch, quiet=quiet, target=given.get("target") or CURRENT_OPERATIVE, commit=given.get("commit"),
+                    paths=given.get("paths"), verify_contents=bool(given.get("verify_contents")), locked=locked)
+    try:
+        value = search.snapshot_code() if call == "snapshot_code" else getattr(search, call)(*args, **(kwargs or {}))
+        return value, search.commit
+    finally:
+        search.close()
+
+
+class Local(Searcher):
+    """A search of a copy of the project's files, a worktree copy among them, or of a project a kept test wrote: each
+    call runs in its asker's own process, holding that folder's search lock while it runs, taken once the search has
+    passed its checks of what it requires and of the commit it was given, so searches of one such folder made at once
+    wait their turn and none fails on its index."""
+
+    def __init__(self, root, target=CURRENT_OPERATIVE, commit=None, paths=None, cover=None, scratch=None, verify_contents=False, quiet=True):
+        super().__init__(root, target, commit, paths, verify_contents)
+        self.cover, self.scratch, self.quiet = cover, scratch, quiet
+
+    def _call(self, call, args=(), kwargs=None):
+        return self._answered(*_searched(self.root, self._given(), call, args, kwargs, self.cover, self.scratch, self.quiet, locked=True))
+
+
+# -- a search's result and its error, carried between the serving process and its searcher
+
+def _carried(item):
+    return {"place": [item.path, item.lineage, item.key, item.first, item.last, item.stands, item.apart]} if isinstance(item, Place) else {"text": str(item)}
+
+
+def _uncarried(item):
+    return Place(*item["place"]) if "place" in item else item["text"]
+
+
+def _value_data(value):
+    if not isinstance(value, Result):
+        return {"value": value}
+    return {"result": {"kind": value.kind, "query": value.query, "narrowed": value.narrowed, "run_as": value.run_as, "completeness": value.completeness,
+                       "places": [_carried(p) for p in value.places], "notes": [_carried(n) for n in value.notes], "target": value.target,
+                       "commit": value.commit, "last_commit": value.last_commit, "snapshot": value.snapshot, "operative": value.operative,
+                       "names_nothing": value.names_nothing, "kept": value.kept, "exact": value.exact, "part": list(value.part) if value.part else None,
+                       "name": value.name, "path": str(value.path) if value.path else None}}
+
+
+def _value_of(data):
+    if "result" not in data:
+        return data.get("value")
+    held = data["result"]
+    result = Result(held["kind"], held["query"], held["narrowed"], held["run_as"], held["completeness"], [_uncarried(p) for p in held["places"]],
+                    [_uncarried(n) for n in held["notes"]], target=held["target"], commit=held["commit"], part=tuple(held["part"]) if held["part"] else None,
+                    names_nothing=held["names_nothing"], exact=held["exact"])
+    result.last_commit, result.snapshot, result.operative, result.kept, result.name = held["last_commit"], held["snapshot"], held["operative"], held["kept"], held["name"]
+    result.path = Path(held["path"]) if held["path"] else None
+    return result
+
+
+def _error_data(error):
+    kind = ("requirements" if isinstance(error, MissingRequirements) else "cannot" if isinstance(error, CannotSearch)
+            else "pattern" if isinstance(error, re.error) else "refused" if isinstance(error, ValueError) else "failed")
+    return {"kind": kind, "said": str(error) if kind != "failed" else f"{type(error).__name__}: {error}"}
+
+
+def _raised(error):
+    """Raise again the error a search raised in the serving process, as the kind of error it was."""
+    kinds = {"requirements": MissingRequirements, "cannot": CannotSearch, "refused": ValueError, "pattern": re.error}
+    said = error.get("said", "")
+    if error.get("kind") not in kinds:
+        said = f"{SKILL}: the search failed in the process serving it: {said}"
+    raise kinds.get(error.get("kind"), RuntimeError)(said)
+
+
+# -- the SDK's client of the serving process
+
+class Served(Searcher):
+    """Each search method of `Search`, and `snapshot_code`, requested of the project's serving process.
+
+    Up: it reads the address in PROCESS and asks the liveness and the readiness checks. An answer is the project's own
+    process's only where it names the project root and the process PROCESS records. Where no address is written, or
+    anything else answers at it, a refusal among it, or it is silent past LIVE while the run record names no search
+    begun within RUN that still runs, the address is one left by a process gone: it ends outright the process PROCESS
+    records where that process is the one alive, then starts a process through a launcher (`launch`) and waits up to
+    READY for a ready one, starting no other in that time. A live process not ready, or silent while a search it began
+    within RUN runs, is waited on, counting nothing.
+
+    Search: it POSTs the search and polls its status until it answers, however long the searches ahead take. Where a
+    POST is answered 503 or the status withdrawn it goes back to Up and requests the search again. Where the process
+    is lost, it reads the lost process's run record at once, as `mark_run` has a search's ending recorded: its search
+    run past RUN stops and says why; its search named as running is counted against it, TRIES such losses stopping
+    it; every other is requested again with nothing counted. STARTS starts that never serve stop it too, saying what
+    the last process to fail wrote. Its reply is the result, or the error the search raised, raised again here."""
+
+    def __init__(self, root, target=CURRENT_OPERATIVE, commit=None, paths=None, owner=None, verify_contents=False):
+        super().__init__(root, target, commit, paths, verify_contents)
+        self.owner, self.folder, self._checked = owner, self.root / PROCESS, False
+
+    def _call(self, call, args=(), kwargs=None):
+        if not self._checked:
+            # what the search requires is asked here before any process is started, so a search lacking it stops at once
+            check_requirements(self.root)
+            self._checked = True
+        body = {"call": call, "args": list(args), "kwargs": kwargs or {}, "search": self._given()}
+        losses, starts, key = 0, {"count": 0, "at": None, "first": None}, secrets.token_hex(16)
+        while True:
+            address = self._up(starts)
+            try:
+                status, headers, data = _request(address, "POST", f"/{VERSION}/searches", body, headers={"Idempotency-Key": key})
+            except ANSWERED_NOT:
+                continue   # what answers at the address is weighed again by Up
+            if not _names(headers, self.root, address["pid"]):
+                continue
+            if status == 503:
+                time.sleep(_retry(headers))
+                continue
+            if status == 404:
+                raise NotServed(f"{SKILL}: the process serving the project does not serve the version `{VERSION}` of the search's service, "
+                                f"though it serves the search's code as the project's files hold it: {(data or {}).get('error', '')}")
+            if status != 202 or not headers.get("Location"):
+                raise NotServed(f"{SKILL}: the process serving the project answered the search with {status}: {(data or {}).get('error', '')}")
+            location = headers["Location"]
+            how, data = self._await(address, location)
+            if how == "done":
+                self._let_go(address, location)
+                if data.get("state") == "failed":
+                    _raised(data.get("error", {}))
+                value = _value_of(data["answer"])
+                if isinstance(value, Result):
+                    value.served = data.get("served")
+                return self._answered(value, data["answer"].get("commit", data.get("commit")))
+            if how == "withdrawn":
+                self._let_go(address, location)
+            else:
+                # the process is lost: its run record, read at once, says how the search ended
+                record, search = read_run(self.folder, address["pid"]) or {}, location.rsplit("/", 1)[-1]
+                if record.get("search") == search:
+                    past = record.get("state") == RUN_PAST or (record.get("state") == RUNNING and time.time() - record.get("began", 0) > RUN)
+                    if past:
+                        raise NotServed(f"{SKILL}: the search ran past {RUN} seconds, the most one search may run, so its process was ended and it is not sent again: {record.get('asked', '')}")
+                    if record.get("state") == RUNNING:
+                        losses += 1
+                        if losses >= TRIES:
+                            raise NotServed(f"{SKILL}: the process running the search was lost {losses} times while it ran it, so it is not sent again: {record.get('asked', '')}")
+            key = secrets.token_hex(16)
+
+    def _probe(self, address):
+        """-> (what answers at the address, the seconds to wait before asking again)."""
+        status = headers = None
+        for path in ("/health/live", "/health/ready"):
+            try:
+                status, headers, _ = _request(address, "GET", path)
+            except TimeoutError:
+                return (BUSY, 0) if self._busy(address) else (GONE, 0)
+            except ANSWERED_NOT:
+                return GONE, 0
+            if not _names(headers, self.root, address["pid"]) or (path == "/health/live" and status != 200):
+                return GONE, 0
+        if status == 200:
+            return READY_NOW, 0
+        return (NOT_READY, _retry(headers)) if status == 503 else (GONE, 0)
+
+    def _busy(self, address):
+        """Whether a silent process is busy: the process its folder records is alive, and its run record names a search
+        it began within RUN that still runs, as a search holding the interpreter's lock through one long match keeps
+        it silent."""
+        if process_started(address["pid"]) != address["started"]:
+            return False
+        record = read_run(self.folder, address["pid"]) or {}
+        return record.get("state") == RUNNING and time.time() - record.get("began", 0) <= RUN
+
+    def _up(self, starts):
+        """-> the address of the project's own process once it is ready, a process started where none is up."""
+        while True:
+            address = read_address(self.folder)
+            verdict, wait = self._probe(address) if address else (GONE, 0)
+            if verdict == READY_NOW:
+                starts["at"] = None   # the start served, so it is no start that never served
+                return address
+            if verdict in (NOT_READY, BUSY):
+                time.sleep(min(wait or 0.2, LIVE))
+                continue
+            if starts["at"] is not None and time.monotonic() - starts["at"] < READY:
+                time.sleep(0.05)
+                continue
+            if starts["at"] is not None:
+                starts["count"], starts["at"] = starts["count"] + 1, None
+                if starts["count"] >= STARTS:
+                    raise NotServed(self._never_served(starts))
+            _end_recorded(self.folder, address)
+            starts["first"] = starts["first"] or time.time()
+            launch(self.root, owner=self.owner)
+            starts["at"] = time.monotonic()
+
+    def _never_served(self, starts):
+        said = ""
+        try:
+            if (self.folder / FAILURE).stat().st_mtime >= starts["first"] - 1:
+                said = (self.folder / FAILURE).read_text(encoding="utf-8").strip()
+        except OSError:
+            pass
+        return (f"{SKILL}: no process came to serve the project's searches: {starts['count']} were started, and none was ready within {READY} seconds of its start. "
+                + (f"The last to fail wrote: {said}" if said else "None wrote why it failed."))
+
+    def _await(self, address, location):
+        """-> ("done", the status), ("withdrawn", None) or ("lost", None): the status polled until the search ends,
+        each poll asking the process to wait for its end up to POLL seconds."""
+        wait = max(0, min(POLL, LIVE - 1))
+        while True:
+            try:
+                status, headers, data = _request(address, "GET", location, timeout=LIVE + wait, headers={"Prefer": f"wait={wait}"})
+            except ANSWERED_NOT:
+                if self._probe(address)[0] == GONE:
+                    return "lost", None
+                time.sleep(0.05)
+                continue
+            if not _names(headers, self.root, address["pid"]):
+                return "lost", None
+            if status == 202:
+                if not wait:
+                    time.sleep(min(_retry(headers), 0.2))
+                continue
+            if status == 200:
+                return ("withdrawn", None) if (data or {}).get("state") == "withdrawn" else ("done", data or {})
+            if status == 404:
+                raise NotServed(f"{SKILL}: the process serving the project does not serve the version `{VERSION}` of the search's service")
+            return "lost", None   # its status is gone
+
+    def _let_go(self, address, location):
+        try:
+            _request(address, "DELETE", location)
+        except ANSWERED_NOT:
+            pass
+
+
+def served_code(root):
+    """-> the search's script a serving process over `root` runs: the one the project's files hold, so it serves the
+    code they hold, or this one where they hold none, as a project a kept test wrote does."""
+    held = Path(root) / ".ai" / "skills" / "lib" / "search.py"
+    return held.resolve() if held.is_file() else Path(__file__).resolve()
+
+
+DETACHED_PROCESS, NEW_PROCESS_GROUP, BREAKAWAY_FROM_JOB, NO_WINDOW = 0x00000008, 0x00000200, 0x01000000, 0x08000000
+
+
+def _start(argv, cwd, detached=True):
+    """-> a process started with no console and none of its starter's input or output; `detached`, in a session and
+    process group of its own, out of its starter's job wherever the system lets it leave."""
+    given = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True, cwd=str(cwd))
+    if os.name == "nt":
+        flags = DETACHED_PROCESS | NEW_PROCESS_GROUP if detached else NO_WINDOW
+        try:
+            return subprocess.Popen(argv, creationflags=flags | BREAKAWAY_FROM_JOB, **given)
+        except OSError:   # the starter's job lets no process leave it
+            return subprocess.Popen(argv, creationflags=flags, **given)
+    return subprocess.Popen(argv, start_new_session=detached, **given)
+
+
+def _handed():
+    return {name: globals()[name] for name in BOUNDS}
+
+
+def launch(root, owner=None, began_with=None):
+    """Start a process serving the project in `root` apart from the asker's own: a launcher is started that starts the
+    serving process and ends at once, and is waited for, so the serving process stands in a session and process group
+    of its own, out of the asker's job wherever the system allows, with no console and none of the asker's input or
+    output, and its parent is gone, so no process tree walked from the asker by its parent links holds it. `owner` is a
+    process it ends with; `began_with`, given by a test, the code of the search it is told it started with."""
+    root = Path(root).resolve()
+    folder = root / PROCESS
+    folder.mkdir(parents=True, exist_ok=True)
+    given = {"root": str(root), "owner": owner, "owner_started": process_started(owner) if owner else None, "began_with": began_with, "bounds": _handed()}
+    _start([sys.executable, "-B", str(served_code(root)), "--launch", json.dumps(given)], folder).wait()
+
+
+def dispose(root, project=None):
+    """Dispose of the process serving the project in `root` -> whether one was up. It DELETEs the process's resource,
+    which has it stand down, and waits for it to end. Where anything but its own process's answer is had at its
+    address, or the search it ran has not finished STAND after the DELETE, it ends the process outright, by what its
+    folder records, marking the search its run record names as `mark_run` has it. `project` is the project's own
+    folder where a test names the one it wrote; a dispose reads the serving folder of `root` either way."""
+    root = Path(root).resolve()
+    folder = root / PROCESS
+    address = read_address(folder)
+    if not address or process_started(address["pid"]) != address["started"]:
+        return False
+    pid, started = address["pid"], address["started"]
+    try:
+        status, headers, _ = _request(address, "DELETE", f"/{VERSION}/process")
+        own = status == 202 and _names(headers, root, pid)
+    except ANSWERED_NOT:
+        own = False
+    if own:
+        record = read_run(folder, pid) or {}
+        running, since = record.get("search") if record.get("state") == RUNNING else None, time.monotonic()
+        while process_started(pid) == started:
+            record = read_run(folder, pid) or {}
+            still = running and record.get("search") == running and record.get("state") == RUNNING
+            if (still and time.monotonic() - since > STAND) or time.monotonic() - since > STAND + KEEP + LIVE:
+                break
+            time.sleep(0.05)
+    if process_started(pid) == started:
+        _end_recorded(folder, address, disposed=True)
+    if not _wait_gone(address.get("watcher"), address.get("watcher_started"), 5):
+        end_outright(address.get("watcher"), address.get("watcher_started"))
+    return True
+
+
+def watch(root, pid, started):
+    """The watcher, a small process the serving process starts beside it as it takes the serving lock. While the
+    serving process lives, it reads its run record; where the search the record names began more than RUN ago and has
+    not ended, it marks that search run past RUN and ends the serving process outright, whatever the search holds of
+    the process's own threads and whether or not any searcher waits on it. It ends as the serving process ends."""
+    folder = Path(root) / PROCESS
+    while process_started(pid) == started:
+        record = read_run(folder, pid) or {}
+        if record.get("state") == RUNNING and time.time() - record.get("began", 0) > RUN:
+            mark_run(folder, pid)
+            end_outright(pid, started)
+            return 0
+        time.sleep(max(0.05, min(1.0, RUN / 10)))
+    return 0
+
+
+# -- the serving process
+
+class _Listening(http.server.ThreadingHTTPServer):
+    """The service's listener on the machine's own address, at the port the system gives it free."""
+    allow_reuse_address = False
+    daemon_threads = True
+
+    def server_bind(self):
+        socketserver.TCPServer.server_bind(self)   # no name of the machine looked up
+        self.server_name, self.server_port = self.server_address[:2]
+
+
+class _Answering(http.server.BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.0"
+
+    def log_message(self, *args):
+        pass
+
+    def do_GET(self):
+        self.server.service.answer(self, "GET")
+
+    def do_POST(self):
+        self.server.service.answer(self, "POST")
+
+    def do_DELETE(self):
+        self.server.service.answer(self, "DELETE")
+
+
+class Service:
+    """The serving process's state, which its threads share under one condition: its state (starting, idle, searching,
+    standing down, ended), its one queue in the order searches arrive, each search's status, and the search running."""
+
+    def __init__(self, root, began_with, owner, owner_started):
+        self.root, self.folder = root, root / PROCESS
+        self.me, self.started, self.since = os.getpid(), process_started(os.getpid()), time.monotonic()
+        self.began_with, self.owner, self.owner_started = began_with, owner, owner_started
+        self.key, self.state, self.cond = secrets.token_urlsafe(32), "starting", threading.Condition()
+        self.queue, self.items, self.keys, self.running, self.last = collections.deque(), {}, {}, None, time.monotonic()
+
+    def live(self):
+        return {"root": str(self.root), "pid": self.me, "started": self.started, "state": self.state, "version": VERSION,
+                "held": len(self.queue) + (1 if self.running else 0), "loads": MODEL_LOADS, "threads": model_threads()}
+
+    def answer(self, handler, method):
+        """Answer one request: each answer names the project root and the process, and a request without the key is
+        refused as unauthorized."""
+        try:
+            status, body, headers = self._answered(handler, method)
+            data = b"" if body is None else json.dumps(body).encode("utf-8")
+            handler.send_response(status)
+            handler.send_header(ROOT_HEADER, _quoted(self.root))
+            handler.send_header(PROCESS_HEADER, str(self.me))
+            for name, value in headers:
+                handler.send_header(name, value)
+            if data:
+                handler.send_header("Content-Type", "application/json")
+            handler.send_header("Content-Length", str(len(data)))
+            handler.end_headers()
+            handler.wfile.write(data)
+        except (ConnectionError, OSError):
+            pass
+
+    def _answered(self, handler, method):
+        if not hmac.compare_digest(handler.headers.get("Authorization", ""), "Bearer " + self.key):
+            return 401, {"error": "a request bears the key the process wrote beside its address"}, [("WWW-Authenticate", "Bearer")]
+        length = int(handler.headers.get("Content-Length") or 0)
+        try:
+            body = json.loads(handler.rfile.read(length)) if length else None
+        except ValueError:
+            body = None
+        parts = [p for p in handler.path.split("?")[0].split("/") if p]
+        if method == "GET" and parts == ["health", "live"]:
+            with self.cond:
+                return 200, self.live(), []
+        if method == "GET" and parts == ["health", "ready"]:
+            with self.cond:
+                state = self.state
+            if state in ("idle", "searching"):
+                return 200, {"state": state}, []
+            return 503, {"state": state}, [("Retry-After", "0" if state == "starting" else "1")]
+        if not parts or not re.fullmatch(r"v\d+", parts[0]):
+            return 404, {"error": "no such resource"}, []
+        if method == "POST" and parts[1:] == ["searches"]:
+            # the search's own code is weighed as each search is requested, before the version it names
+            try:
+                changed = code_reading() != self.began_with
+            except OSError:
+                changed = True
+            if changed:
+                self.stand_down()
+                return 503, {"error": "the search's own code changed under the process, which stands down"}, [("Retry-After", "1")]
+        if parts[0] != VERSION:
+            return 404, {"error": f"the version `{parts[0]}` is not served: this process serves `{VERSION}`"}, []
+        if method == "POST" and parts[1:] == ["searches"]:
+            return self._accept(body, handler.headers.get("Idempotency-Key"))
+        if len(parts) == 3 and parts[1] == "searches" and method == "GET":
+            return self._status(parts[2], handler.headers.get("Prefer", ""))
+        if len(parts) == 3 and parts[1] == "searches" and method == "DELETE":
+            with self.cond:
+                held = self.items.pop(parts[2], None)
+                self.cond.notify_all()
+            return (204, None, []) if held else (410, {"error": "no such status, deleted or expired"}, [])
+        if method == "DELETE" and parts[1:] == ["process"]:
+            self.stand_down()
+            return 202, {"state": "standing down"}, []
+        return 404, {"error": "no such resource"}, []
+
+    def _accept(self, body, key):
+        with self.cond:
+            if self.state not in ("idle", "searching"):
+                return 503, {"state": self.state}, [("Retry-After", "0" if self.state == "starting" else "1")]
+            search = self.keys.get(key) if key else None
+            if search not in self.items:
+                if not isinstance(body, dict) or body.get("call") not in CALLS:
+                    return 400, {"error": "no search the service makes"}, []
+                search = secrets.token_hex(8)
+                self.items[search] = {"state": "queued", "body": body, "set": None}
+                if key:
+                    self.keys[key] = search
+                self.queue.append(search)
+                self.state = "searching"
+                self.cond.notify_all()
+            state = self.items[search]["state"]
+        return 202, {"state": state}, [("Location", f"/{VERSION}/searches/{search}"), ("Retry-After", "1")]
+
+    def _status(self, search, prefer):
+        """Reading a status changes nothing: it is waited on, up to what the request prefers, while the search is
+        queued or running."""
+        asked = re.search(r"wait=(\d+(?:\.\d+)?)", prefer)
+        until = time.monotonic() + min(float(asked.group(1)) if asked else 0.0, LIVE)
+        with self.cond:
+            while search in self.items and self.items[search]["state"] in ("queued", RUNNING) and time.monotonic() < until:
+                self.cond.wait(until - time.monotonic())
+            item = self.items.get(search)
+            if item is None:
+                return 410, {"error": "no such status, deleted or expired"}, []
+            if item["state"] in ("queued", RUNNING):
+                return 202, {"state": item["state"]}, [("Retry-After", "1")]
+            return 200, {"state": item["state"], **item.get("outcome", {})}, []
+
+    def stand_down(self):
+        """Stand down, on a change of code or a dispose: answer that it is not ready and accept no search, withdraw
+        each search queued behind the one it runs, and finish that one."""
+        with self.cond:
+            if self.state in ("standing down", "ended"):
+                return
+            self.state = "standing down"
+            for search in self.queue:
+                self.items[search].update(state="withdrawn", set=time.monotonic())
+                self.items[search].pop("body", None)
+            self.queue.clear()
+            self.cond.notify_all()
+
+    def work(self):
+        """The one queue processor: it runs the searches first in, first out, one at a time, recording in its run
+        record which search it runs and when it began it, and marking it ended there as it ends."""
+        while True:
+            with self.cond:
+                while not self.queue and self.state != "ended":
+                    self.cond.wait(0.5)
+                if self.state == "ended":
+                    return
+                search = self.queue.popleft()
+                item = self.items[search]
+                item["state"], self.running = RUNNING, search
+                self.cond.notify_all()
+            body, began = item.pop("body"), time.time()
+            record = {"pid": self.me, "started": self.started, "search": search, "asked": _described(body), "began": began, "state": RUNNING}
+            try:
+                _write_json(_run_record(self.folder, self.me), record)
+            except OSError:
+                pass
+            try:
+                value, commit = _searched(self.root, body.get("search") or {}, body["call"], body.get("args") or [], body.get("kwargs") or {})
+                state, outcome = "answered", {"answer": dict(_value_data(value), commit=commit)}
+            except Exception as error:
+                state, outcome = "failed", {"error": _error_data(error)}
+            ended = time.time()
+            try:
+                _write_json(_run_record(self.folder, self.me), dict(record, state=ENDED, ended=ended))
+            except OSError:
+                pass
+            outcome["served"] = {"process": self.me, "began": began, "ended": ended, "threads": model_threads(), "loads": MODEL_LOADS}
+            with self.cond:
+                item.update(state=state, outcome=outcome, set=time.monotonic())
+                self.running, self.last = None, time.monotonic()
+                if self.state == "searching" and not self.queue:
+                    self.state = "idle"
+                self.cond.notify_all()
+
+    def tend(self):
+        """-> why the process ends, once it should: its owner ended; standing down, or idle IDLE after its last
+        search, with no search held and no status kept. Each status finished or withdrawn is let go KEEP after it was
+        set, and each run record of a process gone is deleted once KEEP has passed since this one started."""
+        now = time.monotonic()
+        if self.owner and process_started(self.owner) != self.owner_started:
+            return "owner"
+        with self.cond:
+            for search, item in list(self.items.items()):
+                if item["set"] is not None and now - item["set"] > KEEP:
+                    del self.items[search]
+            kept = sum(1 for item in self.items.values() if item["set"] is not None)
+            held = len(self.queue) + (1 if self.running else 0)
+            if held == 0 and kept == 0 and self.state == "standing down":
+                return "stood down"
+            if held == 0 and kept == 0 and self.state == "idle" and now - self.last > IDLE:
+                return "idle"
+        if now - self.since > KEEP:
+            for path in self.folder.glob("run-*.json"):
+                held = _read_json(path) or {}
+                if held.get("pid") != self.me and process_started(held.get("pid")) != held.get("started"):
+                    try:
+                        path.unlink()
+                    except OSError:
+                        pass
+        return None
+
+
+def _described(body):
+    """-> a few words saying which search a request asked, for a run record's reader."""
+    args = [a for a in body.get("args") or [] if a]
+    return f"{body.get('call')} {json.dumps(args)[:200]} over `{(body.get('search') or {}).get('target') or CURRENT_OPERATIVE}`"
+
+
+def serve(root, owner=None, owner_started=None, began_with=None):
+    """The serving process over the project in `root`.
+
+    Election: it takes the project's serving lock in PROCESS, the operating system's, freed if it dies, and holds it for
+    its whole life, ending as soon as it finds another live process's address written, waiting for the lock while none
+    is, and ending READY after it started without taking it. Holding it, it starts its watcher (`watch`), and before it
+    loads anything it listens on 127.0.0.1 at the port the system gives it free and writes that address, a key it made,
+    its process id and when it started in PROCESS. Where it fails before it is ready, or is not ready READY after it
+    started, it writes why in PROCESS, deletes its address and ends.
+
+    It answers the liveness and readiness checks apart from its queue processor, takes each search into its one queue
+    and runs them one at a time (`Service.work`) over the code it started with, `began_with` where a test names other,
+    filing and finding each kept answer under that reading alone. It loads the model on the first search needing a
+    vector and keeps it. Whenever no search runs, it holds no file of the scratch space open. It ends IDLE after its
+    last search, once stood down, and as soon as `owner`, where given, ends, deleting its address as it ends."""
+    global _OWN_READING
+    root = Path(root).resolve()
+    folder = root / PROCESS
+    folder.mkdir(parents=True, exist_ok=True)
+    me, since, lock = os.getpid(), time.monotonic(), FileLock(folder / SERVING_LOCK)
+    while not lock.take(wait=False):
+        other = read_address(folder)
+        if other and other["pid"] != me and process_started(other["pid"]) == other["started"]:
+            return 0
+        if time.monotonic() - since > READY or (owner and process_started(owner) != owner_started):
+            return 0
+        time.sleep(0.05)
+    service = Service(root, began_with, owner, owner_started)
+
+    def ended(code):
+        with service.cond:
+            service.state = "ended"
+            service.cond.notify_all()
+        written = read_address(folder)
+        if written and written["pid"] == me:
+            try:
+                (folder / ADDRESS).unlink()
+            except OSError:
+                pass
+        lock.free()
+        os._exit(code)
+
+    try:
+        watcher = _start([sys.executable, "-B", str(Path(__file__).resolve()), "--watch",
+                          json.dumps({"root": str(root), "pid": me, "started": service.started, "bounds": _handed()})], folder, detached=False)
+        listening = _Listening(("127.0.0.1", 0), _Answering)
+        listening.service = service
+        threading.Thread(target=listening.serve_forever, kwargs={"poll_interval": 0.2}, daemon=True).start()
+        _write_json(folder / ADDRESS, {"host": "127.0.0.1", "port": listening.server_address[1], "key": service.key, "pid": me,
+                                       "started": service.started, "root": str(root), "watcher": watcher.pid, "watcher_started": process_started(watcher.pid)})
+        _OWN_READING = service.began_with = began_with or code_reading()
+        check_requirements(root)
+        if time.monotonic() - since > READY:
+            raise TimeoutError(f"it was not ready within {READY} seconds of its start")
+        with service.cond:
+            if service.state == "starting":
+                service.state, service.last = "idle", time.monotonic()
+        threading.Thread(target=service.work, daemon=True).start()
+    except BaseException as error:
+        try:
+            (folder / FAILURE).write_text(f"the process {me} failed before it was ready: {type(error).__name__}: {error}\n", encoding="utf-8")
+        except OSError:
+            pass
+        ended(1)
+    while True:
+        time.sleep(0.1)
+        why = service.tend()
+        watcher.poll()
+        if why:
+            if why != "owner":
+                try:
+                    _run_record(folder, me).unlink()
+                except OSError:
+                    pass
+            ended(0)
+
+
+def internal(argv):
+    """The serving process's own steps, run by this script as a process of its own: --launch, which starts the serving
+    process and ends at once; --serve, the serving process; and --watch, its watcher. Each is given what it serves and
+    the bounds its starter holds."""
+    if len(argv) != 2 or argv[0] not in ("--launch", "--serve", "--watch"):
+        return 2
+    given = json.loads(argv[1])
+    for name, value in (given.get("bounds") or {}).items():
+        if name in BOUNDS:
+            globals()[name] = value
+    if argv[0] == "--launch":
+        _start([sys.executable, "-B", str(Path(__file__).resolve()), "--serve", argv[1]], Path(given["root"]) / PROCESS)
+        return 0
+    if argv[0] == "--serve":
+        return serve(given["root"], owner=given.get("owner"), owner_started=given.get("owner_started"), began_with=given.get("began_with"))
+    return watch(given["root"], given["pid"], given["started"])
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -2442,8 +3604,8 @@ class Asked:
 
     def search(self):
         """-> the search over the project and the target asked for, the operative files as they stand where none is
-        named, its index brought up to date."""
-        return Search(self.root, target=self.target or CURRENT_OPERATIVE, commit=self.commit, paths=self.narrowed if self.target == WORKING else None)
+        named, as the SDK gives it: requested of the project's serving process, or run in this process over a copy."""
+        return search_of(self.root, target=self.target or CURRENT_OPERATIVE, commit=self.commit, paths=self.narrowed if self.target == WORKING else None, quiet=False)
 
 
 def stopping(action):
@@ -2466,7 +3628,7 @@ def _places(asked, ask):
     the question named nothing by and each note of a short result."""
     search = asked.search()
     result = ask(search)
-    search.db.close()
+    search.close()
     print(result.summary(asked.root))
     for nothing in result.names_nothing:
         print("  the question names nothing to ask of: " + nothing)
@@ -2514,7 +3676,7 @@ def run_show_pattern_matches(asked):
 def run_show_snapshot_code(asked):
     search = asked.search()
     code = search.snapshot_code()
-    search.db.close()
+    search.close()
     print(code)
     print(f"the snapshot code of `{search.target}`" + (f" under {', '.join('`' + p + '`' for p in search.paths)}" if search.target == WORKING else "")
           + (f" at the commit {search.commit}" if search.target in OF_A_COMMIT else "") + ", as its files now stand")
@@ -2542,6 +3704,15 @@ def run_install_model(asked):
     return 0
 
 
+def run_dispose(asked):
+    """-> 0, the process serving the project's searches disposed of where one was up, and which was so said."""
+    if dispose(asked.root):
+        print(f"{SKILL}: the process serving the searches of `{asked.root.as_posix()}` was disposed of; the next search starts another")
+    else:
+        print(f"{SKILL}: no process serves the searches of `{asked.root.as_posix()}`, so none was disposed of")
+    return 0
+
+
 # The script's actions, stated once: each action's flag, the values it takes, the unit that runs it and what it gives.
 # `main` runs an action from this tuple and the usage is written from it, so the actions are read from here alone.
 FLAGS = (
@@ -2556,6 +3727,7 @@ FLAGS = (
     ("--check-requirements", "", run_check_requirements, "what the search requires, and whether each is present"),
     ("--check-result", "FILE", run_check_result, "whether a result's file is in its form and its content is as the search wrote it"),
     ("--install-model", "", run_install_model, "download the model's files, the one action that reaches the network"),
+    ("--dispose", "", run_dispose, "dispose of the process serving the project's searches, where one is up"),
 )
 # what an action may be given beside its values: each option's flag, the value it takes and what it sets
 OPTIONS = (
@@ -2582,8 +3754,10 @@ def usage():
 
     widest = max(len(target) for target, _ in COVERS)
     out = [f"usage: {SKILL}.py ACTION " + " ".join(f"[{(flag + ' ' + metavar).strip()}]" for flag, metavar, _ in OPTIONS), "",
-           "Each action answers one question over the files of Spec of Record's scope and the code, and writes its result as a",
-           f"file under {SCRATCH}/results/. Every search first checks everything the search requires.", ""]
+           "Each search answers one question over the files of Spec of Record's scope and the code, and writes its result as a",
+           f"file under {SCRATCH}/results/. Every search first checks everything the search requires. A search of the",
+           "project's own files is answered by the one process serving them, started where none is up and kept in",
+           f"{PROCESS}/; a search of a copy's files is answered in its own process.", ""]
     out += [row(flag, metavar, text) for flag, metavar, _, text in FLAGS] + [""]
     for flag, metavar, text in OPTIONS:
         out.append(row(flag, metavar, text))
@@ -2639,3 +3813,11 @@ def main(argv, root=None):
         print(USAGE)
         return 2
     return actions[args[0]][1](Asked(root, args[1:], narrowed, given.get("--target"), given.get("--commit"), part, exact))
+
+
+if __name__ == "__main__":
+    # run as a process of its own, a serving process, its launcher or its watcher: the module is taken by its own name,
+    # so the process holds one copy of it
+    sys.dont_write_bytecode = True
+    import search as _search
+    sys.exit(_search.internal(sys.argv[1:]))
