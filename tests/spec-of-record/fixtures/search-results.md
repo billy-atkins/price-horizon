@@ -1,6 +1,6 @@
 **Records:**
   - **Fixture:** result-as-the-search-wrote-it \
-    **Holds:** a search's result of the word reeds over the operative files as they stand, one place, its name ending with the hash of its content \
+    **Holds:** a search's result of the word reeds over the operative files as they stand, one place, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -9,7 +9,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-reeds-e72fd3-8ae3b806.md \
+        - **Result:** terms-reeds-e72fd3-8ae3b806 \
           **Kind:** terms \
           **Query:** reeds \
           **Target:** current-operative-files \
@@ -21,7 +21,7 @@
       ```
 
   - **Fixture:** result-whose-place-was-changed \
-    **Holds:** that result of the word reeds with its one place naming line 4 where it named line 5, under the same name \
+    **Holds:** that result of the word reeds with its one place naming line 4 where it named line 5, under the same key \
     **Snippet:**
 
       ```markdown
@@ -30,7 +30,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-reeds-e72fd3-8ae3b806.md \
+        - **Result:** terms-reeds-e72fd3-8ae3b806 \
           **Kind:** terms \
           **Query:** reeds \
           **Target:** current-operative-files \
@@ -42,7 +42,7 @@
       ```
 
   - **Fixture:** cited-sections-listing \
-    **Holds:** a listing of cited sections over the operative files as they stand, one place saying what it cites, its name ending with the hash of its content \
+    **Holds:** a listing of cited sections over the operative files as they stand, one place saying what it cites, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -51,7 +51,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** cited-sections-query-de57d7-a235776b.md \
+        - **Result:** cited-sections-query-de57d7-a235776b \
           **Kind:** cited sections \
           **Query:**  \
           **Target:** current-operative-files \
@@ -63,7 +63,7 @@
       ```
 
   - **Fixture:** cited-sections-listing-of-the-kind-citers \
-    **Holds:** that listing with its Kind written as citers, its name ending with the hash of its content \
+    **Holds:** that listing with its Kind written as citers, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -72,7 +72,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** cited-sections-query-de57d7-db91e802.md \
+        - **Result:** cited-sections-query-de57d7-db91e802 \
           **Kind:** citers \
           **Query:**  \
           **Target:** current-operative-files \
@@ -84,7 +84,7 @@
       ```
 
   - **Fixture:** result-whose-snapshot-is-no-code \
-    **Holds:** the result of the word reeds with its Snapshot written as words, its name ending with the hash of its content \
+    **Holds:** the result of the word reeds with its Snapshot written as words, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -93,7 +93,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-reeds-e72fd3-732af77b.md \
+        - **Result:** terms-reeds-e72fd3-732af77b \
           **Kind:** terms \
           **Query:** reeds \
           **Target:** current-operative-files \
@@ -105,7 +105,7 @@
       ```
 
   - **Fixture:** result-holding-no-snapshot \
-    **Holds:** the result of the word reeds holding no Snapshot, its name ending with the hash of its content \
+    **Holds:** the result of the word reeds holding no Snapshot, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -114,7 +114,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-reeds-e72fd3-69f90aef.md \
+        - **Result:** terms-reeds-e72fd3-69f90aef \
           **Kind:** terms \
           **Query:** reeds \
           **Target:** current-operative-files \
@@ -134,7 +134,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-reeds-37ab1e-0de8b2bd.md \
+        - **Result:** terms-reeds-37ab1e-0de8b2bd \
           **Kind:** terms \
           **Query:** reeds \
           **Target:** committed-operative-files \
@@ -156,7 +156,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-reeds-1b2436-0cf9805e.md \
+        - **Result:** terms-reeds-1b2436-0cf9805e \
           **Kind:** terms \
           **Query:** reeds \
           **Target:** committed-operative-files \
@@ -169,7 +169,7 @@
       ```
 
   - **Fixture:** committed-result-naming-no-commit \
-    **Holds:** a result of the committed operative files holding neither a Commit nor a Last Commit, its name ending with the hash of its content \
+    **Holds:** a result of the committed operative files holding neither a Commit nor a Last Commit, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -178,7 +178,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-reeds-37ab1e-306ba3c5.md \
+        - **Result:** terms-reeds-37ab1e-306ba3c5 \
           **Kind:** terms \
           **Query:** reeds \
           **Target:** committed-operative-files \
@@ -190,7 +190,7 @@
       ```
 
   - **Fixture:** committed-result-naming-both-commits \
-    **Holds:** a result of the committed operative files holding both a Commit and a Last Commit, its name ending with the hash of its content \
+    **Holds:** a result of the committed operative files holding both a Commit and a Last Commit, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -199,7 +199,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-reeds-37ab1e-5a2d0e90.md \
+        - **Result:** terms-reeds-37ab1e-5a2d0e90 \
           **Kind:** terms \
           **Query:** reeds \
           **Target:** committed-operative-files \
@@ -213,7 +213,7 @@
       ```
 
   - **Fixture:** current-result-naming-a-commit \
-    **Holds:** a result of the operative files as they stand holding a Commit, its name ending with the hash of its content \
+    **Holds:** a result of the operative files as they stand holding a Commit, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -222,7 +222,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-reeds-1b2436-a806006d.md \
+        - **Result:** terms-reeds-1b2436-a806006d \
           **Kind:** terms \
           **Query:** reeds \
           **Target:** current-operative-files \
@@ -244,7 +244,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-heron-9f08a0-e2a0f0af.md \
+        - **Result:** terms-heron-9f08a0-e2a0f0af \
           **Kind:** terms \
           **Query:** heron \
           **Target:** working-files \
@@ -260,7 +260,7 @@
       ```
 
   - **Fixture:** working-files-result-naming-no-path \
-    **Holds:** a result of the working files holding no Narrowed To and the snapshot code of the operative files it read against, its name ending with the hash of its content \
+    **Holds:** a result of the working files holding no Narrowed To and the snapshot code of the operative files it read against, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -269,7 +269,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-heron-9f08a0-3707227a.md \
+        - **Result:** terms-heron-9f08a0-3707227a \
           **Kind:** terms \
           **Query:** heron \
           **Target:** working-files \
@@ -282,7 +282,7 @@
       ```
 
   - **Fixture:** working-files-result-holding-no-operative-snapshot \
-    **Holds:** a result of the word heron over the working files naming the path it was given and holding no Operative Snapshot, its name ending with the hash of its content \
+    **Holds:** a result of the word heron over the working files naming the path it was given and holding no Operative Snapshot, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -291,7 +291,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-heron-9f08a0-412ed10e.md \
+        - **Result:** terms-heron-9f08a0-412ed10e \
           **Kind:** terms \
           **Query:** heron \
           **Target:** working-files \
@@ -306,7 +306,7 @@
       ```
 
   - **Fixture:** current-result-holding-an-operative-snapshot \
-    **Holds:** a result of the word reeds over the operative files as they stand holding an Operative Snapshot, its name ending with the hash of its content \
+    **Holds:** a result of the word reeds over the operative files as they stand holding an Operative Snapshot, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -315,7 +315,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-reeds-e72fd3-0214e004.md \
+        - **Result:** terms-reeds-e72fd3-0214e004 \
           **Kind:** terms \
           **Query:** reeds \
           **Target:** current-operative-files \
@@ -337,7 +337,7 @@
       The places are places to read, never findings. They are a part of a ranking, and never every place.
 
       **Records:**
-        - **Result:** meaning-the-heron-waits-8d8de2-1883da23.md \
+        - **Result:** meaning-the-heron-waits-8d8de2-1883da23 \
           **Kind:** meaning \
           **Query:** The heron waits. \
           **Target:** current-operative-files \
@@ -351,7 +351,7 @@
       ```
 
   - **Fixture:** ranked-result-whose-part-holds-more-places \
-    **Holds:** that ranked result saying its part is 41 to 70 while it holds two places, its name ending with the hash of its content \
+    **Holds:** that ranked result saying its part is 41 to 70 while it holds two places, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -360,7 +360,7 @@
       The places are places to read, never findings. They are a part of a ranking, and never every place.
 
       **Records:**
-        - **Result:** meaning-the-heron-waits-8d8de2-f8dfd608.md \
+        - **Result:** meaning-the-heron-waits-8d8de2-f8dfd608 \
           **Kind:** meaning \
           **Query:** The heron waits. \
           **Target:** current-operative-files \
@@ -383,7 +383,7 @@
       The places are places to read, never findings. They are a part of a ranking, and never every place.
 
       **Records:**
-        - **Result:** meaning-the-heron-waits-8d8de2-d678aba2.md \
+        - **Result:** meaning-the-heron-waits-8d8de2-d678aba2 \
           **Kind:** meaning \
           **Query:** The heron waits. \
           **Target:** current-operative-files \
@@ -395,7 +395,7 @@
       ```
 
   - **Fixture:** terms-result-holding-a-place-words-apart \
-    **Holds:** a search's result of the phrase run again over the operative files as they stand, asked by default, one place where its words stand together and one marked words apart, its name ending with the hash of its content \
+    **Holds:** a search's result of the phrase run again over the operative files as they stand, asked by default, one place where its words stand together and one marked words apart, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -404,7 +404,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-run-again-802564-9339e5e5.md \
+        - **Result:** terms-run-again-802564-9339e5e5 \
           **Kind:** terms \
           **Query:** run again \
           **Target:** current-operative-files \
@@ -417,7 +417,7 @@
       ```
 
   - **Fixture:** terms-result-asked-for-exact \
-    **Holds:** a search's result of the phrase run again over the operative files as they stand, asked for exact, one place, its name ending with the hash of its content \
+    **Holds:** a search's result of the phrase run again over the operative files as they stand, asked for exact, one place, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -426,7 +426,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-run-again-e159df-5bd21e56.md \
+        - **Result:** terms-run-again-e159df-5bd21e56 \
           **Kind:** terms \
           **Query:** run again \
           **Exact:** yes \
@@ -439,7 +439,7 @@
       ```
 
   - **Fixture:** terms-result-whose-exact-is-neither-yes-nor-no \
-    **Holds:** a search's result of the phrase run again whose Exact is maybe, its name ending with the hash of its content \
+    **Holds:** a search's result of the phrase run again whose Exact is maybe, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -448,7 +448,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-run-again-e159df-66b53e60.md \
+        - **Result:** terms-run-again-e159df-66b53e60 \
           **Kind:** terms \
           **Query:** run again \
           **Exact:** maybe \
@@ -461,7 +461,7 @@
       ```
 
   - **Fixture:** meaning-result-asked-for-exact \
-    **Holds:** a ranked result by meaning holding an Exact of yes, which only a search by terms holds, its name ending with the hash of its content \
+    **Holds:** a ranked result by meaning holding an Exact of yes, which only a search by terms holds, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -470,7 +470,7 @@
       The places are places to read, never findings. They are a part of a ranking, and never every place.
 
       **Records:**
-        - **Result:** meaning-the-heron-waits-b9afa7-d361fb49.md \
+        - **Result:** meaning-the-heron-waits-b9afa7-d361fb49 \
           **Kind:** meaning \
           **Query:** The heron waits. \
           **Exact:** yes \
@@ -493,7 +493,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-reeds-e72fd3-711a0384.md \
+        - **Result:** terms-reeds-e72fd3-711a0384 \
           **Kind:** terms \
           **Query:** reeds \
           **Target:** current-operative-files \
@@ -514,7 +514,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-reeds-e72fd3-b432bb69.md \
+        - **Result:** terms-reeds-e72fd3-b432bb69 \
           **Kind:** terms \
           **Query:** reeds \
           **Target:** current-operative-files \
@@ -530,7 +530,7 @@
     **Snippet:**
 
       ```json
-      "# Search Result\n\nThe places are places to read, never findings. They are every place the search found.\n\n**Records:**\n  - **Result:** terms-reeds-e72fd3-9a8902ca.md \\\n    **Kind:** terms \\\n    **Query:** reeds \\\n    **Target:** current-operative-files \\\n    **Snapshot:** 2f509deed56230ca \\\n    **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `reeds`. The glossary gives the term no other name \\\n    **Completeness:** complete \\\n    **Places:**\n      - `specs/target.md`"
+      "# Search Result\n\nThe places are places to read, never findings. They are every place the search found.\n\n**Records:**\n  - **Result:** terms-reeds-e72fd3-9a8902ca \\\n    **Kind:** terms \\\n    **Query:** reeds \\\n    **Target:** current-operative-files \\\n    **Snapshot:** 2f509deed56230ca \\\n    **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `reeds`. The glossary gives the term no other name \\\n    **Completeness:** complete \\\n    **Places:**\n      - `specs/target.md`"
       ```
 
   - **Fixture:** blank-source-citation \
@@ -543,7 +543,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-reeds-e72fd3-3aa62f89.md \
+        - **Result:** terms-reeds-e72fd3-3aa62f89 \
           **Kind:** terms \
           **Query:** reeds \
           **Target:** current-operative-files \

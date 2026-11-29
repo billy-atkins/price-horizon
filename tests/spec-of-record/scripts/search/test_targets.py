@@ -10,7 +10,7 @@ test's code defines. The fixture text has since gained the avocet.
 """
 import pytest
 
-from search_set import HERON, READS_HERON, ask, git, paths_of, printed_places, project, search
+from search_set import HERON, READS_HERON, ask, asked_places, git, paths_of, project, search
 
 SECTION = "specs/target.md § Target"
 CODE = search.code_checks.STACK
@@ -216,7 +216,7 @@ def test_a_search_of_a_commit_reads_again_only_the_file_it_holds_otherwise_than_
 def test_the_entry_script_s_main_takes_the_target_and_the_commit(herons, capsys, named, places):
     argv = ["--show-term-uses", "ibis", "--target", COMMITTED] + (["--commit", herons["first"]] if named else [])
     assert ask(herons["root"], *argv) == 0
-    assert len(printed_places(capsys.readouterr().out)) == places
+    assert len(asked_places()) == places
 
 
 @pytest.mark.action("--show-term-uses")
@@ -419,7 +419,7 @@ def test_a_search_of_the_fixture_files_as_they_stand_naming_a_commit_is_refused(
 @pytest.mark.parametrize("target", [search.CURRENT_FIXTURE, search.COMMITTED_FIXTURE])
 def test_the_entry_script_s_main_takes_each_target_of_the_fixture_files(durable, capsys, target):
     assert ask(durable["root"], "--show-term-uses", "heron", "--target", target) == 0
-    printed = printed_places(capsys.readouterr().out)
+    printed = asked_places()
     assert printed and all(p.startswith("`" + search.spec_text.FIXTURES + "/") for p in printed)
 
 
@@ -430,7 +430,7 @@ def test_the_entry_script_s_main_takes_each_target_of_the_fixture_files(durable,
 @AVOCET
 def test_the_entry_script_s_main_naming_no_target_gives_no_fixture_file(durable, capsys):
     assert ask(durable["root"], "--show-term-uses", "heron") == 0
-    printed = printed_places(capsys.readouterr().out)
+    printed = asked_places()
     assert printed and not [p for p in printed if search.spec_text.FIXTURES in p]
 
 @READS_HERON[0]

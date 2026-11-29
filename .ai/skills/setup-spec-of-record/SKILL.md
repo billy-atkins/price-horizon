@@ -33,4 +33,4 @@ A managed device may require IT to apply policy. When policy is already enabled,
 
 ## Why the checks run in the selected workspace
 
-An audited Windows checkout could create the parent directory but failed to reopen its 267-character result path. A version check alone could not reveal this. Likewise, finding a model file does not demonstrate offline inference, and collecting tests does not establish whether their process can invoke Git. The workspace check exercises each capability separately.
+An audited Windows checkout could create a parent directory but failed to reopen a 267-character path beneath it. The working files and the kept tests' folders stand deep beneath `.ai/tmp/`, the file a search's caller names in a design's work among them, and a version check alone could not reveal the failure. Likewise, finding a model file does not demonstrate offline inference, and collecting tests does not establish whether their process can invoke Git. The workspace check exercises each capability separately.

@@ -82,11 +82,11 @@ def offline_search(root, scratch):
         engine = search.Search(root, cover=["specs/methodology/skills/registered-skills.md"], scratch=name, quiet=True)
         try:
             result = engine.meaning("The registered skills apply the methodology rules.", limit=1)
-            if not result.places or search.Result.check(result.path):
+            if not result.places or not all(search.valid_place(place) for place in result.places):
                 raise RuntimeError("offline search did not return a verifiable hit")
         finally:
             engine.db.close()
-    return "reopened and verified a model-backed search result"
+    return "verified the places a model-backed search answered with"
 
 
 def check_workspace(root):

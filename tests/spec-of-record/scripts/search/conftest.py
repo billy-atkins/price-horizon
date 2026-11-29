@@ -69,8 +69,8 @@ def project(root, fixtures, placed):
 
 
 def result_file(folder, text):
-    """-> the path of a result's text, a fixture, written in a folder under the name its Result field holds."""
-    path = Path(folder) / re.search(r"^  - \*\*Result:\*\* (\S+) \\$", text, re.M).group(1)
+    """-> the path of a result's text, a fixture, written in a folder under the key its Result field holds."""
+    path = Path(folder) / (re.search(r"^  - \*\*Result:\*\* (\S+) \\$", text, re.M).group(1) + ".md")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8", newline="\n")
     return path
@@ -96,13 +96,34 @@ def line_holding(text, words):
 
 
 def printed_places(printed):
-    """-> the places a run printed, each on a line of its own beneath the result's name and its count."""
+    """-> any place a run printed, each on a line of its own: a run prints none, its places being in the file it
+    wrote."""
     return [line.strip() for line in printed.split("\n") if line.startswith("  `")]
 
 
+def places_in(path):
+    """-> the places a result's file holds, as its Places lists them."""
+    listed = re.search(r"^    \*\*Places:\*\*\n((?:      - .*\n)*)", Path(path).read_text(encoding="utf-8"), re.M)
+    return [line[8:] for line in listed.group(1).splitlines()] if listed else []
+
+
+ASKED = {"count": 0}
+
+
 def ask(root, *argv):
-    """-> the exit code of the entry script's `main` asked over a project, what it prints being the test's to read."""
-    return search.main(["search"] + [str(a) for a in argv], root=root)
+    """-> the exit code of the entry script's `main` asked over a project, what it prints being the test's to read. A
+    search of places not given --output is given a file of its own beside the project, which `asked_file` names."""
+    argv = [str(a) for a in argv]
+    if argv and argv[0] in search.WRITES_A_RESULT and "--output" not in argv:
+        ASKED["count"] += 1
+        ASKED["file"] = Path(root).parent / "asked" / f"{os.getpid()}-{ASKED['count']}.md"
+        argv += ["--output", str(ASKED["file"])]
+    return search.main(["search"] + argv, root=root)
+
+
+def asked_places():
+    """-> the places the file the last `ask` gave a search of places holds."""
+    return places_in(ASKED["file"])
 
 
 def run_entry(root, *argv, env=None):

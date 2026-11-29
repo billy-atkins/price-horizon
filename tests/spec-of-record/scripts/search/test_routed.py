@@ -61,6 +61,6 @@ def test_the_entry_script_over_a_project_a_test_wrote_writes_nothing_in_the_proj
     root = written(work, fixtures)
     holding = search.home() / search.PROCESS
     before = held(holding)
-    ran, printed = run_entry(root, "--show-term-uses", "heron")
-    assert ran == 0 and "specs/target.md" in printed
+    ran, printed = run_entry(root, "--show-term-uses", "heron", "--output", "searches/heron.md")
+    assert ran == 0 and "specs/target.md" in (root / "searches" / "heron.md").read_text(encoding="utf-8")
     assert held(holding) == before and not (root / search.PROCESS).exists()

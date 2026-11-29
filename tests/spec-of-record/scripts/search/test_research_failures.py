@@ -72,15 +72,16 @@ def test_a_term_is_found_and_marked_where_other_words_stand_between_its_words_in
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
 @WORDS
-def test_a_term_asked_for_exact_is_found_only_where_its_words_stand_together(words, fixtures):
+def test_a_term_asked_for_exact_is_found_only_where_its_words_stand_together(words, fixtures, work):
     held = fixtures["run-again-together-and-apart"]
     r = words.terms("run again", exact=True)
-    assert not any(p.apart for p in r.places) and r.exact and "    **Exact:** yes \\\n" in r.path.read_text(encoding="utf-8")
+    path = r.write(work / "run-again.md")
+    assert not any(p.apart for p in r.places) and r.exact and "    **Exact:** yes \\\n" in path.read_text(encoding="utf-8")
     # asked for exact, the search gives what it gave before the change: the words together, the two sentences of one
     # line among them, read as the index reads a line
     assert lines_of(p for p in r.places if p.path == "specs/running.md") == {("specs/running.md", line_holding(held, "is run again")),
                                                                              ("specs/running.md", line_holding(held, "have run. Again"))}
-    assert search.Result.check(r.path) == []
+    assert search.Result.check(path) == []
 
 
 @pytest.mark.action("--show-term-uses")
@@ -88,7 +89,7 @@ def test_a_term_asked_for_exact_is_found_only_where_its_words_stand_together(wor
 @WORDS
 def test_a_term_asked_for_exact_and_by_default_are_two_answers_each_kept_apart(words):
     default, exact = words.terms("run again"), words.terms("run again", exact=True)
-    assert default.path != exact.path and any(p.apart for p in default.places)
+    assert default.name != exact.name and any(p.apart for p in default.places)
     again = words.terms("run again", exact=True)
     assert again.kept and not any(p.apart for p in again.places) and words.terms("run again").kept
 
@@ -168,12 +169,9 @@ def test_an_identifier_is_not_found_where_the_words_it_splits_into_stand_apart(w
 @READS_LIBRARY[0]
 @READS_LIBRARY[1]
 def test_a_question_is_turned_back_with_the_message_and_no_result(library):
-    results = library.scratch / "results"
-    before = sorted(results.glob("*.md")) if results.is_dir() else []
     with pytest.raises(ValueError) as refused:
         library.meaning(QUESTION)
     assert str(refused.value) == search.QUESTION_TURNED_BACK
-    assert (sorted(results.glob("*.md")) if results.is_dir() else []) == before
 
 
 @pytest.mark.action("--show-similar-passages")

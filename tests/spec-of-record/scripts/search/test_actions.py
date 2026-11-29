@@ -6,7 +6,7 @@ subjects.
 The file's tests share one small project, written once in the file's folder; none changes a file of it."""
 import pytest
 
-from search_set import HERON, READS_HERON, ask, printed_places, project, result_file, run_entry, search
+from search_set import HERON, READS_HERON, ask, asked_places, places_in, printed_places, project, result_file, run_entry, search
 
 pytestmark = READS_HERON
 SECTION = "specs/target.md § Target"
@@ -33,7 +33,7 @@ def test_show_citers_lists_the_places_citing_a_section(heron, capsys):
     assert ask(heron, "--show-citers", SECTION, *WORKING) == 0
     printed = capsys.readouterr().out
     assert "2 places, complete: places to read, never findings" in printed
-    assert printed_places(printed) == ["`.ai/plans/design-specs/a-design.md § The Problem` line 5", "`.ai/plans/other-plan.md § Notes` line 5"]
+    assert asked_places() == ["`.ai/plans/design-specs/a-design.md § The Problem` line 5", "`.ai/plans/other-plan.md § Notes` line 5"]
 
 
 @pytest.mark.action("--show-citers")
@@ -48,7 +48,7 @@ def test_show_citers_refuses_a_target_that_is_none(heron, capsys):
 @pytest.mark.passes
 def test_show_cited_sections_lists_each_citing_place_with_what_it_cites(heron, capsys):
     assert ask(heron, "--show-cited-sections", *WORKING) == 0
-    assert printed_places(capsys.readouterr().out) == [f"`.ai/plans/design-specs/a-design.md § The Problem` line 5 cites `{SECTION}`",
+    assert asked_places() == [f"`.ai/plans/design-specs/a-design.md § The Problem` line 5 cites `{SECTION}`",
                                                        f"`.ai/plans/other-plan.md § Notes` line 5 cites `{SECTION}`"]
 
 
@@ -64,7 +64,7 @@ def test_show_cited_sections_refuses_the_working_files_given_no_path(heron, caps
 @pytest.mark.passes
 def test_show_lines_gives_the_lines_a_citation_names(heron, capsys):
     assert ask(heron, "--show-lines", SECTION) == 0
-    assert printed_places(capsys.readouterr().out) == [f"`{SECTION}` lines 3-6"]
+    assert asked_places() == [f"`{SECTION}` lines 3-6"]
 
 
 @pytest.mark.action("--show-lines")
@@ -80,7 +80,7 @@ def test_show_lines_says_a_citation_names_no_place(heron, capsys):
 @pytest.mark.passes
 def test_show_term_uses_lists_each_place_using_a_word_in_the_specs_and_the_code_under_its_root(heron, capsys):
     assert ask(heron, "--show-term-uses", "heron") == 0
-    assert printed_places(capsys.readouterr().out) == ["`code/sample.py` line 1", "`code/sample.py` line 2", f"`{SECTION}` line 5"]
+    assert asked_places() == ["`code/sample.py` line 1", "`code/sample.py` line 2", f"`{SECTION}` line 5"]
 
 
 @pytest.mark.action("--show-term-uses")
@@ -95,7 +95,7 @@ def test_show_term_uses_refuses_a_commit_named_for_the_files_as_they_stand(heron
 @pytest.mark.passes
 def test_show_code_structure_lists_the_unit_defining_a_name(heron, capsys):
     assert ask(heron, "--show-code-structure", "defines", "heron") == 0
-    assert printed_places(capsys.readouterr().out) == ["`code/sample.py` line 1"]
+    assert asked_places() == ["`code/sample.py` line 1"]
 
 
 @pytest.mark.action("--show-code-structure")
@@ -116,7 +116,7 @@ def test_show_similar_passages_ranks_the_passages_saying_the_same(fixtures, work
     assert ask(root, "--show-similar-passages", "As evening falls a wading bird waits among the reeds until the tide turns.", "--limit", "7") == 0
     printed = capsys.readouterr().out
     assert "7 places, ranked: places to read, never findings" in printed
-    assert len(printed_places(printed)) == 7 and all(p.startswith("`specs/birds.md § The ") for p in printed_places(printed))
+    assert len(asked_places()) == 7 and all(p.startswith("`specs/birds.md § The ") for p in asked_places())
 
 
 @pytest.mark.action("--show-similar-passages")
@@ -131,7 +131,7 @@ def test_show_similar_passages_says_a_citation_names_no_place(heron, capsys):
 @pytest.mark.passes
 def test_show_pattern_matches_lists_the_place_an_expression_matches(heron, capsys):
     assert ask(heron, "--show-pattern-matches", "heron +stands") == 0
-    assert printed_places(capsys.readouterr().out) == [f"`{SECTION}` line 5"]
+    assert asked_places() == [f"`{SECTION}` line 5"]
 
 
 @pytest.mark.action("--show-pattern-matches")
@@ -145,9 +145,9 @@ def test_show_pattern_matches_refuses_an_expression_that_is_none(heron, capsys):
 @pytest.mark.action("--check-result")
 @pytest.mark.passes
 def test_check_result_passes_a_result_as_the_search_wrote_it(heron, opened, work, capsys):
-    result = opened(heron, scratch=work / "index").terms("reeds")
-    assert ask(heron, "--check-result", result.path) == 0
-    assert capsys.readouterr().out.strip() == f"{result.name}: a search's result in its form, its content as the search wrote it"
+    path = opened(heron, scratch=work / "index").terms("reeds").write(work / "reeds.md")
+    assert ask(heron, "--check-result", path) == 0
+    assert capsys.readouterr().out.strip() == "reeds.md: a search's result in its form, its content as the search gave it"
 
 
 @pytest.mark.action("--check-result")
@@ -169,9 +169,27 @@ def test_check_result_refuses_a_path_that_is_no_file(work, capsys):
 
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
-def test_the_entry_script_takes_a_flag_reaches_its_action_and_prints_what_it_gives(fixtures, work):
-    ran, printed = run_entry(project(work / "heron", fixtures, HERON), "--show-term-uses", "heron")
-    assert ran == 0 and f"`{SECTION}` line 5" in printed_places(printed)
+def test_the_entry_script_takes_a_flag_reaches_its_action_and_writes_its_whole_result_to_the_file_named(fixtures, work):
+    root = project(work / "heron", fixtures, HERON)
+    ran, printed = run_entry(root, "--show-term-uses", "heron", "--output", "searches/heron.md")
+    assert ran == 0 and f"`{SECTION}` line 5" in places_in(root / "searches" / "heron.md")
+    assert printed.splitlines()[:2] == ["searches/heron.md", "3 places, complete: places to read, never findings"] and not printed_places(printed)
+
+
+@pytest.mark.action("--show-term-uses")
+@pytest.mark.reports
+def test_a_search_of_places_naming_no_file_to_write_refuses_and_writes_nothing(heron, capsys):
+    before = sorted(p for p in heron.parent.rglob("*") if p.is_file())
+    assert search.main(["search", "--show-term-uses", "heron"], root=heron) == 2
+    assert "writes its whole result to the file --output names, and none was named" in capsys.readouterr().out
+    assert sorted(p for p in heron.parent.rglob("*") if p.is_file()) == before
+
+
+@pytest.mark.action("--show-snapshot-code")
+@pytest.mark.reports
+def test_an_action_writing_no_result_refuses_a_file_to_write(heron, work, capsys):
+    assert ask(heron, "--show-snapshot-code", "--output", work / "code.md") == 2
+    assert "writes no result, so it takes no --output" in capsys.readouterr().out and not (work / "code.md").exists()
 
 
 @pytest.mark.action("--show-pattern-matches")

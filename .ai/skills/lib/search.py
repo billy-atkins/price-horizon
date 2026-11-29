@@ -70,6 +70,7 @@ import spec_text
 
 SKILL = "search-spec-of-record-scope"
 SCRATCH = ".ai/tmp/" + SKILL
+OLD_RESULTS = "results"  # the folder of the scratch space an earlier version wrote its results to, cleared as stale
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 DIMENSIONS = 384
 SCHEMA = "12"
@@ -87,8 +88,7 @@ TIERS = ((CANDIDATES, 40), (CANDIDATES * 4, 160), (CANDIDATES * 16, 640), (CANDI
 DEEPEST = 4096    # the most places the index's nearest-vector search gives at once
 PASSAGE = 1000    # the most characters of a passage, which the model reads whole
 SENTENCE = 40     # the fewest characters of a passage or a sentence worth ranking
-MAX_NAME = 150    # the length the diagram skill's renders keep to, a name every system holds
-FEW = 20          # the places printed with a result's name
+MAX_NAME = 150    # the longest a result's key grows, the words asked cut to fit
 
 KINDS = ("citers", "cited sections", "lines", "terms", "code structure", "meaning", "pattern")
 STRUCTURES = ("defines", "calls", "constructs", "extends", "implements", "references", "annotated-with")
@@ -199,7 +199,7 @@ def asked(command, root, **given):
     answers with a failure or cannot be run."""
     said = "`" + " ".join(command) + "`"
     try:
-        done = subprocess.run(command, cwd=root, capture_output=True, **given)
+        done = subprocess.run(command, cwd=root, capture_output=True, **spec_text.NO_WINDOW, **given)
     except OSError as e:
         if isinstance(e, FileNotFoundError) and Path(root).is_dir():
             raise CannotSearch(f"{SKILL}: the project is under git and git is not installed or not on the path. "
@@ -1182,48 +1182,9 @@ def valid_place(text):
     return bool(first) and (len(first), first) < (len(last), last)
 
 
-def result_name_budget(folder):
-    """Maximum space for our ASCII basename in the resolved directory."""
-    folder = folder.resolve()
-    prefix = os.path.join(str(folder), "")
-    if os.name == "nt":
-        import ctypes
-        from ctypes import wintypes
-        volume = ctypes.create_unicode_buffer(32768)
-        component = wintypes.DWORD()
-        kernel = ctypes.windll.kernel32
-        if not kernel.GetVolumePathNameW(str(folder), volume, len(volume)):
-            raise ctypes.WinError()
-        if not kernel.GetVolumeInformationW(volume.value, None, 0, None, ctypes.byref(component), None, None, 0):
-            raise ctypes.WinError()
-        # Leave space for the extended native prefix and terminating NUL.
-        native = prefix if prefix.startswith("\\\\?\\") else ("\\\\?\\UNC\\" + prefix[2:] if prefix.startswith("\\\\") else "\\\\?\\" + prefix)
-        path_room = 32767 - 1 - len(native.encode("utf-16-le")) // 2
-        return binding_name_limit(component.value, path_room)
-    return posix_name_budget(folder, prefix)
-
-
-def posix_name_budget(folder, prefix):
-    """POSIX limits count encoded bytes. A negative pathconf value is indeterminate."""
-    component = os.pathconf(folder, "PC_NAME_MAX")
-    maximum = os.pathconf(folder, "PC_PATH_MAX")
-    path_room = maximum - 1 - len(os.fsencode(prefix)) if maximum >= 0 else None
-    return binding_name_limit(component if component >= 0 else None, path_room)
-
-
-def binding_name_limit(component, path_room):
-    limits = {"result filename cap": MAX_NAME}
-    if component is not None:
-        limits["component limit"] = component
-    if path_room is not None:
-        limits["full-path limit"] = path_room
-    room = min(limits.values())
-    return room, " and ".join(label for label, value in limits.items() if value == room)
-
-
 class Result:
-    """What a search gave, written as one file in the form the search skill gives a search's result, the same whoever
-    asked."""
+    """What a search gave, held in memory for its caller, and written whole, in the form the search skill gives a
+    search's result, only to the file a caller names. The search keeps none of it."""
 
     def __init__(self, kind, query, narrowed, run_as, completeness, places, notes=(), target=CURRENT_OPERATIVE, commit=None, part=None, names_nothing=(), exact=False):
         self.kind, self.query, self.narrowed, self.run_as = kind, squeeze(query), list(narrowed), run_as
@@ -1271,38 +1232,33 @@ class Result:
             out += "\n    **Notes:**\n" + items(self.notes)
         return out
 
+    def key(self):
+        """-> the result's key, built from the kind of search, what was asked and the result's content: the kind, as
+        many of the words asked as fit within MAX_NAME, a hash of the question and a hash of the content, so a copy
+        whose content was changed no longer gives its key. Another part of the same ranking, or a search by terms
+        asked for exact, is another question."""
+        part = "\0" + self.run_as if self.completeness == "ranked" else ""
+        part += "\0exact" if self.exact else ""
+        asked = hashlib.sha256((self.kind + "\0" + self.query + "\0" + "\0".join(self.narrowed) + "\0" + self.target + "\0" + (self.commit or "") + part).encode()).hexdigest()[:6]
+        content = hashlib.sha256(self.body().encode()).hexdigest()[:8]
+        kind = self.kind.replace(" ", "-")
+        suffix = f"-{asked}-{content}"
+        slug = re.sub(r"[^a-z0-9]+", "-", self.query.lower()).strip("-")[:max(0, MAX_NAME - len(kind) - len(suffix) - 1)].rstrip("-")
+        return kind + ("-" + slug if slug else "") + suffix
+
     def text(self):
+        self.name = self.key()
         return ("# Search Result\n\nThe places are places to read, never findings. They are "
                 + ("every place the search found." if self.completeness == "complete" else "a part of a ranking, and never every place.")
                 + "\n\n**Records:**\n  - **Result:** " + self.name + " \\\n" + self.body())
 
-    def write(self, folder):
-        """Name the result from the kind of search, what was asked and its content, and publish it whole in one
-        operation. The name tells the result apart by its two hashes, and holds as many of the words asked as fit
-        within MAX_NAME and the folder's own limits on a name and a whole path (`result_name_budget`). Once it is
-        published, an earlier result of the same question under another name is cleared, another part of the same
-        ranking being another question; a publish that fails clears nothing. A result of another question stays
-        until a search of its own target finds the files it answered from changed (`Search.sweep`)."""
-        part = "\0" + self.run_as if self.completeness == "ranked" else ""
-        part += "\0exact" if self.exact else ""   # a search asked for exact is another question than one asked by default
-        asked = hashlib.sha256((self.kind + "\0" + self.query + "\0" + "\0".join(self.narrowed) + "\0" + self.target + "\0" + (self.commit or "") + part).encode()).hexdigest()[:6]
-        content = hashlib.sha256(self.body().encode()).hexdigest()[:8]
-        kind = self.kind.replace(" ", "-")
-        slug = re.sub(r"[^a-z0-9]+", "-", self.query.lower()).strip("-")
+    def write(self, path):
+        """Write the result whole to the file its caller names, in one operation, so the file holds the whole result
+        or, where the writing fails, what it held before. The search writes no result but here."""
+        path = Path(path)
         try:
-            folder = Path(folder)
-            folder.mkdir(parents=True, exist_ok=True)
-            budget, limiting = result_name_budget(folder)
-            suffix = f"-{asked}-{content}.md"
-            essential = len(kind) + len(suffix)
-            if essential > budget:
-                raise CannotSearch(f"{SKILL}: result directory {folder} allows {budget} filename units under the {limiting}; "
-                                   f"the identifying name requires {essential}.")
-            slug = (slug or "query")[:max(0, budget - essential - 1)].rstrip("-")
-            self.name = kind + ("-" + slug if slug else "") + suffix
-            path = folder / self.name
-            # The temporary basename is shorter than even the minimum identifying name.
-            with tempfile.NamedTemporaryFile(dir=folder, prefix=".r", delete=False) as stage:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".r", delete=False) as stage:
                 temporary = Path(stage.name)
                 try:
                     stage.write(self.text().encode("utf-8"))
@@ -1312,10 +1268,7 @@ class Result:
                     stage.close()
                     temporary.unlink(missing_ok=True)
         except OSError as error:
-            raise CannotSearch(f"{SKILL}: cannot publish a search result in {folder}: {error}") from error
-        for stale in folder.glob(f"{kind}-*{asked}-*.md"):
-            if stale.name != self.name:
-                stale.unlink(missing_ok=True)
+            raise CannotSearch(f"{SKILL}: cannot write the search's result to {path}: {error}") from error
         self.path = path
         return self.path
 
@@ -1337,16 +1290,14 @@ class Result:
 
     @staticmethod
     def check(path):
-        """-> [problems] of a result's file against the form its skill states: the name it holds is its file's, and
-        the hash its name ends with is its content's, so a file whose content was changed no longer gives it."""
+        """-> [problems] of a result's file against the form its skill states, whatever its caller named the file: the
+        hash its Result's key ends with is its content's, so a copy whose content was changed no longer gives it."""
         path = Path(path)
         text = path.read_text(encoding="utf-8")
         m = re.search(r"^  - \*\*Result:\*\* (\S+) \\\n", text, re.M)
         if not m or not text.startswith("# Search Result\n"):
             return [f"{path.name}: it is not a search's result in the form the skill states"]
         problems = []
-        if m.group(1) != path.name:
-            problems.append(f"{path.name}: its Result names `{m.group(1)}`, another file")
         held = Result.recorded(text)
         for field in Result.FIELDS:
             if field not in held and field not in ("Exact", "Commit", "Last Commit", "Operative Snapshot", "Ranking Part"):
@@ -1396,17 +1347,19 @@ class Result:
             elif (" cites `" in item) != (held.get("Kind") == "cited sections"):
                 problems.append(f"{path.name}: " + ("a place of a listing of cited sections that says nothing of what it cites: " if held.get("Kind") == "cited sections" else "a place saying what it cites, in a result that is no listing of cited sections: ") + item[8:])
         content = hashlib.sha256(text[m.end():].encode()).hexdigest()[:8]
-        if not path.stem.endswith("-" + content):
-            problems.append(f"{path.name}: its content was changed since the search wrote it, since its name no longer ends with the hash of its content, {content}")
+        if not m.group(1).endswith("-" + content):
+            problems.append(f"{path.name}: its content was changed since the search gave it, since its Result's key no longer ends with the hash of its content, {content}")
         return problems
 
     def summary(self, root):
-        where = self.path.relative_to(root).as_posix() if self.path else "(not written)"
+        """-> what a command-line search prints: where the result was written and how many places it holds, never
+        the places themselves, which the caller reads from the file when it chooses."""
+        where = self.path if self.path else None
+        if where is not None:
+            where = where.resolve()
+            where = where.relative_to(root).as_posix() if where.is_relative_to(root) else where.as_posix()
         count = len(self.places)
-        out = [f"{where}", f"{count} place{'' if count == 1 else 's'}, {self.completeness}: places to read, never findings"]
-        if count <= FEW:
-            out += ["  " + p for p in self.places]
-        return "\n".join(out)
+        return "\n".join([f"{where or '(not written)'}", f"{count} place{'' if count == 1 else 's'}, {self.completeness}: places to read, never findings"])
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -1544,7 +1497,7 @@ class Search:
         for p in paths:
             base = self.root / p
             found.update([p] if base.is_file() else self._under(base) if base.is_dir() else [])
-        # the search's own index and results, and its serving process's folder, are no place a search reads
+        # the search's own index, and its serving process's folder, are no place a search reads
         own = (SCRATCH + "/", PROCESS + "/")
         return sorted(f for f in found if not f.startswith(own) and (self.cover is None or f in self.cover))
 
@@ -1623,15 +1576,15 @@ class Search:
 
     def update(self):
         """Bring the index up to date for the search's target, and for the operative files as they stand where a search
-        of the working files reads what its places cite against them, then delete each result of the search's own
-        target whose files have changed (`sweep`)."""
+        of the working files reads what its places cite against them."""
         started = time.perf_counter()
+        # the results an earlier version of the search wrote here, which nothing reads now, cleared as stale output
+        shutil.rmtree(self.scratch / OLD_RESULTS, ignore_errors=True)
         if self.target == WORKING:
             self._bring(CURRENT_OPERATIVE)
         listed, _ = self._bring(self.target, own=True)
         self._codes.clear()
         self.db.commit()
-        self.sweep()
         self.seconds = time.perf_counter() - started
         if not self.quiet:
             if self.built:
@@ -1879,7 +1832,7 @@ class Search:
         self.repeated.clear()
         if self.target == WORKING and not result.narrowed:
             result.narrowed = list(self.paths)
-        result.write(self.scratch / "results")
+        result.name = result.key()
         return result
 
     # -- the state of the files a search answers for, and the answers the search keeps
@@ -1897,57 +1850,6 @@ class Search:
                 held.update(f"{path}\0{sha}\n".encode())
             self._codes[target] = held.hexdigest()[:16]
         return self._codes[target]
-
-    def sweep(self):
-        """Delete each result of the search's own target whose files no longer stand as it answered for them, told from
-        the result's file alone against the files as they stand, whatever search brought an index up to date in
-        between: a result of a commit its asker named never; a result of the last commit once another commit is the
-        last; a result of the files as they stand once their snapshot code no longer matches the one it records, a
-        result of the working files compared over its own paths and over the operative files it read against. A
-        result of another target is never deleted here."""
-        folder = self.scratch / "results"
-        for path in sorted(folder.glob("*.md")) if folder.is_dir() else ():
-            try:
-                held = Result.recorded(path.read_text(encoding="utf-8"))
-            except (OSError, UnicodeDecodeError):
-                continue
-            if held.get("Target") != self.target or not self._changed(held):
-                continue
-            try:
-                path.unlink()
-            except FileNotFoundError:
-                pass
-
-    def _changed(self, held):
-        """Whether the files a result recorded answering from no longer stand as it recorded them."""
-        if held.get("Commit"):
-            return False
-        if self.target in OF_A_COMMIT:
-            # a search naming a commit is not told which commit is the last, and leaves such a result as it stands
-            return not self.named and held.get("Last Commit") != self.commit
-        if self.target == WORKING:
-            paths = held.get("Narrowed To") or []
-            code = self.snapshot_code() if sorted(paths) == sorted(self.paths) else self._standing_code(paths)
-            return held.get("Snapshot") != code or held.get("Operative Snapshot") != self.snapshot_code(CURRENT_OPERATIVE)
-        return held.get("Snapshot") != self.snapshot_code()
-
-    def _standing_code(self, paths):
-        """-> the snapshot code of the working files under the paths given as they stand, built as `snapshot_code`
-        builds one: a file whose size and time of change are the index's is taken at the content it holds, and any
-        other is read."""
-        known = {p: (sha, size, mtime) for p, sha, size, mtime in self.db.execute(
-            "select path, sha, size, mtime_ns from placed where target in (?, ?)", (WORKING, HELD))}
-        held = hashlib.sha256()
-        for rel in self._working([p.replace("\\", "/").strip("/") for p in paths]):
-            try:
-                stat = (self.root / rel).stat()
-                sha = known.get(rel, (None, None, None))
-                if (sha[1], sha[2]) != (stat.st_size, stat.st_mtime_ns):
-                    sha = (hashlib.sha256((self.root / rel).read_bytes().replace(b"\r\n", b"\n")).hexdigest(),)
-            except OSError:
-                continue
-            held.update(f"{rel}\0{sha[0]}\n".encode())
-        return held.hexdigest()[:16]
 
     def _asked(self, kind, query, narrowed, exact=False):
         """-> the name the search keeps an answer under: the kind of search, what was asked, whether a search by terms
@@ -2983,7 +2885,7 @@ def _value_data(value):
                        "places": [_carried(p) for p in value.places], "notes": [_carried(n) for n in value.notes], "target": value.target,
                        "commit": value.commit, "last_commit": value.last_commit, "snapshot": value.snapshot, "operative": value.operative,
                        "names_nothing": value.names_nothing, "kept": value.kept, "exact": value.exact, "part": list(value.part) if value.part else None,
-                       "name": value.name, "path": str(value.path) if value.path else None}}
+                       "name": value.name}}
 
 
 def _value_of(data):
@@ -2994,7 +2896,6 @@ def _value_of(data):
                     [_uncarried(n) for n in held["notes"]], target=held["target"], commit=held["commit"], part=tuple(held["part"]) if held["part"] else None,
                     names_nothing=held["names_nothing"], exact=held["exact"])
     result.last_commit, result.snapshot, result.operative, result.kept, result.name = held["last_commit"], held["snapshot"], held["operative"], held["kept"], held["name"]
-    result.path = Path(held["path"]) if held["path"] else None
     return result
 
 
@@ -3598,9 +3499,9 @@ class Asked:
     """What one run of the entry script asked: the project, the values its action takes, the paths it is narrowed to,
     the target and the commit it names, and the part of a ranking it asks for."""
 
-    def __init__(self, root, values, narrowed, target, commit, part, exact=False):
+    def __init__(self, root, values, narrowed, target, commit, part, exact=False, output=None):
         self.root, self.values, self.narrowed, self.target, self.commit, self.part = root, values, narrowed, target, commit, part
-        self.exact = exact
+        self.exact, self.output = exact, output
 
     def search(self):
         """-> the search over the project and the target asked for, the operative files as they stand where none is
@@ -3624,15 +3525,17 @@ def stopping(action):
 
 
 def _places(asked, ask):
-    """-> 0, one search run: its result's file, its count and its places where they are few printed, with each thing
-    the question named nothing by and each note of a short result."""
+    """-> 0, one search run and its whole result written to the file `--output` names: printed, where it was written
+    and how many places it holds, with each thing the question named nothing by and, where it found no place, the notes
+    saying why, and never the places themselves."""
     search = asked.search()
     result = ask(search)
     search.close()
+    result.write(Path(asked.output))
     print(result.summary(asked.root))
     for nothing in result.names_nothing:
         print("  the question names nothing to ask of: " + nothing)
-    for note in result.notes[:FEW] if len(result.places) <= FEW else []:
+    for note in result.notes if not result.places else []:
         print("  note: " + note)
     return 0
 
@@ -3694,7 +3597,7 @@ def run_check_result(asked):
         print(f"{SKILL}: no file {asked.values[0]}")
         return 2
     problems = Result.check(asked.values[0])
-    print("\n".join(problems) if problems else f"{Path(asked.values[0]).name}: a search's result in its form, its content as the search wrote it")
+    print("\n".join(problems) if problems else f"{Path(asked.values[0]).name}: a search's result in its form, its content as the search gave it")
     return 1 if problems else 0
 
 
@@ -3725,7 +3628,7 @@ FLAGS = (
     ("--show-pattern-matches", "EXPRESSION", run_show_pattern_matches, "every place a regular expression matches, for a flaw in formatting or structure"),
     ("--show-snapshot-code", "", run_show_snapshot_code, "the present snapshot code of a target's files, read fresh"),
     ("--check-requirements", "", run_check_requirements, "what the search requires, and whether each is present"),
-    ("--check-result", "FILE", run_check_result, "whether a result's file is in its form and its content is as the search wrote it"),
+    ("--check-result", "FILE", run_check_result, "whether a result's file is in its form and its content is as the search gave it"),
     ("--install-model", "", run_install_model, "download the model's files, the one action that reaches the network"),
     ("--dispose", "", run_dispose, "dispose of the process serving the project's searches, where one is up"),
 )
@@ -3737,7 +3640,10 @@ OPTIONS = (
     ("--start", "N", "the place of its ranking it gives them from, the first where none is named"),
     ("--paths", "PATH ...", f"answer over these files and folders alone, which a search of {WORKING} requires"),
     ("--exact", "", "--show-term-uses gives only where a phrase's words stand together, and no sentence holding them apart"),
+    ("--output", "FILE", "the file a search's whole result is written to, which every search of places requires"),
 )
+# the actions searching for places, each writing its whole result to the file `--output` names, and no other
+WRITES_A_RESULT = tuple(flag for flag, _, run, _ in FLAGS if flag.startswith("--show-") and flag != "--show-snapshot-code")
 COVERS = (
     (CURRENT_OPERATIVE, "the operative files as they stand, where none is named"),
     (COMMITTED_OPERATIVE, "the operative files as a commit held them"),
@@ -3754,10 +3660,11 @@ def usage():
 
     widest = max(len(target) for target, _ in COVERS)
     out = [f"usage: {SKILL}.py ACTION " + " ".join(f"[{(flag + ' ' + metavar).strip()}]" for flag, metavar, _ in OPTIONS), "",
-           "Each search answers one question over the files of Spec of Record's scope and the code, and writes its result as a",
-           f"file under {SCRATCH}/results/. Every search first checks everything the search requires. A search of the",
-           "project's own files is answered by the one process serving them, started where none is up and kept in",
-           f"{PROCESS}/; a search of a copy's files is answered in its own process.", ""]
+           "Each search answers one question over the files of Spec of Record's scope and the code, writes its whole result",
+           "to the file --output names, and prints where it wrote it and how many places it holds. Every search first",
+           "checks everything the search requires. A search of the project's own files is answered by the one process",
+           f"serving them, started where none is up and kept in {PROCESS}/;",
+           "a search of a copy's files is answered in its own process.", ""]
     out += [row(flag, metavar, text) for flag, metavar, _, text in FLAGS] + [""]
     for flag, metavar, text in OPTIONS:
         out.append(row(flag, metavar, text))
@@ -3778,8 +3685,10 @@ def main(argv, root=None):
     narrowed = []
     if "--paths" in args:
         at = args.index("--paths")
-        narrowed = [a for a in args[at + 1:] if not a.startswith("--")]
-        del args[at:at + 1 + len(narrowed)]
+        # the paths are the values standing after the flag, up to the next flag
+        end = next((n for n in range(at + 1, len(args)) if args[n].startswith("--")), len(args))
+        narrowed = args[at + 1:end]
+        del args[at:end]
         if not narrowed:
             print(USAGE)
             return 2
@@ -3812,7 +3721,12 @@ def main(argv, root=None):
     if not args or args[0] not in actions or len(args) != 1 + actions[args[0]][0]:
         print(USAGE)
         return 2
-    return actions[args[0]][1](Asked(root, args[1:], narrowed, given.get("--target"), given.get("--commit"), part, exact))
+    # a search of places writes its whole result to the file its caller names, and runs only where one is named
+    if (args[0] in WRITES_A_RESULT) != ("--output" in given):
+        print(f"{SKILL}: {args[0]} writes its whole result to the file --output names, and none was named"
+              if args[0] in WRITES_A_RESULT else f"{SKILL}: {args[0]} writes no result, so it takes no --output")
+        return 2
+    return actions[args[0]][1](Asked(root, args[1:], narrowed, given.get("--target"), given.get("--commit"), part, exact, given.get("--output")))
 
 
 if __name__ == "__main__":
