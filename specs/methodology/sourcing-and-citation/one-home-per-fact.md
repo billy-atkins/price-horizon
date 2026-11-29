@@ -2,7 +2,7 @@
 
 Every rule, definition, or design principle that could matter in more than one place has exactly one home: the file whose subject matter it most specifically belongs to. Every other place that needs it cites that home rather than restating it in its own words.
 
-**Citing a rule where it applies.** A place applying another file's rule, definition or principle gives it a point-of-use citation. It may add what only that place can say: how the rule applies there, and why it matters there. Clean-as-you-go is one principle in a home garage, a commercial kitchen and a medical facility. What it asks of the hands, and what hangs on it, differ in each. An agent meets the rule where it acts, so the citing place states the application wherever an agent reading only that place would apply the rule wrongly. It states the reason wherever that agent would not see why the rule matters there. Where neither holds, a bare citation is enough. Some citations only route a reader or list a source, as a row of an index does, or an item of a diagram's Sources. Such a citation applies no rule, so a bare citation is enough there.
+**Citing a rule where it applies.** A place applying another file's rule, definition or principle cites it where it applies, a point-of-use citation. A sentence cites one rule, as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) has a sentence making several claims split. The citing place may add what only it can say, each in a sentence of its own: how the rule applies there, and why it matters there. It says how the rule applies wherever an agent reading only that place would apply the rule wrongly. It says why the rule matters there where [`specs/methodology/spec-style/rules-what-and-why.md § A Rule's What and Why`](/specs/methodology/spec-style/rules-what-and-why.md#a-rules-what-and-why) has a why owed. Clean-as-you-go is one principle in a home garage, a commercial kitchen and a medical facility. What it asks of the hands, and what hangs on it, differ in each. A sentence may instead apply a rule in one clause with its citation, in the words "as X has it". Where the citing place adds neither how the rule applies nor why it matters, a bare citation is enough. A bare citation is enough too where a citation only routes a reader or lists a source, as a row of an index does. Such a citation applies no rule.
 
 **Each step carries the citation.** The citation belongs to each step applying the rule, so the rule is in mind when the work is done rather than left to an earlier reading. A playbook's steps link to the detailed procedures they carry out in the same way. A step carried out from a playbook entry or a table row that cites the rule has the citation there already. An index that only routes to rules stands in for no step's citation.
 
@@ -14,11 +14,11 @@ Before adding a paragraph that states a general rule, check whether that rule al
 
 **Pointers may repeat.** Several files may cite the same home. One home exists so that many places can cite it.
 
-### One Rule to a Sentence
+### One Case to a Sentence
 
-A sentence stating a rule at the rule's home states part of at most one rule, a rule as [`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md) defines it. A change to one rule then edits no sentence stating another. A table cell and a list item are each a sentence, judged on its own, and so is each further sentence within one. A clause applying another section's rule, with its citation, is not a second rule. A reason is no rule. A sentence a careful reader could count either way meets the rule. A sentence holding several rules is split as [`specs/methodology/spec-style/clear-prose.md § Clear Prose`](/specs/methodology/spec-style/clear-prose.md#clear-prose) directs, its rules counted as [`specs/methodology/modeling-constructs.md § When to Use Which`](/specs/methodology/modeling-constructs.md#when-to-use-which) counts them.
+A sentence stating a rule at the rule's home states one case of one rule, a rule as [`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md) defines it. A case is one set of conditions and the outcome it takes. A change to one case then edits no sentence stating another case, or another rule. A table cell and a list item are each a sentence, judged on its own, and so is each further sentence within one. A clause applying another section's rule, with its citation, is not a second case. A case's why is no case. It sits where [`specs/methodology/spec-style/rules-what-and-why.md § A Rule's What and Why`](/specs/methodology/spec-style/rules-what-and-why.md#a-rules-what-and-why) places it. A sentence a careful reader could count either way meets the rule. A sentence holding several cases is split as [`specs/methodology/spec-style/clear-prose.md § Clear Prose`](/specs/methodology/spec-style/clear-prose.md#clear-prose) directs. A rule whose cases outgrow prose is written as the construct [`specs/methodology/modeling-constructs.md § When to Use Which`](/specs/methodology/modeling-constructs.md#when-to-use-which) sends it to.
 
-Judge a sentence by the questions it answers. See example [`§ One Home Per Fact § One Rule to a Sentence § Example of one payment rule in one sentence`](#example-of-one-payment-rule-in-one-sentence). See example [`§ One Home Per Fact § One Rule to a Sentence § Example of one payment rule across two sentences`](#example-of-one-payment-rule-across-two-sentences). See example [`§ One Home Per Fact § One Rule to a Sentence § Example of combining payment obligations`](#example-of-combining-payment-obligations). See example [`§ One Home Per Fact § One Rule to a Sentence § Example of separating payment obligations`](#example-of-separating-payment-obligations). See example [`§ One Home Per Fact § One Rule to a Sentence § Example of combining disposition and retention`](#example-of-combining-disposition-and-retention). See example [`§ One Home Per Fact § One Rule to a Sentence § Example of separating disposition and retention`](#example-of-separating-disposition-and-retention).
+See example [`§ One Home Per Fact § One Case to a Sentence § Example of one payment rule in one sentence`](#example-of-one-payment-rule-in-one-sentence). See example [`§ One Home Per Fact § One Case to a Sentence § Example of one payment rule across two sentences`](#example-of-one-payment-rule-across-two-sentences). See example [`§ One Home Per Fact § One Case to a Sentence § Example of combining payment obligations`](#example-of-combining-payment-obligations). See example [`§ One Home Per Fact § One Case to a Sentence § Example of separating payment obligations`](#example-of-separating-payment-obligations). See example [`§ One Home Per Fact § One Case to a Sentence § Example of combining disposition and retention`](#example-of-combining-disposition-and-retention). See example [`§ One Home Per Fact § One Case to a Sentence § Example of separating disposition and retention`](#example-of-separating-disposition-and-retention).
 
 #### Example of one payment rule in one sentence
 
@@ -26,12 +26,14 @@ Judge a sentence by the questions it answers. See example [`§ One Home Per Fact
 
 **Records:**
   - **Name:** one-payment-rule-in-one-sentence \
-    **Purpose:** Example to follow \
-    **Expected Behavior:** Count the question the sentence answers.
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** State each payment outcome in its own sentence. \
+    **Warning Sign:** One sentence covers both a claim with a receipt and a claim without one. \
+    **Consequence:** Editing either case changes the sentence that states the other.
 
 ##### Specimen
 
-"An approved claim is paid where its receipt is attached, and held otherwise." is one rule. It answers what becomes of an approved claim.
+"An approved claim is paid where its receipt is attached, and held otherwise." states both cases of the payment rule.
 
 #### Example of one payment rule across two sentences
 
@@ -40,7 +42,7 @@ Judge a sentence by the questions it answers. See example [`§ One Home Per Fact
 **Records:**
   - **Name:** one-payment-rule-across-two-sentences \
     **Purpose:** Example to follow \
-    **Expected Behavior:** Count questions independently of sentence boundaries.
+    **Expected Behavior:** Give each case of the payment rule its own sentence.
 
 ##### Specimen
 
@@ -98,11 +100,11 @@ Judge a sentence by the questions it answers. See example [`§ One Home Per Fact
 **Records:**
   - **Name:** separating-disposition-and-retention \
     **Purpose:** Example to follow \
-    **Expected Behavior:** Let each rule answer one question.
+    **Expected Behavior:** State each disposition case and the retention period separately.
 
 ##### Specimen
 
-"An approved claim is paid where its receipt is attached, and held otherwise. Its receipt is kept for seven years."
+"An approved claim is paid where its receipt is attached. Where its receipt is missing, the claim is held. Its receipt is kept for seven years."
 
 ## A Definition and Its Instances
 

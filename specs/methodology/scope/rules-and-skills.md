@@ -860,6 +860,8 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) \
     **Leaves:** a citation of another file that does not resolve \
     **Caught By:**
+      - `.ai/skills/design-specs/` `--check-cited-headings`
+      - `.ai/skills/implement-specs/` `--check-cited-headings`
       - [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/AGENTS.md#check-roles)
 
   - **Failure:** a Target out of its Kind \
@@ -1269,11 +1271,11 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Caught By:**
       - `.ai/skills/audit-specs/` Glossary terms
 
-  - **Failure:** a sentence holding several rules \
+  - **Failure:** a sentence holding several cases \
     **Sections:**
       - [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact)
 
-    **Rule:** [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact § One Rule to a Sentence`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-rule-to-a-sentence) \
+    **Rule:** [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact § One Case to a Sentence`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-case-to-a-sentence) \
     **Leaves:** the sentence \
     **Caught By:**
       - `.ai/skills/audit-specs/` Where a rule lives

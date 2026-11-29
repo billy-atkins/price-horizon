@@ -1582,12 +1582,34 @@ def check_form(design):
     return 1, [(name, p) for p in problems]
 
 
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+def drafted_definitions(blocks):
+    """-> {definition: {"fields": its table of fields, "columns": its Column | Holds tables} as a Draft leaves them}:
+    each `markdown` block a step's Draft holds that drafts a construct's definition, the root Construct's among them,
+    read as one by its heading, the definition's own heading at its own level, `### Decision Table`, and by the
+    table of fields and the Column | Holds tables beneath it, as the root construct gives a table of fields and the
+    tabular construct a table's columns; each drafted table whole, as a Draft holds each part it
+    changes whole, so it takes the place of the script's copy of that table and a table it does not draft stands as
+    the specs hold it; a block drafting an instance, headed by what it is named for, drafts none."""
+    drafted = {}
+    for b in blocks:
+        head = next((l for l in b["text"].split("\n") if l.startswith("#")), "")
+        name = head.lstrip("#").strip()
+        if head.startswith("### ") and "Constructs § " + name in constructs.FIELD_TABLES:
+            fields = constructs.field_table_of(b["text"])
+            columns = constructs.column_tables_of(b["text"])
+            if fields or columns:
+                drafted["Constructs § " + name] = {"fields": fields, "columns": columns}
+    return drafted
+
+
 # @canon-spec specs/methodology/working-files/main.md § Design Plan Step § A Draft
 def draft_problems(design, text, root):
     """-> problems with the constructs each step's Draft holds: the construct checks' findings over each of its
     `markdown` blocks, each read as a file of its own, by its block's path, beside the specs as they stand, which give
-    what it reads and does not declare, as constructs.run_checks reads every file; a block of code is checked by none.
-    The checks run only where a Draft holds a `markdown` block."""
+    what it reads and does not declare, as constructs.run_checks reads every file, each construct read against its
+    definition's table of fields and tables of columns as the design's Drafts leave them (drafted_definitions); a block
+    of code is checked by none. The checks run only where a Draft holds a `markdown` block."""
     blocks = [(s["name"], b) for s in read_steps(text) or [] for b in s["draft"] if b["info"] == layout.MARKDOWN_INFO]
     if not blocks:
         return []
@@ -1599,7 +1621,7 @@ def draft_problems(design, text, root):
     for step, b in blocks:
         path = record_types.block_path(rel, b["line"])
         text_of[path], held[path] = b["text"], (step, b["line"])
-    found, _, _ = constructs.run_checks(text_of)
+    found, _, _ = constructs.run_checks(text_of, definitions=drafted_definitions([b for _, b in blocks]))
     return ["design plan step %s's Draft, line %d: %s: %s" % (held[path][0], held[path][1] + 1 + line, rule, msg)
             for rule, path, line, msg in sorted(found, key=lambda f: (str(f[1]), f[2] or 0)) if path in held]
 
@@ -1855,17 +1877,25 @@ def check_citations(proposal, root, kept=(), extra=""):
     # a Draft's construct cites sections as the files will stand once the design's steps apply, a heading another of
     # its Drafts creates among them
     spans, drafted = draft_spans(text) if is_design(Path(proposal)) else ([], set())
-    # a record citation's [...] selector names a record; only its section resolves here
+    named = target_named(text)
+    # a record citation's [...] selector names a record; only its section resolves here. A citation is read once for
+    # each kind of place it stands in, a Draft's or another part's, so a citation a Draft makes is read as a Draft's
+    # wherever another part of the design cites the same heading
     for at, path, target in cross_file_citations(text):
-        if (path, target) in seen:
+        in_draft = any(a <= at < b for a, b in spans)
+        if (path, target, in_draft) in seen:
             continue
-        seen.add((path, target))
+        seen.add((path, target, in_draft))
         target_file, note = citation_file(path, root, target, head, kept)
         if target_file is None:
-            results.append((False, path, target, note))
+            # a file no commit or tree holds, which a Draft creates where the file lies within the Target's
+            # directories and a Draft holds the heading at the top of its block; a path naming the wrong new file
+            # is reported once the apply writes the files, by the citation checks over the files as they stand
+            ok = in_draft and within_target(path, named, {path}) and target in drafted
+            results.append((ok, path, target, "a heading in a file the design's Drafts create" if ok else note))
             continue
         found = lineages(read(target_file))
-        if target not in found and any(a <= at < b for a, b in spans) and drafted_heading(target, found, drafted):
+        if target not in found and in_draft and drafted_heading(target, found, drafted):
             results.append((True, path, target, "a heading the design's Drafts create"))
             continue
         results.append((True, path, target, "") if target in found else
@@ -1873,18 +1903,20 @@ def check_citations(proposal, root, kept=(), extra=""):
     return results
 
 
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
 def draft_spans(text):
-    """-> ([(start, end)] of each `markdown` block a step's Draft holds in a design's text, {the lineage of each heading
-    those blocks hold, from its block's top})."""
+    """-> ([(start, end)] of each block a step's Draft holds in a design's text, whatever its info string and
+    however the design indents it, found by the lines read_steps gives it, {the lineage of each heading the
+    `markdown` blocks hold, from its block's top})."""
+    starts = [0] + [i + 1 for i, c in enumerate(text) if c == "\n"] + [len(text) + 1]
     spans, drafted = [], set()
     for s in read_steps(text) or []:
         for b in s["draft"]:
-            if b["info"] != layout.MARKDOWN_INFO:
-                continue
-            at = text.find(b["text"])
-            if at >= 0:
-                spans.append((at, at + len(b["text"])))
-            drafted |= set(lineages(b["text"]))
+            # a block's lines, read_steps gives them 0-based in the design's text
+            if b["lines"]:
+                spans.append((starts[min(b["lines"])], starts[min(max(b["lines"]) + 1, len(starts) - 1)]))
+            if b["info"] == layout.MARKDOWN_INFO:
+                drafted |= set(lineages(b["text"]))
     return spans, drafted
 
 

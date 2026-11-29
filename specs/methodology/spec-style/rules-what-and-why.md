@@ -1,0 +1,65 @@
+## A Rule's What and Why
+
+A rule's what is what it decides: its cases, and the outcome each case takes. Its why is the facts it rests on.
+
+Worked examples of a rule's why are collected in `specs/methodology/examples/rule/why/`.
+
+**What carries the why.** A rule's names, its terms and the way its cases are laid out usually show why it holds. Where the what shows the why, no why is written. A why the reader already knows is noise, and the next edit has to keep it true. Good code works the same way: its names and its structure carry what it does, and a comment says why only where they cannot. See example [`§ A Rule's What and Why § Example of a payment condition that explains itself`](#example-of-a-payment-condition-that-explains-itself).
+
+**When a why is owed.** A why is owed where a cold reader, reading the rule and the terms it uses, could not tell why it holds. Without it, an editor can keep the rule's words through a change and lose its intent. See example [`specs/methodology/examples/rule/why/receipt-retention.md § Receipt Retention § Example of explaining a receipt retention period`](/specs/methodology/examples/rule/why/receipt-retention.md#example-of-explaining-a-receipt-retention-period). Some rules always owe a why:
+- a departure from a standard, which [`specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard`](/specs/methodology/sourcing-and-citation/external-reference.md#a-mapping-onto-a-standard) has owe its `Why`;
+- a constitutional principle, which [`specs/AGENTS.md § Constitutional Principles`](/specs/AGENTS.md#constitutional-principles) has stated with its why;
+- a Decision Table under a hit policy other than Unique, which [`specs/methodology/modeling-constructs.md § Constructs § Decision Table`](/specs/methodology/modeling-constructs.md#decision-table) has state why that hit policy was chosen.
+
+**What a why holds.** A why holds the facts the rule rests on: the facts that would change the rule if they changed. It holds what an editor and a reader each need. An editor keeps the rule's intent through a change. A reader judges a case the rule does not list. Either can tell whether those facts still hold. See example [`§ A Rule's What and Why § Example of giving a reason without the deciding fact`](#example-of-giving-a-reason-without-the-deciding-fact). See example [`specs/methodology/examples/rule/why/receipt-retention.md § Receipt Retention § Example of explaining a receipt retention period`](/specs/methodology/examples/rule/why/receipt-retention.md#example-of-explaining-a-receipt-retention-period).
+
+**Where a why sits.** A why stands with what it explains. An edit to that text then finds its why beside it, and no other edit reaches the why. Each form gives the why its place:
+- In prose, a case's why is a sentence of its own, after the case it explains. See example [`§ A Rule's What and Why § Example of combining a retention case with its reason`](#example-of-combining-a-retention-case-with-its-reason). See example [`specs/methodology/examples/rule/why/receipt-retention.md § Receipt Retention § Example of explaining a receipt retention period`](/specs/methodology/examples/rule/why/receipt-retention.md#example-of-explaining-a-receipt-retention-period).
+- In a table, one row's why stands in the row's `Why` cell, filled only for a row whose why is owed, as [`specs/methodology/modeling-constructs.md § Constructs § Tabular Construct`](/specs/methodology/modeling-constructs.md#tabular-construct) has a construct's table take the column. See example [`specs/methodology/examples/rule/why/expense-approval.md § Expense Approval § Example of explaining an expense approval row`](/specs/methodology/examples/rule/why/expense-approval.md#example-of-explaining-an-expense-approval-row).
+- The why of a construct as a whole, a record type's among them, stands in its `Why` field, which every construct has ([`specs/methodology/modeling-constructs.md § Constructs § Construct`](/specs/methodology/modeling-constructs.md#construct)). It holds what no row shows: a fact the rule leaves out on purpose, why the rule exists where its purpose is not evident, or why its Default Output is what it is. See example [`specs/methodology/examples/rule/why/refund-route.md § Refund Route § Example of explaining a refund routing policy`](/specs/methodology/examples/rule/why/refund-route.md#example-of-explaining-a-refund-routing-policy). See example [`specs/methodology/examples/rule/why/invoice-lines.md § Invoice Lines § Example of explaining invoice constraints`](/specs/methodology/examples/rule/why/invoice-lines.md#example-of-explaining-invoice-constraints).
+- The `Why` a Decision Table under a hit policy other than Unique owes ([`specs/methodology/modeling-constructs.md § Constructs § Decision Table`](/specs/methodology/modeling-constructs.md#decision-table)) holds the facts of its own table that made that hit policy the better one. A later editor can then tell whether they still hold. See example [`specs/methodology/examples/rule/why/discount-applied.md § Discount Applied § Example of explaining discount precedence`](/specs/methodology/examples/rule/why/discount-applied.md#example-of-explaining-discount-precedence).
+
+**At a citing place.** The why a place citing a rule may owe is why the rule matters there. It is owed where a reader of that place alone could not tell it. [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact) sets where the citing place states it.
+
+### Example of a payment condition that explains itself
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** a-payment-condition-that-explains-itself \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Let the receipt requirement show what evidence the claimant must supply.
+
+#### Specimen
+
+“A claim is paid only once its receipt is attached.”
+
+### Example of giving a reason without the deciding fact
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** giving-a-reason-without-the-deciding-fact \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Name the fact that determines the retention period. \
+    **Warning Sign:** The reason gives no source for the seven-year period. \
+    **Consequence:** An editor cannot tell when the retention period should change.
+
+#### Specimen
+
+“Keep the receipt for seven years because it is required.”
+
+### Example of combining a retention case with its reason
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** combining-a-retention-case-with-its-reason \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Place the reason in its own sentence after the case. \
+    **Warning Sign:** The audit window is attached as a clause in the sentence stating the case. \
+    **Consequence:** Changing the explanation edits the sentence that states the rule.
+
+#### Specimen
+
+“A receipt is kept for seven years, the longest the tax authority may audit a return.”

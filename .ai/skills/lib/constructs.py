@@ -7,6 +7,7 @@ declaration opens: its fields, then its tables. Each check here decides structur
 alone; what a guard's fact means, what a state's work is, and whether the right construct was
 chosen stay with the Construct choice and form reading audit.
 """
+import contextlib
 import re
 from datetime import datetime, timedelta, timezone
 
@@ -64,6 +65,11 @@ NAMES = tuple(n for n, (modifier, _, implements) in DEFINITIONS.items() if modif
 # field_table_findings holds each copy to its table
 DECLARED = "Constructs § Declared Construct"
 FIELD_TABLES = {
+    # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
+    # the root's own field, which every construct's instance may declare
+    "Constructs § Construct": (
+        ("Why", "no", "none", "text"),
+    ),
     "Defining Constructs": (
         ("Modifier", "no", "none", '"Abstract", "Interface"'),
         ("Extends", "where it is neither `§ Constructs § Construct` nor an interface, or is an interface extending interfaces", "", "text"),
@@ -146,25 +152,39 @@ SPECIFIED_BY = {
     "Constructs § Configured Construct": ("Instance",),
     "Constructs § Keyed Construct": ("Definition Or Instance", "Definition"),
 }
-# the members each interface asks for, its table of members' fields
-MEMBERS = {t.split(" § ")[-1]: tuple(f for f, _, _, _ in rows) for t, rows in FIELD_TABLES.items()
-           if DEFINITIONS.get(t.split(" § ")[-1], (None,))[0] == "Interface"}
-# each interface's members with who gives them
-SPECIFIED = {t.split(" § ")[-1]: dict(zip(MEMBERS[t.split(" § ")[-1]], who)) for t, who in SPECIFIED_BY.items()}
-# a definition's own fields, never an interface's members though a member share a key
-OWN_DEFINITION_FIELDS = tuple(f for f, _, _, _ in FIELD_TABLES["Defining Constructs"])
-# the fields a definition, never an instance, gives: its own, and each member Specified By Definition
-DEFINITION_FIELDS = tuple(f for f, _, _, _ in FIELD_TABLES["Defining Constructs"] if f != "Extends") \
-    + tuple(m for ms in SPECIFIED.values() for m, who in ms.items() if who == "Definition")
-# each field with the section giving it; and the fields each declared construct's instances declare beyond its Construct
-# field, in order: each member Specified By Instance of the interfaces it implements, in its Implements' order, then its
-# own, a member Specified By Definition Or Instance it leaves to its instances among them
-FIELD_TABLE = tuple((f, title.split(" § ")[-1], r, d) for title, rows in FIELD_TABLES.items() for f, r, d, _ in rows)
-OWN_FIELDS = {c: tuple(f for i in DEFINITIONS[c][2] for f, who in SPECIFIED.get(i, {}).items() if who == "Instance" and f != "Construct")
-              + tuple(f for f, fc, _, _ in FIELD_TABLE if fc == c) for c in NAMES}
-REQUIRED = {c: tuple(f for f, fc, req, _ in FIELD_TABLE if fc == c and req == "yes") for c in NAMES}
-# each field with the section defining it, and with its Values cell
-FIELD_RULE = {f: "modeling-constructs.md § " + title.split(" #")[0] for title, rows in FIELD_TABLES.items() for f, _, _, _ in rows}
+
+
+def _derive():
+    """Each constant worked out from FIELD_TABLES and SPECIFIED_BY, set as the module's own: run once as the module
+    loads, and again by drafted_copy as a design's Drafts leave the copy and as it is restored."""
+    global MEMBERS, SPECIFIED, OWN_DEFINITION_FIELDS, DEFINITION_FIELDS, FIELD_TABLE, ROOT_FIELDS, OWN_FIELDS, REQUIRED
+    global FIELD_RULE, FIELD_VALUES, DEFAULTS
+    # the members each interface asks for, its table of members' fields
+    MEMBERS = {t.split(" § ")[-1]: tuple(f for f, _, _, _ in rows) for t, rows in FIELD_TABLES.items()
+               if DEFINITIONS.get(t.split(" § ")[-1], (None,))[0] == "Interface"}
+    # each interface's members with who gives them
+    SPECIFIED = {t.split(" § ")[-1]: dict(zip(MEMBERS[t.split(" § ")[-1]], who)) for t, who in SPECIFIED_BY.items()}
+    # a definition's own fields, never an interface's members though a member share a key
+    OWN_DEFINITION_FIELDS = tuple(f for f, _, _, _ in FIELD_TABLES["Defining Constructs"])
+    # the fields a definition, never an instance, gives: its own, and each member Specified By Definition
+    DEFINITION_FIELDS = tuple(f for f, _, _, _ in FIELD_TABLES["Defining Constructs"] if f != "Extends") \
+        + tuple(m for ms in SPECIFIED.values() for m, who in ms.items() if who == "Definition")
+    # each field with the section giving it; and the fields each declared construct's instances declare beyond its
+    # Construct field, in order: each member Specified By Instance of the interfaces it implements, in its Implements'
+    # order, then its own, a member Specified By Definition Or Instance it leaves to its instances among them
+    FIELD_TABLE = tuple((f, title.split(" § ")[-1], r, d) for title, rows in FIELD_TABLES.items() for f, r, d, _ in rows)
+    # every construct's instance may declare the root's fields, after every field its interfaces and its own section give
+    ROOT_FIELDS = tuple(f for f, _, _, _ in FIELD_TABLES["Constructs § Construct"])
+    OWN_FIELDS = {c: tuple(f for i in DEFINITIONS[c][2] for f, who in SPECIFIED.get(i, {}).items() if who == "Instance" and f != "Construct")
+                  + tuple(f for f, fc, _, _ in FIELD_TABLE if fc == c and f not in ROOT_FIELDS) + ROOT_FIELDS for c in NAMES}
+    REQUIRED = {c: tuple(f for f, fc, req, _ in FIELD_TABLE if fc == c and req == "yes") for c in NAMES}
+    # each field with the section defining it, and with its Values cell
+    FIELD_RULE = {f: "modeling-constructs.md § " + title.split(" #")[0] for title, rows in FIELD_TABLES.items() for f, _, _, _ in rows}
+    FIELD_VALUES = {f: v for rows in FIELD_TABLES.values() for f, _, _, v in rows}
+    DEFAULTS = {f: d for f, _, _, d in FIELD_TABLE if d}
+
+
+_derive()
 
 
 def field_rule(name, key):
@@ -173,7 +193,6 @@ def field_rule(name, key):
         if title.endswith("§ " + name) and any(f == key for f, _, _, _ in rows):
             return "modeling-constructs.md § " + title
     return FIELD_RULE[key]
-FIELD_VALUES = {f: v for rows in FIELD_TABLES.values() for f, _, _, v in rows}
 
 
 def field_values(name, key):
@@ -184,7 +203,6 @@ def field_values(name, key):
                 if f == key:
                     return v
     return FIELD_VALUES.get(key, "text")
-DEFAULTS = {f: d for f, _, _, d in FIELD_TABLE if d}
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
 # the fields whose value is a list, each item beneath the field's key, an Algorithm's Inputs and Output taking none
@@ -236,6 +254,11 @@ OPTIONAL_COLUMNS = {("State Machine", 1): ["Guard", "Effect"], ("Algorithm", 0):
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct § Part Identifier
 # the tables a Name column may open: a Transitions table, a Decision Table, a Constraint table
 NAMEABLE = {"State Machine": {1}, "Decision Table": {0}, "Constraint": {0}}
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+# the column closing a table of any tabular construct but a Decision Table, whose own is an annotation, its cells blank
+# where no why is owed; a State Machine's Trigger Classes table is none of the tables construct_findings reads against
+# FORMS, and its own check, CLASS_COLUMNS, standing, takes no Why column
+WHY_COLUMN = "Why"
 
 # @canon-spec specs/methodology/modeling-constructs.md § Fields
 # a field: a line opening with its key in bold, the colon inside the bold, then a space and its value or nothing;
@@ -683,8 +706,9 @@ def construct_named(value):
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
-# the fields opening a table, in their order: its name, its key and its required columns
-TABLE_OPENERS = ("Table Name", "Reference Key", "Required")
+# the fields opening a table, in their order: its name, its key, its required columns and the root's Why last among
+# them, so a Why line keeps what the lines before it opened
+TABLE_OPENERS = ("Table Name", "Reference Key", "Required", "Why")
 
 
 def declarations(body, sections, problems=None):
@@ -863,6 +887,13 @@ def construct_findings(r, body, found, sections):
                               + (f" and then any of {extra}, in order" if extra else "")))
             named = header[:1] == ["Name"] and k in NAMEABLE.get(name, set())
             cols = header[1:] if named else header
+            # a configured instance's Why column passes here too; held_in_findings, standing, reports one its data's
+            # context does not hold, as it reports any column the context lacks
+            why = name != "Decision Table" and cols[-1:] == [WHY_COLUMN]
+            cols = cols[:-1] if why else cols
+            # a Decision Table's annotation headed Why is the column the Tabular Construct has close a table
+            if name == "Decision Table" and WHY_COLUMN in notes and header[-1:] != [WHY_COLUMN]:
+                found.append((TABULAR, r, table["line"], "a Decision Table's Why annotation that does not close its table"))
             extra = OPTIONAL_COLUMNS.get((name, k), [])
             if form is not None and cols not in [form + [x for i, x in enumerate(extra) if n >> i & 1] for n in range(2 ** len(extra))]:
                 found.append((TABULAR, r, table["line"], block_refusal(f"{_a(name)}'s table", cols, form + extra, form,
@@ -881,7 +912,8 @@ def construct_findings(r, body, found, sections):
             elif "Name" in header:
                 found.append((PART_IDENTIFIER, r, table["line"], "a column headed Name that does not open a table it may open"))
             for ln, row in table["rows"]:
-                empty = [header[c] for c, v in enumerate(row) if not v and c < len(header) and header[c] not in notes]
+                empty = [header[c] for c, v in enumerate(row) if not v and c < len(header) and header[c] not in notes
+                         and not (why and c == len(header) - 1)]
                 if empty:
                     found.append((TABULAR, r, ln, f"a cell holding no value: {empty}"))
                 for c, v in enumerate(row[:len(header)]):
@@ -3377,7 +3409,10 @@ def constraint_findings(text_of, found, warned, sections, strip_fences, citation
         table = tables[0]
         header = table["header"]
         off = 1 if header[:1] == ["Name"] else 0
-        if header[off:] != FORMS["Constraint"][0]:
+        # a closing Why column is the table's form, as construct_findings admits it, so the rules beside it are read;
+        # each row's rule, Applies To and Enforced By stand where they stood, read by position from off
+        form = header[off:-1] if header[-1:] == [WHY_COLUMN] else header[off:]
+        if form != FORMS["Constraint"][0]:
             continue  # its form is the declaring check's to report
         read, bad = construct_reads(r, values)
         for item in bad:
@@ -3696,9 +3731,10 @@ def values_form(cell):
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
-# each construct whose columns this script holds a copy of, by the section defining it
+# each construct whose columns this script holds a copy of, by the section defining it, the Tabular Construct's own
+# Why column among them, as the Tabular Construct declares it in a Column | Holds table of its own
 TABULAR = "modeling-constructs.md § Constructs § Tabular Construct"
-COLUMN_SECTIONS = {name: f"Constructs § {name}" for name in [*FORMS, "Construct", "Record Form"]}
+COLUMN_SECTIONS = {name: f"Constructs § {name}" for name in [*FORMS, "Construct", "Record Form", "Tabular Construct"]}
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
@@ -3707,8 +3743,9 @@ COLUMN_SECTIONS = {name: f"Constructs § {name}" for name in [*FORMS, "Construct
 def column_table_findings(text, sections):
     """Each tabular construct's Column | Holds tables, in its own section's text, against this script's copy of its
     columns, the form, the optional columns and a Name column where it may open one, each column's header in backticks,
-    a kind's row named in words read as no column; and a table of fields' columns, Construct's, and the one more a record
-    type's table of record fields takes, the Record Form's. -> [(rule, line, message)]"""
+    a kind's row named in words read as no column; a table of fields' columns, Construct's, and the one more a record
+    type's table of record fields takes, the Record Form's; and the Why column the Tabular Construct declares, closing a
+    table of every construct extending it. -> [(rule, line, message)]"""
     lines, out = text.split("\n"), []
     stands = reading.lines(text)  # where each line stands, the one reading's
     for name, lineage in COLUMN_SECTIONS.items():
@@ -3724,18 +3761,13 @@ def column_table_findings(text, sections):
             elif stands[i].kind == reading.HEADING:
                 break
             elif _cells(l) == ["Column", "Holds"] and not lines[i - 1].startswith("|"):
-                rows = []
-                for nxt in lines[i + 2:]:
-                    if not nxt.startswith("|"):
-                        break
-                    cell = _cells(nxt)[0]
-                    if cell.startswith("`") and cell.endswith("`"):
-                        rows.append(cell[1:-1])
-                tables.append((i + 1, rows))
+                tables.append((i + 1, _column_rows(lines, i)))
         if name == "Construct":
             want = [SECTION_FIELDS]
         elif name == "Record Form":
             want = [[col for col in RECORD_FIELDS if col not in SECTION_FIELDS]]
+        elif name == "Tabular Construct":
+            want = [[WHY_COLUMN]]  # the column it declares, every tabular construct holding it from its base
         else:
             want = [(["Name"] if k in NAMEABLE.get(name, set()) else []) + (form or []) + OPTIONAL_COLUMNS.get((name, k), [])
                     for k, form in enumerate(FORMS[name])]
@@ -3920,22 +3952,14 @@ def field_table_findings(text, sections):
         section, _, nth = title.partition(" #")
         start, end = sections.get(section, (0, 0))
         own = lines[start:end]
-        heads = [i for i, l in enumerate(own) if l.startswith(("| Field | Required | Default Value | Values |",
-                                                              "| Field | Specified By | Required | Default Value | Values |"))]
+        heads = _field_table_heads(own)
         h = heads[int(nth or 1) - 1] if len(heads) >= int(nth or 1) else None
         if h is None:
             found.append(("modeling-constructs.md § " + title, start + 1, f"no table of the fields § {title} defines"))
             continue
         members = own[h].startswith("| Field | Specified By |")
-        rows, who = [], []
-        for i in range(h + 2, len(own)):
-            if not own[i].startswith("|"):
-                break
-            cells = _cells(own[i])
-            if members:
-                who.append(cells[1])
-                cells = cells[:1] + cells[2:]
-            rows.append((start + i + 1, tuple(cells[:4])))
+        read, who = _field_rows(own, h)
+        rows = [(start + i + 1, row) for i, row in read]
         found += [("modeling-constructs.md § " + title, ln, f"the fields table's row {row} differs from the script's copy {c}")
                   for (ln, row), c in zip(rows, copy) if row != c]
         if members and tuple(who) != SPECIFIED_BY.get(title):
@@ -3948,12 +3972,115 @@ def field_table_findings(text, sections):
     return found
 
 
-def run_checks(text_of):
+def _field_table_heads(lines):
+    """-> the index of each line of `lines` heading a table of fields or of members, in order."""
+    return [i for i, l in enumerate(lines) if l.startswith(("| Field | Required | Default Value | Values |",
+                                                            "| Field | Specified By | Required | Default Value | Values |"))]
+
+
+def _field_rows(lines, h):
+    """-> ([(index, (Field, Required, Default Value, Values))], [Specified By]) of the table of fields or of members
+    `lines[h]` heads, each row as FIELD_TABLES holds one, a member's Specified By apart."""
+    members = lines[h].startswith("| Field | Specified By |")
+    rows, who = [], []
+    for i in range(h + 2, len(lines)):
+        if not lines[i].startswith("|"):
+            break
+        cells = _cells(lines[i])
+        if members:
+            who.append(cells[1])
+            cells = cells[:1] + cells[2:]
+        rows.append((i, tuple(cells[:4])))
+    return rows, who
+
+
+def _column_rows(lines, i):
+    """-> the columns the Column | Holds table `lines[i]` heads gives, each header in backticks, a kind's row named in
+    words read as no column."""
+    rows = []
+    for nxt in lines[i + 2:]:
+        if not nxt.startswith("|"):
+            break
+        cell = _cells(nxt)[0]
+        if cell.startswith("`") and cell.endswith("`"):
+            rows.append(cell[1:-1])
+    return rows
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+def field_table_of(text):
+    """The rows of the first table of fields a definition's text holds, each as (Field, Required, Default Value,
+    Values), as FIELD_TABLES holds a definition's rows, read as field_table_findings reads a definition as the specs
+    stand; () where it holds none."""
+    lines = text.split("\n")
+    heads = _field_table_heads(lines)
+    return tuple(row for _, row in _field_rows(lines, heads[0])[0]) if heads else ()
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+def column_tables_of(text):
+    """The columns of each Column | Holds table a definition's text holds, in order, read as column_table_findings
+    reads a definition's tables as the specs stand."""
+    lines = text.split("\n")
+    return [_column_rows(lines, i) for i, l in enumerate(lines)
+            if l.startswith("|") and _cells(l) == ["Column", "Holds"] and not (i and lines[i - 1].startswith("|"))]
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@contextlib.contextmanager
+def drafted_copy(drafted):
+    """The script's copy of the definitions as `drafted` leaves them, {a definition's key in FIELD_TABLES: {"fields", "columns"}}:
+    FIELD_TABLES and every constant derived from it, OWN_FIELDS, REQUIRED, FIELD_RULE, FIELD_VALUES and DEFAULTS,
+    record_types' FIELD_KEYS and FORM_FIELD_KEYS among them, and FORMS, a drafted table of columns taking the place of
+    the form it stands for, a Name column and the copy's optional columns left out of it as OPTIONAL_COLUMNS holds them,
+    each worked out again from the joined copy, and restored on leaving."""
+    import record_types
+    if not drafted:
+        yield
+        return
+    tables, forms = dict(FIELD_TABLES), {k: list(v) for k, v in FORMS.items()}
+    keys, form_keys = dict(record_types.FIELD_KEYS), dict(record_types.FORM_FIELD_KEYS)
+    try:
+        for lineage, d in drafted.items():
+            if d.get("fields"):
+                FIELD_TABLES[lineage] = tuple(d["fields"])
+            name = lineage.split(" § ")[-1]
+            for k, cols in enumerate(d.get("columns") or []):
+                if name in FORMS and k < len(FORMS[name]) and FORMS[name][k] is not None:
+                    cols = cols[1:] if cols[:1] == ["Name"] and k in NAMEABLE.get(name, set()) else cols
+                    FORMS[name][k] = [c for c in cols if c not in OPTIONAL_COLUMNS.get((name, k), [])]
+        _derive()
+        record_types.FORM_FIELD_KEYS.clear()
+        record_types.FORM_FIELD_KEYS.update(record_types.form_field_keys())
+        record_types.FIELD_KEYS.clear()
+        record_types.FIELD_KEYS.update(record_types.FORM_FIELD_KEYS)
+        yield
+    finally:
+        FIELD_TABLES.clear()
+        FIELD_TABLES.update(tables)
+        FORMS.clear()
+        FORMS.update(forms)
+        _derive()
+        record_types.FIELD_KEYS.clear()
+        record_types.FIELD_KEYS.update(keys)
+        record_types.FORM_FIELD_KEYS.clear()
+        record_types.FORM_FIELD_KEYS.update(form_keys)
+
+
+def run_checks(text_of, definitions=None):
     """The construct checks whole, over the specs' texts by their paths, citations' links stripped ->
     (findings, warnings, candidates). The setup they read runs fresh first: the record types, facts and closed sets
     the specs declare, each construct's Reference Key, and the parts a citation names; no state of an earlier call is
     read. Then each declared construct's structure, file by file, and the checks that read across files. The setup
-    stays in place after the call, for a caller reading the specs further by it."""
+    stays in place after the call, for a caller reading the specs further by it. `definitions`, where given, takes
+    the place of the script's copy of each definition's table of fields and of its tables of columns it names, for
+    this call alone, as a design's Drafts leave them, and the copy stands again after it."""
+    with drafted_copy(definitions or {}):
+        return _run_checks(text_of)
+
+
+def _run_checks(text_of):
+    """The construct checks whole, as run_checks has them, over the script's copy of the definitions as it stands."""
     import record_types
     from spec_text import canon_texts, lineages, parse_citation, sections, strip_fences, resolve
 
