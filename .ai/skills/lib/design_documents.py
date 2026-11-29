@@ -6586,7 +6586,7 @@ def phrase_places(root, phrases, committed=False, fixtures=None):
                     if path not in texts:
                         try:
                             if committed and found.last_commit not in trees:
-                                trees[found.last_commit] = searching.through_git(lambda: searching.spec_text.CommitTree(root, found.last_commit))
+                                trees[found.last_commit] = searching.spec_text.CommitTree(root, found.last_commit, run_git=searching.asked)
                             data = (trees[found.last_commit] / path).read_bytes() if committed else (Path(root) / path).read_bytes()
                             texts[path] = data.decode("utf-8", "replace").replace("\r\n", "\n").split("\n")
                         except (OSError, ValueError, KeyError):

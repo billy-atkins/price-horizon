@@ -73,6 +73,38 @@ def test_a_file_of_its_target_changed_has_the_next_search_of_that_target_delete_
 
 
 @pytest.mark.action("--show-term-uses")
+@pytest.mark.passes
+@CHANGED
+def test_a_question_asked_again_after_its_files_changed_is_answered_anew_and_its_earlier_result_deleted(fixtures, opened, work):
+    root = corpus(work, fixtures)
+    first = opened(root, cover=every_file(root), scratch=work / "index").terms("posting")
+    changed(root, fixtures)
+    next_result = opened(root, cover=every_file(root), scratch=work / "index").terms("posting")
+    assert not next_result.kept and next_result.snapshot != first.snapshot
+    assert next_result.path != first.path and not first.path.exists() and search.Result.check(next_result.path) == []
+
+
+@pytest.mark.action("--show-term-uses")
+@pytest.mark.reports
+def test_failed_fixture_publication_preserves_current_operative_results(fixtures, opened, work, monkeypatch):
+    root = corpus(work, fixtures)
+    scratch = work / "index"
+    previous = opened(root, cover=every_file(root), scratch=scratch).terms("posting")
+    fixture_path = search.spec_text.FIXTURES + "/target.md"
+    project(root, fixtures, {"target-spec": fixture_path})
+    fixture_search = opened(root, cover=[fixture_path], target=search.CURRENT_FIXTURE, scratch=scratch)
+    def fail(source, dest):
+        raise PermissionError("publication denied")
+    with monkeypatch.context() as patch:
+        patch.setattr(search.os, "replace", fail)
+        with pytest.raises(search.CannotSearch, match="publication denied"):
+            fixture_search.terms("posting")
+    assert search.Result.check(previous.path) == []
+    assert search.Result.check(fixture_search.terms("posting").path) == []
+    assert search.Result.check(previous.path) == []
+
+
+@pytest.mark.action("--show-term-uses")
 @pytest.mark.reports
 def test_a_search_of_a_target_whose_files_stand_deletes_no_result_of_it(fixtures, opened, work):
     root = corpus(work, fixtures)

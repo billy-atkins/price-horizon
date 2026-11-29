@@ -1,0 +1,4 @@
+"""The workspace setup action and the shared code used for its capability checks."""
+SCRIPT_FILES = (".ai/skills/setup-spec-of-record/scripts/", ".ai/skills/lib/search.py", ".ai/skills/lib/spec_text.py")
+FORM_FILES = ()
+ACTIONS_IN = ".ai/skills/setup-spec-of-record/scripts/setup-spec-of-record.py"

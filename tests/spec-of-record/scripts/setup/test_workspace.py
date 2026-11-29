@@ -1,0 +1,96 @@
+"""Workspace setup checks the active runtime, preserves the user's environment and reports blocked work."""
+import importlib.metadata
+import importlib.util
+from pathlib import Path
+
+import pytest
+import search
+
+
+def setup_script():
+    script = Path(__file__).resolve().parents[4] / ".ai/skills/setup-spec-of-record/scripts/setup-spec-of-record.py"
+    module_spec = importlib.util.spec_from_file_location("workspace_setup", script)
+    module = importlib.util.module_from_spec(module_spec)
+    module_spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture
+def prepared(monkeypatch):
+    setup = setup_script()
+    monkeypatch.setattr(setup, "offline_search", lambda root, directory: "verified offline")
+    monkeypatch.setattr(setup, "test_collection", lambda root, directory: "120 tests collected")
+    monkeypatch.setattr(setup, "windows_paths", lambda directory: "usable")
+    monkeypatch.setattr(importlib.metadata, "version", lambda name: "9.0.3")
+    monkeypatch.setattr(setup, "run", lambda args, root, env=None: "git version 2.test")
+    return setup
+
+
+@pytest.mark.action("--check-workspace")
+@pytest.mark.passes
+def test_verified_workspace_reports_observed_git_version_and_interpreter(prepared, work, capsys):
+    assert prepared.main(["--check-workspace"], work) == 0
+    report = capsys.readouterr().out
+    assert "git version 2.test" in report and prepared.sys.executable in report
+    assert "verified offline" in report and "120 tests collected" in report and "Workspace ready." in report
+
+
+@pytest.mark.action("--check-workspace")
+@pytest.mark.reports
+def test_missing_git_and_old_pytest_identify_remedies_without_installation(prepared, work, capsys, monkeypatch):
+    def unavailable(*args):
+        raise PermissionError("launch denied")
+    monkeypatch.setattr(prepared, "run", unavailable)
+    monkeypatch.setattr(importlib.metadata, "version", lambda name: "8.4.0")
+    assert prepared.main(["--check-workspace"], work) == 1
+    report = capsys.readouterr().out
+    assert "launch denied" in report and "correct PATH" in report and "found pytest 8.4.0" in report
+    assert "BLOCKED Required test collection" in report and "Workspace ready." not in report
+
+
+@pytest.mark.action("--check-workspace")
+@pytest.mark.reports
+def test_unsupported_python_blocks_probes(prepared, work, capsys, monkeypatch):
+    monkeypatch.setattr(prepared.sys, "version_info", (3, 9))
+    assert prepared.main(["--check-workspace"], work) == 1
+    assert "Python 3.10 or later" in capsys.readouterr().out
+
+
+def test_collection_preserves_prior_runner_evidence(work, monkeypatch):
+    setup = setup_script()
+    calls = []
+    monkeypatch.setenv("PYTEST_ADDOPTS", "--ignore=tests/spec-of-record/scripts/search --junitxml=previous.xml")
+    monkeypatch.setenv("PYTEST_PLUGINS", "extra_plugin")
+    def collect(command, root, env):
+        assert "PYTEST_ADDOPTS" not in env and "PYTEST_PLUGINS" not in env
+        assert env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] == "1"
+        import spec_text
+        calls.append(command)
+        folder = Path(env[spec_text.KEPT_RUN_NAMED])
+        assert folder.is_relative_to(work) and folder != work
+        return "305 tests collected in 1.3s"
+    monkeypatch.setattr(setup, "run", collect)
+    assert setup.test_collection(work, work) == "305 tests collected"
+    assert calls == [[setup.sys.executable, "-B", "-m", "pytest", "--collect-only", "-q", "tests/spec-of-record"]]
+    assert list(work.iterdir()) == []
+
+
+def test_path_probe_cleans_temporary_tree(work):
+    setup = setup_script()
+    assert "reopened" in setup.windows_paths(work)
+    assert list(work.iterdir()) == []
+
+
+@pytest.mark.action("--check-workspace")
+@pytest.mark.reports
+def test_incompatible_grammar_reports_the_language_and_repair(prepared, work, monkeypatch, capsys):
+    original = search.tree_sitter_parser
+    def parser(language):
+        if language == "tsx":
+            raise TypeError("incompatible binding")
+        return original(language)
+    monkeypatch.setattr(search, "tree_sitter_parser", parser)
+    assert prepared.main(["--check-workspace"], work) == 1
+    output = capsys.readouterr().out
+    assert "tsx: incompatible binding" in output and "--upgrade" in output
+    assert "Workspace ready." not in output

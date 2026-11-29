@@ -115,18 +115,22 @@ Every search first checks everything the search requires, whichever kind was ask
 
 A search by meaning compares passages by what they say. A small language model, run on this machine, turns each passage and each sentence into a vector, a list of numbers, and passages saying the same thing get vectors that lie close together. So the search needs that model's files, a Python package to run the model, and one to find the vectors nearest a passage's. It also needs a parser for each language of code it reads as code. `--install-model` downloads the model's files to where `§ Where its output goes` has them sit, so they are set up once on the machine and every search of the project finds them. It is the one action that reaches the network. No search sends text off the machine or downloads anything.
 
-A search of the committed files requires one thing more, the project's version control, and no other search asks it anything. What becomes of a search of the committed files is decided before it writes anything:
+A search of committed files locates the repository and reports the outcome of the operation that reads the requested commit.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Hit Policy:** First \
-**Conditions:** Under version control the search reads?, Its tool installed?, The tool answers with a failure?
+**Conditions:** Under version control the search reads?, Outcome of the committed read \
+**Input Values:**
+  - Outcome of the committed read: "executable absent", "other launch failure", "command failed", "content unreadable", "success"
 
-| Under version control the search reads? | Its tool installed? | The tool answers with a failure? | The search |
-|---|---|---|---|
-| false | - | - | stops, saying the project is under no version control it reads |
-| - | false | - | stops, saying the tool is not installed |
-| - | - | true | stops, giving what it asked and the tool's own words |
-| - | - | - | answers |
+| Under version control the search reads? | Outcome of the committed read | The search |
+|---|---|---|
+| false | - | stops and identifies the missing repository |
+| true | "executable absent" | stops and gives the Git installation or PATH remedy |
+| true | "other launch failure" | stops and identifies the command and operating-system error |
+| true | "command failed" | stops and identifies the command and Git's diagnostic or exit status |
+| true | "content unreadable" | stops and identifies the file or object Git could not supply |
+| true | "success" | answers |
 
 A search of the operative files or of the fixture files as they stand, or of the working files, answers the same whatever these conditions hold.
 
@@ -147,9 +151,11 @@ The search keeps an index of the operative files and an index of the fixture fil
 
 Neither index holds a file of the other's kind. So a search of the operative files reads, counts and ranks within the operative files alone, and a search of the fixture files within the fixture files alone. A search of the working files reads the operative files' index, since it reads each place a working file cites against the operative files. The first use of an index, over a project's files or a copy of them, builds it whole and says how long it took. Each later run reads only the files that changed. Bringing an index up to date reads each changed file's text and computes no vector. A search by meaning computes the vectors its ranking lacks before it ranks, which takes minutes for the operative files the first time, and keeps them in the index for every later search, ranking as it would have ranked had they been computed before. So a search by terms, by a heading, by a citation or by a structure computes none. An index keeps each target's files apart, and holds one commit's files at a time.
 
-The model's files sit in `.ai/tmp/search-spec-of-record-scope/model/` of the project root. A search run in a copy of the project's files finds the project root from the copy's own files, wherever the copy stands. So the model is the same one for every search of the project.
+The project root holds the shared offline model in this skill’s scratch space. Existing workspaces use the `model/` cache. On installation or repair, `--install-model` reuses a cache that can embed a passage offline. Otherwise it downloads a fresh generation, verifies it offline, and switches the active cache only after verification succeeds. Copies of the project’s files use the same cache.
 
-Results go to `results/` in the scratch space beside the files the search works over. A result's name holds as many of the words asked as fit. Its file's whole path stays within 259 characters, the longest path every system opens, so a folder standing deep among folders shortens a name and never makes a result too long to open. Each part of a ranking is a result of its own, and a search by terms asked for exact is a result apart from the same search asked by default. A result stays while the files it answered from stand as they did, whatever another target's files do, and a search deletes a result of its own target alone once those files have changed, as `§ Where its output goes § When a result is deleted` has it. A caller that wants to keep a result moves its file to a folder of its own before the files change, and the file's name still says what its content must be.
+Results go to `results/` in the scratch space beside the files the search works over. A result's name holds the kind of search, a hash of what was asked and a hash of its content, and as many of the words asked as fit. The words fit within the folder's own limits on a name and on a whole path: POSIX counts encoded bytes, and Windows counts UTF-16 units on a runtime and a volume with long paths enabled. Where even the kind and the two hashes do not fit, the search stops, naming the folder and the room it allows. Each part of a ranking is a result of its own, and a search by terms asked for exact is a result apart from the same search asked by default.
+
+The search publishes a result whole, replacing its file in one operation, so no reader opens a result half written, and a publish that fails leaves every earlier result as it stood. Once a result is published, an earlier result of the same question under another name is deleted. A result stays while the files it answered from stand as they did, whatever another target's files do, and a search deletes a result of its own target alone once those files have changed, as `§ Where its output goes § When a result is deleted` has it. A caller that wants to keep a result moves its file to a folder of its own before the files change, and the file's name still says what its content must be.
 
 The search keeps each answer it computes of a kind whose answer rests on the files of its Target alone, in the index it read. It keeps the answer under each of these:
 - what was asked: the Kind, the Query, whether a search by terms asked for exact, the Target with the Commit, and the paths the search was narrowed to;
@@ -236,7 +242,7 @@ A process ending of itself deletes its address as it ends, while it still holds 
 
 ## A Place
 
-What a search gives for each place, the same form in every kind of search: a citation, written as `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation` writes one, then its lines, as `line 12` or `lines 12-14`, then what its lines stand in. A place a search by terms gives for a phrase whose words stand in their order with other words between them, within one sentence, ends with `words apart`.
+Every hit starts with a source citation in the form of `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`. Its locator names one positive line as `line 12`, or a strictly increasing range of positive lines as `lines 12-14`. Qualifiers follow the locator. A term hit with words apart within one sentence ends with `words apart`. A cited-sections listing then names the citation destination. The verifier reports the offending hit if its source locator is missing or invalid. An empty listing has no hit to verify.
 
 ### What a place cites
 
