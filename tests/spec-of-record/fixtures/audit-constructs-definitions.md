@@ -1,6 +1,6 @@
 **Records:**
   - **Fixture:** garden-forms-defining-and-construct \
-    **Holds:** a file titled Garden Forms whose section Defining Constructs holds a table of fields, headed Field, Required, Default Value, Values and Holds, of three rows: Modifier, no, none, "Abstract", "Interface"; Extends, where it is neither `§ Constructs § Construct` nor an interface, or is an interface extending interfaces, empty, text; and Implements, no, none, text; and whose section Constructs holds a subsection Construct, with a sentence, a Modifier field of Abstract and a Column | Holds table of five rows, `Field`, `Required`, `Default Value`, `Values` and `Holds` \
+    **Holds:** a file titled Garden Forms whose section Defining Constructs holds a table of fields, headed Field, Required, Default Value, Values and Holds, of three rows: Modifier, no, none, "Abstract", "Interface"; Extends, where it is neither `§ Constructs § Construct` nor an interface, or is an interface extending interfaces, empty, text; and Implements, no, none, text; and whose section Constructs holds a subsection Construct, with a sentence, a Modifier field of Abstract and a Column | Holds table of five rows, `Field`, `Required`, `Default Value`, `Values` and `Holds`, and, after them, a table of fields of one row, Why, no, none, text \
     **Snippet:**
 
       ```markdown
@@ -33,6 +33,12 @@
       | `Default Value` | what it holds where a bed gives none |
       | `Values` | what it may hold |
       | `Holds` | what it says of the bed |
+
+      Each form of the garden's may hold this field:
+
+      | Field | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|
+      | Why | no | none | text | why the form holds as a whole |
       ```
 
   - **Fixture:** garden-forms-implements-required \
@@ -86,7 +92,7 @@
       ```
 
   - **Fixture:** garden-forms-construct-columns-without-holds \
-    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Construct, with a sentence, a Modifier field of Abstract and, on line 11, a Column | Holds table of four rows, `Field`, `Required`, `Default Value` and `Values` \
+    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Construct, with a sentence, a Modifier field of Abstract and, on line 11, a Column | Holds table of four rows, `Field`, `Required`, `Default Value` and `Values`, and, after them, a table of fields of one row, Why, no, none, text \
     **Snippet:**
 
       ```markdown
@@ -106,10 +112,16 @@
       | `Required` | whether a bed must give it |
       | `Default Value` | what it holds where a bed gives none |
       | `Values` | what it may hold |
+
+      Each form of the garden's may hold this field:
+
+      | Field | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|
+      | Why | no | none | text | why the form holds as a whole |
       ```
 
   - **Fixture:** garden-forms-implements-values-in-words \
-    **Holds:** a file titled Garden Forms whose section Defining Constructs holds a table of fields of three rows, Modifier, Extends and Implements, the Implements row on line 11 holding Values the names of some beds; and whose section Constructs holds a subsection Construct, with a sentence, a Modifier field of Abstract and a Column | Holds table of five rows, `Field`, `Required`, `Default Value`, `Values` and `Holds` \
+    **Holds:** a file titled Garden Forms whose section Defining Constructs holds a table of fields of three rows, Modifier, Extends and Implements, the Implements row on line 11 holding Values the names of some beds; and whose section Constructs holds a subsection Construct, with a sentence, a Modifier field of Abstract and a Column | Holds table of five rows, `Field`, `Required`, `Default Value`, `Values` and `Holds`, and, after them, a table of fields of one row, Why, no, none, text \
     **Snippet:**
 
       ```markdown
@@ -140,6 +152,12 @@
       | `Default Value` | what it holds where a bed gives none |
       | `Values` | what it may hold |
       | `Holds` | what it says of the bed |
+
+      Each form of the garden's may hold this field:
+
+      | Field | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|
+      | Why | no | none | text | why the form holds as a whole |
       ```
 
   - **Fixture:** garden-forms-declared-construct \
@@ -336,7 +354,7 @@
       ```
 
   - **Fixture:** garden-forms-tabular-columns \
-    **Holds:** a file titled Garden Forms whose section Constructs holds six subsections: Tabular Construct, with a table of fields of one row, Table Name, where its definition names its tables, empty, text; State Machine, with three Column | Holds tables, of the rows `State`, `Description`, `Initial` and `Terminal`, of the rows `Name`, `From`, `To`, `Trigger`, `Guard` and `Effect`, and of the rows `Member` and `Class`; DAG, with one Column | Holds table of the rows `Task`, `Work`, `Depends On`, `Guard`, `Timeout` and `Tolerated`; Algorithm, with one of the rows `Step`, `Action` and `Terminates`; Constraint, with one of the rows `Name`, `Constraint`, `Applies To` and `Enforced By`; and Decision Table, with one of the row `Name` and three rows naming a kind of column in words \
+    **Holds:** a file titled Garden Forms whose section Constructs holds six subsections: Tabular Construct, with a table of fields of one row, Table Name, where its definition names its tables, empty, text, and after it a Column | Holds table of the one row `Why`; State Machine, with three Column | Holds tables, of the rows `State`, `Description`, `Initial` and `Terminal`, of the rows `Name`, `From`, `To`, `Trigger`, `Guard` and `Effect`, and of the rows `Member` and `Class`; DAG, with one Column | Holds table of the rows `Task`, `Work`, `Depends On`, `Guard`, `Timeout` and `Tolerated`; Algorithm, with one of the rows `Step`, `Action` and `Terminates`; Constraint, with one of the rows `Name`, `Constraint`, `Applies To` and `Enforced By`; and Decision Table, with one of the row `Name` and three rows naming a kind of column in words \
     **Snippet:**
 
       ```markdown
@@ -351,6 +369,12 @@
       | Field | Required | Default Value | Values | Holds |
       |---|---|---|---|---|
       | Table Name | where its definition names its tables | | text | the table's name |
+
+      A row's why takes this column, closing a table:
+
+      | Column | Holds |
+      |---|---|
+      | `Why` | why its row holds |
 
       ### State Machine
 
@@ -428,7 +452,7 @@
       ```
 
   - **Fixture:** garden-forms-tabular-columns-decision-table-unnamed \
-    **Holds:** a file titled Garden Forms whose section Constructs holds six subsections: Tabular Construct, with a table of fields of one row, Table Name, where its definition names its tables, empty, text; State Machine, with three Column | Holds tables, of the rows `State`, `Description`, `Initial` and `Terminal`, of the rows `Name`, `From`, `To`, `Trigger`, `Guard` and `Effect`, and of the rows `Member` and `Class`; DAG, with one Column | Holds table of the rows `Task`, `Work`, `Depends On`, `Guard`, `Timeout` and `Tolerated`; Algorithm, with one of the rows `Step`, `Action` and `Terminates`; Constraint, with one of the rows `Name`, `Constraint`, `Applies To` and `Enforced By`; and Decision Table, with one, headed on line 80, of no `Name` row, only three rows naming a kind of column in words \
+    **Holds:** a file titled Garden Forms whose section Constructs holds six subsections: Tabular Construct, with a table of fields of one row, Table Name, where its definition names its tables, empty, text, and after it a Column | Holds table of the one row `Why`; State Machine, with three Column | Holds tables, of the rows `State`, `Description`, `Initial` and `Terminal`, of the rows `Name`, `From`, `To`, `Trigger`, `Guard` and `Effect`, and of the rows `Member` and `Class`; DAG, with one Column | Holds table of the rows `Task`, `Work`, `Depends On`, `Guard`, `Timeout` and `Tolerated`; Algorithm, with one of the rows `Step`, `Action` and `Terminates`; Constraint, with one of the rows `Name`, `Constraint`, `Applies To` and `Enforced By`; and Decision Table, with one, headed on line 86, of no `Name` row, only three rows naming a kind of column in words \
     **Snippet:**
 
       ```markdown
@@ -443,6 +467,12 @@
       | Field | Required | Default Value | Values | Holds |
       |---|---|---|---|---|
       | Table Name | where its definition names its tables | | text | the table's name |
+
+      A row's why takes this column, closing a table:
+
+      | Column | Holds |
+      |---|---|
+      | `Why` | why its row holds |
 
       ### State Machine
 
@@ -516,4 +546,514 @@
       | a condition | what it tests |
       | an outcome | what a bed is given |
       | an annotation | what describes the row |
+      ```
+
+  - **Fixture:** garden-forms-tabular-columns-why-named-note \
+    **Holds:** a file titled Garden Forms whose section Constructs holds six subsections: Tabular Construct, with a table of fields of one row, Table Name, where its definition names its tables, empty, text, and after it, headed on line 15, a Column | Holds table of the one row `Note`; State Machine, with three Column | Holds tables, of the rows `State`, `Description`, `Initial` and `Terminal`, of the rows `Name`, `From`, `To`, `Trigger`, `Guard` and `Effect`, and of the rows `Member` and `Class`; DAG, with one Column | Holds table of the rows `Task`, `Work`, `Depends On`, `Guard`, `Timeout` and `Tolerated`; Algorithm, with one of the rows `Step`, `Action` and `Terminates`; Constraint, with one of the rows `Name`, `Constraint`, `Applies To` and `Enforced By`; and Decision Table, with one of the row `Name` and three rows naming a kind of column in words \
+    **Snippet:**
+
+      ```markdown
+      # Garden Forms
+
+      ## Constructs
+
+      ### Tabular Construct
+
+      The rows and columns every tabular form of the garden's takes.
+
+      | Field | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|
+      | Table Name | where its definition names its tables | | text | the table's name |
+
+      A row's why takes this column, closing a table:
+
+      | Column | Holds |
+      |---|---|
+      | `Note` | what is said of its row |
+
+      ### State Machine
+
+      The seasons a bed passes through.
+
+      | Column | Holds |
+      |---|---|
+      | `State` | a season of the bed |
+      | `Description` | what the bed holds in it |
+      | `Initial` | whether a bed starts in it |
+      | `Terminal` | whether a bed ends in it |
+
+      Its moves:
+
+      | Column | Holds |
+      |---|---|
+      | `Name` | the move's name |
+      | `From` | the season it leaves |
+      | `To` | the season it reaches |
+      | `Trigger` | what moves the bed |
+      | `Guard` | what must hold first |
+      | `Effect` | what the move does |
+
+      Its kinds of trigger:
+
+      | Column | Holds |
+      |---|---|
+      | `Member` | a trigger |
+      | `Class` | its kind |
+
+      ### DAG
+
+      The jobs of a planting day.
+
+      | Column | Holds |
+      |---|---|
+      | `Task` | the job |
+      | `Work` | what is done |
+      | `Depends On` | the jobs before it |
+      | `Guard` | what must hold first |
+      | `Timeout` | how long it may take |
+      | `Tolerated` | whether its failure is let pass |
+
+      ### Algorithm
+
+      The steps of pruning a hedge.
+
+      | Column | Holds |
+      |---|---|
+      | `Step` | the step's number |
+      | `Action` | what is done |
+      | `Terminates` | why a loop ends |
+
+      ### Constraint
+
+      A rule every bed keeps.
+
+      | Column | Holds |
+      |---|---|
+      | `Name` | the rule's name |
+      | `Constraint` | the rule |
+      | `Applies To` | when it holds |
+      | `Enforced By` | what keeps it |
+
+      ### Decision Table
+
+      A table deciding what a bed is given.
+
+      | Column | Holds |
+      |---|---|
+      | `Name` | the row's name |
+      | a condition | what it tests |
+      | an outcome | what a bed is given |
+      | an annotation | what describes the row |
+      ```
+
+  - **Fixture:** garden-bed-watering-why-after-its-fields \
+    **Holds:** a file titled Beds of one section, Bed Watering, declaring a Decision Table on line 7 whose Conditions name soil, whose Annotations name Such As and Why, and whose Why field follows them both; its table headed soil, water, Such As and Why, the Why annotation closing it, of two rows, clay and sand, the clay row's Why cell blank \
+    **Snippet:**
+
+      ```markdown
+      # Beds
+
+      ## Bed Watering
+
+      How much water a bed is given, by its soil.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** soil \
+      **Annotations:** Such As, Why \
+      **Why:** A bed is watered by what its soil holds, never by what is planted in it.
+
+      | soil | water | Such As | Why |
+      |---|---|---|---|
+      | clay | light | a heavy soil | |
+      | sand | heavy | a light soil | sand drains in a day |
+      ```
+
+  - **Fixture:** garden-bed-watering-why-before-its-fields \
+    **Holds:** a file titled Beds of one section, Bed Watering, declaring a Decision Table on line 7 whose Why field stands before its Conditions and its Annotations; its table headed soil, water, Such As and Why, of two rows \
+    **Snippet:**
+
+      ```markdown
+      # Beds
+
+      ## Bed Watering
+
+      How much water a bed is given, by its soil.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Why:** A bed is watered by what its soil holds, never by what is planted in it. \
+      **Conditions:** soil \
+      **Annotations:** Such As, Why
+
+      | soil | water | Such As | Why |
+      |---|---|---|---|
+      | clay | light | a heavy soil | |
+      | sand | heavy | a light soil | sand drains in a day |
+      ```
+
+  - **Fixture:** garden-bed-watering-why-annotation-before-another \
+    **Holds:** a file titled Beds of one section, Bed Watering, declaring a Decision Table whose Annotations name Why and Such As, its table, headed on line 11, soil, water, Why and Such As, the Why annotation standing before Such As, of two rows \
+    **Snippet:**
+
+      ```markdown
+      # Beds
+
+      ## Bed Watering
+
+      How much water a bed is given, by its soil.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** soil \
+      **Annotations:** Why, Such As
+
+      | soil | water | Why | Such As |
+      |---|---|---|---|
+      | clay | light | | a heavy soil |
+      | sand | heavy | sand drains in a day | a light soil |
+      ```
+
+  - **Fixture:** allotment-rules-with-a-why-column \
+    **Holds:** a file on a garden's allotments: an Algorithm letting a plot to a tenant, a Constraint of two rules whose table closes with a Why column, the second rule's Why cell blank, and a Facts section declaring the plots, the plot let and its tenant \
+    **Snippet:**
+
+      ```markdown
+      ## Plot Letting
+
+      A plot let to a tenant on the waiting list.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+      **Inputs:**
+        - plot
+        - tenant
+
+      **Output:**
+        - plot
+
+      **Runs When:** a plot falls vacant
+
+      | Step | Action |
+      |---|---|
+      | 1 | Set plot.tenant to tenant |
+      | 2 | End |
+
+      ## Allotment Rules
+
+      What holds of the garden's plots as they are let.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Constraint`
+
+      | Constraint | Applies To | Enforced By | Why |
+      |---|---|---|---|
+      | every p in plots satisfies p.size <= 250 | always | `§ Plot Letting [Step: 1]` | a plot larger than 250 square metres cannot be worked by one tenant |
+      | plot.tenant = tenant | after `§ Plot Letting` | `§ Plot Letting [Step: 1]` | |
+
+      ## Facts
+
+      **Records:**
+        - **Name:** plots \
+          **Type:** list<context<size: number, tenant: string>> \
+          **Means:** the garden's plots, each with its size and its tenant
+
+        - **Name:** plot \
+          **Type:** context<size: number, tenant: string> \
+          **Means:** the plot being let, with its size and its tenant
+
+        - **Name:** tenant \
+          **Type:** string \
+          **Means:** the tenant the plot is let to
+      ```
+
+  - **Fixture:** allotment-rules-with-a-why-column-and-broken-rules \
+    **Holds:** a file on a garden's allotments: an Algorithm letting a plot to a tenant, a Constraint whose table closes with a Why column, of three rules: one on line 28 malformed in FEEL, one on line 29 naming rainfall, a fact it does not read, and one on line 30 applying weekly, neither `always` nor `after` or `before` a citation; and a Facts section declaring the plots, the plot let and its tenant \
+    **Snippet:**
+
+      ```markdown
+      ## Plot Letting
+
+      A plot let to a tenant on the waiting list.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+      **Inputs:**
+        - plot
+        - tenant
+
+      **Output:**
+        - plot
+
+      **Runs When:** a plot falls vacant
+
+      | Step | Action |
+      |---|---|
+      | 1 | Set plot.tenant to tenant |
+      | 2 | End |
+
+      ## Allotment Rules
+
+      What holds of the garden's plots as they are let.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Constraint`
+
+      | Constraint | Applies To | Enforced By | Why |
+      |---|---|---|---|
+      | every p in plots satisfies p.size <= | always | `§ Plot Letting [Step: 1]` | a plot must be workable |
+      | rainfall > 0 | always | `§ Plot Letting [Step: 1]` | |
+      | plot.tenant = tenant | weekly | `§ Plot Letting [Step: 1]` | |
+
+      ## Facts
+
+      **Records:**
+        - **Name:** plots \
+          **Type:** list<context<size: number, tenant: string>> \
+          **Means:** the garden's plots, each with its size and its tenant
+
+        - **Name:** plot \
+          **Type:** context<size: number, tenant: string> \
+          **Means:** the plot being let, with its size and its tenant
+
+        - **Name:** tenant \
+          **Type:** string \
+          **Means:** the tenant the plot is let to
+      ```
+
+  - **Fixture:** allotment-rules-with-a-why-column-before-another \
+    **Holds:** a file on a garden's allotments: an Algorithm letting a plot to a tenant, a Constraint whose table, headed on line 26, takes the columns Constraint, Applies To, Why and Enforced By, its Why column standing before Enforced By; and a Facts section declaring the plots, the plot let and its tenant \
+    **Snippet:**
+
+      ```markdown
+      ## Plot Letting
+
+      A plot let to a tenant on the waiting list.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+      **Inputs:**
+        - plot
+        - tenant
+
+      **Output:**
+        - plot
+
+      **Runs When:** a plot falls vacant
+
+      | Step | Action |
+      |---|---|
+      | 1 | Set plot.tenant to tenant |
+      | 2 | End |
+
+      ## Allotment Rules
+
+      What holds of the garden's plots as they are let.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Constraint`
+
+      | Constraint | Applies To | Why | Enforced By |
+      |---|---|---|---|
+      | every p in plots satisfies p.size <= 250 | always | a plot must be workable | `§ Plot Letting [Step: 1]` |
+
+      ## Facts
+
+      **Records:**
+        - **Name:** plots \
+          **Type:** list<context<size: number, tenant: string>> \
+          **Means:** the garden's plots, each with its size and its tenant
+
+        - **Name:** plot \
+          **Type:** context<size: number, tenant: string> \
+          **Means:** the plot being let, with its size and its tenant
+
+        - **Name:** tenant \
+          **Type:** string \
+          **Means:** the tenant the plot is let to
+      ```
+
+  - **Fixture:** bed-season-with-why-columns \
+    **Holds:** a file titled Beds of one section, Bed Season, declaring a State Machine whose Transitions table closes with a Why column, two of its cells blank, and whose Trigger Classes table, headed on line 26, takes the columns Member, Class and Why \
+    **Snippet:**
+
+      ```markdown
+      # Beds
+
+      ## Bed Season
+
+      The seasons a bed passes through, from dug to cleared.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
+      **Table Name:** States
+
+      | State | Description | Initial | Terminal |
+      |---|---|---|---|
+      | dug | turned over, not yet sown | Yes | No |
+      | sown | sown, its crop growing | No | No |
+      | cleared | its crop lifted | No | Yes |
+
+      **Table Name:** Transitions
+
+      | From | To | Trigger | Why |
+      |---|---|---|---|
+      | dug | sown | a gardener sows it | |
+      | sown | cleared | the crop is lifted | a bed is cleared only once nothing grows in it |
+      | dug | cleared | the season ends | |
+
+      **Table Name:** Trigger Classes
+
+      | Member | Class | Why |
+      |---|---|---|
+      | the frost comes | the season ends | a frost kills what grows |
+      ```
+
+  - **Fixture:** bed-season-with-a-why-column-transitions \
+    **Holds:** a file titled Beds of one section, Bed Season, declaring a State Machine whose Transitions table closes with a Why column, two of its cells blank, and whose Trigger Classes table takes the columns Member and Class \
+    **Snippet:**
+
+      ```markdown
+      # Beds
+
+      ## Bed Season
+
+      The seasons a bed passes through, from dug to cleared.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
+      **Table Name:** States
+
+      | State | Description | Initial | Terminal |
+      |---|---|---|---|
+      | dug | turned over, not yet sown | Yes | No |
+      | sown | sown, its crop growing | No | No |
+      | cleared | its crop lifted | No | Yes |
+
+      **Table Name:** Transitions
+
+      | From | To | Trigger | Why |
+      |---|---|---|---|
+      | dug | sown | a gardener sows it | |
+      | sown | cleared | the crop is lifted | a bed is cleared only once nothing grows in it |
+      | dug | cleared | the season ends | |
+
+      **Table Name:** Trigger Classes
+
+      | Member | Class |
+      |---|---|
+      | the frost comes | the season ends |
+      ```
+
+  - **Fixture:** bed-waterings-held-with-a-why \
+    **Holds:** a file titled Watering of two sections: Facts, a Records list of one fact, bed waterings, of Type list<context<soil: string, water: string, Why: string>>; and Watering Need, declaring a Decision Table whose Held In names bed waterings, whose Annotations name Why, and whose table is headed soil, water and Why, of two rows \
+    **Snippet:**
+
+      ```markdown
+      # Watering
+
+      ## Facts
+
+      **Records:**
+        - **Name:** bed waterings \
+          **Type:** list<context<soil: string, water: string, Why: string>> \
+          **Means:** the watering each kind of bed is given, as the gardeners set it
+
+      ## Watering Need
+
+      How much water a garden bed is given, the gardeners setting each row.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Held In:**
+        - bed waterings: `§ Facts [Name: bed waterings]`
+
+      **Conditions:** soil \
+      **Annotations:** Why \
+      **Input Values:**
+        - soil: "clay", "sand"
+
+      | soil | water | Why |
+      |---|---|---|
+      | clay | light | |
+      | sand | heavy | sand drains in a day |
+      ```
+
+  - **Fixture:** bed-waterings-held-without-a-why \
+    **Holds:** a file titled Watering of two sections: Facts, a Records list of one fact, bed waterings, of Type list<context<soil: string, water: string>>; and Watering Need, declaring a Decision Table on line 14 whose Held In names bed waterings, whose Annotations name Why, and whose table is headed soil, water and Why, of two rows, the context holding no Why entry \
+    **Snippet:**
+
+      ```markdown
+      # Watering
+
+      ## Facts
+
+      **Records:**
+        - **Name:** bed waterings \
+          **Type:** list<context<soil: string, water: string>> \
+          **Means:** the watering each kind of bed is given, as the gardeners set it
+
+      ## Watering Need
+
+      How much water a garden bed is given, the gardeners setting each row.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Held In:**
+        - bed waterings: `§ Facts [Name: bed waterings]`
+
+      **Conditions:** soil \
+      **Annotations:** Why \
+      **Input Values:**
+        - soil: "clay", "sand"
+
+      | soil | water | Why |
+      |---|---|---|
+      | clay | light | |
+      | sand | heavy | sand drains in a day |
+      ```
+
+  - **Fixture:** visiting-boats-table-with-a-why \
+    **Holds:** a Markdown file on boats of one section, Visiting Boats, holding a table opened by a Reference Key of Boat, a Required of Length and a Why line after them, its columns Boat and Length, and two rows, Curlew and Tern, each giving a length \
+    **Snippet:**
+
+      ```markdown
+      # Boats
+
+      ## Visiting Boats
+
+      **Reference Key:** Boat \
+      **Required:** Length \
+      **Why:** A berth is let by a boat's length, so every boat gives one.
+
+      | Boat | Length |
+      |---|---|
+      | Curlew | 9 m |
+      | Tern | 7 m |
+      ```
+
+  - **Fixture:** visiting-boats-table-with-a-why-naming-curlew-twice \
+    **Holds:** a Markdown file on boats of one section, Visiting Boats, holding a table opened by a Reference Key of Boat, a Required of Length and a Why line after them, its columns Boat and Length, and two rows, on lines 11 and 12, both naming Curlew \
+    **Snippet:**
+
+      ```markdown
+      # Boats
+
+      ## Visiting Boats
+
+      **Reference Key:** Boat \
+      **Required:** Length \
+      **Why:** A berth is let by a boat's length, so every boat gives one.
+
+      | Boat | Length |
+      |---|---|
+      | Curlew | 9 m |
+      | Curlew | 7 m |
+      ```
+
+  - **Fixture:** harborml-mapping-with-a-why \
+    **Holds:** a Markdown file on tide records of one section, HarborML, holding a table opened by a Table Name of HarborML Elements, a Reference Key of HarborML, a Required of Section and Treatment and a Why line last, its columns HarborML, Section, Treatment, Departs For and Why, and two rows: tide, whose Treatment is the same, and berth, whose Treatment differs, departing for the canon's form with a Why \
+    **Snippet:**
+
+      ```markdown
+      # Tide Records
+
+      ## HarborML
+
+      **Table Name:** HarborML Elements \
+      **Reference Key:** HarborML \
+      **Required:** Section, Treatment \
+      **Why:** The harbour's records follow HarborML, so a visiting crew reads them as at home.
+
+      | HarborML | Section | Treatment | Departs For | Why |
+      |---|---|---|---|---|
+      | tide | High Water | the same | | |
+      | berth | Berths | differs: a berth is named, not numbered | the canon's form | a name reads plainly to a visitor |
       ```

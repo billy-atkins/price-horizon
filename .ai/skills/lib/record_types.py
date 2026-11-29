@@ -381,8 +381,14 @@ SET_UP_FROM = [None]
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
 # @canon-spec specs/methodology/modeling-constructs.md § Diagrams
 # @canon-spec specs/methodology/spec-placement/environments.md § Environments
-FIELD_KEYS = {"Kind": "environment",
-              **{f: {"Diagrams": "diagram", "Record Form #2": "record section"}.get(c, "construct") for f, c, _, _ in constructs.FIELD_TABLE}}
+def form_field_keys():
+    """-> each field key the forms give with the kind of block it stands in, worked out from constructs.FIELD_TABLE,
+    so a drafted copy of the definitions works it out again."""
+    return {"Kind": "environment",
+            **{f: {"Diagrams": "diagram", "Record Form #2": "record section"}.get(c, "construct") for f, c, _, _ in constructs.FIELD_TABLE}}
+
+
+FIELD_KEYS = form_field_keys()
 # the keys the forms give before any record type is read, which each reading of the declared types starts again from
 FORM_FIELD_KEYS = dict(FIELD_KEYS)
 
@@ -802,7 +808,8 @@ def part_citation(sel, path, target, text_of, r, line, found):
 
 def basic_tables(body):
     """Each section's Basic Tables that a Reference Key field, a Required
-    field or both before it open, in live text -> {lineage: [{"key": [column], "required": [column], "header": [cell],
+    field or both before it open, as constructs.TABLE_OPENERS gives them, in live text, a Why line closing a table's
+    opening fields leaving it opened -> {lineage: [{"key": [column], "required": [column], "header": [cell],
     "rows": [(line, [cell])], "line": n, "field": n}]}, a table declaring no Reference Key keyed by no column; a table's
     opening fields read through the one reader, so a backslash ending a field's line is no part of its value."""
     live = strip_fences(body)

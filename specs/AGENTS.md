@@ -159,7 +159,8 @@ Running the procedure, rather than recalling the rules, puts each rule in mind a
 | Writing or updating acceptance scenarios | `specs/methodology/acceptance-scenarios.md` |
 | Removing drafting residue and hedged framing, or explaining a trade-off | `specs/methodology/spec-style/what-a-finished-spec-reads-like.md § What a Finished Spec Reads Like`, `specs/methodology/spec-style/what-a-finished-spec-reads-like.md § Trade-offs Are Not Journey Language` |
 | Writing prose its primary reader understands on the first read | `specs/methodology/spec-style/clear-prose.md § Clear Prose` |
-| Writing a sentence that states a rule | `specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact § One Rule to a Sentence` |
+| Writing a sentence that states a rule | `specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact § One Case to a Sentence` |
+| Deciding whether a rule states its why, and where | `specs/methodology/spec-style/rules-what-and-why.md § A Rule's What and Why` |
 | Writing a number, a count, or a reference to an item | `specs/methodology/spec-style/ordinals-and-counts.md § Ordinals and Counts` |
 | Keeping a materialized view, an `architecture.md` or a diagram, in sync with its sources, or a product spec aligned with its technical counterpart | `specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views`, `specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Product and Technical Counterparts`, `specs/methodology/spec-placement/index-architecture-detail.md § What an Overview Describes` |
 | Adding or changing a diagram | `specs/methodology/modeling-constructs.md § Diagrams`, then `.ai/skills/author-mermaid-diagram/` |

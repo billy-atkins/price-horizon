@@ -1,6 +1,6 @@
 ## Finished Style
 
-This check reads the prose for whether it reads as a finished spec.
+This check reads the prose, and each rule's why wherever it stands, for whether it reads as a finished spec.
 
 **The candidates, then the files in full.** Where a candidate list comes with the check, the reader takes it as a guide and then reads the files in full, as [`specs/methodology/semantic-check-methods/main.md § Semantic Check Methods`](/specs/methodology/semantic-check-methods/main.md#semantic-check-methods) has a candidate list used. A candidate list holds nothing from a table or a heading, so the reader reads those whole.
 
@@ -13,5 +13,7 @@ This check reads the prose for whether it reads as a finished spec.
 - an analogy that a rewrite removed, or one forced into a rule's clause;
 - a spelling or a usage that is not American English, which is no finding in a quotation, a title or a name from outside the specs;
 - an example in the canon taken from the application specs. Any listed path into the application specs is where to start. That section keeps one exception, which is no finding.
+
+**A rule's why.** The reader reads each rule the unit states, a Unique Decision Table's rows, a row's `Why` cell and a construct's `Why` field among them, as [`specs/methodology/spec-style/rules-what-and-why.md § A Rule's What and Why`](/specs/methodology/spec-style/rules-what-and-why.md#a-rules-what-and-why) has a why owed. A why owed and missing is a finding. A why given where the rule's what already shows it is a finding. A Unique table is never asked to justify its hit policy, as [`specs/methodology/modeling-constructs.md § Constructs § Decision Table`](/specs/methodology/modeling-constructs.md#decision-table) has only another hit policy state why.
 
 **The first read.** The reader reads each passage once, as the reader the passage is written for. A passage that takes a second read is a finding. Its fix rewords it without changing what it states.
