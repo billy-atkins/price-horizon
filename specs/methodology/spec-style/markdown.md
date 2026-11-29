@@ -50,7 +50,7 @@ A blank line missing where the table gives true, or standing where it gives fals
 
 ## Bold Lead-ins
 
-A bold lead-in labels a paragraph or a list item for a reader scanning the page. It is a bold phrase opening the paragraph or the item, and it ends in a period inside the bold, as the run-in heading of edited writing does: `**The test.**`. A lead-in phrased as a question ends in its question mark. The sentence after it opens with a capital.
+A bold lead-in labels a paragraph or a list item for a reader scanning the page. It is a bold phrase opening the paragraph or the item, and it ends in a period inside the bold, as the run-in heading of edited writing does. See example [`§ Bold Lead-ins § Example of punctuating a bold lead-in`](#example-of-punctuating-a-bold-lead-in). A lead-in phrased as a question ends in its question mark. The sentence after it opens with a capital.
 
 A lead-in is not a field ([`specs/methodology/modeling-constructs.md § Fields`](/specs/methodology/modeling-constructs.md#fields)). The character closing the bold tells the two apart: a colon makes a field, and a period or a question mark a lead-in. A bold phrase opening a line closes on nothing else.
 
@@ -62,10 +62,36 @@ A lead-in at a rule's home names what it labels. It states no rule.
 
 A lead-in's words are the author's own, defined by no form, so nothing looks one up by name, and nothing cites one ([`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation)).
 
+### Example of punctuating a bold lead-in
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** punctuating-a-bold-lead-in \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Place the period inside the bold span.
+
+#### Specimen
+
+`**The test.**` Read the sentence aloud.
+
 ## Emphasis
 
 Emphasis is italic, `*word*`, on a word or a short phrase inside a sentence, where stress changes what the sentence means. Italic is the one emphasis. Bold marks only a field ([`specs/methodology/modeling-constructs.md § Fields`](/specs/methodology/modeling-constructs.md#fields)) or a bold lead-in ([`§ Bold Lead-ins`](#bold-lead-ins)), both opening a line. A line never opens with italic, since a phrase opening a line to label it is a lead-in. A point that needs more than italic is given structure instead: a sentence of its own, a lead-in, or, for a rule that must hold, a Constraint ([`specs/methodology/modeling-constructs.md § Constructs § Constraint`](/specs/methodology/modeling-constructs.md#constraint)).
 
 ## Literal Text
 
-Backticks mark literal text: something written exactly so elsewhere, such as a path, a citation, an identifier, a field's key, a heading's title, a value or a command, so a reader can copy it and a script can match it. A span opens and closes with one backtick, so literal text holds no backtick. The exception is a citation carrying a key value that holds one, whose span [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) widens. A name is not literal text: a product, a method, a company, or a role is written plain, capitalized as a proper noun. A record type's Plural Name is literal where it stands for a section's title, `Open Questions`. The idea it names is plain prose, an open question.
+Backticks mark literal text: something written exactly so elsewhere, such as a path, a citation, an identifier, a field's key, a heading's title, a value or a command, so a reader can copy it and a script can match it. A span opens and closes with one backtick, so literal text holds no backtick. The exception is a citation carrying a key value that holds one, whose span [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) widens. A name is not literal text: a product, a method, a company, or a role is written plain, capitalized as a proper noun. A record type's Plural Name is literal where it stands for a section's title. Write the concept in plain prose. See example [`§ Literal Text § Example of distinguishing a title from its concept`](#example-of-distinguishing-a-title-from-its-concept).
+
+### Example of distinguishing a title from its concept
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** distinguishing-a-title-from-its-concept \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Use backticks for the literal heading.
+
+#### Specimen
+
+Write `Open Questions` when referring to the title. Write "an open question" when referring to the concept.

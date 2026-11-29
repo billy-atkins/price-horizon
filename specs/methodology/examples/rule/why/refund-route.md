@@ -1,6 +1,15 @@
 ## Refund Route
 
-A Decision Table holding the why of its rule as a whole, written whole as a file would hold it. Its `Why` field holds a fact the rule leaves out on purpose and why its Default Output is what it is:
+### Example of explaining a refund routing policy
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** refund-route \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Explain the omitted loyalty tier and the default route in the table’s Why field.
+
+#### Specimen
 
 ```markdown
 ## Refund Route

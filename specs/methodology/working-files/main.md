@@ -2125,11 +2125,76 @@ During an apply, or while the design is sent back with its changes kept, a steer
 
 | What the user decides | Recorded | Tells a reviewer | Sounds Like |
 |---|---|---|---|
-| A steer | in Steering Decisions, its Steer quoting every part of the user's words that decides the design, never only the last of them | how the design was formed | "split the canon and application work", "count each review phase apart", "yes, take in the new scope we found", "call it Kind, not Type" |
-| Direction about the work | not as a steer; where the record needs it, as an entry of the design's log ([`§ Design Log Entry`](#design-log-entry)), or in the Status field | nothing about what the design is | "yes, fold in the tactical fixes", "rerun the validation review", "approved and apply", "the applied result is approved", "create the branch", "medium effort", "G1 to G6 are design flaws", "approve it" or "rescope it" at the step back, the new scope then steered at framing |
-| Feedback on the applied result | not as a steer; made by the builder in place, as [`§ A Design Document § Changes After Approval § A Tactical Fix After the Apply`](#a-tactical-fix-after-the-apply) has a tactical fix made, and taken in at proving the fixes, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has it | nothing about what the design is | "that paragraph buries the rule", "say it in fewer words", "the example reads wrong" |
-| A decision about other work | where that work is held | nothing about the design being worked | "the implement-specs design should weigh renaming the workstack", "keep the billing service stateless when we design it" |
-| The user's own edit | not as a steer; the builder confirms with the user whether it was intended, since it may be accidental, and reverts an accidental edit; an intended one it takes in as it stands and logs as a `user-edit` entry naming its places ([`§ Design Log Entry`](#design-log-entry)), one of the design's changes ([`§ A Design Document § Applying and Committing`](#applying-and-committing)), checking it as [`§ A Check's Report § Kinds of Builder Check [Check Kind: user edit]`](#kinds-of-builder-check) has it | nothing about what the design is; the reviews read a change in its places as [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Whose a Finding Is`](/specs/AGENTS.md#whose-a-finding-is) has it read | "I reworded that sentence in the README", "I fixed the typo in the brief myself" |
+| A steer | in Steering Decisions, its Steer quoting every part of the user's words that decides the design, never only the last of them | how the design was formed | See example [`§ Steering Decision § Telling a Steer Apart § Steer, Direction, Feedback, Other Work or the User's Edit § Example of recording a steering decision`](#example-of-recording-a-steering-decision). |
+| Direction about the work | not as a steer; where the record needs it, as an entry of the design's log ([`§ Design Log Entry`](#design-log-entry)), or in the Status field | nothing about what the design is | See example [`§ Steering Decision § Telling a Steer Apart § Steer, Direction, Feedback, Other Work or the User's Edit § Example of recognizing workflow direction`](#example-of-recognizing-workflow-direction). |
+| Feedback on the applied result | not as a steer; made by the builder in place, as [`§ A Design Document § Changes After Approval § A Tactical Fix After the Apply`](#a-tactical-fix-after-the-apply) has a tactical fix made, and taken in at proving the fixes, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has it | nothing about what the design is | See example [`§ Steering Decision § Telling a Steer Apart § Steer, Direction, Feedback, Other Work or the User's Edit § Example of recognizing applied feedback`](#example-of-recognizing-applied-feedback). |
+| A decision about other work | where that work is held | nothing about the design being worked | See example [`§ Steering Decision § Telling a Steer Apart § Steer, Direction, Feedback, Other Work or the User's Edit § Example of placing a decision about future work`](#example-of-placing-a-decision-about-future-work). |
+| The user's own edit | not as a steer; the builder confirms with the user whether it was intended, since it may be accidental, and reverts an accidental edit; an intended one it takes in as it stands and logs as a `user-edit` entry naming its places ([`§ Design Log Entry`](#design-log-entry)), one of the design's changes ([`§ A Design Document § Applying and Committing`](#applying-and-committing)), checking it as [`§ A Check's Report § Kinds of Builder Check [Check Kind: user edit]`](#kinds-of-builder-check) has it | nothing about what the design is; the reviews read a change in its places as [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Whose a Finding Is`](/specs/AGENTS.md#whose-a-finding-is) has it read | See example [`§ Steering Decision § Telling a Steer Apart § Steer, Direction, Feedback, Other Work or the User's Edit § Example of recognizing a user edit`](#example-of-recognizing-a-user-edit). |
+
+##### Example of recording a steering decision
+
+###### Example Introductions
+
+**Records:**
+  - **Name:** recording-a-steering-decision \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Quote the words that decide the design.
+
+###### Specimen
+
+"split the canon and application work", "count each review phase apart", "yes, take in the new scope we found", "call it Kind, not Type".
+
+##### Example of recognizing workflow direction
+
+###### Example Introductions
+
+**Records:**
+  - **Name:** recognizing-workflow-direction \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Record the authorized action in its workflow.
+
+###### Specimen
+
+"yes, fold in the tactical fixes", "rerun the validation review", "approved and apply", "the applied result is approved", "create the branch", "medium effort", "G1 to G6 are design flaws", "approve it" or "rescope it" at the step back, the new scope then steered at framing.
+
+##### Example of recognizing applied feedback
+
+###### Example Introductions
+
+**Records:**
+  - **Name:** recognizing-applied-feedback \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Treat wording feedback as a revision to the applied result.
+
+###### Specimen
+
+"that paragraph buries the rule", "say it in fewer words", "the example reads wrong".
+
+##### Example of placing a decision about future work
+
+###### Example Introductions
+
+**Records:**
+  - **Name:** placing-a-decision-about-future-work \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Record a decision with the work it concerns.
+
+###### Specimen
+
+"the implement-specs design should weigh renaming the workstack", "keep the billing service stateless when we design it".
+
+##### Example of recognizing a user edit
+
+###### Example Introductions
+
+**Records:**
+  - **Name:** recognizing-a-user-edit \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Confirm intent and record an intended edit.
+
+###### Specimen
+
+"I reworded that sentence in the README", "I fixed the typo in the brief myself".
 
 ### A Decision About Other Work
 
@@ -2151,11 +2216,24 @@ A design's path is not straight. Working toward an elegant solution takes loops,
 
 ## A Stamp
 
-A stamp lets a later reader tell whether content has changed since a check passed on it, so nothing has to be cleared by hand. It is written as a UTC timestamp and a content hash separated by a space, `2026-09-29T14:05:12Z sha256:3f9a0c1b2d4e5f60`:
+A stamp lets a later reader tell whether content has changed since a check passed on it, so nothing has to be cleared by hand. It is written as a UTC timestamp and a content hash separated by a space. See example [`§ A Stamp § Example of writing a validation stamp`](#example-of-writing-a-validation-stamp). The fields are:
 - **The timestamp.** A date and time as RFC 3339 writes one ([`specs/methodology/external-references.md § External References [Name: RFC 3339]`](/specs/methodology/external-references.md#external-references)), in UTC, to the second, ending in `Z`, as `YYYY-MM-DDThh:mm:ssZ`, so stamps written on different machines compare without a time zone.
 - **The content hash.** SHA-256 of the file's text, encoded as UTF-8 with line-feed line endings, after dropping the lines that hold the fields and the sections the form leaves out. Where the form takes in other files beside the one holding the stamp, the hash runs on over each of them in turn after that text, in the sorted order of their paths, each path written from the project's root with forward slashes on a line of its own and followed by the file's text, encoded the same way, a file gone taken as its path alone. It is written as `sha256:` followed by the digest's first sixteen hexadecimal characters, lowercase. The hash detects a change, and is not meant to resist tampering.
 
 The form a stamp is used in names the field holding the stamp, the fields the stamp leaves out and the other files it takes in. The stamp always leaves out its own field, since writing the stamp must not change the hash. It also leaves out any field whose change the check does not concern, as a design document's Validated field leaves out its Status ([`§ A Design Document`](#a-design-document)). It may leave out a section too, its heading through the next heading of its level, but for lines its form keeps, as a design document's stamp leaves out its Design Log Entries but each entry naming a report the validation review reads ([`§ A Design Document`](#a-design-document)). So an entry appended after the stamp leaves it current, unless the validation review reads the report it names. It takes in another file where what the check passed on lies in that file too, as a self-review's stamp over applied work takes in the files the design's changes hold ([`§ A Check's Report § A Report's Stamp`](#a-reports-stamp)).
+
+### Example of writing a validation stamp
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** writing-a-validation-stamp \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Separate the UTC timestamp from the digest with a space.
+
+#### Specimen
+
+`2026-09-29T14:05:12Z sha256:3f9a0c1b2d4e5f60`
 
 ## A Follow-up
 

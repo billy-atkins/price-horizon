@@ -30,7 +30,7 @@ The search's code is `.ai/skills/lib/search.py`, shared code. One process serves
 
 Use `--show-pattern-matches` for a flaw in formatting or structure alone, such as a doubled space or a citation broken across lines. A regular expression matches every mention of its words and cannot tell a citation of a section from a mention of its title, so a term, a citer and a structure each have a search of their own.
 
-A search by terms finds a phrase where its words stand together in their order, each in whatever form it takes, and each sentence holding the phrase's words in their order with other words between, marking each such place, as `§ A Place` has it: asked for `run again`, it gives "is run again", and "runs each Search again" marked `words apart`. So a search finds more than a regular expression would, and its asker spends no reading to find the rest. Asked with `--exact`, it gives only where the words stand together, and does no work to find them apart. Whether a search asks for exact is decided by its purpose, as `specs/methodology/working-files/main.md § A Check's Report § Search § Who Asks for Exact` has each kind of search ask.
+A search by terms finds a phrase where its words stand together in their order, each in whatever form it takes, and each sentence holding the phrase's words in their order with other words between, marking each such place, as `§ A Place` has it. See example `§ Workflow § Example of finding a phrase across intervening words`. So a search finds more than a regular expression would, and its asker spends no reading to find the rest. Asked with `--exact`, it gives only where the words stand together, and does no work to find them apart. Whether a search asks for exact is decided by its purpose, as `specs/methodology/working-files/main.md § A Check's Report § Search § Who Asks for Exact` has each kind of search ask.
 
 Words stand apart only where prose stands, and the standards say what prose and a sentence are. In Markdown, prose stands in a paragraph, whose lines CommonMark joins into one run, in a field's value in a record form, which its hard line break ends, and in a table's cell, as GitHub Flavored Markdown reads it (`specs/methodology/external-references.md § External References [Name: GFM]`). In code, prose stands in a comment and a docstring, as the language's grammar reads them, a comment wrapped over lines read as one run. A fenced block is read as what it holds: one naming Markdown as Markdown, and one naming Python, TypeScript or C# as that language's code; any other holds no prose. Each bounds its own words, and within each a sentence is bounded as Unicode Standard Annex #29, Unicode Text Segmentation, bounds it (`specs/methodology/external-references.md § External References [Name: UAX #29]`). So words in two sentences, two cells, two rows, two items of a list or two fields of a record are never one phrase's. Code outside its comments, and a heading, hold no prose, and there a phrase's words are found together alone. Only the words a searcher writes apart may stand apart, so an identifier written as one word, such as `TypeScript`, keeps its words together.
 
@@ -57,22 +57,7 @@ A search of the working files answers over the paths it is given and is refused 
 
 **Run the script from the project root, or from a copy of the project's files to search the copy.** Give the citation, the term, the passage or the expression in quotes. Name with `--output` the file the search writes its whole answer to, which every search of places requires, so its places never enter your context until you read them. Name it within the folder of the work you do, where `specs/methodology/working-files/main.md § The Working Files` places a search's file: in a design's work, the design's folder; in other work, wherever your work keeps its files, for as long as it needs them, but never in this skill's own scratch space. A script asking through the search's code is given the answer in memory, and no file is written:
 
-```text
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-citers "specs/methodology/code.md § Citing the Specs From Code" --output <file>
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-cited-sections --paths specs/methodology/skills --output <file>
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-lines "specs/AGENTS.md § Writing specs" --output <file>
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --output <file>
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --exact --output <file>
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-code-structure calls parse_citation --output <file>
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-similar-passages "A fact lives in one home, and every other place cites it." --output <file>
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-similar-passages "A fact lives in one home, and every other place cites it." --limit 40 --start 21 --output <file>
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-pattern-matches "§  +" --output <file>
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --paths specs/methodology .ai/skills --output <file>
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --target committed-operative-files --output <file>
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-similar-passages "A design document whose Target names a working file." --target current-fixture-files --output <file>
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --target working-files --paths .ai/plans/design-specs --output <file>
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-snapshot-code --target committed-operative-files
-```
+See example `§ Workflow § Example of selecting a search operation`.
 
 To stop the project's serving process, run the script with `--dispose`, from the project root:
 
@@ -94,7 +79,7 @@ It has the process stand down and waits for it to end, as `§ Where its output g
 
 **Read more of a ranking where you need it.** A search by meaning ranks each sentence as well as each passage, and gives the passage a sentence stands in. It gives a part of a ranking and never every place: a place it leaves out may still say the same thing. `--limit` says how many places it gives and `--start` the place of the ranking it gives them from, twenty from the start of the ranking where neither is given. Parts asked one after another make up the one ranking, no place twice and none missed, while the files stand as they do. A caller that will leave places out asks for more, and a caller that has read a part asks for the part after it.
 
-**Ask a search by meaning with a statement.** It ranks places by their wording, so the places worded as a question is are rarely the rule answering it, which shares few of the question's words. Ask with a sentence the rule you look for might say. Asked a passage closing on a question, the search ranks nothing and writes no result: it stops as a usage error, telling you that it ranks by wording and to ask again in the words a rule answering the question would use. Asked "When does a member lose the right to take anything out?", it gives nothing. Asked "Someone with unpaid charges above five pounds may not take anything out until they settle up.", it gives the library's rule "A member owing more than five pounds borrows nothing until the debt is cleared." within the first forty places of its ranking. A passage holding a question within it and closing on a statement, and a section's citation, are ranked as any other.
+**Ask a search by meaning with a statement.** It ranks places by their wording, so the places worded as a question is are rarely the rule answering it, which shares few of the question's words. Ask with a sentence the rule you look for might say. Asked a passage closing on a question, the search ranks nothing and writes no result: it stops as a usage error, telling you that it ranks by wording and to ask again in the words a rule answering the question would use. See example `§ Workflow § Example of asking a ranked search a question`. See example `§ Workflow § Example of finding the lending rule for unpaid charges`. A passage holding a question within it and closing on a statement, and a section's citation, are ranked as any other.
 
 **Know what a search by meaning does when asked by a citation.** Given a section's citation in place of a passage, it gives others and not the one it was given. The ranking holds neither that section nor a place whose section cites it. The places citing it are listed apart in the Notes, whole and the same with every part, since each may rely on the section and not restate it. Given a passage, the search sets no place apart.
 
@@ -108,6 +93,75 @@ It has the process stand down and waits for it to end, as `§ Where its output g
 Headings sharing a parent may not share a title (`specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading`). Where a file breaks that rule, the search still reads what each heading of the shared path holds. A citation of the path names what those headings hold together, and a place under any of them is cited by the path with its own lines. Read each section the note names.
 
 **Record a search where another rule sets its form.** A search made for a design's check or its research is recorded as `specs/methodology/working-files/main.md § A Check's Report § Search` has it. That rule governs the record, and this skill's result is no part of a report.
+
+### Example of selecting a search operation
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** selecting-a-search-operation \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Choose the operation, query and scope for the question.
+
+#### Specimen
+
+```text
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-citers "specs/methodology/code.md § Citing the Specs From Code" --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-cited-sections --paths specs/methodology/skills --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-lines "specs/AGENTS.md § Writing specs" --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --exact --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-code-structure calls parse_citation --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-similar-passages "A fact lives in one home, and every other place cites it." --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-similar-passages "A fact lives in one home, and every other place cites it." --limit 40 --start 21 --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-pattern-matches "§  +" --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --paths specs/methodology .ai/skills --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --target committed-operative-files --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-similar-passages "A design document whose Target names a working file." --target current-fixture-files --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --target working-files --paths .ai/plans/design-specs --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-snapshot-code --target committed-operative-files
+```
+
+### Example of asking a ranked search a question
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** asking-a-ranked-search-a-question \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Phrase the query as a possible rule. \
+    **Warning Sign:** The passage ends in a question. \
+    **Consequence:** The command returns a usage error and writes no ranking.
+
+#### Specimen
+
+When does a member lose the right to take anything out?
+
+### Example of finding the lending rule for unpaid charges
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** finding-the-lending-rule-for-unpaid-charges \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Give the ranking a statement with the meaning of the desired rule.
+
+#### Specimen
+
+Asked "Someone with unpaid charges above five pounds may not take anything out until they settle up.", the search returns the library’s rule "A member owing more than five pounds borrows nothing until the debt is cleared." among its first forty places.
+
+### Example of finding a phrase across intervening words
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** finding-a-phrase-across-intervening-words \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Distinguish consecutive matches from matches with intervening words.
+
+#### Specimen
+
+Ask for `run again`. The sentence "is run again" contains the consecutive phrase. In "runs each Search again", two words intervene, so the result is marked `words apart`. With `--exact` only the first sentence is returned.
 
 ## What the search requires
 
@@ -292,14 +346,89 @@ A result's key ends with a hash of its content. The script's `--check-result` ch
 
 A search by meaning is held to pairs of passages by its kept tests. The passages belong to a body of text written for those tests, on the running of a community lending library, which stands among the kept tests' fixture files. Each pair is two passages of that text and one judgment: asked with the first passage, the search gives the second among the twenty places it gives where it is asked for no part, or it does not. Where the search does not do what a reader would expect of a pair, the pair stays as a test of what the search does, and its kind of case is a limit stated here. Each limit quotes the library's text. Read on for yourself wherever one of these limits may hide what you are looking for.
 
-**Text that is no prose.** A search by meaning ranks the prose of each section: its paragraphs, its list items and the rows of its tables. It ranks no line of a fenced block, a diagram's and an example's among them, no heading and no front matter. It ranks no passage and no sentence shorter than forty characters. The library states that umbrellas "are not carried between the shelves" only in a notice written as a fenced block, and the search gives that notice at no place of a ranking, whatever it is asked. One paragraph of the library reads, whole, "A hold costs nothing." The search gives that paragraph at no place of a ranking either, since it is shorter than forty characters.
+**Text that is no prose.** A search by meaning ranks the prose of each section: its paragraphs, its list items and the rows of its tables. It ranks no line of a fenced block, a diagram's and an example's among them, no heading and no front matter. It ranks no passage and no sentence shorter than forty characters. See example `§ What a search by meaning does not find § Example of looking for a fenced notice in ranked prose`.
 
-**A restatement in other words.** A place that restates a rule with almost none of its original's words may not be found. The library's file on overdue items says "No fine is charged on an item borrowed on a junior card." Its file on membership says "Children are never asked to pay for bringing a book back late." Asked with either sentence, the search does not give the other.
+**A restatement in other words.** A place that restates a rule with almost none of its original's words may not be found. See example `§ What a search by meaning does not find § Example of missing a paraphrase of the junior-card rule`.
 
-**A passage of one sentence among passages of several.** The search ranks a passage holding several sentences by each of its sentences as well as whole, and a passage of one sentence by itself alone. So a passage of several sentences stands in more of the rankings the search joins into one, and may stand before a passage of one sentence that says more nearly what was asked. The library's file on opening holds a paragraph of two sentences, whose second is "The last volunteer to leave checks that every window is latched and sets the alarm." Its file on volunteers holds the paragraph "Whoever locks up makes sure the windows are shut fast and the alarm is armed before going." Asked with the paragraph of one sentence, the search gives the paragraph of two. Asked with the paragraph of two, it does not give the paragraph of one. Where the rule you look for may stand as a paragraph of one sentence, ask for more of the ranking than its first part.
-**A place sharing the passage's words on another subject.** A place that uses the words of what was asked in another sense may be given among a ranking's first twenty places. Asked with "A held item is kept at the desk for seven days and then goes to the next member in the queue", the search gives the library's sentences "A desk in the reading room is kept for a reader who leaves a slip on it, until closing that day" and "The desk is never left empty while a member is in the building", which share its words and say nothing of a held item. Read each place a ranking gives before counting it as a restatement.
+**A passage of one sentence among passages of several.** The search ranks a passage holding several sentences by each of its sentences as well as whole, and a passage of one sentence by itself alone. So a passage of several sentences stands in more of the rankings the search joins into one, and may stand before a passage of one sentence that says more nearly what was asked. See example `§ What a search by meaning does not find § Example of ranking two descriptions of closing the library`.
+**A place sharing the passage's words on another subject.** A place that uses the words of what was asked in another sense may be given among a ranking's first twenty places. See example `§ What a search by meaning does not find § Example of matching a desk instead of a held item`.
 
-**A place beside the original, on the same subject.** A place in the original's own section that says something else of the same subject may be given among a ranking's first twenty places. Asked with the library's sentence "A loan may be renewed twice, unless another member is waiting for the item", the search gives the paragraph of the same section that opens "A renewal is made at the desk, by telephone or by a note through the door". A caller that wants no such place leaves it out by its citation.
+**A place beside the original, on the same subject.** A place in the original's own section that says something else of the same subject may be given among a ranking's first twenty places. See example `§ What a search by meaning does not find § Example of matching a neighboring renewal rule`.
+
+### Example of looking for a fenced notice in ranked prose
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** looking-for-a-fenced-notice-in-ranked-prose \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Check fences and short paragraphs directly. \
+    **Warning Sign:** The rule occurs only outside the passages ranked. \
+    **Consequence:** The ranking omits the rule.
+
+#### Specimen
+
+The library states that umbrellas "are not carried between the shelves" only in a notice written as a fenced block, and the search gives that notice at no place of a ranking, whatever it is asked. One paragraph of the library reads, whole, "A hold costs nothing." The search gives that paragraph at no place of a ranking either, since it is shorter than forty characters.
+
+### Example of missing a paraphrase of the junior-card rule
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** missing-a-paraphrase-of-the-junior-card-rule \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Read applicable files even when a wording search finds no match. \
+    **Warning Sign:** The two rules use almost no common words. \
+    **Consequence:** Either rule may escape a search using the other.
+
+#### Specimen
+
+The library's file on overdue items says "No fine is charged on an item borrowed on a junior card." Its file on membership says "Children are never asked to pay for bringing a book back late." Asked with either sentence, the search does not give the other.
+
+### Example of ranking two descriptions of closing the library
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** ranking-two-descriptions-of-closing-the-library \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Read both directions of a suspected restatement. \
+    **Warning Sign:** A multiple-sentence passage appears in more component rankings. \
+    **Consequence:** A close single-sentence match can fall outside the first results.
+
+#### Specimen
+
+The library's file on opening holds a paragraph of two sentences, whose second is "The last volunteer to leave checks that every window is latched and sets the alarm." Its file on volunteers holds the paragraph "Whoever locks up makes sure the windows are shut fast and the alarm is armed before going." Asked with the paragraph of one sentence, the search gives the paragraph of two. Asked with the paragraph of two, it does not give the paragraph of one. Where the rule you look for may stand as a paragraph of one sentence, ask for more of the ranking than its first part.
+
+### Example of matching a desk instead of a held item
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** matching-a-desk-instead-of-a-held-item \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Read the result before accepting it as the same rule. \
+    **Warning Sign:** Results about a reading desk share words with a reservation rule. \
+    **Consequence:** The result concerns a different use of the desk.
+
+#### Specimen
+
+Asked with "A held item is kept at the desk for seven days and then goes to the next member in the queue", the search gives the library's sentences "A desk in the reading room is kept for a reader who leaves a slip on it, until closing that day" and "The desk is never left empty while a member is in the building", which share its words and say nothing of a held item. Read each place a ranking gives before counting it as a restatement.
+
+### Example of matching a neighboring renewal rule
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** matching-a-neighboring-renewal-rule \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Check the claim each result makes. \
+    **Warning Sign:** The result describes the means of renewal rather than its limit. \
+    **Consequence:** A nearby passage appears relevant while answering a different question.
+
+#### Specimen
+
+Asked with the library's sentence "A loan may be renewed twice, unless another member is waiting for the item", the search gives the paragraph of the same section that opens "A renewal is made at the desk, by telephone or by a note through the door". A caller that wants no such place leaves it out by its citation.
 
 ## Facts
 
@@ -325,14 +454,89 @@ A search by meaning is held to pairs of passages by its kept tests. The passages
 
 ## What went wrong before this skill
 
-**A regular expression found mentions, not citers.** A pattern built from a section's title matched every sentence using those words. Telling the citations apart meant reading each match.
+**A regular expression found mentions, not citers.** See example `§ What went wrong before this skill § Example of searching for citations by title words`.
 
-**A pattern's syntax changed its meaning.** A search for the canon's literal `Bloat?` made its `t` optional and matched other words. A term given to `--show-term-uses` is never read as an expression.
+**A pattern's syntax changed its meaning.** See example `§ What went wrong before this skill § Example of interpreting a literal question mark as a pattern`.
 
-**A term was missed in another form.** A search for `append entry` found neither `append_entry` nor `AppendEntry`, and a search for a term missed its plural and the abbreviation the glossary gives it.
+**A term was missed in another form.** See example `§ What went wrong before this skill § Example of missing variants of a term`.
 
-**A rule stated twice was found only by luck.** A trial over eleven files found a copy only where the reader happened to hold both passages or thought of a word they share. `--show-similar-passages` ranks passages by what they say.
+**A rule stated twice was found only by luck.** See example `§ What went wrong before this skill § Example of missing a duplicate in a small sample`.
 
-**The scripts read a file in ways that disagree.** One reader of a fenced block missed a tilde fence and a fence nested in a longer one, another read an indented code block as a fence, and readers of a heading path standing more than once chose different headings. The search reads a file by the one reading every script takes, as `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill` has it.
+**The scripts read a file in ways that disagree.** See example `§ What went wrong before this skill § Example of disagreeing on Markdown boundaries`.
 
 **A search that carried on without what it needed looked whole.** An answer from a lesser method holds fewer places and nothing saying so. The search stops instead.
+
+### Example of searching for citations by title words
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** searching-for-citations-by-title-words \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Resolve the citation rather than matching words alone. \
+    **Warning Sign:** Ordinary sentences share the title words. \
+    **Consequence:** Mentions are counted as citations.
+
+#### Specimen
+
+A pattern built from a section's title matched every sentence using those words. Telling the citations apart meant reading each match.
+
+### Example of interpreting a literal question mark as a pattern
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** interpreting-a-literal-question-mark-as-a-pattern \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Use literal term search for literal text. \
+    **Warning Sign:** The question mark makes the preceding letter optional. \
+    **Consequence:** Unrelated words match.
+
+#### Specimen
+
+A search for the canon's literal `Bloat?` made its `t` optional and matched other words. A term given to `--show-term-uses` is never read as an expression.
+
+### Example of missing variants of a term
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** missing-variants-of-a-term \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Include the supported variants of the term. \
+    **Warning Sign:** Variants use underscores or different capitalization. \
+    **Consequence:** The reported uses omit real occurrences.
+
+#### Specimen
+
+A search for `append entry` found neither `append_entry` nor `AppendEntry`, and a search for a term missed its plural and the abbreviation the glossary gives it.
+
+### Example of missing a duplicate in a small sample
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** missing-a-duplicate-in-a-small-sample \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Compare passages across the governed files. \
+    **Warning Sign:** The reviewer only sees pairs that happen to occur in the sample. \
+    **Consequence:** A restatement elsewhere remains undiscovered.
+
+#### Specimen
+
+A trial over eleven files found a copy only where the reader happened to hold both passages or thought of a word they share. `--show-similar-passages` ranks passages by what they say.
+
+### Example of disagreeing on Markdown boundaries
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** disagreeing-on-markdown-boundaries \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Use the shared Markdown reading for every script. \
+    **Warning Sign:** Readers disagree on fenced blocks and repeated headings. \
+    **Consequence:** The same query can inspect different text across tools.
+
+#### Specimen
+
+One reader of a fenced block missed a tilde fence and a fence nested in a longer one, another read an indented code block as a fence, and readers of a heading path standing more than once chose different headings. The search reads a file by the one reading every script takes, as `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill` has it.

@@ -1,5 +1,16 @@
 ## Content Meaning
 
+### Example of matching headings and captions to their content
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** content-meaning \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** A reviewer checks each heading and caption against the content it introduces.
+
+#### Worked Example
+
 A rule that the Headings and Captions sections of a style file both use, in a methodology the example invents, standing in a section of its own beside them with the semantic check reading the files for it under it, written whole as a file would hold it:
 
 ```markdown

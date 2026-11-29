@@ -2,9 +2,9 @@
 
 A skill captures a procedure this project has already worked out, so the next agent does not rediscover it by repeating the mistakes that produced it. Each skill lives in its own directory under `.ai/skills/`. A skill that is part of the methodology is registered by the test [`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills) states.
 
-**Name it verb-target, in kebab-case.** `author-mermaid-diagram`, not `mermaid` or `diagrams`. The verb states the action, and the target states what it acts on. Its characters are written as [`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion) has kebab-case written. Someone scanning the directory can then tell whether a skill applies without opening it. That directory name is the skill's name everywhere else it appears.
+**Name it verb-target, in kebab-case.** See example [`§ Authoring a Skill § Example of naming a skill for its action`](#example-of-naming-a-skill-for-its-action). See example [`§ Authoring a Skill § Example of naming a skill for its subject alone`](#example-of-naming-a-skill-for-its-subject-alone). The verb states the action, and the target states what it acts on. Its characters are written as [`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion) has kebab-case written. Someone scanning the directory can then tell whether a skill applies without opening it. That directory name is the skill's name everywhere else it appears.
 
-**`SKILL.md` is the entry point.** A skill takes the Agent Skills format ([`specs/methodology/external-references.md § External References [Name: Agent Skills]`](/specs/methodology/external-references.md#external-references)). Its `SKILL.md` opens with YAML front matter carrying `name` and `description`. The `name` matches the directory and is at most 64 characters. The `description` is at most 1,024 characters. Write the description to answer "when would someone reach for this", not "what is this about". A description that only names the subject leaves a reader guessing at the trigger, and removing that guess is the one thing a description exists to do.
+**`SKILL.md` is the entry point.** A skill takes the Agent Skills format ([`specs/methodology/external-references.md § External References [Name: Agent Skills]`](/specs/methodology/external-references.md#external-references)). Its `SKILL.md` opens with YAML front matter carrying `name` and `description`. The `name` matches the directory and is at most 64 characters. The `description` is at most 1,024 characters. Describe when the skill should run. See example [`§ Authoring a Skill § Example of writing a triggering description`](#example-of-writing-a-triggering-description). A description that only names the subject leaves a reader guessing at the trigger, and removing that guess is the one thing a description exists to do.
 
 **A skill's steps sit under a `## Workflow` heading.** They sit there in the skill's `SKILL.md`, and in each reference adding steps, in the order they run. Each step is a `###` heading or a bold lead-in. The check on a section stating operating rules finds there the step carrying its rules out, by the citation the step carries ([`specs/methodology/scope/rules-and-skills.md § Rules and Skills`](/specs/methodology/scope/rules-and-skills.md#rules-and-skills)). A step carrying a check out names it as [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) has a check named where it runs.
 
@@ -14,7 +14,7 @@ A skill captures a procedure this project has already worked out, so the next ag
 
 **A skill is written clearly, for a cold agent.** Per [`specs/methodology/spec-style/clear-prose.md § Clear Prose`](/specs/methodology/spec-style/clear-prose.md#clear-prose).
 
-**Tooling goes in a `scripts/` child directory.** The entry-point script carries exactly the skill's own name: `.ai/skills/author-mermaid-diagram/scripts/author-mermaid-diagram.py`. Helpers sit beside it under their own names. Most skills will only ever have one script, and the convention costs nothing there. It earns itself in the rarer case of several. There, a name matching the skill's own tells an agent listing the directory, or a person browsing it, which file is the way in, without either having to read one. Apply the convention from the start rather than when another script appears, since by then the original is already named something else. An agent runs only a skill's entry script, so whatever a skill does is reached through the skill.
+**Tooling goes in a `scripts/` child directory.** The entry-point script carries exactly the skill's own name. See example [`§ Authoring a Skill § Example of naming the entry script`](#example-of-naming-the-entry-script). Helpers sit beside it under their own names. Most skills will only ever have one script, and the convention costs nothing there. It earns itself in the rarer case of several. There, a name matching the skill's own tells an agent listing the directory, or a person browsing it, which file is the way in, without either having to read one. Apply the convention from the start rather than when another script appears, since by then the original is already named something else. An agent runs only a skill's entry script, so whatever a skill does is reached through the skill.
 
 **Code two skills share goes in `.ai/skills/lib/`.** The code is a module of its own, named for what it does in Python's module form ([`specs/methodology/external-references.md § External References [Name: Python]`](/specs/methodology/external-references.md#external-references)), as `design_documents.py`. The skills' entry scripts import it, and no agent runs it directly. Two skills needing the same check share one copy of it rather than two that drift apart.
 
@@ -257,3 +257,57 @@ A run by hand takes pytest's own ways of choosing tests, a file, a test or a wor
     **Carried Out By:**
       - `.ai/skills/design-specs/` `--check-kept-tests`
       - `.ai/skills/implement-specs/` `--check-kept-tests`
+
+### Example of naming a skill for its action
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** naming-a-skill-for-its-action \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Use a verb and a target.
+
+#### Specimen
+
+`author-mermaid-diagram` identifies the action and the diagram it creates.
+
+### Example of naming a skill for its subject alone
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** naming-a-skill-for-its-subject-alone \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Give the reader an action and a target. \
+    **Warning Sign:** Neither name identifies what the skill does. \
+    **Consequence:** A reader has to open the skill to choose it.
+
+#### Specimen
+
+`mermaid` and `diagrams` name subjects.
+
+### Example of writing a triggering description
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** writing-a-triggering-description \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Name a circumstance in which to invoke the skill.
+
+#### Specimen
+
+Ask "when would someone reach for this?" A reader looking for help can match the circumstance to the task.
+
+### Example of naming the entry script
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** naming-the-entry-script \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Match the basename of the entry script to its skill.
+
+#### Specimen
+
+`.ai/skills/author-mermaid-diagram/scripts/author-mermaid-diagram.py`

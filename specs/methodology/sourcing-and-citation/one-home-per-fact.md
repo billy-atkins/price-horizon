@@ -18,12 +18,93 @@ Before adding a paragraph that states a general rule, check whether that rule al
 
 A sentence stating a rule at the rule's home states one case of one rule, a rule as [`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md) defines it. A case is one set of conditions and the outcome it takes. A change to one case then edits no sentence stating another case, or another rule. A table cell and a list item are each a sentence, judged on its own, and so is each further sentence within one. A clause applying another section's rule, with its citation, is not a second case. A case's why is no case. It sits where [`specs/methodology/spec-style/rules-what-and-why.md § A Rule's What and Why`](/specs/methodology/spec-style/rules-what-and-why.md#a-rules-what-and-why) places it. A sentence a careful reader could count either way meets the rule. A sentence holding several cases is split as [`specs/methodology/spec-style/clear-prose.md § Clear Prose`](/specs/methodology/spec-style/clear-prose.md#clear-prose) directs. A rule whose cases outgrow prose is written as the construct [`specs/methodology/modeling-constructs.md § When to Use Which`](/specs/methodology/modeling-constructs.md#when-to-use-which) sends it to.
 
-**Examples.** Each is judged by the cases it states.
-- "An approved claim is paid where its receipt is attached, and held otherwise." is two cases of one rule in one sentence. Written one case to a sentence, it reads: "An approved claim is paid where its receipt is attached. Where its receipt is missing, the claim is held."
-- "An approved claim is paid within ten days, by bank transfer, to the claimant's account." is three rules, each of one case. They answer when, how and to whom it is paid. Written one case to an item, it reads:
-  - "An approved claim is paid within ten days."
-  - "An approved claim is paid by bank transfer."
-  - "An approved claim is paid to the claimant's account."
+See example [`§ One Home Per Fact § One Case to a Sentence § Example of one payment rule in one sentence`](#example-of-one-payment-rule-in-one-sentence). See example [`§ One Home Per Fact § One Case to a Sentence § Example of one payment rule across two sentences`](#example-of-one-payment-rule-across-two-sentences). See example [`§ One Home Per Fact § One Case to a Sentence § Example of combining payment obligations`](#example-of-combining-payment-obligations). See example [`§ One Home Per Fact § One Case to a Sentence § Example of separating payment obligations`](#example-of-separating-payment-obligations). See example [`§ One Home Per Fact § One Case to a Sentence § Example of combining disposition and retention`](#example-of-combining-disposition-and-retention). See example [`§ One Home Per Fact § One Case to a Sentence § Example of separating disposition and retention`](#example-of-separating-disposition-and-retention).
+
+#### Example of one payment rule in one sentence
+
+##### Example Introductions
+
+**Records:**
+  - **Name:** one-payment-rule-in-one-sentence \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** State each payment outcome in its own sentence. \
+    **Warning Sign:** One sentence covers both a claim with a receipt and a claim without one. \
+    **Consequence:** Editing either case changes the sentence that states the other.
+
+##### Specimen
+
+"An approved claim is paid where its receipt is attached, and held otherwise." states both cases of the payment rule.
+
+#### Example of one payment rule across two sentences
+
+##### Example Introductions
+
+**Records:**
+  - **Name:** one-payment-rule-across-two-sentences \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Give each case of the payment rule its own sentence.
+
+##### Specimen
+
+"An approved claim is paid where its receipt is attached. Where its receipt is missing, the claim is held." is one rule in two sentences.
+
+#### Example of combining payment obligations
+
+##### Example Introductions
+
+**Records:**
+  - **Name:** combining-payment-obligations \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Write independently changeable rules separately. \
+    **Warning Sign:** One sentence answers when, how and to whom payment is made. \
+    **Consequence:** Changing one obligation edits the home of the others.
+
+##### Specimen
+
+"An approved claim is paid within ten days, by bank transfer, to the claimant's account."
+
+#### Example of separating payment obligations
+
+##### Example Introductions
+
+**Records:**
+  - **Name:** separating-payment-obligations \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Give each obligation its own statement.
+
+##### Specimen
+
+- "An approved claim is paid within ten days."
+- "An approved claim is paid by bank transfer."
+- "An approved claim is paid to the claimant's account."
+
+#### Example of combining disposition and retention
+
+##### Example Introductions
+
+**Records:**
+  - **Name:** combining-disposition-and-retention \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Keep the disposition rule independent of retention. \
+    **Warning Sign:** The sentence decides the claim and the retention period. \
+    **Consequence:** Changing retention touches the disposition rule.
+
+##### Specimen
+
+"An approved claim is paid where its receipt is attached and held otherwise, and its receipt is kept for seven years."
+
+#### Example of separating disposition and retention
+
+##### Example Introductions
+
+**Records:**
+  - **Name:** separating-disposition-and-retention \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** State each disposition case and the retention period separately.
+
+##### Specimen
+
+"An approved claim is paid where its receipt is attached. Where its receipt is missing, the claim is held. Its receipt is kept for seven years."
 
 ## A Definition and Its Instances
 

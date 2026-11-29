@@ -1,5 +1,16 @@
 ## Document Form
 
+### Example of checking the form of a due date
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** document-form \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** The check reports a Due Date field whose date is written in the wrong form.
+
+#### Worked Example
+
 A rule of a field's form in a style file of a methodology the example invents, with the script check holding the files to it standing under it, written whole as a file would hold it:
 
 ```markdown

@@ -1,5 +1,16 @@
 ## Basket Facts
 
+### Example of declaring basket values
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** basket-facts \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** The declarations distinguish a derived basket value, its initial values and optional data.
+
+#### Worked Example
+
 A basket's facts, written whole as a file would hold them. They are a list of contexts, a value derived from it and held to cents, a percentage that starts at zero, and a code the buyer may leave out:
 
 ```markdown

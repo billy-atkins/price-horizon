@@ -72,7 +72,7 @@ A run follows this Workflow's steps, and each audit follows the ones it needs.
 | Glossary terms | `canon-specs`, `application-specs`, `documentation` | `specs/methodology/glossary/glossary.md § Glossary`, `specs/methodology/glossary/writing-an-entry.md § Writing an Entry`, `specs/methodology/glossary/using-an-abbreviation.md § Using an Abbreviation` |
 | Construct choice and form | `canon-specs`, `application-specs` | `specs/methodology/modeling-constructs.md § Purpose`, `specs/methodology/modeling-constructs.md § Defining Constructs`, `specs/methodology/modeling-constructs.md § Constructs`, `specs/methodology/modeling-constructs.md § Time`, `specs/methodology/modeling-constructs.md § When to Use Which`, `specs/methodology/expressions.md § Expressions`, `specs/methodology/expressions.md § Expressions § FEEL`, `specs/methodology/acceptance-scenarios.md § Why a Scenario Is Not a Modeling Construct`, `specs/methodology/checks.md § Check`, `specs/methodology/checks.md § Script Check`, `specs/methodology/checks.md § Semantic Check` |
 | Placement | `canon-specs`, `application-specs` | `specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`, `specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`, `specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure`, `specs/methodology/spec-placement/naming-a-capability-domain.md § Naming a Capability Domain`, `specs/methodology/spec-placement/technical-stack.md § The Technical Stack`, `specs/methodology/spec-placement/environments.md § Environments`, `specs/methodology/spec-placement/open-question.md § Open Question` |
-| Finished style | `canon-specs`, `application-specs`, `documentation`, `other` | `specs/methodology/spec-style/what-a-finished-spec-reads-like.md § What a Finished Spec Reads Like`, `specs/methodology/spec-style/what-a-finished-spec-reads-like.md § Trade-offs Are Not Journey Language`, `specs/methodology/spec-style/clear-prose.md § Clear Prose`, `specs/methodology/spec-style/rules-what-and-why.md § A Rule's What and Why`, `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation` |
+| Finished style | `canon-specs`, `application-specs`, `documentation`, `other` | `specs/methodology/spec-style/what-a-finished-spec-reads-like.md § What a Finished Spec Reads Like`, `specs/methodology/spec-style/what-a-finished-spec-reads-like.md § Trade-offs Are Not Journey Language`, `specs/methodology/spec-style/clear-prose.md § Clear Prose`, `specs/methodology/spec-style/rules-what-and-why.md § A Rule's What and Why`, `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`, `specs/methodology/scope/form-templates.md § Form Templates` |
 | Agent agnostic | `canon-specs`, `other` | `specs/methodology/scope/agent-agnostic.md § Agent Agnostic` |
 | Skill form | `canon-specs`, `fixture-files` | `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill`, `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code`, `specs/methodology/scope/rules-and-skills.md § Rules and Skills`, `specs/methodology/skills/registered-skills.md § Registered Skills`, `specs/methodology/working-files/main.md § The Working Files`, `specs/methodology/checks.md § Check`, `specs/methodology/checks.md § The Areas of Checking` |
 | Working-file form | `working-files` | `specs/methodology/working-files/main.md § The Working Files`, `specs/methodology/working-files/main.md § A Follow-up`, `specs/methodology/modeling-constructs.md § Fields`, `specs/methodology/spec-style/markdown.md § Markdown`, `specs/methodology/spec-style/markdown.md § Blank Lines` |
@@ -230,6 +230,8 @@ Each row describes, in the script's own terms, what the script checks for the se
 | Every `technical-specs` list is sorted in plain character order, appears only in a product file, and every path in it resolves under the technical directory | `specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability` |
 | `specs/methodology/glossary/glossary.md` holds no citation and one table, headed Term, Abbreviation and Definition, whose Term cells are bare terms, unique and sorted, each with its abbreviation, if any, bare in its own column and a definition naming none; each definition ends with its other full names in the fixed form, and no abbreviation or other name is shared by two terms or equals a term | `specs/methodology/glossary/writing-an-entry.md § Writing an Entry` |
 | No specification, `AGENTS.md` file or skill, its scripts among it, uses an inside-the-house abbreviation, one in the glossary's Abbreviation column or recorded in the application specs as `(abbreviated X)`, anywhere but where it is recorded, a diagram's node ids aside, and none is recorded twice | `specs/methodology/glossary/using-an-abbreviation.md § Using an Abbreviation` |
+| Each teaching case has a dedicated heading and opens with its introduction | `specs/methodology/spec-style/clear-prose.md § Clear Prose § Example Introduction` |
+| Each point-of-use example citation reaches its case | `specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure § Citing a Worked Example` |
 | Every section of `specs/AGENTS.md`, of the main file of `specs/` and of each file under `specs/methodology/` its index tables name but its `architecture.md`, its `index.md` files, its worked examples and a form template, one whose name ends `-form-template`, is named, itself or through a section it sits under, in the Enforces column of `§ The audits` or the Sections of a record of `specs/methodology/scope/rules-and-skills.md § Rules and Skills § Skipped Steps`, or, for a section of `specs/methodology/code.md`, in the Enforces column of the `verify-spec-implementation` skill's table of checks, or is named by a record section of `Script Checks` or `Semantic Checks` standing directly under it, which names no section under that one, no record section of checks being itself reported, and each section a Skipped Step's Sections names is cited, itself or through a section it sits under, by a step under a registered skill's `## Workflow`, `specs/methodology/scope/rules-and-skills.md § Rules and Skills § Skipped Steps` holding at least one record | `specs/methodology/scope/rules-and-skills.md § Rules and Skills` |
 | No spec embeds an image | `specs/methodology/modeling-constructs.md § Diagrams` |
 | Each working file `specs/methodology/working-files/main.md § The Working Files` names is ignored by a line of the project's `.gitignore` naming it or a directory holding it, and no negating line un-ignores it | `specs/methodology/working-files/main.md § The Working Files` |
@@ -283,15 +285,79 @@ Each row describes, in the script's own terms, what the script checks for the se
 
 ## What is deliberately not audited
 
-**Script checks were built and removed.** They were removed for the reason `specs/methodology/scope/rules-and-skills.md § Rules and Skills` gives. "Every product capability section has a `Test Scenarios` child": "is this a capability" is a judgment the files do not encode, and most of its findings were overview or definitional headings. "Every `Given` names a role the product specs define": the rule is real, but absence does not decide a violation. A scenario about system state has no actor, and a scenario may name its role in the `Then`. Scenario coverage now covers both by reading.
+**Script checks were built and removed.** They were removed for the reason `specs/methodology/scope/rules-and-skills.md § Rules and Skills` gives. Use the scenario coverage reading for these judgments. See example `§ What is deliberately not audited § Example of treating every heading as a capability`. See example `§ What is deliberately not audited § Example of requiring an actor in every Given`.
 
 **Migration fidelity gets no audit.** Comparing a migration's source statements against their rewritten destinations is exactly this kind of work. Yet migrations are rare enough that a written method would be exercised about once, and one exercise is not enough to generalize a method from. Brief the comparison directly when a migration happens.
 
+### Example of treating every heading as a capability
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** treating-every-heading-as-a-capability \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Determine which sections make a capability promise. \
+    **Warning Sign:** It reports overviews and definitions as missing scenarios. \
+    **Consequence:** The reported headings make no promises requiring scenarios.
+
+#### Specimen
+
+A check requires a Test Scenarios child on every product heading.
+
+### Example of requiring an actor in every Given
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** requiring-an-actor-in-every-given \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Read the complete scenario and judge whether it needs an actor. \
+    **Warning Sign:** A system-state scenario has no actor and another names its role in the Then. \
+    **Consequence:** Both legitimate scenarios can be reported as faulty.
+
+#### Specimen
+
+A check requires the Given to name a defined role.
+
 ## Traps worth knowing
 
-**Lineages start below the file's title.** `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation` states this. Building lineages from level 1 down was the script's earliest defect. It made every same-file citation in the project fail at once, and it looked like a wall of broken citations rather than one bad assumption.
+**Lineages start below the file's title.** `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation` states this. See example `§ Traps worth knowing § Example of including the file title in a section address`.
 
 **Not every backtick span containing a section token is a citation.** A rule that discusses the token, or shows a forbidden heading form as an example, mentions the token rather than using it. The script treats only a span in one of the citation shapes as a citation:
+
+See example `§ Traps worth knowing § Example of recognizing a citation span`.
+
+The script leaves every other span alone. Before it looks for a token outside a span, it strips every inline span. This skill's own documentation tripped that check on its first run. That is the most direct evidence available that the distinction is needed.
+
+**A fenced block's content is set aside unless a check's row says it reads the block.** A citation shown inside a fenced block is an illustration, and the citation checks do not read it. A check reads inside a fence only where its row in `§ What the script checks` says so: the rows on a `gherkin` block, a `mermaid` block, the scope's tree and a `markdown` block, which is read as a file of its own, as `specs/methodology/spec-style/markdown.md § Markdown` has it.
+
+**A mermaid block does not begin with `flowchart`.** Look for the declaration before the first node. See example `§ Traps worth knowing § Example of checking just the first line of a diagram`.
+
+### Example of including the file title in a section address
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** including-the-file-title-in-a-section-address \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Start the section lineage below the file title. \
+    **Warning Sign:** Every same-file citation failed together. \
+    **Consequence:** Reviewers saw many broken links where one parser assumption was wrong.
+
+#### Specimen
+
+The original parser built every lineage from the level-one title.
+
+### Example of recognizing a citation span
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** recognizing-a-citation-span \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Accept the supported citation shapes.
+
+#### Specimen
 
 ```
 § Title
@@ -300,8 +366,17 @@ path/to/file.md § Title
 path/to/file.md § Title [Key: value; Key: value]
 ```
 
-The script leaves every other span alone. Before it looks for a token outside a span, it strips every inline span. This skill's own documentation tripped that check on its first run. That is the most direct evidence available that the distinction is needed.
+### Example of checking just the first line of a diagram
 
-**A fenced block's content is set aside unless a check's row says it reads the block.** A citation shown inside a fenced block is an illustration, and the citation checks do not read it. A check reads inside a fence only where its row in `§ What the script checks` says so: the rows on a `gherkin` block, a `mermaid` block, the scope's tree and a `markdown` block, which is read as a file of its own, as `specs/methodology/spec-style/markdown.md § Markdown` has it.
+#### Example Introductions
 
-**A mermaid block does not begin with `flowchart`.** Every diagram in this project opens with a `config` front matter block inside the fence, so a check reading the first line fails on correct content. Match anywhere before the first node.
+**Records:**
+  - **Name:** checking-just-the-first-line-of-a-diagram \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Allow front matter before the flowchart declaration. \
+    **Warning Sign:** The parser examines only the first line. \
+    **Consequence:** Valid diagrams fail its check.
+
+#### Specimen
+
+A valid diagram starts with a config block. A checker requires flowchart on its first line.

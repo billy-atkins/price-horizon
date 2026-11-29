@@ -20,9 +20,24 @@ These are the steps a change to the application specs owes beyond the Workflow o
 
 ## Adding a statement changes which rules apply to it
 
-Conventions here are often conditional. `specs/methodology/acceptance-scenarios.md § Deciding What to Write` exempts a guarantee stated *only* in a cross-cutting file from needing a scenario under each capability relying on it. Add that guarantee to a capability's own section and the condition stops holding. The guarantee is now a promise or a guardrail stated in that section, and a scenario is owed.
+Conventions here are often conditional. `specs/methodology/acceptance-scenarios.md § Deciding What to Write` exempts a guarantee stated *only* in a cross-cutting file from needing a scenario under each capability relying on it. See example `§ Adding a statement changes which rules apply to it § Example of copying a cross-cutting guarantee into a capability`.
 
 Before adding a sentence, check which conventions currently apply because of where the fact is *not* stated. Citing the existing statement rather than restating it usually keeps the condition intact and owes nothing further. Citing it is also what `specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact` asks for.
+
+### Example of copying a cross-cutting guarantee into a capability
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** copying-a-cross-cutting-guarantee-into-a-capability \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Cover the capability’s own promise with a scenario. \
+    **Warning Sign:** The exemption requires the guarantee to appear only in the cross-cutting file. \
+    **Consequence:** The capability now makes an untested promise.
+
+#### Specimen
+
+The capability copies the shared guarantee and supplies no local scenario.
 
 ## Hand product decisions back
 

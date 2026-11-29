@@ -1,5 +1,16 @@
 ## Depot Assets
 
+### Example of extending a depot asset type
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** depot-assets \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** The asset records use their declared type and identify each asset.
+
+#### Worked Example
+
 An abstract Asset type and two types extending it, a Vehicle adding fields of its own and a Pallet Rack adding none, each type's records in a record section of their own and none titled with the abstract type's Plural Name, written whole as a file would hold it:
 
 ```markdown

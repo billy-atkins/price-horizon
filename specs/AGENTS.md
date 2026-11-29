@@ -403,11 +403,41 @@ A hard problem can take many review rounds, and the runs count them, as `§ Desi
 
 #### A Design Flaw
 
-Examples of a design flaw (`specs/methodology/glossary/glossary.md`) include a goal that misses what the problem needs or reaches past it, as `§ Design, Refactor, Refine § Settling a Round § The Test` has it sorted, a goal failing its form (`specs/methodology/working-files/main.md § Design Goal`), and a place outside the frame that that section makes a flaw in the frame. Others are an approach that cannot reach a goal, and a Frame Outcome that does not judge one. The builder brings each design flaw to the user after the round, with its recommended change to the frame, to its Scope, its Approach or its Frame Outcomes, or to a goal where `§ Design, Refactor, Refine § Who Decides` has a goal changed. Where the flaw is a problem the design did not cause, standing on its path, the change it recommends is the route `specs/methodology/working-files/main.md § A Design Document § Spawning a Change of Its Own` recommends. The change it recommends reaches the goals, as `§ Design, Refactor, Refine § Who Decides` holds every recommendation to the goals. The user triages it, whoever uncovers it, the one writing the text or one reviewing it, as `§ Design, Refactor, Refine § Who Decides` has it.
+Examples of a design flaw (`specs/methodology/glossary/glossary.md`) include a goal that misses what the problem needs or reaches past it, as `§ Design, Refactor, Refine § Settling a Round § The Test` has it sorted, a goal failing its form (`specs/methodology/working-files/main.md § Design Goal`), and a place outside the frame that that section makes a flaw in the frame. The approach must reach each goal and its Frame Outcomes must judge them. See example `§ Design, Refactor, Refine § Converging, or Not § A Design Flaw § Example of selecting a measure that misses the goal`. The builder brings each design flaw to the user after the round, with its recommended change to the frame, to its Scope, its Approach or its Frame Outcomes, or to a goal where `§ Design, Refactor, Refine § Who Decides` has a goal changed. Where the flaw is a problem the design did not cause, standing on its path, the change it recommends is the route `specs/methodology/working-files/main.md § A Design Document § Spawning a Change of Its Own` recommends. The change it recommends reaches the goals, as `§ Design, Refactor, Refine § Who Decides` holds every recommendation to the goals. The user triages it, whoever uncovers it, the one writing the text or one reviewing it, as `§ Design, Refactor, Refine § Who Decides` has it.
+
+##### Example of selecting a measure that misses the goal
+
+###### Example Introductions
+
+**Records:**
+  - **Name:** selecting-a-measure-that-misses-the-goal \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Choose a Frame Outcome that can distinguish success on its goal. \
+    **Warning Sign:** The count can increase even while every newcomer picks the wrong case. \
+    **Consequence:** A design that misses its goal can pass its own measure.
+
+###### Specimen
+
+The goal requires newcomers to choose the correct case. The outcome counts only the number of case files.
 
 #### An Implementation Flaw
 
-An implementation flaw (`specs/methodology/glossary/glossary.md`) can be of any seriousness. Examples include a case the scope names and the steps miss, a rule broken in a way that shows a harm `§ Design, Refactor, Refine § Settling a Round § The Test` names, and a file left out of sync. A wording rule's breach is a nit, as `§ Design, Refactor, Refine § Converging, or Not § A Nit` has it, and is marked an implementation flaw only as that section has a nit marked one, so no wording rule's breach is a flaw by itself. Before approval, the builder settles each as `§ Design, Refactor, Refine § Settling a Round` has a round settled. The reviewer's next round checks its fix where a round follows, and the post-apply review checks it otherwise. After the apply, a post-apply review's implementation flaw is settled as `§ Design, Refactor, Refine § The Post-Apply Review` has it. An audit's implementation flaw is settled as `specs/methodology/working-files/main.md § A Design Document § Changes After Approval` has it.
+An implementation flaw (`specs/methodology/glossary/glossary.md`) can be of any seriousness. Judge implementation against the agreed scope, the governing rules and the files it must keep in sync. See example `§ Design, Refactor, Refine § Converging, or Not § An Implementation Flaw § Example of omitting an agreed case from the steps`. A wording rule's breach is a nit, as `§ Design, Refactor, Refine § Converging, or Not § A Nit` has it, and is marked an implementation flaw only as that section has a nit marked one, so no wording rule's breach is a flaw by itself. Before approval, the builder settles each as `§ Design, Refactor, Refine § Settling a Round` has a round settled. The reviewer's next round checks its fix where a round follows, and the post-apply review checks it otherwise. After the apply, a post-apply review's implementation flaw is settled as `§ Design, Refactor, Refine § The Post-Apply Review` has it. An audit's implementation flaw is settled as `specs/methodology/working-files/main.md § A Design Document § Changes After Approval` has it.
+
+##### Example of omitting an agreed case from the steps
+
+###### Example Introductions
+
+**Records:**
+  - **Name:** omitting-an-agreed-case-from-the-steps \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Carry each case in the approved scope into a step that handles it. \
+    **Warning Sign:** The case is agreed and has no implementing step. \
+    **Consequence:** The applied change omits promised behavior.
+
+###### Specimen
+
+The scope includes cancelled orders. The steps process only completed orders.
 
 #### A Nit
 

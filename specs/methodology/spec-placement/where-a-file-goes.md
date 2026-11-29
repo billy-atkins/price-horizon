@@ -43,6 +43,19 @@ So an overview stays one file with its diagrams, a keyed instance stays one with
 
 **A document of several file units is a folder.** A document holding more than one file unit is a folder named for the document. It holds each file unit's file, its `index.md`, and its `main.md` where [`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail) gives it one. A file unit with file units of its own is a folder in turn. A document is cited through its files, its `main.md` where it holds one or a file unit's own file, never as a folder. The worked examples keep their own tree, by subject and topic ([`specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure`](/specs/methodology/scope/progressive-disclosure.md#progressive-disclosure)).
 
-**A name is the term for what it holds.** A file or folder under `specs/` is named for its subject area's term for what it holds, never a description of it. Its name is that term in kebab-case ([`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion)), a leading article dropped first, so `Trust & Explainability` names `trust-and-explainability/`. A document laid out as a folder keeps the name its file had. The names `index.md`, `main.md` and `architecture.md` are their altitudes' ([`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail)), never a term's, and a kind of file the canon names by a rule of its own keeps that rule.
+**A name is the term for what it holds.** A file or folder under `specs/` is named for its subject area's term for what it holds, never a description of it. Its name is that term in kebab-case ([`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion)), a leading article dropped first. See example [`§ Where a File Goes § Example of naming a directory for its subject`](#example-of-naming-a-directory-for-its-subject). A document laid out as a folder keeps the name its file had. The names `index.md`, `main.md` and `architecture.md` are their altitudes' ([`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail)), never a term's, and a kind of file the canon names by a rule of its own keeps that rule.
 
 **The same filename in more than one directory.** It is deliberate, as with `architecture.md`, `index.md` and `main.md`. Where one particular file is meant, it is named by its full path, never by the bare filename alone. A kind of file is named as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) has it.
+
+### Example of naming a directory for its subject
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** naming-a-directory-for-its-subject \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Apply kebab-case to the subject term.
+
+#### Specimen
+
+The term `Trust & Explainability` gives the directory `trust-and-explainability/`.

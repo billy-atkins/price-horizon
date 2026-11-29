@@ -31,4 +31,19 @@ The agent took a reviewer's model as it started one, but took its reasoning effo
 
 ## Reviewer definitions the session could not see
 
-The first run of this skill wrote the reviewer definitions correctly, and then the agent could not start a reviewer. It loaded definitions only as a session started, so the ones written during the session did not exist for it. Nothing in the files showed the gap; only starting a reviewer did. Telling the user to restart closes the gap.
+Restart the session after writing definitions if the tool loads them only at startup. See example `§ Reviewer definitions the session could not see § Example of loading a new reviewer definition too late`.
+
+### Example of loading a new reviewer definition too late
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** loading-a-new-reviewer-definition-too-late \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Start the reviewer in a session that has loaded the definition. \
+    **Warning Sign:** The agent loaded definitions only at startup. \
+    **Consequence:** The new reviewer is unavailable until the session restarts.
+
+#### Specimen
+
+The reviewer files are correct. Starting the reviewer in the same session fails.

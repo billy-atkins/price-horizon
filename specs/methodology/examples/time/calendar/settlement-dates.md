@@ -1,5 +1,16 @@
 ## Settlement Dates
 
+### Example of settling a trade across nonworking days
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** settlement-dates \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** The business calendar determines settlement dates consistently across nonworking days.
+
+#### Worked Example
+
 A trade's settlement date and a coupon's payment date, written whole as a file would hold it, each counted on a calendar of business days. The settlement falls two business days after the trade, passing over a weekend and the calendar's holidays. A coupon date on no business day moves to the following business day, unless that falls in the next month, and then to the preceding one, the convention FpML names MODFOLLOWING:
 
 ```markdown

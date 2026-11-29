@@ -1,5 +1,16 @@
 ## Installment Overdue
 
+### Example of moving an installment into collection
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** installment-overdue \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** The overdue trigger fires under its stated time and installment conditions.
+
+#### Worked Example
+
 An installment of a loan from due to paid or written off, written whole as a file would hold it, each kind of time trigger moving it. It falls overdue at an absolute instant, the close of its due date in New York. It goes to collection once 30 days pass in overdue, relative time. It is written off once 60 business days pass in collection, a condition on the business date, a clock other than the wall clock, counted from the business date the move to collection records. It is paid once its balance reaches zero, a condition:
 
 ```markdown
