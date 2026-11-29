@@ -124,7 +124,7 @@ FIELD_TABLES = {
     ),
     # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
     "Constructs § Tabular Construct": (
-        ("Table Name", "where its definition names its tables", "", "text"),
+        ("Table Name", "where the definition names the table, the key requires a distinguishing name, or the author chooses a name for a Basic Table", "", "text"),
     ),
     # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
     "Constructs § Basic Table": (
