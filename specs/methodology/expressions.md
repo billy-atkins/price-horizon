@@ -54,17 +54,43 @@ Each value is of one type, and the types never overlap (DMN 10.3.2.1, 10.3.2.3):
 | range | `[1..10)`, `]1..10[`, `>= 18`, `< @"2025-01-01"` | the values between two ends, an end included by a bracket facing the values and left out by a parenthesis or a bracket facing away; or every value on one side of one end, by a comparison and that end (DMN 10.3.2.7, grammar rules 7 to 12) |
 | function | `function(amount, rate) amount * rate` | parameters and the expression they give a value by (DMN 10.3.2.8) |
 
-A range open at one end is written as a comparison and its end, `< @"2025-01-01"`. The writing `(..x)` belongs to the string that `range` reads, as `range("(..2)")`, never to an expression (DMN 10.3.1.2, grammar rule 66). `null` is the one value of no type: what is absent, unknown, or the result of an operation given values outside its domain (DMN 10.3.2.1, 10.3.2.16). The two kinds of duration are different types. A date, a time and a date and time are different types too, and a date stands for its midnight UTC where a date and time is wanted (DMN 10.3.2.9.4).
+A range open at one end is written as a comparison and its end, `< @"2025-01-01"`. The writing `(..x)` belongs to the string that `range` reads and never to an expression (DMN 10.3.1.2, grammar rule 66). `null` is the one value of no type: what is absent, unknown, or the result of an operation given values outside its domain (DMN 10.3.2.1, 10.3.2.16). The two kinds of duration are different types. A date, a time and a date and time are different types too, and a date stands for its midnight UTC where a date and time is wanted (DMN 10.3.2.9.4). See example [`§ Expressions § FEEL § Its Values § Example of reading an open range from a string`](#example-of-reading-an-open-range-from-a-string).
+
+##### Example of reading an open range from a string
+
+###### Example Introductions
+
+**Records:**
+  - **Name:** reading-an-open-range-from-a-string \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Use comparison syntax in an expression and range-string syntax only inside the parser.
+
+###### Specimen
+
+`< 2` is the expression. `range("(..2)")` constructs the same open range from a string.
 
 #### Names
 
-A name is words, as `days in arrears`, `loan's balance` or `Income+Expenses`. Each word opens with a letter, `?` or `_`, and holds letters, digits, `?` and `_`. Spaces separate the words, and any of `.`, `/`, `-`, `'`, `+` and `*` may stand between them. Spaces between words count once, however many there are (DMN 10.3.1.2, grammar rules 25 to 30; 10.3.1.4). A name never opens with one of the words FEEL keeps for itself: `and`, `between`, `else`, `every`, `external`, `false`, `for`, `function`, `if`, `in`, `instance`, `not`, `null`, `of`, `or`, `return`, `satisfies`, `some`, `then` and `true`; a later word of the name may be one (DMN 10.3.1.4). Where a name holds an operator or a word FEEL keeps, the words are matched from the left against the names in scope, and the longest match wins. So `a-b` is the name `a-b`, and `days in arrears` the name `days in arrears`, where each is a name in scope. Parentheses around a name end it, so `(a)-(b)` subtracts (DMN 10.3.1.6).
+A name is words, as `days in arrears`, `loan's balance` or `Income+Expenses`. Each word opens with a letter, `?` or `_`, and holds letters, digits, `?` and `_`. Spaces separate the words, and any of `.`, `/`, `-`, `'`, `+` and `*` may stand between them. Spaces between words count once, however many there are (DMN 10.3.1.2, grammar rules 25 to 30; 10.3.1.4). A name never opens with one of the words FEEL keeps for itself: `and`, `between`, `else`, `every`, `external`, `false`, `for`, `function`, `if`, `in`, `instance`, `not`, `null`, `of`, `or`, `return`, `satisfies`, `some`, `then` and `true`; a later word of the name may be one (DMN 10.3.1.4). Where a name holds an operator or a word FEEL keeps, the words are matched from the left against the names in scope, and the longest match wins. Parentheses delimit a name (DMN 10.3.1.6). See example [`§ Expressions § FEEL § Names § Example of distinguishing a name from subtraction`](#example-of-distinguishing-a-name-from-subtraction).
 
 A name is in scope where the construct declares it, such as a fact, a Facts record or a Reads item. Inside a filter, `item` names the item tested. Where that item is a context, its entries are named too, and where the context holds an entry named `item`, `item` names that entry rather than the item. Inside a `for`, `partial` names the list of results already given. Inside a function, the function's parameters name what it is given. Every built-in function is in scope everywhere (DMN 10.3.2.5, 10.3.2.11, 10.3.2.14).
 
+##### Example of distinguishing a name from subtraction
+
+###### Example Introductions
+
+**Records:**
+  - **Name:** distinguishing-a-name-from-subtraction \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Read the longest name in scope.
+
+###### Specimen
+
+When `a-b` is a declared name, `a-b` reads it. With `a` and `b` in scope, `(a)-(b)` subtracts.
+
 #### Its Expressions
 
-An expression is one of these, listed from the loosest to the tightest, so `a + b * c` multiplies first and `a = b + c` adds first (DMN 10.3.1.2, grammar rules 2, 4 and 44 to 52, and the precedence stated beneath them):
+An expression is one of these, listed from the loosest to the tightest (DMN 10.3.1.2, grammar rules 2, 4 and 44 to 52, and the precedence stated beneath them). See example [`§ Expressions § FEEL § Its Expressions § Example of applying multiplication before addition`](#example-of-applying-multiplication-before-addition).
 
 **Reference Key:** Form \
 **Required:** Written, Gives
@@ -77,7 +103,7 @@ An expression is one of these, listed from the loosest to the tightest, so `a + 
 | a disjunction | `a or b` | as [`§ Expressions § FEEL § Null and Three-Valued Logic`](#null-and-three-valued-logic) has it |
 | a conjunction | `a and b` | as [`§ Expressions § FEEL § Null and Three-Valued Logic`](#null-and-three-valued-logic) has it |
 | a comparison | `a = b`, `a != b`, `a < b`, `a <= b`, `a > b`, `a >= b`; `a between b and c`; `a in t`, `a in (t, u)` | `true` or `false`, or `null` as [`§ Expressions § FEEL § Null and Three-Valued Logic`](#null-and-three-valued-logic) has it; `between` being `a >= b and a <= c`; `in` testing `a` by a unary test, or any of several, neither `-` nor `not(…)`, which only a whole cell writes (DMN 10.3.1.2, grammar rule 49; Tables 52 to 55) |
-| arithmetic | `a + b`, `a - b`, `a * b`, `a / b`, `a ** b`, `-a` | as [`§ Expressions § FEEL § Arithmetic and Time`](#arithmetic-and-time) has it; `-4 ** 2` is `16`, the minus binding first, so a power of a negation is written in parentheses (DMN 10.3.1.2) |
+| arithmetic | `a + b`, `a - b`, `a * b`, `a / b`, `a ** b`, `-a` | as [`§ Expressions § FEEL § Arithmetic and Time`](#arithmetic-and-time) has it (DMN 10.3.1.2). See example [`§ Expressions § FEEL § Its Expressions § Example of evaluating a negated base`](#example-of-evaluating-a-negated-base). |
 | a test of type | `a instance of number`, `a instance of list<string>` | `true` where `a` is a value of the type, `null` being of none but `Null` (DMN Table 61) |
 | a path | `loan.balance`, `due date.year` | a context's entry, a date's, a time's or a duration's part, or a range's end; on a list, a list of each item's (DMN Tables 64 to 67) |
 | a filter or an index | `list[item > 2]`, `list[1]`, `list[-1]` | the items for which the test is `true`; or the item at that place, the first `1` and the last `-1`, `null` past the end (DMN 10.3.2.5, Table 68) |
@@ -86,15 +112,54 @@ An expression is one of these, listed from the loosest to the tightest, so `a + 
 
 A comment is `//` to the line's end or `/*` to `*/` (DMN 10.3.1.2).
 
+##### Example of evaluating a negated base
+
+###### Example Introductions
+
+**Records:**
+  - **Name:** evaluating-a-negated-base \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Apply the unary minus before exponentiation.
+
+###### Specimen
+
+`-4 ** 2` gives 16. Write `(-4) ** 2` to make the base explicit.
+
+##### Example of applying multiplication before addition
+
+###### Example Introductions
+
+**Records:**
+  - **Name:** applying-multiplication-before-addition \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Apply tighter operators first.
+
+###### Specimen
+
+`2 + 3 * 4` gives 14. In `14 = 2 + 12`, addition is evaluated before equality.
+
 #### Unary Tests
 
 A unary test is a test of one value, which that value meets or not, written without the value. It is what a Decision Table's condition cell, an Input Values item and a Facts record's Values hold where they cite no closed set ([`specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact`](/specs/methodology/modeling-constructs.md#fact)). A unary test is one of these (DMN 10.3.1.2, grammar rules 7, 8, 13 to 16; Table 55):
 - `-`, met by any value;
 - a comparison and an end, `< 10`, `>= date("2024-01-01")`, `= base rate`, `!= "Gold"`;
 - a range, `[1..10)`, its ends values or expressions of one type;
-- an expression, met where the value equals it, where the expression is a list or a range holding the value, or, where the expression names `?` for the value tested, where the expression is `true`, as `? > minimum and ? < maximum`;
+- an expression, met where the value equals it, where the expression is a list or a range holding the value, or, where the expression names `?` for the value tested, where the expression is `true`; See example [`§ Expressions § FEEL § Unary Tests § Example of testing an open interval`](#example-of-testing-an-open-interval).
 - several of these separated by commas, met by any one;
 - `not(…)` around several of these, met by what none of them is.
+
+##### Example of testing an open interval
+
+###### Example Introductions
+
+**Records:**
+  - **Name:** testing-an-open-interval \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Test the current value against both bounds.
+
+###### Specimen
+
+With minimum 2 and maximum 4, `? > minimum and ? < maximum` accepts 3 and excludes both endpoints.
 
 #### Null and Three-Valued Logic
 
@@ -112,7 +177,33 @@ A unary test is a test of one value, which that value meets or not, written with
 | `false` | another | `false` | `null` |
 | another | another | `null` | `null` |
 
-`not(true)` is `false`, `not(false)` is `true`, and `not` of anything else `null`. An equality with `null` is never `null`: `a = null` is `true` where `a` is `null` and `false` otherwise, and `a != null` the opposite (DMN Table 49). Any other comparison of two values not of one type is `null`, `"1" = 1`, `null < 5` and `null` tested against a range among them (DMN Tables 52 to 54). So an absent value tested by a value, as a unary test `"Gold"` tests it, is `false`. Tested by a comparison or a range, it is `null`, which no test meets. A function given a value outside its parameters' domain gives `null` (DMN 10.3.2.16).
+`not(true)` is `false`, `not(false)` is `true`, and `not` of anything else `null`. An equality with `null` is never `null`: `a = null` is `true` where `a` is `null` and `false` otherwise, and `a != null` the opposite (DMN Table 49). Any other comparison of two values not of one type is `null` (DMN Tables 52 to 54). See example [`§ Expressions § FEEL § Null and Three-Valued Logic § Example of comparing values of different types`](#example-of-comparing-values-of-different-types). So an absent value tested by a value, is `false`. See example [`§ Expressions § FEEL § Null and Three-Valued Logic § Example of testing an absent membership grade`](#example-of-testing-an-absent-membership-grade). Tested by a comparison or a range, it is `null`, which no test meets. A function given a value outside its parameters' domain gives `null` (DMN 10.3.2.16).
+
+##### Example of comparing values of different types
+
+###### Example Introductions
+
+**Records:**
+  - **Name:** comparing-values-of-different-types \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Return null for an ordered comparison with an absent value and for incomparable types.
+
+###### Specimen
+
+`"1" = 1` and `null < 5` both evaluate to `null`.
+
+##### Example of testing an absent membership grade
+
+###### Example Introductions
+
+**Records:**
+  - **Name:** testing-an-absent-membership-grade \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Distinguish an equality test on absence from a range test.
+
+###### Specimen
+
+The unary test `"Gold"` on `null` gives false. A numeric range tested against the same absence gives null.
 
 #### Arithmetic and Time
 
@@ -150,7 +241,7 @@ Dates, times and durations combine as this table has it, every other pairing giv
 | a duration | a duration of its kind | `a + b` and `a - b`, their sum or difference; `a / b`, a number |
 | a duration | a number | `a * b`, `b * a` and `a / b`, the duration that many times |
 
-Each addition pins against its own result, so a pinned day stays pinned: `@"2024-01-31" + @"P1M" + @"P1M"` is `@"2024-03-29"`. A series of dates a month apart that adds each month's multiple to its first date, `start + @"P1M" * i`, is pinned against that first date alone, and a series kept on each month's last day takes each month's, `last day of month(start + @"P1M" * i)` ([`§ Expressions § FEEL § The Canon's Functions § Time`](#time)). Each is shown in `specs/methodology/examples/time/calendar/`.
+Each addition pins against its own result, so a pinned day stays pinned. See example [`§ Expressions § FEEL § Arithmetic and Time § Example of chaining two month additions`](#example-of-chaining-two-month-additions). A series of dates a month apart that adds each month's multiple to its first date, `start + @"P1M" * i`, is pinned against that first date alone, and a series kept on each month's last day takes each month's, `last day of month(start + @"P1M" * i)` ([`§ Expressions § FEEL § The Canon's Functions § Time`](#time)). See example [`specs/methodology/examples/time/calendar/monthly-due-dates.md § Monthly Due Dates § Example of calculating a monthly due date series`](/specs/methodology/examples/time/calendar/monthly-due-dates.md#example-of-calculating-a-monthly-due-date-series). Browse the calendar collection in `specs/methodology/examples/time/calendar/`.
 
 A path names the parts of these values (DMN Tables 65 to 67):
 - a date: `year`, `month`, `day` and `weekday`, with Monday `1`;
@@ -160,13 +251,39 @@ A path names the parts of these values (DMN Tables 65 to 67):
 - a days and time duration: `days`, `hours`, `minutes` and `seconds`;
 - a range: `start`, `end`, `start included` and `end included`.
 
+##### Example of chaining two month additions
+
+###### Example Introductions
+
+**Records:**
+  - **Name:** chaining-two-month-additions \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Pin each addition against the preceding result.
+
+###### Specimen
+
+Adding one month to January 31, 2024 gives February 29. Adding one month to that result gives March 29.
+
 #### Lists, Contexts and Functions
 
-A list never changes: a function gives a new one. A value where a list is wanted is a list of that value alone. A list of one value where a value is wanted is that value (DMN 10.3.2.9.4). A filter's test reads its item as [`§ Expressions § FEEL § Names`](#names) has it, as `installments[due date < today()]` (DMN 10.3.2.5).
+A list never changes: a function gives a new one. A value where a list is wanted is a list of that value alone. A list of one value where a value is wanted is that value (DMN 10.3.2.9.4). A filter's test reads its item as [`§ Expressions § FEEL § Names`](#names) has it (DMN 10.3.2.5). See example [`§ Expressions § FEEL § Lists, Contexts and Functions § Example of filtering overdue installments`](#example-of-filtering-overdue-installments).
 
 A context never changes either. `context put` gives a new one, in which every entry it does not set holds what that entry held. So an entry derived from others is not derived again when they change. A context's entry may read the entries before it, never itself or one after it (DMN 10.3.2.6). A function's body reads the function's parameters and whatever is in scope where the function is written. A function written as a context's entry is named by that entry's name (DMN 10.3.2.13.2, 10.3.2.13.4).
 
 A type in `instance of` or a function's parameter is a type's name from [`§ Expressions § FEEL § Its Values`](#its-values), `Any`, `Null`, `list<T>`, `range<T>`, `context<name: T, …>` or `function<T, …> -> U` (DMN 10.3.1.2, grammar rule 52; 10.3.2.9).
+
+##### Example of filtering overdue installments
+
+###### Example Introductions
+
+**Records:**
+  - **Name:** filtering-overdue-installments \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Evaluate the predicate against each item.
+
+###### Specimen
+
+Given due dates April 1 and April 3 and a current date of April 2, `installments[due date < today()]` returns only the April 1 installment.
 
 #### Its Functions
 
@@ -308,4 +425,4 @@ The canon's functions on dates, beside DMN's temporal functions, its group for t
 | adjust | day: date, convention: string, calendar: context<weekend: list<number>, holidays: list<date>> | date | `convention`: `"FOLLOWING"`, `"MODFOLLOWING"`, `"PRECEDING"`, `"MODPRECEDING"`, `"NONE"` | the day moved to a business day by FpML's business day convention of that name: FOLLOWING, the following business day; MODFOLLOWING, the following one unless it falls in the next month, and the preceding one then; PRECEDING and MODPRECEDING the same toward the days before; NONE, the day unmoved | `if convention = "FOLLOWING" then following business day(day, calendar) else if convention = "PRECEDING" then preceding business day(day, calendar) else if convention = "MODFOLLOWING" then (if following business day(day, calendar).month = day.month then following business day(day, calendar) else preceding business day(day, calendar)) else if convention = "MODPRECEDING" then (if preceding business day(day, calendar).month = day.month then preceding business day(day, calendar) else following business day(day, calendar)) else day` |
 | add business days | from: date, days: number, calendar: context<weekend: list<number>, holidays: list<date>> | date | none | the business day that many business days after from, or before it where days is negative; from itself where days is 0 | `if days = 0 then from else if days > 0 then (for i in 1..7 * (days + count(calendar.holidays) + 1) return from + @"P1D" * i)[business day?(item, calendar)][days] else (for i in 1..7 * (count(calendar.holidays) - days + 1) return from - @"P1D" * i)[business day?(item, calendar)][-days]` |
 
-**Worked examples.** Dates computed by these functions and by FEEL's own arithmetic, written whole as a file would hold them, are in `specs/methodology/examples/time/calendar/`.
+**Worked examples.** Dates computed by these functions and by FEEL's own arithmetic, written whole as a file would hold them, are in `specs/methodology/examples/time/calendar/`. See example [`specs/methodology/examples/time/calendar/settlement-dates.md § Settlement Dates § Example of settling a trade across nonworking days`](/specs/methodology/examples/time/calendar/settlement-dates.md#example-of-settling-a-trade-across-nonworking-days).

@@ -1,9 +1,9 @@
 ## Form Templates
 
 A form template holds a form's parts for the step that fills it, so the form is copied rather than recalled. A skill's form templates and the core canon's take one form:
-- A form template is a file of its own, named for the form it holds, with `-form-template` ending the name before its extension: `design-document-form-template.md`. A reader listing its folder then tells a form template from instructions or specs without opening it.
+- A form template is a file of its own, named for the form it holds, with `-form-template` ending the name before its extension. See example [`§ Form Templates § Example of naming a design document template`](#example-of-naming-a-design-document-template). A reader listing its folder then tells a form template from instructions or specs without opening it.
 - Its first placeholder cites the section stating the form it holds. It holds the form's parts in the order that section gives, each with a placeholder.
-- A placeholder is a token in braces, citing the rule or the record type that defines its part. For a value, the token says what kind of value replaces it, `{a few words}`, and the braces are replaced along with the token. For a section kept only in some cases, the token says when the section is kept, and is removed with its braces once the section is kept.
+- A placeholder is a token in braces, citing the rule or the record type that defines its part. For a value, the token says what kind of value replaces it, and the braces are replaced along with the token. For an optional section, the token says when to keep the section. Remove the token and braces when keeping it. See example [`§ Form Templates § Example of replacing a placeholder`](#example-of-replacing-a-placeholder).
 - It is read at the step that fills it, and it leaves each rule setting the form to that rule's home.
 
 A skill keeps its form templates among its references ([`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill`](/specs/methodology/skills/authoring-a-skill.md#authoring-a-skill)). A form template in the core canon is a file unit of its own ([`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes)).
@@ -18,3 +18,29 @@ A skill keeps its form templates among its references ([`specs/methodology/skill
 
     **Carried Out By:**
       - `.ai/skills/audit-specs/` `--check-scope`
+
+### Example of replacing a placeholder
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** replacing-a-placeholder \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Replace the token and both braces with the value.
+
+#### Specimen
+
+The placeholder `{a few words}` becomes `Parcel dispatch`.
+
+### Example of naming a design document template
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** naming-a-design-document-template \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Give a form template its suffix before the extension.
+
+#### Specimen
+
+`design-document-form-template.md`

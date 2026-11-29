@@ -1,17 +1,43 @@
 ## Model Semantics
 
+### Example of a missing Monday shift
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** duplicate-only-rota \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Every scheduled shift has one named crew. \
+    **Warning Sign:** Monday is on the schedule and absent from the rota, yet the duplicate check passes. \
+    **Consequence:** No crew has the Monday assignment.
+
+#### Rota Under Test
+
+The schedule requires Monday and Tuesday. The submitted rota lists Tuesday once with Crew B. Its rows have no duplicate, so the duplicate-only check returns no finding.
+
+### Example of checking the complete rota
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** complete-rota \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Every scheduled shift has exactly one assigned crew and every rota row corresponds to a scheduled shift.
+
+#### Worked Check
+
 A rule of a construct's soundness in the file of a methodology the example invents defining the construct, with the script check holding each instance to it standing under it, written whole as a file would hold it:
 
 ```markdown
 ## Shift Rota
 
-A rota assigns each shift of a week to one crew. Its rows are the week's shifts, and no shift is assigned twice, so a crew reading the rota finds one answer for the shift it asks about.
+A rota assigns each shift of a week to one crew. The weekly schedule supplies the required shifts independently of the rows, and no shift is assigned twice, so a crew reading the rota finds one answer for the shift it asks about.
 
 ### Script Checks
 
 **Records:**
   - **Name:** shift-assigned-once \
-    **Tests:** no two rows of a rota name the same shift, as the Shift Rota rule has it \
+    **Tests:** each required shift has exactly one row with one named crew, and each row names a required shift, as the Shift Rota rule has it \
     **Reads:**
       - `canon-specs`
       - `application-specs`
@@ -25,12 +51,13 @@ The unit of the invented skill's script carrying the check out:
 ```python
 # @canon-spec specs/methodology/rotas.md § Shift Rota § Script Checks [Name: shift-assigned-once]
 def rota_findings(root):
-    """No two rows of a rota name the same shift."""
-    found = []
     for path, rota in rotas(root):
-        shifts = [row["Shift"] for row in rota.rows]
-        found += [(path, rota.line, f"the shift {s} assigned twice") for s in sorted(set(shifts)) if shifts.count(s) > 1]
-    return found
+        required = set(scheduled_shifts(rota.week))
+        rows = rota.rows
+        for shift in sorted(required | {(row.get("Shift") or "") for row in rows}):
+            assigned = [row for row in rows if (row.get("Shift") or "") == shift]
+            if shift not in required or len(assigned) != 1 or not (assigned[0].get("Crew") or "").strip():
+                yield path, rota.line, f"invalid assignment for {shift}"
 ```
 
 The rule guards that a construct's instance is unambiguous, so its check falls in model semantics, as [`specs/methodology/checks.md § The Areas of Checking`](/specs/methodology/checks.md#the-areas-of-checking) has the area. The check stands under the construct's definition, which is its link to what it checks. A rota may stand in the methodology's worked examples or in the application specs, so the check's Reads lists both kinds of file. The unit carrying it out cites its record.

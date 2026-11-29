@@ -1,5 +1,16 @@
 ## Workflow Integrity
 
+### Example of checking whether a design is ready for approval
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** workflow-integrity \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Each step of a design ready for approval names the files it changes.
+
+#### Worked Example
+
 A rule of a design's move to approval in a methodology the example invents, with the script check reading the design standing under it, written whole as a file would hold it:
 
 ```markdown

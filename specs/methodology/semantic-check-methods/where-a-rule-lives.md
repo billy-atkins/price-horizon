@@ -6,7 +6,7 @@ This check looks for a rule in the wrong file and for a rule stated in two place
 
 **List first, then compare.** The reader lists every statement of a rule, in the files given and in the files that state the rules, before judging any of them. Whether a rule already has a home cannot be answered about the first file until the last file has been read. A pass that judges as it goes ends up sampling.
 
-**Within a file and within a section too.** A duplicate inside one section is the one this check misses most often. The two copies are read as one passage in one sitting, and one passage does not seem to disagree with itself. The usual shape is a rule stated once in a table and again in the prose around it. The paragraph restates the table's rule while adding something real, so it reads as a continuation. Counting the places catches it. A rule found in two files is often in three.
+**Within a file and within a section too.** A duplicate inside one section is the one this check misses most often. The two copies are read as one passage in one sitting, and one passage does not seem to disagree with itself. See example [`§ Where a Rule Lives § Example of restating a table in prose`](#example-of-restating-a-table-in-prose). Counting the places catches it. A rule found in two files is often in three.
 
 **A citation that adds too much, and a citation that is missing.** A passage may cite another file's rule and then add more than [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact) lets a citing place add. Because the citation is there, the addition looks like it follows the rule. The opposite case looks like nothing at all: a passage that builds on another file's rule, or directs work under it, and names no home for the rule. Both are findings.
 
@@ -22,6 +22,36 @@ This check looks for a rule in the wrong file and for a rule stated in two place
 
 **Product and technical.** The reader never compares the two sides with each other for a duplicate. [`specs/methodology/spec-placement/product-or-technical.md § Product or Technical`](/specs/methodology/spec-placement/product-or-technical.md#product-or-technical) gives the reason.
 
-**An overview's restatements.** An `architecture.md` restates its own directory because [`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail) tells it to. [`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views`](/specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md#materialized-views) says neither an overview nor a diagram is a second home. So those restatements are no findings. A reader who has not read those two sections sees the overview restating half the directory and reports it, at length, as the file that has drifted most. Two restatements are still findings, and are easy to miss while the rest are set aside. One is an `architecture.md` that repeats itself. The other is one that restates something outside both its own tree and what [`specs/methodology/spec-placement/index-architecture-detail.md § What an Overview Describes`](/specs/methodology/spec-placement/index-architecture-detail.md#what-an-overview-describes) names for it.
+**An overview's restatements.** An `architecture.md` restates its own directory because [`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail) tells it to. [`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views`](/specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md#materialized-views) says neither an overview nor a diagram is a second home. So those restatements are no findings. See example [`§ Where a Rule Lives § Example of reporting an overview for summarizing its own tree`](#example-of-reporting-an-overview-for-summarizing-its-own-tree). Two restatements are still findings, and are easy to miss while the rest are set aside. One is an `architecture.md` that repeats itself. The other is one that restates something outside both its own tree and what [`specs/methodology/spec-placement/index-architecture-detail.md § What an Overview Describes`](/specs/methodology/spec-placement/index-architecture-detail.md#what-an-overview-describes) names for it.
 
 **The fix.** Where a duplicate is real, the test of [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact) chooses the home. That section also places a rule several places use. The other copies become citations. [`specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed`](/specs/methodology/sourcing-and-citation/which-citations-are-allowed.md#which-citations-are-allowed) forbids some citations, as it does for an application spec restating a methodology rule. There the restatement is cut back to the spec's own content.
+
+### Example of restating a table in prose
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** restating-a-table-in-prose \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Keep the table as the sole statement of its rule. \
+    **Warning Sign:** The new fact makes the repeated rule read like a continuation. \
+    **Consequence:** A later edit can change one copy and leave the other stale.
+
+#### Specimen
+
+The paragraph repeats the table’s rule while adding another fact.
+
+### Example of reporting an overview for summarizing its own tree
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** reporting-an-overview-for-summarizing-its-own-tree \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Check the allowed scope of an overview before reporting repetition. \
+    **Warning Sign:** The finding rests on the volume of restatement alone. \
+    **Consequence:** The proposed fix would remove facts the overview must convey.
+
+#### Specimen
+
+A reviewer reports an overview for restating half its directory. Every fact summarized belongs to its tree.

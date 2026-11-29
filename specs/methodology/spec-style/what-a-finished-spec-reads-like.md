@@ -9,10 +9,55 @@ Content that only makes sense to someone present for the discussion that produce
 
 | Pattern | Example | Instead |
 |---|---|---|
-| Meta-commentary about the act of writing | "worth stating plainly," "worth being explicit about," "a principle worth stating rather than leaving implicit" | state the principle, without narrating the decision to state it |
-| Arguing against an alternative the document never proposed | defining a chosen approach by contrast with a technology mentioned nowhere else | state what was chosen and why it is right, on its own terms |
-| Referencing the document's own revision history | "as discussed," "this corrects an earlier version," "now formalized," "the same way the current one did" | a spec has one state, the current one |
-| Hedged framing left over from drafting | "for now," "at this point," attached to a settled decision | state a final decision as final, and record a genuinely open one as an open question ([`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question)) instead of hedging it inside settled prose |
+| Meta-commentary about the act of writing | "worth stating plainly,", "worth being explicit about,", "a principle worth stating rather than leaving implicit" | state the principle, without narrating the decision to state it. See example [`§ What a Finished Spec Reads Like § Example of announcing that a principle is worth stating`](#example-of-announcing-that-a-principle-is-worth-stating). |
+| Arguing against an alternative the document never proposed | none | state what was chosen and why it is right, on its own terms. See example [`§ Trade-offs Are Not Journey Language § Example of rejecting an unmentioned technology`](#example-of-rejecting-an-unmentioned-technology). |
+| Referencing the document's own revision history | "as discussed,", "this corrects an earlier version,", "now formalized,", "the same way the current one did" | a spec has one state, the current one. See example [`§ What a Finished Spec Reads Like § Example of referring to a drafting discussion`](#example-of-referring-to-a-drafting-discussion). |
+| Hedged framing left over from drafting | "for now,", "at this point," | state a final decision as final, and record a genuinely open one as an open question ([`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question)) instead of hedging it inside settled prose. See example [`§ What a Finished Spec Reads Like § Example of hedging a settled decision`](#example-of-hedging-a-settled-decision). |
+
+### Example of announcing that a principle is worth stating
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** narrated-principle \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** The spec states its principle directly. \
+    **Warning Sign:** The opening comments on the act of writing. \
+    **Consequence:** Readers must pass through the author’s commentary to reach the rule.
+
+#### Specimen
+
+A sentence starts with "worth stating plainly" before stating the principle.
+
+### Example of referring to a drafting discussion
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** draft-history-in-the-spec \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** A settled decision can be read by someone who saw no earlier draft. \
+    **Warning Sign:** The words presuppose a discussion unavailable to a new reader. \
+    **Consequence:** A reader cannot tell what earlier agreement the text relies on.
+
+#### Specimen
+
+The sentence opens with "as discussed".
+
+### Example of hedging a settled decision
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** hedged-decision \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** A settled decision reads as settled. \
+    **Warning Sign:** The qualifier suggests an unrecorded future change. \
+    **Consequence:** A reader cannot distinguish the adopted rule from an open question.
+
+#### Specimen
+
+The passage attaches "for now" to an adopted decision.
 
 ## Trade-offs Are Not Journey Language
 
@@ -24,4 +69,45 @@ Content that only makes sense to someone present for the discussion that produce
 
 It fails when it makes sense only to someone who watched the alternative get proposed and rejected.
 
-Choosing a star schema over a snowflake schema passes: the reasoning transfers to the next schema decision. Choosing a DAG over a State Machine for an acyclic process passes for the same reason. Ruling out a technology the document never otherwise mentions fails: nothing in the document gave a cold reader anything to reject.
+See example [`§ Trade-offs Are Not Journey Language § Example of a comparison that transfers to a new schema decision`](#example-of-a-comparison-that-transfers-to-a-new-schema-decision). See example [`§ Trade-offs Are Not Journey Language § Example of choosing a DAG for an acyclic process`](#example-of-choosing-a-dag-for-an-acyclic-process). See example [`§ Trade-offs Are Not Journey Language § Example of rejecting an unmentioned technology`](#example-of-rejecting-an-unmentioned-technology).
+
+### Example of a comparison that transfers to a new schema decision
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** transferable-schema-comparison \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** A comparison explains a choice the reader can make in another design.
+
+#### Specimen
+
+The sales report groups transactions by product category. In the star schema, one join from a sale to its product supplies the category. A snowflake puts category in a separate table and requires another join. The reporting team chooses the star because category changes rarely and every report needs it. A team that updates a shared category hierarchy frequently can weigh the repeated attributes differently.
+
+### Example of choosing a DAG for an acyclic process
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** dag-for-an-acyclic-process \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** A comparison uses a property of the process to explain the model choice.
+
+#### Specimen
+
+A DAG shows the dependencies of an acyclic process. Comparing it with a State Machine explains a decision that recurs elsewhere.
+
+### Example of rejecting an unmentioned technology
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** unsupported-rejection \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** A comparison addresses an alternative the document gives its reader reason to consider. \
+    **Warning Sign:** The rejection is the reader’s first encounter with that alternative. \
+    **Consequence:** The comparison relies on a discussion the reader did not see.
+
+#### Specimen
+
+The document excludes a technology it has never introduced.

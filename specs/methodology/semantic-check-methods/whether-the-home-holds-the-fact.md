@@ -1,6 +1,6 @@
 ## Whether the Home Holds the Fact
 
-This check reads whether a cited section still states what each passage citing it says it states, as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) requires. A citing passage says "X is governed there". The check asks whether X is there. The check also looks for a bare citation that needed more.
+This check reads whether a cited section still states what each passage citing it says it states, as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) requires. See example [`§ Whether the Home Holds the Fact § Example of testing an attribution against its source`](#example-of-testing-an-attribution-against-its-source). The check also looks for a bare citation that needed more.
 
 **Why it gets left out.** This check finds the most and is the easiest to skip, because every sign of the defect looks fine. The heading exists. The citing passage reads as correct, because it says what it means. The cited section reads as correct, because a missing sentence does not show. The defect exists only in the gap between two files that are each clean on their own.
 
@@ -20,3 +20,16 @@ This check reads whether a cited section still states what each passage citing i
 - **A fact with no home anywhere.** A mechanism is specified on the technical side, a scenario asserts it, every file assumes it, and no product section states it. [`specs/methodology/spec-placement/product-or-technical.md § Product or Technical`](/specs/methodology/spec-placement/product-or-technical.md#product-or-technical) says what the product side states. This check finds the gap because a citation went looking for the fact.
 
 A cited section that never states the rule, and one that states it differently, are the common shapes.
+
+### Example of testing an attribution against its source
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** testing-an-attribution-against-its-source \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Open the exact destination and verify the attributed fact.
+
+#### Specimen
+
+The passage says "X is governed there". The reviewer opens the cited section and checks whether it actually states X.

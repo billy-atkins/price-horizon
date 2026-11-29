@@ -2,7 +2,7 @@
 
 The canon adopts an outside standard where an agent or a software engineer already knows it from training or experience, so a form or a meaning the canon relies on reads without the canon teaching it. A standard is registered where a rule adopts it, or maps the rule's own forms onto it, for something an author writes or an agent reads by. It is registered once, as a record of this type in [`specs/methodology/external-references.md § External References`](/specs/methodology/external-references.md#external-references). The record pins the standard to the version or revision the canon relies on, so what the canon means holds still as the standard moves on, and an author reaching for the name finds the one text it means.
 
-**What is not registered.** A digest or an encoding a script computes, as SHA-256 and UTF-8, is named in the rule using it. A convention no one publishes is defined in the canon, as kebab-case is once ([`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion)). A standard a registered one adopts in turn, as GFM extends CommonMark, is covered by the registered standard's record. A tool or a product is not registered where a rule names it only as an example of what one of the rule's forms maps onto.
+**What is not registered.** A digest or an encoding a script computes, is named in the rule using it. See example [`§ External Reference § Example of naming a digest and an encoding`](#example-of-naming-a-digest-and-an-encoding). A convention no one publishes is defined in the canon. See example [`§ External Reference § Example of defining a local naming convention`](#example-of-defining-a-local-naming-convention). A standard a registered one adopts in turn, is covered by the registered standard's record. See example [`§ External Reference § Example of following a registered standard’s dependency`](#example-of-following-a-registered-standards-dependency). A tool or a product is not registered where a rule names it only as an example of what one of the rule's forms maps onto.
 
 **Citing it.** The section whose rule adopts a registered standard, or maps onto it, cites the standard's record where it first names the standard. It states no version or link of its own, so the record is the one home of both ([`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact)). A section using that rule's forms relies on the rule. Where it needs a citation, it cites the rule's section, not the record. The section whose rule adopts or maps onto the standard maps each departure from it as [`§ External Reference § A Mapping onto a Standard`](#a-mapping-onto-a-standard) has it, since the standard's own text cannot tell a reader that. Where the standard's text is free to read, the standard is cited for the rest, and for what the section's forms mean where the section is silent. Where it is paid, the section states in its own words everything the canon relies on, quoting none of the standard's text, and cites the standard's record alone, so a reader recognizes it by the name and version the record gives. A paid standard the canon relies on as a lookup, a dictionary or a code list, is cited for its entries, which a reader looks up, its text never quoted. Everything the canon means is then readable in the project or in a free standard, by a person and an agent alike. A section naming an element of a registered standard writes it in the standard's own casing and terms. A mention of one of the standard's classes writes the class's name, as CallBehaviorAction. A property, or a concept the standard describes only in prose, is written in the standard's own words, as run-to-completion. An agent or an engineer then recognizes it, and finds it in the standard verbatim.
 
@@ -62,3 +62,42 @@ A need whose parts fit different standards takes each part's form by its own row
 **Deliberate.** A reader applies a departure as the canon's rule, never as an error to bring back to the standard, and it changes only by its reason judged again. Its Departs For says which reason it is. `the standard's gap`: the standard lacks what the canon needs, which a later version or another standard may supply. `the canon's form`: the departure follows from how the canon writes a spec, as a table wiring no pins does, which no standard's version changes. `no need yet`: no spec here needs the part, which a need arising changes.
 
 **Judged again.** Whenever the canon moves a registered standard's version, or registers a standard, each row whose Departs For holds `the standard's gap` is judged again against that standard. Where it now supplies what the row's Why says the canon needed, the departure is dropped and that standard's form taken, as [`§ External Reference § Which Form a Need Takes`](#which-form-a-need-takes) has a need's form chosen. The judgment of each row is recorded in the design that moves or registers the standard.
+
+### Example of naming a digest and an encoding
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** naming-a-digest-and-an-encoding \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Name these operations in the rule that uses them.
+
+#### Specimen
+
+The script computes SHA-256 over UTF-8 bytes. Its rule names both.
+
+### Example of defining a local naming convention
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** defining-a-local-naming-convention \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Define an unpublished convention in the canon.
+
+#### Specimen
+
+The project defines kebab-case in [`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion).
+
+### Example of following a registered standard’s dependency
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** following-a-registered-standard-s-dependency \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Use the registered standard to cover the one it adopts.
+
+#### Specimen
+
+GFM extends CommonMark. Registering GFM covers that dependency.

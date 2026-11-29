@@ -13,17 +13,43 @@ Wiring exists because the specs stop where more detail would no longer improve t
 
 Governed code names each spec it carries out or checks with app-spec annotations. Each is a spec annotation holding the tag `@app-spec`, in the form [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#citing-from-code) gives:
 
+See example [`§ Citing the Specs From Code § Example of annotating a unit that implements several specifications`](#example-of-annotating-a-unit-that-implements-several-specifications).
+
+**What it cites.** A product spec or a technical spec, or a section of one, as [`specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed`](/specs/methodology/sourcing-and-citation/which-citations-are-allowed.md#which-citations-are-allowed) permits code.
+
+**Cited no higher than needed.** The annotations are the narrowest citations that together state all of what the unit carries out or checks. For each part, that is the deepest section holding it. Where the unit carries out a whole file, it is the whole file. See example [`§ Citing the Specs From Code § Example of citing a complete data model`](#example-of-citing-a-complete-data-model). A citation above what is needed claims the unit carries out more than it does. One below it leaves part of what governs the unit uncited.
+
+**Where it sits.** The annotations sit above everything belonging to the smallest unit whose behavior carries out or checks the cited spec, or its part of it. That includes the unit's documentation comment, decorators, attributes and annotations. The unit is a function, a method, a class, or a module. A module's annotations open its file, after whatever the language or its tools require first, such as a shebang, a license header or a package clause. Where a language reads the comment directly above a unit as its documentation, as Go does, a blank line separates the annotations from the unit's own comment.
+
+### Example of annotating a unit that implements several specifications
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** annotating-a-unit-that-implements-several-specifications \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Cite the narrowest combination covering the whole unit.
+
+#### Specimen
+
 ```
 // @app-spec specs/application/product/example-domain/example.md § Example Capability
 // @app-spec specs/application/technical/example-data-model.md
 // @app-spec specs/application/technical/example-service/example.md § Parent § Child
 ```
 
-**What it cites.** A product spec or a technical spec, or a section of one, as [`specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed`](/specs/methodology/sourcing-and-citation/which-citations-are-allowed.md#which-citations-are-allowed) permits code.
+### Example of citing a complete data model
 
-**Cited no higher than needed.** The annotations are the narrowest citations that together state all of what the unit carries out or checks. For each part, that is the deepest section holding it. Where the unit carries out a whole file, it is the whole file, as a data repository class carrying out every entity of a data model file cites that file. A citation above what is needed claims the unit carries out more than it does. One below it leaves part of what governs the unit uncited.
+#### Example Introductions
 
-**Where it sits.** The annotations sit above everything belonging to the smallest unit whose behavior carries out or checks the cited spec, or its part of it. That includes the unit's documentation comment, decorators, attributes and annotations. The unit is a function, a method, a class, or a module. A module's annotations open its file, after whatever the language or its tools require first, such as a shebang, a license header or a package clause. Where a language reads the comment directly above a unit as its documentation, as Go does, a blank line separates the annotations from the unit's own comment.
+**Records:**
+  - **Name:** citing-a-complete-data-model \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Cite the file when the unit implements every entity it defines.
+
+#### Specimen
+
+A repository class implements every entity in the model. Its annotation names the whole data-model file.
 
 ## Changing Code
 

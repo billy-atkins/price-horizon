@@ -1,5 +1,16 @@
 ## Nightly Pricing Run
 
+### Example of reviewing prices with missing costs
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** nightly-pricing \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** A run either loads margins backed by a cost or reports why no load count is available.
+
+#### Worked Example
+
 A nightly pricing run, written whole as a file would hold it. Two extracts are free at once. A check of the margins they give has a timeout. A person makes a review only where a margin is flagged. A load waits for the check and the review. A report runs however the load ended, and the run tolerates the report's own failure:
 
 ```markdown
@@ -15,11 +26,11 @@ The nightly pricing run: prices and costs extracted, margins checked and reviewe
 | extract prices | `§ Price Extraction` | none | none | none | No |
 | extract costs | `§ Cost Extraction` | none | none | none | No |
 | check margins | `§ Margin Check` | extract prices, extract costs | none | @"PT30M" | No |
-| review flagged | none, leaving margins | check margins | some m in margins satisfies m.flagged? | none | No |
+| review flagged | none, leaving margins | check margins | some m in margins satisfies m.flagged? | @"PT2H" | No |
 | load | `§ Margin Load` | check margins, review flagged | none | none | No |
 | report | `§ Report Run` | load ended | none | none | Yes |
 
-Review flagged is the pricing analyst's: each flagged margin is confirmed or corrected in the margins list, done when the analyst marks the review complete.
+Review flagged is the pricing analyst's: the analyst resolves every missing or ambiguous cost and leaves exactly one numeric margin in each reviewed row before marking the review complete. The analyst completes the review only after resolving every flagged row. If the two-hour review window expires first, the review fails and the load is unreached.
 
 ## Price Extraction
 
@@ -74,7 +85,7 @@ Each sku's margin, flagged where it falls below the floor.
 
 | Step | Action |
 |---|---|
-| 1 | Set margins to for p in prices return {sku: p.sku, margin: p.price - costs[sku = p.sku][1].cost, flagged?: p.price - costs[sku = p.sku][1].cost < floor} |
+| 1 | Set margins to for p in prices return {sku: p.sku, margin values: if count(costs[sku = p.sku]) = 1 then [p.price - costs[sku = p.sku][1].cost] else [], flagged?: if count(costs[sku = p.sku]) = 1 then p.price - costs[sku = p.sku][1].cost < floor else true} |
 | 2 | End |
 
 ## Margin Load
@@ -92,8 +103,9 @@ The load of the reviewed margins, giving how many were written.
 
 | Step | Action |
 |---|---|
-| 1 | Set loaded to count(margins) |
-| 2 | End |
+| 1 | Write the reviewed margins to the price store for this run |
+| 2 | Set loaded to count(margins) |
+| 3 | End |
 
 ## Report Run
 
@@ -111,7 +123,7 @@ The run's report of what it loaded for the business date.
 
 | Step | Action |
 |---|---|
-| 1 | Set report to {loaded: loaded, for: business date} |
+| 1 | Set report to if loaded = null then {result: "no load count", for: business date} else {result: string(loaded), for: business date} |
 | 2 | End |
 
 ## Facts
@@ -142,15 +154,17 @@ The run's report of what it loaded for the business date.
     **Means:** the margin below which a sku is flagged
 
   - **Name:** margins \
-    **Type:** list<context<sku: string, margin: number, flagged?: boolean>> \
-    **Means:** each sku's margin, flagged where it is below the floor, as the review left it
+    **Type:** list<context<sku: string, margin values: list<number>, flagged?: boolean>> \
+    **Means:** each sku’s margin values, empty when the matching cost is missing or ambiguous and otherwise holding one numeric margin. A missing margin or a margin below the floor is flagged
 
   - **Name:** loaded \
     **Type:** number \
     **May Be Absent:** Yes \
-    **Means:** how many margins the load wrote, absent where the load failed
+    **Means:** how many margins this run wrote, initially absent and set only by a completed load
 
   - **Name:** report \
-    **Type:** context<loaded: number, for: date> \
+    **Type:** context<result: string, for: date> \
     **Means:** the run's report, what it loaded and the business date it priced
 ```
+
+With one price and no matching cost, the empty margin list flags the row for review. The analyst can supply the missing value, before the deadline. Otherwise the review times out, the load is unreached and its count stays absent. A completed load of zero margins reports zero. A failed load has no count.

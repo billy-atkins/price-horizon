@@ -1,5 +1,16 @@
 ## Inspection Reports
 
+### Example of recording defects in an inspection
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** inspection-reports \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** An inspection record contains the observations its form requires.
+
+#### Worked Example
+
 An inspection report's record type, a field holding one record of another type, a field holding a list of records, a nested record ending with a list of plain items, and a record holding two lists in the order its type gives them, each type declared once in a section of its own, written whole as a file would hold it:
 
 ```markdown

@@ -8,7 +8,7 @@ The set is bounded and approved. A new definition, whether a construct, an abstr
 
 ## Fields
 
-A field is written the same way wherever it appears, in a spec, a skill, a working file or a construct, so one reader reads every block of fields wherever it stands. It is a line opening with its key in bold, the colon inside the bold, then a space and its value: `**{Field Label}:** {value}`, with each part in braces replaced. A line opening a field's key is one whose first characters after its indentation are a field's key, so a record's first line, which opens with a list marker, is none. The hyphen and any indentation before the key are no part of the field. A lead-in closes on a period instead ([`specs/methodology/spec-style/markdown.md § Bold Lead-ins`](/specs/methodology/spec-style/markdown.md#bold-lead-ins)).
+A field is written the same way wherever it appears, in a spec, a skill, a working file or a construct, so one reader reads every block of fields wherever it stands. It is a line opening with its key in bold, the colon inside the bold, then a space and its value: `**{Field Label}:** {value}`, with each part in braces replaced. A line opening a field's key is one whose first characters after its indentation are a field's key, so a record's first line, which opens with a list marker, is none. The hyphen and any indentation before the key are no part of the field. A lead-in closes on a period instead ([`specs/methodology/spec-style/markdown.md § Bold Lead-ins`](/specs/methodology/spec-style/markdown.md#bold-lead-ins)). See example [`§ Fields § Example of using digits in a field label`](#example-of-using-digits-in-a-field-label).
 
 **Key.** A field's key is one that the form defining the field declares, so a reader or a script looks a field up by a name it already knows. An unknown key is an error, not a new field. A field appears only where the form declaring its key places it. A key means what its form defines. Two forms may declare the same key, as a design document and a follow-up each declare a Status, or a fact and a steering decision each declare a Type. Each such field is read by the form whose field it is. A field's key is a field label, as `Sign-off` or `Default Value` is, so it stays plain and matches exactly wherever it is written.
 
@@ -34,6 +34,19 @@ A field is written the same way wherever it appears, in a spec, a skill, a worki
 ### A Nested Construct
 
 A field whose Holds cites this section may hold a construct of its own, nested beneath its text. The construct stands in a block after the field's text and one blank line, each of its lines indented two spaces beyond the field's key. The block opens with the construct's `**Construct:**` field and ends with its last table, as [`§ Defining Constructs § Declaring a Construct`](#declaring-a-construct) has a construct's block end. The field's value ends at the blank line before the block, so the construct is no part of the field's text. The construct is read as the field's own. A field in that block opening with any other key is read as a field of the record holding the block, and so as one the record's type does not declare. A block nested beneath any other field is an error.
+
+### Example of using digits in a field label
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** numeric-field-label \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Accept a later word made of digits.
+
+#### Specimen
+
+The field label `RFC 5545` has a capitalized first word and a numerical second word.
 
 ## Defining Constructs
 
@@ -142,7 +155,7 @@ A fact's name is words separated by single spaces. Each word opens with a letter
 | May Be Absent | no | no | No | "Yes", "No" | whether it may have no value |
 | Means | no | yes | | text | what the fact is |
 
-**Worked examples.** Facts sections written whole, as a file would hold them, are in `specs/methodology/examples/construct/fact/`.
+**Worked examples.** Facts sections written whole, as a file would hold them, are in `specs/methodology/examples/construct/fact/`. See example [`specs/methodology/examples/construct/fact/basket-facts.md § Basket Facts § Example of declaring basket values`](/specs/methodology/examples/construct/fact/basket-facts.md#example-of-declaring-basket-values).
 
 **Checks.** A Facts record is reported where any of these hold. Its other fields are judged against its Type only once its Type is a type FEEL names, as DMN reads an item definition's type before what constrains it (DMN 7.3.3):
 - its name is no fact's name, the rule on a word FEEL keeps aside, or, a boolean fact's, asks no question, the canon's narrowing of the names FEEL takes (DMN 10.3.1.2);
@@ -210,7 +223,35 @@ An Extends citing no construct, or one of another kind, is reported. So is a con
 
 **Description.** A construct's section opens with prose saying what the construct models, before its `**Construct:**` field. The prose is written for a reader meeting the construct for the first time, so the specs carry what documentation drawn from them tells the people using the system. A record type's description is the same prose, before its declaration.
 
-**Name.** The heading of the section holding a construct is the construct's name, which its citations and its readers use. It names a thing, as `Payroll Run`, or asks the question the construct answers, never an activity, as `Running payroll`. A section titled for an activity gives its construct a subsection named for what the construct is, as [`§ Defining Constructs § Declaring a Construct`](#declaring-a-construct) gives its Fact. A section titled for a thing or a question, as [`§ When to Use Which`](#when-to-use-which) is, holds its construct itself. Not every construct is named: a form recognized by its shape, as a Basic Table is, names nothing. A definition's own guidance for naming its instances is optional. It is given only where the construct has guidance of its own, and otherwise the definition's instances are left to this paragraph. This paragraph guides the names of a construct's instances, so a definition no instance declares, an abstract definition or an interface, gives no such guidance. Its own name is guided by [`§ Defining Constructs § References and Names`](#references-and-names).
+**Name.** The heading of the section holding a construct is the construct's name, which its citations and its readers use. It names a thing or asks the question the construct answers. See example [`§ Constructs § Declared Construct § Example of naming a payroll construct`](#example-of-naming-a-payroll-construct). See example [`§ Constructs § Declared Construct § Example of naming a construct for an activity`](#example-of-naming-a-construct-for-an-activity). A section titled for an activity gives its construct a subsection named for what the construct is, as [`§ Defining Constructs § Declaring a Construct`](#declaring-a-construct) gives its Fact. A section titled for a thing or a question, as [`§ When to Use Which`](#when-to-use-which) is, holds its construct itself. Not every construct is named: a form recognized by its shape, as a Basic Table is, names nothing. A definition's own guidance for naming its instances is optional. It is given only where the construct has guidance of its own, and otherwise the definition's instances are left to this paragraph. This paragraph guides the names of a construct's instances, so a definition no instance declares, an abstract definition or an interface, gives no such guidance. Its own name is guided by [`§ Defining Constructs § References and Names`](#references-and-names).
+
+#### Example of naming a payroll construct
+
+##### Example Introductions
+
+**Records:**
+  - **Name:** naming-a-payroll-construct \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Name the construct for the thing it models.
+
+##### Specimen
+
+`Payroll Run` names a single run.
+
+#### Example of naming a construct for an activity
+
+##### Example Introductions
+
+**Records:**
+  - **Name:** naming-a-construct-for-an-activity \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Name the modeled thing or the question it answers. \
+    **Warning Sign:** The heading describes work in progress. \
+    **Consequence:** The reader cannot tell what construct the section defines.
+
+##### Specimen
+
+`Running payroll` names an activity.
 
 ### Ordered Construct
 
@@ -432,7 +473,18 @@ Each condition column tests one fact. Its header names the fact, as [`§ Definin
 
 #### A Tree of Questions
 
-A decision whose later conditions make sense only once an earlier one has been answered a certain way is a First table. The rows stand in the order the questions are asked. A condition a row never asks is `-` in it (DMN 8.2.8). A condition that means one thing under one earlier answer and another thing under another is a column for each meaning. A path that is a decision of its own, asked elsewhere too, is a table of its own. That table is read by Reads. This is the relational way: normalization splits a wide table into related tables, so what would repeat is stored once. For example, a support ticket is routed by its severity, then by whether a known fix matches it, then by its plan:
+A decision whose later conditions make sense only once an earlier one has been answered a certain way is a First table. The rows stand in the order the questions are asked. A condition a row never asks is `-` in it (DMN 8.2.8). A condition that means one thing under one earlier answer and another thing under another is a column for each meaning. A path that is a decision of its own, asked elsewhere too, is a table of its own. That table is read by Reads. This is the relational way: normalization splits a wide table into related tables, so what would repeat is stored once. See example [`§ Constructs § Decision Table § A Tree of Questions § Example of routing a support ticket`](#example-of-routing-a-support-ticket).
+
+##### Example of routing a support ticket
+
+###### Example Introductions
+
+**Records:**
+  - **Name:** routing-a-support-ticket \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Use the first matching row and skip later questions once a route is known.
+
+###### Specimen
 
 ```markdown
 ## Ticket Route
@@ -516,7 +568,7 @@ Facts pass between tasks by name. A task's work, and its guard, read what the fi
 
 **What is no DAG.** A process that waits within a task's work on anything but that task's completion is a State Machine, whose trigger is the wait. A process that repeats a step on a condition or branches into different downstream handling, with no wait, is a State Machine or an Algorithm, as [`§ When to Use Which`](#when-to-use-which) chooses. The same work once per item of a list is an Algorithm's loop `at once` ([`§ Constructs § Algorithm`](#algorithm)), gathering what each pass gives. Where a DAG holds such work, a task's work is that Algorithm. A process whose tasks or their order are configured as data is an Algorithm over the configuration, its loop taking each configured task in turn. A configuration shipped with the system is an instance, data, never a DAG.
 
-**Worked examples.** DAGs written whole, as a file would hold them, are in `specs/methodology/examples/construct/dag/`.
+**Worked examples.** DAGs written whole, as a file would hold them, are in `specs/methodology/examples/construct/dag/`. See example [`specs/methodology/examples/construct/dag/nightly-pricing.md § Nightly Pricing Run § Example of reviewing prices with missing costs`](/specs/methodology/examples/construct/dag/nightly-pricing.md#example-of-reviewing-prices-with-missing-costs).
 
 **Name.** A DAG is named for its process as a thing, `Nightly Pricing`, never for an activity, `Extract Prices`.
 
@@ -660,7 +712,7 @@ What a State Machine expresses beyond a move its trigger alone decides:
 
 Every fork is closed by one join, from states its branches reach, and a join closes one fork.
 
-**Worked examples.** State Machines written whole, as a file would hold them, are in `specs/methodology/examples/construct/state-machine/`.
+**Worked examples.** State Machines written whole, as a file would hold them, are in `specs/methodology/examples/construct/state-machine/`. See example [`specs/methodology/examples/construct/state-machine/parcel.md § Parcel Journey § Example of a hold blocking parcel dispatch`](/specs/methodology/examples/construct/state-machine/parcel.md#example-of-a-hold-blocking-parcel-dispatch).
 
 **Name.** A State Machine is named for the entity it follows, `Work Order`.
 
@@ -746,7 +798,7 @@ A State Machine means what UML's StateMachine means for what the machine's table
 - **Something done.** An action of an actor, a message from another system, or a periodic job's run, as a user approving or a payment arriving. What it carries, as a payment's amount, is a fact its occurrence sets. That fact is declared in a Facts section. The transition's guard may test it. A delayed message whose time is fixed when it is sent is something done. It is written as the message.
 - **A part reached, or a state entered.** Another construct's part completing, or another machine's state being entered. It is written as the part's citation and `is reached` or `is entered`. It is a trigger in words ([`§ Constructs § State Machine`](#state-machine)). Two machines may each be triggered by the other's. Another machine's state is cited. A state of another instance of the same machine is named by its identifier, as a part within its own section is. Either is followed by its instance after `of` where the instance matters, as `active of another sale of its loan is entered`.
 - **A condition becoming true.** Written `when {condition}`, a FEEL boolean expression over the facts, as `when balance <= 0`, UML's notation for a ChangeEvent with its expression in FEEL (UML 13.3.4). Taken the moment the condition goes from false to true, never while it stays true, as a balance reaching zero. A condition that is `null` is not true. So one going from `null` to `true` becomes true. A condition already true as its state is entered is taken at once, within the bound [`§ Constructs § State Machine § What It Means § One Occurrence at a Time`](#one-occurrence-at-a-time) sets on one occurrence's step. This departs from UML ([`§ Constructs § State Machine § What It Means [UML Elements.UML: ChangeEvent]`](#what-it-means-1)). A condition ceasing, going from true to false or to `null`, is written `when not(({condition}) = true)`. [`§ Time`](#time) says what clock a condition reads.
-- **Time passing.** Either relative, written `after {duration}`, a FEEL duration, as `after @"P30D"` or `after hold limit`, or an absolute instant, written `at {instant}`, a FEEL date or date and time, as `at due date + @"P30D"`, UML's notation for a TimeEvent with its expression in FEEL (UML 13.3.4). Relative time is counted from entering the state the transition leaves, even where the machine waited elsewhere first. An amount of zero or less is taken at once, as [`§ Constructs § State Machine § What It Means § One Occurrence at a Time`](#one-occurrence-at-a-time) bounds it, and one that is `null` never. [`§ Time`](#time) says what clock each reads, and `specs/methodology/examples/time/trigger/` shows each kind of time trigger at work.
+- **Time passing.** Either relative, written `after {duration}`, a FEEL duration, as `after @"P30D"` or `after hold limit`, or an absolute instant, written `at {instant}`, a FEEL date or date and time, as `at due date + @"P30D"`, UML's notation for a TimeEvent with its expression in FEEL (UML 13.3.4). Relative time is counted from entering the state the transition leaves, even where the machine waited elsewhere first. An amount of zero or less is taken at once, as [`§ Constructs § State Machine § What It Means § One Occurrence at a Time`](#one-occurrence-at-a-time) bounds it, and one that is `null` never. [`§ Time`](#time) says what clock each reads, and `specs/methodology/examples/time/trigger/` shows each kind of time trigger at work. See example [`specs/methodology/examples/time/trigger/installment-overdue.md § Installment Overdue § Example of moving an installment into collection`](/specs/methodology/examples/time/trigger/installment-overdue.md#example-of-moving-an-installment-into-collection).
 
 **A guard.** A guard is tested when its trigger happens, or when its state's work is done, against the facts as they then stand. A transition whose guard does not hold is no transition at all for that occurrence. A transition with no guard has one that is always true. A guard may test any fact about the entity or another, another entity's recorded status among them, as `loan status = "closed"`, a terminal state's name included. The state a machine governs is left by which terminal state that machine reached. A guard tests that by `exit` alone, as `exit = "approved"`. The value of `exit` is that terminal state's name.
 
@@ -870,22 +922,7 @@ The function a step calls is a fact its file's Facts section declares or its Inp
 - **A function a computation sets.** FEEL's own function value, `Set {name} to function({parameters}) {expression}`, as `Set lowest to function(xs) xs[number = min(xs.number)][1]`. It is named within the Algorithm alone.
 - **An operation giving a changed value.** Of what it is given, as `mapping added(transaction, installment.number, component, portion)`, a step writing what it gives back to a fact.
 
-A computation another construct specifies is never a function: it is run. For example, a Facts record and an Algorithm reading it:
-
-```markdown
-- **Name:** fully paid \
-  **Type:** function<context> -> boolean \
-  **Derivation:** function(period) period.emi + period.credited amounts = period.paid principal + period.paid interest \
-  **Means:** whether a repayment period is fully paid
-
-| Step | Action |
-|---|---|
-| 1 | Set period.emi to period.paid principal + period.paid interest - period.credited amounts |
-| 2 | Set settled? to fully paid(period) |
-| 3 | End |
-```
-
-Step 2 reads the EMI step 1 set, where `period.fully paid` would give what was true before it.
+A computation another construct specifies is never a function: it is run. See example [`§ Constructs § Algorithm § Example of recomputing the settlement predicate`](#example-of-recomputing-the-settlement-predicate). See example [`§ Constructs § Algorithm § Example of reading a stale settlement flag`](#example-of-reading-a-stale-settlement-flag).
 
 **Expressions.** A computation's expression, a comparison's condition, a loop's list and its order, a run's argument and a Terminates cell are FEEL ([`specs/methodology/expressions.md § Expressions § FEEL`](/specs/methodology/expressions.md#feel)). Each is judged with the facts the step may name in scope. The checks decide of each expression:
 - its form;
@@ -919,7 +956,7 @@ An Algorithm is authored as a numbered table of steps, its columns each headed b
 
 **Order.** A result that could depend on an order states the order, as the Order field has it ([`§ Constructs § Ordered Construct`](#ordered-construct)). A loop's order is stated with its ties broken. A remainder's share is given by the order that takes it.
 
-**Worked examples.** Algorithms written whole, as a file would hold them, are in `specs/methodology/examples/construct/algorithm/`.
+**Worked examples.** Algorithms written whole, as a file would hold them, are in `specs/methodology/examples/construct/algorithm/`. See example [`specs/methodology/examples/construct/algorithm/installments.md § Installment Schedule § Example of calculating the unpaid installment total`](/specs/methodology/examples/construct/algorithm/installments.md#example-of-calculating-the-unpaid-installment-total).
 
 **Name.** An Algorithm is named for its process as a thing, `Report Assembly`, never for an activity, `Running payroll`.
 
@@ -1024,6 +1061,47 @@ The mapping from UML's Activity to the Algorithm:
 | InterruptibleActivityRegion and ActivityPartition | 15.6.3 | not written by an Algorithm's table: a task's timeout writes the region in a DAG's table ([`§ Constructs § DAG § What It Means`](#what-it-means)) | the canon's form | a timeout bounds a task's work, which a DAG schedules, and an Algorithm's steps compute and wait for nothing |
 | stream, and ObjectFlow other than a named fact | 13.2, 16.12.3, 15.2.3.4 | not written: a fact passes between steps by its name | the canon's form | a fact named once is what a check follows from step to step, where flows between pins are drawn, which a table does not do |
 
+#### Example of recomputing the settlement predicate
+
+##### Example Introductions
+
+**Records:**
+  - **Name:** recomputing-the-settlement-predicate \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Read the changed period through the function after updating its EMI.
+
+##### Specimen
+
+```markdown
+- **Name:** fully paid \
+  **Type:** function<context> -> boolean \
+  **Derivation:** function(period) period.emi + period.credited amounts = period.paid principal + period.paid interest \
+  **Means:** whether a repayment period is fully paid
+
+| Step | Action |
+|---|---|
+| 1 | Set period.emi to period.paid principal + period.paid interest - period.credited amounts |
+| 2 | Set settled? to fully paid(period) |
+| 3 | End |
+```
+
+The call in step 2 reads the EMI set in step 1.
+
+#### Example of reading a stale settlement flag
+
+##### Example Introductions
+
+**Records:**
+  - **Name:** reading-a-stale-settlement-flag \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Call the function with the updated period. \
+    **Warning Sign:** Step 2 reads a stored flag after changing one of its inputs. \
+    **Consequence:** The decision can use the old settlement status.
+
+##### Specimen
+
+`period.fully paid` still holds the value calculated before the EMI changed.
+
 ### Constraint
 
 A rule that must hold of a system's facts, independent of any single decision point or process step: an invariant on the state or output of something else, or a condition an operation requires as it begins or guarantees once it ends. Written so, what must hold and what keeps it are stated, and a rule nothing keeps is recorded rather than hidden. It is UML's Constraint ([`specs/methodology/external-references.md § External References [Name: UML]`](/specs/methodology/external-references.md#external-references)), adopted whole. It is written as a table of rules. Each rule is a FEEL boolean. It has no tie to any language or engine. [`§ Constructs § Constraint § What It Means`](#what-it-means-3) states what UML means for what the table writes, and names what the canon adds to UML.
@@ -1062,7 +1140,7 @@ A Constraint is authored as a table, its columns each headed by a field label:
 
 **An approximation.** A rule bounding an approximation states the bound as the rule, `abs({computed} - {intended}) <= {tolerance}`. It is Enforced By the step that approximates.
 
-**Worked examples.** Constraints written whole, as a file would hold them, are in `specs/methodology/examples/construct/constraint/`.
+**Worked examples.** Constraints written whole, as a file would hold them, are in `specs/methodology/examples/construct/constraint/`. See example [`specs/methodology/examples/construct/constraint/installment-settlement.md § Installment Settlement § Example of settling a payment up to the amount due`](/specs/methodology/examples/construct/constraint/installment-settlement.md#example-of-settling-a-payment-up-to-the-amount-due). See example [`specs/methodology/examples/construct/constraint/installment-settlement.md § Installment Settlement § Example of relying on a nightly total after settlement`](/specs/methodology/examples/construct/constraint/installment-settlement.md#example-of-relying-on-a-nightly-total-after-settlement).
 
 **Checks.** A Constraint is checked once, across files, with its citations resolved. A citation that resolves to nothing is a finding of the citation checks. Some questions are read, never decided by the script:
 - which part keeps a rule;
@@ -1188,7 +1266,7 @@ The section's fields are one block of fields ([`§ Fields`](#fields)), Records h
 
 **Why a list.** Records are not table rows, because an entry needs what a row cannot declare, as the question More than a row declares? in [`§ When to Use Which § A Table's Construct`](#a-tables-construct) has it. Records are not headings either. A heading's section admits any content and further headings, where a list item holding only its fields is bounded, so a reader and a script can tell where one record ends and whether it holds exactly its type's fields.
 
-**Worked examples.** Record types and their records written whole, as a file would hold them, are in `specs/methodology/examples/construct/record-form/`.
+**Worked examples.** Record types and their records written whole, as a file would hold them, are in `specs/methodology/examples/construct/record-form/`. See example [`specs/methodology/examples/construct/record-form/depot-assets.md § Depot Assets § Example of extending a depot asset type`](/specs/methodology/examples/construct/record-form/depot-assets.md#example-of-extending-a-depot-asset-type). See example [`specs/methodology/examples/construct/record-form/employees.md § Employees § Example of listing employees under their managers`](/specs/methodology/examples/construct/record-form/employees.md#example-of-listing-employees-under-their-managers). See example [`specs/methodology/examples/construct/record-form/inspection-reports.md § Inspection Reports § Example of recording defects in an inspection`](/specs/methodology/examples/construct/record-form/inspection-reports.md#example-of-recording-defects-in-an-inspection). See example [`specs/methodology/examples/construct/record-form/work-order-statuses.md § Work Order Statuses § Example of defining work order statuses`](/specs/methodology/examples/construct/record-form/work-order-statuses.md#example-of-defining-work-order-statuses).
 
 **Name.** A record type is named for the entity its records are, `Work Order Status`.
 
@@ -1246,11 +1324,11 @@ How a construct reads time, wherever a cell, a guard, a trigger or a step reads 
 
 **The value in force.** A value that changes from a date on, as a rate or a limit does, is a fact whose Type is a function of the instant, as `function<date> -> number`. It is read by a call naming its instant, `{value}({instant})`, as `penalty rate(business date)`. Its Derivation gives it from the facts holding its changes, or its Means says what system holds it. A construct reads it only by such a call, so the instant each value is read at is written where it is read. A rule changed from a date is one construct testing the period's date, not two.
 
-**A period a change falls within.** A construct computing over a period reads a value in force at the instants its rule fixes, and those reads say how the period is split. A value fixed for the whole period is read once, on the period's first day or its last, `{value}({period start})`, as `rate(period start)`. A value accruing day by day is read at each day of the period and the days' shares summed, an empty period accruing nothing, `if {end} > {start} then sum(for i in 0..({end} - {start}).days - 1 return {share}) else 0`, as `if period end > period start then sum(for i in 0..(period end - period start).days - 1 return balance * rate(period start + @"P1D" * i) / 365) else 0`. A value in force and a period's split are shown in `specs/methodology/examples/time/value-in-force/`.
+**A period a change falls within.** A construct computing over a period reads a value in force at the instants its rule fixes, and those reads say how the period is split. A value fixed for the whole period is read once, on the period's first day or its last, `{value}({period start})`, as `rate(period start)`. A value accruing day by day is read at each day of the period and the days' shares summed, an empty period accruing nothing, `if {end} > {start} then sum(for i in 0..({end} - {start}).days - 1 return {share}) else 0`, as `if period end > period start then sum(for i in 0..(period end - period start).days - 1 return balance * rate(period start + @"P1D" * i) / 365) else 0`. A value in force and a period's split are shown in `specs/methodology/examples/time/value-in-force/`. See example [`specs/methodology/examples/time/value-in-force/penalty-rate.md § Penalty Rate § Example of accruing a penalty across a rate change`](/specs/methodology/examples/time/value-in-force/penalty-rate.md#example-of-accruing-a-penalty-across-a-rate-change).
 
 **Backdated and withdrawn.** An instant computed from a fact follows the fact while the machine waits on it. The instant moves when the fact changes, and it is withdrawn when the fact is removed. This departs from UML, which leaves a TimeEvent fixed once activated ([`§ Constructs § State Machine § What It Means [UML Elements.UML: TimeEvent]`](#what-it-means-1)). A status that may change on past dates is derived from its facts each time it is read, never a machine's state.
 
-**Calendars.** Date and time arithmetic is FEEL's, in the Gregorian calendar ([`specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time`](/specs/methodology/expressions.md#arithmetic-and-time)), a month's end pinned as its row records ([`specs/methodology/expressions.md § Expressions § FEEL [DMN Elements.DMN: years and months duration]`](/specs/methodology/expressions.md#feel)). A date kept on its month's last day, a date moved to a business day and a date moved by a count of business days are the canon's functions, and a calendar of business days is a fact of the type they take, as `trading calendar` ([`specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions`](/specs/methodology/expressions.md#the-canons-functions)). Another calendar, as a fiscal one, is a named input. A length counting both its first and its last day is written with `+ 1`.
+**Calendars.** Date and time arithmetic is FEEL's, in the Gregorian calendar ([`specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time`](/specs/methodology/expressions.md#arithmetic-and-time)), a month's end pinned as its row records ([`specs/methodology/expressions.md § Expressions § FEEL [DMN Elements.DMN: years and months duration]`](/specs/methodology/expressions.md#feel)). A date kept on its month's last day, a date moved to a business day and a date moved by a count of business days are the canon's functions, and a calendar of business days is a fact of the type they take, as `trading calendar` ([`specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions`](/specs/methodology/expressions.md#the-canons-functions)). Another calendar, as a fiscal one, is a named input. A length counting both its first and its last day is written with `+ 1`. See example [`specs/methodology/examples/time/calendar/monthly-due-dates.md § Monthly Due Dates § Example of calculating a monthly due date series`](/specs/methodology/examples/time/calendar/monthly-due-dates.md#example-of-calculating-a-monthly-due-date-series). See example [`specs/methodology/examples/time/calendar/settlement-dates.md § Settlement Dates § Example of settling a trade across nonworking days`](/specs/methodology/examples/time/calendar/settlement-dates.md#example-of-settling-a-trade-across-nonworking-days).
 
 **An instant already past.** An absolute instant already past when its state is entered is taken at once, within the bound [`§ Constructs § State Machine § What It Means § One Occurrence at a Time`](#one-occurrence-at-a-time) sets on one occurrence's step. This departs from UML, which leaves the case unsaid ([`§ Constructs § State Machine § What It Means [UML Elements.UML: TimeEvent]`](#what-it-means-1)).
 
@@ -1284,7 +1362,7 @@ Choose the simplest construct that meets the need, by the questions this section
 | - | - | - | - | - | - | - | prose |
 
 What each question asks, each decided from the case's shape, and what tells it from the question after it:
-- **Decided by one fact?** The rule sends its cases to outcomes by one fact, to at most two of them, the fact's and its otherwise, as a claim paid on approval where its receipt is attached and held otherwise. Such a rule is prose, by the count this section sets. A list naming a set's values, each with what it means, is no rule and answers no.
+- **Decided by one fact?** The rule sends its cases to outcomes by one fact, to at most two of them, the fact's and its otherwise. See example [`§ When to Use Which § Example of deciding an approved claim from one fact`](#example-of-deciding-an-approved-claim-from-one-fact). Such a rule is prose, by the count this section sets. A list naming a set's values, each with what it means, is no rule and answers no.
 - **Claimed of every reachable state?** The rule is claimed true in every state the system can reach, whatever was done to reach it and whether or not the system keeps it, or claimed of one operation as it begins or ends. Such a rule is a Constraint, `always`, `before` or `after` ([`§ Constructs § Constraint`](#constraint)). A precondition is one, and a check the system makes of a request answers no, as [`§ Constructs § Decision Table § A Request Turned Away`](#a-request-turned-away) has them. A stored value claimed equal to what others give is one, a derivation. A value derived on demand, stored nowhere, is no construct's but a Facts record's Derivation where its expression chooses no case. Where its expression picks among cases, it takes a construct the questions after this one choose.
 - **An outcome from conditions alone?** The case's conditions alone pick its outcome among several, by no steps of the case's own, with nothing keeping a status between one case and the next, whether or not anything acts on the outcome. Such a case takes a Decision Table ([`§ Constructs § Decision Table`](#decision-table)), and what becomes of a request is one, as [`§ Constructs § Decision Table § A Request Turned Away`](#a-request-turned-away) has it. A condition that takes steps to find is an Algorithm's, and the table tests the Algorithm's result. An outcome that must act, consume a counter or correct a value, is the step of the Algorithm running the table: the table decides, and the step does.
 - **Tasks some of which run at once?** The case holds distinct units of work, each named, with what each waits for, some free to run at once, and every task considered on every run. Such a case takes a DAG. [`§ Constructs § DAG`](#dag) tells a DAG from an Algorithm's loop `at once`, from tables chained by Reads, from a process configured as data, and from a process that waits within a task.
@@ -1360,9 +1438,35 @@ Where a part's handoff to another construct is written, decided by the part and 
 | a Decision Table | another table's outcome, read as a condition | as a Reads item, as [`§ Constructs § Decision Table`](#decision-table) has it |
 | a Decision Table's computed outcome | a walk whose order changes it | the section of the Algorithm doing the walk cited in the cell, as [`§ Constructs § Decision Table`](#decision-table) has an outcome computed by a walk |
 
-The citation says what the part does. The part stays what its own construct makes it. A part of another construct being reached is a trigger, as a claim moves from under review to approved when a process's approval step is reached, where that process runs apart from the claim ([`§ Constructs § State Machine § What It Means`](#what-it-means-1), [`§ Constructs § State Machine § A Submachine State`](#a-submachine-state)). A Decision Table's choice among the moves a request may make reaches the machine as the fact the table gives, and the transition's guard tests that fact. An Algorithm cutting, ranking or reducing a table's hits runs the table under a policy taking every row a case matches, then works on the hits in the steps after. An Algorithm applying a table again to the input it altered is a loop stating why it ends. Where an Algorithm runs on successive parts of one quantity, a Constraint states what the parts' results owe the whole's. The step carrying one part's end into the next enforces that Constraint. A Constraint may bound what any construct produces ([`§ Constructs § Constraint`](#constraint)).
+The citation says what the part does. The part stays what its own construct makes it. A part of another construct being reached is a trigger when the other process runs independently ([`§ Constructs § State Machine § What It Means`](#what-it-means-1), [`§ Constructs § State Machine § A Submachine State`](#a-submachine-state)). A Decision Table's choice among the moves a request may make reaches the machine as the fact the table gives, and the transition's guard tests that fact. An Algorithm cutting, ranking or reducing a table's hits runs the table under a policy taking every row a case matches, then works on the hits in the steps after. An Algorithm applying a table again to the input it altered is a loop stating why it ends. Where an Algorithm runs on successive parts of one quantity, a Constraint states what the parts' results owe the whole's. The step carrying one part's end into the next enforces that Constraint. A Constraint may bound what any construct produces ([`§ Constructs § Constraint`](#constraint)). See example [`§ When to Use Which § Combining Constructs § Construct Handoff § Example of handing an approval event to a claim`](#example-of-handing-an-approval-event-to-a-claim).
 
-In an expense approval process, the step that routes a claim is a Decision Table over independent conditions: the claim's amount band, its category, and whether a receipt is attached. The step that works out the reimbursable total is an Algorithm: it sums the line items, applies each category's own cap, and deducts any advance already paid. A Constraint holds that the total is never negative, however far the caps and the advance deduction reduce it, enforced by that Algorithm's own step flooring the total at zero rather than left as an expectation. Use as many constructs as a spec needs, and never force one to do a job another is built for.
+ See example [`§ When to Use Which § Combining Constructs § Construct Handoff § Example of composing an expense reimbursement model`](#example-of-composing-an-expense-reimbursement-model). Use as many constructs as a spec needs, and never force one to do a job another is built for.
+
+##### Example of composing an expense reimbursement model
+
+###### Example Introductions
+
+**Records:**
+  - **Name:** composing-an-expense-reimbursement-model \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Use a separate construct for routing, calculation and the invariant.
+
+###### Specimen
+
+In an expense approval process, the step that routes a claim is a Decision Table over independent conditions: the claim's amount band, its category, and whether a receipt is attached. The step that works out the reimbursable total is an Algorithm: it sums the line items, applies each category's own cap, and deducts any advance already paid. A Constraint holds that the total is never negative, however far the caps and the advance deduction reduce it, enforced by that Algorithm's own step flooring the total at zero rather than left as an expectation.
+
+##### Example of handing an approval event to a claim
+
+###### Example Introductions
+
+**Records:**
+  - **Name:** handing-an-approval-event-to-a-claim \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Trigger the transition from the step reached by a separate process.
+
+###### Specimen
+
+When the approval step is reached, the claim moves from under review to approved.
 
 ### Logic Constructs
 
@@ -1378,6 +1482,19 @@ Each logic construct ([`specs/methodology/glossary/glossary.md`](/specs/methodol
 | [`§ Constructs § State Machine`](#state-machine) | each state's ways in and out, by its transitions, their triggers and their guards |
 | [`§ Constructs § Algorithm`](#algorithm) | its output, by its steps taken in turn |
 | [`§ Constructs § Constraint`](#constraint) | what must hold of the system's facts, in every state it can reach or as an operation begins or ends, by its rules together |
+
+### Example of deciding an approved claim from one fact
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** deciding-an-approved-claim-from-one-fact \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Use prose for a receipt condition with one outcome and its otherwise.
+
+#### Specimen
+
+Pay the approved claim when its receipt is attached. Otherwise hold it.
 
 ## Diagrams
 
