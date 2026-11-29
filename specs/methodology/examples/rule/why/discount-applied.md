@@ -1,6 +1,15 @@
 ## Discount Applied
 
-A First table holding why it is First, written whole as a file would hold it. Its `Why` field holds the facts of its own table that made that hit policy the better one:
+### Example of explaining discount precedence
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** discount-applied \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Explain why row order determines which discount applies when several qualify.
+
+#### Specimen
 
 ```markdown
 ## Discount Applied

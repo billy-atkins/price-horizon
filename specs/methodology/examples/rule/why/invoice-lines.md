@@ -1,6 +1,15 @@
 ## Invoice Lines
 
-A Constraint holding why its rule exists and the why of one of its rows, written whole as a file would hold it. Its `Why` field holds why the rule exists, and its table's closing `Why` column holds the why of the one row whose consequence is not evident:
+### Example of explaining invoice constraints
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** invoice-lines \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Distinguish the reason for the whole constraint from the reason for one row.
+
+#### Specimen
 
 ```markdown
 ## Invoice Lines

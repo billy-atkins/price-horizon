@@ -1,5 +1,16 @@
 ## Parcel Journey
 
+### Example of a hold blocking parcel dispatch
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** parcel \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** The parcel changes state only along the transitions its lifecycle permits.
+
+#### Worked Example
+
 A parcel's journey from draft to sent or voided, written whole as a file would hold it. A warehouse clerk packs the parcel and sends it. Sending is an exclusive choice on whether the parcel is on hold, and each move to sent runs an Algorithm as its effect. A held parcel is voided once its hold limit passes, and a purchase is voided by any occurrence of a class:
 
 ```markdown

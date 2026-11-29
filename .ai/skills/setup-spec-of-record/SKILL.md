@@ -33,4 +33,19 @@ A managed device may require IT to apply policy. When policy is already enabled,
 
 ## Why the checks run in the selected workspace
 
-An audited Windows checkout could create the parent directory but failed to reopen its 267-character result path. A version check alone could not reveal this. Likewise, finding a model file does not demonstrate offline inference, and collecting tests does not establish whether their process can invoke Git. The workspace check exercises each capability separately.
+A version check verifies the interpreter. The workspace check also tests result-file readback, offline inference and Git availability in the test process. See example `§ Why the checks run in the selected workspace § Example of a Windows workspace that cannot reopen a result`.
+
+### Example of a Windows workspace that cannot reopen a result
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** windows-result-readback \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** The selected Python process can create and reopen the required result path. \
+    **Warning Sign:** Directory creation succeeds while the result readback fails. \
+    **Consequence:** The search result is unavailable to the next step despite a successful version check.
+
+#### Specimen
+
+The audited checkout creates the parent directory, then fails when reopening the 267-character result path.

@@ -1,5 +1,16 @@
 ## Employees
 
+### Example of listing employees under their managers
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** employees \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Each employee can be identified from the fields the declaration designates.
+
+#### Worked Example
+
 An Employee type whose optional Direct Reports field holds a list of Employee records, the records of an Employees section nesting as a tree, each employee written once, beneath their manager, written whole as a file would hold it:
 
 ```markdown

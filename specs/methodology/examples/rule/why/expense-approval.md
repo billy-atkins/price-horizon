@@ -1,6 +1,15 @@
 ## Expense Approval
 
-A Decision Table whose rows state their why only where they need one, written whole as a file would hold it. Its annotation headed `Why` closes its table, filled only for the row whose amount does not show why it is routed as it is:
+### Example of explaining an expense approval row
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** expense-approval \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Give the entertainment row its reason and leave the self-explanatory rows blank.
+
+#### Specimen
 
 ```markdown
 ## Expense Approval

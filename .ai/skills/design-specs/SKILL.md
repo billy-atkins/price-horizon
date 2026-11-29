@@ -191,9 +191,24 @@ When this has gone wrong, the tell is that the *direction* was right and the *te
 
 **One instrument for each half.**
 
-**What is mechanically decidable goes to the script.** `.ai/skills/design-specs/scripts/design-specs.py` verifies cited heading paths with `--check-cited-headings`, a design document's structure with `--check-design`, and the constructs a file holds with `--check-constructs`, per `§ Verifying a proposal`. They are separate checks because each kind of claim is made apart. A design can hold its form while every heading it cites is wrong, and applied text can cite rightly while its constructs leave a case unmatched. That is how several wrong headings once reached a reviewer in a single revision, in a proposal whose every other check passed.
+**What is mechanically decidable goes to the script.** `.ai/skills/design-specs/scripts/design-specs.py` verifies cited heading paths with `--check-cited-headings`, a design document's structure with `--check-design`, and the constructs a file holds with `--check-constructs`, per `§ Verifying a proposal`. They are separate checks because each kind of claim is made apart. A design can hold its form while every heading it cites is wrong, and applied text can cite rightly while its constructs leave a case unmatched. See example `§ Recall picks the direction; the file supplies the words § Example of checking the form while missing incorrect headings`.
 
 **What needs judgment goes to a cold agent.** Whether a section states the rule attributed to it, whether a count holds, whether "nothing in the project says X" is true: no script decides these. Re-reading your own work does not decide them either, for the reason `specs/AGENTS.md § Design, Refactor, Refine § The Adversarial Review` gives. While drafting, that cold agent's check is a judgment the builder hands off. Over the whole design, the check is the adversarial review, then the post-apply review and an audit, each as its record in `specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles` has it.
+
+### Example of checking the form while missing incorrect headings
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** checking-the-form-while-missing-incorrect-headings \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Verify every cited heading independently of document form. \
+    **Warning Sign:** The form passed without resolving the citations. \
+    **Consequence:** The proposal addresses the wrong sections.
+
+#### Specimen
+
+Several incorrect headings reached a reviewer in a single revision. The proposal passed its other checks.
 
 ## Names carry claims
 
@@ -361,10 +376,25 @@ path/from/root.md § Parent § Child
 
 A citation in a step's Draft, whatever the block's info string and however the design indents it, also resolves to a heading another of the design's Drafts creates: under a section the file holds, or at the top of a Draft's block in a new file lying within the Target's directories, as `specs/methodology/working-files/main.md § Design Plan Step § A Draft` has a Draft cite the files as they will stand. A citation outside the Drafts resolves against the files alone. `--check-cited-headings` reports a missing file, a heading that does not exist, and a lineage that is wrong while the title is right. For a wrong lineage, it prints the real lineage beside it. That report is the most useful of these, because it names the fix.
 
-It resolves a filename given in shorthand by path suffix over the operative files (`specs/methodology/glossary/glossary.md`), because a proposal is prose for a reviewer and refers back to a file whose full path it gave once. No fixture file is counted, so a fixture file ending in the same path as a spec leaves the shorthand naming the spec. A suffix matching several operative files is reported rather than guessed. In a project holding several `architecture.md` files, a bare one names nothing in particular. A proposal relying on surrounding prose to disambiguate is relying on the reader to do it too.
+It resolves a filename given in shorthand by path suffix over the operative files (`specs/methodology/glossary/glossary.md`), because a proposal is prose for a reviewer and refers back to a file whose full path it gave once. No fixture file is counted, so a fixture file ending in the same path as a spec leaves the shorthand naming the spec. A suffix matching several operative files is reported rather than guessed. See example `§ Verifying a proposal § Example of resolving a bare architecture filename`.
 
 A same-file citation, one with no path, is skipped. A proposal is not the file it cites into, so a bare section token in it has no file to resolve against. So a proposal is clearer giving the full path in every citation, even where a spec would legitimately shorten it.
 
 The script's actions are the code the skills share in `.ai/skills/lib/design_documents.py`, and its `--help` gives them. `.ai/skills/implement-specs/` runs that code through its own entry script too.
 
 Run `--check-design-names` before any other act on a design, and `--free-design` where it reports a name. Run `--show-design` for what a design you are not working decides, and never open that design. Run `--check-cited-headings` and `--check-target-kind` at your self-review, before each validation, and `--check-constructs` on the applied files at your self-review at the apply. Run `--show-reach` at drafting, `--show-dependents` at each change to the design for the parts to rebuild after the part it changes, and `--check-retired-wording`, `--check-changed-files` and `--check-work` at your self-review before the post-apply review, which runs `--check-work` too. When it validates a self-review, `--stamp-settled-report` writes the output of the checks for that review's phase into the report. Before apply these are `--check-cited-headings`, `--check-target-kind` and, for Retired Phrases, `--show-reach`. Over applied work they are `--check-constructs` for changed constructs in the Target, `--check-work`, `--check-retired-wording` and `--check-changed-files`. Over applied work it runs `--check-kept-tests` then too, which you also run before a direct edit of a script's file goes to the user. Run `--show-test-coverage` to see what the kept tests of every script hold, and `--show-kept-test-times` to find the slow tests of the last run. Run `--check-settled-report` on each check's report as its settling ends, before you log its entry. Run `--show-refactor-and-refine-of-existing-specs` once the design's changes are written. The script cannot tell you a design is right. It tells you the design holds together and cites what is there, which is a cheaper thing to be wrong about.
+
+### Example of resolving a bare architecture filename
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** resolving-a-bare-architecture-filename \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Give the full path or a suffix identifying exactly one operative file. \
+    **Warning Sign:** Several paths match the suffix. \
+    **Consequence:** The reviewer cannot tell which file is meant.
+
+#### Specimen
+
+The proposal cites `architecture.md` in a project with multiple files of that name.

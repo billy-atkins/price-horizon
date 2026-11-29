@@ -14,7 +14,7 @@ A guarantee, a role, a piece of what a user sees and does, and a term a user nee
 
 **Two drawings of one building.** A product spec is the architect's drawing and a technical spec is the structural engineer's. The architect draws what the building is and everything the people in it will experience. The engineer draws how it can be built and keep working for them. Both drawings are of the same building, drawn twice for two purposes. Neither summarizes the other.
 
-This is why a product spec states facts that sound like infrastructure. The architect draws a wall rated to hold back fire for two hours, because someone occupying the building relies on that. The engineer states the assembly that achieves the rating. A customer's data encrypted at rest is the same case. A buyer relies on it, so it belongs on the architect's drawing. Which keys encrypt it, and how often they rotate, belongs on the engineer's.
+This is why a product spec states facts that sound like infrastructure. The architect draws a wall rated to hold back fire for two hours, because someone occupying the building relies on that. The engineer states the assembly that achieves the rating. See example [`§ Product or Technical § Example of placing an encryption commitment`](#example-of-placing-an-encryption-commitment).
 
 The two drawings also divide the building differently. An architect organizes by room and an engineer by structural system, so the sheets do not correspond one to one. Finding which beam carries which room takes a drawing made for that purpose. The specs are the same. Product and technical specs do not decompose alike, so the usual way to keep them in view at once is a traceability table tying each product-facing capability to the mechanism producing it.
 
@@ -35,3 +35,16 @@ The two drawings also divide the building differently. An architect organizes by
 | Algorithm | no rendering, since a business reader has no use for step-by-step computation | the Algorithm |
 
 **A promise that cannot be built.** Writing the technical spec tests a product promise against what is possible. A promise no mechanism can make true is amended in the product spec, as the user decides ([`specs/methodology/spec-placement/personas.md § Personas`](/specs/methodology/spec-placement/personas.md#personas)), rather than left standing.
+
+### Example of placing an encryption commitment
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** placing-an-encryption-commitment \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Put the buyer’s guarantee in the product spec and the mechanism in the technical spec.
+
+#### Specimen
+
+The product spec promises encryption at rest. The technical spec identifies the keys and their rotation schedule.

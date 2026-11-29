@@ -79,7 +79,7 @@ A stamp records when a check passed. A follow-up holds work not yet done. Before
 
 **A check stands under its rule.** `checks.md` declares the abstract type a check that a skill makes takes, and its two concrete types, a script check and a semantic check: what the check tests, what it reads and what carries it out. It names the areas of checking, each by what it guards, and has a check's records stand under the rule the check enforces. [`specs/AGENTS.md`](/specs/AGENTS.md) decides a check's scope over a design's work from its type. The skills' tables of checks hold the entries of the checks not yet moved into records. The semantic-check-methods document, `semantic-check-methods/main.md` and the files beside it, says how each semantic check that more than one skill needs is made. Each of its files cites the rules its check holds the files to and states none of them.
 
-**The worked examples sit apart.** `examples/` holds the worked examples, of a rule, of the constructs, of the areas of checking and of time, a tree named broad to narrow by subject and topic. An agent loads one only when a step needs it.
+**Worked examples.** `examples/` collects worked models of rules, constructs, areas of checking and time. Instructions cite individual cases where a reader needs them. Each case opens by telling the reader how to use it, including what goes wrong in a faulty example.
 
 ## How the Rules Are Applied
 

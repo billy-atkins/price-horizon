@@ -1,6 +1,15 @@
 ## Receipt Retention
 
-A rule in prose with its why, written whole as a file would hold it. The why of its case for a claim under no audit is a sentence of its own, after the case it explains. Its case for a claim under audit owes none:
+### Example of explaining a receipt retention period
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** receipt-retention \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Place the reason for seven years immediately after the case it explains.
+
+#### Specimen
 
 ```markdown
 ## Receipt Retention

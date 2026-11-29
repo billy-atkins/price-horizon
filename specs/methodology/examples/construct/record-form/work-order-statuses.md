@@ -1,5 +1,16 @@
 ## Work Order Statuses
 
+### Example of defining work order statuses
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** work-order-statuses \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** A status record supplies the information its declared status requires.
+
+#### Worked Example
+
 A work order's statuses, a closed set a product spec defines, a fact taking its values from them, and a workflow drawing on the set, written whole as a file would hold it:
 
 ```markdown

@@ -1,6 +1,15 @@
 ## Loan Route
 
-A tree of questions written Unique, written whole as a file would hold it. Each leaf is a row of its own, each row writing out the answers before it:
+### Example of routing a loan application
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** loan-route \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** State each route as one row with all the answers it depends on.
+
+#### Specimen
 
 ```markdown
 ## Loan Route

@@ -1,6 +1,17 @@
 ## Installment Settlement
 
-A schedule's installments, a payment settling one, written whole as a file would hold it. It holds an invariant over every installment, a postcondition of the settlement reading its Output and a before-value, and a stored total the system derives and keeps only by a nightly job, which is a warning:
+### Example of settling a payment up to the amount due
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** installment-settlement \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** A payment preserves the amount already paid and caps the result at the amount due.
+
+#### Worked Example
+
+A schedule's installments, a payment settling one, written whole as a file would hold it. Its invariant bounds the paid amount. Its postcondition compares the result with the amount paid before settlement:
 
 ```markdown
 ## Installment Settlement
@@ -19,7 +30,7 @@ A payment received, settled against its installment up to what is due.
 
 | Step | Action |
 |---|---|
-| 1 | Set installment.paid to min(installment.paid + payment, installment.due) |
+| 1 | Set installment.paid to min([installment.paid + max([payment, 0]), installment.due]) |
 | 2 | End |
 
 ## Settlement Rules
@@ -32,7 +43,6 @@ What holds of a schedule's installments as payments settle them.
 |---|---|---|
 | every i in installments satisfies i.paid <= i.due | always | `§ Installment Settlement [Step: 1]` |
 | installment.paid >= paid before | after `§ Installment Settlement` | `§ Installment Settlement [Step: 1]` |
-| schedule.total paid = sum(for i in installments return i.paid) | always | nothing: the total is written by a nightly job and lags the installments between its runs |
 
 ## Facts
 
@@ -43,17 +53,34 @@ What holds of a schedule's installments as payments settle them.
 
   - **Name:** installment \
     **Type:** context<due: number, paid: number> \
-    **Means:** the installment a payment settles
+    **Means:** the installment a payment settles, initially paid at most what is due
 
   - **Name:** payment \
     **Type:** number \
-    **Means:** the amount received
+    **Means:** the amount tendered, a nonpositive amount leaving settlement unchanged
 
   - **Name:** paid before \
     **Type:** number \
     **Means:** what the installment had paid as the settlement began
+```
 
-  - **Name:** schedule \
-    **Type:** context<total paid: number> \
-    **Means:** the schedule, with the total its nightly job writes
+For an installment with 20 paid and 100 due, a payment of 90 brings the paid amount to 100. A payment of zero or −5 leaves it at 20.
+
+### Example of relying on a nightly total after settlement
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** stale-nightly-total \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** A total promised after every payment equals the sum of the current paid amounts. \
+    **Warning Sign:** The stored total is refreshed only at night. \
+    **Consequence:** A reader can receive a stale total after a payment.
+
+#### Specimen
+
+The last nightly run stored 20 paid. Settlement adds 80 during the day. The installments now total 100 while the stored total still reads 20.
+
+```text
+| schedule.total paid = sum(for i in installments return i.paid) | always | nothing: the total is written by a nightly job and lags the installments between its runs |
 ```

@@ -1,6 +1,15 @@
 ## Shipping Method
 
-A Unique table whose rows each state their whole case, written whole as a file would hold it. No row relies on another, so each is read and changed apart from the rest:
+### Example of assigning a parcel shipping method
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** shipping-method \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Match each parcel to exactly one row using its weight and destination.
+
+#### Specimen
 
 ```markdown
 ## Shipping Method

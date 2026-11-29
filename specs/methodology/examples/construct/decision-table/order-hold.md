@@ -1,6 +1,15 @@
 ## Order Hold
 
-A request turned away under First, written whole as a file would hold it. Its `Why` field names the order the warehouse checks in, and what that order costs a customer:
+### Example of holding an order at its first failed check
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** order-hold \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Return the first failed check in the order the warehouse runs them.
+
+#### Specimen
 
 ```markdown
 ## Order Hold

@@ -698,7 +698,7 @@ def example_pointer_findings(scope):
             continue
         rel = path.relative_to(root).as_posix()
         for n, line in enumerate(read(path).split("\n"), 1):
-            for m in re.finditer(r"`(specs/methodology/examples/[^`]*?)/?`", line):
+            for m in re.finditer(r"`(specs/methodology/examples/[^`\s]*?)/?`", line):
                 named.add(m.group(1).rstrip("/"))
                 there = root / m.group(1)
                 if not (there.is_file() if m.group(1).endswith(".md") else there.is_dir()):
@@ -708,6 +708,90 @@ def example_pointer_findings(scope):
         if t not in named:
             out.append((rule, t, 0, f"a topic of the worked examples no section of the canon names: {t}"))
     return out
+
+
+EXAMPLE_OPENING = "spec-style/clear-prose.md § Clear Prose § Example Introduction"
+EXAMPLE_REFERENCE = "scope/progressive-disclosure.md § Progressive Disclosure § Citing a Worked Example"
+
+
+# @canon-spec specs/methodology/spec-style/clear-prose.md § Clear Prose § Example Introduction § Script Checks [Name: example-opens-with-introduction]
+def example_openings(path, body, headings):
+    """Return the addressable case sections and the findings at their openings."""
+    found, cases = [], set()
+    lines = body.splitlines()
+    tree = path.startswith("specs/methodology/examples/") and not path.endswith("/index.md")
+    sections_by_path = {heading.lineage: heading for heading in headings}
+    repeated = {heading.lineage for heading in headings if heading.repeated}
+    identified = [heading for heading in headings if heading.title.startswith("Example of ") and heading.level > 1]
+    if tree and not identified:
+        found.append((EXAMPLE_OPENING, path, 1, "worked-example file has no dedicated example section"))
+    for heading in identified:
+        before = len(found)
+        case = " § ".join(heading.lineage)
+        intro = sections_by_path.get(heading.lineage + ("Example Introductions",))
+        first = next((n for n in range(heading.line, heading.subtree_ends - 1) if lines[n].strip()), None)
+        if any(title.startswith("Example of ") for title in heading.lineage[:-1]):
+            found.append((EXAMPLE_OPENING, path, heading.line, f"{case}: examples must be sibling cases"))
+            continue
+        if len(heading.lineage) < 2:
+            found.append((EXAMPLE_OPENING, path, heading.line, f"{case}: expected a containing topic"))
+            continue
+        if any(heading.lineage[:i] in repeated for i in range(1, len(heading.lineage) + 1)):
+            found.append((EXAMPLE_OPENING, path, heading.line, f"{case}: ambiguous example section"))
+            continue
+        if intro is None or first != intro.line - 1 or intro.level != heading.level + 1 or intro.repeated:
+            found.append((EXAMPLE_OPENING, path, heading.line, f"{case}: expected one Example Introductions section first"))
+            continue
+        records, problems = parse_records(body, " § ".join(intro.lineage))
+        for _, line, message in problems:
+            found.append((EXAMPLE_OPENING, path, line + 1, f"{case}: {message}"))
+        if len(records) != 1:
+            found.append((EXAMPLE_OPENING, path, intro.line, f"{case}: expected exactly one introduction record"))
+            continue
+        values = {key: value for key, value, _ in records[0]}
+        purpose = values.get("Purpose")
+        required = ["Name", "Purpose", "Expected Behavior"]
+        diagnostic = ("Warning Sign", "Consequence")
+        if purpose == "Issue to recognize":
+            required.extend(diagnostic)
+        elif purpose == "Example to follow":
+            for key in diagnostic:
+                if key in values:
+                    found.append((EXAMPLE_OPENING, path, intro.line, f"{case}: {key} belongs to an issue example"))
+        elif purpose:
+            found.append((EXAMPLE_OPENING, path, intro.line, f"{case}: unknown Purpose {purpose}"))
+        for key in required:
+            if not str(values.get(key) or "").strip():
+                found.append((EXAMPLE_OPENING, path, intro.line, f"{case}: missing {key}"))
+        specimen = next((h for h in headings if h.level == intro.level
+                         and intro.line < h.line < heading.subtree_ends), None)
+        if (specimen is None or specimen.title.startswith("Example of ")
+                or not any(line.strip() for line in lines[specimen.line:specimen.subtree_ends - 1])):
+            found.append((EXAMPLE_OPENING, path, intro.line, f"{case}: expected a separate specimen after the introduction"))
+        if len(found) == before:
+            cases.add(case)
+    return cases, found
+
+
+# @canon-spec specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure § Citing a Worked Example § Script Checks [Name: example-citation-reaches-case]
+def example_citation_findings(scope):
+    """Check case openings independently of references, then resolve each explicit example citation."""
+    cases, references, found = {}, [], []
+    for path in spec_text.canon_files(scope.root):
+        if not path.endswith(".md") or is_form_template(path) or path.startswith("tests/"):
+            continue
+        body = read(scope.root / path)
+        headings = reading.headings(body)
+        cases[path], local = example_openings(path, body, headings)
+        found.extend(local)
+        for number, line in enumerate(reading.live(body, front_matter=True).splitlines(), 1):
+            for target in re.findall(r"\bSee example[ \t]+`([^`\n]+)`", line):
+                references.append((path, number, target))
+    for path, number, target in references:
+        dest, section, part = parse_citation(target, path)
+        if part or section not in cases.get(dest, ()):
+            found.append((EXAMPLE_REFERENCE, path, number, f"example citation does not reach a dedicated case section: {target}"))
+    return found
 
 
 class Scope:
@@ -2258,7 +2342,7 @@ ACROSS_FILES_CHECKS = (blank_line_findings, citation_findings, direction_finding
                        field_place_findings, table_findings, mapping_table_findings)
 SCOPE_CHECKS = (blank_line_table_findings, construct_findings, index_findings, canon_spec_findings,
                 canon_named_findings, script_check_carried_out_findings, form_template_findings, mapping_rule_findings,
-                example_pointer_findings, registry_findings, scope_findings, scope_tree_findings, skill_findings,
+                example_pointer_findings, example_citation_findings, registry_findings, scope_findings, scope_tree_findings, skill_findings,
                 sub_scope_findings, voice_table_findings, citation_link_findings, glossary_findings,
                 abbreviation_findings, coverage_findings, ignored_findings, reviewer_findings)
 

@@ -2,13 +2,7 @@
 
 A product spec file may open with a YAML front matter block ([`specs/methodology/external-references.md § External References [Name: YAML]`](/specs/methodology/external-references.md#external-references)) naming which technical files build its capabilities. A product document laid out as a folder holds its front matter in its `main.md`, its file, naming the technical files behind the capabilities of each of the document's files ([`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes)):
 
-```yaml
----
-technical-specs:
-  - specs/application/technical/example-data-model.md
-  - specs/application/technical/example-service/example.md
----
-```
+See example [`§ Naming the Technical Files Behind a Capability § Example of listing the technical files for a capability`](#example-of-listing-the-technical-files-for-a-capability).
 
 The block holds a list of file paths from the project root, written exactly as they appear anywhere else. The list is sorted in plain character order, so the order is never a judgment call and never signals importance. `technical-specs` is kebab-case ([`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion)), as every front matter key here is.
 
@@ -31,3 +25,22 @@ This is a label, not a citation. It names files, never headings, and is never wr
 **Writing it.** A product spec is usually written before any technical content implementing it exists. State the capability in prose with no technical reference of any kind, and leave `technical-specs` omitted. Naming a file before real technical work exists to name would be a guess dressed as a fact. When technical content is later written to fulfill a capability, add that file to the product file's list, in its place in plain character order. The technical prose cites the product section, as [`specs/methodology/spec-placement/product-or-technical.md § Product or Technical`](/specs/methodology/spec-placement/product-or-technical.md#product-or-technical) has each side name the other. The list is the coarse pointer and that citation the precise proof. Both stay.
 
 **An entry that cites nothing back.** A technical file the list names may cite no section of that product file. Where the technical file makes no promise the product file states, it is context a capability depends on, and the list may name it. Where it makes one, its citation of the product section is missing.
+
+### Example of listing the technical files for a capability
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** listing-the-technical-files-for-a-capability \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Place the sorted project-relative paths in the product file’s front matter.
+
+#### Specimen
+
+```yaml
+---
+technical-specs:
+  - specs/application/technical/example-data-model.md
+  - specs/application/technical/example-service/example.md
+---
+```

@@ -7,10 +7,66 @@ A heading's title is a stable slug for whatever the section covers, not prose to
 
 | Rule | Form |
 |---|---|
-| No `§` in the heading itself | `## Vision`, never `## § Vision` |
-| No `[` in the heading itself, which opens a part's key, in a citation | `## Session Timeout`, never `## Session Timeout [draft]` |
+| No `§` in the heading itself | See example [`§ Titling a Heading § Example of a reserved section sign in a heading`](#example-of-a-reserved-section-sign-in-a-heading). See example [`§ Titling a Heading § Example of naming the vision section`](#example-of-naming-the-vision-section). |
+| No opening square bracket in the heading itself, which opens a part's key, in a citation | See example [`§ Titling a Heading § Example of a reserved part selector in a heading`](#example-of-a-reserved-part-selector-in-a-heading). See example [`§ Titling a Heading § Example of naming the timeout section`](#example-of-naming-the-timeout-section). |
 | Unique among headings sharing its parent, a top-level heading's parent being its file | two headings under different parents may share a title |
 
 A numbered heading, or one counting its children, is the heading case of [`specs/methodology/spec-style/ordinals-and-counts.md § Ordinals and Counts`](/specs/methodology/spec-style/ordinals-and-counts.md#ordinals-and-counts). A heading pays for a number twice, since its title is also the text of every citation naming it. Renumbering sections, or retitling one whose count went stale, changes those citations as well.
 
 **Bold lead-ins are not headings.** A bold lead-in ([`specs/methodology/spec-style/markdown.md § Bold Lead-ins`](/specs/methodology/spec-style/markdown.md#bold-lead-ins)) has none of the guarantees a heading carries, starting with enforced uniqueness. It has no citation form either ([`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation)). So a paragraph that is, or needs to be, a citation's target is authored as a child heading instead. The child heading gets every rule this section sets, and needs no workaround. Entries that exist to be cited are records instead ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)).
+
+### Example of a reserved section sign in a heading
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** reserved-section-sign \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** A heading can be named unambiguously in a citation. \
+    **Warning Sign:** The section separator occurs inside the heading text. \
+    **Consequence:** A citation using that separator cannot identify the intended heading unambiguously.
+
+#### Specimen
+
+The proposed heading is `## § Vision`.
+
+### Example of naming the vision section
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** vision-heading \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** A reader can cite the section by its title.
+
+#### Specimen
+
+The section heading is ## Vision.
+
+### Example of a reserved part selector in a heading
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** reserved-part-selector \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** A heading identifies a section independently of a selector for a part of that section. \
+    **Warning Sign:** The opening bracket introduces a part selector in citation syntax. \
+    **Consequence:** A reference can be read as addressing a part instead of the section.
+
+#### Specimen
+
+The proposed heading is `## Session Timeout [draft]`.
+
+### Example of naming the timeout section
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** session-timeout-heading \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** The title identifies the section without suggesting a part selector.
+
+#### Specimen
+
+The section heading is ## Session Timeout.

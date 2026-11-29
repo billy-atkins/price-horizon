@@ -6,4 +6,19 @@ This check reads a directory's summaries, its `index.md` and its `architecture.m
 
 **The source beside each clause.** The reader compares each clause with its source open, as [`specs/methodology/semantic-check-methods/main.md § Semantic Check Methods`](/specs/methodology/semantic-check-methods/main.md#semantic-check-methods) has it. The reader reads for each fault that [`specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § How a Summary Distorts Its Source`](/specs/methodology/semantic-check-methods/main.md#how-a-summary-distorts-its-source) names.
 
-**What is easy to miss.** The finding most often missed in an overview is something left out: a fact the detail files establish that a reader of the overview alone would never learn. [`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail) has an overview written to stand alone. So the test is never "is it stated somewhere else". The test is: would a reader of this file alone get a false picture, or be unable to follow a later section?
+**What is easy to miss.** The finding most often missed in an overview is something left out: a fact the detail files establish that a reader of the overview alone would never learn. [`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail) has an overview written to stand alone. See example [`§ Directory Summary Currency § Example of accepting an incomplete overview`](#example-of-accepting-an-incomplete-overview). The test is: would a reader of this file alone get a false picture, or be unable to follow a later section?
+
+### Example of accepting an incomplete overview
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** accepting-an-incomplete-overview \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** Read the overview as a standalone account. \
+    **Warning Sign:** The detail file contains the fact but the overview omits it. \
+    **Consequence:** Someone reading the overview alone forms an incomplete picture.
+
+#### Specimen
+
+The reviewer asks only "is it stated somewhere else?" and accepts an overview that omits a material fact.
