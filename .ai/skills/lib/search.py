@@ -45,6 +45,7 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import tempfile
 import time
 import tokenize
 from pathlib import Path
@@ -74,7 +75,6 @@ DEEPEST = 4096    # the most places the index's nearest-vector search gives at o
 PASSAGE = 1000    # the most characters of a passage, which the model reads whole
 SENTENCE = 40     # the fewest characters of a passage or a sentence worth ranking
 MAX_NAME = 150    # the length the diagram skill's renders keep to, a name every system holds
-MAX_PATH = 259    # the longest path every system opens, the folders above a file counted, which a result's file keeps to
 FEW = 20          # the places printed with a result's name
 
 KINDS = ("citers", "cited sections", "lines", "terms", "code structure", "meaning", "pattern")
@@ -154,15 +154,11 @@ class CannotSearch(Exception):
     search reads, git is not installed, or git answered with a failure. The search stops and says which."""
 
 
-NONE_READ, NO_GIT, GIT = "none read", "git not installed", "git"
+NONE_READ, GIT = "none read", "git"
 
 
 def version_control(root):
-    """-> which of the cases of a search of a commit's files the project is in, told from the files and asked of git
-    only where git can answer: NONE_READ, NO_GIT or GIT. A project is under git where its root or a folder above it
-    holds a repository, `.git` a folder or, in a worktree or a submodule, a file. No folder is looked in that git
-    itself is kept from by GIT_CEILING_DIRECTORIES, so the search and git read one project the same way. A search of
-    the files as they stand never calls this."""
+    """Find repository membership from markers up to Git’s configured ceiling."""
     folder = os.path.abspath(root)
     ceilings = {os.path.normcase(os.path.abspath(c)) for c in os.environ.get("GIT_CEILING_DIRECTORIES", "").split(os.pathsep) if c}
     while not os.path.exists(os.path.join(folder, ".git")):
@@ -170,7 +166,7 @@ def version_control(root):
         if parent == folder or os.path.normcase(parent) in ceilings:
             return NONE_READ
         folder = parent
-    return GIT if shutil.which("git") else NO_GIT
+    return GIT
 
 
 def asked(command, root, **given):
@@ -180,6 +176,9 @@ def asked(command, root, **given):
     try:
         done = subprocess.run(command, cwd=root, capture_output=True, **given)
     except OSError as e:
+        if isinstance(e, FileNotFoundError) and Path(root).is_dir():
+            raise CannotSearch(f"{SKILL}: the project is under git and git is not installed or not on the path. "
+                               f"Install git or select its executable on PATH. The search asked {said}: {e}") from e
         raise CannotSearch(f"{SKILL}: the committed files cannot be searched, since git could not be run. The search asked {said}, and the answer was: {e}")
     if done.returncode:
         words = done.stderr.decode("utf-8", "replace").strip() or f"no words, and the exit code {done.returncode}"
@@ -194,42 +193,24 @@ def committed_tree(root, commit=None):
     if case == NONE_READ:
         raise CannotSearch(f"{SKILL}: the committed files cannot be searched, since the project is under no version control the search reads: neither `{Path(root).as_posix()}` nor a folder above it holds a repository. "
                            f"A search of `{CURRENT_OPERATIVE}`, of `{CURRENT_FIXTURE}` or of `{WORKING}` needs none.")
-    if case == NO_GIT:
-        raise CannotSearch(f"{SKILL}: the committed files cannot be searched, since the project is under git and git is not installed, or is not on the path. "
-                           f"Install git, or search `{CURRENT_OPERATIVE}`, `{CURRENT_FIXTURE}` or `{WORKING}`, which need none.")
     name = asked(["git", "rev-parse", "--verify", (commit or "HEAD") + "^{commit}"], root).decode("utf-8", "replace").strip()
-    def held():
-        # the one reader of a commit the shared code holds lists the commit's files as it is made, and reads them all,
-        # in one call to git, as the first of them is read: both are asked here, so a failure of either is told as one
-        tree = spec_text.CommitTree(root, name)
-        for rel in sorted(tree.tracked())[:1]:
-            try:
-                (tree / rel).read_bytes()
-            except (ValueError, KeyError):  # git answered without failing and gave no content for a file the commit lists
-                raise CannotSearch(f"{SKILL}: the committed files cannot be searched, since git gave no content for a file the commit lists. "
-                                   f"The search asked `git cat-file --batch` for the files of {name}, and git's answer holds a file it calls missing.")
-        return tree
-
-    return name, through_git(held)
+    tree = spec_text.CommitTree(root, name, run_git=asked)
+    for rel in sorted(tree.tracked())[:1]:
+        try:
+            (tree / rel).read_bytes()
+        except (ValueError, KeyError) as error:
+            raise CannotSearch(f"{SKILL}: the committed files cannot be searched, since git gave no content for a file the commit lists. "
+                               f"The search asked `git cat-file --batch` for the files of {name}, and received this error: {error}.") from error
+    return name, tree
 
 
-def through_git(read):
-    """-> what a reading of a commit gives, or a stop naming what was asked and git's own words where git fails."""
-    try:
-        return read()
-    except subprocess.CalledProcessError as e:
-        words = (e.stderr or b"").decode("utf-8", "replace").strip() or f"no words, and the exit code {e.returncode}"
-        raise CannotSearch(f"{SKILL}: the committed files cannot be searched, since git answered with a failure. The search asked `{' '.join(e.cmd)}`, and git answered: {words}")
-    except OSError as e:
-        raise CannotSearch(f"{SKILL}: the committed files cannot be searched, since git could not be run: {e}")
-
-
-# ---------------------------------------------------------------------------------------------------------------------
 # What the search requires
 
 class Requirement:
     def __init__(self, name, why, install, present):
-        self.name, self.why, self.install, self.present = name, why, install, present
+        self.name, self.why, self.install = name, why, install
+        self.module = present if isinstance(present, str) else None
+        self.present = _module(present) if self.module else present
 
 
 def _module(name):
@@ -283,8 +264,17 @@ def model_threads():
 
 
 def model_folder():
-    """-> where the model's files sit: the skill's scratch space in `home()`."""
-    return home() / SCRATCH / "model"
+    """A verified generation, or the original cache used by existing workspaces."""
+    scratch = home() / SCRATCH
+    try:
+        name = (scratch / "active-model").read_text(encoding="ascii").strip()
+    except FileNotFoundError:
+        return scratch / "model"
+    except UnicodeDecodeError as error:
+        raise MissingRequirements(f"{SKILL}: invalid active-model name in {scratch}") from error
+    if not re.fullmatch(r"model-[a-zA-Z0-9_-]+", name):
+        raise MissingRequirements(f"{SKILL}: invalid active-model name in {scratch}")
+    return scratch / name
 
 
 def _model_present(root):
@@ -307,19 +297,19 @@ REQUIREMENTS = [
     Requirement("a Python whose SQLite loads extensions and has full-text search", "the index is an SQLite database that searches text itself and loads the extension finding the nearest vectors",
                 "install Python from python.org, or another build whose sqlite3 module has enable_load_extension and FTS5", _sqlite_present),
     Requirement("sqlite-vec", "finds the passages whose vectors stand nearest a passage's, inside the index",
-                "python -m pip install sqlite-vec", _module("sqlite_vec")),
+                "python -m pip install sqlite-vec", "sqlite_vec"),
     Requirement("fastembed", "runs the model on this machine that turns a passage into the vector a search by meaning ranks by",
-                "python -m pip install fastembed", _module("fastembed")),
+                "python -m pip install fastembed", "fastembed"),
     Requirement("tree-sitter", "parses code in the stack's languages into units, so code is searched as code",
-                "python -m pip install tree-sitter", _module("tree_sitter")),
+                "python -m pip install tree-sitter", "tree_sitter"),
     Requirement("tree-sitter-typescript", "the grammar the parser reads TypeScript by",
-                "python -m pip install tree-sitter-typescript", _module("tree_sitter_typescript")),
+                "python -m pip install tree-sitter-typescript", "tree_sitter_typescript"),
     Requirement("tree-sitter-c-sharp", "the grammar the parser reads C# by",
-                "python -m pip install tree-sitter-c-sharp", _module("tree_sitter_c_sharp")),
+                "python -m pip install tree-sitter-c-sharp", "tree_sitter_c_sharp"),
     Requirement("markdown-it-py", "reads Markdown as CommonMark and its tables as GitHub Flavored Markdown, so a search by terms finds a phrase's words apart only where prose stands",
-                "python -m pip install markdown-it-py", _module("markdown_it")),
+                "python -m pip install markdown-it-py", "markdown_it"),
     Requirement("uniseg", "bounds a sentence as Unicode Standard Annex #29 bounds it, so a phrase's words are found apart only within one sentence",
-                "python -m pip install uniseg", _module("uniseg")),
+                "python -m pip install uniseg", "uniseg"),
     Requirement("the model's files", "the model " + MODEL + ", kept on this machine so a search sends no text anywhere and downloads nothing",
                 ENTRY + " --install-model", _model_present),
 ]
@@ -360,16 +350,48 @@ def check_requirements(root):
 
 
 def install_model(root):
-    """Download the model's files into the skill's scratch space in `home()`, where every search of the project finds
-    them: the one action that reaches the network, run by the user's own command and never by a search."""
+    """Reuse an offline-verified cache, or publish a verified replacement generation."""
     if not _module("fastembed")(root):
         raise MissingRequirements(f"{SKILL}: fastembed is missing, and it downloads the model's files.\n  install it with: python -m pip install fastembed")
     from fastembed import TextEmbedding
-    folder = model_folder()
-    folder.mkdir(parents=True, exist_ok=True)
-    model = TextEmbedding(model_name=MODEL, cache_dir=str(folder))
-    list(model.embed(["a passage"]))
-    return folder
+
+    def verify(folder):
+        model = TextEmbedding(model_name=MODEL, cache_dir=str(folder), local_files_only=True, threads=model_threads())
+        vector, = model.embed(["a passage"])
+        if len(vector) != DIMENSIONS:
+            raise ValueError("the local model returned the wrong vector dimension")
+
+    scratch = home() / SCRATCH
+    scratch.mkdir(parents=True, exist_ok=True)
+    try:
+        folder = model_folder()
+    except MissingRequirements:
+        folder = None
+    if folder is not None and folder.is_dir():
+        try:
+            verify(folder)
+            return folder
+        except Exception:
+            # The downloaded cache may be partial. Keep it in place while verifying the replacement.
+            pass
+    generation = Path(tempfile.mkdtemp(prefix="model-", dir=scratch))
+    try:
+        model = TextEmbedding(model_name=MODEL, cache_dir=str(generation), threads=model_threads())
+        del model
+        verify(generation)
+        with tempfile.NamedTemporaryFile(dir=scratch, delete=False) as marker:
+            temporary = Path(marker.name)
+            try:
+                marker.write(generation.name.encode("ascii"))
+                marker.close()
+                os.replace(temporary, scratch / "active-model")
+            finally:
+                marker.close()
+                temporary.unlink(missing_ok=True)
+    except Exception as error:
+        shutil.rmtree(generation)
+        raise MissingRequirements(f"{SKILL}: could not install and verify {MODEL}: {error}") from error
+    return generation
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -1097,7 +1119,63 @@ class Place(str):
         return Place(self.path, self.lineage, self.key, self.first, self.last, self.stands, apart=True)
 
 
-PLACE = re.compile(r"^`[^`\n]+`(?: lines? \d+(?:-\d+)?)?(?:, in a (?:table|heading|fenced block))?(?: words apart)?(?: cites `[^`\n]+`)?$")
+PLACE = re.compile(r"`([^`\n]+)` (?:line ([0-9]+)|lines ([0-9]+)-([0-9]+))"
+                   r"(?:, in a (?:table|heading|fenced block))?(?: words apart)?(?: cites `[^`\n]+`)?")
+
+def valid_place(text):
+    match = PLACE.fullmatch(text)
+    if match is None:
+        return False
+    source, single, first, last = match.groups()
+    path, *headings = source.split(" § ")
+    if (not path.strip() or "§" in path or "\\" in path
+            or re.match(r"^[a-zA-Z]:/", path) or any(part in ("", ".", "..") for part in path.split("/"))
+            or any(not heading.strip() for heading in headings)):
+        return False
+    if single is not None:
+        return bool(single.lstrip("0"))
+    # Compare decimal strings so even a malformed, very long endpoint can be checked.
+    first, last = first.lstrip("0"), last.lstrip("0")
+    return bool(first) and (len(first), first) < (len(last), last)
+
+
+def result_name_budget(folder):
+    """Maximum space for our ASCII basename in the resolved directory."""
+    folder = folder.resolve()
+    prefix = os.path.join(str(folder), "")
+    if os.name == "nt":
+        import ctypes
+        from ctypes import wintypes
+        volume = ctypes.create_unicode_buffer(32768)
+        component = wintypes.DWORD()
+        kernel = ctypes.windll.kernel32
+        if not kernel.GetVolumePathNameW(str(folder), volume, len(volume)):
+            raise ctypes.WinError()
+        if not kernel.GetVolumeInformationW(volume.value, None, 0, None, ctypes.byref(component), None, None, 0):
+            raise ctypes.WinError()
+        # Leave space for the extended native prefix and terminating NUL.
+        native = prefix if prefix.startswith("\\\\?\\") else ("\\\\?\\UNC\\" + prefix[2:] if prefix.startswith("\\\\") else "\\\\?\\" + prefix)
+        path_room = 32767 - 1 - len(native.encode("utf-16-le")) // 2
+        return binding_name_limit(component.value, path_room)
+    return posix_name_budget(folder, prefix)
+
+
+def posix_name_budget(folder, prefix):
+    """POSIX limits count encoded bytes. A negative pathconf value is indeterminate."""
+    component = os.pathconf(folder, "PC_NAME_MAX")
+    maximum = os.pathconf(folder, "PC_PATH_MAX")
+    path_room = maximum - 1 - len(os.fsencode(prefix)) if maximum >= 0 else None
+    return binding_name_limit(component if component >= 0 else None, path_room)
+
+
+def binding_name_limit(component, path_room):
+    limits = {"result filename cap": MAX_NAME}
+    if component is not None:
+        limits["component limit"] = component
+    if path_room is not None:
+        limits["full-path limit"] = path_room
+    room = min(limits.values())
+    return room, " and ".join(label for label, value in limits.items() if value == room)
 
 
 class Result:
@@ -1153,29 +1231,38 @@ class Result:
                 + "\n\n**Records:**\n  - **Result:** " + self.name + " \\\n" + self.body())
 
     def write(self, folder):
-        """Name the result from the kind of search, what was asked and its content, and write it. The name tells the
-        result apart by its two hashes, and holds as many of the words asked as fit: no more than MAX_NAME, and no
-        more than leaves the file's whole path within MAX_PATH, so a folder standing deep, as one of a copy of the project's files kept
-        beneath its working files does, shortens the words and never makes a path too long to open. An earlier
-        result of the same question under another name is cleared, another part of the same ranking being another
-        question. A run that finds a file changed clears every result before it answers, so no result outlives the
-        files it answered for."""
+        """Publish a complete, snapshot-specific result in its final directory."""
         part = "\0" + self.run_as if self.completeness == "ranked" else ""
         part += "\0exact" if self.exact else ""   # a search asked for exact is another question than one asked by default
         asked = hashlib.sha256((self.kind + "\0" + self.query + "\0" + "\0".join(self.narrowed) + "\0" + self.target + "\0" + (self.commit or "") + part).encode()).hexdigest()[:6]
         content = hashlib.sha256(self.body().encode()).hexdigest()[:8]
         kind = self.kind.replace(" ", "-")
         slug = re.sub(r"[^a-z0-9]+", "-", self.query.lower()).strip("-")
-        longest = min(MAX_NAME, MAX_PATH - len(str(Path(folder).resolve())) - 1)
-        room = longest - len(kind) - len(asked) - len(content) - len(".md") - 3
-        slug = slug[:max(room, 0)].strip("-") or "query"
-        self.name = f"{kind}-{slug}-{asked}-{content}.md"
-        folder.mkdir(parents=True, exist_ok=True)
-        for stale in folder.glob(f"{kind}-*-{asked}-*.md"):
-            if stale.name != self.name:
-                stale.unlink()
-        self.path = folder / self.name
-        self.path.write_bytes(self.text().encode("utf-8"))
+        try:
+            folder = Path(folder)
+            folder.mkdir(parents=True, exist_ok=True)
+            budget, limiting = result_name_budget(folder)
+            suffix = f"-{asked}-{content}.md"
+            essential = len(kind) + len(suffix)
+            if essential > budget:
+                raise CannotSearch(f"{SKILL}: result directory {folder} allows {budget} filename units under the {limiting}; "
+                                   f"the identifying name requires {essential}.")
+            slug = (slug or "query")[:max(0, budget - essential - 1)].rstrip("-")
+            self.name = kind + ("-" + slug if slug else "") + suffix
+            path = folder / self.name
+            # The temporary basename is shorter than even the minimum identifying name.
+            with tempfile.NamedTemporaryFile(dir=folder, prefix=".r", delete=False) as stage:
+                temporary = Path(stage.name)
+                try:
+                    stage.write(self.text().encode("utf-8"))
+                    stage.close()
+                    os.replace(temporary, path)
+                finally:
+                    stage.close()
+                    temporary.unlink(missing_ok=True)
+        except OSError as error:
+            raise CannotSearch(f"{SKILL}: cannot publish a search result in {folder}: {error}") from error
+        self.path = path
         return self.path
 
     @staticmethod
@@ -1218,7 +1305,7 @@ class Result:
             problems.append(f"{path.name}: its Snapshot is `{held['Snapshot']}`, not a snapshot code, sixteen hexadecimal digits")
         if held.get("Target") == WORKING and "\n    **Narrowed To:**" not in text:
             problems.append(f"{path.name}: it answered over the working files and holds no Narrowed To, the paths it was given")
-        listed = re.search(r"^    \*\*Places:\*\*\n((?:      - .*\n)*)", text, re.M)
+        listed = re.search(r"^    \*\*Places:\*\*\n((?:      - .*(?:\n|\Z))*)", text, re.M)
         count = len(listed.group(1).splitlines()) if listed else 0
         if (held.get("Completeness") == "ranked") != ("Ranking Part" in held) and "Completeness" in held:
             problems.append(f"{path.name}: " + ("its places are a part of a ranking and it names no Ranking Part" if held["Completeness"] == "ranked" else "it names a Ranking Part, and its places are no part of a ranking"))
@@ -1229,7 +1316,7 @@ class Result:
             elif (int(part.group(2)) - int(part.group(1)) + 1 if part else 0) != count or (part and int(part.group(1)) < 1):
                 problems.append(f"{path.name}: its Ranking Part is `{held['Ranking Part']}`, and it holds {count} place{'' if count == 1 else 's'}")
         for item in listed.group(1).splitlines() if listed else []:
-            if not PLACE.match(item[8:]):
+            if not valid_place(item[8:]):
                 problems.append(f"{path.name}: a place not in its form, a citation with its lines: {item[8:]}")
             elif (" cites `" in item) != (held.get("Kind") == "cited sections"):
                 problems.append(f"{path.name}: " + ("a place of a listing of cited sections that says nothing of what it cites: " if held.get("Kind") == "cited sections" else "a place saying what it cites, in a result that is no listing of cited sections: ") + item[8:])
@@ -1434,14 +1521,12 @@ class Search:
         return db
 
     def update(self):
-        """Bring the index up to date for the search's target, and for the operative files as they stand where a search
-        of the working files reads what its places cite against them. Any file changed clears every result."""
+        """Refresh this index. Snapshot checks retire stale answers; published evidence remains readable."""
         started = time.perf_counter()
-        changed = self._bring(CURRENT_OPERATIVE) if self.target == WORKING else False
-        listed, mine = self._bring(self.target, own=True)
-        if changed or mine:
-            for stale in (self.scratch / "results").glob("*.md"):
-                stale.unlink()
+        if self.target == WORKING:
+            self._bring(CURRENT_OPERATIVE)
+        listed, _ = self._bring(self.target, own=True)
+        self._codes.clear()
         self.db.commit()
         self.seconds = time.perf_counter() - started
         if not self.quiet:

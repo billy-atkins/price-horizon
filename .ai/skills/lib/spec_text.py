@@ -18,10 +18,12 @@ class CommitTree:
     reads a tree through, the working tree being a pathlib.Path, so every check runs over either tree and writes no
     file. A file's text is read as the working tree's is, its line endings made newlines."""
 
-    def __init__(self, repo, commit="HEAD", rel="", store=None):
+    def __init__(self, repo, commit="HEAD", rel="", store=None, run_git=None):
         self.repo, self.commit, self.rel = Path(repo), commit, rel
+        if run_git is not None:
+            self.run_git = run_git
         if store is None:
-            out = subprocess.run(["git", "ls-tree", "-r", "-z", commit], cwd=repo, capture_output=True, check=True).stdout
+            out = self.run_git(["git", "ls-tree", "-r", "-z", commit], self.repo)
             files = {}
             for entry in out.decode("utf-8").split("\0"):
                 if entry:
@@ -33,9 +35,14 @@ class CommitTree:
             store = {"files": files, "dirs": dirs, "blobs": {}}
         self.store = store
 
+    @staticmethod
+    def run_git(command, root, **kwargs):
+        return subprocess.run(command, cwd=root, capture_output=True, check=True, **kwargs).stdout
+
     def _at(self, rel):
         node = object.__new__(type(self))
         node.repo, node.commit, node.rel, node.store = self.repo, self.commit, rel, self.store
+        node.run_git = self.run_git
         return node
 
     def __truediv__(self, other):
@@ -129,15 +136,22 @@ class CommitTree:
         if not blobs:
             # every blob read in one call, as a check reads most of the tree
             shas = sorted(set(self.store["files"].values()))
-            out = subprocess.run(["git", "cat-file", "--batch"], cwd=self.repo, input="\n".join(shas).encode() + b"\n",
-                                 capture_output=True, check=True).stdout
-            at = 0
-            while at < len(out):
-                end = out.index(b"\n", at)
-                sha, _, size = out[at:end].decode().split(" ")
+            out = self.run_git(["git", "cat-file", "--batch"], self.repo, input="\n".join(shas).encode() + b"\n")
+            at, loaded = 0, {}
+            for sha in shas:
+                end = out.find(b"\n", at)
+                header = out[at:end].split() if end >= 0 else []
+                if header == [sha.encode(), b"missing"]:
+                    raise ValueError(f"Git reports object {sha} missing")
+                if len(header) != 3 or header[:2] != [sha.encode(), b"blob"] or not header[2].isdigit():
+                    raise ValueError(f"Git returned an invalid batch header for object {sha}")
                 start = end + 1
-                blobs[sha] = out[start:start + int(size)]
-                at = start + int(size) + 1
+                stop = start + int(header[2])
+                if out[stop:stop + 1] != b"\n":
+                    raise ValueError(f"Git returned incomplete content for object {sha}")
+                loaded[sha] = out[start:stop]
+                at = stop + 1
+            blobs.update(loaded)
         return blobs[self.store["files"][self.rel]]
 
     def read_text(self, encoding="utf-8"):

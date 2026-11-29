@@ -71,7 +71,7 @@ def test_with_git_at_hand_each_target_answers_over_the_project_under_git(under_g
     ("under-none", False, ["under no version control the search reads"], None),
     ("under-git", True, ["the project is under git and git is not installed"], "no version control"),
     ("under-none", True, ["under no version control the search reads"], None),
-    ("spoiled", False, ["git gave no content for a file the commit lists", "`git cat-file --batch`", "a file it calls missing"], None),
+    ("spoiled", False, ["git gave no content for a file the commit lists", "`git cat-file --batch`", "missing"], None),
 ], ids=["git-cannot-read-the-repository", "under-no-version-control", "git-not-installed", "under-no-version-control-and-git-not-installed",
         "git-gives-no-content-for-a-file"])
 def test_a_search_of_the_committed_files_stops_saying_which_case_it_is_in_and_writes_nothing(projects, opened, work, monkeypatch, name, hidden, said, unsaid):
@@ -80,6 +80,8 @@ def test_a_search_of_the_committed_files_stops_saying_which_case_it_is_in_and_wr
     with pytest.raises(search.CannotSearch) as stopped:
         opened(projects[name], scratch=work / "index", target=search.COMMITTED_OPERATIVE)
     assert all(words in str(stopped.value) for words in said) and not (unsaid and unsaid in str(stopped.value))
+    if name == "spoiled":
+        assert git(projects[name], "rev-parse", "HEAD:specs/target.md") in str(stopped.value)
     assert not (work / "index").exists()
 
 
@@ -102,3 +104,22 @@ def test_the_entry_script_s_main_stops_with_the_words_of_a_search_it_cannot_answ
     assert ask(projects[name], "--show-term-uses", "heron", "--target", search.COMMITTED_OPERATIVE) == 1
     printed = capsys.readouterr().out
     assert said in printed and "usage:" not in printed
+
+@pytest.mark.parametrize("operation", ["rev-parse", "ls-tree", "cat-file"])
+@pytest.mark.action("--show-term-uses")
+@pytest.mark.reports
+def test_denied_committed_launch_identifies_the_command_and_preserves_results(projects, opened, work, monkeypatch, operation):
+    root, scratch = projects["under-git"], work / "index"
+    saved = opened(root, scratch=scratch).terms("heron").path
+    run = search.subprocess.run
+    def deny(command, **kwargs):
+        if command[:2] == ["git", operation]:
+            raise PermissionError("launch denied")
+        return run(command, **kwargs)
+    monkeypatch.setattr(search.subprocess, "run", deny)
+    for read in (lambda: opened(root, target=search.COMMITTED_OPERATIVE, scratch=scratch),
+                 lambda: search.operative_files(root, committed=True), lambda: search.fixture_files(root, committed=True)):
+        with pytest.raises(search.CannotSearch) as stopped:
+            read()
+        assert "git " + operation in str(stopped.value) and "launch denied" in str(stopped.value)
+    assert search.Result.check(saved) == []
