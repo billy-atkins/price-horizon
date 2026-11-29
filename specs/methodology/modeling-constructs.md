@@ -313,18 +313,7 @@ What a construct shares whose instances' parts are cited: a part of an instance 
 - a citation written as no key its construct has;
 - a citation matching no part.
 
-**Key or a path to it.** A construct whose instances keep their keys in one place is cited by its key alone, `[Name: Session Timeout]`. One keeping them in more than one place, in multiple keyed tables or nested constructs, is cited by a path to the key. The path's levels are joined by dots, `one.two.three.key`. The path is written in its Reference Key and in every citation of one of its parts, `[Table.Key: value]`. The Reference Key gives an item to each place its keys are kept, in the order they come. The path is JSONPath's dot notation for a member's name ([`specs/methodology/external-references.md § External References [Name: JSONPath]`](/specs/methodology/external-references.md#external-references)), which it departs from as its mapping's rows have it ([`§ Constructs § Keyed Construct [JSONPath Elements.JSONPath: member-name-shorthand]`](#keyed-construct)). It names the path to the key and nothing more, as a column qualified by its table is written. Each level is a field label, the name its definition or its `**Table Name:**` gives the place, or the key, so the dots always part the levels.
-
-The mapping from JSONPath's dot notation to a path:
-
-**Table Name:** JSONPath Elements \
-**Reference Key:** JSONPath \
-**Required:** Section, Treatment
-
-| JSONPath | Section | Treatment | Departs For | Why |
-|---|---|---|---|---|
-| member-name-shorthand | 2.5.1.1 | differs: each level a field label, its words parted by spaces, as `UML Elements.UML`, where JSONPath's shorthand takes a name holding no space, a name with spaces written in its bracket notation | the canon's form | a level is the name a reader knows a table or a key by, written as its section writes it, where brackets and quotes around each would bury the path |
-| root identifier | 2.2.1 | not written: a path starts at the construct its citation's section holds, never at `$` | the canon's form | a citation's section already names the construct a path starts from, so a root would say it twice |
+**Key or a path to it.** A construct whose instances keep their keys in one place is cited by its key alone, `[Name: Session Timeout]`. One keeping them in more than one place, in multiple keyed tables or nested constructs, is cited by a path to the key. The path's levels are joined by dots, `one.two.three.key`. The path is written in its Reference Key and in every citation of one of its parts, `[Table.Key: value]`. The Reference Key gives an item to each place its keys are kept, in the order they come. The mapping to JSONPath records the treatment of [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation [JSONPath Elements.JSONPath: member-name-shorthand]`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) and [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation [JSONPath Elements.JSONPath: root identifier]`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation). It names the path to the key and nothing more, as a column qualified by its table is written. Each level is a field label, the name its definition or its `**Table Name:**` gives the place, or the key, so the dots always part the levels.
 
 A citation names one table in its section. A declared construct keeping its keys in one place is cited by its key alone. A Table Name it declares only labels its table for a reader. A Basic Table declaring no Table Name is cited by its key's columns. A Basic Table declaring one, or a table a definition names, is cited by the path its name and its key make, `[Terms.Term: …]`, as a State Machine's states are cited. Where two or more tables in one section have keys declared by the same columns, by a Reference Key or by a definition naming its tables, all but one declare a distinct Table Name ([`§ Constructs § Tabular Construct`](#tabular-construct)), or the tables stand in sections of their own. A table keyed by its form, a table of fields or a `Column | Holds` table ([`§ Constructs § Construct`](#construct), [`§ Constructs § Tabular Construct`](#tabular-construct)), has no row cited. Such a table is not counted among two or more tables keyed by the same columns.
 
@@ -355,11 +344,11 @@ The column, in a `Column | Holds` table:
 |---|---|
 | `Why` | why its row holds, where [`specs/methodology/spec-style/rules-what-and-why.md § A Rule's What and Why`](/specs/methodology/spec-style/rules-what-and-why.md#a-rules-what-and-why) has one owed; blank in a row owing none |
 
-**Table Name.** A table may open with a `**Table Name:**` field naming it, so a reader sees what the table is and a citation reaches its part by the path its name and its key make ([`§ Constructs § Keyed Construct`](#keyed-construct)). The name is a field label. It is unique among the tables of its section. The field stands in its construct's block of fields, or opens a Basic Table's ([`§ Fields`](#fields)), before the table and before any other field opening it. A definition naming its tables, as a State Machine's does, has each instance name each table so. The field, in a table of fields:
+**Table Name.** A table may open with a `**Table Name:**` field naming it, so a reader sees what the table is and a citation reaches its part by the path its name and its key make ([`§ Constructs § Keyed Construct`](#keyed-construct)). The name is a field label. It is unique among the tables of its section. The field stands in its construct's block of fields, or opens a Basic Table's ([`§ Fields`](#fields)), before the table and before any other field opening it. A definition naming its tables, as a State Machine's does, has each instance name each table so. A Basic Table may declare its own name. [`§ Constructs § Keyed Construct`](#keyed-construct) governs when a name is required to distinguish tables in the same section. The field, in a table of fields:
 
 | Field | Required | Default Value | Values | Holds |
 |---|---|---|---|---|
-| Table Name | where its definition names its tables | | text | the table's name, a field label |
+| Table Name | where the definition names the table, the key requires a distinguishing name, or the author chooses a name for a Basic Table | | text | the table's name, a field label |
 
 **What its tables hold.** An instance's tables hold every column its definition gives and no other. A column its definition gives as optional is written only where the definition says. A blank cell is empty, meaning nothing. It stands only where the definition lets a cell stand blank, as a Decision Table's annotation does, a cell of a `Why` column, and a Basic Table's cell outside its key and its Required columns. Where a construct reads an empty value and acts on it, its definition names the token written for it, `none`, and that cell is never blank. A Decision Table's `-` in a condition is no token ([`§ Constructs § Decision Table`](#decision-table)). In a column a construct's definition gives by name, `none` or `-` stands only where that definition names it. A cell of any other column holds the word as any other word.
 
@@ -370,6 +359,40 @@ The column, in a `Column | Holds` table:
 - `none` or `-` in a column a construct's definition gives by name, where that definition names neither;
 - a Table Name that is no field label;
 - a Table Name another table of its section declares.
+
+### Basic Table
+
+A table of items of one kind, each row an item and each column one of the item's fields. It is the Record Form's pattern laid out in rows ([`§ Constructs § Record Form`](#record-form)), so items of one kind read at a glance and, where the table is keyed, each row can be cited. A Basic Table is recognized by its shape ([`§ Defining Constructs § Declaring a Construct`](#declaring-a-construct)). It is the one concrete construct implementing no [`§ Constructs § Declared Construct`](#declared-construct). A table outside a construct's block is a Basic Table, whatever it holds. It follows this section, never another construct's. Whether a table of entries should be one is the question [`§ When to Use Which § A Table's Construct`](#a-tables-construct) answers: a table there to define items needing no more than a row declares is one. A Basic Table is checked for its form, its key, its required columns and its citations, rather than for what it leaves out. It follows no outside standard, since none meets its need.
+
+**Extends:** `§ Constructs § Tabular Construct` \
+**Implements:**
+  - `§ Constructs § Keyed Construct`
+
+**Locator:** a row of the table its fields open, matched by the columns its Reference Key names, its keys kept in one place, so a citation writes its key alone, or, where the table declares a Table Name, the path its name and its key make
+
+**Columns.** Every column is headed by a field label, except a header in backticks, which is literal text written as it is elsewhere ([`specs/methodology/spec-style/markdown.md § Literal Text`](/specs/methodology/spec-style/markdown.md#literal-text)), and a proper noun keeping its own casing, as `macOS`:
+
+| Column | Holds |
+|---|---|
+| a field | the row's value of the field its header names, however Columns has the header written |
+
+**Reference Key.** Wherever a table's rows have a natural key, the column or columns naming each row as its readers know it, a `**Reference Key:**` field names them, whether or not a row is cited, as [`§ Constructs § Keyed Construct`](#keyed-construct) has a key. The field stands in the table's block of fields ([`§ Fields`](#fields)) before the table, after the table's Table Name where it has one. A table whose rows have no natural key declares none. A Reference Key names only columns its table holds. A Basic Table declaring no key has no row cited.
+
+**Required.** The columns besides the key that every row must fill are named in a `**Required:**` field, separated by commas. The field stands in the table's block of fields before the table, after the table's Table Name and Reference Key where it has them. Any other cell may stand blank, meaning nothing ([`§ Constructs § Tabular Construct`](#tabular-construct)). The Required field itself, in a table of fields:
+
+| Field | Required | Default Value | Values | Holds |
+|---|---|---|---|---|
+| Required | no | none | text | the columns besides its key every row must fill, separated by commas |
+
+**Why.** A Basic Table holds its `Why` field as every construct may ([`§ Constructs § Construct`](#construct)). The field is the last of its opening fields, after its Table Name, Reference Key and Required where it has them.
+
+**Checks.** An instance is reported for each of these. A key value left blank, and two rows sharing their key, are reported as [`§ Constructs § Keyed Construct`](#keyed-construct) has them:
+- a header that is no field label, except a header in backticks and a word in a proper noun's own casing;
+- a Reference Key naming a column its table does not hold;
+- a Required naming a column its table does not hold;
+- a Required naming a column its Reference Key names;
+- a blank cell in a column its Required names;
+- its fields out of their order: Table Name, Reference Key, Required, Why.
 
 ### Decision Table
 
@@ -423,7 +446,7 @@ The forms the checks read are these:
 - `not(…)` around any of these;
 - `-`, for a condition the row does not test.
 
-A condition column's cells, and its Input Values, test values of one kind, `null` aside, so no comparison rests on how one kind is read as another. The kinds are words, numbers, dates, dates and times, times, and durations of one of their two kinds. In a table of two or more rows, no condition column holds one and the same cell in every row, except in a configured instance, whose columns are its data's ([`§ When to Use Which § A Configured Instance`](#a-configured-instance)). A column holding `-` in every row is no condition of the table. A column holding the same test in every row, where the table takes one row's outcome and gives no Default Output, is no condition of the table but of what runs it. It tells no case the table decides from another, so it is held where the construct running the table, or a table reading it by Reads, decides it. Where the table gives a Default Output, or takes every row a case matches, a case that test excludes takes the default, or no row, so the column decides.
+Apart from `null`, a condition column's tests and its Input Values use the same kind of value. For a fixed table of two or more rows, a condition column holding `-` in every row is redundant. A non-wildcard test repeated in every row belongs to the caller when the table takes one row’s outcome and gives no Default Output. Where the table gives a Default Output, an input failing that test receives the default. Where the table takes every matching row, the same input matches no row. In either case the common test affects the result. A configured instance takes its columns from its data ([`§ When to Use Which § A Configured Instance`](#a-configured-instance)).
 
 An outcome decided when any one of several conditions holds is written as a row for each. Under Unique, the rows are written so no case matches two. For an outcome decided when condition A is a or condition B is b, one row tests A for `a`, with `-` for B, and another tests A by `not(a)` and B for `b`.
 
@@ -577,7 +600,7 @@ A task's dependencies are `none`, or a list, `{task}, {task}`, as `extract price
 
 A task fails where the run of the construct its work cites fails, as an operation does ([`§ Constructs § Constraint`](#constraint)), or where its timeout passes. An Algorithm's or a DAG's run can fail, and a Decision Table's never does. Work that is `none` ends done, or fails by its timeout alone. What goes wrong outside the specs is a fact it leaves. So a task can fail where its work is an Algorithm or a DAG, or where it has a timeout. A task can be unreached where a task it waits for to be done can fail or be unreached. A guard alone only skips. A dependency `ended` never leaves its waiter unreached. A task can end other than done where it can fail, be skipped or be unreached.
 
-A task ends done, skipped, failed or unreached. `{task} ended` waits for any of these. A task that is not done gives nothing. The facts its work would give, or its `none` would leave, hold what they held before it, or no value where nothing had set them. A failed task whose tolerated is `No` fails the run. A failed task whose tolerated is `Yes` ends failed. Its own writes are undone. The run goes on. What waited for it to be done is unreached, and what waited for it `ended` runs. The run ends once no task is running and none can run. It fails where a task failed whose tolerated is `No`. A run that fails is all or none, as [`§ Constructs § Constraint`](#constraint) has an operation. The exception is what a task wrote that reaches a failed task through a dependency `ended`, which is kept, as a report or a clean-up is. What a nested DAG's run keeps so, it keeps, and its parent task's failure undoes the rest of what that run wrote.
+A task ends done, skipped, failed or unreached. `{task} ended` waits for any of these. A task that is not done gives nothing. The facts its work would give, or its `none` would leave, hold what they held before it, or no value where nothing had set them. A failed task whose tolerated is `No` fails the run. A failed task whose tolerated is `Yes` ends failed. Its ordinary writes are undone. The run goes on. A dependent that waits for the failed task to be done is unreached. For a dependent that waits for the task to end, the failure satisfies that dependency. The run ends once no task is running and none can run. It fails where a task failed whose tolerated is `No`. A failed run rolls back its ordinary writes. It retains what a task wrote when that task reaches a failed task through an `ended` dependency, as a report or a cleanup can. What a nested DAG's run keeps so, it keeps, and its parent task's failure undoes the rest of what that run wrote.
 
 Facts pass between tasks by name. A task's work, and its guard, read what the file declares or the DAG's Reads cites, and what the tasks it reaches through its dependencies gave. They never read a fact a task after it gives, unless that task reads the fact too and so rewrites it. The facts the occurrence gives a run, its date or the request among them, are facts the file declares. They are set as the run begins. A fact a task reads that some task it reaches gives is declared May Be Absent ([`§ Defining Constructs § Declaring a Construct § Fact`](#fact)), unless one such task gives it surely. A giver is sure where it is not guarded, is not reached through a dependency `ended`, and, within a nested DAG, is neither tolerated nor waiting to be done, directly or through others, for a task that is, since there the nested run completes past the failure and its parent task ends done. An Output the work's Inputs also name is given surely by any task, a nested DAG's tasks' works' among them, the fact holding its earlier value where the task is not done. A tolerated task in the reader's own DAG gives surely to what waits for it to be done, which is unreached where the task fails and never reads. Two tasks free at once, neither reaching the other through its dependencies, give no fact in common. Neither reads, by its work or its guard, a fact the other gives, since an order the run leaves open would decide the fact's value. A result an order among free tasks changes states that order ([`§ Constructs § Ordered Construct`](#ordered-construct)).
 
@@ -629,11 +652,11 @@ A DAG means what UML's Activity means for what the DAG's table writes, element b
 
 **A task.** A task whose work cites an Algorithm, a Decision Table or a DAG calls that construct. What a task whose work is `none` leaves is written in its cell as its output.
 
-**A dependency, and tasks at once.** A dependency runs from the task waited for to the task waiting. A task may wait for several of the tasks nothing orders. A task's waiting is as [`§ Constructs § DAG`](#dag) sets it. Every task depending on a task may start once that task ends.
+**A dependency, and tasks at once.** A dependency runs from the task waited for to the task waiting. A task may wait for several of the tasks nothing orders. A task's waiting is as [`§ Constructs § DAG`](#dag) sets it. Each dependency must meet the completion condition the waiting task declared.
 
 **A guard, and a timeout.** A task's guard is tested as the task becomes ready to start, once every task it waits for has ended as it waits. Where the guard fails, the task is skipped. A skipped task counts as done for what depends on it. Where every task is guarded and no guard holds, nothing runs and the run ends. A task's timeout ends the task's work when the time passes. A person's or an external system's work no longer counts.
 
-**An end, and a failure.** The run ends once no task is running and none can run. Past an untolerated failure, the run goes on to what waits `ended`. What a task waiting `ended` on the failed task writes is kept, as [`§ Constructs § DAG`](#dag) has it. Where a task whose tolerated is `Yes` fails, what waited for it to be done is left unreached, and only what waited `ended` runs. A run is all or none, what it wrote undone where it fails, as [`§ Constructs § Constraint § What It Means`](#what-it-means-3) has it for an operation.
+**An end, and a failure.** The run ends once no task is running and none can run. A tolerated failure leaves dependents waiting for success unreached. A dependent waiting for a terminal state can run when its other dependencies and guard permit it. [`§ Constructs § DAG`](#dag) sets the failure and rollback boundary, including the cleanup that survives a failed run or enclosing task.
 
 The mapping from UML's Activity to the DAG:
 
@@ -643,7 +666,7 @@ The mapping from UML's Activity to the DAG:
 
 | UML | Section | Treatment | Departs For | Why |
 |---|---|---|---|---|
-| Activity | 15.2.3.1 | differs: the DAG, each run an execution, all or none, what it wrote undone where it fails, as [`§ Constructs § Constraint § What It Means`](#what-it-means-3) has it for an operation | the standard's gap | a Constraint over what a run writes relies on the run being all or none, and UML leaves what a failed execution wrote in place |
+| Activity | 15.2.3.1 | differs: the DAG, each run an execution whose ordinary writes roll back on failure, with cleanup retained as [`§ Constructs § DAG`](#dag) specifies | the standard's gap | a Constraint over what a run writes relies on its ordinary writes rolling back together, and UML leaves what a failed execution wrote in place |
 | Variable | 15.2.3.5 | the same: a fact passed between tasks, read and written by name | | |
 | CallBehaviorAction | 16.3.3.1 | differs: a task whose work cites an Algorithm, a Decision Table or a DAG, calling that construct. A Decision Table is taken as the Behavior it calls. A task's work is cited by name and read from the file's facts rather than wired by pins, the departures [`§ Constructs § Algorithm § What It Means`](#what-it-means-2) names for a run | the canon's form | a table has no pins to wire, and a fact named once in a Facts section is what a check follows across files |
 | OpaqueAction | 16.2.3.2 | the same: a task whose work is `none`, its body the prose after the table | | |
@@ -654,10 +677,10 @@ The mapping from UML's Activity to the DAG:
 | DecisionNode | 15.3.3.6 | the same: placed after the fork or the join before a guarded task, so that where the guard fails the token is shunted to the downstream join node. A skipped task counts as done for what depends on it | | |
 | wait time action | 16.10.3.1 | the same: a task's timeout | | |
 | TimeEvent | 13.3.3.4 | the same: the timeout's trigger | | |
-| InterruptibleActivityRegion | 15.6.3.2 | differs: holding the task, with the TimeEvent on an interrupting edge, it ends the task's work when the time passes. The task then fails. Its writes are undone. A person's or an external system's work no longer counts. [`§ Constructs § Algorithm § What It Means`](#what-it-means-2) has the region among what the Algorithm's table does not write. The DAG's table writes the region by its Timeout column | the standard's gap, the canon's form | a timeout bounds one task, so the task's row writes it, where a region is drawn around the task; and undoing the task's writes keeps the run all or none |
+| InterruptibleActivityRegion | 15.6.3.2 | differs: holding the task, with the TimeEvent on an interrupting edge, it ends the task's work when the time passes. The task then fails. Its ordinary writes roll back. Cleanup already retained by its nested run survives under [`§ Constructs § DAG`](#dag). A person's or an external system's work no longer counts. [`§ Constructs § Algorithm § What It Means`](#what-it-means-2) has the region among what the Algorithm's table does not write. The DAG's table writes the region by its Timeout column | the standard's gap, the canon's form | a timeout bounds one task, so the task's row writes it, where a region is drawn around the task; and rolling back the interrupted work prevents partial ordinary writes from surviving |
 | activity execution completing | 15.2.3.6 | the same: the run ends once no task is running and none can run | | |
-| exception | 16.3.3.1, 15.5.3.2 | differs: the run goes on past an untolerated failure to what waits `ended`, where in UML an exception a failing task raises, uncaught, ends the run. What a task waiting `ended` on the failed task writes is kept | the canon's form | a run that fails must still be able to report or clean up, and `ended` writes that wait as a dependency a check reads, where UML would need a handler around every task |
-| ExceptionHandler | 15.5.3.2 | differs: a task whose tolerated is `Yes` leaves unreached what waited for it to be done and runs only what waited `ended`, where UML, once the handler's body completes, offers tokens to everything downstream as though the task had completed. The task's tolerated cell stands for the handler | the standard's gap | a tolerated failure is no success, and running what waited for the task to be done would let a task act on work that never happened |
+| exception | 16.3.3.1, 15.5.3.2 | differs: an untolerated failure satisfies an `ended` dependency, so eligible tasks can still run, where in UML an exception a failing task raises, uncaught, ends the run. What a task reaching the failed task through an `ended` dependency writes is kept | the canon's form | a run that fails must still be able to report or clean up, and `ended` writes that wait as a dependency a check reads, where UML would need a handler around every task |
+| ExceptionHandler | 15.5.3.2 | differs: a tolerated failure satisfies an `ended` dependency and leaves a dependent waiting for successful completion unreached, where UML, once the handler's body completes, offers tokens to everything downstream as though the task had completed. The task's tolerated cell stands for the handler | the standard's gap | a tolerated failure is no success, and running what waited for the task to be done would let a task act on work that never happened |
 
 ### State Machine
 
@@ -749,7 +772,7 @@ Every fork is closed by one join, from states its branches reach, and a join clo
 - such a guard testing a fact whose name holds a word FEEL keeps;
 - a state that cannot stay where, once its work is done, some case takes no transition out of it;
 - a fork no join closes, or a join no fork opens;
-- a Transitions table's columns other than From, To and Trigger, then a Guard, an Effect or both in that order, then a Why;
+- a Transitions table whose columns are out of order or outside its declaration: an optional Name, From, To and Trigger, optional Guard and Effect in that order, and optional Why;
 - a Guard or an Effect column every cell of which is `none`;
 - a guard comparing a fact with another no guard of its choice tests and no Facts record declares;
 - a guard comparing a fact with another of another kind;
@@ -874,7 +897,7 @@ A design adds a form for an element the canon does not write where a spec needs 
 | choice and junction Pseudostates, compound transitions | 14.2.3.7, 14.2.3.8.4 | not written: a state whose work decides, its transitions an exclusive choice | the canon's form | a decision kept in one state's transitions has guards a check reads together, where pseudostates chain decisions across rows |
 | terminate Pseudostate | 14.2.3.7 | not written: a terminal state | the canon's form | a terminal state already ends the run, and a second way of ending it would say one thing two ways |
 | AnyReceiveEvent | 13.3.3.2 | not written: a class of occurrences, its members the machine's Trigger Classes table's rows | the canon's form | a trigger matching anything leaves unchecked which occurrences move the entity, where a class named with its members is read against the triggers written |
-| Transition's triggers | 14.2.3.8, 14.2.4.8 | differs: one trigger to a row, where UML lists a Transition's triggers on it, any one of them taking it. Several occurrences that move the entity alike are named once as a class. Its members are the rows of the machine's Trigger Classes table | the canon's form | a row keyed by its trigger is cited and checked one occurrence at a time, and a class named once keeps its members in one home a check reads against the triggers written |
+| Transition's triggers | 14.2.3.8, 14.2.4.8 | differs: one trigger to a row, where UML lists a Transition's triggers on it, any one of them taking it. Several occurrences that move the entity alike are named once as a class. Its members are the rows of the machine's Trigger Classes table | the canon's form | each row answers one occurrence and its Name identifies it when cited, and a class named once keeps its members in one home a check reads against the triggers written |
 | state invariant | 14.2.3.4 | not written: a Constraint ([`§ Constructs § Constraint`](#constraint)) | the canon's form | a rule holding while a state is active is a Constraint like any other, written once in the construct whose checks read rules |
 | ProtocolTransition's postcondition | 14.4.3.2.3 | not written: a Constraint ([`§ Constructs § Constraint`](#constraint)) | the canon's form | a rule holding after a move is a Constraint `after` the move, written once in the construct whose checks read rules |
 | guard testing another object's state | 14.2.3.8.3 | not written: a test of that entity's recorded status | the canon's form | a guard reads facts, and another entity's state is a fact it records, so no machine reaches into another |
@@ -1180,7 +1203,7 @@ An instance is reported for:
 
 #### When It Holds
 
-An operation is a run of an Algorithm or of a DAG, a transition taken with its effect, an occurrence a State Machine answers, or what a section's own text states is done. Each operation is all or none. It either completes, reaching its end, or fails, stopped by an error, a timeout or a precondition it cannot meet. What a failed operation wrote is undone, so a rule holding as the operation began holds as it ends ([`§ Constructs § Constraint § What It Means`](#what-it-means-3)). A request turned away completes, and keeps what it wrote, as [`§ Constructs § Decision Table § A Request Turned Away`](#a-request-turned-away) has it. A construct whose operation keeps less than all of its writes states so where it says what a failure does. Applies To is `always`, `after {citation}` or `before {citation}`. The citation is an operation's. A rule `always` holds at every rest, whenever no operation is running. A rule `after` an operation holds once a run of it completes: the operation's postcondition. A rule that holds only once some part has run, as a summary a job recomputes, is `after` that operation. A rule `before` an operation holds as its run begins: its precondition, what the operation relies on. Such a rule is Enforced By the parts of what runs the operation that make it hold. Applies To draws the same line Design by Contract draws in programming, between an invariant, a precondition and a postcondition. A check the system makes of a request is no precondition, as [`§ Constructs § Decision Table § A Request Turned Away`](#a-request-turned-away) has it. Beside the file's facts, a rule `after` an Algorithm reads its Inputs and Output, one `before` it reads its Inputs, one `after` or `before` a transition reads those of the Algorithm its effect runs, one `before` a DAG reads what the work of its first tasks takes and one `after` it what the work of its tasks takes and gives, as [`§ Constructs § DAG`](#dag) has them, and one `after` or `before` an operation a section's own text states reads the file's facts alone. The citation names the operation whole, an Algorithm's or a DAG's section, a transition by its Name, or a section whose own text states what is done, never a step or a task.
+An operation is a run of an Algorithm or of a DAG, a transition taken with its effect, an occurrence a State Machine answers, or what a section's own text states is done. An operation either completes, reaching its end, or fails, stopped by an error, a timeout or a precondition it cannot meet. By default a failed operation rolls back its writes, so a rule holding as the operation began holds as it ends ([`§ Constructs § Constraint § What It Means`](#what-it-means-3)). A request turned away completes, and keeps what it wrote, as [`§ Constructs § Decision Table § A Request Turned Away`](#a-request-turned-away) has it. A construct that retains specified writes on failure defines the exception in its failure rule, as [`§ Constructs § DAG`](#dag) does for cleanup. Applies To is `always`, `after {citation}` or `before {citation}`. The citation is an operation's. A rule `always` holds at every rest, whenever no operation is running. A rule `after` an operation holds once a run of it completes: the operation's postcondition. A rule that holds only once some part has run, as a summary a job recomputes, is `after` that operation. A rule `before` an operation holds as its run begins: its precondition, what the operation relies on. Such a rule is Enforced By the parts of what runs the operation that make it hold. Applies To draws the same line Design by Contract draws in programming, between an invariant, a precondition and a postcondition. A check the system makes of a request is no precondition, as [`§ Constructs § Decision Table § A Request Turned Away`](#a-request-turned-away) has it. Beside the file's facts, a rule `after` an Algorithm reads its Inputs and Output, one `before` it reads its Inputs, one `after` or `before` a transition reads those of the Algorithm its effect runs, one `before` a DAG reads what the work of its first tasks takes and one `after` it what the work of its tasks takes and gives, as [`§ Constructs § DAG`](#dag) has them, and one `after` or `before` an operation a section's own text states reads the file's facts alone. The citation names the operation whole, an Algorithm's or a DAG's section, a transition by its Name, or a section whose own text states what is done, never a step or a task.
 
 #### What It Means
 
@@ -1192,7 +1215,7 @@ A Constraint means what UML's Constraint means for what its table writes, elemen
 
 **A derived value.** A derived value's derivation may be specified by a constraint. The Constraint whose rule is `{fact} = {expression}` is that constraint.
 
-**An operation all or none.** An occurrence a State Machine answers is dispatched only once the one before it is fully processed. An occurrence, a run of an Algorithm or of a DAG, or a transition taken is all or none. Where it fails, what it wrote is undone. Where it does not complete, it fails.
+**Rollback on failure.** An occurrence a State Machine answers is dispatched only once the one before it is fully processed. An operation that does not complete fails. Its ordinary writes roll back. Its governing construct defines any writes retained on failure ([`§ Constructs § Constraint § When It Holds`](#when-it-holds)).
 
 **Enforced By.** An unsatisfied Constraint makes the model's realization invalid. Enforced By names what keeps a Constraint satisfied.
 
@@ -1210,42 +1233,8 @@ The mapping from UML to the Constraint:
 | precondition and postcondition | 13.2.3.1 | differs: a rule `before` or `after` the Behavior that the Algorithm, the DAG or the transition's effect is. An operation a section's own text states takes them too, where UML holds them of a Behavior alone | the standard's gap | the canon's operations are its Algorithms, DAGs and effects, and an operation a section states in its own text, so the rules about an operation attach to it there |
 | Activity's preconditions and postconditions | 15.2.3.6 | the same: an Activity holds them as a Behavior does | | |
 | derived Property | 9.5.3 | the same: a derived value, its derivation specified by the Constraint whose rule is `{fact} = {expression}` | | |
-| run-to-completion | 14.2.3.9.1 | differs: kept. The canon adds that an occurrence, a run of an Algorithm or of a DAG, or a transition taken is all or none | the standard's gap | a Constraint holds between operations only where no operation is ever seen half done |
+| run-to-completion | 14.2.3.9.1 | differs: kept. The canon adds rollback on failure for an occurrence, a run of an Algorithm or of a DAG, or a transition taken, subject to the governing construct’s stated exceptions | the standard's gap | a Constraint evaluated between operations needs a defined boundary for the writes visible after failure |
 | unsatisfied Constraint | 7.6.3 | differs: the canon adds Enforced By, where UML holds that an unsatisfied Constraint makes the model's realization invalid and says nothing of what keeps one satisfied | the standard's gap | a rule nothing keeps is a suggestion ([`specs/methodology/scope/rules-and-skills.md § Rules and Skills`](/specs/methodology/scope/rules-and-skills.md#rules-and-skills)), so the canon names the parts keeping it, which a check reads |
-
-### Basic Table
-
-A table of items of one kind, each row an item and each column one of the item's fields. It is the Record Form's pattern laid out in rows ([`§ Constructs § Record Form`](#record-form)), so items of one kind read at a glance and, where the table is keyed, each row can be cited. A Basic Table is recognized by its shape ([`§ Defining Constructs § Declaring a Construct`](#declaring-a-construct)). It is the one concrete construct implementing no [`§ Constructs § Declared Construct`](#declared-construct). A table outside a construct's block is a Basic Table, whatever it holds. It follows this section, never another construct's. Whether a table of entries should be one is the question [`§ When to Use Which § A Table's Construct`](#a-tables-construct) answers: a table there to define items needing no more than a row declares is one. A Basic Table is checked for its form, its key, its required columns and its citations, rather than for what it leaves out. It follows no outside standard, since none meets its need.
-
-**Extends:** `§ Constructs § Tabular Construct` \
-**Implements:**
-  - `§ Constructs § Keyed Construct`
-
-**Locator:** a row of the table its fields open, matched by the columns its Reference Key names, its keys kept in one place, so a citation writes its key alone, or, where the table declares a Table Name, the path its name and its key make
-
-**Columns.** Every column is headed by a field label, except a header in backticks, which is literal text written as it is elsewhere ([`specs/methodology/spec-style/markdown.md § Literal Text`](/specs/methodology/spec-style/markdown.md#literal-text)), and a proper noun keeping its own casing, as `macOS`:
-
-| Column | Holds |
-|---|---|
-| a field | the row's value of the field its header names, however Columns has the header written |
-
-**Reference Key.** Wherever a table's rows have a natural key, the column or columns naming each row as its readers know it, a `**Reference Key:**` field names them, whether or not a row is cited, as [`§ Constructs § Keyed Construct`](#keyed-construct) has a key. The field stands in the table's block of fields ([`§ Fields`](#fields)) before the table, after the table's Table Name where it has one. A table whose rows have no natural key declares none. A Reference Key names only columns its table holds. A Basic Table declaring no key has no row cited.
-
-**Required.** The columns besides the key that every row must fill are named in a `**Required:**` field, separated by commas. The field stands in the table's block of fields before the table, after the table's Table Name and Reference Key where it has them. Any other cell may stand blank, meaning nothing ([`§ Constructs § Tabular Construct`](#tabular-construct)). The Required field itself, in a table of fields:
-
-| Field | Required | Default Value | Values | Holds |
-|---|---|---|---|---|
-| Required | no | none | text | the columns besides its key every row must fill, separated by commas |
-
-**Why.** A Basic Table holds its `Why` field as every construct may ([`§ Constructs § Construct`](#construct)). The field is the last of its opening fields, after its Table Name, Reference Key and Required where it has them.
-
-**Checks.** An instance is reported for each of these. A key value left blank, and two rows sharing their key, are reported as [`§ Constructs § Keyed Construct`](#keyed-construct) has them:
-- a header that is no field label, except a header in backticks and a word in a proper noun's own casing;
-- a Reference Key naming a column its table does not hold;
-- a Required naming a column its table does not hold;
-- a Required naming a column its Reference Key names;
-- a blank cell in a column its Required names;
-- its fields out of their order: Table Name, Reference Key, Required, Why.
 
 ### Record Form
 
@@ -1400,7 +1389,7 @@ A rule's passages are gathered before the rule is counted, as [`§ When to Use W
 Which construct a table is, among a Decision Table, a record type's records and a Basic Table, decided by what the table is there for. A table is never prose, even one deciding two outcomes. These questions are asked of every table whose case the questions of [`§ When to Use Which`](#when-to-use-which), by its shape, send to no DAG, Algorithm, State Machine or Constraint. A process or a behavior written as a table takes the construct those questions choose. The author writing a table answers these questions in order, and the first answered yes chooses.
 
 None of these questions is asked of:
-- a plain table a definition writes before [`§ Constructs § Basic Table`](#basic-table), the base the constructs start from, which is a Basic Table declaring none of the additions, as [`§ Defining Constructs`](#defining-constructs) has it;
+- a plain table in or before the definition of [`§ Constructs § Basic Table`](#basic-table), as [`§ Defining Constructs`](#defining-constructs) has a foundational table written;
 - a table defining FEEL, a Basic Table as [`§ Defining Constructs`](#defining-constructs) has it;
 - a record type the canon declares, reached by the skills and their point-of-use citations.
 

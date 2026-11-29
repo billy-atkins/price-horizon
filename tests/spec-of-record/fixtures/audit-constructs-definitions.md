@@ -354,7 +354,7 @@
       ```
 
   - **Fixture:** garden-forms-tabular-columns \
-    **Holds:** a file titled Garden Forms whose section Constructs holds six subsections: Tabular Construct, with a table of fields of one row, Table Name, where its definition names its tables, empty, text, and after it a Column | Holds table of the one row `Why`; State Machine, with three Column | Holds tables, of the rows `State`, `Description`, `Initial` and `Terminal`, of the rows `Name`, `From`, `To`, `Trigger`, `Guard` and `Effect`, and of the rows `Member` and `Class`; DAG, with one Column | Holds table of the rows `Task`, `Work`, `Depends On`, `Guard`, `Timeout` and `Tolerated`; Algorithm, with one of the rows `Step`, `Action` and `Terminates`; Constraint, with one of the rows `Name`, `Constraint`, `Applies To` and `Enforced By`; and Decision Table, with one of the row `Name` and three rows naming a kind of column in words \
+    **Holds:** a file titled Garden Forms whose section Constructs holds six subsections: Tabular Construct, with a table of fields of one row, Table Name, where the definition names the table, the key requires a distinguishing name, or the author chooses a name for a Basic Table, empty, text, and after it a Column | Holds table of the one row `Why`; State Machine, with three Column | Holds tables, of the rows `State`, `Description`, `Initial` and `Terminal`, of the rows `Name`, `From`, `To`, `Trigger`, `Guard` and `Effect`, and of the rows `Member` and `Class`; DAG, with one Column | Holds table of the rows `Task`, `Work`, `Depends On`, `Guard`, `Timeout` and `Tolerated`; Algorithm, with one of the rows `Step`, `Action` and `Terminates`; Constraint, with one of the rows `Name`, `Constraint`, `Applies To` and `Enforced By`; and Decision Table, with one of the row `Name` and three rows naming a kind of column in words \
     **Snippet:**
 
       ```markdown
@@ -368,7 +368,7 @@
 
       | Field | Required | Default Value | Values | Holds |
       |---|---|---|---|---|
-      | Table Name | where its definition names its tables | | text | the table's name |
+      | Table Name | where the definition names the table, the key requires a distinguishing name, or the author chooses a name for a Basic Table | | text | the table's name |
 
       A row's why takes this column, closing a table:
 
@@ -452,7 +452,7 @@
       ```
 
   - **Fixture:** garden-forms-tabular-columns-decision-table-unnamed \
-    **Holds:** a file titled Garden Forms whose section Constructs holds six subsections: Tabular Construct, with a table of fields of one row, Table Name, where its definition names its tables, empty, text, and after it a Column | Holds table of the one row `Why`; State Machine, with three Column | Holds tables, of the rows `State`, `Description`, `Initial` and `Terminal`, of the rows `Name`, `From`, `To`, `Trigger`, `Guard` and `Effect`, and of the rows `Member` and `Class`; DAG, with one Column | Holds table of the rows `Task`, `Work`, `Depends On`, `Guard`, `Timeout` and `Tolerated`; Algorithm, with one of the rows `Step`, `Action` and `Terminates`; Constraint, with one of the rows `Name`, `Constraint`, `Applies To` and `Enforced By`; and Decision Table, with one, headed on line 86, of no `Name` row, only three rows naming a kind of column in words \
+    **Holds:** a file titled Garden Forms whose section Constructs holds six subsections: Tabular Construct, with a table of fields of one row, Table Name, where the definition names the table, the key requires a distinguishing name, or the author chooses a name for a Basic Table, empty, text, and after it a Column | Holds table of the one row `Why`; State Machine, with three Column | Holds tables, of the rows `State`, `Description`, `Initial` and `Terminal`, of the rows `Name`, `From`, `To`, `Trigger`, `Guard` and `Effect`, and of the rows `Member` and `Class`; DAG, with one Column | Holds table of the rows `Task`, `Work`, `Depends On`, `Guard`, `Timeout` and `Tolerated`; Algorithm, with one of the rows `Step`, `Action` and `Terminates`; Constraint, with one of the rows `Name`, `Constraint`, `Applies To` and `Enforced By`; and Decision Table, with one, headed on line 86, of no `Name` row, only three rows naming a kind of column in words \
     **Snippet:**
 
       ```markdown
@@ -466,7 +466,7 @@
 
       | Field | Required | Default Value | Values | Holds |
       |---|---|---|---|---|
-      | Table Name | where its definition names its tables | | text | the table's name |
+      | Table Name | where the definition names the table, the key requires a distinguishing name, or the author chooses a name for a Basic Table | | text | the table's name |
 
       A row's why takes this column, closing a table:
 
@@ -549,7 +549,7 @@
       ```
 
   - **Fixture:** garden-forms-tabular-columns-why-named-note \
-    **Holds:** a file titled Garden Forms whose section Constructs holds six subsections: Tabular Construct, with a table of fields of one row, Table Name, where its definition names its tables, empty, text, and after it, headed on line 15, a Column | Holds table of the one row `Note`; State Machine, with three Column | Holds tables, of the rows `State`, `Description`, `Initial` and `Terminal`, of the rows `Name`, `From`, `To`, `Trigger`, `Guard` and `Effect`, and of the rows `Member` and `Class`; DAG, with one Column | Holds table of the rows `Task`, `Work`, `Depends On`, `Guard`, `Timeout` and `Tolerated`; Algorithm, with one of the rows `Step`, `Action` and `Terminates`; Constraint, with one of the rows `Name`, `Constraint`, `Applies To` and `Enforced By`; and Decision Table, with one of the row `Name` and three rows naming a kind of column in words \
+    **Holds:** a file titled Garden Forms whose section Constructs holds six subsections: Tabular Construct, with a table of fields of one row, Table Name, where the definition names the table, the key requires a distinguishing name, or the author chooses a name for a Basic Table, empty, text, and after it, headed on line 15, a Column | Holds table of the one row `Note`; State Machine, with three Column | Holds tables, of the rows `State`, `Description`, `Initial` and `Terminal`, of the rows `Name`, `From`, `To`, `Trigger`, `Guard` and `Effect`, and of the rows `Member` and `Class`; DAG, with one Column | Holds table of the rows `Task`, `Work`, `Depends On`, `Guard`, `Timeout` and `Tolerated`; Algorithm, with one of the rows `Step`, `Action` and `Terminates`; Constraint, with one of the rows `Name`, `Constraint`, `Applies To` and `Enforced By`; and Decision Table, with one of the row `Name` and three rows naming a kind of column in words \
     **Snippet:**
 
       ```markdown
@@ -563,7 +563,7 @@
 
       | Field | Required | Default Value | Values | Holds |
       |---|---|---|---|---|
-      | Table Name | where its definition names its tables | | text | the table's name |
+      | Table Name | where the definition names the table, the key requires a distinguishing name, or the author chooses a name for a Basic Table | | text | the table's name |
 
       A row's why takes this column, closing a table:
 
