@@ -434,3 +434,74 @@
           **Places:**
             - `specs/target.md § Target` lines 3-5
       ```
+
+  - **Fixture:** missing-source-line \
+    **Holds:** a saved result with a correct content hash and a source citation missing its line reference \
+    **Snippet:**
+
+      ```markdown
+      # Search Result
+
+      The places are places to read, never findings. They are every place the search found.
+
+      **Records:**
+        - **Result:** terms-reeds-e72fd3-711a0384.md \
+          **Kind:** terms \
+          **Query:** reeds \
+          **Target:** current-operative-files \
+          **Snapshot:** 2f509deed56230ca \
+          **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `reeds`. The glossary gives the term no other name \
+          **Completeness:** complete \
+          **Places:**
+            - `specs/target.md`
+      ```
+
+  - **Fixture:** descending-source-lines \
+    **Holds:** a saved result with a correct content hash and a source range whose last line precedes its first \
+    **Snippet:**
+
+      ```markdown
+      # Search Result
+
+      The places are places to read, never findings. They are every place the search found.
+
+      **Records:**
+        - **Result:** terms-reeds-e72fd3-b432bb69.md \
+          **Kind:** terms \
+          **Query:** reeds \
+          **Target:** current-operative-files \
+          **Snapshot:** 2f509deed56230ca \
+          **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `reeds`. The glossary gives the term no other name \
+          **Completeness:** complete \
+          **Places:**
+            - `specs/target.md` lines 20-2
+      ```
+
+  - **Fixture:** unterminated-missing-source-line \
+    **Holds:** a saved result ending immediately after a hit with no source line \
+    **Snippet:**
+
+      ```json
+      "# Search Result\n\nThe places are places to read, never findings. They are every place the search found.\n\n**Records:**\n  - **Result:** terms-reeds-e72fd3-9a8902ca.md \\\n    **Kind:** terms \\\n    **Query:** reeds \\\n    **Target:** current-operative-files \\\n    **Snapshot:** 2f509deed56230ca \\\n    **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `reeds`. The glossary gives the term no other name \\\n    **Completeness:** complete \\\n    **Places:**\n      - `specs/target.md`"
+      ```
+
+  - **Fixture:** blank-source-citation \
+    **Holds:** a saved result whose line reference follows a source span holding a space \
+    **Snippet:**
+
+      ```markdown
+      # Search Result
+
+      The places are places to read, never findings. They are every place the search found.
+
+      **Records:**
+        - **Result:** terms-reeds-e72fd3-3aa62f89.md \
+          **Kind:** terms \
+          **Query:** reeds \
+          **Target:** current-operative-files \
+          **Snapshot:** 2f509deed56230ca \
+          **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `reeds`. The glossary gives the term no other name \
+          **Completeness:** complete \
+          **Places:**
+            - ` ` line 1
+      ```

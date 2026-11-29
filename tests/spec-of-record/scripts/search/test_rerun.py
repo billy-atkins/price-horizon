@@ -1,8 +1,8 @@
-"""The index: built whole on a first search, read again only for the files that changed, and every result written
-before a change cleared with it."""
+"""The index: built whole on a first search, read again only for the files that changed, and published evidence remains
+readable while cache reuse follows the source snapshot."""
 import pytest
 
-from search_set import CORPUS, READS_CORPUS, every_file, project
+from search_set import CORPUS, READS_CORPUS, every_file, project, search
 
 pytestmark = READS_CORPUS
 CITED = "specs/target.md § Target"
@@ -42,14 +42,33 @@ def test_a_search_after_one_file_changed_reads_that_file_alone(fixtures, opened,
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
 @CHANGED
-def test_a_file_changed_clears_every_result_written_before_one_of_a_question_not_asked_again_among_them(fixtures, opened, work):
+def test_a_changed_snapshot_retires_the_cached_answer_and_keeps_the_saved_evidence(fixtures, opened, work):
     root = corpus(work, fixtures)
-    first = opened(root, cover=every_file(root), scratch=work / "index")
-    asked = first.terms("posting").path
-    first.db.close()
+    first = opened(root, cover=every_file(root), scratch=work / "index").terms("posting")
     changed(root, fixtures)
-    opened(root, cover=every_file(root), scratch=work / "index")
-    assert asked.parent.is_dir() and not asked.exists() and not list(asked.parent.glob("*.md"))
+    next_result = opened(root, cover=every_file(root), scratch=work / "index").terms("posting")
+    assert not next_result.kept and next_result.snapshot != first.snapshot
+    assert next_result.path != first.path and search.Result.check(first.path) == []
+
+
+@pytest.mark.action("--show-term-uses")
+@pytest.mark.reports
+def test_failed_fixture_publication_preserves_current_operative_results(fixtures, opened, work, monkeypatch):
+    root = corpus(work, fixtures)
+    scratch = work / "index"
+    previous = opened(root, cover=every_file(root), scratch=scratch).terms("posting")
+    fixture_path = search.spec_text.FIXTURES + "/target.md"
+    project(root, fixtures, {"target-spec": fixture_path})
+    fixture_search = opened(root, cover=[fixture_path], target=search.CURRENT_FIXTURE, scratch=scratch)
+    def fail(source, dest):
+        raise PermissionError("publication denied")
+    with monkeypatch.context() as patch:
+        patch.setattr(search.os, "replace", fail)
+        with pytest.raises(search.CannotSearch, match="publication denied"):
+            fixture_search.terms("posting")
+    assert search.Result.check(previous.path) == []
+    assert search.Result.check(fixture_search.terms("posting").path) == []
+    assert search.Result.check(previous.path) == []
 
 
 @pytest.mark.action("--show-citers")

@@ -432,3 +432,14 @@ def test_the_entry_script_s_main_naming_no_target_gives_no_fixture_file(durable,
     assert ask(durable["root"], "--show-term-uses", "heron") == 0
     printed = printed_places(capsys.readouterr().out)
     assert printed and not [p for p in printed if search.spec_text.FIXTURES in p]
+
+@READS_HERON[0]
+@REEDS
+@AVOCET
+@pytest.mark.parametrize("reader", [search.operative_files, search.fixture_files])
+def test_direct_commit_read_without_git_stderr_reports_command_and_status(durable, monkeypatch, reader):
+    def fail(command, **kwargs):
+        return search.subprocess.CompletedProcess(command, 17, b"", b"")
+    monkeypatch.setattr(search.subprocess, "run", fail)
+    with pytest.raises(search.CannotSearch, match="git rev-parse.*exit code 17"):
+        reader(durable["root"], committed=True)

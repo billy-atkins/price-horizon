@@ -1,0 +1,190 @@
+"""Check this workspace using the Python executable the user selected."""
+import importlib
+import os
+import re
+import shlex
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+
+sys.dont_write_bytecode = True
+ROOT = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(ROOT / ".ai" / "skills" / "lib"))
+
+
+# @canon-spec specs/methodology/external-references.md § External References
+PYTEST_SERIES = "9.0"
+
+
+def command_line(args):
+    if os.name == "nt":
+        return "& " + " ".join("'" + str(arg).replace("'", "''") + "'" for arg in args)
+    return shlex.join(map(str, args))
+
+
+def run(command, root, env=None):
+    done = subprocess.run(command, cwd=root, capture_output=True, text=True, errors="replace", env=env)
+    if done.returncode:
+        raise RuntimeError((done.stderr or done.stdout).strip() or f"exit status {done.returncode}")
+    return done.stdout.strip()
+
+
+def windows_paths(directory):
+    """Exercise ordinary paths in this workspace, in the actual process."""
+    with tempfile.TemporaryDirectory(dir=directory) as name:
+        folder = Path(name)
+        short = folder / "short"
+        short.write_bytes(b"workspace")
+        if short.read_bytes() != b"workspace":
+            raise OSError("short-path readback failed")
+        deep = folder
+        while len(str(deep / "probe").encode("utf-16-le")) // 2 <= 259:
+            deep /= "long-path-probe"
+        try:
+            deep.mkdir(parents=True, exist_ok=True)
+            probe = deep / "probe"
+            probe.write_bytes(b"workspace")
+            if probe.read_bytes() != b"workspace":
+                raise OSError("long-path readback failed")
+        except OSError as error:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\FileSystem") as key:
+                try:
+                    enabled = winreg.QueryValueEx(key, "LongPathsEnabled")[0]
+                except FileNotFoundError:
+                    enabled = 0
+            remedy = ("check permissions and restart the selected runtime" if enabled
+                      else "ask an administrator to enable the machine-wide LongPathsEnabled setting and start a fresh process")
+            raise OSError(f"{error}. {remedy}") from error
+    return "wrote and reopened a path beyond 259 characters"
+
+
+def test_collection(root, scratch):
+    import spec_text
+    args = [sys.executable, "-B", "-m", "pytest", "--collect-only", "-q", "tests/spec-of-record"]
+    with tempfile.TemporaryDirectory(dir=scratch) as name:
+        env = dict(os.environ, **{spec_text.KEPT_RUN_NAMED: name})
+        env.pop("PYTEST_ADDOPTS", None)
+        env.pop("PYTEST_PLUGINS", None)
+        env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
+        output = run(args, root, env)
+    count = re.search(r"\b([1-9][0-9]*) tests? collected\b", output)
+    if not count:
+        raise RuntimeError("pytest did not report a positive test count: " + output[-400:])
+    return count[0]
+
+
+def offline_search(root, scratch):
+    import search
+    with tempfile.TemporaryDirectory(dir=scratch) as name:
+        engine = search.Search(root, cover=["specs/methodology/skills/registered-skills.md"], scratch=name, quiet=True)
+        try:
+            result = engine.meaning("The registered skills apply the methodology rules.", limit=1)
+            if not result.places or search.Result.check(result.path):
+                raise RuntimeError("offline search did not return a verifiable hit")
+        finally:
+            engine.db.close()
+    return "reopened and verified a model-backed search result"
+
+
+def check_workspace(root):
+    failures = []
+
+    def check(label, probe, remedy):
+        try:
+            detail = probe()
+        except Exception as error:
+            failures.append(label)
+            print(f"FAILED  {label}: {error}\n        {remedy}")
+            return False
+        print(f"OK      {label}: {detail}")
+        return True
+
+    print(f"Python  {sys.executable} ({sys.version.split()[0]})")
+    if sys.version_info < (3, 10):
+        print("FAILED  Python 3.10 or later is required. Select or install a supported Python and rerun setup.\n"
+              "BLOCKED  Package and model checks, workspace checks and test collection.")
+        return 1
+    git_ok = check("Git", lambda: run(["git", "--version"], root), "Install Git or correct PATH for this Python process.")
+    try:
+        import search
+    except ImportError as error:
+        print(f"FAILED  Python search runtime: {error}. Select a full Python build with SQLite support.\n"
+              "BLOCKED Search verification and test collection.")
+        return 1
+    scratch = root / ".ai" / "tmp" / "setup-spec-of-record"
+    try:
+        scratch.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        print(f"FAILED  Workspace scratch: {error}\nBLOCKED  Workspace probes. Select a writable workspace and rerun.")
+        return 1
+    if os.name == "nt":
+        check("Windows long paths", lambda: windows_paths(scratch), "Verify workspace access, then rerun in a fresh process.")
+
+    packages_ok = True
+    for requirement in search.REQUIREMENTS:
+        if requirement.name == "the model's files":
+            continue
+        def probe(req=requirement):
+            if req.module:
+                importlib.import_module(req.module)
+            elif not req.present(root):
+                raise RuntimeError(req.why)
+            return "available"
+        remedy = (command_line([sys.executable, "-m", "pip", "install", requirement.name])
+                  if requirement.module else requirement.install)
+        if not check(requirement.name, probe, remedy):
+            packages_ok = False
+
+    def verify_parsers():
+        for language in ("typescript", "tsx", "c_sharp"):
+            try:
+                parsed = search.tree_sitter_parser(language).parse(b"class Sample {}")
+                if parsed.root_node.has_error:
+                    raise ValueError("could not parse a class")
+            except Exception as error:
+                raise RuntimeError(f"{language}: {error}") from error
+        return "parsed TypeScript, TSX and C#"
+
+    if packages_ok:
+        repair = command_line([sys.executable, "-m", "pip", "install", "--upgrade",
+                               "tree-sitter", "tree-sitter-typescript", "tree-sitter-c-sharp"])
+        packages_ok = check("Parser compatibility", verify_parsers, repair)
+
+    def pytest_version():
+        from importlib.metadata import version
+        actual = version("pytest")
+        if not re.fullmatch(re.escape(PYTEST_SERIES) + r"\.\d+", actual):
+            raise RuntimeError(f"found pytest {actual}, require {PYTEST_SERIES}.x")
+        return actual
+    pytest_ok = check("pytest", pytest_version, command_line([sys.executable, "-m", "pip", "install", f"pytest=={PYTEST_SERIES}.*"]))
+    if packages_ok:
+        install = [sys.executable, "-B", root / ".ai/skills/search-spec-of-record-scope/scripts/search-spec-of-record-scope.py",
+                   "--install-model"]
+        check("Offline model-backed search", lambda: offline_search(root, scratch),
+              "For a missing or unusable model, run " + command_line(install) + ". For a runtime or access error, correct it and retry.")
+    else:
+        print("BLOCKED Offline model-backed search until its Python dependencies are usable.")
+    if pytest_ok and git_ok:
+        check("Required test collection", lambda: test_collection(root, scratch), "Correct the reported collection error and rerun setup.")
+    else:
+        print("BLOCKED Required test collection until pytest and Git are usable.")
+    print("Workspace needs attention." if failures else "Workspace ready.")
+    return int(bool(failures))
+
+
+FLAGS = (("--check-workspace", "", check_workspace, "verify search and test readiness"),)
+
+
+def main(argv, root=ROOT):
+    for flag, _, action, _ in FLAGS:
+        if argv == [flag]:
+            return action(root)
+    print("Usage: setup-spec-of-record.py --check-workspace")
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
