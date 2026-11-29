@@ -24,7 +24,7 @@ A skill captures a procedure this project has already worked out, so the next ag
 
 **A form template a step fills goes in `references/` too.** It takes the form [`specs/methodology/scope/form-templates.md § Form Templates`](/specs/methodology/scope/form-templates.md#form-templates) gives every form template.
 
-**A skill's scratch space, and its plans, are directories of its own among the working files.** They take the form [`specs/methodology/working-files/main.md § The Working Files`](/specs/methodology/working-files/main.md#the-working-files) gives them.
+**A skill's scratch space, its plans, and any serving process's folder are directories of its own among the working files.** They take the form [`specs/methodology/working-files/main.md § The Working Files`](/specs/methodology/working-files/main.md#the-working-files) gives them.
 
 **A script's actions are flags named verb-target.** A flag is named as a skill is: `--check-design-form`, `--show-workstack`. An agent then reads what a run does from the flag alone. The target says what the action acts on, and the verb what kind of action it is:
 - a check reports what is wrong;
@@ -154,7 +154,9 @@ python -B -m pytest tests/spec-of-record
 
 A run by hand takes pytest's own ways of choosing tests, a file, a test or a word of a test's name. It also takes `--action` with a flag, for the tests naming that action, `--script-check` with a check's Name, for the tests citing that check.
 
-**A run leaves the machine to the person using it.** A run puts itself below the priority of a person's own work as it starts, and each process a test starts takes that priority from it, so the system serves what the person is using first. The design script's run keeps the processes of tests it runs at once under half the machine's memory and half its processors, read from the machine as the run starts. It counts each process at the most a process holding the search's model takes, not at what a process takes as it starts, since the model is loaded later. It hands each process it starts the number of threads the search's model may work on, that process's share of the half, and the search builds its model on that number. A search run by hand, handed none, works on half the machine's processors. So a run made while a person works slows itself and not the person.
+**A run leaves the machine to the person using it.** A run puts itself below the priority of a person's own work as it starts, and each process a test starts takes that priority from it, so the system serves what the person is using first. The design script's run keeps the processes of tests it runs at once under half the machine's memory and half its processors, read from the machine as the run starts. It counts each process at the most a process holding the search's model takes, not at what a process takes as it starts, since the model is loaded later. It hands each process it starts the number of threads the search's model may work on, that process's share of the half, and the search builds its model on that number, in that process and in a serving process it starts. So a run made while a person works slows itself and not the person.
+
+**Outside a run, a project's searches share one limit.** The searches of the project's own folder run one at a time in the one process serving them, all on one limit, half the machine's processors, however many callers ask at once. A search of a copy of the project's files runs in its caller's own process, on half the machine's processors, as `.ai/skills/search-spec-of-record-scope/` has a copy's search answered.
 
 **A run runs every test.** No test is marked to be left out of a run, and no run of the design script leaves one out for the time it takes. A person choosing fewer names them, by pytest's own ways. So a test a change breaks is found by the run that follows the change, whichever test it is.
 

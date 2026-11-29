@@ -11,7 +11,7 @@ The builder changes a working file as the section holding its form has it, never
 |---|---|
 | `.ai/plans/` | the plans the skills write, a design document among them ([`§ A Design Document`](#a-design-document)) |
 | `.ai/follow-ups.md` | work on the specs, the code or the working files that should be done and is not yet, each as a follow-up ([`§ A Follow-up`](#a-follow-up)) |
-| `.ai/tmp/` | the skills' own output, a design's check reports and an audit run's reports among it, and the folder a run of the kept tests writes within |
+| `.ai/tmp/` | the skills' own output, a design's check reports and an audit run's reports among it, the folder a skill's serving process keeps its files in, and the folder a run of the kept tests writes within |
 
 **A design's folder is `.ai/tmp/<skill-name>/<design>/`.** Every file a design's work leaves under `.ai/tmp/` sits in the design's folder, under the folder of the skill writing the design, so a reader and a script find a design's files by where they sit. A file no design's work writes, such as an audit run's report or a diagram's render, stays where its own skill puts it. A design's folder holds these kinds of file, each where its row has it:
 
@@ -29,6 +29,8 @@ The builder changes a working file as the section holding its form has it, never
 A report not in the form [`§ A Check's Report`](#a-checks-report) gives whose entry is not yet appended sits in the design's `scratch/`, and its check is run again in the form, the design taken up afresh as the user directs.
 
 **A skill's scratch space is `.ai/tmp/<skill-name>/`.** The skill creates the directory if it is not there. Each skill has a directory of its own, so one skill's output is never mistaken for another's. The directory sits under `.ai/tmp/`, so none of it is ever committed. A skill does not delete its output when it finishes. The output is usually the whole point, and something downstream, an agent or a person, is about to read it. What a skill should clean is its *stale* output: a file left behind from a previous run that no longer corresponds to anything, because a reader has no way to tell such a file from a current one.
+
+**A skill's serving process keeps its files in `.ai/tmp/<skill-name>-process/`.** A skill whose script runs one process serving the project's callers keeps the files that process is found and reached by in that folder: its lock, its address, and what it records of its own state. The folder is apart from the skill's scratch space, so the process holds no file of the scratch space open while it serves nothing, and never blocks the scratch space from being deleted while no work runs. Like the scratch space, it sits under `.ai/tmp/` and is never committed.
 
 **The kept tests' run folder is `.ai/tmp/kept-tests/`.** It is no skill's scratch space. A run of the kept tests ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) writes within it, and [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests § A Run`](/specs/methodology/skills/authoring-a-skill.md#a-run) sets what a run writes there, what clears it and what a run leaves in it.
 

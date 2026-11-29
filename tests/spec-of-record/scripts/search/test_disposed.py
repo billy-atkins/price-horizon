@@ -1,0 +1,122 @@
+"""A serving process disposed of on demand, ended with the process owning it, and the scratch space deleted while it
+serves: each search it held answered, and its folder freed.
+
+Each test writes its project in its own folder and names it as the one served, its bounds shortened."""
+import shutil
+
+import pytest
+
+from search_set import READS_SERVED, SERVED, Asking, ask, end_tree, live, project, run_record, search, slow, until
+
+pytestmark = READS_SERVED
+# a pattern taking a moment over each copy of the long run, so over three hundred it runs some seconds while the
+# process answers between them, and one never ending, holding the process silent
+COPIES, LONG, NEVER = 300, slow(19), slow(60)
+
+
+def written(work, fixtures, copies=0):
+    root = project(work / "served", fixtures, SERVED)
+    for i in range(copies):
+        project(root, fixtures, {"a-long-run-of-one-letter": "specs/letters/%03d.md" % i})
+    return root
+
+
+def gone(address):
+    return search.process_started(address["pid"]) != address["started"]
+
+
+def holding(root, searches):
+    """-> (the process's address, the searches asked): a long search running, and each search after it queued."""
+    longer = Asking(searches[0])
+    until(lambda: run_record(root).get("state") == search.RUNNING)
+    queued = []
+    for asked in searches[1:]:
+        queued.append(Asking(asked))
+        until(lambda: (live(root) or {}).get("held") == len(queued) + 1)
+    return search.read_address(root / search.PROCESS), [longer] + queued
+
+
+def test_a_dispose_has_the_process_finish_its_running_search_and_end_and_each_search_it_held_is_answered(fixtures, work, served):
+    root = written(work, fixtures, copies=COPIES)
+    first, asked = holding(root, [lambda: served(root).pattern(LONG), lambda: served(root).terms("heron")])
+    assert search.dispose(root) and gone(first)
+    longer, queued = [asking.answer() for asking in asked]
+    assert longer.served["process"] == first["pid"] and queued.served["process"] != first["pid"]
+
+
+def test_a_disposed_process_frees_every_file_it_held(fixtures, work, served):
+    root = written(work, fixtures)
+    served(root).terms("heron")
+    assert search.dispose(root)
+    shutil.rmtree(root / ".ai")
+    assert not (root / ".ai").exists()
+
+
+def test_a_running_search_not_finished_within_the_stand_bound_of_a_dispose_is_answered_by_the_next_with_nothing_counted(fixtures, work, served, monkeypatch):
+    monkeypatch.setattr(search, "STAND", 1)
+    monkeypatch.setattr(search, "TRIES", 1)
+    root = written(work, fixtures, copies=COPIES)
+    first, asked = holding(root, [lambda: served(root).pattern(LONG), lambda: served(root).terms("heron")])
+    assert search.dispose(root) and gone(first)
+    assert search.read_run(root / search.PROCESS, first["pid"])["state"] == search.DISPOSED
+    answers = [asking.answer() for asking in asked]
+    assert not asked[0].error and all(a.served["process"] != first["pid"] for a in answers)
+
+
+def test_a_dispose_of_a_process_silent_through_a_search_never_ending_ends_it_and_the_search_stops_once_past_the_run_bound(fixtures, work, served, monkeypatch):
+    monkeypatch.setattr(search, "RUN", 8)
+    root = written(work, fixtures)
+    never = Asking(lambda: served(root).pattern(NEVER))
+    until(lambda: run_record(root).get("state") == search.RUNNING)
+    first = search.read_address(root / search.PROCESS)
+    behind = Asking(lambda: served(root).terms("heron"))
+    assert search.dispose(root) and gone(first)
+    assert search.read_run(root / search.PROCESS, first["pid"])["state"] == search.DISPOSED
+    never.answer(120)
+    assert isinstance(never.error, search.NotServed) and "ran past 8 seconds" in str(never.error)
+    assert behind.answer(120).served["process"] != first["pid"]
+
+
+@pytest.mark.action("--dispose")
+@pytest.mark.passes
+def test_the_dispose_action_disposes_of_the_process_serving_the_project(fixtures, work, served, capsys):
+    root = written(work, fixtures)
+    served(root).terms("heron")
+    first = search.read_address(root / search.PROCESS)
+    assert ask(root, "--dispose") == 0 and gone(first)
+    assert "was disposed of; the next search starts another" in capsys.readouterr().out
+
+
+@pytest.mark.action("--dispose")
+@pytest.mark.reports
+def test_the_dispose_action_over_a_project_no_process_serves_says_none_was_disposed_of(fixtures, work, capsys):
+    root = written(work, fixtures)
+    assert ask(root, "--dispose") == 0
+    assert "no process serves the searches of" in capsys.readouterr().out and not (root / search.PROCESS).exists()
+
+
+def test_a_serving_process_ends_once_the_process_owning_it_ends_whatever_it_runs(fixtures, work, served):
+    root = written(work, fixtures, copies=COPIES)
+    owning = served.searcher(root, "pattern", LONG, owner="self")
+    until(lambda: run_record(root).get("state") == search.RUNNING, 120)
+    first = search.read_address(root / search.PROCESS)
+    end_tree(owning.pid)
+    until(lambda: gone(first), 30)
+    assert search.read_address(root / search.PROCESS) is None
+
+
+def test_a_serving_process_owned_by_a_process_still_running_lives_on_after_its_searcher_ends(fixtures, work, served):
+    root = written(work, fixtures)
+    searcher = served.searcher(root, "terms", "heron")
+    searcher.communicate(timeout=120)
+    first = search.read_address(root / search.PROCESS)
+    assert not gone(first) and live(root)["pid"] == first["pid"]
+
+
+def test_the_scratch_space_deleted_while_no_search_runs_is_built_again_by_the_next_search(fixtures, work, served):
+    root = written(work, fixtures)
+    before = [str(p) for p in served(root).terms("heron").places]
+    first = search.read_address(root / search.PROCESS)
+    shutil.rmtree(root / search.SCRATCH)
+    again = served(root).terms("heron")
+    assert [str(p) for p in again.places] == before and again.served["process"] == first["pid"] and (root / search.SCRATCH).is_dir()
