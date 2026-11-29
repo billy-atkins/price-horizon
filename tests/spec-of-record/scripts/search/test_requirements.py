@@ -57,7 +57,7 @@ def test_the_entry_script_stops_a_search_lacking_a_requirement_with_its_report_a
     # the fixture is loaded by the process as its site customization, so its Python finds no fastembed
     project(work / "no-fastembed", fixtures, {"python-without-fastembed": "sitecustomize.py"})
     root = project(work / "heron", fixtures, HERON)
-    ran, printed = run_entry(root, "--show-term-uses", "heron", env={"PYTHONPATH": str(work / "no-fastembed")})
+    ran, printed = run_entry(root, "--show-term-uses", "heron", "--output", "heron.md", env={"PYTHONPATH": str(work / "no-fastembed")})
     assert ran == 1 and "  MISSING  fastembed: " in printed and "Traceback" not in printed and not (root / search.SCRATCH).exists()
 
 

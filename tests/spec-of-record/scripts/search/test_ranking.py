@@ -4,7 +4,7 @@ passages, and its section on renewals is cited from three other sections, of the
 on rooms."""
 import pytest
 
-from search_set import LIBRARY, READS_LIBRARY, ask, every_file, line_holding, printed_places, project, search
+from search_set import LIBRARY, READS_LIBRARY, ask, asked_places, every_file, line_holding, printed_places, project, search
 
 ASKED = "A book that is out on loan may be kept longer only when no one else has asked for it."
 RENEWALS = "specs/library/loans.md § Renewals"
@@ -63,10 +63,10 @@ def test_a_ranking_read_past_its_first_places_holds_no_place_twice(library):
 @pytest.mark.passes
 @READS_LIBRARY[0]
 @READS_LIBRARY[1]
-def test_a_search_asked_for_no_part_gives_the_first_twenty_places_and_says_which_part_it_holds(library):
+def test_a_search_asked_for_no_part_gives_the_first_twenty_places_and_says_which_part_it_holds(library, work):
     first = library.meaning(ASKED)
     assert first.places == library.meaning(ASKED, limit=100).places[:search.RANKED] and first.ranking_part() == "1 to 20"
-    assert "**Ranking Part:** 1 to 20" in first.path.read_text(encoding="utf-8")
+    assert "**Ranking Part:** 1 to 20" in first.write(work / "first.md").read_text(encoding="utf-8")
 
 
 @pytest.mark.action("--show-similar-passages")
@@ -83,9 +83,9 @@ def test_parts_asked_one_after_another_make_up_the_ranking_no_place_twice_and_no
 @pytest.mark.passes
 @READS_LIBRARY[0]
 @READS_LIBRARY[1]
-def test_a_part_further_on_says_which_places_of_the_ranking_it_holds_and_stands_beside_the_others(library):
+def test_a_part_further_on_says_which_places_of_the_ranking_it_holds_and_is_keyed_apart_from_the_others(library):
     first, third = library.meaning(ASKED), library.meaning(ASKED, limit=20, start=41)
-    assert third.ranking_part() == "41 to 60" and first.path.exists() and third.path.exists() and first.path != third.path
+    assert third.ranking_part() == "41 to 60" and first.name != third.name
 
 
 @pytest.mark.action("--show-similar-passages")
@@ -164,7 +164,7 @@ def test_the_script_gives_the_part_of_a_ranking_its_limit_and_start_ask_for(fixt
     root = project(work / "birds", fixtures, {"seven-wading-birds": "specs/birds.md"})
     assert ask(root, "--show-similar-passages", WADING, "--limit", "3", "--start", "2") == 0
     printed = capsys.readouterr().out
-    assert len(printed_places(printed)) == 3 and "3 places, ranked" in printed
+    assert len(asked_places()) == 3 and "3 places, ranked" in printed and not printed_places(printed)
 
 
 @pytest.mark.reports

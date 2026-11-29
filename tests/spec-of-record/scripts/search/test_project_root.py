@@ -1,14 +1,8 @@
 """The project root and the files worked over: which files a search naming no project works over, where the model is
-found, and how long a result's path grows."""
-import os
-import re
-
+found, and where a command-line search writes its result: the file its caller names, at whatever depth it stands."""
 import pytest
 
-from search_set import HERON, PROJECT_FILES, READS_HERON, SKILL_FOLDER, git, project, run_entry, search
-
-DEEP = 205  # the length of the path of the folder standing deep, which leaves a result's name room for some of the words asked
-ASKED = "the lighthouse keeper trims the lamp wick each evening before dark and the ferry crosses the estuary at the turn of the tide " * 3
+from search_set import HERON, PROJECT_FILES, READS_HERON, SKILL_FOLDER, git, places_in, project, run_entry, search
 
 
 @pytest.fixture
@@ -54,19 +48,15 @@ def test_a_search_run_outside_every_project_works_over_the_files_its_own_code_st
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
 @READS_HERON[0]
-def test_the_entry_script_run_in_a_project_writes_its_result_there_and_none_in_the_project_holding_it(fixtures, work):
-    own = lambda: sorted(p.name for p in (PROJECT_FILES / search.SCRATCH / "results").glob("terms-heron-*.md"))
-    before, root = own(), project(work / "heron", fixtures, HERON)
-    ran, printed = run_entry(root, "--show-term-uses", "heron")
-    assert ran == 0 and len(list((root / search.SCRATCH / "results").glob("terms-heron-*.md"))) == 1 and own() == before
+def test_the_entry_script_run_in_a_project_writes_its_result_to_the_file_named_and_none_in_the_search_s_own_scratch(fixtures, work):
+    root = project(work / "heron", fixtures, HERON)
+    ran, printed = run_entry(root, "--show-term-uses", "heron", "--output", ".ai/tmp/design-specs/a-design/searches/builder/heron.md")
+    assert ran == 0 and places_in(root / ".ai/tmp/design-specs/a-design/searches/builder/heron.md")
+    assert not list((root / search.SCRATCH).rglob("*.md"))
 
 
-def written(folder):
-    return search.Result("terms", ASKED, [], "each form searched as a phrase", "complete", []).write(folder)
-
-
-def deep(work, length=DEEP):
-    """-> a folder whose path is DEEP characters long."""
+def deep(work, length):
+    """-> a folder whose path is `length` characters long."""
     folder = work
     if len(str(work)) >= length:
         return work
@@ -77,50 +67,10 @@ def deep(work, length=DEEP):
     return folder / ("d" * (length - len(str(folder)) - 1))
 
 
-@pytest.mark.parametrize("already_deep", [False, True])
-def test_the_audited_long_result_can_be_reopened(work, already_deep):
-    parent = deep(work, length=245) if already_deep else work
-    folder = deep(parent, length=236)
+def test_a_result_written_to_a_long_path_its_caller_names_is_written_whole_and_reopened(work):
+    # a path past the 260 characters Windows held a path to before long paths were enabled, as the setup has them
+    path = deep(work, length=262) / "the-reeds.md"
     result = search.Result("terms", "reeds", [], "as asked", "complete", [])
     result.snapshot = "0" * 16
-    path = result.write(folder)
-    assert len(str(path.resolve())) == len(str(folder.resolve())) + 31
-    assert len(str(path.resolve())) >= 267
+    assert result.write(path) == path and len(str(path.resolve())) > 260
     assert search.Result.check(path) == []
-
-
-def test_a_shortened_name_preserves_both_hashes_at_the_boundary(work, monkeypatch):
-    result = search.Result("terms", ASKED, [], "as asked", "complete", [])
-    result.snapshot = "0" * 16
-    monkeypatch.setattr(search, "result_name_budget", lambda _: (24, "component limit"))
-    path = result.write(work)
-    assert re.fullmatch(r"terms-[0-9a-f]{6}-[0-9a-f]{8}\.md", path.name)
-    assert search.Result.check(path) == []
-    monkeypatch.setattr(search, "result_name_budget", lambda _: (23, "full-path limit"))
-    with pytest.raises(search.CannotSearch, match="full-path limit.*identifying name requires 24"):
-        result.write(work)
-    assert search.Result.check(path) == []
-
-
-def test_multibyte_parent_consumes_encoded_bytes(work, monkeypatch):
-    folder = work / "é"
-    folder.mkdir()
-    prefix = str(folder.resolve()) + "/"
-    size = len(os.fsencode(prefix))
-    limits = {"PC_NAME_MAX": 35, "PC_PATH_MAX": size + 31}
-    monkeypatch.setattr(os, "pathconf", lambda _, name: limits[name], raising=False)
-    assert search.posix_name_budget(folder, prefix) == (30, "full-path limit")
-    limits["PC_PATH_MAX"] = -1
-    assert search.posix_name_budget(folder, prefix) == (35, "component limit")
-    limits["PC_PATH_MAX"] = size + 36
-    assert search.posix_name_budget(folder, prefix) == (35, "component limit and full-path limit")
-
-
-def test_a_result_written_in_a_folder_standing_deep_is_told_apart_by_its_two_hashes_with_the_words_asked_that_fit(work):
-    assert re.fullmatch(r"terms-the-lighthouse[a-z0-9-]*-[0-9a-f]{6}-[0-9a-f]{8}\.md", written(deep(work) / "results").name)
-
-
-def test_a_result_written_in_a_folder_standing_shallow_holds_the_words_asked_up_to_the_length_a_name_may_take(shared, work):
-    # the file's own folder, which stands directly in the run's folder, is the shallow one
-    shallow, far = written(shared.folder / "results"), written(deep(work) / "results")
-    assert search.MAX_NAME - 1 <= len(shallow.name) <= search.MAX_NAME and shallow.name[-18:] == far.name[-18:]

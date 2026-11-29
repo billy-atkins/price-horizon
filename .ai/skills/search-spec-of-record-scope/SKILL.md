@@ -55,7 +55,7 @@ A search of the working files answers over the paths it is given and is refused 
 
 **Choose the target a design's work asks of.** As `specs/methodology/working-files/main.md § A Check's Report § Search` sets it, a search made in a design's work asks of `current-operative-files` for the files the design works from, and of `committed-operative-files` for the state before a design's work and for every search of the operative files made while that design's uncommitted changes are kept, naming no commit. Name a commit with `--commit` only to ask of that one commit, as a reviewer reading the baseline of a Refactor and Refine cycle does. A search of `committed-operative-files` naming none asks of the last commit, whichever that is when it is asked. No check holds a recorder to the target it asks.
 
-**Run the script from the project root, or from a copy of the project's files to search the copy.** Give the citation, the term, the passage or the expression in quotes:
+**Run the script from the project root, or from a copy of the project's files to search the copy.** Give the citation, the term, the passage or the expression in quotes. Name with `--output` the file the search writes its whole answer to, which every search of places requires, so its places never enter your context until you read them. Name it within the folder of the work you do, where `specs/methodology/working-files/main.md § The Working Files` places a search's file: in a design's work, the design's folder; in other work, wherever your work keeps its files, for as long as it needs them, but never in this skill's own scratch space. A script asking through the search's code is given the answer in memory, and no file is written:
 
 See example `§ Workflow § Example of selecting a search operation`.
 
@@ -69,7 +69,7 @@ It has the process stand down and waits for it to end, as `§ Where its output g
 
 `--paths` takes files and folders, and the search then answers over those alone. `--exact` asks a search by terms for exact, and no other kind of search takes it. A citation is given as `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation` writes one for a place in another file, without its backticks, and loose white space in it is squeezed. A structure is one of `defines`, `calls`, `constructs`, `extends`, `implements`, `references` and `annotated-with`.
 
-**Read the result's file, then read the places.** The script prints the file's name, the count of its places and whether they are every place or a part of a ranking. It prints the places too where they are few. The file holds all of them, in the form `§ Search Result` states. A place is a place to read and never a finding.
+**Read the result's file when you choose, and as much of it as you need.** The script prints where it wrote the file, the count of its places and whether they are every place or a part of a ranking, and never the places themselves. Where it found no place, it prints the notes saying why. The file holds every place, in the form `§ Search Result` states. A place is a place to read and never a finding. Where the file is gone, ask the same search again: while the files stand as they did, it gives at once the answer it kept, where it keeps one, as `§ Where its output goes` has it keep an answer, and answers anew otherwise.
 
 **Read which state of the files a result answered for.** Every result holds a snapshot code (`specs/methodology/glossary/glossary.md`) in its Snapshot: one code for the state of the files of its target, built from what each file holds. It stands for the whole target whatever paths the search was narrowed to, and for the paths named where the target is the working files. It is built one way whatever the target, so the files a commit held and the files as they stand take one code where each file holds the same. Two results holding one code answered for the same files. `--show-snapshot-code` gives the present code of a target, read fresh from its files, with `--target`, `--commit` and `--paths` as a search takes them: it equals a result's code while no file of the target holds anything new, and differs once one does. A file whose time of change alone moved leaves the code as it was. What a changed code means is its caller's to decide. A code does not show everything. A file whose content changed while its size and its time of change did not is not read again, so the code repeats what the index holds, as every answer does. The code of a search of the working files stands for the paths it names alone, never for the operative files that search reads its places against. A result of the committed files holds a Commit only where its asker named one with `--commit`. Where its asker named none, it holds the commit it read as its Last Commit, so a record copied from a result names a commit only where one was asked for.
 
@@ -106,19 +106,19 @@ Headings sharing a parent may not share a title (`specs/methodology/sourcing-and
 #### Specimen
 
 ```text
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-citers "specs/methodology/code.md § Citing the Specs From Code"
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-cited-sections --paths specs/methodology/skills
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-lines "specs/AGENTS.md § Writing specs"
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame"
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --exact
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-code-structure calls parse_citation
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-similar-passages "A fact lives in one home, and every other place cites it."
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-similar-passages "A fact lives in one home, and every other place cites it." --limit 40 --start 21
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-pattern-matches "§  +"
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --paths specs/methodology .ai/skills
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --target committed-operative-files
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-similar-passages "A design document whose Target names a working file." --target current-fixture-files
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --target working-files --paths .ai/plans/design-specs
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-citers "specs/methodology/code.md § Citing the Specs From Code" --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-cited-sections --paths specs/methodology/skills --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-lines "specs/AGENTS.md § Writing specs" --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --exact --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-code-structure calls parse_citation --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-similar-passages "A fact lives in one home, and every other place cites it." --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-similar-passages "A fact lives in one home, and every other place cites it." --limit 40 --start 21 --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-pattern-matches "§  +" --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --paths specs/methodology .ai/skills --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --target committed-operative-files --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-similar-passages "A design document whose Target names a working file." --target current-fixture-files --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --target working-files --paths .ai/plans/design-specs --output <file>
 python <skill-dir>/scripts/search-spec-of-record-scope.py --show-snapshot-code --target committed-operative-files
 ```
 
@@ -192,7 +192,7 @@ A search of the operative files or of the fixture files as they stand, or of the
 
 A search answers over the files it is run in. It finds them as the nearest folder at or above the working directory that holds this skill, which is the project root or the folder of a copy of the project's files. So the same files give the same answer wherever they stand, a copy kept beneath the project's working files among them.
 
-The indexes and the results sit in `.ai/tmp/search-spec-of-record-scope/`, this skill's scratch space, beside those files, as `specs/methodology/working-files/main.md § The Working Files` gives a skill one. Deleting an index or the results costs the next search nothing but the time to build the index again. Deleting the model's files, which sit in the project root's scratch space, stops every search needing them until `--install-model` installs them again. The scratch space can be deleted whenever no search runs, since the serving process holds none of its files open while idle.
+The indexes sit in `.ai/tmp/search-spec-of-record-scope/`, this skill's scratch space, beside those files, as `specs/methodology/working-files/main.md § The Working Files` gives a skill one. Deleting an index costs the next search nothing but the time to build it again. A `results/` folder an earlier version of the search left there is stale output, which nothing reads, and the search deletes it as it next brings its index up to date. Deleting the model's files, which sit in the project root's scratch space, stops every search needing them until `--install-model` installs them again. The scratch space can be deleted whenever no search runs, since the serving process holds none of its files open while idle.
 
 The search keeps an index of the operative files and an index of the fixture files, each a file of its own:
 
@@ -207,9 +207,7 @@ Neither index holds a file of the other's kind. So a search of the operative fil
 
 The project root holds the shared offline model in this skill’s scratch space. Existing workspaces use the `model/` cache. On installation or repair, `--install-model` reuses a cache that can embed a passage offline. Otherwise it downloads a fresh generation, verifies it offline, and switches the active cache only after verification succeeds. Copies of the project’s files use the same cache.
 
-Results go to `results/` in the scratch space beside the files the search works over. A result's name holds the kind of search, a hash of what was asked and a hash of its content, and as many of the words asked as fit. The words fit within the folder's own limits on a name and on a whole path: POSIX counts encoded bytes, and Windows counts UTF-16 units on a runtime and a volume with long paths enabled. Where even the kind and the two hashes do not fit, the search stops, naming the folder and the room it allows. Each part of a ranking is a result of its own, and a search by terms asked for exact is a result apart from the same search asked by default.
-
-The search publishes a result whole, replacing its file in one operation, so no reader opens a result half written, and a publish that fails leaves every earlier result as it stood. Once a result is published, an earlier result of the same question under another name is deleted. A result stays while the files it answered from stand as they did, whatever another target's files do, and a search deletes a result of its own target alone once those files have changed, as `§ Where its output goes § When a result is deleted` has it. A caller that wants to keep a result moves its file to a folder of its own before the files change, and the file's name still says what its content must be.
+The search writes no result of its own and keeps none. A search asked through its code gives its answer to its caller in memory. A search run from the command line writes its whole answer to the file its caller names with `--output`, replacing that file in one operation, so no reader opens a result half written, and a writing that fails leaves the file as it stood. The file is its caller's: it lasts as long as the work that asked for it, and the search never reads, moves or deletes it. A result's key holds the kind of search, a hash of what was asked, a hash of its content, and as many of the words asked as fit within 150 characters. Each part of a ranking is a result of its own, and a search by terms asked for exact is a result apart from the same search asked by default.
 
 The search keeps each answer it computes of a kind whose answer rests on the files of its Target alone, in the index it read. It keeps the answer under each of these:
 - what was asked: the Kind, the Query, whether a search by terms asked for exact, the Target with the Commit, and the paths the search was narrowed to;
@@ -217,22 +215,9 @@ The search keeps each answer it computes of a kind whose answer rests on the fil
 - a code of its own reading, built from what the search's own script and each module of the shared code it imports hold, with the form of its index and the name of its model;
 - for a search of the working files, the snapshot code of the operative files as they stand, which it reads what its places cite against.
 
-Asked the same again while each of those stands, the search gives the answer it kept and computes nothing anew. Where any differs it computes anew. It keeps no answer of a search by meaning, which ranks over every content its index holds, so each part of a ranking is computed as it is asked. It keeps none of a search of the code structure `constructs`, which reads the classes every content its index holds defines. What the search keeps is its own: it is no result's file, a caller cannot move it, and nothing reads it but the search.
+Asked the same again while each of those stands, the search gives the answer it kept and computes nothing anew. Where any differs it computes anew. It keeps no answer of a search by meaning, which ranks over every content its index holds, so each part of a ranking is computed as it is asked. It keeps none of a search of the code structure `constructs`, which reads the classes every content its index holds defines. What the search keeps is its own index, never a result given to a caller, and nothing reads it but the search.
 
-The search's kept tests leave nothing in this scratch space. Each test searches a project it writes within the kept tests' run folder, which `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests § A Run` sets, and builds its index and writes its results there. So a run of the tests leaves no index and no result in the scratch space of the project or of any copy of its files. The tests read the model's files where they sit and write none. A serving process a test starts serves the project the test wrote, and keeps its own folder and every file it writes within the run's folder. The test's teardown disposes of it, and it ends with the test's process however that ends, so a run cut off leaves no process behind.
-
-### When a result is deleted
-
-A search deletes a result of its own target alone, decided by what the result's file records against the files as they stand. A result's codes still match where each snapshot code it records equals the code of the same files as they stand. Its Snapshot is compared with the code of its target's files, over the paths it was narrowed to where its target is the working files. Its Operative Snapshot, where it holds one, is compared with the code of the operative files as they stand.
-
-**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** commit named?, codes still match?
-
-| commit named? | codes still match? | Deleted? |
-|---|---|---|
-| true | - | false |
-| false | true | false |
-| false | false | true |
+The search's kept tests leave nothing in this scratch space. Each test searches a project it writes within the kept tests' run folder, which `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests § A Run` sets, builds its index there, and writes each result it asks for to a file within that folder. So a run of the tests leaves no index in the scratch space of the project or of any copy of its files. The tests read the model's files where they sit and write none. A serving process a test starts serves the project the test wrote, and keeps its own folder and every file it writes within the run's folder. The test's teardown disposes of it, and it ends with the test's process however that ends, so a run cut off leaves no process behind.
 
 ### The serving process
 
@@ -331,7 +316,7 @@ A place says what its lines stand in only where every line of it that is not bla
 
 ## Search Result
 
-What a search gave, written by the script as one file, the same form whoever asked. A result's file holds one record of this type, in its `**Records:**`:
+What a search gave, held in memory for a caller asking through the search's code, and written as one file only where a caller names one, the same form whoever names it. A result's file holds one record of this type, in its `**Records:**`:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Search Results \
@@ -339,7 +324,7 @@ What a search gave, written by the script as one file, the same form whoever ask
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Result | yes | yes | | text | the file's name, built from the kind of search, what was asked and the file's content |
+| Result | yes | yes | | text | the result's key, built from the kind of search, what was asked and the result's content, so a copy whose content was changed no longer gives its key |
 | Kind | no | yes | | "citers", "cited sections", "lines", "terms", "code structure", "meaning", "pattern" | the kind of search |
 | Query | no | yes | | text | what was asked |
 | Exact | no | no | "no" | "yes", "no" | of a search by terms, whether it was asked for exact, giving only where a phrase's words stand together |
@@ -355,7 +340,7 @@ What a search gave, written by the script as one file, the same form whoever ask
 | Notes | no | no | none | text | a list, an item to each place the script says more of |
 | Operative Snapshot | no | where the Target is "working-files" | | text | the snapshot code of the current operative files as the search of the working files read against them, written as sixteen hexadecimal digits |
 
-A result's name ends with a hash of its content, so a file whose content was changed no longer gives the hash in its name. The script's `--check-result` checks a result's file against this form, each place against the form of a place, and its name against its content.
+A result's key ends with a hash of its content. The script's `--check-result` checks a result's file against this form whatever its caller named the file, each place against the form of a place, and its key against its content.
 
 ## What a search by meaning does not find
 

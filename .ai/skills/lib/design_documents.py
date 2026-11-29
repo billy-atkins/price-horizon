@@ -35,6 +35,8 @@ import io
 import json
 import os
 import re
+import shutil
+import stat
 import subprocess
 import sys
 from pathlib import Path, PurePosixPath
@@ -1693,7 +1695,7 @@ def check_stack(folder):
     folders as they stand, as the canon's rule of what blocks what has them: a name of an unfinished
     design blocks the design naming it, and a name of a finished or gone design leaves it waiting to be freed. The
     lines draw the tree, list what to work next, a design waiting to be freed first freed, list the blocked designs,
-    and list each finished design, which may be deleted or moved at any time. The problems are a field of a design's
+    and list each finished design not yet archived, which --archive-design archives. The problems are a field of a design's
     header that its form does not take, named as check_form names it, since the workstack is drawn from the fields the
     form gives and from no other; an approved or applying design naming an unfinished design; and a loop in Depends On
     Designs or in Spawned By. A name a complete or an abandoned design holds is its history, and reads as nothing."""
@@ -1802,7 +1804,7 @@ def check_stack(folder):
     lines.append("Blocked, worked no further than its agreed goals and frame:")
     lines += ["  %s: %s" % ("free" if changed(n) else "move back" if status(n) in ("approved", "applying") else "frame or wait",
                             label(n)) for n in held] or ["  none"]
-    lines.append("Finished, each one a design that may be deleted or moved at any time:")
+    lines.append("Finished, each one a design to archive by --archive-design:")
     lines += ["  " + n for n in sorted(designs) if status(n) in FINISHED] or ["  none"]
     return lines, problems
 
@@ -2669,6 +2671,55 @@ def free_design(value):
         print("moved back from %s to in-progress" % status)
     write_design(design, raw, text)
     print("reassessed, its goals to agree again:\n" + "\n".join(blocks) + "\n")
+    return 0
+
+
+def _clear_read_only(remove, path, _):
+    """Let rmtree delete a file a reader marked read-only, as Windows refuses to delete one."""
+    os.chmod(path, stat.S_IWRITE)
+    remove(path)
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What
+def archive_design(value):
+    """--archive-design DESIGN: archives a finished design, deleting its folder of working files,
+    `.ai/tmp/<skill-name>/<design>/`, whole, then moving its design document to the `archive/` beneath its plans
+    folder, which keeps its record; a deletion cut short leaves the document where it stood, for the action run again
+    to finish. It refuses a design whose Status is neither complete nor abandoned, one standing in no plans folder, and
+    one whose name an archived design already holds, and then moves and deletes nothing. It writes no other design;
+    -> 0, 1 where it refuses or the folder cannot be deleted, 2 where the design is not found."""
+    design = design_file(value)
+    if design is None:
+        return 2
+    design = design.resolve()
+    if not is_plans_folder(design.parent):
+        return report("archive-design, not archived", [(design.stem, NO_PLANS_FOLDER)])
+    status = dict(read_design(design)[1]).get("Status", "")
+    if status not in FINISHED:
+        return report("archive-design, not archived", [(design.stem, "its Status is %s, and only a finished design, "
+                      "complete or abandoned, is archived (%s)" % (status or "none", BLOCKS_RULE))])
+    archived = design.parent / "archive" / design.name
+    if archived.exists():
+        return report("archive-design, not archived", [(design.stem, "an archived design already holds its name, at %s, "
+                      "so neither is moved over the other" % archived.relative_to(design.parents[3]).as_posix())])
+    folder = design_folder(design)
+    shown = lambda p: p.relative_to(design.parents[3]).as_posix()
+    print("== archive-design %s [%s]" % (design.stem, status))
+    # the folder goes first: a deletion cut short leaves the design in its plans folder, so the action run again
+    # finishes it, and no document is archived while any of its folder stands
+    if folder.exists():
+        try:
+            shutil.rmtree(folder, **{"onexc" if sys.version_info >= (3, 12) else "onerror": _clear_read_only})
+        except OSError as e:
+            print("its folder %s could not be deleted whole: %s\nits design document stays in its plans folder, "
+                  "so run --archive-design again once nothing holds the folder open\n" % (shown(folder), e))
+            return 1
+        print("its folder %s deleted" % shown(folder))
+    else:
+        print("it had no folder under .ai/tmp/, so none was deleted")
+    archived.parent.mkdir(exist_ok=True)
+    os.replace(design, archived)
+    print("its design document moved to %s\n" % shown(archived))
     return 0
 
 
@@ -4307,7 +4358,8 @@ def run_search(s, ctx):
     reading of the files as they stand is made, at the last commit where ctx["kept"] has such a reading take it; one naming the committed files
     is run over the commit it holds, and over the last commit where it holds none; and the working files it names are
     read as they stand. Each Search is run once for each reading, and the design script keeps nothing of a run: the
-    search gives the answer it kept where what was asked, the files and its own reading stand."""
+    search gives the answer it kept, for a kind of search whose answer it keeps, where what was asked, the files
+    and its own reading stand."""
     kind, query = unquoted(s.get("Kind", "")), unquoted(s.get("Query", ""))
     target, commit, narrowed = search_target(s)
     exact = kind == "terms" and asked_exact(s)
@@ -7239,13 +7291,15 @@ FLAGS = (
     ("--check-workstack", "PLANS_DIR", check_workstack,
      "report what is out of sync in the workstack, each name in a Depends On Designs read from the plans folders as they stand: a field of a design's header its form does not take, an approved or applying design naming an unfinished design, and a loop in Depends On Designs or Spawned By; a name of a finished or gone design is no problem of the workstack, and a complete or an abandoned design's names are its history; the builder runs it before each validation; reads the skill's plans folder, and those beside it, unless given another plans folder, and no design standing outside the plans folders"),
     ("--show-workstack", "PLANS_DIR", show_workstack,
-     "draw the workstack and list what to work next, each name in a Depends On Designs read from the plans folders as they stand: a design blocked by each unfinished design it names, a design waiting to be freed of each finished or gone design it names, the blocked designs apart, and each finished design, which may be deleted or moved at any time; writes no file; reads the skill's plans folder, and those beside it, unless given another plans folder, and no design standing outside the plans folders"),
+     "draw the workstack and list what to work next, each name in a Depends On Designs read from the plans folders as they stand: a design blocked by each unfinished design it names, a design waiting to be freed of each finished or gone design it names, the blocked designs apart, and each finished design, each to archive by --archive-design; writes no file; reads the skill's plans folder, and those beside it, unless given another plans folder, and no design standing outside the plans folders"),
     ("--show-design", "DESIGN", show_design,
      "show the header and the goals of a design standing in a plans folder, given by its file or by its name as a Depends On Designs names it, and nothing else of it, so a builder learns what a design it links to decides without opening it; of a design whose header or goals do not hold the form working-files/main.md sets, show each field it can read and name each that is missing or not valid; of a design standing in no plans folder, show nothing and say so; writes no file and brings no design to its form"),
     ("--check-design-names", "DESIGN", check_design_names,
      "report each design a design's own Depends On Designs names that is finished or gone, and which of the two, read from the plans folders as they stand, listing beside them each unfinished design it names, which blocks it; reports a design standing in no plans folder, and nothing of a complete or an abandoned design, whose names are its history; writes no file; the builder runs it before any other act on a design, so a misspelled name is seen before --free-design writes anything"),
     ("--free-design", "DESIGN", free_design,
      "free a design of each finished or gone design its Depends On Designs names, writing that design alone: remove each such name and, where its goals are agreed in its current major version, append its design-reassessment entry, its Cause a changed foundation naming each design it was freed from, and, where it stood approved or applying, move its Status to in-progress and append its entered entry; writes nothing to a complete or an abandoned design, to one naming no such design, or to one standing in no plans folder; the builder runs it after --check-design-names, before any other act on the design"),
+    ("--archive-design", "DESIGN", archive_design,
+     "archive a finished design, complete or abandoned: move its design document to the archive/ beneath its plans folder and delete its folder under .ai/tmp/ whole, refusing a design not yet finished, one standing in no plans folder and one whose name an archived design already holds"),
     ("--show-dependents", "DESIGN NAME", show_dependents,
      "list each part of a design naming or citing one of its goals, cases, principles, Frame Outcomes, steps or step Objectives by its Name, in the order specs/AGENTS.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts gives a change; writes no file and decides nothing; the builder runs it as a steer, a settlement or a pass changes a part"),
     ("--show-validation", "DESIGN", show_validation,

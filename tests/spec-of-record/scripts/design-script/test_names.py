@@ -1,13 +1,17 @@
 """A name in a design's Depends On Designs, read from the plans folders as they stand: what a name reads as, what the
 check of a design's names reports of it, and the workstack drawn and checked from the names."""
+import os
+import stat
+from pathlib import Path
+
 import pytest
 
-from design_script_set import DESIGN, NAME, WORKSTACK_READS, acted, design_documents as dd, project, workstack
+from design_script_set import DESIGN, NAME, WORKSTACK_READS, acted, design_documents as dd, held, project, workstack
 
 pytestmark = WORKSTACK_READS
 PLANS, CODE_PLANS = ".ai/plans/design-specs", ".ai/plans/implement-specs"
 CODE_DESIGN = "%s/%s.md" % (CODE_PLANS, NAME)
-FINISHED_HEADING = "Finished, each one a design that may be deleted or moved at any time:"
+FINISHED_HEADING = "Finished, each one a design to archive by --archive-design:"
 
 
 def designs_of(root, folder=PLANS):
@@ -173,3 +177,93 @@ def test_designs_naming_each_other_in_a_loop_are_reported(fixtures, work, first,
 def test_folder_that_is_no_plans_folder_is_refused(fixtures, work, monkeypatch, capsys, action):
     assert acted(monkeypatch, workstack(work, fixtures), action, PLANS + "/archive") == 2
     assert "no plans folder, a skill's plans directory under .ai/plans/" in capsys.readouterr().err
+
+
+def with_folder(root, name):
+    """-> the folder of working files of the design of this name, holding a report and a file a reader marked
+    read-only, which Windows refuses to delete unless its mark is cleared."""
+    folder = root / ".ai/tmp/design-specs" / name
+    (folder / "reports/self-review").mkdir(parents=True)
+    (folder / "reports/self-review/1.md").write_text("# a report\n", encoding="utf-8")
+    kept = folder / "backups/guide.md"
+    kept.parent.mkdir()
+    kept.write_text("a backup\n", encoding="utf-8")
+    os.chmod(kept, stat.S_IREAD)
+    return folder
+
+
+@pytest.mark.action("--archive-design")
+@pytest.mark.passes
+@pytest.mark.parametrize("name, status", [("harbor-dredged", "complete"), ("pier-closed", "abandoned")])
+def test_finished_design_is_archived_and_its_folder_deleted(fixtures, work, monkeypatch, capsys, name, status):
+    root = workstack(work, fixtures)
+    folder = with_folder(root, name)
+    before = held(root, PLANS)
+    assert acted(monkeypatch, root, dd.archive_design, "%s/%s.md" % (PLANS, name)) == 0
+    after = held(root, PLANS)
+    assert after.pop("%s/archive/%s.md" % (PLANS, name)) == before.pop("%s/%s.md" % (PLANS, name))
+    assert after == before and not folder.exists() and (root / ".ai/tmp/design-specs").is_dir()
+    out = capsys.readouterr().out
+    assert "== archive-design %s [%s]" % (name, status) in out and "its folder .ai/tmp/design-specs/%s deleted" % name in out
+
+
+@pytest.mark.action("--archive-design")
+@pytest.mark.reports
+def test_deletion_cut_short_leaves_the_design_in_its_plans_folder_and_a_second_run_finishes(fixtures, work, monkeypatch, capsys):
+    root = workstack(work, fixtures)
+    folder = with_folder(root, "harbor-dredged")
+    deleting = dd.shutil.rmtree
+
+    def cut_short(path, **kwargs):
+        (Path(path) / "reports/self-review/1.md").unlink()
+        raise PermissionError("a file is held open")
+
+    monkeypatch.setattr(dd.shutil, "rmtree", cut_short)
+    assert acted(monkeypatch, root, dd.archive_design, PLANS + "/harbor-dredged.md") == 1
+    assert (root / PLANS / "harbor-dredged.md").is_file() and not (root / PLANS / "archive/harbor-dredged.md").exists()
+    assert folder.is_dir() and "its design document stays in its plans folder" in capsys.readouterr().out
+    monkeypatch.setattr(dd.shutil, "rmtree", deleting)
+    assert acted(monkeypatch, root, dd.archive_design, PLANS + "/harbor-dredged.md") == 0
+    assert (root / PLANS / "archive/harbor-dredged.md").is_file() and not folder.exists()
+
+
+@pytest.mark.action("--archive-design")
+@pytest.mark.passes
+def test_finished_design_holding_no_folder_is_archived(fixtures, work, monkeypatch, capsys):
+    root = workstack(work, fixtures)
+    assert acted(monkeypatch, root, dd.archive_design, PLANS + "/harbor-dredged.md") == 0
+    assert (root / PLANS / "archive/harbor-dredged.md").is_file() and not (root / PLANS / "harbor-dredged.md").exists()
+    assert "it had no folder under .ai/tmp/, so none was deleted" in capsys.readouterr().out
+
+
+@pytest.mark.action("--archive-design")
+@pytest.mark.reports
+def test_unfinished_design_is_not_archived(fixtures, work, monkeypatch, capsys):
+    root = workstack(work, fixtures)
+    folder = with_folder(root, "quay-rebuilt")
+    before = held(root)
+    assert acted(monkeypatch, root, dd.archive_design, PLANS + "/quay-rebuilt.md") == 1
+    assert held(root) == before and folder.is_dir()
+    assert "its Status is in-progress, and only a finished design, complete or abandoned, is archived" in capsys.readouterr().out
+
+
+@pytest.mark.action("--archive-design")
+@pytest.mark.reports
+def test_design_whose_name_an_archived_design_holds_is_not_archived(fixtures, work, monkeypatch, capsys):
+    root = workstack(work, fixtures)
+    (root / PLANS / "tide-tables-printed.md").write_bytes((root / PLANS / "archive/tide-tables-printed.md").read_bytes())
+    folder = with_folder(root, "tide-tables-printed")
+    before = held(root)
+    assert acted(monkeypatch, root, dd.archive_design, PLANS + "/tide-tables-printed.md") == 1
+    assert held(root) == before and folder.is_dir()
+    assert "an archived design already holds its name, at %s/archive/tide-tables-printed.md" % PLANS in capsys.readouterr().out
+
+
+@pytest.mark.action("--archive-design")
+@pytest.mark.reports
+def test_design_in_no_plans_folder_is_not_archived(fixtures, work, monkeypatch, capsys):
+    root = workstack(work, fixtures)
+    before = held(root)
+    assert acted(monkeypatch, root, dd.archive_design, PLANS + "/archive/tide-tables-printed.md") == 1
+    assert held(root) == before
+    assert "it stands in no plans folder, so it is read as no design of the workstack and written by no action" in capsys.readouterr().out

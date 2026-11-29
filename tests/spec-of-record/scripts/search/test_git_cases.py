@@ -108,9 +108,8 @@ def test_the_entry_script_s_main_stops_with_the_words_of_a_search_it_cannot_answ
 @pytest.mark.parametrize("operation", ["rev-parse", "ls-tree", "cat-file"])
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.reports
-def test_denied_committed_launch_identifies_the_command_and_preserves_results(projects, opened, work, monkeypatch, operation):
+def test_denied_committed_launch_identifies_the_command(projects, opened, work, monkeypatch, operation):
     root, scratch = projects["under-git"], work / "index"
-    saved = opened(root, scratch=scratch).terms("heron").path
     run = search.subprocess.run
     def deny(command, **kwargs):
         if command[:2] == ["git", operation]:
@@ -122,4 +121,3 @@ def test_denied_committed_launch_identifies_the_command_and_preserves_results(pr
         with pytest.raises(search.CannotSearch) as stopped:
             read()
         assert "git " + operation in str(stopped.value) and "launch denied" in str(stopped.value)
-    assert search.Result.check(saved) == []

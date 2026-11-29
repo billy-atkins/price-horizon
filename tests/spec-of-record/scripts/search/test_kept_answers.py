@@ -55,7 +55,7 @@ def test_an_answer_asked_again_while_the_files_stand_is_the_one_kept_computing_n
     s = opened(heron(work, fixtures), scratch=work / "index")
     first, again = ask(s), ask(s)
     assert again.kept and s.computed == 1
-    assert same_answer(first, again) and again.name == first.name and again.path.is_file()
+    assert same_answer(first, again) and again.name == first.name
 
 
 @pytest.mark.passes
@@ -71,13 +71,36 @@ def test_a_later_search_gives_the_kept_answer_computing_nothing_and_the_same_as_
 
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
-def test_a_kept_answer_is_no_result_s_file_and_is_given_with_every_result_s_file_gone_its_file_written_again(fixtures, opened, work):
+def test_a_caller_whose_file_is_gone_asks_again_and_is_given_the_kept_answer_to_write_again(fixtures, opened, work):
     s = opened(heron(work, fixtures), scratch=work / "index")
-    s.terms("heron")
-    for written in (work / "index" / "results").glob("*.md"):
-        written.unlink()
+    written = s.terms("heron").write(work / "searches" / "heron.md")
+    text = written.read_text(encoding="utf-8")
+    written.unlink()
     again = s.terms("heron")
-    assert again.kept and again.path.is_file()
+    assert again.kept and s.computed == 1 and again.write(written).read_text(encoding="utf-8") == text
+
+
+@pytest.mark.action("--show-term-uses")
+@pytest.mark.passes
+def test_the_results_an_earlier_version_left_in_the_scratch_space_are_cleared_as_the_index_is_brought_up_to_date(fixtures, opened, work):
+    root = heron(work, fixtures)
+    left = work / "index" / "results"
+    left.mkdir(parents=True)
+    (left / "terms-heron-0a1b2c-3d4e5f60.md").write_text("# an old result\n", encoding="utf-8")
+    opened(root, scratch=work / "index").terms("heron")
+    assert not left.exists() and (work / "index").is_dir()
+
+
+@pytest.mark.action("--show-term-uses")
+@pytest.mark.passes
+def test_a_search_asked_through_its_code_writes_no_file(fixtures, opened, work):
+    root = heron(work, fixtures)
+    s = opened(root, scratch=work / "index")
+    before = sorted(p for p in work.rglob("*") if p.is_file() and "index" not in p.relative_to(work).parts)
+    s.terms("heron")
+    s.citers(SECTION)
+    assert sorted(p for p in work.rglob("*") if p.is_file() and "index" not in p.relative_to(work).parts) == before
+    assert not list((work / "index").rglob("*.md"))
 
 
 @pytest.mark.action("--show-term-uses", "--show-pattern-matches")

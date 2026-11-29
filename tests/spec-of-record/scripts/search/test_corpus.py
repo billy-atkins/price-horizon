@@ -270,17 +270,17 @@ def test_code_structure_lists_a_unit_carrying_an_annotation_and_names_a_language
 
 @pytest.mark.action("--show-citers")
 @pytest.mark.passes
-def test_a_result_s_file_holds_its_own_name_says_its_places_are_to_read_and_whether_they_are_every_place(corpus):
+def test_a_result_s_file_holds_its_own_key_says_its_places_are_to_read_and_whether_they_are_every_place(corpus, work):
     r = corpus.citers("specs/target.md § Table")
-    held = r.path.read_text(encoding="utf-8")
+    held = r.write(work / "table.md").read_text(encoding="utf-8")
     assert held.count(r.name) == 1 and "places to read, never findings" in held and "**Completeness:** complete" in held
 
 
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
-def test_a_result_s_name_is_one_every_system_holds(corpus):
+def test_a_result_s_key_is_short_and_plain_however_long_the_question(corpus):
     long = corpus.terms("append entry " + "and a very long question holding a section sign § brackets [ ] and slashes / \\ " * 6)
-    assert len(long.name) <= search.MAX_NAME and set(long.name) <= set("abcdefghijklmnopqrstuvwxyz0123456789-.")
+    assert len(long.name) <= search.MAX_NAME and set(long.name) <= set("abcdefghijklmnopqrstuvwxyz0123456789-")
 
 
 @pytest.mark.action("--show-similar-passages")

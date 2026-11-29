@@ -5,12 +5,17 @@ shape its callers read.
 audit-specs, design-specs, implement-specs and verify-spec-implementation read a spec through it, each reading this
 one copy."""
 import fnmatch
+import os
 import re
 import subprocess
 from pathlib import Path, PurePosixPath
 
 import citation_links
 import reading
+
+# On Windows, a console program a process with no console starts, as the search's serving process starts git, opens
+# a console window of its own, which takes the user's focus; the flag gives it none.
+NO_WINDOW = {"creationflags": 0x08000000} if os.name == "nt" else {}
 
 
 class CommitTree:
@@ -37,7 +42,7 @@ class CommitTree:
 
     @staticmethod
     def run_git(command, root, **kwargs):
-        return subprocess.run(command, cwd=root, capture_output=True, check=True, **kwargs).stdout
+        return subprocess.run(command, cwd=root, capture_output=True, check=True, **NO_WINDOW, **kwargs).stdout
 
     def _at(self, rel):
         node = object.__new__(type(self))
@@ -221,7 +226,7 @@ def tracked(root, others=False):
         return set(root.store["files"]) if others else root.tracked()
     command = ["git", "ls-files"] + (["--cached", "--others", "--exclude-standard"] if others else [])
     try:
-        out = subprocess.run(command, cwd=root, capture_output=True, text=True, check=True).stdout
+        out = subprocess.run(command, cwd=root, capture_output=True, text=True, check=True, **NO_WINDOW).stdout
     except (OSError, subprocess.CalledProcessError):
         return None
     return set(out.split("\n")) - {""}
