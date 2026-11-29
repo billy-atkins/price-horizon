@@ -1,6 +1,7 @@
 """One design document checked and shown: its form, the headings it cites, its Target against its Kind, the
 validation review and its stamp, and the parts of a design naming a part, each action called in a project of
-fixtures."""
+fixtures; a design's Drafts read as the files will stand, a construct against its definition as the Drafts leave it and
+a citation against the headings the Drafts create."""
 import pytest
 
 from design_script_set import DESIGN, NAME, REPORTS, acted, design_documents as dd, held, project
@@ -9,7 +10,9 @@ pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide"),
               pytest.mark.reads("design-script-designs.md", "ferry-design-not-started", "ferry-design-drafted", "ferry-design-agreed-undrafted",
                                 "ferry-design-approved", "ferry-design-approved-researched", "ferry-design-applying-edited-since-its-stamp",
                                 "ferry-design-holding-a-field-out-of-its-form", "ferry-design-citing-a-heading-standing-nowhere",
-                                "ferry-design-targeting-a-canon-file", "ferry-design-targeting-a-working-file", "code-design-drafted"),
+                                "ferry-design-targeting-a-canon-file", "ferry-design-targeting-a-working-file", "code-design-drafted",
+                                "ferry-design-drafting-a-constraints-keeper", "ferry-design-drafting-a-constraints-keeper-using-a-warden",
+                                "ferry-design-drafting-the-tides", "ferry-design-drafting-the-tides-citing-low-water"),
               pytest.mark.reads("design-script-reports.md", "ferry-research-report"),
               pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")]
 GOAL, OUTCOME = "guide-says-when-the-ferry-runs", "crossing-planned-from-the-guide"
@@ -214,3 +217,42 @@ def test_section_evidence_cannot_authorize_a_whole_file(fixtures, work, monkeypa
     root = a_design(work, fixtures, "guide-step-with-ferry-source", **{"ferry-research-report": RESEARCH})
     assert acted(monkeypatch, root, dd.check_design, DESIGN) == 1
     assert "no surviving change verdict for its goals at `docs/guide.md`" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.action("--check-design-form")
+@pytest.mark.passes
+def test_form_passes_a_drafts_construct_using_a_field_and_a_column_another_draft_adds(fixtures, work, monkeypatch, capsys):
+    root = a_design(work, fixtures, "ferry-design-drafting-a-constraints-keeper")
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 0
+    assert "== check-design-form %s\n0 problems" % NAME in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
+def test_form_reports_a_drafts_construct_using_a_field_and_a_column_no_draft_adds(fixtures, work, monkeypatch, capsys):
+    root = a_design(work, fixtures, "ferry-design-drafting-a-constraints-keeper-using-a-warden")
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 1
+    out = capsys.readouterr().out
+    assert "a Warden field a Constraint does not set" in out
+    assert "a Constraint's table gives Warden, a column its form does not take; leaves out Keeper, a column its form requires" in out
+    assert "2 problems" in out
+
+
+@pytest.mark.action("--check-cited-headings")
+@pytest.mark.passes
+def test_cited_heading_another_draft_creates_passes(fixtures, work, monkeypatch, capsys):
+    assert acted(monkeypatch, a_design(work, fixtures, "ferry-design-drafting-the-tides"), dd.check_cited_headings, DESIGN) == 0
+    out = capsys.readouterr().out
+    assert "a heading the design's Drafts create" in out and "a heading in a file the design's Drafts create" in out
+    assert "3 citations, 0 broken" in out
+
+
+@pytest.mark.action("--check-cited-headings")
+@pytest.mark.reports
+def test_cited_heading_no_draft_creates_is_reported(fixtures, work, monkeypatch, capsys):
+    root = a_design(work, fixtures, "ferry-design-drafting-the-tides-citing-low-water")
+    assert acted(monkeypatch, root, dd.check_cited_headings, DESIGN) == 1
+    out = capsys.readouterr().out
+    assert "BROKEN" in out and "§ Low Water" in out and "4 citations, 1 broken" in out

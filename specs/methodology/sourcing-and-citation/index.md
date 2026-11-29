@@ -5,7 +5,7 @@
 
 | File | Description |
 |---|---|
-| `one-home-per-fact.md` | One home per fact, and one rule to a sentence. A form is defined once and each use is an instance of it, a form adding to another is a sub-definition of it, and a point-of-use citation is a composition by reference |
+| `one-home-per-fact.md` | One home per fact, and one case to a sentence. A form is defined once and each use is an instance of it, a form adding to another is a sub-definition of it, and a point-of-use citation is a composition by reference |
 | `which-citations-are-allowed.md` | Which citations are allowed between layers |
 | `titling-a-heading.md` | How a heading is titled |
 | `writing-a-citation.md` | How a citation is written and other text referred to, never by direction, how code cites a spec, and a citation's link |

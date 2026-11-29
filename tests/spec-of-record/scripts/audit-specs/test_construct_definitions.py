@@ -1,9 +1,11 @@
 """The construct checks' copies of the definitions, held to the file holding the definitions where the texts checked
 hold it: a definition's Modifier, Extends and Implements, each table of fields or of members, and each Column | Holds
-table, each read against the copy the checks keep, and each Values cell in one of its forms."""
+table, each read against the copy the checks keep, and each Values cell in one of its forms; and the Why field and the
+Why column every construct holds from the root and from the Tabular Construct, each admitted in its place on an
+instance and reported out of it."""
 import pytest
 
-from audit_set import constructs
+from audit_set import constructs, scope, spec_checks
 
 HOME = "specs/methodology/modeling-constructs.md"
 DEFINING = "modeling-constructs.md § Defining Constructs"
@@ -14,6 +16,16 @@ CONFIGURED = "modeling-constructs.md § Constructs § Configured Construct"
 DECISION = "modeling-constructs.md § Constructs § Decision Table"
 TABULAR = "modeling-constructs.md § Constructs § Tabular Construct"
 MEMBERS = "modeling-constructs.md § Defining Constructs § Interfaces and Members"
+DECLARING = "modeling-constructs.md § Defining Constructs § Declaring a Construct"
+CONSTRAINT = "modeling-constructs.md § Constructs § Constraint"
+STATE_MACHINE = "modeling-constructs.md § Constructs § State Machine"
+BASIC = "modeling-constructs.md § Constructs § Basic Table"
+BEDS = "specs/garden/beds.md"
+ALLOTMENTS = "specs/garden/allotments.md"
+WATERING = "specs/garden/watering.md"
+BOATS = "docs/boats.md"
+TIDE_RECORDS = "docs/tide-records.md"
+REGISTER = "specs/methodology/external-references.md"
 
 pytestmark = [pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-defining-and-construct",
                                 "garden-forms-implements-required", "garden-forms-construct-without-a-modifier",
@@ -23,7 +35,15 @@ pytestmark = [pytest.mark.reads("audit-constructs-definitions.md", "garden-forms
                                 "garden-forms-ordered-construct", "garden-forms-ordered-construct-order-optional",
                                 "garden-forms-configured-construct", "garden-forms-configured-construct-held-in-required",
                                 "garden-forms-decision-table-fields", "garden-forms-decision-table-hit-policy-first",
-                                "garden-forms-tabular-columns", "garden-forms-tabular-columns-decision-table-unnamed")]
+                                "garden-forms-tabular-columns", "garden-forms-tabular-columns-decision-table-unnamed",
+                                "garden-forms-tabular-columns-why-named-note", "garden-bed-watering-why-after-its-fields",
+                                "garden-bed-watering-why-before-its-fields", "garden-bed-watering-why-annotation-before-another",
+                                "allotment-rules-with-a-why-column", "allotment-rules-with-a-why-column-and-broken-rules",
+                                "allotment-rules-with-a-why-column-before-another", "bed-season-with-why-columns",
+                                "bed-season-with-a-why-column-transitions", "bed-waterings-held-with-a-why",
+                                "bed-waterings-held-without-a-why", "visiting-boats-table-with-a-why",
+                                "visiting-boats-table-with-a-why-naming-curlew-twice", "harborml-mapping-with-a-why"),
+              pytest.mark.reads("audit-tables.md", "register-of-harborml")]
 
 
 def held_to_home(fixtures, key, rule):
@@ -31,6 +51,13 @@ def held_to_home(fixtures, key, rule):
     file holding the definitions."""
     found, _, _ = constructs.run_checks({HOME: fixtures[key]})
     return [(line, message) for r, _, line, message in found if r == rule]
+
+
+def instance_findings(fixtures, key, path):
+    """-> (rule, line, message) of each finding the construct checks give the fixture `key` standing at `path`, read
+    with the canon's definitions."""
+    found, _, _ = constructs.run_checks({path: fixtures[key]})
+    return [(rule, line, message) for rule, _, line, message in found]
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs
@@ -163,4 +190,120 @@ def test_each_tabular_constructs_columns_in_step_with_the_copy_pass(fixtures):
 @pytest.mark.reports
 def test_a_tabular_constructs_columns_out_of_step_with_the_copy_are_reported(fixtures):
     assert held_to_home(fixtures, "garden-forms-tabular-columns-decision-table-unnamed", TABULAR) == [
-        (80, "a Decision Table Column | Holds table giving [], where the script's copy gives ['Name']")]
+        (86, "a Decision Table Column | Holds table giving [], where the script's copy gives ['Name']")]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+def test_a_tabular_constructs_why_column_out_of_step_with_the_copy_is_reported(fixtures):
+    assert held_to_home(fixtures, "garden-forms-tabular-columns-why-named-note", TABULAR) == [
+        (15, "a Tabular Construct Column | Holds table giving ['Note'], where the script's copy gives ['Why']")]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+def test_a_why_after_a_constructs_other_fields_and_a_why_annotation_closing_its_table_pass(fixtures):
+    assert instance_findings(fixtures, "garden-bed-watering-why-after-its-fields", BEDS) == []
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+def test_a_why_before_a_constructs_other_fields_is_reported_for_its_order(fixtures):
+    assert instance_findings(fixtures, "garden-bed-watering-why-before-its-fields", BEDS) == [
+        (DECLARING, 7, "a Decision Table gives its fields out of order: the construct gives them as Conditions, Annotations, Why")]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+def test_a_decision_tables_why_annotation_before_another_is_reported(fixtures):
+    assert instance_findings(fixtures, "garden-bed-watering-why-annotation-before-another", BEDS) == [
+        (TABULAR, 11, "a Decision Table's Why annotation that does not close its table")]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.parametrize("key, path", [
+    ("allotment-rules-with-a-why-column", ALLOTMENTS),
+    ("bed-season-with-a-why-column-transitions", BEDS),
+])
+def test_a_why_column_closing_a_constraints_or_a_transitions_table_a_cell_blank_passes(fixtures, key, path):
+    assert instance_findings(fixtures, key, path) == []
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+def test_a_constraint_closing_with_a_why_column_has_its_rules_read(fixtures):
+    assert instance_findings(fixtures, "allotment-rules-with-a-why-column-and-broken-rules", ALLOTMENTS) == [
+        (CONSTRAINT, 28, "a rule: an expression in no form FEEL has: no FEEL expression at: the end"),
+        (CONSTRAINT, 29, "a rule: a name no fact declares: rainfall"),
+        (CONSTRAINT, 30, "an Applies To that is neither `always` nor `after` or `before` a citation: weekly")]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Configured Construct
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.parametrize("key, path, finding", [
+    ("allotment-rules-with-a-why-column-before-another", ALLOTMENTS,
+     (TABULAR, 26, "a Constraint's table gives Why, a column its form does not take")),
+    ("bed-season-with-why-columns", BEDS,
+     (STATE_MACHINE, 26, "a Trigger Classes table gives Why, a column its form does not take")),
+    ("bed-waterings-held-without-a-why", WATERING,
+     (CONFIGURED, 14, "a Held In fact whose context's entries are not the table's columns: ['soil', 'water'] against ['soil', 'water', 'Why']")),
+])
+def test_a_why_column_out_of_its_place_is_reported(fixtures, key, path, finding):
+    assert instance_findings(fixtures, key, path) == [finding]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Configured Construct
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+def test_a_configured_decision_tables_why_annotation_its_data_holds_passes(fixtures):
+    assert instance_findings(fixtures, "bed-waterings-held-with-a-why", WATERING) == []
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+def test_a_basic_table_whose_why_closes_its_opening_fields_passes(fixtures):
+    held = scope(fixtures, {"visiting-boats-table-with-a-why": BOATS})
+    assert spec_checks.table_findings(BOATS, held.text_of[BOATS], held) == []
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+def test_a_basic_table_whose_why_closes_its_opening_fields_keeps_its_key_checked(fixtures):
+    held = scope(fixtures, {"visiting-boats-table-with-a-why-naming-curlew-twice": BOATS})
+    assert spec_checks.table_findings(BOATS, held.text_of[BOATS], held) == [
+        (BASIC, 12, "two rows sharing their key: ('Curlew',)")]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+def test_a_mapping_whose_last_opening_line_is_its_why_passes_the_mapping_check(fixtures):
+    held = scope(fixtures, {"register-of-harborml": REGISTER, "harborml-mapping-with-a-why": TIDE_RECORDS})
+    assert spec_checks.mapping_table_findings(TIDE_RECORDS, held.text_of[TIDE_RECORDS], held) == []
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+def test_a_mapping_whose_last_opening_line_is_its_why_passes_the_table_check(fixtures):
+    held = scope(fixtures, {"register-of-harborml": REGISTER, "harborml-mapping-with-a-why": TIDE_RECORDS})
+    assert spec_checks.table_findings(TIDE_RECORDS, held.text_of[TIDE_RECORDS], held) == []

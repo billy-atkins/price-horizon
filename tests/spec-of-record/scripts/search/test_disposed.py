@@ -36,7 +36,10 @@ def holding(root, searches):
     return search.read_address(root / search.PROCESS), [longer] + queued
 
 
-def test_a_dispose_has_the_process_finish_its_running_search_and_end_and_each_search_it_held_is_answered(fixtures, work, served):
+def test_a_dispose_has_the_process_finish_its_running_search_and_end_and_each_search_it_held_is_answered(fixtures, work, served, monkeypatch):
+    # a stand bound the long search finishes within however loaded the run, so the dispose waits for it; a search
+    # outlasting the bound is the case of the test after the next
+    monkeypatch.setattr(search, "STAND", 120)
     root = written(work, fixtures, copies=COPIES)
     first, asked = holding(root, [lambda: served(root).pattern(LONG), lambda: served(root).terms("heron")])
     assert search.dispose(root) and gone(first)

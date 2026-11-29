@@ -16,7 +16,7 @@ Content that only makes sense to someone present for the discussion that produce
 
 ## Trade-offs Are Not Journey Language
 
-[`§ What a Finished Spec Reads Like`](#what-a-finished-spec-reads-like) is not a rule against explaining trade-offs. A genuine engineering trade-off belongs in the spec with its reasoning, because it teaches a reader how to make the same kind of call correctly in a new situation.
+[`§ What a Finished Spec Reads Like`](#what-a-finished-spec-reads-like) is not a rule against explaining trade-offs. A genuine engineering trade-off belongs in the spec with its why, written as [`specs/methodology/spec-style/rules-what-and-why.md § A Rule's What and Why`](/specs/methodology/spec-style/rules-what-and-why.md#a-rules-what-and-why) has a why written. It teaches a reader how to make the same kind of call correctly in a new situation.
 
 **The test.** A comparison passes when either holds:
 - it states a timeless design principle a cold reader can apply elsewhere;
