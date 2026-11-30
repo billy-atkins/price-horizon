@@ -698,12 +698,12 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Caught By:**
       - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]`](/specs/methodology/working-files/main.md#script-checks-1)
 
-  - **Failure:** a review reaching goals without a judgment on each goal as read \
+  - **Failure:** a full review passing over a goal or frame part or leaving its judgment unsupported \
     **Sections:**
       - [`specs/AGENTS.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/AGENTS.md#the-goals-and-the-frame)
 
     **Rule:** [`specs/methodology/working-files/main.md § A Check's Report § Goal Judgment`](/specs/methodology/working-files/main.md#goal-judgment) \
-    **Leaves:** a full review missing a required judgment or answer, giving a mismatched Name or wording where the reviewed set is available, overstating its comparison basis, or linking a failed answer to no upheld design flaw on that goal \
+    **Leaves:** absent or unsubstantiated evidence of the reviewed wording, its coverage, the alternative or its consequence, including an answer grounded only in an earlier report \
     **Caught By:**
       - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]`](/specs/methodology/working-files/main.md#script-checks-1)
       - [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/AGENTS.md#check-roles), for whether the finding establishes the failed answer
@@ -889,7 +889,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/working-files/main.md § Design Plan Step § Step Objective`](/specs/methodology/working-files/main.md#step-objective) \
     **Leaves:** an Objective stating a means: how its step is implemented, a construct, a place in a file, a name the apply writes, wording that is not the user's, or a list of the edits its step makes, an Objective written too specifically \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § Design Plan Step § Step Objective § Semantic Checks [Name: objective-states-an-outcome]`](/specs/methodology/working-files/main.md#semantic-checks-3)
+      - [`specs/methodology/working-files/main.md § Design Plan Step § Step Objective § Semantic Checks [Name: objective-states-an-outcome]`](/specs/methodology/working-files/main.md#semantic-checks-4)
       - [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the builder's self-review]`](/specs/AGENTS.md#check-roles)
       - [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/AGENTS.md#check-roles)
 

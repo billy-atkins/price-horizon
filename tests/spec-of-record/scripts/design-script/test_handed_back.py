@@ -62,7 +62,7 @@ def test_cold_part_in_its_form_passes(fixtures, work, monkeypatch, capsys, repor
         ("review-handed-back-titled-for-another-entry", "its title's Entry is adversarial-review-7, not adversarial-review-1"),
         ("review-handed-back-titled-for-another-design", "its title's Design is another-design, not ferry-times-in-the-guide"),
         ("review-handed-back-holding-no-reading", "it holds no Reading part, which its form requires of it"),
-        ("review-handed-back-its-parts-out-of-order", "the report gives its parts out of order: its form gives them as Reading, Goal Judgments, Findings, Searches"),
+        ("review-handed-back-its-parts-out-of-order", "the report gives its parts out of order: its form gives them as Reading, Goal Judgments, Frame Judgments, Findings, Searches"),
         ("review-handed-back-holding-a-part-of-no-form", "a part the form does not give: Afterthoughts"),
         ("review-handed-back-its-marked-finding-holding-no-decision", "Finding %s holds no Decision, which its form requires where its Verdict is a mark" % FINDING),
         ("review-handed-back-its-verdict-out-of-its-values", "the Verdict field holds a value its closed set does not: a worry"),
@@ -179,9 +179,9 @@ def test_report_of_no_cold_agent_is_refused(fixtures, work, monkeypatch, capsys,
 @pytest.mark.parametrize("report, at, parts", [
     pytest.param(report, at, parts, marks=pytest.mark.reads("design-script-handed-back.md", report))
     for report, at, parts in [
-        ("review-handed-back", REVIEW, ("Title", "Reading", "Goal Judgments", "Findings", "Searches")),
+        ("review-handed-back", REVIEW, ("Title", "Reading", "Goal Judgments", "Frame Judgments", "Findings", "Searches")),
         ("research-handed-back", RESEARCH, ("Title", "Reading", "Searches", "Read Assessments")),
-        ("review-handed-back-making-no-search", REVIEW, ("Title", "Reading", "Goal Judgments", "Findings")),
+        ("review-handed-back-making-no-search", REVIEW, ("Title", "Reading", "Goal Judgments", "Frame Judgments", "Findings")),
     ]
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -206,6 +206,15 @@ def test_take_up_writes_each_cold_parts_fingerprint(fixtures, work, monkeypatch,
         pytest.mark.reads("design-script-handed-back.md", "goals-upheld-failure")]),
     pytest.param("goals-historical-account", "ferry-design-with-replaced-goal", marks=[pytest.mark.reads("design-script-handed-back.md",
         "goals-historical-account"), pytest.mark.reads("design-script-reports.md", "ferry-design-with-replaced-goal")]),
+    pytest.param("frame-upheld-failure", "ferry-design-with-exclusive-placement", marks=[
+        pytest.mark.reads("design-script-handed-back.md", "frame-upheld-failure"),
+        pytest.mark.reads("design-script-reports.md", "ferry-design-with-exclusive-placement")]),
+    pytest.param("frame-former-outcome", "ferry-design-after-outcome-steer", marks=[
+        pytest.mark.reads("design-script-handed-back.md", "frame-former-outcome"),
+        pytest.mark.reads("design-script-reports.md", "ferry-design-after-outcome-steer")]),
+    pytest.param("frame-only-historical", "ferry-design-after-frame-steer", marks=[
+        pytest.mark.reads("design-script-handed-back.md", "frame-only-historical"),
+        pytest.mark.reads("design-script-reports.md", "ferry-design-after-frame-steer")]),
     pytest.param("goals-structure", "ferry-design-with-means-for-objective", marks=[pytest.mark.reads("design-script-handed-back.md",
         "goals-structure"), pytest.mark.reads("design-script-reports.md", "ferry-design-with-means-for-objective")]),
 ])
@@ -233,6 +242,11 @@ def test_accounts_for_the_goals_read(fixtures, work, monkeypatch, capsys, report
         ("goals-future", "future design version"),
         ("goals-unexplained-stop", "a structural stop needs a marked finding"),
         ("goals-before-agreement", "a version the log held with agreed goals"),
+        ("frame-part-missing", "missing frame judgment"),
+        ("frame-part-repeated", "repeated frame judgment"),
+        ("frame-part-stale", "unrecognized frame part or wording"),
+        ("frame-part-unsubstantiated", "needs an upheld design flaw citing this frame part"),
+        ("frame-wrong-finding", "needs an upheld design flaw citing this frame part"),
     ]
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -249,3 +263,20 @@ def test_incomplete_goal_evidence_is_refused(fixtures, work, monkeypatch, capsys
 def test_historical_review_cannot_claim_independent_comparison(fixtures, work, monkeypatch, capsys, action, heading):
     out = refused(work, fixtures, monkeypatch, capsys, action, heading, "goals-all-met", "ferry-design-with-replaced-goal")
     assert "Goal Comparison must read reviewer's account only" in out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: findings-anchored-in-the-design]
+@pytest.mark.action("--check-handed-back", "--take-up-report")
+@pytest.mark.reports
+@pytest.mark.parametrize("action, heading", MET)
+@pytest.mark.parametrize("report, outcome", [
+    pytest.param(name, outcome, marks=pytest.mark.reads("design-script-handed-back.md", name))
+    for name, outcome in [
+        ("frame-former-outcome-unrelated", "an-unrelated-outcome"),
+        ("frame-former-outcome-current-only", "crossing-planned-from-the-guide"),
+    ]
+])
+@pytest.mark.reads("design-script-reports.md", "ferry-design-after-outcome-steer")
+def test_historical_finding_identifies_only_its_reviewed_outcome(fixtures, work, monkeypatch, capsys, action, heading, report, outcome):
+    out = refused(work, fixtures, monkeypatch, capsys, action, heading, report, "ferry-design-after-outcome-steer")
+    assert "Affected Frame Outcomes names " + outcome in out

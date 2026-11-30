@@ -8,7 +8,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -31,7 +32,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -78,7 +98,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -101,7 +122,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
       ```
 
   - **Fixture:** goals-upheld-failure \
@@ -113,7 +153,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -136,7 +177,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** reviewer-1-last-crossing-in-winter \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** The wording excludes an alternative that the linked finding evaluates.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -168,7 +228,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** reviewer's account only
+      **Goal Comparison:** reviewer's account only \
+      **Frame Comparison:** reviewer's account only
 
       ## Reading
 
@@ -191,7 +252,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** reviewer-1-last-crossing-in-winter \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** The wording excludes an alternative that the linked finding evaluates.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -270,7 +350,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -297,7 +378,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -320,12 +402,32 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
 
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
       ```
 
   - **Fixture:** goals-stale \
@@ -337,7 +439,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -360,7 +463,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide names the quay. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A map could identify the departure point while leaving its name out of the text.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
       ```
 
   - **Fixture:** goals-misattributed \
@@ -372,7 +494,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -395,7 +518,26 @@
         - **Goal:** guide-names-the-quay \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
       ```
 
   - **Fixture:** goals-unsubstantiated \
@@ -407,7 +549,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -430,7 +573,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** reviewer-1-no-change
+          **Genuine Change:** reviewer-1-no-change \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
       ```
 
   - **Fixture:** goals-dropped \
@@ -442,7 +604,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -465,7 +628,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** reviewer-1-last-crossing-in-winter \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** The wording excludes an alternative that the linked finding evaluates.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -497,7 +679,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -520,7 +703,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** reviewer-1-last-crossing-in-winter \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** The wording excludes an alternative that the linked finding evaluates.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -615,7 +817,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** reviewer's account only
+      **Goal Comparison:** reviewer's account only \
+      **Frame Comparison:** reviewer's account only
 
       ## Reading
 
@@ -638,7 +841,26 @@
         - **Goal:** earlier-ferry-goal \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** reviewer-1-last-crossing-in-winter \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** The wording excludes an alternative that the linked finding evaluates.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -670,7 +892,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -693,7 +916,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
       ```
 
   - **Fixture:** research-handed-back \
@@ -754,7 +996,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -777,7 +1020,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -809,7 +1071,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-7 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -832,7 +1095,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -879,7 +1161,8 @@
 
       **Design:** another-design \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -902,7 +1185,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -949,7 +1251,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Goal Judgments
 
@@ -957,7 +1260,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -1004,7 +1326,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -1027,7 +1350,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Searches
 
@@ -1074,7 +1416,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -1097,7 +1440,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -1148,7 +1510,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -1171,7 +1534,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -1217,7 +1599,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -1240,7 +1623,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -1287,7 +1689,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -1310,7 +1713,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -1403,7 +1825,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -1426,7 +1849,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -1473,7 +1915,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -1496,7 +1939,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -1540,7 +2002,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -1563,7 +2026,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -1610,7 +2092,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -1633,7 +2116,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -1682,7 +2184,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -1705,7 +2208,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -1752,7 +2274,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -1775,7 +2298,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -1822,7 +2364,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -1845,7 +2388,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -1892,7 +2454,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -1915,7 +2478,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -1962,7 +2544,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -1985,7 +2568,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Findings
 
@@ -2401,4 +3003,649 @@
                 - changes
 
               **Reason:** The section names the ferry and is where its times are to stand.
+      ```
+
+  - **Fixture:** frame-part-missing \
+    **Holds:** a full review missing the judgment on its Scope case \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1 \
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Goal Judgments
+
+      **Records:**
+        - **Goal:** guide-says-when-the-ferry-runs \
+          **Wording:** The guide says when the ferry runs. \
+          **Outcome Only:** met \
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
+      ```
+
+  - **Fixture:** frame-part-stale \
+    **Holds:** a full review judging a former wording of the Approach principle \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1 \
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Goal Judgments
+
+      **Records:**
+        - **Goal:** guide-says-when-the-ferry-runs \
+          **Wording:** The guide says when the ferry runs. \
+          **Outcome Only:** met \
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** The times can appear anywhere. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
+      ```
+
+  - **Fixture:** frame-part-unsubstantiated \
+    **Holds:** a failed frame judgment with no supporting finding \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1 \
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Goal Judgments
+
+      **Records:**
+        - **Goal:** guide-says-when-the-ferry-runs \
+          **Wording:** The guide says when the ferry runs. \
+          **Outcome Only:** met \
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** absent-finding \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
+      ```
+
+  - **Fixture:** frame-part-repeated \
+    **Holds:** a full review with two judgments of the same part \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1 \
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Goal Judgments
+
+      **Records:**
+        - **Goal:** guide-says-when-the-ferry-runs \
+          **Wording:** The guide says when the ferry runs. \
+          **Outcome Only:** met \
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
+      ```
+
+  - **Fixture:** frame-only-historical \
+    **Holds:** a full review whose goals can be compared and whose earlier frame is known from the reviewer’s account \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1 \
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** reviewer's account only
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Goal Judgments
+
+      **Records:**
+        - **Goal:** guide-says-when-the-ferry-runs \
+          **Wording:** The guide says when the ferry runs. \
+          **Outcome Only:** met \
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
+      ```
+
+  - **Fixture:** frame-upheld-failure \
+    **Holds:** a failed judgment on the Approach principle that requires exclusive placement \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1 \
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Goal Judgments
+
+      **Records:**
+        - **Goal:** guide-says-when-the-ferry-runs \
+          **Wording:** The guide says when the ferry runs. \
+          **Outcome Only:** met \
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** The times stand in the section naming the ferry, and nowhere else. \
+          **Direction:** reviewer-1-needless-route \
+          **Reason:** A trip planner can repeat the same timetable and still give visitors accurate ferry hours. Exclusive placement rules out that solution.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-needless-route \
+          **Verdict:** design flaw \
+          **Decision:** the times the section gives \
+          **Affected Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The principle rules out displaying the same authoritative ferry hours in the guide’s trip planner. \
+          **Evidence:**
+            - **Description:** The words “and nowhere else” exclude a second display of the same timetable. \
+              **Places:**
+                - `.ai/plans/design-specs/ferry-times-in-the-guide.md § The Design Frame § Approach [Name: times-stated-where-the-ferry-is-named]`
+
+          **Rationale:** The visitor can find the correct time in either location. \
+          **Possible Fix:**
+            - **Kind:** revision \
+              **Delivers:** A principle that leaves the location of the timetable open.
+      ```
+
+  - **Fixture:** frame-wrong-finding \
+    **Holds:** a failed frame judgment pointing to evidence about another part \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1 \
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Goal Judgments
+
+      **Records:**
+        - **Goal:** guide-says-when-the-ferry-runs \
+          **Wording:** The guide says when the ferry runs. \
+          **Outcome Only:** met \
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** The times stand in the section naming the ferry, and nowhere else. \
+          **Direction:** reviewer-1-needless-route \
+          **Reason:** A trip planner can repeat the same timetable and still give visitors accurate ferry hours. Exclusive placement rules out that solution.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-needless-route \
+          **Verdict:** design flaw \
+          **Decision:** the times the section gives \
+          **Affected Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The principle rules out displaying the same authoritative ferry hours in the guide’s trip planner. \
+          **Evidence:**
+            - **Description:** The words “and nowhere else” exclude a second display of the same timetable. \
+              **Places:**
+                - `.ai/plans/design-specs/ferry-times-in-the-guide.md § The Design Frame § Scope [Name: another-case]`
+
+          **Rationale:** The visitor can find the correct time in either location. \
+          **Possible Fix:**
+            - **Kind:** revision \
+              **Delivers:** A principle that leaves the location of the timetable open.
+      ```
+
+  - **Fixture:** frame-former-outcome \
+    **Holds:** a full review naming a restrictive outcome that a frame steer has since removed \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1 \
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** reviewer's account only
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Goal Judgments
+
+      **Records:**
+        - **Goal:** guide-says-when-the-ferry-runs \
+          **Wording:** The guide says when the ferry runs. \
+          **Outcome Only:** met \
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** departure-in-the-ferry-entry \
+          **Wording:** A visitor must choose a departure from the ferry entry alone. \
+          **Direction:** reviewer-1-entry-only \
+          **Reason:** The trip planner can show the same departures as the ferry entry. Either gives the visitor enough information to choose a crossing.
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-entry-only \
+          **Verdict:** design flaw \
+          **Decision:** where the visitor must choose a departure \
+          **Affected Frame Outcomes:**
+            - departure-in-the-ferry-entry
+
+          **Description:** The reviewed outcome confines the visitor to a single ferry entry. \
+          **Evidence:**
+            - **Description:** The earlier outcome required the ferry entry alone. \
+              **Places:**
+                - `.ai/plans/design-specs/ferry-times-in-the-guide.md § The Design Frame § Frame Outcomes [Name: departure-in-the-ferry-entry]`
+
+          **Rationale:** A visitor can choose a crossing in the guide’s trip planner as well. \
+          **Possible Fix:**
+            - **Kind:** revision \
+              **Delivers:** An outcome that admits either presentation.
+      ```
+
+  - **Fixture:** frame-former-outcome-unrelated \
+    **Holds:** a historical review whose finding names a different removed outcome from its judgment and evidence \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1 \
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** reviewer's account only
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Goal Judgments
+
+      **Records:**
+        - **Goal:** guide-says-when-the-ferry-runs \
+          **Wording:** The guide says when the ferry runs. \
+          **Outcome Only:** met \
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** departure-in-the-ferry-entry \
+          **Wording:** A visitor must choose a departure from the ferry entry alone. \
+          **Direction:** reviewer-1-entry-only \
+          **Reason:** The trip planner can show the same departures as the ferry entry. Either gives the visitor enough information to choose a crossing.
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-entry-only \
+          **Verdict:** design flaw \
+          **Decision:** where the visitor must choose a departure \
+          **Affected Frame Outcomes:**
+            - an-unrelated-outcome
+
+          **Description:** The reviewed outcome confines the visitor to a single ferry entry. \
+          **Evidence:**
+            - **Description:** The earlier outcome required the ferry entry alone. \
+              **Places:**
+                - `.ai/plans/design-specs/ferry-times-in-the-guide.md § The Design Frame § Frame Outcomes [Name: departure-in-the-ferry-entry]`
+
+          **Rationale:** A visitor can choose a crossing in the guide’s trip planner as well. \
+          **Possible Fix:**
+            - **Kind:** revision \
+              **Delivers:** An outcome that admits either presentation.
+      ```
+
+  - **Fixture:** frame-former-outcome-current-only \
+    **Holds:** a historical review whose finding names the current outcome in place of the one its reviewer read \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1 \
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** reviewer's account only
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Goal Judgments
+
+      **Records:**
+        - **Goal:** guide-says-when-the-ferry-runs \
+          **Wording:** The guide says when the ferry runs. \
+          **Outcome Only:** met \
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** departure-in-the-ferry-entry \
+          **Wording:** A visitor must choose a departure from the ferry entry alone. \
+          **Direction:** reviewer-1-entry-only \
+          **Reason:** The trip planner can show the same departures as the ferry entry. Either gives the visitor enough information to choose a crossing.
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-entry-only \
+          **Verdict:** design flaw \
+          **Decision:** where the visitor must choose a departure \
+          **Affected Frame Outcomes:**
+            - crossing-planned-from-the-guide
+
+          **Description:** The reviewed outcome confines the visitor to a single ferry entry. \
+          **Evidence:**
+            - **Description:** The earlier outcome required the ferry entry alone. \
+              **Places:**
+                - `.ai/plans/design-specs/ferry-times-in-the-guide.md § The Design Frame § Frame Outcomes [Name: departure-in-the-ferry-entry]`
+
+          **Rationale:** A visitor can choose a crossing in the guide’s trip planner as well. \
+          **Possible Fix:**
+            - **Kind:** revision \
+              **Delivers:** An outcome that admits either presentation.
       ```
