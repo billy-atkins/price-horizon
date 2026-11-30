@@ -6,11 +6,11 @@ This layer turns Predict’s evidence into the scorecard, narrative, map and dri
 
 ### Price gap and relative price index, defined
 
-Price gap is the absolute difference between Brand A's price and the competitor's forecast price, in currency terms, at whatever geography and horizon the query specifies. Both sides are always the same geography's own price, in that geography's own resolved currency ([`specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § Geography`](/specs/application/technical/data-model.md#geography)). A cross-currency price gap never occurs, since the comparison is never made across geographies.
+Price gap is the absolute difference between Brand A's price and the competitor's forecast price, in currency terms, at whatever geography and horizon the query specifies. Both sides are always the same geography's own price, in that geography's own resolved currency ([`specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § Geography`](/specs/application/technical/data-model.md#geography)). A cross-currency price gap never occurs. The comparison is never made across geographies.
 
-Relative price index is the same comparison expressed as a ratio: Brand A's price divided by the competitor's price, times 100. A value above 100 means Brand A sits at a premium, and a value below 100 means Brand A sits at a discount. Relative price index carries no currency at all, because a ratio of two same-currency figures cancels the unit. This is a property of the number, not a feature built on it. Nothing in this design compares one geography's relative price index against another's.
+Relative price index is the same comparison expressed as a ratio: Brand A's price divided by the competitor's price, times 100. A value above 100 means Brand A sits at a premium, and a value below 100 means Brand A sits at a discount. Relative price index carries no currency at all. A ratio of two same-currency figures cancels the unit. This is a property of the number, not a feature built on it. Nothing in this design compares one geography's relative price index against another's.
 
-Both sides of the comparison are effective price, not list price. Comparing Brand A's list price against the competitor's forecast effective price would compare two different things, after all the work spent decomposing the competitor's side. Price gap and relative price index are both Position-stage outputs. The positioning engine computes both once per positioning candidate, so neither is an asserted number. Both belong in the governed glossary alongside effective price. The plain-language rendering of both, for a business reader, is in [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit`](/specs/application/product/answer-engine/position.md#position-where-brand-a-should-sit).
+Both sides of the comparison are effective price, not list price. Comparing Brand A's list price against the competitor's forecast effective price would compare two different things, after all the work spent decomposing the competitor's side. Price gap and relative price index are both Position-stage outputs. The positioning engine computes both once per positioning candidate. Neither is then an asserted number. Both belong in the governed glossary alongside effective price. The plain-language rendering of both, for a business reader, is in [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit`](/specs/application/product/answer-engine/position.md#position-where-brand-a-should-sit).
 
 Report the comparison when the product and geography match is resolved. For example, 9 against 10 and 11 against 10 both yield a gap of 1. Their indices are 90 and 110. The treatment of a comparison awaiting review follows [`specs/application/technical/materialization-service/reconciliation.md § Open Questions [Name: Flagged Matches]`](/specs/application/technical/materialization-service/reconciliation.md#open-questions).
 
@@ -35,7 +35,7 @@ Use the competitor’s percentage change from origin to target. Match preserves 
 | "Close the Gap" | if own price = null or own price < 0 or match resolved? != true or competitor start = null or competitor start <= 0 or competitor target = null or competitor target < 0 then null else (own price + own price * competitor target / competitor start) / 2 |
 | "Diverge" | if own price = null or own price < 0 or match resolved? != true or competitor start = null or competitor start <= 0 or competitor target = null or competitor target < 0 then null else max([0, own price * competitor target / competitor start + (if own price > competitor start then 1 else if own price < competitor start then -1 else 0) * own price * abs(competitor target - competitor start) / competitor start]) |
 
-Prices are calculated before display rounding. The engine requires a resolved match and a positive competitor starting price before it evaluates a percentage-based strategy. Brand A’s current price and the target price must be present and nonnegative. For target zero Match and Close the Gap remain price calculations; cap Diverge at zero as well when the target is zero and its rule would go negative. A zero target allows a currency gap but leaves the relative index unavailable. A missing input, an invalid price or an unresolved match suppresses each dependent value and identifies the reason; an independently available Hold price remains visible. A match still in review follows [`specs/application/technical/materialization-service/reconciliation.md § Open Questions [Name: Flagged Matches]`](/specs/application/technical/materialization-service/reconciliation.md#open-questions). No unavailable comparison is used to merge two options. Candidate metrics use the resulting effective price and the selected competitor forecast for the same geography, currency and horizon.
+Prices are calculated before display rounding. The engine requires a resolved match and a positive competitor starting price before it evaluates a percentage-based strategy. Brand A’s current price and the target price must be present and nonnegative. When the target is zero, Match and Close the Gap remain price calculations. A zero target allows a currency gap but leaves the relative index unavailable. A missing input, an invalid price or an unresolved match suppresses each dependent value and identifies the reason. An independently available Hold price remains visible. A match still in review follows [`specs/application/technical/materialization-service/reconciliation.md § Open Questions [Name: Flagged Matches]`](/specs/application/technical/materialization-service/reconciliation.md#open-questions). No unavailable comparison is used to merge two options. Candidate metrics use the resulting effective price and the selected competitor forecast for the same geography, currency and horizon.
 
 #### Archetype seeds
 
@@ -43,20 +43,18 @@ The decision type the Question Intent carries ([`specs/application/technical/dat
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Decision type \
-**Annotations:** The Decision It Is \
+**Annotations:** The Decision It Is, Why \
 **Input Values:**
   - Decision type: "Strategic", "Tactical"
 
-| Decision type | Seeded candidates | The Decision It Is |
-|---|---|---|
-| Strategic | Hold, Match, Close the Gap, Diverge | a brand pricing decision on list price or price position |
-| Tactical | Hold, Match, Close the Gap | a retailer or promotional decision |
-
-Diverge is withheld from a tactical decision because it moves the brand's price position, which a retailer or promotional decision does not own.
+| Decision type | Seeded candidates | The Decision It Is | Why |
+|---|---|---|---|
+| Strategic | Hold, Match, Close the Gap, Diverge | a brand pricing decision on list price or price position | |
+| Tactical | Hold, Match, Close the Gap | a retailer or promotional decision | Diverge moves the brand's price position, which a retailer or promotional decision does not own. |
 
 ### Option Consolidation
 
-Apply the business unit’s pinned materiality settings after every eligible candidate has its outcome. Seed order resolves equal gaps. Place unavailable gaps last. In the field vector, express share as percentage points; the model’s volume-share fraction of 0.2 is 20 points. Convert compared quantities to the same unit. Use absolute point differences for share and relative price index and the configured relative tolerance times the larger absolute value for a relative field. A pair at the threshold qualifies. For every configured measure, both members must supply a value. A missing value keeps the candidates separate even if every other difference is zero. The provisional defaults are in [`§ Open Questions [Name: Default Materiality Thresholds]`](#open-questions).
+Apply the business unit’s pinned materiality settings after every eligible candidate has its outcome. Seed order resolves equal gaps. Place unavailable gaps last. In the field vector, express share as percentage points. The model’s volume-share fraction of 0.2 is 20 points. Convert compared quantities to the same unit. Use absolute point differences for share and relative price index. Use the configured relative tolerance times the larger absolute value for a relative field. A pair at the threshold qualifies. For every configured measure, both members must supply a value. A missing value keeps the candidates separate even if every other difference is zero. The provisional defaults are in [`§ Open Questions [Name: Default Materiality Thresholds]`](#open-questions).
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
 **Inputs:**
@@ -117,7 +115,7 @@ For each eligible candidate, pin the forecast, category, market, period, busines
 | 3 | Set projected revenue to if candidate price = null or unit volume = null or unit volume < 0 then null else candidate price * unit volume |
 | 4 | End |
 
-Use actual historical total category volume from the pinned snapshot for the comparable prior-year period. The projection and its reference must have the same category coverage, geography, unit and seasonal duration. If that comparison is unavailable, record the missing input on category growth. Zero projected brand units and a positive volume share are incompatible. Mark implied category units and growth unavailable with that reason. A valid zero volume still yields zero revenue at a known price. An unavailable dependency affects only the outputs that require it. A delivery whose simulation stage fails as a whole follows the Question run’s existing failure path. Calls for different candidates may run in parallel; their identities and evidence stay attached to the correct outcomes.
+Use actual historical total category volume from the pinned snapshot for the comparable prior-year period. The projection and its reference must have the same category coverage, geography, unit and seasonal duration. If that comparison is unavailable, record the missing input on category growth. Zero projected brand units and a positive volume share are incompatible. Mark implied category units and growth unavailable with that reason. A valid zero volume still yields zero revenue at a known price. An unavailable dependency affects only the outputs that require it. A delivery whose simulation stage fails as a whole follows the Question run’s existing failure path. Calls for different candidates may run in parallel. Their identities and evidence stay attached to the correct outcomes.
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Layer Composition`](/specs/application/technical/architecture.md#layer-composition) and [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § The Answer`](/specs/application/technical/architecture.md#the-answer) render this.
 
@@ -125,9 +123,9 @@ Each model call identifies the question’s business unit, brand, category, geog
 
 ### Confidence and rationale package, extended
 
-The Rationale Record ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Rationale Record`](/specs/application/technical/data-model.md#rationale-record)) described in [`specs/application/technical/predict-computation.md § Predict Computation § Confidence and rationale package`](/specs/application/technical/predict-computation.md#confidence-and-rationale-package) for the Predict output attaches to every Position option. Each option carries that same record, copied individually rather than recomputed. Positioning applies a fixed archetype rule to the forecast, so it introduces no new source of uncertainty the Predict-stage packaging could have missed. The candidate inherits forecast confidence. Its availability separately reflects whether the matched prices support the calculation. If the underlying Predict confidence is low, every option downstream carries that same flag rather than presenting false certainty at a later stage.
+The Rationale Record ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Rationale Record`](/specs/application/technical/data-model.md#rationale-record)) described in [`specs/application/technical/predict-computation.md § Predict Computation § Confidence and rationale package`](/specs/application/technical/predict-computation.md#confidence-and-rationale-package) for the Predict output attaches to every Position option. Each option carries that same record, copied individually rather than recomputed. Positioning applies a fixed archetype rule to the forecast. It therefore introduces no new source of uncertainty the Predict-stage packaging could have missed. The candidate inherits forecast confidence. Its availability separately reflects whether the matched prices support the calculation. If the underlying Predict confidence is low, every option downstream carries that same flag rather than presenting false certainty at a later stage.
 
-Each Simulated Outcome carries the rationale computed for its question. The share-response, volume and margin models run for each candidate. Their versions, confidence intervals and validation dates are shared across the question, so the live simulation stage computes the rationale once and attaches it to every outcome. The model registry supplies the inputs ([`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry)). A Query user can open the rationale from any outcome ([`specs/application/product/answer-engine/simulate.md § Simulate: what follows for the business`](/specs/application/product/answer-engine/simulate.md#simulate-what-follows-for-the-business)).
+Each Simulated Outcome carries the rationale computed for its question. The share-response, volume and margin models run for each candidate. Their versions, confidence intervals and validation dates are shared across the question. The live simulation stage therefore computes the rationale once and attaches it to every outcome. The model registry supplies the inputs ([`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry)). A Query user can open the rationale from any outcome ([`specs/application/product/answer-engine/simulate.md § Simulate: what follows for the business`](/specs/application/product/answer-engine/simulate.md#simulate-what-follows-for-the-business)).
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
 **Inputs:**
@@ -162,7 +160,7 @@ Each Simulated Outcome carries the rationale computed for its question. The shar
 | 15 | Set rationale on every Simulated Outcome to {scoring date: scoring date, unavailable reason: if count(model registry entries) = 0 then "no invoked model versions" else if scoring date = null then "missing scoring date" else if parent confidence score = null then "missing parent confidence" else "model evidence unavailable", input issues: confidence input issues[item.reason != ""], confidence_score: null, confidence_components: null, retrieval_trace: retrieval trace} |
 | 16 | End |
 
-This Rationale Record carries none of the Predict computation's own fields ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Rationale Record`](/specs/application/technical/data-model.md#rationale-record)). category_growth and revenue inherit this same confidence_score by construction, because both derive from the same models' outputs rather than from a model call of their own ([`specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Simulation engine`](/specs/application/technical/query-service/layered-output-synthesis.md#simulation-engine)). Simulate uses the validation dates of the models it invoked. The treatment of validation dates in Predict is governed by [`specs/application/technical/model-registry.md § Open Questions [Name: Model Freshness in Predict]`](/specs/application/technical/model-registry.md#open-questions).
+This Rationale Record carries none of the Predict computation's own fields ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Rationale Record`](/specs/application/technical/data-model.md#rationale-record)). category_growth and revenue inherit this same confidence_score by construction. Both derive from the same models' outputs rather than from a model call of their own ([`specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Simulation engine`](/specs/application/technical/query-service/layered-output-synthesis.md#simulation-engine)). Simulate uses the validation dates of the models it invoked. The treatment of validation dates in Predict is governed by [`specs/application/technical/model-registry.md § Open Questions [Name: Model Freshness in Predict]`](/specs/application/technical/model-registry.md#open-questions).
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § The Answer`](/specs/application/technical/architecture.md#the-answer) renders this.
 
@@ -172,13 +170,14 @@ Each invoked model version supplies a positive calibration reference width from 
 
 A Constraint on the Algorithm's output:
 
-**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Constraint`
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Constraint` \
+**Why:** A downstream figure can never look more certain than the forecast it is built on.
 
 | Constraint | Applies To | Enforced By |
 |---|---|---|
 | rationale on every Simulated Outcome.confidence_score = null or rationale on every Simulated Outcome.confidence_score <= parent confidence score | after [`§ Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended`](#confidence-and-rationale-package-extended) | [`§ Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended [Step: 10]`](#confidence-and-rationale-package-extended) |
 
-A downstream figure can never look more certain than the forecast it is built on. [`specs/application/technical/predict-computation.md § Predict Computation § Confidence and rationale package`](/specs/application/technical/predict-computation.md#confidence-and-rationale-package)'s flagged-conflict ceiling applies the same discipline one stage earlier.
+[`specs/application/technical/predict-computation.md § Predict Computation § Confidence and rationale package`](/specs/application/technical/predict-computation.md#confidence-and-rationale-package)'s flagged-conflict ceiling applies the same discipline one stage earlier.
 
 ### Narrative rendering
 
@@ -193,21 +192,22 @@ A configured external rendering model receives only the forecast rationale. The 
 ### Drill-down mechanics
 
 Drill-down runs along independent axes, the ones [`specs/application/product/answer-engine/drill-down.md § Drill-down: cross-cutting, available at every stage`](/specs/application/product/answer-engine/drill-down.md#drill-down-cross-cutting-available-at-every-stage) promises. Each new request checks current authorization and resolves its scope. A pivot within an already delivered answer uses its retained records:
-- **Granularity change, within the grid.** Resolve the narrower request through [`specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval`](/specs/application/technical/query-service/intent-and-retrieval.md#parallel-evidence-retrieval). A scheduled cell reads its stored forecast and rationale. A supported live key reuses a matching stored bundle or computes once on a miss. Run the eligible downstream stages for the selected scope.
+- **Granularity change, within the grid.** Resolve the narrower request through [`specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval`](/specs/application/technical/query-service/intent-and-retrieval.md#parallel-evidence-retrieval). A scheduled cell reads its stored forecast and rationale. A supported live key reuses a matching stored bundle. A supported live key with no stored match computes its bundle once. Run the eligible downstream stages for the selected scope.
 - **Granularity change, below the grid.** Resolve the nearest grounded parent through the forecast selector. An unavailable parent forecast leaves the local forecast unavailable with the same reason. With an available parent forecast, use the measure and evidence decision below.
 - **Metric pivot.** It re-projects the existing output onto a different metric field (price to volume to margin to share). If that metric was already computed as part of the Simulated Outcome, the pivot is a display-only operation with no new model call. For a measure requiring a new computation, resolve and authorize a new request for the selected scope.
 
 For an additive quantity a valid allocation weight is a relevant, versioned population or retail-footprint weight for the local geography. For a derived price, share or growth rate, compatible local components cover the same product, population and measurement window, agree on units and currency where applicable, and have a positive denominator.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Additive quantity?, Valid allocation weight?, Compatible local components?
+**Conditions:** Additive quantity?, Valid allocation weight?, Compatible local components? \
+**Annotations:** Unit
 
-| Additive quantity? | Valid allocation weight? | Compatible local components? | Figure and evidence |
-|---|---|---|---|
-| true | true | - | Allocate the parent quantity using the dated weight. Show both sources. Physical volume retains its physical unit and a monetary amount retains its currency. |
-| true | false | - | Mark the local quantity unavailable and identify the missing allocation basis. |
-| false | - | true | Compute the local rate from the compatible components and show their sources. Report price in currency per unit and share or growth in the measure’s own ratio or percentage unit. |
-| false | - | false | Mark the local rate unavailable. Label the parent reference with its market and the unit of that rate, such as USD per unit or percent. |
+| Additive quantity? | Valid allocation weight? | Compatible local components? | Figure and evidence | Unit |
+|---|---|---|---|---|
+| true | true | - | Allocate the parent quantity using the dated weight, in the quantity's original unit. Show both sources. | Physical volume keeps its physical unit. A monetary amount keeps its currency. |
+| true | false | - | Mark the local quantity unavailable and identify the missing allocation basis. | |
+| false | - | true | Compute the local rate from the compatible components, in the rate's own unit, and show their sources. | A price is in currency per unit. A share or growth rate is in its own ratio or percentage unit. |
+| false | - | false | Mark the local rate unavailable. Label the parent reference with its market and the unit of that rate, such as USD per unit or percent. | |
 
 Label a local estimate and show the basis for judging it. An estimate has no separate numeric confidence score or local driver decomposition. [`specs/application/product/answer-engine/drill-down.md § Drill-down: cross-cutting, available at every stage § What a granularity drill-down shows`](/specs/application/product/answer-engine/drill-down.md#what-a-granularity-drill-down-shows) covers the display.
 
@@ -218,7 +218,7 @@ Label a local estimate and show the basis for judging it. An estimate has no sep
 **Records:**
   - **Name:** confidence input issues \
     **Type:** list<context<name: string, version: string, reason: string>> \
-    **Means:** one check per invoked model version, with its identity and the first unusable calibration input, or an empty reason for a usable version
+    **Means:** one check per invoked model version, with its identity and the first unusable calibration input as its reason. A usable version's reason is empty
 
   - **Name:** model registry entries \
     **Type:** list<context<name: string, version: string, confidence_interval_lower: number, confidence_interval_upper: number, reference width: number, interval unit: string, calibration version: string, coverage: number, reference coverage: number, reference unit: string, interval period: string, reference period: string, last_validated: date>> \
@@ -296,7 +296,7 @@ Label a local estimate and show the basis for judging it. An estimate has no sep
 
   - **Name:** match resolved? \
     **Type:** boolean \
-    **Means:** true only if both product and geography match the candidate to the competitor at the selected level; unresolved or missing matches are false
+    **Means:** true only if both product and geography match the candidate to the competitor at the selected level. An unresolved or missing match is false
 
   - **Name:** strategy name \
     **Type:** string \
@@ -317,7 +317,7 @@ Label a local estimate and show the basis for judging it. An estimate has no sep
 
   - **Name:** candidate price \
     **Type:** number \
-    **Means:** the candidate’s full-precision effective price per unit, or unavailable if a required input is unavailable
+    **Means:** the candidate’s full-precision effective price per unit. It is unavailable if a required input is unavailable
 
   - **Name:** unit volume \
     **Type:** number \
@@ -333,11 +333,11 @@ Label a local estimate and show the basis for judging it. An estimate has no sep
 
   - **Name:** projected category units \
     **Type:** number \
-    **Means:** the implied target-period units for the whole category, or null when its inputs are unavailable
+    **Means:** the implied target-period units for the whole category. It is null when its inputs are unavailable
 
   - **Name:** category volume growth \
     **Type:** number \
-    **Means:** percentage change in physical category volume relative to the comparable historical period, or null when unavailable
+    **Means:** percentage change in physical category volume relative to the comparable historical period. It is null when unavailable
 
   - **Name:** projected revenue \
     **Type:** number \
@@ -345,11 +345,11 @@ Label a local estimate and show the basis for judging it. An estimate has no sep
 
   - **Name:** ordered candidates \
     **Type:** list<context<id: string, rank: number, values: list<number>>> \
-    **Means:** positioned and simulated candidates sorted by ascending absolute price gap, unavailable gaps last, then the canonical Hold, Match, Close the Gap, Diverge order; rank is the one-based position in this sorted list
+    **Means:** positioned and simulated candidates sorted by ascending absolute price gap, unavailable gaps last, then the canonical Hold, Match, Close the Gap, Diverge order. A candidate's rank is its one-based position in this sorted list
 
   - **Name:** comparison rules \
     **Type:** list<context<slot: number, relative: boolean, limit: number>> \
-    **Means:** the pinned materiality settings for price gap, relative price index, share in percentage points, physical volume, category growth in percent, revenue and margin in its declared unit, one slot per field in that order; limit is in points for an absolute rule or a fraction for a relative rule
+    **Means:** the pinned materiality settings for price gap, relative price index, share in percentage points, physical volume, category growth in percent, revenue and margin in its declared unit, one slot per field in that order. An absolute rule's limit is in points. A relative rule's limit is a fraction
 
   - **Name:** visible groups \
     **Type:** list<list<context<id: string, rank: number, values: list<number>>>> \
@@ -357,7 +357,7 @@ Label a local estimate and show the basis for judging it. An estimate has no sep
 
   - **Name:** previous members \
     **Type:** list<context<id: string, rank: number, values: list<number>>> \
-    **Means:** the last visible group before the next candidate is considered, or an empty list at the start
+    **Means:** the last visible group before the next candidate is considered. It is an empty list at the start
 
   - **Name:** pair comparable? \
     **Type:** boolean \
@@ -368,5 +368,5 @@ Label a local estimate and show the basis for judging it. An estimate has no sep
 **Records:**
   - **Name:** Default Materiality Thresholds \
     **Open Question:** What default materiality threshold, and what bounds, does Acme AI provide for each decision-facing field of a positioning option, until real data calibrates them? \
-    **Provisional Answer:** The default threshold is 1 point for share and for relative_price_index. For every other decision-facing field (price_gap, volume, category_growth, revenue and margin), the default threshold is 1% of the larger magnitude of the two values compared. A Control plane admin may set each anywhere from zero to twice its default. A field whose two values are identical never keeps a pair apart, since its delta of zero is at or under any threshold. \
+    **Provisional Answer:** The default threshold is 1 point for share and for relative_price_index. For every other decision-facing field (price_gap, volume, category_growth, revenue and margin), the default threshold is 1% of the larger magnitude of the two values compared. A Control plane admin may set each anywhere from zero to twice its default. A field whose two values are identical never keeps a pair apart. Its delta of zero is at or under any threshold. \
     **Impacts:** [`§ Layered Output Synthesis (producing the answer) § Option Consolidation [Step: 4]`](#option-consolidation), and the false-choice failure mode that section avoids; options with essentially the same outcome shown as one ([`specs/application/product/answer-engine/position.md § Position: where Brand A should sit`](/specs/application/product/answer-engine/position.md#position-where-brand-a-should-sit)); the bounds a Control plane admin sets each threshold within ([`specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings`](/specs/application/product/tenant-administration/business-unit-settings.md#business-unit-settings)); and the control plane's self-service bounds for materiality thresholds ([`specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path`](/specs/application/technical/control-plane-service/control-plane.md#configuration-change-path)).

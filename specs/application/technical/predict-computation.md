@@ -6,10 +6,11 @@ Predict computation is the mechanism that turns retrieved evidence into a foreca
 
 ### Signal route
 
-Each Driver Signal feeds exactly one downstream consumer, which its event type decides. No signal feeds both, so no signal's effect on the forecast is counted twice. Each consumer reads a signal's magnitude signed by its direction, and a bracket at its midpoint. [`specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path`](/specs/application/technical/control-plane-service/control-plane.md#configuration-change-path) decides who may change the routing rule. The complete membership is the closed set in the [`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Event Type Taxonomy`](/specs/application/product/answer-engine/predict.md#event-type-taxonomy). This table applies the route: a signal stating a fact about the exact thing being forecast, the competitor's own list price or promotional depth, goes to Baseline; every other event type goes to Driver Attribution.
+Each Driver Signal feeds exactly one downstream consumer, which its event type decides. Each consumer reads a signal's magnitude signed by its direction, and a bracket at its midpoint. [`specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path`](/specs/application/technical/control-plane-service/control-plane.md#configuration-change-path) decides who may change the routing rule. The complete membership is the closed set in the [`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Event Type Taxonomy`](/specs/application/product/answer-engine/predict.md#event-type-taxonomy). This table applies the route.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** States a fact about what is forecast?
+**Conditions:** States a fact about what is forecast? \
+**Why:** A signal feeding both consumers would have its effect on the forecast counted twice: once in the baseline and again in the correction.
 
 | States a fact about what is forecast? | routes_to |
 |---|---|
@@ -40,22 +41,22 @@ Forecast materialization in [`specs/application/technical/materialization-servic
   - [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run`](/specs/application/technical/engineering-and-production-considerations.md#question-run)
   - [`specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization`](/specs/application/technical/materialization-service/forecast-materialization.md#forecast-materialization)
 
-| Step | Action |
-|---|---|
-| 1 | Set net commercial adjustment to surcharge at horizon - rebate at horizon |
-| 2 | Set baseline list price to trend and seasonality forecast(component price observations, forecast window, signals routed here[item.event_type = "announced price change"]) |
-| 3 | Set promotional depth to promotional depth cadence forecast(component price observations, forecast window, signals routed here[item.event_type = "promotional calendar change"]) |
-| 4 | Set baseline forecast effective price to baseline list price.forecast list price - promotional depth.promotional depth + net commercial adjustment |
-| 5 | Set baseline move to baseline forecast effective price - current effective price |
-| 6 | Set baseline direction to if baseline move = 0 then "stable" else if current effective price > 0 and abs(baseline move) < dead-zone threshold * current effective price then "stable" else if baseline move > 0 then "increase" else "decrease" |
-| 7 | Set baseline interval offsets to {lower bound offset: baseline list price.lower bound offset + promotional depth.upper bound offset, upper bound offset: baseline list price.upper bound offset + promotional depth.lower bound offset} |
-| 8 | End |
+| Step | Action | Why |
+|---|---|---|
+| 1 | Set net commercial adjustment to surcharge at horizon - rebate at horizon | |
+| 2 | Set baseline list price to trend and seasonality forecast(component price observations, forecast window, signals routed here[item.event_type = "announced price change"]) | |
+| 3 | Set promotional depth to promotional depth cadence forecast(component price observations, forecast window, signals routed here[item.event_type = "promotional calendar change"]) | |
+| 4 | Set baseline forecast effective price to baseline list price.forecast list price - promotional depth.promotional depth + net commercial adjustment | |
+| 5 | Set baseline move to baseline forecast effective price - current effective price | |
+| 6 | Set baseline direction to if baseline move = 0 then "stable" else if current effective price > 0 and abs(baseline move) < dead-zone threshold * current effective price then "stable" else if baseline move > 0 then "increase" else "decrease" | |
+| 7 | Set baseline interval offsets to {lower bound offset: baseline list price.lower bound offset + promotional depth.upper bound offset, upper bound offset: baseline list price.upper bound offset + promotional depth.lower bound offset} | Promotional depth is a deduction from the list price: the deepest promotion gives the lowest net price, and the shallowest the highest. Rebate and surcharge are fixed for this calculation, and add no uncertainty to it. Both models' offsets are in the forecast geography's resolved currency. Neither model's registry entry declares its underlying distribution. Summing the offsets assumes none, and bounds the combined uncertainty conservatively, where a statistical convolution would need a distribution neither model declares. |
+| 8 | End | |
 
-A business unit's own dead-zone threshold is set as [`specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings`](/specs/application/product/tenant-administration/business-unit-settings.md#business-unit-settings) describes. Promotion depth is a deduction. The low net endpoint pairs the low list price with the high deduction; the high endpoint pairs the high list price with the low deduction. Rebate and surcharge are fixed for this calculation. The offsets are already in the forecast geography's resolved currency and no conversion is needed before combining them. Summing offsets directly, rather than a statistical convolution, makes no assumption about either model's underlying distribution, which neither model's registry entry declares; it is a conservative bound on the combined uncertainty, not a precise calculation neither declared interval alone supports.
+A business unit's own dead-zone threshold is set as [`specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings`](/specs/application/product/tenant-administration/business-unit-settings.md#business-unit-settings) describes.
 
 ### Triangulation and conflict checks
 
-The Driver Signal records ([`specs/application/technical/data-model.md § Core Data Model § Vector Database Schema § Driver Signal`](/specs/application/technical/data-model.md#driver-signal)) retrieved alongside the baseline are read by their structured fields, not as raw text re-interpreted on the spot. Triangulation finds each retrieved Driver Signal that is routed to Driver Attribution and takes effect inside the horizon. These are the signals that could disagree with the baseline. Driver Attribution works out each signal's own effect on price. It flags as a conflict each signal that pushes price, by enough to count as a price move on its own ([`§ Predict Computation § Driver Attribution`](#driver-attribution)), in a direction the baseline does not show: the baseline is stable or moving the other way. The common case is a tax increase of that size, taking effect within the horizon against a stable baseline. A flagged conflict is surfaced, never averaged away. It is recorded with the baseline's direction and the disagreeing signal, and a Query user sees it on opening the confidence score ([`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do`](/specs/application/product/answer-engine/predict.md#predict-what-will-the-competitor-do)). Smaller and agreeing signals still enter their driver's aggregate, shown in the decomposition graph.
+The Driver Signal records ([`specs/application/technical/data-model.md § Core Data Model § Vector Database Schema § Driver Signal`](/specs/application/technical/data-model.md#driver-signal)) retrieved alongside the baseline are read by their structured fields, not as raw text re-interpreted on the spot. Triangulation finds each retrieved Driver Signal that is routed to Driver Attribution and takes effect inside the horizon. These are the signals that could disagree with the baseline. Driver Attribution works out each signal's own effect on price. It flags as a conflict each signal that pushes price, by enough to count as a price move on its own ([`§ Predict Computation § Driver Attribution`](#driver-attribution)), in a direction the baseline does not show: the baseline is stable or moving the other way. The common case is a tax increase of that size, taking effect within the horizon against a stable baseline. A flagged conflict is surfaced, never averaged away. It is recorded with the baseline's direction and the disagreeing signal. A Query user sees it on opening the confidence score ([`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do`](/specs/application/product/answer-engine/predict.md#predict-what-will-the-competitor-do)). Smaller and agreeing signals still enter their driver's aggregate, shown in the decomposition graph.
 
 ### Driver Attribution
 
@@ -104,11 +105,11 @@ Store the pinned component observations, terms and model versions with the basel
 
 Each conflict records the signal’s individually weighted, six-decimal effect used to test its direction and size against the baseline. For each driver, aggregate the original signed effects before weighting and rounding to six decimals. Thus independently rounded signal amounts can sum to a different value from the recorded driver contribution. The baseline move plus the driver contributions reconciles to the published forecast move. The pinned rubric identifies the weights used.
 
-Elasticity's magnitude always comes from the named model alone. No document ever backs it. Competitor plans is different. The competitor price-response model estimates how this competitor has historically reacted to comparable triggers, trained and validated against [`specs/application/technical/materialization-service/forecast-materialization.md § Realized outcome check`](/specs/application/technical/materialization-service/forecast-materialization.md#realized-outcome-check) rather than asserted. Its recalibration is [`specs/application/technical/materialization-service/forecast-materialization.md § Open Questions [Name: Recalibration]`](/specs/application/technical/materialization-service/forecast-materialization.md#open-questions)'s subject. The model only translates a Driver Signal's trigger into a magnitude, and does not estimate one without a signal to translate. Whenever competitor plans contributes anything, the signal and the model back it together. When no signal exists for competitor plans in this query, neither backs it, and it contributes zero. For a given driver, driver_evidence ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Rationale Record`](/specs/application/technical/data-model.md#rationale-record)) records a signal, a model, both together, or neither. The evidence a Query user sees for a driver ([`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do`](/specs/application/product/answer-engine/predict.md#predict-what-will-the-competitor-do)) is therefore the same source the computation used, never a description assembled after the fact.
+Elasticity's magnitude always comes from the named model alone. No document ever backs it. Competitor plans is different. The competitor price-response model estimates how this competitor has historically reacted to comparable triggers, trained and validated against [`specs/application/technical/materialization-service/forecast-materialization.md § Realized outcome check`](/specs/application/technical/materialization-service/forecast-materialization.md#realized-outcome-check) rather than asserted. Its recalibration is [`specs/application/technical/materialization-service/forecast-materialization.md § Open Questions [Name: Recalibration]`](/specs/application/technical/materialization-service/forecast-materialization.md#open-questions)'s subject. The model translates a Driver Signal's trigger into a magnitude. Without a signal to translate, it estimates no magnitude. Whenever competitor plans contributes anything, the signal and the model back it together. When no signal exists for competitor plans in this query, neither backs it, and it contributes zero. For a given driver, driver_evidence ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Rationale Record`](/specs/application/technical/data-model.md#rationale-record)) records a signal, a model, both together, or neither. The evidence a Query user sees for a driver ([`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do`](/specs/application/product/answer-engine/predict.md#predict-what-will-the-competitor-do)) is therefore the same source the computation used, never a description assembled after the fact.
 
 ### Confidence and rationale package
 
-Rationale here means a Rationale Record ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Rationale Record`](/specs/application/technical/data-model.md#rationale-record)), the structured fields it defines rather than prose. With those fields, the answer can show how the number was built and why its confidence sits where it does. Nothing reaches the output layer unaccompanied by this record. confidence_score is a declared, versioned formula rather than a learned model, by the same reasoning as the driver attribution weighting rubric. There is no labeled history of real outcomes yet to train a calibrated model against ([`specs/application/technical/materialization-service/forecast-materialization.md § Open Questions [Name: Recalibration]`](/specs/application/technical/materialization-service/forecast-materialization.md#open-questions)). A declared formula is also explainable to a customer questioning a number, in a way a trained model is not. An Algorithm computes confidence_score.
+Rationale here means a Rationale Record ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Rationale Record`](/specs/application/technical/data-model.md#rationale-record)), the structured fields it defines rather than prose. With those fields, the answer can show how the number was built and why its confidence sits where it does. Nothing reaches the output layer unaccompanied by this record. confidence_score is a declared, versioned formula rather than a learned model, as the driver attribution weighting rubric is. There is no labeled history of real outcomes yet to train a calibrated model against ([`specs/application/technical/materialization-service/forecast-materialization.md § Open Questions [Name: Recalibration]`](/specs/application/technical/materialization-service/forecast-materialization.md#open-questions)). A declared formula is also explainable to a customer questioning a number, in a way a trained model is not. An Algorithm computes confidence_score.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
 **Inputs:**
@@ -179,13 +180,12 @@ A Query user reopening a forecast receives the assessment its original evidence 
 
 A Constraint on the packaging Algorithm's output:
 
-**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Constraint`
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Constraint` \
+**Why:** A flagged conflict is a real disagreement with the baseline, surfaced to the Query user. Without the ceiling, other, unrelated inputs that happen to score well could outweigh it in the confidence score. Triangulation surfaces a conflict rather than averaging it away for the same reason ([`§ Predict Computation § Triangulation and conflict checks`](#triangulation-and-conflict-checks)).
 
 | Constraint | Applies To | Enforced By |
 |---|---|---|
 | count(Rationale Record's conflicts) = 0 or confidence score <= confidence scoring weighting rubric.flagged conflict ceiling | after [`§ Predict Computation § Confidence and rationale package`](#confidence-and-rationale-package) | [`§ Predict Computation § Confidence and rationale package [Step: 6]`](#confidence-and-rationale-package) |
-
-Because step 6 enforces the Constraint, the other, unrelated inputs that happen to look good can never outvote a real, surfaced disagreement. The same discipline already keeps triangulation from averaging a conflict away silently ([`specs/application/technical/predict-computation.md § Predict Computation § Triangulation and conflict checks`](/specs/application/technical/predict-computation.md#triangulation-and-conflict-checks)).
 
 ## Facts
 
@@ -200,15 +200,15 @@ Because step 6 enforces the Constraint, the other, unrelated inputs that happen 
 
   - **Name:** component price observations \
     **Type:** list<context<effective date: date, list price: number, promotional depth: number, rebate: number, surcharge: number, currency: string>> \
-    **Means:** separately observed per-unit amounts on the same dates and currency, pinned to the data vintage; equal historical net prices need not have equal components
+    **Means:** separately observed per-unit amounts on the same dates and currency, pinned to the data vintage. Equal historical net prices need not have equal components
 
   - **Name:** rebate at horizon \
     **Type:** number \
-    **Means:** the rebate per unit in the period from terms known at the data vintage, carrying forward the latest observed per-unit rebate where a future term is unspecified
+    **Means:** the rebate per unit in the period from terms known at the data vintage. Where a future term is unspecified, it is the latest observed per-unit rebate
 
   - **Name:** surcharge at horizon \
     **Type:** number \
-    **Means:** the surcharge per unit in the period from terms known at the data vintage, carrying forward the latest observed per-unit surcharge where a future term is unspecified
+    **Means:** the surcharge per unit in the period from terms known at the data vintage. Where a future term is unspecified, it is the latest observed per-unit surcharge
 
   - **Name:** net commercial adjustment \
     **Type:** number \
@@ -220,7 +220,7 @@ Because step 6 enforces the Constraint, the other, unrelated inputs that happen 
 
   - **Name:** signals routed here \
     **Type:** list<context<signal reference: string, source_citation: string, entity type: string, entity code: string, reported unit: string, currency factors: list<number>, driver_category: string, event_type: string, direction: string, reported magnitudes: list<number>, effective_date: date, source_type: string, extraction_model_version: string, credibility_tier: string>> \
-    **Means:** the routed Driver Signals, each retaining its durable record reference in the business unit namespace and source_citation pointing to the supporting chunk. Sizing and conflict records carry that same signal. Entity type and code identify the subject. For a direct effect the singleton currency factors list stores resolved currency per unit per reported unit; a model-sized trigger needs no conversion factor. A stated magnitude is a singleton list containing its signed value, including [0]. A qualifying competitor-plan trigger with no magnitude has an empty list. Only the model-sized route admits that absence. Other unsized events remain in review.
+    **Means:** the routed Driver Signals, each retaining its durable record reference in the business unit namespace and source_citation pointing to the supporting chunk. Sizing and conflict records carry that same signal. Entity type and code identify the subject. For a direct effect the singleton currency factors list stores resolved currency per unit per reported unit. A model-sized trigger needs no conversion factor. A stated magnitude is a singleton list containing its signed value, including [0]. A qualifying competitor-plan trigger with no magnitude has an empty list. Only the model-sized route admits that absence. Other unsized events remain in review.
 
   - **Name:** dead-zone threshold \
     **Type:** number \
@@ -376,12 +376,12 @@ Because step 6 enforces the Constraint, the other, unrelated inputs that happen 
 
   - **Name:** triangulation agreement \
     **Type:** function<list<context<baseline direction: string, signal: context<signal reference: string, source_citation: string, entity type: string, entity code: string, reported unit: string, currency factors: list<number>, driver_category: string, event_type: string, direction: string, reported magnitudes: list<number>, effective_date: date, source_type: string, extraction_model_version: string, credibility_tier: string>, contribution: number>>> -> number \
-    **Means:** the rubric's full score when no conflict is present and its reduced score when one is present
+    **Means:** the rubric's full score when no conflict is present. It is the rubric's reduced score when one is present
 
   - **Name:** source credibility score \
     **Type:** number \
     **May Be Absent:** Yes \
-    **Means:** the rubric score for the weakest contributing source, absent when no Driver Signal contributed
+    **Means:** the rubric score for the weakest contributing source. It is absent when no Driver Signal contributed
 
   - **Name:** data freshness score \
     **Type:** number \
@@ -390,7 +390,7 @@ Because step 6 enforces the Constraint, the other, unrelated inputs that happen 
   - **Name:** triangulation agreement score \
     **Type:** number \
     **May Be Absent:** Yes \
-    **Means:** the agreement score for a forecast using Driver Signals, absent when none contributed
+    **Means:** the agreement score for a forecast using Driver Signals. It is absent when none contributed
 
   - **Name:** confidence component weights \
     **Type:** context<source credibility: number, data freshness: number, triangulation agreement: number> \

@@ -24,14 +24,14 @@ The backend holds the query, materialization and control plane services and the 
 | pgvector 0.8.7 | Database extension | The vector database, within PostgreSQL: the qualitative corpus, chunked and embedded, each business unit in its own namespace ([`specs/application/technical/data-model.md § Core Data Model`](/specs/application/technical/data-model.md#core-data-model)) |
 | Valkey 9.2.1 | Cache | The question-intent cache |
 | Temporal 1.32.2 | Orchestration engine | Durable execution of the live path and the batch path ([`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration`](/specs/application/technical/engineering-and-production-considerations.md#orchestration)) |
-| OpenBao 2.7.3 | Secrets vault | Every credential the installation holds, the vault an installation uses unless it reaches one the customer already runs, through the vault adapter ([`specs/application/technical/secrets-management.md § Secrets management`](/specs/application/technical/secrets-management.md#secrets-management)) |
+| OpenBao 2.7.3 | Secrets vault | Where the installation reaches no vault the customer already runs, the vault holding every credential the installation holds, through the vault adapter ([`specs/application/technical/secrets-management.md § Secrets management`](/specs/application/technical/secrets-management.md#secrets-management)) |
 | MLflow 3.18.0 | Model registry | The versioned quantitative models and weighting rubrics ([`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry)) |
 | vLLM 0.34.0 | Model server | Acme AI's language models, hosted in the installation behind an OpenAI-compatible endpoint. The upstream release container supplies its own compatible interpreter. The quantitative FastAPI service uses the separate CPython pin in the parts table |
 | OpenTelemetry Collector 0.166.0 | Telemetry | Application traces and logs ([`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance`](/specs/application/technical/engineering-and-production-considerations.md#security-and-governance)) |
 
 ### Web transport
 
-In local development, CI and customer installations, PriceHorizon serves its web UI and APIs over HTTPS and uses HTTPS for outbound web requests, including calls between services and calls made by dependencies. Each client verifies the server’s certificate chain and hostname. It rejects a plaintext URL, a redirect to plaintext HTTP, or a failed certificate check before sending application data on that connection. Local and CI clients trust certificates issued for their own environment.
+In local development, CI and customer installations, PriceHorizon serves its web UI and APIs over HTTPS. It uses HTTPS for outbound web requests, including calls between services and calls made by dependencies. Each client verifies the server’s certificate chain and hostname. It rejects a plaintext URL, a redirect to plaintext HTTP, or a failed certificate check before sending application data on that connection. Local and CI clients trust certificates issued for their own environment.
 
 ### Release selection
 
