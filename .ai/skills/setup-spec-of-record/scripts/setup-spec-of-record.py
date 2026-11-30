@@ -77,6 +77,17 @@ def test_collection(root, scratch):
     return count[0]
 
 
+def local_diagram(root, scratch):
+    renderer = root / ".ai/skills/author-mermaid-diagram/scripts/author-mermaid-diagram.py"
+    with tempfile.TemporaryDirectory(dir=scratch) as name:
+        directory = Path(name)
+        source = directory / "probe.mmd"
+        source.write_text("flowchart LR\n    A --> B\n", encoding="utf-8")
+        run([sys.executable, "-B", renderer, "--render-diagrams", source,
+             "--output-directory", directory], root)
+    return "rendered a local PNG with mmdc"
+
+
 def offline_search(root, scratch):
     import search
     with tempfile.TemporaryDirectory(dir=scratch) as name:
@@ -124,6 +135,9 @@ def check_workspace(root):
     if os.name == "nt":
         check("Windows long paths", lambda: windows_paths(scratch), "Verify workspace access, then rerun in a fresh process.")
 
+    check("Local Mermaid rendering", lambda: local_diagram(root, scratch),
+          "Install @mermaid-js/mermaid-cli with npm install -g @mermaid-js/mermaid-cli. "
+          "If mmdc is installed, check its PATH and browser launch diagnostic.")
     packages_ok = True
     for requirement in search.REQUIREMENTS:
         if requirement.name == "the model's files":
@@ -176,7 +190,7 @@ def check_workspace(root):
     return int(bool(failures))
 
 
-FLAGS = (("--check-workspace", "", check_workspace, "verify search and test readiness"),)
+FLAGS = (("--check-workspace", "", check_workspace, "verify local rendering, search and test readiness"),)
 
 
 def main(argv, root=ROOT):

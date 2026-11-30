@@ -125,7 +125,7 @@ The skills under `.ai/skills/` carry the methodology out. Each is a set of instr
 - `verify-spec-implementation` checks that code carries out the specifications it cites. Its script checks the annotations and lists the sections no code cites, and an independent agent judges the rest. It reports what it finds and changes nothing.
 - `search-spec-of-record-scope` answers where something is, from an index of the specifications, the skills and the code: every place citing a section, every cited section with the places citing it, the lines a citation names, every use of a term, the code holding a structure, and the places saying the same thing in other words. It answers over the files as they stand, as a commit held them, or over the working files it is given. Each answer is a list of places to read, with a code for the state of the files it answered for, so a later reader can tell whether those files still stand as they did.
 - `author-mermaid-diagram` writes and revises the diagrams, keeps each in sync with its sources, and renders each before it ships.
-- `setup-spec-of-record` prepares the workspace for offline search and the required tests, including Windows long paths.
+- `setup-spec-of-record` prepares the workspace for local diagram rendering, offline search and the required tests, including Windows long paths.
 - `configure-spec-of-record` sets up the agent in use for what Spec of Record leaves to it, such as running a review at the reasoning effort the engineer chose.
 
 The product and technical specifications answer to each other. The product layer is the building architect's drawing: everything a person using the building experiences. The technical layer is the structural engineer's: how the building is built and stands safely, inventing no feature the architect did not draw. Each layer names the other, so the two cannot drift apart silently. Diagrams cite their sources, and each source cites the diagram back, so a change to a fact a diagram shows points to the diagram that must follow it.
@@ -136,7 +136,7 @@ For the methodology, start with [`specs/AGENTS.md`](/specs/AGENTS.md), then [`sp
 
 ## Try it
 
-Start by asking your agent to run `setup-spec-of-record`. It identifies the Python environment, checks whether it can search and collect the required tests, and offers to install missing prerequisites or give you the steps to run yourself. On Windows it verifies long paths in your checkout. A Claude Code user can link the skills beforehand as [Set up AI skills for Claude Code](#set-up-ai-skills-for-claude-code) describes.
+Start by asking your agent to run `setup-spec-of-record`. It identifies the Python environment, renders a local PNG with the Mermaid CLI, verifies offline search and collects the required tests, and offers to install missing prerequisites or give you the steps to run yourself. See the [workspace prerequisites](.ai/skills/setup-spec-of-record/SKILL.md#workspace-prerequisites) for the required tools and the search package inventory. On Windows it verifies long paths in your checkout. A Claude Code user can link the skills beforehand as [Set up AI skills for Claude Code](#set-up-ai-skills-for-claude-code) describes.
 
 Once the workspace is ready, run `configure-spec-of-record` for agent-specific reviewer settings. Have the agent read [`specs/AGENTS.md`](/specs/AGENTS.md) and ask it for a change to a PriceHorizon capability, such as a new guarantee an answer makes. To run the methodology’s tests yourself, use the same interpreter from the project root:
 

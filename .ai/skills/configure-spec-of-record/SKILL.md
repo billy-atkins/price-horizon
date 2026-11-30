@@ -23,7 +23,7 @@ Where you apply reasoning effort only through a definition of your own, write on
 
 ### Tell the user how to load them
 
-Where you load such definitions only as a session starts, tell the user to restart you once they are written. Tell the user this even where the definitions were there before, since you cannot tell which version this session loaded. Where you let a conversation be resumed, tell the user to resume this one, so the work in hand is not lost. Until then, a review runs as you allow, as `specs/methodology/design-workflow/reviews-effort.md § A Review's Effort` has it.
+Where you load such definitions only as a session starts, tell the user to restart you once they are written. Tell the user to restart even if the definitions already existed. The current session cannot tell which version it loaded. Where you let a conversation be resumed, tell the user to resume this one. Resuming preserves the work in hand. Until then, a review runs as you allow, as `specs/methodology/design-workflow/reviews-effort.md § A Review's Effort` has it.
 
 ## A reasoning effort that never reached the reviewer
 
