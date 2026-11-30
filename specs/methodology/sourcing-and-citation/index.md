@@ -10,4 +10,4 @@
 | `titling-a-heading.md` | How a heading is titled |
 | `writing-a-citation.md` | How a citation is written and other text referred to, never by direction, how code cites a spec, and a citation's link |
 | `external-reference.md` | How an outside standard the canon relies on is registered and cited, which form a need takes, a standard's before the canon's own, and how a mapping gives each departure from a standard its reason |
-| `keeping-specs-in-sync.md` | How a materialized view is kept in sync with its sources, and a product spec aligned with its technical counterpart |
+| `keeping-specs-in-sync.md` | How each place a change reaches is checked for a matching update: a materialized view kept in sync with its sources, and a product spec kept aligned with its technical counterpart |

@@ -574,11 +574,21 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - `.ai/skills/design-specs/` `--log-entry`
       - `.ai/skills/implement-specs/` `--log-entry`
 
-  - **Failure:** a review observation not brought \
+  - **Failure:** a review observation left unsifted, kept unrecorded, or left out of an audit's triage \
     **Sections:**
       - [`specs/AGENTS.md § Design, Refactor, Refine`](/specs/AGENTS.md#design-refactor-refine)
 
     **Rule:** [`specs/AGENTS.md § Design, Refactor, Refine § Who Decides`](/specs/AGENTS.md#who-decides) \
+    **Leaves:** a settlement of a review observation holding no sift, a kept sift naming no record of the design keeping it, or a builder's triage of an audit naming no report of the audit run it triages or leaving out a review observation that report holds \
+    **Caught By:**
+      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: settlements-justified]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: audit-observations-carried]`](/specs/methodology/working-files/main.md#script-checks-1)
+
+  - **Failure:** an observation the builder noticed outside a check, one the user should be made aware of, left unrecorded \
+    **Sections:**
+      - [`specs/AGENTS.md § Design, Refactor, Refine`](/specs/AGENTS.md#design-refactor-refine)
+
+    **Rule:** [`specs/methodology/working-files/main.md § Kept Observation`](/specs/methodology/working-files/main.md#kept-observation) \
     **Leaves:** nothing the script reads \
     **Caught By:**
       - the user
@@ -784,6 +794,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/methodology/working-files/main.md § Design Log Entry`](/specs/methodology/working-files/main.md#design-log-entry)
       - [`specs/methodology/working-files/main.md § Retired Phrase`](/specs/methodology/working-files/main.md#retired-phrase)
       - [`specs/methodology/working-files/main.md § Steering Decision`](/specs/methodology/working-files/main.md#steering-decision)
+      - [`specs/methodology/working-files/main.md § Kept Observation`](/specs/methodology/working-files/main.md#kept-observation)
       - [`specs/methodology/working-files/main.md § A Stamp`](/specs/methodology/working-files/main.md#a-stamp)
 
     **Rule:** [`specs/methodology/working-files/main.md § A Design Document`](/specs/methodology/working-files/main.md#a-design-document) \
@@ -798,11 +809,13 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/methodology/working-files/main.md § Design Log Entry`](/specs/methodology/working-files/main.md#design-log-entry)
       - [`specs/methodology/working-files/main.md § Retired Phrase`](/specs/methodology/working-files/main.md#retired-phrase)
       - [`specs/methodology/working-files/main.md § Steering Decision`](/specs/methodology/working-files/main.md#steering-decision)
+      - [`specs/methodology/working-files/main.md § Kept Observation`](/specs/methodology/working-files/main.md#kept-observation)
 
     **Rule:** [`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form) \
-    **Leaves:** a step, a step Objective, a goal, a Frame Outcome, an Assessed Area, a steer, a log entry or a retired phrase out of its record type \
+    **Leaves:** a step, a step Objective, a goal, a Frame Outcome, an Assessed Area, a steer, a log entry, a retired phrase or a kept observation out of its record type \
     **Caught By:**
       - [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the validation review]`](/specs/AGENTS.md#check-roles)
+      - [`specs/methodology/working-files/main.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]`](/specs/methodology/working-files/main.md#script-checks-3)
 
   - **Failure:** a logged entry edited, moved or inserted after its event \
     **Sections:**
@@ -1224,6 +1237,16 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/reviews-brief.md § A Research Brief`](/specs/methodology/design-workflow/reviews-brief.md#a-research-brief) \
     **Leaves:** nothing the script reads \
     **Caught By:**
+      - the user
+
+  - **Failure:** a summary at the apply started with more than the summary brief, or a changed file's row left unsettled from it \
+    **Sections:**
+      - [`specs/methodology/design-workflow/reviews-brief.md § A Summary Brief`](/specs/methodology/design-workflow/reviews-brief.md#a-summary-brief)
+
+    **Rule:** [`specs/methodology/design-workflow/reviews-brief.md § A Summary Brief`](/specs/methodology/design-workflow/reviews-brief.md#a-summary-brief) \
+    **Leaves:** nothing the script reads \
+    **Caught By:**
+      - [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the post-apply review]`](/specs/AGENTS.md#check-roles)
       - the user
 
   - **Failure:** a review not sized by its Kind \
