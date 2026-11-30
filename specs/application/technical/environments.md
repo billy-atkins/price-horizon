@@ -10,7 +10,7 @@ These are the environments where PriceHorizon is built, tested and run. Each env
 
 **Where it runs.** A developer's own machine, running Windows, macOS or Linux, with every dependency in a container.
 
-**What differs from the stack.** Ollama 0.40.18 serves Acme AI's language models in place of vLLM. Keycloak 26.8.2 stands in for the customer's own identity provider, over OIDC. Docker runs every dependency as a container, and Aspire's host starts them. No kind of model call reaches a frontier model provider unless the developer's own configuration names one.
+**What differs from the stack.** Ollama 0.40.18 serves Acme AI's language models in place of vLLM. Keycloak 26.8.2 stands in for the customer's own identity provider, over OIDC. Docker runs every dependency as a container, and Aspire's host starts them. Where the developer's own configuration names a frontier model provider, model calls can reach it. Where it names none, no kind of model call reaches a frontier model provider.
 
 **What data it holds.** Synthetic data only, never a customer's.
 
@@ -122,4 +122,4 @@ Evaluate each targeted invocation on each assigned runner. The matching test and
 
 **What differs from the stack.** The customer's own identity provider supplies federated identities. Where the customer already runs HashiCorp Vault or AWS Secrets Manager, that vault holds PriceHorizon's credentials through the vault adapter ([`specs/application/technical/secrets-management.md § Secrets management`](/specs/application/technical/secrets-management.md#secrets-management)). Otherwise the stack's vault holds them. The customer selects any external identity or vault server release compatible with the installation’s interfaces. For permitted external model calls, the client’s infrastructure team selects the Anthropic API or OpenAI API and dated model version for each call kind ([`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry)).
 
-**What data it holds.** The customer's own data. It stays inside the customer's environment, except what the client chooses to let a frontier model provider see ([`specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology § Frontier Models`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md#frontier-models)).
+**What data it holds.** The customer's own data. What the client chooses to let a frontier model provider see can leave the customer's environment ([`specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology § Frontier Models`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md#frontier-models)). All other data stays inside the customer's environment.

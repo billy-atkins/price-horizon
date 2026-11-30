@@ -1,6 +1,6 @@
 ## Guaranteed grounding
 
-The governed business glossary resolves terms such as competitor brand, effective price, price gap and relative price index to their defined fields and measures. An unresolved term prompts a clarifying question before computation. The language model interprets the question and can explain retrieved facts and supplied figures. The workflow selects the stage, and its algorithm calls each versioned quantitative model when its inputs are needed.
+The governed business glossary resolves terms such as competitor brand, effective price, price gap and relative price index to their defined fields and measures. An unresolved term prompts a clarifying question before computation. The language model interprets the question and can explain retrieved facts and supplied figures. The workflow selects the stage. The stage's algorithm calls each versioned quantitative model when its inputs are needed.
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Layer Composition`](/specs/application/technical/architecture.md#layer-composition) renders this.
 

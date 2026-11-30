@@ -20,9 +20,9 @@ The full capability, what a Control plane admin and an Identity admin can see an
 
 ### Application Log
 
-The application log is the record of how the application executed a request internally: which steps ran, how long each took, what failed or retried. It is a debugging record, not an activity record. It is Acme AI's own engineering concern, with no end-user log screen for a Query user, Control plane admin or Identity admin. The application log is kept only long enough to debug a recently reported issue, weeks rather than years. It never carries the actual content of a forecast, a document, or a credential.
+The application log is the record of how the application executed a request internally: which steps ran, how long each took, what failed or retried. It is a debugging record, not an activity record. No Query user, Control plane admin or Identity admin has a screen for the application log. It is Acme AI's own engineering concern. The application log is kept only long enough to debug a recently reported issue, weeks rather than years. It never carries the actual content of a forecast, a document, or a credential.
 
-PriceHorizon forwards the application log to the client's own observability system. Where the client runs none, PriceHorizon forwards the log to an observability viewer shipped alongside PriceHorizon. PriceHorizon needs no connection outside the client's environment to forward the log. It never sends the log to anything Acme AI hosts, and never combines it with another customer's.
+PriceHorizon forwards the application log to the client's own observability system. Where the client runs none, PriceHorizon forwards the log to an observability viewer shipped alongside PriceHorizon. PriceHorizon needs no connection outside the client's environment to forward the log. It never sends the log to anything Acme AI hosts. It never combines the log with another customer's.
 
 The self-service capability, how much detail is captured and who can raise it, is [`specs/application/product/tenant-administration/application-log-control.md`](/specs/application/product/tenant-administration/application-log-control.md).
 

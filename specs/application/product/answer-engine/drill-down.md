@@ -10,7 +10,7 @@ technical-specs:
 ## Drill-down: cross-cutting, available at every stage
 
 Drill-down has independent axes. A user can move along either one without leaving the analysis:
-- **Granularity.** Country to state or province to major metro, matching how the competitor's own pricing data is reported.
+- **Granularity.** Country to state or province to major metro. These levels match how the competitor's own pricing data is reported.
 - **Metric.** Price is the default lens. A user can pivot the same drill-down to volume, margin, or share without asking the question again.
 
 Throughout every stage ([`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do`](/specs/application/product/answer-engine/predict.md#predict-what-will-the-competitor-do), [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit`](/specs/application/product/answer-engine/position.md#position-where-brand-a-should-sit), [`specs/application/product/answer-engine/simulate.md § Simulate: what follows for the business`](/specs/application/product/answer-engine/simulate.md#simulate-what-follows-for-the-business)), the narrative layer gives a fluent explanation of numbers that already exist. It does not generate new ones. That distinction keeps the answer defensible in front of a retailer or a CFO.
@@ -22,18 +22,20 @@ Throughout every stage ([`specs/application/product/answer-engine/predict.md § 
 A reported competitor observation supports that side of the analysis. A matched Position or Simulate value also requires reliable product and geography alignment at the selected level. When alignment is unresolved, the answer shows the available sourced facts and explains which dependent value is unavailable. Below reported coverage, the parent is the nearest grounded market. The local basis for allocating a quantity is a supported weight for that location. For a rate, the basis is a set of compatible local components.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Within reported coverage?, Parent forecast available?, Additive quantity?, Local basis available?
+**Conditions:** Within reported coverage?, Attribution computed?, Parent forecast available?, Additive quantity?, Local basis available? \
+**Why:** Reported coverage ends where the competitor data currently licensed and ingested ends. It is not a permanent limit. A more granular data source would move it.
 
-| Within reported coverage? | Parent forecast available? | Additive quantity? | Local basis available? | Figure shown | Decomposition graph |
-|---|---|---|---|---|---|
-| true | - | - | - | The forecast and evidence for the selected market, as on a direct question | Available where attribution was computed |
-| false | false | - | - | Local forecast unavailable, with the reason the parent forecast is unavailable | Unavailable |
-| false | true | true | true | Estimated local quantity in its original unit, with the parent observation and dated allocation weight | Unavailable |
-| false | true | true | false | Local quantity unavailable, with the missing allocation basis identified | Unavailable |
-| false | true | false | true | Estimated local rate in its own unit, with the components used to calculate it | Unavailable |
-| false | true | false | false | Local rate unavailable. Show the parent rate labeled with its market and unit. | Unavailable |
+| Within reported coverage? | Attribution computed? | Parent forecast available? | Additive quantity? | Local basis available? | Figure shown | Decomposition graph |
+|---|---|---|---|---|---|---|
+| true | true | - | - | - | The forecast and evidence for the selected market, as on a direct question | Available |
+| true | false | - | - | - | The forecast and evidence for the selected market, as on a direct question | Unavailable |
+| false | - | false | - | - | Local forecast unavailable, with the reason the parent forecast is unavailable | Unavailable |
+| false | - | true | true | true | Estimated local quantity in its original unit, with the parent observation and dated allocation weight | Unavailable |
+| false | - | true | true | false | Local quantity unavailable, with the missing allocation basis identified | Unavailable |
+| false | - | true | false | true | Estimated local rate in its own unit, with the components used to calculate it | Unavailable |
+| false | - | true | false | false | Local rate unavailable. Show the parent rate labeled with its market and unit. | Unavailable |
 
-That boundary reflects which competitor data is currently licensed and ingested. It is not a permanent limit. A more granular data source would move it. [`specs/application/product/architecture.md § Diagrams § From Evidence to Answer`](/specs/application/product/architecture.md#from-evidence-to-answer) shows when the user receives a local estimate or a regional reference.
+[`specs/application/product/architecture.md § Diagrams § From Evidence to Answer`](/specs/application/product/architecture.md#from-evidence-to-answer) shows when the user receives a local estimate or a regional reference.
 
 ### Test Scenarios
 

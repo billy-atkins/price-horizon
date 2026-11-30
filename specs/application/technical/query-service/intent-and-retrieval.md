@@ -4,7 +4,7 @@ This is the part of the live path that only the query service runs: handling an 
 
 ### Intent parsing and decoupling
 
-The incoming question is parsed into a Question Intent ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Question Intent`](/specs/application/technical/data-model.md#question-intent)): business unit, metric (price), entities (Competitor Brand, Brand A), geography (Texas), horizon (6 months), implied granularity, and decision type (the session's, strategic). Business unit is resolved first, because which glossary and competitor set apply depends on it ([`§ Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Business unit`](#business-unit)). Decision type is resolved last ([`§ Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Decision type`](#decision-type)).
+The incoming question is parsed into a Question Intent ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Question Intent`](/specs/application/technical/data-model.md#question-intent)): business unit, metric (price), entities (Competitor Brand, Brand A), geography (Texas), horizon (6 months), implied granularity, and decision type (the session's, strategic). Business unit is resolved first. Which glossary and competitor set apply depends on it ([`§ Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Business unit`](#business-unit)). Decision type is resolved last ([`§ Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Decision type`](#decision-type)).
 
 Once its business unit is resolved, the rest of the plan is validated against that business unit's glossary before anything executes. An unresolvable entity stops the pipeline and asks for clarification instead of proceeding on a guess. Resolving the business unit follows the same rule.
 
@@ -14,10 +14,9 @@ Each request resolves the units in which the current mappings grant the authenti
 
 #### Business unit
 
-The Decision Table uses the queryable units identified through [`specs/application/technical/identity-and-access.md § Business unit access, federated`](/specs/application/technical/identity-and-access.md#business-unit-access-federated). Count each such unit once. Match the question’s entities against only those glossaries and accept a session unit only if it still belongs to that set. With no queryable unit, deny the question. An unsettled unit requires clarification before retrieval.
+The Decision Table uses the queryable units identified through [`specs/application/technical/identity-and-access.md § Business unit access, federated`](/specs/application/technical/identity-and-access.md#business-unit-access-federated). Count each such unit once. Match the question’s entities against only those glossaries. Accept a session unit only if it still belongs to that set. With no queryable unit, deny the question. An unsettled unit requires clarification before retrieval.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
 **Conditions:** Business units granted, Resolves against one glossary?, Session business unit granted? \
 **Computed:** Business unit
 
@@ -25,13 +24,13 @@ The Decision Table uses the queryable units identified through [`specs/applicati
 |---|---|---|---|---|
 | No Business Unit | 0 | - | - | "denied" |
 | One Business Unit | 1 | - | - | granted business unit |
-| Glossary | - | true | - | glossary business unit |
-| Session | - | - | true | session business unit |
-| Unsettled | - | - | - | "unsettled" |
+| Glossary | >= 2 | true | - | glossary business unit |
+| Session | >= 2 | false | true | session business unit |
+| Unsettled | >= 2 | false | false | "unsettled" |
 
 #### Decision type
 
-Decision type is settled once the plan is validated, as [`specs/application/product/answer-engine/decision-context.md § Decision Context`](/specs/application/product/answer-engine/decision-context.md#decision-context) promises, because the positioning engine seeds its candidates by it ([`specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Positioning engine § Archetype seeds`](/specs/application/technical/query-service/layered-output-synthesis.md#archetype-seeds)). `A kind of decision for this question alone?` reads true where the request carries one, which is the answer to an earlier clarification about it. A cue is one of a fixed set of decision words, held here and never extended by a business unit: "promotion", "promo", "retailer" and "retail account" for tactical; "list price", "price position", "brand-wide" and "national price" for strategic. A cue counts in any grammatical form: "promotional" or "promotions" as well as "promotion". A cue counts only where it describes Brand A's own decision, never the competitor's price. Intent parsing tells the two apart by what the word refers to in the question. Neither a retailer's name nor a time the question gives for its forecast, its horizon, is ever a cue. A decision word is never itself an unresolved term needing clarification. `A tactical cue?` reads true where any tactical cue counts, and `A strategic cue?` where any strategic cue does.
+Decision type is settled once the plan is validated, as [`specs/application/product/answer-engine/decision-context.md § Decision Context`](/specs/application/product/answer-engine/decision-context.md#decision-context) promises. The positioning engine seeds its candidates by it ([`specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Positioning engine § Archetype seeds`](/specs/application/technical/query-service/layered-output-synthesis.md#archetype-seeds)). `A kind of decision for this question alone?` reads true where the request carries one, which is the answer to an earlier clarification about it. A cue is one of a fixed set of decision words, held here and never extended by a business unit. The tactical cues are "promotion", "promo", "retailer" and "retail account". The strategic cues are "list price", "price position", "brand-wide" and "national price". A cue counts in any grammatical form: "promotional" or "promotions" as well as "promotion". A cue counts only where it describes Brand A's own decision, never the competitor's price. Intent parsing tells the two apart by what the word refers to in the question. Neither a retailer's name nor a time the question gives for its forecast, its horizon, is ever a cue. A decision word is never itself an unresolved term needing clarification. `A tactical cue?` reads true where any tactical cue counts. `A strategic cue?` reads true where any strategic cue counts.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** A kind of decision for this question alone?, A tactical cue?, A strategic cue?, A session kind of decision? \
@@ -58,7 +57,7 @@ For a live lookup, match unit, competitor, brand, geography, horizon, metric, re
 
 For an eligible live request that has no exact committed match, retrieve the forecast inputs in parallel:
 - retrieve the competitor’s observed list prices, trade-promotion depths, rebates and surcharges per unit from the pinned snapshot
-- read the rebate and surcharge terms for that competitor, brand and geography effective in the target period, as known at the same data vintage. For each adjustment supply its applicable per-unit term and source, or its latest observed per-unit amount and observation date when the future term is unspecified
+- read the rebate and surcharge terms for that competitor, brand and geography effective in the target period, as known at the same data vintage. For each adjustment whose future term is specified, supply its applicable per-unit term and source. For each adjustment whose future term is unspecified, supply its latest observed per-unit amount and observation date
 - retrieve the signals eligible for this forecast. Both the scheduled cell and the live question use the resolved business-unit namespace, applicable geography and time window. A Competitor signal must match the competitor code and cover the resolved brand through its recorded brand set or explicit portfolio-wide scope. A Business Unit signal must match the unit, market and product scope. An unresolved scope cannot match. Apply this rule before event routing on both paths
 
 The forecast algorithms call their models when they consume these inputs. Confidence packaging stages the complete forecast and rationale for this request under the pinned key before Position starts. The answer transaction makes the live bundle reusable under [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance`](/specs/application/technical/engineering-and-production-considerations.md#security-and-governance). Brand A's current price is retrieved as a reference point, not modeled or converted into a price gap or relative price index at this stage.
@@ -123,7 +122,7 @@ Resolve each authorized request against its captured publication. A drill-down u
 
   - **Name:** business unit \
     **Type:** string \
-    **Means:** the selected queryable unit, denied when none grants the Query user role, or unsettled when clarification is needed
+    **Means:** the selected queryable unit. It is "denied" when no unit grants the Query user role. It is "unsettled" when clarification is needed.
 
   - **Name:** a kind of decision for this question alone? \
     **Type:** boolean \
@@ -161,7 +160,7 @@ Resolve each authorized request against its captured publication. A drill-down u
   - **Name:** decision type \
     **Type:** string \
     **Values:** "Strategic", "Tactical", "unsettled" \
-    **Means:** the kind of decision the question is given for, or `unsettled` when clarification is needed
+    **Means:** the kind of decision the question is given for. It is `unsettled` when clarification is needed.
 
   - **Name:** publication available? \
     **Type:** boolean \

@@ -4,7 +4,7 @@ There is one report, not one per scope. A Control plane admin's own business uni
 
 ### Who sees which business units
 
-The report is open to the two roles this Decision Table names, each seeing the business units its claim allows:
+The report is open to the two roles this Decision Table names. A business unit a Control plane admin escalates is looked at alone inside the scope the Platform admin already has, through the same records the Control plane admin was looking at. Each role sees the business units its claim allows:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Role \
@@ -14,7 +14,7 @@ The report is open to the two roles this Decision Table names, each seeing the b
 | Role | Business units in scope |
 |---|---|
 | Control plane admin | Their own single business unit |
-| Platform admin | Every business unit the installation hosts, any one of them looked at alone when a Control plane admin escalates it |
+| Platform admin | Every business unit the installation hosts |
 
 ### Report assembly
 
@@ -57,15 +57,15 @@ For each unit, associate each committed forecast-bearing answer with its questio
 
   - **Name:** permitted units \
     **Type:** list<string> \
-    **Means:** business-unit codes permitted by the role and selected report filter; an empty scope produces no rows
+    **Means:** business-unit codes permitted by the role and selected report filter. An empty scope produces no rows
 
   - **Name:** forecast rows \
     **Type:** list<context<id: number, unit: string, evidence: number, state: string, reason: string, signed error: number, outcome: number>> \
-    **Means:** one forecast per immutable ID, with its rationale, comparison state and reason, optional scored outcome ID and the signed error from the selected outcome or check, null when unknown
+    **Means:** one forecast per immutable ID, with its rationale, comparison state and reason, optional scored outcome ID and the signed error from the selected outcome or check. The signed error is null when unknown
 
   - **Name:** delivered activity \
     **Type:** list<context<unit: string, forecast: number, delivery: number, at: number>> \
-    **Means:** distinct retained audit-to-delivery links with question time in UTC epoch milliseconds permitted for the requested scope; a qualifying delivery actually references this forecast, including partial answers containing Predict
+    **Means:** distinct retained audit-to-delivery links with question time in UTC epoch milliseconds permitted for the requested scope. A qualifying delivery references this forecast. A partial answer containing Predict qualifies
 
   - **Name:** report rows \
     **Type:** list<context<forecast: number, unit: string, evidence: number, state: string, reason: string, signed error: number, outcome: number, deliveries: list<number>, confirmations: list<number>>> \
@@ -77,7 +77,7 @@ For each unit, associate each committed forecast-bearing answer with its questio
 
   - **Name:** retained since \
     **Type:** number \
-    **Means:** the start of provably complete question history at the report snapshot. Use the later of the start of audit collection and the greatest cutoff applied by a retention purge. Extending retention cannot restore purged history. If earlier cutoffs cannot be established for a legacy installation, certify coverage only from the first known continuous boundary, or the report snapshot when none is known
+    **Means:** the start of provably complete question history at the report snapshot. Use the later of the start of audit collection and the greatest cutoff applied by a retention purge. Extending retention cannot restore purged history. If earlier cutoffs cannot be established for a legacy installation, certify coverage only from the first known continuous boundary. If no continuous boundary is known, certify coverage only from the report snapshot
 
   - **Name:** accuracy report \
     **Type:** context<rows: list<context<forecast: number, unit: string, evidence: number, state: string, reason: string, signed error: number, outcome: number, deliveries: list<number>, confirmations: list<number>>>, requested: context<start: number, end: number>, covered from: number, covered until: number, complete: boolean, confirmations covered from: number, confirmations complete: boolean> \

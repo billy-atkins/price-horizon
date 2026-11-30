@@ -11,17 +11,17 @@ technical-specs:
 
 Position offers a small, named set of positioning options, not a single recommendation. Each option shows the available price gap and relative price index against the predicted competitor outcome. Each is evaluated at the granularity the decision requires.
 
-Price gap is the absolute currency difference between Brand A's price and the competitor's forecast price. Relative price index is the same comparison as a ratio: Brand A's price divided by the competitor's, times 100. A value above 100 means Brand A sits at a premium, and a value below 100 means a discount. Both compare effective price ([`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do`](/specs/application/product/answer-engine/predict.md#predict-what-will-the-competitor-do)), not sticker price, so a promotion running on either side is already accounted for before the comparison is made.
+Price gap is the absolute currency difference between Brand A's price and the competitor's forecast price. Relative price index is the same comparison as a ratio: Brand A's price divided by the competitor's, times 100. A value above 100 means Brand A sits at a premium. A value below 100 means a discount. Both compare effective price ([`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do`](/specs/application/product/answer-engine/predict.md#predict-what-will-the-competitor-do)), not sticker price. A promotion running on either side is then already accounted for before the comparison is made.
 
-Price gap is shown in the local currency of the geography being discussed, never the Query user's own. A business unit spanning more than one country never blends price gap into one converted total. Each country's figures stay in that country's currency. The answer is about a specific market, and a number someone in that market could act on has to be priced the way that market is. Relative price index is a ratio, not an amount, so it carries no currency at all.
+Price gap is shown in the local currency of the geography being discussed, never the Query user's own. A business unit spanning more than one country never blends price gap into one converted total. Each country's figures stay in that country's currency. The answer is about a specific market, and a number someone in that market could act on has to be priced the way that market is. Relative price index carries no currency at all. It is a ratio, not an amount.
 
-Every option carries the forecast's confidence and rationale unchanged. Position computes no score of its own. Applying a positioning strategy to a forecast introduces no uncertainty the forecast did not already carry. An option built on a low-confidence forecast is therefore flagged low-confidence, as the forecast is, with the same explanation behind it. Opening an option's confidence shows the forecast's reasons, since it is the same score. [`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes) is where that sits alongside the other stages.
+Every option carries the forecast's confidence and rationale unchanged. Position computes no score of its own. Applying a positioning strategy to a forecast introduces no uncertainty the forecast did not already carry. An option built on a low-confidence forecast is therefore flagged low-confidence, as the forecast is, with the same explanation behind it. Opening an option's confidence shows the forecast's reasons. It is the same score. [`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes) is where that sits alongside the other stages.
 
 After simulation, neighboring options may be grouped only when every pair has both values for every configured comparison and every difference is within its threshold. A missing comparison value keeps those options separate. Two choices remain even when every outcome is equal. Each group opens to the original strategy labels and individual figures. If grouping is unavailable, the answer shows individual options and preserves completed outcomes. Options are framed for judgment: the answer surfaces the choice and does not make it. Each option carries a brief explanation of the trade-off it represents, alongside its numbers. This is the same discipline as the Predict narrative.
 
 [`specs/application/product/architecture.md § Diagrams § The Answer`](/specs/application/product/architecture.md#the-answer), [`specs/application/product/architecture.md § Diagrams § From Evidence to Answer`](/specs/application/product/architecture.md#from-evidence-to-answer) and [`specs/application/product/architecture.md § Diagrams § When an Answer Falls Short`](/specs/application/product/architecture.md#when-an-answer-falls-short) render this.
 
-At 9 against a competitor forecast of 10, the gap is 1 in local currency and the index is 90. At 11 against 10, the gap is also 1 and the index is 110. A product or geographic match under review leaves the dependent comparison unavailable until resolution. A zero competitor target leaves the index unavailable. A missing percentage base leaves the dependent strategies unavailable; independently supported information such as today’s Hold price remains accessible.
+At 9 against a competitor forecast of 10, the gap is 1 in local currency and the index is 90. At 11 against 10, the gap is also 1 and the index is 110. A product or geographic match under review leaves the dependent comparison unavailable until resolution. A zero competitor target leaves the index unavailable. A missing percentage base leaves the dependent strategies unavailable. Independently supported information such as today’s Hold price remains accessible.
 
 ### Test Scenarios
 
@@ -134,15 +134,14 @@ The kind of decision an answer serves is the one the Query user chose for the se
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Kind of decision \
+**Annotations:** Why \
 **Input Values:**
   - Kind of decision: "A brand pricing decision, on list price or price position", "A retailer or promotional decision"
 
-| Kind of decision | Eligible options |
-|---|---|
-| A brand pricing decision, on list price or price position | Hold, Match, Close the Gap, and Diverge |
-| A retailer or promotional decision | Hold, Match, and Close the Gap |
-
-Diverge is left out of a retailer or promotional decision because it moves the brand's price position, which such a decision does not own.
+| Kind of decision | Eligible options | Why |
+|---|---|---|
+| A brand pricing decision, on list price or price position | Hold, Match, Close the Gap, and Diverge | |
+| A retailer or promotional decision | Hold, Match, and Close the Gap | Diverge moves the brand's price position, which a retailer or promotional decision does not own. |
 
 [`specs/application/product/architecture.md § Diagrams § The Answer`](/specs/application/product/architecture.md#the-answer) renders this.
 
@@ -184,7 +183,7 @@ Each option follows one of the defined strategies:
 | Hold | Stay at today's price, regardless of what the competitor does |
 | Match | Move by the same percentage the competitor is expected to move, so the relative price index holds steady at today's level |
 | Close the Gap | Split the difference: half the percentage change between Hold and Match |
-| Diverge | Lean further into whatever position Brand A already holds against the competitor (more premium if already at a premium, a deeper discount if already discounting), by adding one more move of the competitor’s percentage size, measured on Brand A’s starting price, to Match for a premium or subtracting it for a discount. At parity use Match; a discount price floors at zero |
+| Diverge | Lean further into whatever position Brand A already holds against the competitor. Diverge's price is Match's, moved one more move of the competitor’s percentage size, measured on Brand A’s starting price, in the direction Brand A's price already sits from the competitor's. At parity, Diverge's price is Match's. Where that move would take Diverge's price below zero, Diverge's price is zero |
 
 A business unit may show its own labels for these options, each still standing for the same strategy ([`specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings`](/specs/application/product/tenant-administration/business-unit-settings.md#business-unit-settings)).
 
