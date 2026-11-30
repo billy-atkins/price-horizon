@@ -2,18 +2,20 @@
 takes an entry as it stood, and the entries of a freeing are appended by the freeing alone."""
 import pytest
 
-from design_script_set import DESIGN, WORKSTACK_READS, acted, design_documents as dd, held, workstack
+from design_script_set import DESIGN, acted, design_documents as dd, held, workstack
 
-pytestmark = WORKSTACK_READS
+pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide"),
+              pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete"),
+              pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")]
 FREEING = "its foundation has changed, and no entry is appended to its log until --free-design frees it"
 NOT_LOGGED = "== log-entry, not logged"
 
 
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")
 @pytest.mark.parametrize("kind", ["entered", "goals-agreed", "plan-change", "user-edit", "another-round", "plan-approval", "apply", "self-review",
                                   "handed-off-judgment"])
+@pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")
 def test_no_entry_of_any_kind_is_appended_before_the_freeing(fixtures, work, kind):
     root = workstack(work, fixtures, {"ferry-design-drafted-naming-a-complete-design": DESIGN})
     problems = dd.held_back(root / DESIGN, kind)
@@ -22,18 +24,21 @@ def test_no_entry_of_any_kind_is_appended_before_the_freeing(fixtures, work, kin
 
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-gone-design")
-@pytest.mark.reads("design-script-workstack.md", "ferry-design-drafted-naming-an-abandoned-design", "ferry-design-waiting-at-its-frame-naming-an-abandoned-design",
-                   "ferry-design-approved-naming-a-complete-design", "ferry-design-applying-naming-a-gone-design",
-                   "ferry-design-not-started-naming-a-complete-design", "ferry-design-entered-naming-a-gone-design")
 @pytest.mark.parametrize("key, named", [
-    ("ferry-design-drafted-naming-an-abandoned-design", "pier-closed, finished"),
-    ("ferry-design-drafted-naming-a-gone-design", "tide-tables-printed, gone"),
-    ("ferry-design-waiting-at-its-frame-naming-an-abandoned-design", "pier-closed, finished"),
-    ("ferry-design-approved-naming-a-complete-design", "harbor-dredged, finished"),
-    ("ferry-design-applying-naming-a-gone-design", "tide-tables-printed, gone"),
-    ("ferry-design-not-started-naming-a-complete-design", "harbor-dredged, finished"),
-    ("ferry-design-entered-naming-a-gone-design", "tide-tables-printed, gone"),
+    pytest.param("ferry-design-drafted-naming-an-abandoned-design", "pier-closed, finished",
+        marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-drafted-naming-an-abandoned-design")),
+    pytest.param("ferry-design-drafted-naming-a-gone-design", "tide-tables-printed, gone",
+        marks=pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-gone-design")),
+    pytest.param("ferry-design-waiting-at-its-frame-naming-an-abandoned-design", "pier-closed, finished",
+        marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-waiting-at-its-frame-naming-an-abandoned-design")),
+    pytest.param("ferry-design-approved-naming-a-complete-design", "harbor-dredged, finished",
+        marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-naming-a-complete-design")),
+    pytest.param("ferry-design-applying-naming-a-gone-design", "tide-tables-printed, gone",
+        marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-applying-naming-a-gone-design")),
+    pytest.param("ferry-design-not-started-naming-a-complete-design", "harbor-dredged, finished",
+        marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-not-started-naming-a-complete-design")),
+    pytest.param("ferry-design-entered-naming-a-gone-design", "tide-tables-printed, gone",
+        marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-entered-naming-a-gone-design")),
 ])
 def test_design_in_any_unfinished_state_takes_no_entry_before_the_freeing(fixtures, work, key, named):
     root = workstack(work, fixtures, {key: DESIGN})
@@ -53,8 +58,13 @@ def test_entry_refused_before_the_freeing_writes_nothing(fixtures, work, monkeyp
 
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-workstack.md", "ferry-design-complete-naming-a-gone-design", "ferry-design-abandoned-naming-an-unfinished-design")
-@pytest.mark.parametrize("key", ["ferry-design-complete-naming-a-gone-design", "ferry-design-abandoned-naming-an-unfinished-design"])
+@pytest.mark.parametrize("key", [
+    pytest.param(key, marks=pytest.mark.reads("design-script-workstack.md", key))
+    for key in [
+        "ferry-design-complete-naming-a-gone-design",
+        "ferry-design-abandoned-naming-an-unfinished-design",
+    ]
+])
 @pytest.mark.parametrize("kind", ["entered", "plan-change"])
 def test_finished_design_has_nothing_held_back_for_the_designs_it_names(fixtures, work, key, kind):
     assert dd.held_back(workstack(work, fixtures, {key: DESIGN}) / DESIGN, kind) == []
@@ -72,8 +82,8 @@ def test_finished_design_takes_an_entry_as_it_stood(fixtures, work, monkeypatch,
 
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.parametrize("entry", [["design-reassessment", "Cause=changed foundation: harbor-dredged finished"], ["entered", "Reason=freed"]])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 def test_entry_of_a_freeing_is_appended_by_the_freeing_alone(fixtures, work, monkeypatch, capsys, entry):
     root = workstack(work, fixtures, {"ferry-design-drafted": DESIGN})
     before = held(root)

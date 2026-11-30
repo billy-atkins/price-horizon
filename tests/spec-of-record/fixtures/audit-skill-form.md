@@ -12,7 +12,7 @@
       ```
 
   - **Fixture:** bread-skill-in-its-form \
-    **Holds:** a skill file opening with front matter whose name is `bake-bread` and whose description is one sentence, then a title and a Workflow section of one step \
+    **Holds:** a skill file opening with front matter whose name is `bake-bread` and whose description is two sentences, then a title and a Workflow section of one step \
     **Snippet:**
 
       ```markdown
@@ -29,7 +29,7 @@
       ```
 
   - **Fixture:** bread-skill-named-otherwise \
-    **Holds:** a skill file opening with front matter whose name is `bake-cake` and whose description is one sentence, then a title and a Workflow section of one step \
+    **Holds:** a skill file opening with front matter whose name is `bake-cake` and whose description is two sentences, then a title and a Workflow section of one step \
     **Snippet:**
 
       ```markdown
@@ -62,7 +62,7 @@
       ```
 
   - **Fixture:** bread-skill-without-a-workflow \
-    **Holds:** a skill file opening with front matter whose name is `bake-bread` and whose description is one sentence, then a title and a section titled Steps of one step \
+    **Holds:** a skill file opening with front matter whose name is `bake-bread` and whose description is two sentences, then a title and a section titled Steps of one step \
     **Snippet:**
 
       ```markdown

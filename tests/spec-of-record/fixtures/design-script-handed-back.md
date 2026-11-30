@@ -941,7 +941,7 @@
       ```
 
   - **Fixture:** review-handed-back-holding-no-reading \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1, one Finding marked an implementation flaw naming the design's goal and one Search by meaning, and no part the builder writes; it holds no Reading part \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, one Finding marked an implementation flaw naming the design's goal and one Search by meaning, and no part the builder writes; it holds no Reading part \
     **Snippet:**
 
       ```markdown

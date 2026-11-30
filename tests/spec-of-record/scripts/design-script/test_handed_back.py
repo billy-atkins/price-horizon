@@ -6,8 +6,7 @@ import pytest
 
 from design_script_set import DESIGN, REPORTS, acted, design_documents as dd, held, project
 
-pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide"),
-              pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")]
+pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide")]
 REVIEW, RESEARCH = REPORTS + "/adversarial-review/1.md", REPORTS + "/handed-off-judgment/1.md"
 FINDING = "reviewer-1-last-crossing-in-winter"
 # each way a report out of its form is met: checked as it is handed back, or refused its take-up, writing nothing
@@ -38,8 +37,14 @@ def refused(work, fixtures, monkeypatch, capsys, action, heading, report, design
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: searches-cover-their-matches]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-handed-back.md", "review-handed-back", "research-handed-back")
-@pytest.mark.parametrize("report, at", [("review-handed-back", REVIEW), ("research-handed-back", RESEARCH)])
+@pytest.mark.parametrize("report, at", [
+    pytest.param(report, at, marks=pytest.mark.reads("design-script-handed-back.md", report))
+    for report, at in [
+        ("review-handed-back", REVIEW),
+        ("research-handed-back", RESEARCH),
+    ]
+])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 def test_cold_part_in_its_form_passes(fixtures, work, monkeypatch, capsys, report, at):
     root = handed_back(work, fixtures, report, at)
     before = held(root)
@@ -50,19 +55,20 @@ def test_cold_part_in_its_form_passes(fixtures, work, monkeypatch, capsys, repor
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-handed-back", "--take-up-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-handed-back.md", "review-handed-back-titled-for-another-entry", "review-handed-back-titled-for-another-design",
-                   "review-handed-back-holding-no-reading", "review-handed-back-its-parts-out-of-order", "review-handed-back-holding-a-part-of-no-form",
-                   "review-handed-back-its-marked-finding-holding-no-decision", "review-handed-back-its-verdict-out-of-its-values")
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
-    ("review-handed-back-titled-for-another-entry", "its title's Entry is adversarial-review-7, not adversarial-review-1"),
-    ("review-handed-back-titled-for-another-design", "its title's Design is another-design, not ferry-times-in-the-guide"),
-    ("review-handed-back-holding-no-reading", "it holds no Reading part, which its form requires of it"),
-    ("review-handed-back-its-parts-out-of-order", "the report gives its parts out of order: its form gives them as Reading, Goal Judgments, Findings, Searches"),
-    ("review-handed-back-holding-a-part-of-no-form", "a part the form does not give: Afterthoughts"),
-    ("review-handed-back-its-marked-finding-holding-no-decision", "Finding %s holds no Decision, which its form requires where its Verdict is a mark" % FINDING),
-    ("review-handed-back-its-verdict-out-of-its-values", "the Verdict field holds a value its closed set does not: a worry"),
+    pytest.param(report, said, marks=pytest.mark.reads("design-script-handed-back.md", report))
+    for report, said in [
+        ("review-handed-back-titled-for-another-entry", "its title's Entry is adversarial-review-7, not adversarial-review-1"),
+        ("review-handed-back-titled-for-another-design", "its title's Design is another-design, not ferry-times-in-the-guide"),
+        ("review-handed-back-holding-no-reading", "it holds no Reading part, which its form requires of it"),
+        ("review-handed-back-its-parts-out-of-order", "the report gives its parts out of order: its form gives them as Reading, Goal Judgments, Findings, Searches"),
+        ("review-handed-back-holding-a-part-of-no-form", "a part the form does not give: Afterthoughts"),
+        ("review-handed-back-its-marked-finding-holding-no-decision", "Finding %s holds no Decision, which its form requires where its Verdict is a mark" % FINDING),
+        ("review-handed-back-its-verdict-out-of-its-values", "the Verdict field holds a value its closed set does not: a worry"),
+    ]
 ])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 def test_cold_part_out_of_its_form_is_reported(fixtures, work, monkeypatch, capsys, action, heading, report, said):
     assert said in refused(work, fixtures, monkeypatch, capsys, action, heading, report)
 
@@ -70,8 +76,9 @@ def test_cold_part_out_of_its_form_is_reported(fixtures, work, monkeypatch, caps
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: cold-parts-kept]
 @pytest.mark.action("--check-handed-back", "--take-up-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-handed-back.md", "review-handed-back-holding-the-builders-part")
 @pytest.mark.parametrize("action, heading", MET)
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-handed-back.md", "review-handed-back-holding-the-builders-part")
 def test_cold_part_holding_a_part_the_builder_writes_is_reported(fixtures, work, monkeypatch, capsys, action, heading):
     out = refused(work, fixtures, monkeypatch, capsys, action, heading, "review-handed-back-holding-the-builders-part")
     assert "[Name: cold-parts-kept]" in out and "a part its cold agent does not write, the builder's or the design script's: Settlement" in out
@@ -80,14 +87,15 @@ def test_cold_part_holding_a_part_the_builder_writes_is_reported(fixtures, work,
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: findings-anchored-in-the-design]
 @pytest.mark.action("--check-handed-back", "--take-up-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-handed-back.md", "review-handed-back-its-finding-naming-a-goal-not-held", "review-handed-back-its-marked-finding-naming-nothing")
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
-    ("review-handed-back-its-finding-naming-a-goal-not-held",
-     "Finding %s's Affected Goals names guide-says-what-the-ferry-costs, which the design ferry-times-in-the-guide does not hold" % FINDING),
-    ("review-handed-back-its-marked-finding-naming-nothing",
-     "Finding %s, marked a implementation flaw, names no goal, Frame Outcome or step Objective it bears on and cites no rule it breaks" % FINDING),
+    pytest.param(report, said, marks=pytest.mark.reads("design-script-handed-back.md", report))
+    for report, said in [
+        ("review-handed-back-its-finding-naming-a-goal-not-held", "Finding %s's Affected Goals names guide-says-what-the-ferry-costs, which the design ferry-times-in-the-guide does not hold" % FINDING),
+        ("review-handed-back-its-marked-finding-naming-nothing", "Finding %s, marked a implementation flaw, names no goal, Frame Outcome or step Objective it bears on and cites no rule it breaks" % FINDING),
+    ]
 ])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 def test_finding_anchored_in_nothing_the_design_holds_is_reported(fixtures, work, monkeypatch, capsys, action, heading, report, said):
     out = refused(work, fixtures, monkeypatch, capsys, action, heading, report)
     assert "§ A Check's Report § Finding" in out and said in out
@@ -96,8 +104,9 @@ def test_finding_anchored_in_nothing_the_design_holds_is_reported(fixtures, work
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: places-in-their-form]
 @pytest.mark.action("--check-handed-back", "--take-up-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-handed-back.md", "review-handed-back-its-reads-holding-no-citation")
 @pytest.mark.parametrize("action, heading", MET)
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-handed-back.md", "review-handed-back-its-reads-holding-no-citation")
 def test_read_that_is_no_citation_is_reported(fixtures, work, monkeypatch, capsys, action, heading):
     out = refused(work, fixtures, monkeypatch, capsys, action, heading, "review-handed-back-its-reads-holding-no-citation")
     assert "Collecting Reads holds an item that is no citation of a place with its path: the guide" in out
@@ -106,12 +115,15 @@ def test_read_that_is_no_citation_is_reported(fixtures, work, monkeypatch, capsy
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-keys-name-records]
 @pytest.mark.action("--check-handed-back", "--take-up-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-handed-back.md", "review-handed-back-landing-on-a-change-not-cited", "review-handed-back-citing-a-report-no-entry-names")
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
-    ("review-handed-back-landing-on-a-change-not-cited", "Finding %s lands on an earlier change not cited with its report: times-by-season" % FINDING),
-    ("review-handed-back-citing-a-report-no-entry-names", "in a report no entry of the design's current major version names"),
+    pytest.param(report, said, marks=pytest.mark.reads("design-script-handed-back.md", report))
+    for report, said in [
+        ("review-handed-back-landing-on-a-change-not-cited", "Finding %s lands on an earlier change not cited with its report: times-by-season" % FINDING),
+        ("review-handed-back-citing-a-report-no-entry-names", "in a report no entry of the design's current major version names"),
+    ]
 ])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 def test_key_naming_no_record_of_a_cited_report_is_reported(fixtures, work, monkeypatch, capsys, action, heading, report, said):
     assert said in refused(work, fixtures, monkeypatch, capsys, action, heading, report)
 
@@ -119,12 +131,15 @@ def test_key_naming_no_record_of_a_cited_report_is_reported(fixtures, work, monk
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: searches-cover-their-matches]
 @pytest.mark.action("--check-handed-back", "--take-up-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-handed-back.md", "review-handed-back-its-ranking-part-none", "review-handed-back-its-snapshot-no-code")
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
-    ("review-handed-back-its-ranking-part-none", "Search reviewer-1-winter-hours's Ranking Part is none, and its Places hold 1"),
-    ("review-handed-back-its-snapshot-no-code", "Search reviewer-1-winter-hours's Snapshot is yesterday, not a snapshot code"),
+    pytest.param(report, said, marks=pytest.mark.reads("design-script-handed-back.md", report))
+    for report, said in [
+        ("review-handed-back-its-ranking-part-none", "Search reviewer-1-winter-hours's Ranking Part is none, and its Places hold 1"),
+        ("review-handed-back-its-snapshot-no-code", "Search reviewer-1-winter-hours's Snapshot is yesterday, not a snapshot code"),
+    ]
 ])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 def test_search_out_of_its_form_is_reported(fixtures, work, monkeypatch, capsys, action, heading, report, said):
     assert said in refused(work, fixtures, monkeypatch, capsys, action, heading, report)
 
@@ -132,20 +147,24 @@ def test_search_out_of_its_form_is_reported(fixtures, work, monkeypatch, capsys,
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-laid-out]
 @pytest.mark.action("--check-handed-back", "--take-up-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-handed-back.md", "review-handed-back-a-field-line-unbroken", "review-handed-back-no-blank-line-after-a-list")
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
-    ("review-handed-back-a-field-line-unbroken", "specs/methodology/modeling-constructs.md § Fields\n"),
-    ("review-handed-back-no-blank-line-after-a-list", "specs/methodology/spec-style/markdown.md § Blank Lines\n"),
+    pytest.param(report, said, marks=pytest.mark.reads("design-script-handed-back.md", report))
+    for report, said in [
+        ("review-handed-back-a-field-line-unbroken", "specs/methodology/modeling-constructs.md § Fields\n"),
+        ("review-handed-back-no-blank-line-after-a-list", "specs/methodology/spec-style/markdown.md § Blank Lines\n"),
+    ]
 ])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 def test_report_laid_out_otherwise_is_reported(fixtures, work, monkeypatch, capsys, action, heading, report, said):
     assert said in refused(work, fixtures, monkeypatch, capsys, action, heading, report)
 
 
 @pytest.mark.action("--check-handed-back", "--take-up-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
 @pytest.mark.parametrize("action", [dd.check_handed_back, dd.take_up_report])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
 def test_report_of_no_cold_agent_is_refused(fixtures, work, monkeypatch, capsys, action):
     at = REPORTS + "/self-review/1.md"
     root = handed_back(work, fixtures, "ferry-self-review-report", at)
@@ -157,12 +176,15 @@ def test_report_of_no_cold_agent_is_refused(fixtures, work, monkeypatch, capsys,
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: cold-parts-kept]
 @pytest.mark.action("--take-up-report")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-handed-back.md", "review-handed-back", "research-handed-back", "review-handed-back-making-no-search")
 @pytest.mark.parametrize("report, at, parts", [
-    ("review-handed-back", REVIEW, ("Title", "Reading", "Goal Judgments", "Findings", "Searches")),
-    ("research-handed-back", RESEARCH, ("Title", "Reading", "Searches", "Read Assessments")),
-    ("review-handed-back-making-no-search", REVIEW, ("Title", "Reading", "Goal Judgments", "Findings")),
+    pytest.param(report, at, parts, marks=pytest.mark.reads("design-script-handed-back.md", report))
+    for report, at, parts in [
+        ("review-handed-back", REVIEW, ("Title", "Reading", "Goal Judgments", "Findings", "Searches")),
+        ("research-handed-back", RESEARCH, ("Title", "Reading", "Searches", "Read Assessments")),
+        ("review-handed-back-making-no-search", REVIEW, ("Title", "Reading", "Goal Judgments", "Findings")),
+    ]
 ])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 def test_take_up_writes_each_cold_parts_fingerprint(fixtures, work, monkeypatch, capsys, report, at, parts):
     root = handed_back(work, fixtures, report, at)
     assert acted(monkeypatch, root, dd.take_up_report, at) == 0
@@ -177,16 +199,15 @@ def test_take_up_writes_each_cold_parts_fingerprint(fixtures, work, monkeypatch,
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-handed-back.md", "goals-all-met",
-                   "goals-upheld-failure",
-                   "goals-historical-account",
-                   "goals-structure")
-@pytest.mark.reads("design-script-reports.md", "ferry-design-with-means-for-objective", "ferry-design-with-replaced-goal")
 @pytest.mark.parametrize("report, design", [
-    ("goals-all-met", "ferry-design-drafted"),
-    ("goals-upheld-failure", "ferry-design-drafted"),
-    ("goals-historical-account", "ferry-design-with-replaced-goal"),
-    ("goals-structure", "ferry-design-with-means-for-objective"),
+    pytest.param("goals-all-met", "ferry-design-drafted", marks=[pytest.mark.reads("design-script-designs.md", "ferry-design-drafted"),
+        pytest.mark.reads("design-script-handed-back.md", "goals-all-met")]),
+    pytest.param("goals-upheld-failure", "ferry-design-drafted", marks=[pytest.mark.reads("design-script-designs.md", "ferry-design-drafted"),
+        pytest.mark.reads("design-script-handed-back.md", "goals-upheld-failure")]),
+    pytest.param("goals-historical-account", "ferry-design-with-replaced-goal", marks=[pytest.mark.reads("design-script-handed-back.md",
+        "goals-historical-account"), pytest.mark.reads("design-script-reports.md", "ferry-design-with-replaced-goal")]),
+    pytest.param("goals-structure", "ferry-design-with-means-for-objective", marks=[pytest.mark.reads("design-script-handed-back.md",
+        "goals-structure"), pytest.mark.reads("design-script-reports.md", "ferry-design-with-means-for-objective")]),
 ])
 def test_accounts_for_the_goals_read(fixtures, work, monkeypatch, capsys, report, design):
     root = handed_back(work, fixtures, report, design=design)
@@ -197,29 +218,24 @@ def test_accounts_for_the_goals_read(fixtures, work, monkeypatch, capsys, report
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-handed-back", "--take-up-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-handed-back.md", "goals-missing",
-                   "goals-repeated",
-                   "goals-stale",
-                   "goals-misattributed",
-                   "goals-unsubstantiated",
-                   "goals-dropped",
-                   "goals-different-goal",
-                   "goals-structure-with-answers",
-                   "goals-future", "goals-unexplained-stop", "goals-before-agreement")
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
-    ("goals-missing", "holds no goal judgments"),
-    ("goals-repeated", "repeated goal judgment"),
-    ("goals-stale", "unrecognized goal or wording"),
-    ("goals-misattributed", "missing goal judgment"),
-    ("goals-unsubstantiated", "needs an upheld design flaw"),
-    ("goals-dropped", "needs an upheld design flaw"),
-    ("goals-different-goal", "needs an upheld design flaw"),
-    ("goals-structure-with-answers", "belong only to a full pre-approval review"),
-    ("goals-future", "future design version"),
-    ("goals-unexplained-stop", "a structural stop needs a marked finding"),
-    ("goals-before-agreement", "a version the log held with agreed goals"),
+    pytest.param(report, said, marks=pytest.mark.reads("design-script-handed-back.md", report))
+    for report, said in [
+        ("goals-missing", "holds no goal judgments"),
+        ("goals-repeated", "repeated goal judgment"),
+        ("goals-stale", "unrecognized goal or wording"),
+        ("goals-misattributed", "missing goal judgment"),
+        ("goals-unsubstantiated", "needs an upheld design flaw"),
+        ("goals-dropped", "needs an upheld design flaw"),
+        ("goals-different-goal", "needs an upheld design flaw"),
+        ("goals-structure-with-answers", "belong only to a full pre-approval review"),
+        ("goals-future", "future design version"),
+        ("goals-unexplained-stop", "a structural stop needs a marked finding"),
+        ("goals-before-agreement", "a version the log held with agreed goals"),
+    ]
 ])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 def test_incomplete_goal_evidence_is_refused(fixtures, work, monkeypatch, capsys, action, heading, report, said):
     assert said in refused(work, fixtures, monkeypatch, capsys, action, heading, report)
 
@@ -227,9 +243,9 @@ def test_incomplete_goal_evidence_is_refused(fixtures, work, monkeypatch, capsys
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-handed-back", "--take-up-report")
 @pytest.mark.reports
+@pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("design-script-handed-back.md", "goals-all-met")
 @pytest.mark.reads("design-script-reports.md", "ferry-design-with-replaced-goal")
-@pytest.mark.parametrize("action, heading", MET)
 def test_historical_review_cannot_claim_independent_comparison(fixtures, work, monkeypatch, capsys, action, heading):
     out = refused(work, fixtures, monkeypatch, capsys, action, heading, "goals-all-met", "ferry-design-with-replaced-goal")
     assert "Goal Comparison must read reviewer's account only" in out

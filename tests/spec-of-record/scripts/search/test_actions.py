@@ -6,9 +6,8 @@ subjects.
 The file's tests share one small project, written once in the file's folder; none changes a file of it."""
 import pytest
 
-from search_set import HERON, READS_HERON, ask, asked_places, places_in, printed_places, project, result_file, run_entry, search
+from search_set import HERON, ask, asked_places, places_in, printed_places, project, result_file, run_entry, search
 
-pytestmark = READS_HERON
 SECTION = "specs/target.md § Target"
 WORKING = ("--target", search.WORKING, "--paths", ".ai/plans")
 
@@ -21,6 +20,8 @@ def heron(shared, fixtures):
 
 
 @pytest.mark.parametrize("argv", [[], ["--show-everything"], ["--show-citers"], ["--show-lines", SECTION, "and one value more"]])
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
+    "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_a_run_naming_no_action_one_not_stated_or_the_wrong_values_prints_the_usage(heron, capsys, argv):
     assert ask(heron, *argv) == 2
     printed = capsys.readouterr().out
@@ -29,6 +30,8 @@ def test_a_run_naming_no_action_one_not_stated_or_the_wrong_values_prints_the_us
 
 @pytest.mark.action("--show-citers")
 @pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
+    "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_show_citers_lists_the_places_citing_a_section(heron, capsys):
     assert ask(heron, "--show-citers", SECTION, *WORKING) == 0
     printed = capsys.readouterr().out
@@ -38,6 +41,8 @@ def test_show_citers_lists_the_places_citing_a_section(heron, capsys):
 
 @pytest.mark.action("--show-citers")
 @pytest.mark.reports
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
+    "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_show_citers_refuses_a_target_that_is_none(heron, capsys):
     assert ask(heron, "--show-citers", SECTION, "--target", "every-file") == 2
     printed = capsys.readouterr().out
@@ -46,6 +51,8 @@ def test_show_citers_refuses_a_target_that_is_none(heron, capsys):
 
 @pytest.mark.action("--show-cited-sections")
 @pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
+    "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_show_cited_sections_lists_each_citing_place_with_what_it_cites(heron, capsys):
     assert ask(heron, "--show-cited-sections", *WORKING) == 0
     assert asked_places() == [f"`.ai/plans/design-specs/a-design.md § The Problem` line 5 cites `{SECTION}`",
@@ -54,6 +61,8 @@ def test_show_cited_sections_lists_each_citing_place_with_what_it_cites(heron, c
 
 @pytest.mark.action("--show-cited-sections")
 @pytest.mark.reports
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
+    "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_show_cited_sections_refuses_the_working_files_given_no_path(heron, capsys):
     assert ask(heron, "--show-cited-sections", "--target", search.WORKING) == 2
     printed = capsys.readouterr().out
@@ -62,6 +71,8 @@ def test_show_cited_sections_refuses_the_working_files_given_no_path(heron, caps
 
 @pytest.mark.action("--show-lines")
 @pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
+    "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_show_lines_gives_the_lines_a_citation_names(heron, capsys):
     assert ask(heron, "--show-lines", SECTION) == 0
     assert asked_places() == [f"`{SECTION}` lines 3-6"]
@@ -69,6 +80,8 @@ def test_show_lines_gives_the_lines_a_citation_names(heron, capsys):
 
 @pytest.mark.action("--show-lines")
 @pytest.mark.reports
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
+    "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_show_lines_says_a_citation_names_no_place(heron, capsys):
     assert ask(heron, "--show-lines", "specs/target.md § Egrets") == 0
     printed = capsys.readouterr().out
@@ -78,6 +91,8 @@ def test_show_lines_says_a_citation_names_no_place(heron, capsys):
 
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
+    "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_show_term_uses_lists_each_place_using_a_word_in_the_specs_and_the_code_under_its_root(heron, capsys):
     assert ask(heron, "--show-term-uses", "heron") == 0
     assert asked_places() == ["`code/sample.py` line 1", "`code/sample.py` line 2", f"`{SECTION}` line 5"]
@@ -85,6 +100,8 @@ def test_show_term_uses_lists_each_place_using_a_word_in_the_specs_and_the_code_
 
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.reports
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
+    "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_show_term_uses_refuses_a_commit_named_for_the_files_as_they_stand(heron, capsys):
     assert ask(heron, "--show-term-uses", "heron", "--commit", "HEAD") == 2
     printed = capsys.readouterr().out
@@ -93,6 +110,8 @@ def test_show_term_uses_refuses_a_commit_named_for_the_files_as_they_stand(heron
 
 @pytest.mark.action("--show-code-structure")
 @pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
+    "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_show_code_structure_lists_the_unit_defining_a_name(heron, capsys):
     assert ask(heron, "--show-code-structure", "defines", "heron") == 0
     assert asked_places() == ["`code/sample.py` line 1"]
@@ -100,6 +119,8 @@ def test_show_code_structure_lists_the_unit_defining_a_name(heron, capsys):
 
 @pytest.mark.action("--show-code-structure")
 @pytest.mark.reports
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
+    "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_show_code_structure_refuses_a_structure_that_is_none(heron, capsys):
     assert ask(heron, "--show-code-structure", "owns", "heron") == 2
     printed = capsys.readouterr().out
@@ -121,6 +142,8 @@ def test_show_similar_passages_ranks_the_passages_saying_the_same(fixtures, work
 
 @pytest.mark.action("--show-similar-passages")
 @pytest.mark.reports
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
+    "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_show_similar_passages_says_a_citation_names_no_place(heron, capsys):
     assert ask(heron, "--show-similar-passages", "specs/target.md § Egrets") == 0
     printed = capsys.readouterr().out
@@ -129,6 +152,8 @@ def test_show_similar_passages_says_a_citation_names_no_place(heron, capsys):
 
 @pytest.mark.action("--show-pattern-matches")
 @pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
+    "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_show_pattern_matches_lists_the_place_an_expression_matches(heron, capsys):
     assert ask(heron, "--show-pattern-matches", "heron +stands") == 0
     assert asked_places() == [f"`{SECTION}` line 5"]
@@ -136,6 +161,8 @@ def test_show_pattern_matches_lists_the_place_an_expression_matches(heron, capsy
 
 @pytest.mark.action("--show-pattern-matches")
 @pytest.mark.reports
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
+    "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_show_pattern_matches_refuses_an_expression_that_is_none(heron, capsys):
     assert ask(heron, "--show-pattern-matches", "heron (stands") == 2
     printed = capsys.readouterr().out
@@ -144,6 +171,8 @@ def test_show_pattern_matches_refuses_an_expression_that_is_none(heron, capsys):
 
 @pytest.mark.action("--check-result")
 @pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
+    "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_check_result_passes_a_result_as_the_search_wrote_it(heron, opened, work, capsys):
     path = opened(heron, scratch=work / "index").terms("reeds").write(work / "reeds.md")
     assert ask(heron, "--check-result", path) == 0
@@ -169,6 +198,8 @@ def test_check_result_refuses_a_path_that_is_no_file(work, capsys):
 
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
+    "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_the_entry_script_takes_a_flag_reaches_its_action_and_writes_its_whole_result_to_the_file_named(fixtures, work):
     root = project(work / "heron", fixtures, HERON)
     ran, printed = run_entry(root, "--show-term-uses", "heron", "--output", "searches/heron.md")
@@ -178,6 +209,8 @@ def test_the_entry_script_takes_a_flag_reaches_its_action_and_writes_its_whole_r
 
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.reports
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
+    "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_a_search_of_places_naming_no_file_to_write_refuses_and_writes_nothing(heron, capsys):
     before = sorted(p for p in heron.parent.rglob("*") if p.is_file())
     assert search.main(["search", "--show-term-uses", "heron"], root=heron) == 2
@@ -187,6 +220,8 @@ def test_a_search_of_places_naming_no_file_to_write_refuses_and_writes_nothing(h
 
 @pytest.mark.action("--show-snapshot-code")
 @pytest.mark.reports
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
+    "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_an_action_writing_no_result_refuses_a_file_to_write(heron, work, capsys):
     assert ask(heron, "--show-snapshot-code", "--output", work / "code.md") == 2
     assert "writes no result, so it takes no --output" in capsys.readouterr().out and not (work / "code.md").exists()
@@ -194,6 +229,8 @@ def test_an_action_writing_no_result_refuses_a_file_to_write(heron, work, capsys
 
 @pytest.mark.action("--show-pattern-matches")
 @pytest.mark.reports
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
+    "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_the_entry_script_exits_as_its_action_says_and_with_no_traceback(fixtures, work):
     ran, printed = run_entry(project(work / "heron", fixtures, HERON), "--show-pattern-matches", "heron (stands")
     assert ran == 2 and "search-spec-of-record-scope: " in printed and "Traceback" not in printed

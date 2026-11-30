@@ -835,15 +835,39 @@ def block_field_findings(path, text):
     return block_findings(text)
 
 
+def _inline_blocks(text, *, include_indented=False):
+    """Yield the opening line and text of each block in which inline delimiters can pair."""
+    lines = text.split("\n")
+    start = None
+    for i, element in enumerate([*layout.elements(text), None]):
+        code = element is not None and element.kind == layout.CODE_BLOCK
+        if start is not None and (element is None or element.opens or element.kind == layout.TABLE or code):
+            yield start + 1, "\n".join(lines[start:i])
+            start = None
+        if code:
+            if include_indented and not element.fenced:
+                yield i + 1, lines[i]
+        elif element is not None and start is None:
+            start = i
+
+
+def _blank_span(match):
+    """Erase a span's characters while preserving the physical lines of subsequent diagnostics."""
+    return re.sub(r"[^\n]", " ", match.group(0))
+
+
 # @canon-spec specs/methodology/spec-style/markdown.md § Literal Text
 def literal_text_findings(path, text):
-    """No run of two or more backticks opens or closes a code span but a citation's, outside a fenced code block and
-    outside an indented one."""
-    live = strip_fences(text)
-    code = layout.code_lines(live)
-    return [(LITERAL_TEXT, i, "a run of backticks, where literal text opens and closes with one")
-            for i, line in enumerate(live.split("\n"), 1)
-            if "``" in constructs.CITATION.sub(lambda m: "" if _span_fits(m) else m.group(0), line) and (i - 1) not in code]
+    """Report a wide backtick run unless a correctly delimited citation owns it."""
+    if "``" not in text:
+        return []
+    found = []
+    for first, block in _inline_blocks(text):
+        remainder = constructs.CITATION.sub(lambda m: _blank_span(m) if _span_fits(m) else m.group(0), block)
+        for number, line in enumerate(remainder.split("\n"), first):
+            if "``" in line:
+                found.append((LITERAL_TEXT, number, "a run of backticks, where literal text opens and closes with one"))
+    return found
 
 
 def _prose(line):
@@ -908,11 +932,13 @@ def working_file_named_findings(path, text):
 
 # @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
 def loose_section_findings(path, text):
-    """Every section sign sits inside a backtick span: each inline span is set aside, not only one that reads as a
-    citation, since the rule is about the span and not the form."""
-    return [(WRITING_A_CITATION, i, "a § outside a backtick span")
-            for i, line in enumerate(strip_fences(text).split("\n"), 1)
-            if LOOSE_SECTION.search(constructs.CODE_SPAN.sub("", constructs.CITATION.sub("", line)))]
+    """Report each physical line with a section sign outside its inline span."""
+    if "§" not in text:
+        return []
+    return [(WRITING_A_CITATION, number, "a § outside a backtick span")
+            for first, block in _inline_blocks(text, include_indented=True)
+            for number, line in enumerate(reading.SPAN.sub(_blank_span, block).split("\n"), first)
+            if LOOSE_SECTION.search(line)]
 
 
 # @canon-spec specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading
@@ -982,13 +1008,15 @@ def blank_line_findings(path, text, scope):
 
 
 def _citations(text, path):
-    """-> (line number, the citation written, its path, its section, its keyed part, the line) for each citation of a
-    section a file's text holds outside its fenced blocks."""
-    for i, line in enumerate(strip_fences(text).split("\n"), 1):
-        for m in CITATION.finditer(line):
-            cite = m.group(1).strip()
-            if " § " in cite or cite.startswith("§"):
-                yield (i, cite) + tuple(parse_citation(cite, path)) + (line,)
+    """Yield each section citation with its opening line, resolved file, heading and selector."""
+    if "§" not in text:
+        return
+    for first, block in _inline_blocks(text, include_indented=True):
+        for match in CITATION.finditer(block):
+            citation = reading.parse_citation(match.group(1))
+            offset = block.count("\n", 0, match.start())
+            yield (first + offset, citation.written, citation.file or path, citation.path, citation.selector,
+                   block.split("\n")[offset])
 
 
 def _found(path, found):
@@ -2237,11 +2265,20 @@ def direction_candidates(root):
     return out
 
 
-def _span_fits(m):
-    """Whether a citation's span is of one backtick, or of one more than the longest run its text holds."""
-    delim, text = len(m.group(0)) - len(m.group(0).lstrip("`")), m.group(1)
-    runs = [len(r) for r in re.findall(r"`+", text)]
-    return delim == 1 if not runs else delim == max(runs) + 1
+def _span_fits(match):
+    """Only backticks in selected key values can widen a citation's delimiter."""
+    held = match.group(1)
+    delimiter = len(match.group(0)) - len(match.group(0).lstrip("`"))
+    if "`" not in held:
+        return delimiter == 1
+    citation = reading.parse_citation(held)
+    if not citation or not citation.part:
+        return False
+    names = [citation.file, *citation.lineage, *(key for keys, _ in citation.part for key in keys)]
+    if any("`" in name for name in names):
+        return False
+    runs = [len(run) for _, value in citation.part for run in re.findall(r"`+", value)]
+    return bool(runs) and delimiter == max(runs) + 1
 
 
 def skill_candidates(root):

@@ -2,9 +2,11 @@
 moved back where it stood approved or applying, and no design written but that one."""
 import pytest
 
-from design_script_set import DESIGN, NAME, REPORTS, WORKSTACK_READS, acted, design_documents as dd, held, workstack
+from design_script_set import DESIGN, NAME, REPORTS, acted, design_documents as dd, held, workstack
 
-pytestmark = WORKSTACK_READS
+pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide"),
+              pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete"),
+              pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")]
 
 
 def freed(work, fixtures, monkeypatch, key):
@@ -20,12 +22,13 @@ def others(files):
 
 @pytest.mark.action("--free-design")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-workstack.md", "ferry-design-complete-naming-a-gone-design", "ferry-design-abandoned-naming-an-unfinished-design",
-                   "ferry-design-drafted-naming-an-unfinished-design")
 @pytest.mark.parametrize("key, said", [
-    ("ferry-design-complete-naming-a-gone-design", "complete, so it is never written: each design its Depends On Designs names is its history"),
-    ("ferry-design-abandoned-naming-an-unfinished-design", "abandoned, so it is never written"),
-    ("ferry-design-drafted-naming-an-unfinished-design", "its Depends On Designs names no finished or gone design, so nothing is written"),
+    pytest.param(key, said, marks=pytest.mark.reads("design-script-workstack.md", key))
+    for key, said in [
+        ("ferry-design-complete-naming-a-gone-design", "complete, so it is never written: each design its Depends On Designs names is its history"),
+        ("ferry-design-abandoned-naming-an-unfinished-design", "abandoned, so it is never written"),
+        ("ferry-design-drafted-naming-an-unfinished-design", "its Depends On Designs names no finished or gone design, so nothing is written"),
+    ]
 ])
 def test_design_finished_or_naming_none_to_free_it_of_is_left_as_it_stands(fixtures, work, monkeypatch, capsys, key, said):
     root, before, status = freed(work, fixtures, monkeypatch, key)
@@ -34,9 +37,13 @@ def test_design_finished_or_naming_none_to_free_it_of_is_left_as_it_stands(fixtu
 
 @pytest.mark.action("--free-design")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-workstack.md", "ferry-design-not-started-naming-a-complete-design", "ferry-design-entered-naming-a-gone-design")
-@pytest.mark.parametrize("key, named", [("ferry-design-not-started-naming-a-complete-design", "harbor-dredged, finished"),
-                                        ("ferry-design-entered-naming-a-gone-design", "tide-tables-printed, gone")])
+@pytest.mark.parametrize("key, named", [
+    pytest.param(key, named, marks=pytest.mark.reads("design-script-workstack.md", key))
+    for key, named in [
+        ("ferry-design-not-started-naming-a-complete-design", "harbor-dredged, finished"),
+        ("ferry-design-entered-naming-a-gone-design", "tide-tables-printed, gone"),
+    ]
+])
 def test_design_whose_goals_are_not_agreed_is_freed_and_takes_no_entry(fixtures, work, monkeypatch, capsys, key, named):
     root, before, status = freed(work, fixtures, monkeypatch, key)
     out, now = capsys.readouterr().out, (root / DESIGN).read_text(encoding="utf-8")
@@ -48,16 +55,19 @@ def test_design_whose_goals_are_not_agreed_is_freed_and_takes_no_entry(fixtures,
 
 @pytest.mark.action("--free-design")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design", "ferry-design-drafted-naming-a-gone-design")
-@pytest.mark.reads("design-script-workstack.md", "ferry-design-drafted-naming-an-abandoned-design", "ferry-design-waiting-at-its-frame-naming-an-abandoned-design",
-                   "ferry-design-approved-naming-a-complete-design", "ferry-design-applying-naming-a-gone-design")
 @pytest.mark.parametrize("key, cause, moved", [
-    ("ferry-design-drafted-naming-a-complete-design", "harbor-dredged finished", None),
-    ("ferry-design-drafted-naming-an-abandoned-design", "pier-closed finished", None),
-    ("ferry-design-drafted-naming-a-gone-design", "tide-tables-printed gone", None),
-    ("ferry-design-waiting-at-its-frame-naming-an-abandoned-design", "pier-closed finished", None),
-    ("ferry-design-approved-naming-a-complete-design", "harbor-dredged finished", "approved"),
-    ("ferry-design-applying-naming-a-gone-design", "tide-tables-printed gone", "applying"),
+    pytest.param("ferry-design-drafted-naming-a-complete-design", "harbor-dredged finished", None,
+        marks=pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")),
+    pytest.param("ferry-design-drafted-naming-an-abandoned-design", "pier-closed finished", None,
+        marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-drafted-naming-an-abandoned-design")),
+    pytest.param("ferry-design-drafted-naming-a-gone-design", "tide-tables-printed gone", None,
+        marks=pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-gone-design")),
+    pytest.param("ferry-design-waiting-at-its-frame-naming-an-abandoned-design", "pier-closed finished", None,
+        marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-waiting-at-its-frame-naming-an-abandoned-design")),
+    pytest.param("ferry-design-approved-naming-a-complete-design", "harbor-dredged finished", "approved",
+        marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-naming-a-complete-design")),
+    pytest.param("ferry-design-applying-naming-a-gone-design", "tide-tables-printed gone", "applying",
+        marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-applying-naming-a-gone-design")),
 ])
 def test_design_whose_goals_are_agreed_is_freed_and_reassessed(fixtures, work, monkeypatch, capsys, key, cause, moved):
     root, before, status = freed(work, fixtures, monkeypatch, key)
@@ -74,9 +84,10 @@ def test_design_whose_goals_are_agreed_is_freed_and_reassessed(fixtures, work, m
 
 @pytest.mark.action("--free-design")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")
-@pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-naming-a-complete-design")
-@pytest.mark.parametrize("key", ["ferry-design-drafted-naming-a-complete-design", "ferry-design-approved-naming-a-complete-design"])
+@pytest.mark.parametrize("key", [pytest.param("ferry-design-drafted-naming-a-complete-design",
+    marks=pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")),
+    pytest.param("ferry-design-approved-naming-a-complete-design", marks=pytest.mark.reads("design-script-workstack.md",
+    "ferry-design-approved-naming-a-complete-design"))])
 def test_design_freed_holds_its_form(fixtures, work, monkeypatch, capsys, key):
     root, _, status = freed(work, fixtures, monkeypatch, key)
     assert status == 0 and acted(monkeypatch, root, dd.check_design_form, DESIGN) == 0
@@ -85,9 +96,10 @@ def test_design_freed_holds_its_form(fixtures, work, monkeypatch, capsys, key):
 
 @pytest.mark.action("--free-design")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")
-@pytest.mark.reads("design-script-workstack.md", "ferry-design-applying-naming-a-gone-design")
-@pytest.mark.parametrize("key", ["ferry-design-drafted-naming-a-complete-design", "ferry-design-applying-naming-a-gone-design"])
+@pytest.mark.parametrize("key", [pytest.param("ferry-design-drafted-naming-a-complete-design",
+    marks=pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")),
+    pytest.param("ferry-design-applying-naming-a-gone-design", marks=pytest.mark.reads("design-script-workstack.md",
+    "ferry-design-applying-naming-a-gone-design"))])
 def test_design_freed_takes_the_entry_of_its_framing(fixtures, work, monkeypatch, capsys, key):
     root, _, status = freed(work, fixtures, monkeypatch, key)
     assert status == 0 and acted(monkeypatch, root, dd.check_design_names, DESIGN) == 0
@@ -109,8 +121,8 @@ def test_freeing_keeps_each_unfinished_name_and_names_each_other_in_one_cause(fi
 
 @pytest.mark.action("--check-design")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
+@pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")
 def test_no_research_of_an_earlier_major_version_binds_a_freed_design(fixtures, work, monkeypatch, capsys):
     research = REPORTS + "/handed-off-judgment/1.md"
     root = workstack(work, fixtures, {"ferry-design-approved-researched-naming-a-gone-design": DESIGN, "ferry-research-report": research})
@@ -125,8 +137,8 @@ def test_no_research_of_an_earlier_major_version_binds_a_freed_design(fixtures, 
 
 @pytest.mark.action("--free-design")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")
 @pytest.mark.parametrize("at", [".ai/plans/design-specs/archive/%s.md" % NAME, "elsewhere/%s.md" % NAME])
+@pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")
 def test_design_in_no_plans_folder_is_not_freed(fixtures, work, monkeypatch, capsys, at):
     root = workstack(work, fixtures, {"ferry-design-drafted-naming-a-complete-design": at})
     before = held(root)
@@ -171,9 +183,9 @@ def ferry_admission(fixtures, work, monkeypatch, report_key, admission_key, rebu
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward
 @pytest.mark.passes
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-new-timetable")
+@pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "research-taken-up")
 @pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")
-@pytest.mark.reads("design-script-researched.md", "research-taken-up", "direct-ferry-verdict-admission")
-@pytest.mark.reads("design-script-ferry.md", "island-guide", "island-guide-with-new-timetable")
 def test_rebuilt_frame_admits_one_original_verdict_and_detects_changed_evidence(fixtures, work, monkeypatch):
     root, text, plan, area, goal, source, original = ferry_admission(
         fixtures, work, monkeypatch, "research-taken-up", "direct-ferry-verdict-admission")
@@ -191,14 +203,16 @@ def test_rebuilt_frame_admits_one_original_verdict_and_detects_changed_evidence(
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward
 @pytest.mark.reports
-@pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")
-@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched", "search-only-original-ferry-verdict", "direct-original-ferry-verdict",
-                   "direct-ferry-verdict-admission", "ferry-admission-quoting-a-modern-verdict", "ferry-admission-in-source-major")
-@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.parametrize("original,admission,rebuild,reason", [
-    ("search-only-original-ferry-verdict", "direct-ferry-verdict-admission", True, "direct assignment"),
-    ("direct-original-ferry-verdict", "ferry-admission-quoting-a-modern-verdict", True, "Attribution"),
-    ("direct-original-ferry-verdict", "ferry-admission-in-source-major", False, "earlier major"),
+    pytest.param("search-only-original-ferry-verdict", "direct-ferry-verdict-admission", True, "direct assignment",
+        marks=[pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "search-only-original-ferry-verdict"),
+        pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")]),
+    pytest.param("direct-original-ferry-verdict", "ferry-admission-quoting-a-modern-verdict", True, "Attribution",
+        marks=[pytest.mark.reads("design-script-researched.md", "direct-original-ferry-verdict", "ferry-admission-quoting-a-modern-verdict"),
+        pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")]),
+    pytest.param("direct-original-ferry-verdict", "ferry-admission-in-source-major", False, "earlier major",
+        marks=pytest.mark.reads("design-script-researched.md", "direct-original-ferry-verdict", "ferry-admission-in-source-major",
+        "ferry-design-agreed-researched")),
 ])
 def test_ineligible_original_evidence(fixtures, work, monkeypatch, original, admission, rebuild, reason):
     root, text, plan, *_ = ferry_admission(fixtures, work, monkeypatch, original, admission, rebuild)

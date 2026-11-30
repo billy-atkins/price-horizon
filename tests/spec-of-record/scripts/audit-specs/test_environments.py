@@ -5,10 +5,7 @@ import pytest
 from audit_set import messages, scope, spec_checks
 
 pytestmark = [pytest.mark.reads("audit-layered-indexes.md", "index-of-a-layered-harbor-guide", "index-of-the-harbor-application",
-                                "index-of-the-harbor-technical"),
-              pytest.mark.reads("audit-environments.md", "harbor-office-environments", "harbor-office-environments-none-local",
-                                "harbor-office-environment-without-a-kind", "harbor-office-tools-out-of-order",
-                                "harbor-office-tasks-out-of-order")]
+    "index-of-the-harbor-technical")]
 ENVIRONMENTS = "specs/application/technical/environments.md"
 
 
@@ -22,6 +19,7 @@ def harbor(fixtures, key):
 # @canon-spec specs/methodology/spec-placement/environments.md § Environments
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
+@pytest.mark.reads("audit-environments.md", "harbor-office-environments")
 def test_environments_each_of_a_kind_one_local_pass(fixtures):
     held = harbor(fixtures, "harbor-office-environments")
     assert spec_checks.environments_findings(ENVIRONMENTS, held.text_of[ENVIRONMENTS], held) == []
@@ -31,13 +29,13 @@ def test_environments_each_of_a_kind_one_local_pass(fixtures):
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, line, message", [
-    ("harbor-office-environments-none-local", 0, "0 environments are local, not exactly one"),
-    ("harbor-office-environment-without-a-kind", 9,
-     "an environment does not open with a Kind field, on a line of its own, of local, integration, shared or production"),
-    ("harbor-office-tools-out-of-order", 9,
-     "a tools table not headed Tool, Version and Purpose with at least one install column after them"),
-    ("harbor-office-tasks-out-of-order", 9,
-     "a tasks table not headed Task, Command and Does, with Runs On after them where a task needs it"),
+    pytest.param(key, line, message, marks=pytest.mark.reads("audit-environments.md", key))
+    for key, line, message in [
+        ("harbor-office-environments-none-local", 0, "0 environments are local, not exactly one"),
+        ("harbor-office-environment-without-a-kind", 9, "an environment does not open with a Kind field, on a line of its own, of local, integration, shared or production"),
+        ("harbor-office-tools-out-of-order", 9, "a tools table not headed Tool, Version and Purpose with at least one install column after them"),
+        ("harbor-office-tasks-out-of-order", 9, "a tasks table not headed Task, Command and Does, with Runs On after them where a task needs it"),
+    ]
 ])
 def test_an_environment_out_of_its_form_is_reported(fixtures, key, line, message):
     held = harbor(fixtures, key)

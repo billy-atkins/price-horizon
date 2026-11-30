@@ -5,15 +5,15 @@ import pytest
 
 from design_script_set import DESIGN, NAME, acted, committed, design_documents as dd, held, project
 
-pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide")]
 GUIDE = {"island-guide": "docs/guide.md"}
 
 
 @pytest.mark.action("--check-cited-headings")
 @pytest.mark.passes
+@pytest.mark.parametrize("now", [pytest.param("guide-ferry-retitled-beside-a-harbor",
+    marks=pytest.mark.reads("design-script-pages-changed.md", "guide-ferry-retitled-beside-a-harbor")), None])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
-@pytest.mark.reads("design-script-pages-changed.md", "guide-ferry-retitled-beside-a-harbor")
-@pytest.mark.parametrize("now", ["guide-ferry-retitled-beside-a-harbor", None])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_applying_designs_citations_are_read_at_the_last_commit(fixtures, work, monkeypatch, capsys, now):
     root = committed(project(work, fixtures, {**GUIDE, "ferry-design-applying": DESIGN}))
     if now:
@@ -27,6 +27,7 @@ def test_applying_designs_citations_are_read_at_the_last_commit(fixtures, work, 
 @pytest.mark.action("--check-cited-headings")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "harbor-cited-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages-changed.md", "guide-ferry-retitled-beside-a-harbor")
 def test_applying_design_citing_a_heading_its_apply_wrote_is_reported(fixtures, work, monkeypatch, capsys):
     at = ".ai/plans/design-specs/harbor-cited.md"
@@ -39,15 +40,17 @@ def test_applying_design_citing_a_heading_its_apply_wrote_is_reported(fixtures, 
 
 @pytest.mark.action("--check-changed-files")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides",
-                   "ferry-design-applying-to-the-guide-and-the-tides-noting-a-user-edit")
-@pytest.mark.reads("design-script-pages.md", "spring-tides-page", "notes-citing-nothing")
-@pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry")
 @pytest.mark.parametrize("design, beside, marked", [
-    ("ferry-design-applying-to-the-guide-and-the-tides", {}, None),
-    ("ferry-design-applying-to-the-guide-and-the-tides-noting-a-user-edit", {"notes-citing-nothing": "docs/notes.md"},
-     "docs/notes.md\n  changed outside the Target, the user's edit"),
+    pytest.param("ferry-design-applying-to-the-guide-and-the-tides", {}, None, marks=pytest.mark.reads("design-script-designs.md",
+        "ferry-design-applying-to-the-guide-and-the-tides")),
+    pytest.param("ferry-design-applying-to-the-guide-and-the-tides-noting-a-user-edit", {"notes-citing-nothing": "docs/notes.md"},
+     "docs/notes.md\n  changed outside the Target, the user's edit", marks=[pytest.mark.reads("design-script-designs.md",
+         "ferry-design-applying-to-the-guide-and-the-tides-noting-a-user-edit"), pytest.mark.reads("design-script-pages.md",
+         "notes-citing-nothing")]),
 ])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry")
+@pytest.mark.reads("design-script-pages.md", "spring-tides-page")
 def test_files_changed_within_the_target_or_named_by_the_log_pass(fixtures, work, monkeypatch, capsys, design, beside, marked):
     root = committed(project(work, fixtures, {**GUIDE, design: DESIGN}))
     project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md", "spring-tides-page": "docs/tides/spring.md", **beside})
@@ -59,6 +62,7 @@ def test_files_changed_within_the_target_or_named_by_the_log_pass(fixtures, work
 @pytest.mark.action("--check-changed-files")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")
 def test_file_changed_outside_the_target_that_no_entry_names_is_reported(fixtures, work, monkeypatch, capsys):
     root = committed(project(work, fixtures, {**GUIDE, "ferry-design-applying-to-the-guide-and-the-tides": DESIGN}))
@@ -70,8 +74,14 @@ def test_file_changed_outside_the_target_that_no_entry_names_is_reported(fixture
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-audit-bypassed", "ferry-design-applying-its-audit-run")
-@pytest.mark.parametrize("design", ["ferry-design-applying-its-audit-bypassed", "ferry-design-applying-its-audit-run"])
+@pytest.mark.parametrize("design", [
+    pytest.param(design, marks=pytest.mark.reads("design-script-designs.md", design))
+    for design in [
+        "ferry-design-applying-its-audit-bypassed",
+        "ferry-design-applying-its-audit-run",
+    ]
+])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_audit_run_or_bypassed_since_the_apply_passes(fixtures, work, monkeypatch, capsys, design):
     assert acted(monkeypatch, project(work, fixtures, {**GUIDE, design: DESIGN}), dd.check_audits, DESIGN) == 0
     assert "== check-audits %s\n0 problems" % NAME in capsys.readouterr().out
@@ -80,8 +90,14 @@ def test_audit_run_or_bypassed_since_the_apply_passes(fixtures, work, monkeypatc
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-designs.md", "ferry-design-applying", "ferry-design-applying-again-after-its-audit-bypassed")
-@pytest.mark.parametrize("design", ["ferry-design-applying", "ferry-design-applying-again-after-its-audit-bypassed"])
+@pytest.mark.parametrize("design", [
+    pytest.param(design, marks=pytest.mark.reads("design-script-designs.md", design))
+    for design in [
+        "ferry-design-applying",
+        "ferry-design-applying-again-after-its-audit-bypassed",
+    ]
+])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_audit_owed_since_the_last_apply_is_reported(fixtures, work, monkeypatch, capsys, design):
     assert acted(monkeypatch, project(work, fixtures, {**GUIDE, design: DESIGN}), dd.check_audits, DESIGN) == 1
     assert "neither run nor bypassed since the last apply entry: the specs audit" in capsys.readouterr().out
@@ -89,18 +105,21 @@ def test_audit_owed_since_the_last_apply_is_reported(fixtures, work, monkeypatch
 
 @pytest.mark.action("--show-refactor-and-refine-of-existing-specs")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-pages.md", "birds-spec", "birds-spec-carrying-links")
-@pytest.mark.reads("design-script-pages-changed.md", "birds-spec-repeating-the-heron", "birds-spec-carrying-links-and-a-crane",
-                   "birds-spec-carrying-links-its-egret-at-dusk")
 @pytest.mark.parametrize("then, now, counted, lines", [
-    ("birds-spec", "birds-spec-repeating-the-heron", "1 repeated, 1 lost, 1 new",
+    pytest.param("birds-spec", "birds-spec-repeating-the-heron", "1 repeated, 1 lost, 1 new",
      ["repeated   The heron stands in the reeds at dusk and waits.\n           in specs/birds.md",
-      "lost       The egret wades the shallows at first light alone.\n", "new        A crane flies over.\n"]),
-    ("birds-spec-carrying-links", None, "0 repeated, 0 lost, 0 new", []),
-    ("birds-spec-carrying-links", "birds-spec-carrying-links-and-a-crane", "0 repeated, 0 lost, 1 new",
-     ["new        A crane flies over.\n           in specs/birds.md"]),
-    ("birds-spec-carrying-links", "birds-spec-carrying-links-its-egret-at-dusk", "0 repeated, 1 lost, 2 new",
-     ["lost       The egret wades the shallows at first light, far from the reeds of `specs/birds.md § The Heron`."]),
+      "lost       The egret wades the shallows at first light alone.\n", "new        A crane flies over.\n"],
+          marks=[pytest.mark.reads("design-script-pages-changed.md", "birds-spec-repeating-the-heron"),
+          pytest.mark.reads("design-script-pages.md", "birds-spec")]),
+    pytest.param("birds-spec-carrying-links", None, "0 repeated, 0 lost, 0 new", [], marks=pytest.mark.reads("design-script-pages.md",
+        "birds-spec-carrying-links")),
+    pytest.param("birds-spec-carrying-links", "birds-spec-carrying-links-and-a-crane", "0 repeated, 0 lost, 1 new",
+     ["new        A crane flies over.\n           in specs/birds.md"], marks=[pytest.mark.reads("design-script-pages-changed.md",
+         "birds-spec-carrying-links-and-a-crane"), pytest.mark.reads("design-script-pages.md", "birds-spec-carrying-links")]),
+    pytest.param("birds-spec-carrying-links", "birds-spec-carrying-links-its-egret-at-dusk", "0 repeated, 1 lost, 2 new",
+     ["lost       The egret wades the shallows at first light, far from the reeds of `specs/birds.md § The Heron`."],
+         marks=[pytest.mark.reads("design-script-pages-changed.md", "birds-spec-carrying-links-its-egret-at-dusk"),
+         pytest.mark.reads("design-script-pages.md", "birds-spec-carrying-links")]),
 ])
 def test_refactor_and_refine_shows_each_line_repeated_lost_and_new(fixtures, work, monkeypatch, capsys, then, now, counted, lines):
     root = committed(project(work, fixtures, {then: "specs/birds.md"}))
@@ -118,6 +137,7 @@ def test_refactor_and_refine_shows_each_line_repeated_lost_and_new(fixtures, wor
     (True, "no-such-commit", "no such commit: no-such-commit"),
     (False, "HEAD", "run it from the repository's root"),
 ])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_refactor_and_refine_refuses_what_it_cannot_read(fixtures, work, monkeypatch, capsys, versioned, baseline, said):
     root = project(work, fixtures, GUIDE)
     if versioned:
@@ -128,6 +148,7 @@ def test_refactor_and_refine_refuses_what_it_cannot_read(fixtures, work, monkeyp
 
 @pytest.mark.action("--refresh-links")
 @pytest.mark.reports
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages.md", "notes-citing-the-ferry")
 def test_link_a_citation_lacks_is_written(fixtures, work, monkeypatch, capsys):
     root = project(work, fixtures, {**GUIDE, "notes-citing-the-ferry": "docs/notes.md"})
@@ -138,6 +159,7 @@ def test_link_a_citation_lacks_is_written(fixtures, work, monkeypatch, capsys):
 
 @pytest.mark.action("--refresh-links")
 @pytest.mark.passes
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages-changed.md", "notes-citing-the-ferry-by-its-link")
 def test_current_links_are_left(fixtures, work, monkeypatch, capsys):
     root = project(work, fixtures, {**GUIDE, "notes-citing-the-ferry-by-its-link": "docs/notes.md"})
@@ -168,6 +190,7 @@ def test_construct_out_of_its_form_is_reported(fixtures, work, monkeypatch, caps
 @pytest.mark.action("--check-constructs")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_design_document_is_refused_by_the_construct_checks(fixtures, work, monkeypatch, capsys):
     root = project(work, fixtures, {**GUIDE, "ferry-design-drafted": DESIGN})
     assert acted(monkeypatch, root, dd.check_constructs, DESIGN) == 2

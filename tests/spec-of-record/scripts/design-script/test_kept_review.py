@@ -6,11 +6,14 @@ guide, with the guide's set of kept tests and its own runner, all written as fix
 changed."""
 import pytest
 
-from design_script_set import (DESIGN, GUIDE_SET, KEPT_FIXTURES, KEPT_RUN, KEPT_SET_READS, NAME, REPORTS, acted, committed, design_documents as dd, held,
+from design_script_set import (DESIGN, GUIDE_SET, KEPT_FIXTURES, KEPT_RUN, NAME, REPORTS, acted, committed, design_documents as dd, held,
                                kept_set, project)
 
-pytestmark = list(KEPT_SET_READS) + [pytest.mark.reads("design-script-ferry.md", "island-guide"),
-                                     pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry")]
+pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide"),
+              pytest.mark.reads("design-script-kept-runs.md", "kept-runner-conftest", "kept-runner-settings"),
+              pytest.mark.reads("design-script-kept-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest",
+                  "index-listing-one-file"),
+              pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry")]
 SELF = REPORTS + "/self-review/1.md"
 COMPARISON = GUIDE_SET + "/comparison.py"
 OTHER_DESIGN = ".ai/plans/design-specs/other-design.md"
@@ -45,10 +48,10 @@ def stamped(monkeypatch, root, skill="design-specs"):
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-tests-pass-at-the-self-review]
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests")
-@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
-@pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
 @pytest.mark.parametrize("skill", ["design-specs", "implement-specs"])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
 def test_report_is_stamped_where_the_kept_tests_pass_their_output_and_the_works_in_it(fixtures, work, monkeypatch, skill):
     code, text = stamped(monkeypatch, applied(work, fixtures, skill=skill), skill)
     assert code == 0 and dd.report_stamp(text) is not None
@@ -60,8 +63,8 @@ def test_report_is_stamped_where_the_kept_tests_pass_their_output_and_the_works_
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-tests-pass-at-the-self-review]
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-kept-runs.md", "guide-set-tests-one-failing")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-kept-runs.md", "guide-set-tests-one-failing")
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
 def test_report_is_not_stamped_where_a_kept_test_fails_the_tests_result_in_it(fixtures, work, monkeypatch, capsys):
     root = applied(work, fixtures, tests="guide-set-tests-one-failing")
@@ -76,15 +79,17 @@ def test_report_is_not_stamped_where_a_kept_test_fails_the_tests_result_in_it(fi
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-tests-pass-at-the-self-review]
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests")
-@pytest.mark.reads("design-script-kept-runs.md", "guide-set-tests-holding-no-test-where-it-reports")
+@pytest.mark.parametrize("tests, after, said", [
+    pytest.param("guide-set-tests-holding-no-test-where-it-reports", {},
+        "the action --show-guide of guide is held by no kept test where it reports", marks=pytest.mark.reads("design-script-kept-runs.md",
+        "guide-set-tests-holding-no-test-where-it-reports")),
+    pytest.param("guide-set-tests", {"notes-citing-nothing": KEPT_FIXTURES + "/notes/agents.md"},
+        KEPT_FIXTURES + "/notes/agents.md carries the name of an agent instructions file",
+        marks=[pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests"), pytest.mark.reads("design-script-pages.md",
+        "notes-citing-nothing")]),
+])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
-@pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")
-@pytest.mark.parametrize("tests, after, said", [
-    ("guide-set-tests-holding-no-test-where-it-reports", {}, "the action --show-guide of guide is held by no kept test where it reports"),
-    ("guide-set-tests", {"notes-citing-nothing": KEPT_FIXTURES + "/notes/agents.md"}, KEPT_FIXTURES + "/notes/agents.md carries the name of an agent instructions file"),
-])
 def test_report_is_not_stamped_where_a_check_made_with_the_run_reports(fixtures, work, monkeypatch, capsys, tests, after, said):
     code, text = stamped(monkeypatch, applied(work, fixtures, tests=tests, after=after))
     assert code == 1 and "%s: %s" % (SELF, said) in capsys.readouterr().out and dd.report_stamp(text) is None
@@ -92,10 +97,10 @@ def test_report_is_not_stamped_where_a_check_made_with_the_run_reports(fixtures,
 
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-kept-runs.md", "guide-set-tests-one-failing")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
-@pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
+@pytest.mark.reads("design-script-kept-runs.md", "guide-set-tests-one-failing")
 @pytest.mark.reads("design-script-pages.md", "spring-tides-page")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
 def test_no_kept_test_is_run_where_the_designs_changes_hold_no_file_of_a_script(fixtures, work, monkeypatch):
     root = applied(work, fixtures, tests="guide-set-tests-one-failing", design="ferry-design-applying-to-the-guide-and-the-tides",
                    after={"island-guide": "docs/guide.md", "spring-tides-page": "docs/tides/spring.md"})
@@ -105,8 +110,8 @@ def test_no_kept_test_is_run_where_the_designs_changes_hold_no_file_of_a_script(
 
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-kept-runs.md", "guide-set-tests-one-failing")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-kept-runs.md", "guide-set-tests-one-failing")
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
 def test_self_review_before_the_apply_runs_no_kept_test(fixtures, work, monkeypatch):
     root = applied(work, fixtures, tests="guide-set-tests-one-failing", design="ferry-design-drafted", report="ferry-self-review-before-approval")
@@ -116,8 +121,8 @@ def test_self_review_before_the_apply_runs_no_kept_test(fixtures, work, monkeypa
 
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-kept-runs.md", "guide-set-tests-one-failing")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-kept-runs.md", "guide-set-tests-one-failing")
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
 def test_report_checked_apart_runs_no_kept_test_and_writes_nothing(fixtures, work, monkeypatch, capsys):
     root = applied(work, fixtures, tests="guide-set-tests-one-failing")
@@ -132,15 +137,16 @@ def test_report_checked_apart_runs_no_kept_test_and_writes_nothing(fixtures, wor
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.passes
 @pytest.mark.reports
-@pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests", "comparison-listing-one-design")
-@pytest.mark.reads("design-script-kept-runs.md", "ferry-self-review-report-judging-the-other-design", "ferry-self-review-report-judging-its-own-design")
-@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
-@pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
 @pytest.mark.parametrize("report, said", [
-    ("ferry-self-review-report", "no Builder Check of differential test, which is required of it"),
-    ("ferry-self-review-report-judging-its-own-design", "its Builder Checks of differential test leave out `%s`" % OTHER_DESIGN),
-    ("ferry-self-review-report-judging-the-other-design", None),
+    pytest.param("ferry-self-review-report", "no Builder Check of differential test, which is required of it",
+        marks=pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")),
+    pytest.param("ferry-self-review-report-judging-its-own-design", "its Builder Checks of differential test leave out `%s`" % OTHER_DESIGN,
+        marks=pytest.mark.reads("design-script-kept-runs.md", "ferry-self-review-report-judging-its-own-design")),
+    pytest.param("ferry-self-review-report-judging-the-other-design", None, marks=pytest.mark.reads("design-script-kept-runs.md",
+        "ferry-self-review-report-judging-the-other-design")),
 ])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-kept-sets.md", "comparison-listing-one-design", "guide-set-tests")
 def test_self_review_judges_each_design_the_kept_comparison_lists(fixtures, work, monkeypatch, capsys, report, said):
     root = applied(work, fixtures, before={"comparison-listing-one-design": COMPARISON}, report=report)
     code, text = stamped(monkeypatch, root)
@@ -152,14 +158,16 @@ def test_self_review_judges_each_design_the_kept_comparison_lists(fixtures, work
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.passes
 @pytest.mark.reports
-@pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests")
-@pytest.mark.reads("design-script-kept-runs.md", "comparison-that-cannot-be-made", "comparison-listing-no-design")
-@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
-@pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
 @pytest.mark.parametrize("comparison, code, said", [
-    ("comparison-that-cannot-be-made", 1, "%s could not be made, exit 2" % COMPARISON),
-    ("comparison-listing-no-design", 0, "0 designs read differently, of 1"),
+    pytest.param(comparison, code, said, marks=pytest.mark.reads("design-script-kept-runs.md", comparison))
+    for comparison, code, said in [
+        ("comparison-that-cannot-be-made", 1, "%s could not be made, exit 2" % COMPARISON),
+        ("comparison-listing-no-design", 0, "0 designs read differently, of 1"),
+    ]
 ])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
 def test_comparison_made_or_not_is_written_and_asks_no_judgment_where_it_lists_none(fixtures, work, monkeypatch, capsys, comparison, code, said):
     got, text = stamped(monkeypatch, applied(work, fixtures, before={comparison: COMPARISON}))
     assert got == code and said in (capsys.readouterr().out if code else text)

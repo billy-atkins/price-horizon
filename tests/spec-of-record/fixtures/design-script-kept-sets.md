@@ -206,3 +206,33 @@
       # the hours, as specs/methodology/tides.md has them read
       HIGH = "high"
       ```
+
+  - **Fixture:** test-reporting-its-console \
+    **Holds:** a pytest case that checks its console and starts a second Python process to report the console it inherited \
+    **Snippet:**
+
+      ```python
+      import os
+      import subprocess
+      import sys
+
+      def console():
+          if os.name != "nt":
+              return "ready"
+          import ctypes
+          from ctypes import wintypes
+          get = ctypes.windll.kernel32.GetConsoleWindow
+          get.restype = wintypes.HWND
+          visible = ctypes.windll.user32.IsWindowVisible
+          visible.argtypes = [wintypes.HWND]
+          window = get()
+          assert window and not visible(window)
+          return str(window)
+
+      def test_child_console():
+          child = subprocess.run([sys.executable, __file__], capture_output=True, text=True, check=True)
+          assert child.stdout.strip() == console()
+
+      if __name__ == "__main__":
+          print(console())
+      ```

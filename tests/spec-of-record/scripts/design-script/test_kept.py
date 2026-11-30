@@ -8,10 +8,9 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
-from design_script_set import (GUIDE_SET, GUIDE_TESTS, KEPT, KEPT_FIXTURES, KEPT_RUN, KEPT_SET_READS, acted, committed, design_documents as dd,
+from design_script_set import (GUIDE_SET, GUIDE_TESTS, KEPT, KEPT_FIXTURES, KEPT_RUN, acted, committed, design_documents as dd,
                                held, kept_set, project, spec_text)
 
-pytestmark = list(KEPT_SET_READS)
 TIDES = {"tides-script": "tools/tides.py", "tides-set-conftest": KEPT + "/scripts/tides/conftest.py",
          "tides-set-tests": KEPT + "/scripts/tides/test_tides.py"}
 COMPARISON = GUIDE_SET + "/comparison.py"
@@ -27,7 +26,6 @@ def ran_for(output):
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-tests-pass-at-the-self-review]
 @pytest.mark.action("--check-kept-tests")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests", "tides-script", "tides-set-conftest", "tides-set-tests")
 @pytest.mark.parametrize("changed, run", [
     (["docs/guide.md"], {"guide": "docs/guide.md"}),
     (["tools/tides.py", "docs/notes.md"], {"tides": "tools/tides.py"}),
@@ -36,6 +34,9 @@ def ran_for(output):
     ([KEPT + "/pytest.ini"], {"guide": KEPT + "/pytest.ini", "tides": KEPT + "/pytest.ini"}),
     ([KEPT_FIXTURES + "/index.md"], {}),
 ])
+@pytest.mark.reads("design-script-kept-runs.md", "kept-runner-conftest", "kept-runner-settings")
+@pytest.mark.reads("design-script-kept-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "guide-set-tests",
+    "index-listing-one-file", "tides-script", "tides-set-conftest", "tides-set-tests")
 def test_tests_of_each_script_a_change_holds_a_file_of_are_run_and_no_others(fixtures, work, changed, run):
     output, problems, listed = dd.kept_tests_run(kept_set(work, fixtures, TIDES), changed)
     assert problems == [] and listed is None
@@ -46,12 +47,14 @@ def test_tests_of_each_script_a_change_holds_a_file_of_are_run_and_no_others(fix
 
 @pytest.mark.action("--check-kept-tests")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests")
-@pytest.mark.reads("audit-skill-registry.md", "registry-of-one-skill")
 @pytest.mark.parametrize("changed, said", [
     (["docs/notes.md", ".ai/skills/bake-bread/scripts/bake-bread.py"], "no set of kept tests names .ai/skills/bake-bread/scripts/bake-bread.py\n"),
     (["docs/notes.md"], "no changed file is a file of a script holding kept tests\n"),
 ])
+@pytest.mark.reads("audit-skill-registry.md", "registry-of-one-skill")
+@pytest.mark.reads("design-script-kept-runs.md", "kept-runner-conftest", "kept-runner-settings")
+@pytest.mark.reads("design-script-kept-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "guide-set-tests",
+    "index-listing-one-file")
 def test_change_holding_no_file_of_a_set_runs_no_test_and_says_so(fixtures, work, changed, said):
     root = kept_set(work, fixtures, {"registry-of-one-skill": "specs/methodology/skills/registered-skills.md"})
     output, problems, _ = dd.kept_tests_run(root, changed)
@@ -61,7 +64,8 @@ def test_change_holding_no_file_of_a_set_runs_no_test_and_says_so(fixtures, work
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-tests-pass-at-the-self-review]
 @pytest.mark.action("--check-kept-tests")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-kept-runs.md", "guide-set-tests-one-failing")
+@pytest.mark.reads("design-script-kept-runs.md", "guide-set-tests-one-failing", "kept-runner-conftest", "kept-runner-settings")
+@pytest.mark.reads("design-script-kept-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "index-listing-one-file")
 def test_failing_test_is_named_with_what_it_reported_from_the_report(fixtures, work):
     output, problems, _ = dd.kept_tests_run(kept_set(work, fixtures, tests="guide-set-tests-one-failing"), ["docs/guide.md"])
     assert "  2 tests, 1 failed\n  FAILED %s\n" % FAILED in output and "two and two make four" in output
@@ -72,16 +76,18 @@ def test_failing_test_is_named_with_what_it_reported_from_the_report(fixtures, w
 @pytest.mark.action("--check-kept-tests")
 @pytest.mark.passes
 @pytest.mark.reports
-@pytest.mark.reads("design-script-kept-runs.md", "guide-set-tests-one-failing")
-@pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests")
-@pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.reads("design-script-pages.md", "walkers-notes")
 @pytest.mark.parametrize("changes, code, said", [
     ({}, 0, "== check-kept-tests, over 0 changed files\n"),
-    ({"walkers-notes": ".ai/tmp/notes.md"}, 0, "== check-kept-tests, over 0 changed files\n"),
-    ({"island-guide": "docs/guide.md"}, 1, "the kept tests of guide, run for docs/guide.md\n"),
-    ({"island-guide": "docs/guide.md", "guide-set-tests": GUIDE_TESTS}, 0, "the kept tests of guide, run for docs/guide.md, %s\n" % GUIDE_TESTS),
+    pytest.param({"walkers-notes": ".ai/tmp/notes.md"}, 0, "== check-kept-tests, over 0 changed files\n",
+        marks=pytest.mark.reads("design-script-pages.md", "walkers-notes")),
+    pytest.param({"island-guide": "docs/guide.md"}, 1, "the kept tests of guide, run for docs/guide.md\n",
+        marks=pytest.mark.reads("design-script-ferry.md", "island-guide")),
+    pytest.param({"island-guide": "docs/guide.md", "guide-set-tests": GUIDE_TESTS}, 0,
+        "the kept tests of guide, run for docs/guide.md, %s\n" % GUIDE_TESTS, marks=[pytest.mark.reads("design-script-ferry.md",
+        "island-guide"), pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests")]),
 ])
+@pytest.mark.reads("design-script-kept-runs.md", "guide-set-tests-one-failing", "kept-runner-conftest", "kept-runner-settings")
+@pytest.mark.reads("design-script-kept-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "index-listing-one-file")
 def test_given_no_file_the_files_changed_against_the_last_commit_are_read_the_working_files_aside(fixtures, work, monkeypatch, capsys, changes, code, said):
     root = committed(kept_set(work, fixtures, tests="guide-set-tests-one-failing"))
     project(work, fixtures, changes)
@@ -92,11 +98,16 @@ def test_given_no_file_the_files_changed_against_the_last_commit_are_read_the_wo
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-test-results-read-from-the-report]
 @pytest.mark.action("--check-kept-tests")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests", "test-ending-its-process", "test-recording-a-property")
 @pytest.mark.parametrize("more, said", [
-    ("test-ending-its-process", "the run left no report at report.xml, exit 3"),
-    ("test-recording-a-property", "the run's report is out of the registered schema: testcase holds properties, which the schema does not declare within it, exit 0"),
+    pytest.param(more, said, marks=pytest.mark.reads("design-script-kept-sets.md", more))
+    for more, said in [
+        ("test-ending-its-process", "the run left no report at report.xml, exit 3"),
+        ("test-recording-a-property", "the run's report is out of the registered schema: testcase holds properties, which the schema does not declare within it, exit 0"),
+    ]
 ])
+@pytest.mark.reads("design-script-kept-runs.md", "kept-runner-conftest", "kept-runner-settings")
+@pytest.mark.reads("design-script-kept-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "guide-set-tests",
+    "index-listing-one-file")
 def test_file_whose_run_leaves_no_report_in_the_schema_could_not_be_run(fixtures, work, more, said):
     root = kept_set(work, fixtures, {more: GUIDE_SET + "/test_more.py"})
     output, problems, _ = dd.kept_tests_run(root, ["docs/guide.md"])
@@ -107,7 +118,8 @@ def test_file_whose_run_leaves_no_report_in_the_schema_could_not_be_run(fixtures
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-test-results-read-from-the-report]
 @pytest.mark.action("--check-kept-tests")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-kept-runs.md", "guide-set-tests-one-failing")
+@pytest.mark.reads("design-script-kept-runs.md", "guide-set-tests-one-failing", "kept-runner-conftest", "kept-runner-settings")
+@pytest.mark.reads("design-script-kept-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "index-listing-one-file")
 def test_run_leaves_one_report_in_the_registered_schema_holding_each_test_with_its_time(fixtures, work):
     root = kept_set(work, fixtures, tests="guide-set-tests-one-failing")
     dd.kept_tests_run(root, ["docs/guide.md"])
@@ -119,10 +131,11 @@ def test_run_leaves_one_report_in_the_registered_schema_holding_each_test_with_i
 
 @pytest.mark.action("--check-kept-tests")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-kept-runs.md", "guide-set-tests-one-failing")
-@pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests")
+@pytest.mark.parametrize("tests", [pytest.param("guide-set-tests", marks=pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests")),
+    pytest.param("guide-set-tests-one-failing", marks=pytest.mark.reads("design-script-kept-runs.md", "guide-set-tests-one-failing"))])
+@pytest.mark.reads("design-script-kept-runs.md", "kept-runner-conftest", "kept-runner-settings")
+@pytest.mark.reads("design-script-kept-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "index-listing-one-file")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
-@pytest.mark.parametrize("tests", ["guide-set-tests", "guide-set-tests-one-failing"])
 def test_run_writes_within_its_folder_and_leaves_its_report_there_alone(fixtures, work, tests):
     # what a run cut off left in the run's folder, which the next run clears as it starts
     root = kept_set(work, fixtures, {"walkers-notes": KEPT_RUN + "/work/cut-off/notes.md"}, tests=tests)
@@ -134,7 +147,9 @@ def test_run_writes_within_its_folder_and_leaves_its_report_there_alone(fixtures
 
 @pytest.mark.action("--check-kept-tests")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests", "comparison-listing-one-design")
+@pytest.mark.reads("design-script-kept-runs.md", "kept-runner-conftest", "kept-runner-settings")
+@pytest.mark.reads("design-script-kept-sets.md", "comparison-listing-one-design", "fixture-file-of-one-line", "guide-script",
+    "guide-set-conftest", "guide-set-tests", "index-listing-one-file")
 def test_comparison_is_run_beside_the_tests_and_fails_nothing_for_what_it_lists(fixtures, work, monkeypatch, capsys):
     root = kept_set(work, fixtures, {"comparison-listing-one-design": COMPARISON})
     assert acted(monkeypatch, root, dd.check_kept_tests, ["tools/guide.py"]) == 0
@@ -145,8 +160,10 @@ def test_comparison_is_run_beside_the_tests_and_fails_nothing_for_what_it_lists(
 
 @pytest.mark.action("--check-kept-tests")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests", "comparison-listing-one-design", "tides-script", "tides-set-conftest", "tides-set-tests")
 @pytest.mark.parametrize("changed, listed", [(["tools/guide.py"], [OTHER_DESIGN]), (["tools/tides.py"], None)])
+@pytest.mark.reads("design-script-kept-runs.md", "kept-runner-conftest", "kept-runner-settings")
+@pytest.mark.reads("design-script-kept-sets.md", "comparison-listing-one-design", "fixture-file-of-one-line", "guide-script",
+    "guide-set-conftest", "guide-set-tests", "index-listing-one-file", "tides-script", "tides-set-conftest", "tides-set-tests")
 def test_comparison_is_run_where_a_file_of_its_script_changed_and_lists_its_designs(fixtures, work, changed, listed):
     root = kept_set(work, fixtures, dict(TIDES, **{"comparison-listing-one-design": COMPARISON}))
     output, problems, got = dd.kept_tests_run(root, changed)
@@ -155,8 +172,9 @@ def test_comparison_is_run_where_a_file_of_its_script_changed_and_lists_its_desi
 
 @pytest.mark.action("--check-kept-tests")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests")
-@pytest.mark.reads("design-script-kept-runs.md", "comparison-that-cannot-be-made")
+@pytest.mark.reads("design-script-kept-runs.md", "comparison-that-cannot-be-made", "kept-runner-conftest", "kept-runner-settings")
+@pytest.mark.reads("design-script-kept-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "guide-set-tests",
+    "index-listing-one-file")
 def test_comparison_that_cannot_be_made_is_reported(fixtures, work):
     root = kept_set(work, fixtures, {"comparison-that-cannot-be-made": COMPARISON})
     _, problems, listed = dd.kept_tests_run(root, ["tools/guide.py"])
@@ -165,15 +183,21 @@ def test_comparison_that_cannot_be_made_is_reported(fixtures, work):
 
 @pytest.mark.action("--check-kept-tests")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests", "test-standing-in")
-@pytest.mark.reads("design-script-kept-runs.md", "ledger-set-conftest-naming-its-code-as-one-path", "tests-file-holding-no-test", "tests-file-of-no-python")
 @pytest.mark.parametrize("placed, left_out, said", [
-    ({"ledger-set-conftest-naming-its-code-as-one-path": KEPT + "/scripts/ledger/conftest.py", "test-standing-in": KEPT + "/scripts/ledger/test_ledger.py"}, (),
-     KEPT + "/scripts/ledger cannot be run: its conftest.py names no SCRIPT_FILES as a tuple of paths at its top level"),
+    pytest.param({"ledger-set-conftest-naming-its-code-as-one-path": KEPT + "/scripts/ledger/conftest.py", "test-standing-in": KEPT + "/scripts/ledger/test_ledger.py"}, (),
+     KEPT + "/scripts/ledger cannot be run: its conftest.py names no SCRIPT_FILES as a tuple of paths at its top level",
+         marks=[pytest.mark.reads("design-script-kept-runs.md", "ledger-set-conftest-naming-its-code-as-one-path"),
+         pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests", "test-standing-in")]),
     ({}, ("guide-set-tests",), GUIDE_SET + " holds no file of tests"),
-    ({"tests-file-holding-no-test": GUIDE_SET + "/test_none.py"}, (), GUIDE_SET + "/test_none.py holds no test the runner finds"),
-    ({"tests-file-of-no-python": GUIDE_SET + "/test_broken.py"}, (), "the runner could not find the kept tests, exit 2"),
+    pytest.param({"tests-file-holding-no-test": GUIDE_SET + "/test_none.py"}, (), GUIDE_SET + "/test_none.py holds no test the runner finds",
+        marks=[pytest.mark.reads("design-script-kept-runs.md", "tests-file-holding-no-test"), pytest.mark.reads("design-script-kept-sets.md",
+        "guide-set-tests")]),
+    pytest.param({"tests-file-of-no-python": GUIDE_SET + "/test_broken.py"}, (), "the runner could not find the kept tests, exit 2",
+        marks=[pytest.mark.reads("design-script-kept-runs.md", "tests-file-of-no-python"), pytest.mark.reads("design-script-kept-sets.md",
+        "guide-set-tests")]),
 ])
+@pytest.mark.reads("design-script-kept-runs.md", "kept-runner-conftest", "kept-runner-settings")
+@pytest.mark.reads("design-script-kept-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "index-listing-one-file")
 def test_set_that_cannot_be_run_is_reported(fixtures, work, placed, left_out, said):
     _, problems, _ = dd.kept_tests_run(kept_set(work, fixtures, placed, left_out=left_out), ["docs/guide.md"])
     assert [msg for rule, msg in problems if rule == dd.KEPT_TESTS_RULE and msg.startswith(said)]
@@ -181,7 +205,9 @@ def test_set_that_cannot_be_run_is_reported(fixtures, work, placed, left_out, sa
 
 @pytest.mark.action("--check-kept-tests")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests", "comparison-listing-one-design")
+@pytest.mark.reads("design-script-kept-runs.md", "kept-runner-conftest", "kept-runner-settings")
+@pytest.mark.reads("design-script-kept-sets.md", "comparison-listing-one-design", "fixture-file-of-one-line", "guide-script",
+    "guide-set-conftest", "guide-set-tests", "index-listing-one-file")
 def test_set_is_read_from_its_files_never_run(fixtures, work):
     root = kept_set(work, fixtures, {"comparison-listing-one-design": COMPARISON})
     assert dd.kept_scripts(root) == [{"script": "guide", "folder": GUIDE_SET, "files": ("tools/guide.py", "docs/guide.md"), "actions_in": "tools/guide.py",
@@ -191,8 +217,9 @@ def test_set_is_read_from_its_files_never_run(fixtures, work):
 
 @pytest.mark.action("--check-kept-tests")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests", "test-standing-in")
-@pytest.mark.reads("design-script-kept-runs.md", "ledger-set-conftest-naming-its-code-as-one-path")
+@pytest.mark.reads("design-script-kept-runs.md", "kept-runner-conftest", "kept-runner-settings", "ledger-set-conftest-naming-its-code-as-one-path")
+@pytest.mark.reads("design-script-kept-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "guide-set-tests",
+    "index-listing-one-file", "test-standing-in")
 def test_set_naming_its_code_as_one_path_cannot_be_read(fixtures, work):
     root = kept_set(work, fixtures, {"ledger-set-conftest-naming-its-code-as-one-path": KEPT + "/scripts/ledger/conftest.py",
                                      "test-standing-in": KEPT + "/scripts/ledger/test_ledger.py"})
@@ -202,7 +229,9 @@ def test_set_naming_its_code_as_one_path_cannot_be_read(fixtures, work):
 
 @pytest.mark.action("--check-kept-tests")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests", "comparison-listing-one-design")
+@pytest.mark.reads("design-script-kept-runs.md", "kept-runner-conftest", "kept-runner-settings")
+@pytest.mark.reads("design-script-kept-sets.md", "comparison-listing-one-design", "fixture-file-of-one-line", "guide-script",
+    "guide-set-conftest", "guide-set-tests", "index-listing-one-file")
 def test_runner_gives_what_each_test_names_and_runs_none(fixtures, work):
     root = kept_set(work, fixtures, {"comparison-listing-one-design": COMPARISON})
     rows, why = dd.kept_links(root, root / KEPT_RUN)
@@ -216,8 +245,9 @@ def test_runner_gives_what_each_test_names_and_runs_none(fixtures, work):
 
 @pytest.mark.action("--check-kept-tests")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests")
-@pytest.mark.reads("design-script-kept-runs.md", "tests-file-of-no-python")
+@pytest.mark.reads("design-script-kept-runs.md", "kept-runner-conftest", "kept-runner-settings", "tests-file-of-no-python")
+@pytest.mark.reads("design-script-kept-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "guide-set-tests",
+    "index-listing-one-file")
 def test_runner_that_cannot_find_the_tests_says_why(fixtures, work):
     root = kept_set(work, fixtures, {"tests-file-of-no-python": GUIDE_SET + "/test_broken.py"})
     rows, why = dd.kept_links(root, root / KEPT_RUN)
@@ -238,11 +268,13 @@ def test_report_is_read_test_by_test(fixtures, work):
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-test-results-read-from-the-report]
 @pytest.mark.action("--check-kept-tests")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-kept-runs.md", "kept-report-that-is-no-xml", "kept-report-holding-an-undeclared-attribute")
 @pytest.mark.parametrize("report, why", [
     (None, "the run left no report at report.xml"),
-    ("kept-report-that-is-no-xml", "the run's report is no XML: "),
-    ("kept-report-holding-an-undeclared-attribute", "the run's report is out of the registered schema: testcase holds the attribute ferry, which the schema does not declare of it"),
+    pytest.param("kept-report-that-is-no-xml", "the run's report is no XML: ", marks=pytest.mark.reads("design-script-kept-runs.md",
+        "kept-report-that-is-no-xml")),
+    pytest.param("kept-report-holding-an-undeclared-attribute",
+        "the run's report is out of the registered schema: testcase holds the attribute ferry, which the schema does not declare of it",
+        marks=pytest.mark.reads("design-script-kept-runs.md", "kept-report-holding-an-undeclared-attribute")),
 ])
 def test_report_not_standing_no_xml_or_out_of_the_schema_is_not_read(fixtures, work, report, why):
     root = project(work, fixtures, {report: "report.xml"} if report else {})
@@ -254,13 +286,14 @@ def test_report_not_standing_no_xml_or_out_of_the_schema_is_not_read(fixtures, w
 @pytest.mark.action("--check-kept-tests")
 @pytest.mark.passes
 @pytest.mark.reports
-@pytest.mark.reads("design-script-kept-runs.md", "kept-report-of-two-tests", "kept-report-holding-an-undeclared-attribute",
-                   "kept-report-holding-an-undeclared-element", "kept-report-of-a-test-lacking-its-name")
 @pytest.mark.parametrize("report, problems", [
-    ("kept-report-of-two-tests", []),
-    ("kept-report-holding-an-undeclared-attribute", ["testcase holds the attribute ferry, which the schema does not declare of it"]),
-    ("kept-report-holding-an-undeclared-element", ["testcase holds crossing, which the schema does not declare within it"]),
-    ("kept-report-of-a-test-lacking-its-name", ["testcase lacks the attribute name"]),
+    pytest.param(report, problems, marks=pytest.mark.reads("design-script-kept-runs.md", report))
+    for report, problems in [
+        ("kept-report-of-two-tests", []),
+        ("kept-report-holding-an-undeclared-attribute", ["testcase holds the attribute ferry, which the schema does not declare of it"]),
+        ("kept-report-holding-an-undeclared-element", ["testcase holds crossing, which the schema does not declare within it"]),
+        ("kept-report-of-a-test-lacking-its-name", ["testcase lacks the attribute name"]),
+    ]
 ])
 def test_report_is_held_to_the_registered_schema(fixtures, report, problems):
     assert dd.junit_problems(ET.fromstring(fixtures[report].split("?>", 1)[1])) == problems
@@ -280,11 +313,13 @@ def test_times_of_the_last_run_are_shown_the_slowest_first(fixtures, work, monke
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-test-results-read-from-the-report]
 @pytest.mark.action("--show-kept-test-times")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-kept-runs.md", "kept-report-that-is-no-xml", "kept-report-holding-an-undeclared-attribute")
 @pytest.mark.parametrize("report, said", [
     (None, "the run left no report at report.xml"),
-    ("kept-report-holding-an-undeclared-attribute", "the run's report is out of the registered schema: testcase holds the attribute ferry"),
-    ("kept-report-that-is-no-xml", "the run's report is no XML"),
+    pytest.param("kept-report-holding-an-undeclared-attribute",
+        "the run's report is out of the registered schema: testcase holds the attribute ferry",
+        marks=pytest.mark.reads("design-script-kept-runs.md", "kept-report-holding-an-undeclared-attribute")),
+    pytest.param("kept-report-that-is-no-xml", "the run's report is no XML", marks=pytest.mark.reads("design-script-kept-runs.md",
+        "kept-report-that-is-no-xml")),
 ])
 def test_times_are_refused_where_no_report_in_the_schema_stands(fixtures, work, monkeypatch, capsys, report, said):
     root = project(work, fixtures, {report: KEPT_RUN + "/report.xml"} if report else {})
@@ -308,5 +343,5 @@ OWN_PRIORITY = ("import os\n"
 @pytest.mark.action("--check-kept-tests")
 def test_run_stands_below_the_priority_of_a_persons_own_work_and_so_does_each_process_it_starts():
     assert spec_text.yield_the_machine() is True
-    started = subprocess.run([sys.executable, "-c", OWN_PRIORITY], capture_output=True, text=True)
+    started = subprocess.run([sys.executable, "-c", OWN_PRIORITY], capture_output=True, text=True, **spec_text.background_worker())
     assert started.stdout.strip() == "below", started.stdout + started.stderr

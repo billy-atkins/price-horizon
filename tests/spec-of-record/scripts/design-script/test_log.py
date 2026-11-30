@@ -4,7 +4,6 @@ import pytest
 
 from design_script_set import DESIGN, NAME, REPORTS, acted, design_documents as dd, held, project
 
-pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide")]
 DIAGNOSIS = ".ai/tmp/design-specs/%s/diagnosis/1.md" % NAME
 STEP_BACK = [("Cause", "step back: a run of flaws"), ("Decision", "a different approach"), ("Diagnosis", DIAGNOSIS)]
 NOT_LOGGED = "== log-entry, not logged"
@@ -41,6 +40,7 @@ def test_first_entry_gives_the_design_its_log_where_the_form_puts_it(fixtures):
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_design_an_entry_is_appended_to_holds_its_form(fixtures, work, monkeypatch, capsys):
     root = a_project(work, fixtures, "ferry-design-agreed-undrafted")
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "plan-change"]) == 0
@@ -51,6 +51,7 @@ def test_design_an_entry_is_appended_to_holds_its_form(fixtures, work, monkeypat
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-goals-frame-and-steps-out-of-their-form")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_entry_is_appended_to_a_design_whose_other_parts_do_not_parse(fixtures, work, monkeypatch, capsys):
     root = a_project(work, fixtures, "ferry-design-applying-its-goals-frame-and-steps-out-of-their-form")
     before = (root / DESIGN).read_bytes().decode("utf-8")
@@ -90,8 +91,6 @@ def test_entry_out_of_its_type_is_reported(kind, fields, said):
 
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
-@pytest.mark.reads("design-script-ferry.md", "ferry-diagnosis")
 @pytest.mark.parametrize("entry, said", [
     (["entered", "Reason=sent back for a rest"], "an entered entry's Reason is not one of"),
     (["reassessment", "Decision=go on"], "a `reassessment` entry, written in no entry now"),
@@ -103,6 +102,8 @@ def test_entry_out_of_its_type_is_reported(kind, fields, said):
      "a design-reassessment entry's Decision is not one of rescope, split, a different approach: carry on"),
     (["design-reassessment", "Cause=changed foundation: quay-rebuilt finished", "Decision=rescope", "Diagnosis=" + DIAGNOSIS], "which --free-design alone appends"),
 ])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "ferry-diagnosis", "island-guide")
 def test_entry_the_appending_refuses_writes_nothing(fixtures, work, monkeypatch, capsys, entry, said):
     root = a_project(work, fixtures, **{"ferry-diagnosis": DIAGNOSIS})
     before = held(root)
@@ -114,6 +115,7 @@ def test_entry_the_appending_refuses_writes_nothing(fixtures, work, monkeypatch,
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_entry_given_no_kind_is_refused(fixtures, work, monkeypatch, capsys):
     assert acted(monkeypatch, a_project(work, fixtures), dd.log_entry, [DESIGN]) == 2
     assert "--log-entry takes a design document, a kind and the kind's fields as FIELD=VALUE" in capsys.readouterr().err
@@ -122,6 +124,7 @@ def test_entry_given_no_kind_is_refused(fixtures, work, monkeypatch, capsys):
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_entry_to_a_design_in_no_plans_folder_is_refused(fixtures, work, monkeypatch, capsys):
     at = ".ai/plans/design-specs/archive/%s.md" % NAME
     root = project(work, fixtures, {"island-guide": "docs/guide.md", "ferry-design-drafted": at})
@@ -133,9 +136,9 @@ def test_entry_to_a_design_in_no_plans_folder_is_refused(fixtures, work, monkeyp
 # @canon-spec specs/methodology/working-files/main.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
-@pytest.mark.reads("design-script-ferry.md", "ferry-diagnosis")
 @pytest.mark.parametrize("cause", ["a run of flaws", "a run of send-backs", "passes that did not converge", "the user's word"])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "ferry-diagnosis", "island-guide")
 def test_reassessment_at_the_step_back_is_appended_with_its_decision_and_diagnosis(fixtures, work, monkeypatch, capsys, cause):
     root = a_project(work, fixtures, **{"ferry-diagnosis": DIAGNOSIS})
     entry = [DESIGN, "design-reassessment", "Cause=step back: " + cause, "Decision=rescope", "Diagnosis=" + DIAGNOSIS]
@@ -148,22 +151,28 @@ def test_reassessment_at_the_step_back_is_appended_with_its_decision_and_diagnos
 
 @pytest.mark.action("--check-design-form")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-log.md", "log-of-a-reassessment-at-the-step-back", "log-of-a-reassessment-for-a-changed-foundation",
-                   "log-of-a-reassessment-holding-no-cause", "log-of-a-reassessment-entry-of-an-old-log")
-@pytest.mark.parametrize("key", ["log-of-a-reassessment-at-the-step-back", "log-of-a-reassessment-for-a-changed-foundation",
-                                 "log-of-a-reassessment-holding-no-cause", "log-of-a-reassessment-entry-of-an-old-log"])
+@pytest.mark.parametrize("key", [
+    pytest.param(key, marks=pytest.mark.reads("design-script-log.md", key))
+    for key in [
+        "log-of-a-reassessment-at-the-step-back",
+        "log-of-a-reassessment-for-a-changed-foundation",
+        "log-of-a-reassessment-holding-no-cause",
+        "log-of-a-reassessment-entry-of-an-old-log",
+    ]
+])
 def test_log_holding_a_reassessment_in_the_form_its_cause_gives_has_no_problem(fixtures, key):
     assert dd.check_log(fixtures[key]) == []
 
 
 @pytest.mark.action("--check-design-form")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-log.md", "log-of-a-changed-foundation-holding-a-decision", "log-of-a-step-back-holding-no-diagnosis",
-                   "log-of-a-reassessment-of-a-cause-in-neither-form")
 @pytest.mark.parametrize("key, said", [
-    ("log-of-a-changed-foundation-holding-a-decision", ["log entry design-reassessment-1: a design-reassessment entry", "Decision"]),
-    ("log-of-a-step-back-holding-no-diagnosis", ["log entry design-reassessment-1: a design-reassessment entry", "Diagnosis"]),
-    ("log-of-a-reassessment-of-a-cause-in-neither-form", ["log entry design-reassessment-1: a design-reassessment entry's Cause is neither `changed foundation:`"]),
+    pytest.param(key, said, marks=pytest.mark.reads("design-script-log.md", key))
+    for key, said in [
+        ("log-of-a-changed-foundation-holding-a-decision", ["log entry design-reassessment-1: a design-reassessment entry", "Decision"]),
+        ("log-of-a-step-back-holding-no-diagnosis", ["log entry design-reassessment-1: a design-reassessment entry", "Diagnosis"]),
+        ("log-of-a-reassessment-of-a-cause-in-neither-form", ["log entry design-reassessment-1: a design-reassessment entry's Cause is neither `changed foundation:`"]),
+    ]
 ])
 def test_log_holding_a_reassessment_out_of_the_form_its_cause_gives_is_reported(fixtures, key, said):
     problems = dd.check_log(fixtures[key])
@@ -181,14 +190,14 @@ def diagnosed(work, fixtures, monkeypatch, design, placed, count=1, named=DIAGNO
 # @canon-spec specs/methodology/working-files/main.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
-@pytest.mark.reads("design-script-ferry.md", "ferry-diagnosis")
-@pytest.mark.reads("design-script-taken-up.md", "ferry-design-freed-of-a-complete-design")
-@pytest.mark.reads("design-script-log.md", "ferry-diagnosis-of-the-second-reassessment")
 @pytest.mark.parametrize("design, diagnosis, count", [
-    ("ferry-design-drafted", "ferry-diagnosis", 1),
-    ("ferry-design-freed-of-a-complete-design", "ferry-diagnosis-of-the-second-reassessment", 2),
+    pytest.param("ferry-design-drafted", "ferry-diagnosis", 1, marks=[pytest.mark.reads("design-script-designs.md", "ferry-design-drafted"),
+        pytest.mark.reads("design-script-ferry.md", "ferry-diagnosis")]),
+    pytest.param("ferry-design-freed-of-a-complete-design", "ferry-diagnosis-of-the-second-reassessment", 2,
+        marks=[pytest.mark.reads("design-script-log.md", "ferry-diagnosis-of-the-second-reassessment"),
+        pytest.mark.reads("design-script-taken-up.md", "ferry-design-freed-of-a-complete-design")]),
 ])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_diagnosis_whole_and_in_form_has_no_problem(fixtures, work, monkeypatch, design, diagnosis, count):
     assert diagnosed(work, fixtures, monkeypatch, design, {diagnosis: DIAGNOSIS}, count) == []
 
@@ -196,8 +205,9 @@ def test_diagnosis_whole_and_in_form_has_no_problem(fixtures, work, monkeypatch,
 # @canon-spec specs/methodology/working-files/main.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-taken-up.md", "ferry-design-freed-of-a-complete-design")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-log.md", "ferry-diagnosis-of-the-second-reassessment")
+@pytest.mark.reads("design-script-taken-up.md", "ferry-design-freed-of-a-complete-design")
 def test_first_diagnosis_of_a_design_freed_before_is_appended_with_its_second_reassessment(fixtures, work, monkeypatch, capsys):
     root = a_project(work, fixtures, "ferry-design-freed-of-a-complete-design", **{"ferry-diagnosis-of-the-second-reassessment": DIAGNOSIS})
     entry = [DESIGN, "design-reassessment"] + ["%s=%s" % f for f in STEP_BACK]
@@ -209,22 +219,27 @@ def test_first_diagnosis_of_a_design_freed_before_is_appended_with_its_second_re
 # @canon-spec specs/methodology/working-files/main.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
-@pytest.mark.reads("design-script-ferry.md", "ferry-diagnosis")
-@pytest.mark.reads("design-script-log.md", "ferry-diagnosis-holding-no-scope", "ferry-diagnosis-its-scope-holding-no-answer",
-                   "ferry-diagnosis-naming-the-fourth-reassessment", "ferry-diagnosis-its-flaw-naming-another-root-cause",
-                   "ferry-diagnosis-its-flaw-perhaps-still-applying", "ferry-diagnosis-its-flaw-no-longer-applying",
-                   "ferry-diagnosis-its-root-cause-holding-no-account")
 @pytest.mark.parametrize("placed, said", [
     ({}, "the design-reassessment entry's Diagnosis names no diagnosis standing in the design's folder"),
-    ({"ferry-diagnosis-holding-no-scope": DIAGNOSIS}, "the diagnosis"),
-    ({"ferry-diagnosis-its-scope-holding-no-answer": DIAGNOSIS}, "its Scope holds Question, not its Question and its Answer"),
-    ({"ferry-diagnosis-naming-the-fourth-reassessment": DIAGNOSIS}, "its Design Reassessment is design-reassessment-4, not design-reassessment-1, the entry naming it"),
-    ({"ferry-diagnosis-its-flaw-naming-another-root-cause": DIAGNOSIS}, "names the Root Cause another-cause, which the diagnosis does not hold"),
-    ({"ferry-diagnosis-its-flaw-perhaps-still-applying": DIAGNOSIS}, "Still Applies is neither yes nor no: perhaps"),
-    ({"ferry-diagnosis-its-flaw-no-longer-applying": DIAGNOSIS}, "no longer applies, and holds no Why Not"),
-    ({"ferry-diagnosis-its-root-cause-holding-no-account": DIAGNOSIS}, "Root Cause one-season-assumed holds no Account"),
+    pytest.param({"ferry-diagnosis-holding-no-scope": DIAGNOSIS}, "the diagnosis", marks=pytest.mark.reads("design-script-log.md",
+        "ferry-diagnosis-holding-no-scope")),
+    pytest.param({"ferry-diagnosis-its-scope-holding-no-answer": DIAGNOSIS}, "its Scope holds Question, not its Question and its Answer",
+        marks=pytest.mark.reads("design-script-log.md", "ferry-diagnosis-its-scope-holding-no-answer")),
+    pytest.param({"ferry-diagnosis-naming-the-fourth-reassessment": DIAGNOSIS},
+        "its Design Reassessment is design-reassessment-4, not design-reassessment-1, the entry naming it",
+        marks=pytest.mark.reads("design-script-log.md", "ferry-diagnosis-naming-the-fourth-reassessment")),
+    pytest.param({"ferry-diagnosis-its-flaw-naming-another-root-cause": DIAGNOSIS},
+        "names the Root Cause another-cause, which the diagnosis does not hold", marks=pytest.mark.reads("design-script-log.md",
+        "ferry-diagnosis-its-flaw-naming-another-root-cause")),
+    pytest.param({"ferry-diagnosis-its-flaw-perhaps-still-applying": DIAGNOSIS}, "Still Applies is neither yes nor no: perhaps",
+        marks=pytest.mark.reads("design-script-log.md", "ferry-diagnosis-its-flaw-perhaps-still-applying")),
+    pytest.param({"ferry-diagnosis-its-flaw-no-longer-applying": DIAGNOSIS}, "no longer applies, and holds no Why Not",
+        marks=pytest.mark.reads("design-script-log.md", "ferry-diagnosis-its-flaw-no-longer-applying")),
+    pytest.param({"ferry-diagnosis-its-root-cause-holding-no-account": DIAGNOSIS}, "Root Cause one-season-assumed holds no Account",
+        marks=pytest.mark.reads("design-script-log.md", "ferry-diagnosis-its-root-cause-holding-no-account")),
 ])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_diagnosis_missing_or_out_of_its_form_is_reported(fixtures, work, monkeypatch, placed, said):
     problems = diagnosed(work, fixtures, monkeypatch, "ferry-design-drafted", placed)
     assert any(said in p for p in problems) and all(RULE in p for p in problems)
@@ -234,7 +249,7 @@ def test_diagnosis_missing_or_out_of_its_form_is_reported(fixtures, work, monkey
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
-@pytest.mark.reads("design-script-ferry.md", "ferry-diagnosis")
+@pytest.mark.reads("design-script-ferry.md", "ferry-diagnosis", "island-guide")
 def test_diagnosis_numbered_other_than_its_count_among_the_diagnoses_is_reported(fixtures, work, monkeypatch):
     second = DIAGNOSIS.replace("1.md", "2.md")
     problems = diagnosed(work, fixtures, monkeypatch, "ferry-design-drafted", {"ferry-diagnosis": second}, named=second)
@@ -245,14 +260,15 @@ def test_diagnosis_numbered_other_than_its_count_among_the_diagnoses_is_reported
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reports
-@pytest.mark.reads("design-script-log.md", "ferry-design-drafted-its-review-logged", "ferry-diagnosis-its-flaw-citing-another-finding")
-@pytest.mark.reads("design-script-ferry.md", "ferry-diagnosis")
-@pytest.mark.reads("design-script-reports.md", "ferry-review-report")
 @pytest.mark.parametrize("diagnosis, problems", [
-    ("ferry-diagnosis", []),
-    ("ferry-diagnosis-its-flaw-citing-another-finding",
-     ["%s: it leaves out adversarial-review/1.md [Finding: reviewer-1-last-crossing-in-winter], a finding of its flaw set (%s)" % (DIAGNOSIS, dd.DIAGNOSIS_RULE)]),
+    pytest.param("ferry-diagnosis", [], marks=pytest.mark.reads("design-script-ferry.md", "ferry-diagnosis")),
+    pytest.param("ferry-diagnosis-its-flaw-citing-another-finding",
+     ["%s: it leaves out adversarial-review/1.md [Finding: reviewer-1-last-crossing-in-winter], a finding of its flaw set (%s)" % (DIAGNOSIS,
+         dd.DIAGNOSIS_RULE)], marks=pytest.mark.reads("design-script-log.md", "ferry-diagnosis-its-flaw-citing-another-finding")),
 ])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-log.md", "ferry-design-drafted-its-review-logged")
+@pytest.mark.reads("design-script-reports.md", "ferry-review-report")
 def test_diagnosis_holds_a_flaw_for_each_finding_its_designs_checks_kept_as_one(fixtures, work, monkeypatch, diagnosis, problems):
     placed = {diagnosis: DIAGNOSIS, "ferry-review-report": REPORTS + "/adversarial-review/1.md"}
     assert diagnosed(work, fixtures, monkeypatch, "ferry-design-drafted-its-review-logged", placed) == problems
@@ -262,6 +278,7 @@ def test_diagnosis_holds_a_flaw_for_each_finding_its_designs_checks_kept_as_one(
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-log.md", "ferry-diagnosis-its-flaw-no-longer-applying")
 def test_entry_of_a_diagnosis_out_of_its_form_is_refused_and_writes_nothing(fixtures, work, monkeypatch, capsys):
     root = a_project(work, fixtures, **{"ferry-diagnosis-its-flaw-no-longer-applying": DIAGNOSIS})

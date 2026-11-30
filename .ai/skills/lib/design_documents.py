@@ -47,7 +47,7 @@ import layout
 import reading
 import record_types
 from spec_text import REGISTRY, canon_texts, lineages, parse_citation, md_files, read, registry, scope_paths, sections, skill_dirs, spec_texts
-from spec_text import CommitTree, indexed, strip_fences, tracked
+from spec_text import NO_WINDOW, background_worker, CommitTree, fixtures_of, indexed, strip_fences, tracked
 from spec_text import FIXTURE, FIXTURES, KEPT_TESTS as KEPT_FOLDER, OPERATIVE, durable_kind
 from spec_text import resolve as resolve_citation
 
@@ -1878,12 +1878,14 @@ def check_citations(proposal, root, kept=(), extra=""):
     # @canon-spec specs/methodology/working-files/main.md § Design Plan Step § A Draft
     # a Draft's construct cites sections as the files will stand once the design's steps apply, a heading another of
     # its Drafts creates among them
-    spans, drafted = draft_spans(text) if is_design(Path(proposal)) else ([], set())
+    spans, drafted, snippet_bodies = draft_spans(text) if is_design(Path(proposal)) else ([], set(), [])
     named = target_named(text)
     # a record citation's [...] selector names a record; only its section resolves here. A citation is read once for
     # each kind of place it stands in, a Draft's or another part's, so a citation a Draft makes is read as a Draft's
     # wherever another part of the design cites the same heading
     for at, path, target in cross_file_citations(text):
+        if any(start <= at < end for start, end in snippet_bodies):
+            continue
         in_draft = any(a <= at < b for a, b in spans)
         if (path, target, in_draft) in seen:
             continue
@@ -1907,19 +1909,27 @@ def check_citations(proposal, root, kept=(), extra=""):
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
 def draft_spans(text):
-    """-> ([(start, end)] of each block a step's Draft holds in a design's text, whatever its info string and
-    however the design indents it, found by the lines read_steps gives it, {the lineage of each heading the
-    `markdown` blocks hold, from its block's top})."""
+    """Return draft block offsets, proposed headings, and the offsets of fixture snippet bodies."""
     starts = [0] + [i + 1 for i, c in enumerate(text) if c == "\n"] + [len(text) + 1]
-    spans, drafted = [], set()
-    for s in read_steps(text) or []:
-        for b in s["draft"]:
-            # a block's lines, read_steps gives them 0-based in the design's text
-            if b["lines"]:
-                spans.append((starts[min(b["lines"])], starts[min(max(b["lines"]) + 1, len(starts) - 1)]))
-            if b["info"] == layout.MARKDOWN_INFO:
-                drafted |= set(lineages(b["text"]))
-    return spans, drafted
+    spans, drafted, snippet_bodies = [], set(), []
+    for step in read_steps(text) or []:
+        for block in step["draft"]:
+            if not block["lines"]:
+                continue
+            first = min(block["lines"])
+            spans.append((starts[first], starts[max(block["lines"]) + 1]))
+            if block["info"] != layout.MARKDOWN_INFO:
+                continue
+            # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests § Fixture
+            fixtures, problems = fixtures_of(block["text"])
+            if not fixtures or problems:
+                drafted.update(lineages(block["text"]))
+                continue
+            # The block's opening fence precedes the first line given to the fixture reader.
+            for fixture in fixtures:
+                begin, end = fixture["body_lines"]
+                snippet_bodies.append((starts[first + 1 + begin], starts[first + 1 + end]))
+    return spans, drafted, snippet_bodies
 
 
 def drafted_heading(target, found, drafted):
@@ -4076,7 +4086,7 @@ def text_at(root, path, kept):
     """-> a file's text as a search reads it: at the last commit where a send-back's kept changes stand, as the canon
     has a send-back's reading made, else as it stands; None where it cannot be read."""
     if path in kept:
-        shown = subprocess.run(["git", "show", "HEAD:" + path], capture_output=True, cwd=root)
+        shown = subprocess.run(["git", "show", "HEAD:" + path], capture_output=True, cwd=root, **NO_WINDOW)
         return shown.stdout.decode("utf-8", "replace").replace("\r\n", "\n") if shown.returncode == 0 else None
     try:
         return (root / path).read_text(encoding="utf-8").replace("\r\n", "\n")
@@ -4146,7 +4156,7 @@ def design_changes(root, design_text):
     Target names, a directory read in place of the files created under it, and the places its direct-edit and
     user-edit entries log."""
     try:
-        runs = [subprocess.run(args, capture_output=True, text=True, cwd=root)
+        runs = [subprocess.run(args, capture_output=True, text=True, cwd=root, **NO_WINDOW)
                 for args in (["git", "diff", "--name-only", "HEAD"], ["git", "ls-files", "--others", "--exclude-standard"])]
     except FileNotFoundError:
         runs = []
@@ -5798,7 +5808,7 @@ def tests_folder_problems(root, rows):
     fixtures in their form and no other text; and, rows being what the runner gave of each test, a fixture no kept test
     reads and a test naming a fixture that does not stand. rows None, the runner having given nothing, leaves the
     last two unread."""
-    from spec_text import FIXTURES_INDEX, fixtures_of
+    from spec_text import FIXTURES_INDEX
     folder, out = Path(root) / KEPT_FOLDER, []
     if not folder.is_dir():
         return out
@@ -5916,7 +5926,7 @@ def run_pytest(root, folder, args, threads=None):
     from spec_text import KEPT_RUN_NAMED
     return subprocess.run([sys.executable, "-B", "-m", "pytest"] + args, cwd=root, capture_output=True,
                           env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", **{KEPT_RUN_NAMED: str(folder)},
-                                   **model_threads_env(threads)))
+                                   **model_threads_env(threads)), **background_worker())
 
 
 def model_threads_env(threads):
@@ -6010,7 +6020,7 @@ def kept_tests_run(root, changed):
 
     def run_comparison(rel):
         return subprocess.run([sys.executable, "-B", str(root / rel)], cwd=root, capture_output=True,
-                              env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", **model_threads_env(threads)))
+                              env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", **model_threads_env(threads)), **background_worker())
     # what the runner found in each file of tests: a file it found no test in is run by nothing and reported
     found_in = {rel: [r for r in rows if r["file"] == rel] for one, _ in called for rel in one["tests"]} if rows is not None else {}
     none_found = {rel for rel, found in found_in.items() if not found}
@@ -6700,7 +6710,7 @@ def scope_files(root):
     """-> the operative files in Spec of Record's scope, tracked or new, the working files aside."""
     scope = scope_paths(root)
     found = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "--"] + scope,
-                           capture_output=True, text=True, encoding="utf-8", cwd=root)
+                           capture_output=True, text=True, encoding="utf-8", cwd=root, **NO_WINDOW)
     paths = found.stdout.split("\n") if found.returncode == 0 else \
         [s for s in scope if (root / s).is_file()] + \
         [p.relative_to(root).as_posix() for s in scope if (root / s).is_dir() for p in (root / s).rglob("*") if p.is_file()]
@@ -6714,7 +6724,7 @@ def git_changes():
     """-> [(status, path)] for each file git reports changed against the last commit, a new untracked one among
     them, a rename's or a copy's new path alone; or None where there is no version control."""
     try:
-        found = subprocess.run(["git", "status", "--porcelain=v1", "-uall", "-z"], capture_output=True, text=True, encoding="utf-8")
+        found = subprocess.run(["git", "status", "--porcelain=v1", "-uall", "-z"], capture_output=True, text=True, encoding="utf-8", **NO_WINDOW)
     except FileNotFoundError:
         return None
     if found.returncode:
@@ -6863,7 +6873,7 @@ def show_refactor_and_refine_of_existing_specs(baseline):
     holding it. It decides nothing, since whether a repeat is a second home or one made by design,
     and whether a loss or a gain is a steer, is judgment."""
     def git(*a):
-        return subprocess.run(["git", *a], capture_output=True, text=True, encoding="utf-8")
+        return subprocess.run(["git", *a], capture_output=True, text=True, encoding="utf-8", **NO_WINDOW)
     try:
         top = git("rev-parse", "--show-toplevel")
     except FileNotFoundError:
@@ -6910,7 +6920,7 @@ def refresh_links(value):
     root = Path(value).resolve()
     if value == ".":
         # run from anywhere in the repository, the links are written over the whole of it
-        found = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+        found = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, **NO_WINDOW)
         root = Path(found.stdout.strip()) if found.returncode == 0 else root
     changed = citation_links.refresh_tree(root)
     report("refresh-links", [])
@@ -6925,7 +6935,7 @@ WHOLE = ("Decision Table", "State Machine")
 
 def repo_root():
     try:
-        found = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+        found = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, **NO_WINDOW)
     except FileNotFoundError:  # no git on the machine
         return Path.cwd()
     return Path(found.stdout.strip()) if found.returncode == 0 else Path.cwd()
@@ -6938,8 +6948,8 @@ def is_applying(design_text):
 
 def uncommitted_changes(root):
     """-> the paths the project holds changed against the last commit, a new untracked one among them."""
-    changed = subprocess.run(["git", "diff", "--name-only", "HEAD"], capture_output=True, text=True, cwd=root)
-    added = subprocess.run(["git", "ls-files", "--others", "--exclude-standard"], capture_output=True, text=True, cwd=root)
+    changed = subprocess.run(["git", "diff", "--name-only", "HEAD"], capture_output=True, text=True, cwd=root, **NO_WINDOW)
+    added = subprocess.run(["git", "ls-files", "--others", "--exclude-standard"], capture_output=True, text=True, cwd=root, **NO_WINDOW)
     return [p for run in (changed, added) if run.returncode == 0 for p in run.stdout.split()]
 
 
@@ -7021,7 +7031,7 @@ json.dump({"findings": [list(f) for f in spec_checks.check(tree)],
 def last_commit(root):
     """-> the last commit's hash, or None where the project has no version control or no commit yet."""
     try:
-        found = subprocess.run(["git", "rev-parse", "--verify", "-q", "HEAD"], capture_output=True, text=True, cwd=root)
+        found = subprocess.run(["git", "rev-parse", "--verify", "-q", "HEAD"], capture_output=True, text=True, cwd=root, **NO_WINDOW)
     except FileNotFoundError:
         return None
     return found.stdout.strip() if found.returncode == 0 and found.stdout.strip() else None
@@ -7035,11 +7045,11 @@ def checks_over(root, commit):
     lib = str(lib if all((lib / (m + ".py")).is_file() for m in WORK_MODULES) else Path(__file__).resolve().parent)
     if commit:
         held = subprocess.run(["git", "ls-tree", "--name-only", commit, ".ai/skills/lib/"], capture_output=True,
-                              text=True, cwd=root).stdout.split()
+                              text=True, cwd=root, **NO_WINDOW).stdout.split()
         if all(".ai/skills/lib/%s.py" % m in held for m in WORK_MODULES):
             lib = "commit"
     run = subprocess.run([sys.executable, "-c", WORK_RUN, str(root), commit or "-", lib], capture_output=True,
-                         cwd=root)
+                         cwd=root, **background_worker())
     if run.returncode:
         raise RuntimeError("the checks over %s failed:\n%s" % (commit or "the working tree",
                                                                 run.stderr.decode("utf-8", "replace")))
@@ -7051,7 +7061,7 @@ def work_changes(root, commit):
     {path: the lines the diff added alone}) for each file changed against the commit, a new untracked one among them,
     the working files aside."""
     status = subprocess.run(["git", "status", "--porcelain=v1", "-uall", "-z"], capture_output=True, text=True,
-                            encoding="utf-8", cwd=root).stdout.split("\0")
+                            encoding="utf-8", cwd=root, **NO_WINDOW).stdout.split("\0")
     paths, i = [], 0
     while i < len(status):
         entry = status[i]
@@ -7065,7 +7075,7 @@ def work_changes(root, commit):
         if is_working_file(path) or not (root / path).is_file():
             continue
         diff = subprocess.run(["git", "diff", "-U0", "--no-color", commit, "--", path], capture_output=True,
-                              text=True, encoding="utf-8", errors="replace", cwd=root).stdout
+                              text=True, encoding="utf-8", errors="replace", cwd=root, **NO_WINDOW).stdout
         length = len((root / path).read_text(encoding="utf-8", errors="replace").split("\n"))
         lines, wrote = set(), set()
         for m in re.finditer(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@", diff, re.M):

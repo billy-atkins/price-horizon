@@ -4,10 +4,9 @@ import pytest
 
 from audit_set import messages, scope, spec_checks
 
-pytestmark = [pytest.mark.reads("audit-layered-indexes.md", "index-of-a-layered-harbor-guide", "index-of-the-harbor-method",
-                                "index-of-the-harbor-application", "index-of-the-harbor-product"),
-              pytest.mark.reads("audit-directions.md", "method-tides", "method-tides-citing-berths", "product-berths",
-                                "moorings-citing-berths", "moorings-citing-tides", "moorings-naming-the-tides-file")]
+pytestmark = [pytest.mark.reads("audit-directions.md", "product-berths"),
+              pytest.mark.reads("audit-layered-indexes.md", "index-of-a-layered-harbor-guide", "index-of-the-harbor-application",
+                  "index-of-the-harbor-method", "index-of-the-harbor-product")]
 TIDES = "specs/methodology/tides.md"
 MOORINGS = "specs/application/product/moorings.md"
 # the harbor's project by path: each path's fixture
@@ -26,6 +25,7 @@ def harbor(fixtures, path=None, key=None):
 # @canon-spec specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
+@pytest.mark.reads("audit-directions.md", "method-tides", "moorings-citing-berths")
 def test_a_product_spec_citing_a_product_spec_passes(fixtures):
     held = harbor(fixtures)
     assert spec_checks.direction_findings(MOORINGS, held.text_of[MOORINGS], held) == []
@@ -35,9 +35,12 @@ def test_a_product_spec_citing_a_product_spec_passes(fixtures):
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("path, key, message", [
-    (MOORINGS, "moorings-citing-tides", "product cites methodology: specs/methodology/tides.md"),
-    (MOORINGS, "moorings-naming-the-tides-file", "product cites methodology: specs/methodology/tides.md"),
-    (TIDES, "method-tides-citing-berths", "methodology cites product: specs/application/product/berths.md"),
+    pytest.param(MOORINGS, "moorings-citing-tides", "product cites methodology: specs/methodology/tides.md",
+        marks=pytest.mark.reads("audit-directions.md", "method-tides", "moorings-citing-tides")),
+    pytest.param(MOORINGS, "moorings-naming-the-tides-file", "product cites methodology: specs/methodology/tides.md",
+        marks=pytest.mark.reads("audit-directions.md", "method-tides", "moorings-naming-the-tides-file")),
+    pytest.param(TIDES, "method-tides-citing-berths", "methodology cites product: specs/application/product/berths.md",
+        marks=pytest.mark.reads("audit-directions.md", "method-tides-citing-berths", "moorings-citing-berths")),
 ])
 def test_a_citation_crossing_between_the_methodology_and_the_application_is_reported(fixtures, path, key, message):
     held = harbor(fixtures, path, key)

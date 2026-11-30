@@ -7,9 +7,10 @@ import os
 
 import pytest
 
-from search_set import HERON, READS_HERON, ask, git, project, search
+from search_set import HERON, ask, git, project, search
 
-pytestmark = READS_HERON
+pytestmark = [pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron",
+    "heron-function", "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")]
 SECTION = "specs/target.md § Target"
 DESIGNS = [".ai/plans/design-specs"]
 
@@ -139,8 +140,13 @@ def test_other_paths_of_the_working_files_take_another_code(fixtures, work):
 
 @pytest.mark.action("--show-snapshot-code")
 @pytest.mark.passes
-@pytest.mark.reads("search-changed-files.md", "plan-naming-the-heron-changed", "heron-spec-changed-in-the-reeds")
-@pytest.mark.parametrize("key, path", [("plan-naming-the-heron-changed", HERON["plan-citing-the-heron"]), ("heron-spec-changed-in-the-reeds", HERON["heron-spec"])],
+@pytest.mark.parametrize("key, path", [
+    pytest.param(key, path, marks=pytest.mark.reads("search-changed-files.md", key))
+    for key, path in [
+        ("plan-naming-the-heron-changed", HERON["plan-citing-the-heron"]),
+        ("heron-spec-changed-in-the-reeds", HERON["heron-spec"]),
+    ]
+],
                          ids=["a-working-file-outside-the-paths", "an-operative-file"])
 def test_a_file_changed_outside_the_paths_named_leaves_the_code_of_the_working_files_as_it_was(fixtures, work, key, path):
     root = heron(work, fixtures)

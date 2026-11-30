@@ -4,8 +4,6 @@ import pytest
 
 from design_script_set import DESIGN, NAME, REPORTS, acted, design_documents as dd, held, project
 
-pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide"),
-              pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")]
 SELF, SECOND = REPORTS + "/self-review/1.md", REPORTS + "/self-review/2.md"
 ROUND = REPORTS + "/adversarial-review/1.md"
 REGISTRY = "specs/methodology/skills/registered-skills.md"
@@ -42,7 +40,9 @@ def appended(root, monkeypatch, capsys, at=SELF):
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: builder-checks-required]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
 def test_self_review_holding_each_required_check_passes(fixtures, work, monkeypatch, capsys):
     root = reviewed(work, fixtures, "ferry-self-review-before-approval")
@@ -53,7 +53,9 @@ def test_self_review_holding_each_required_check_passes(fixtures, work, monkeypa
 
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.passes
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
 def test_stamp_writes_the_script_output_where_the_form_orders_it(fixtures, work, monkeypatch, capsys):
     root = reviewed(work, fixtures, "ferry-self-review-before-approval")
@@ -68,7 +70,9 @@ def test_stamp_writes_the_script_output_where_the_form_orders_it(fixtures, work,
 
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
 def test_self_reviews_entry_is_appended_once_stamped(fixtures, work, monkeypatch, capsys):
     root = reviewed(work, fixtures, "ferry-self-review-before-approval")
@@ -78,16 +82,18 @@ def test_self_reviews_entry_is_appended_once_stamped(fixtures, work, monkeypatch
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: builder-checks-required]
 @pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
-@pytest.mark.reads("design-script-self-reviewed.md", "self-review-holding-no-check-of-linked-work", "self-review-holding-no-check-of-steers",
-                   "self-review-holding-no-re-evaluation")
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
-    ("self-review-holding-no-check-of-linked-work", "no Builder Check of linked work, which is required of it"),
-    ("self-review-holding-no-check-of-steers", "no Builder Check of steers against the user's messages, which is required of it"),
-    # the first self-review of a major version
-    ("self-review-holding-no-re-evaluation", "no Builder Check of problem re-evaluation, which is required of it"),
+    pytest.param(report, said, marks=pytest.mark.reads("design-script-self-reviewed.md", report))
+    for report, said in [
+        ("self-review-holding-no-check-of-linked-work", "no Builder Check of linked work, which is required of it"),
+        ("self-review-holding-no-check-of-steers", "no Builder Check of steers against the user's messages, which is required of it"),
+        ("self-review-holding-no-re-evaluation", "no Builder Check of problem re-evaluation, which is required of it"),
+    ]
 ])
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_required_builder_check_missing_is_reported(fixtures, work, monkeypatch, capsys, action, heading, report, said):
     assert said in refused(reviewed(work, fixtures, report), monkeypatch, capsys, action, heading)
 
@@ -95,9 +101,11 @@ def test_required_builder_check_missing_is_reported(fixtures, work, monkeypatch,
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: builder-checks-required]
 @pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-self-reviewed.md", "ferry-design-drafted-its-problem-citing-the-lighthouse")
-@pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
 @pytest.mark.parametrize("action, heading", MET)
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
+@pytest.mark.reads("design-script-self-reviewed.md", "ferry-design-drafted-its-problem-citing-the-lighthouse")
 def test_re_evaluation_leaving_out_a_place_the_problem_cites_is_reported(fixtures, work, monkeypatch, capsys, action, heading):
     root = reviewed(work, fixtures, "ferry-self-review-before-approval", "ferry-design-drafted-its-problem-citing-the-lighthouse")
     assert "its Builder Checks of problem re-evaluation leave out " + LIGHTHOUSE in refused(root, monkeypatch, capsys, action, heading)
@@ -106,7 +114,10 @@ def test_re_evaluation_leaving_out_a_place_the_problem_cites_is_reported(fixture
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: builder-checks-required]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-self-reviewed.md", "ferry-design-drafted-its-problem-citing-the-lighthouse", "self-review-re-evaluating-the-ferry-and-the-lighthouse")
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-self-reviewed.md", "ferry-design-drafted-its-problem-citing-the-lighthouse",
+    "self-review-re-evaluating-the-ferry-and-the-lighthouse")
 def test_re_evaluation_covering_each_place_the_problem_cites_passes(fixtures, work, monkeypatch, capsys):
     root = reviewed(work, fixtures, "self-review-re-evaluating-the-ferry-and-the-lighthouse", "ferry-design-drafted-its-problem-citing-the-lighthouse")
     assert "- **Entry:** self-review-1" in appended(root, monkeypatch, capsys)
@@ -115,8 +126,10 @@ def test_re_evaluation_covering_each_place_the_problem_cites_passes(fixtures, wo
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: builder-checks-required]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-self-reviewed.md", "ferry-design-drafted-self-reviewed", "second-self-review-holding-no-re-evaluation")
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
+@pytest.mark.reads("design-script-self-reviewed.md", "ferry-design-drafted-self-reviewed", "second-self-review-holding-no-re-evaluation")
 def test_later_self_review_of_a_major_version_asks_no_re_evaluation(fixtures, work, monkeypatch, capsys):
     root = reviewed(work, fixtures, "ferry-self-review-before-approval", "ferry-design-drafted-self-reviewed", **{"second-self-review-holding-no-re-evaluation": SECOND})
     assert "- **Entry:** self-review-2" in appended(root, monkeypatch, capsys, SECOND)
@@ -125,10 +138,12 @@ def test_later_self_review_of_a_major_version_asks_no_re_evaluation(fixtures, wo
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: builder-checks-required]
 @pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-self-reviewed.md", "ferry-design-reassessed-after-a-self-review",
-                   "second-self-review-at-the-next-major-version-holding-no-re-evaluation")
-@pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
 @pytest.mark.parametrize("action, heading", MET)
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
+@pytest.mark.reads("design-script-self-reviewed.md", "ferry-design-reassessed-after-a-self-review",
+    "second-self-review-at-the-next-major-version-holding-no-re-evaluation")
 def test_first_self_review_of_a_new_major_version_asks_the_re_evaluation_again(fixtures, work, monkeypatch, capsys, action, heading):
     root = reviewed(work, fixtures, "ferry-self-review-before-approval", "ferry-design-reassessed-after-a-self-review",
                     **{"second-self-review-at-the-next-major-version-holding-no-re-evaluation": SECOND})
@@ -139,6 +154,7 @@ def test_first_self_review_of_a_new_major_version_asks_the_re_evaluation_again(f
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: traces-name-their-paths]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
 @pytest.mark.reads("design-script-self-reviewed.md", "self-review-tracing-the-hours")
@@ -151,15 +167,17 @@ def test_self_review_tracing_the_mechanism_a_step_names_passes(fixtures, work, m
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: traces-name-their-paths]
 @pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
-@pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
-@pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
-@pytest.mark.reads("design-script-self-reviewed.md", "self-review-tracing-the-hours-with-no-outcome")
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
-    ("ferry-self-review-before-approval", "no Trace of the Decision Table at " + FERRY),
-    ("self-review-tracing-the-hours-with-no-outcome", "Trace hours-by-season holds no Outcome, which its form requires where the report is a self-review's before the apply"),
+    pytest.param("ferry-self-review-before-approval", "no Trace of the Decision Table at " + FERRY,
+        marks=pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")),
+    pytest.param("self-review-tracing-the-hours-with-no-outcome",
+        "Trace hours-by-season holds no Outcome, which its form requires where the report is a self-review's before the apply",
+        marks=pytest.mark.reads("design-script-self-reviewed.md", "self-review-tracing-the-hours-with-no-outcome")),
 ])
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
 def test_mechanism_untraced_or_traced_out_of_form_is_reported(fixtures, work, monkeypatch, capsys, action, heading, report, said):
     root = reviewed(work, fixtures, report, guide="guide-holding-the-hours-table")
     assert said in refused(root, monkeypatch, capsys, action, heading)
@@ -175,8 +193,10 @@ def after_a_round(work, fixtures, report):
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-cover-the-misses]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-settled.md", "ferry-design-drafted-after-its-first-round", "review-taken-up-and-stamped")
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-self-reviewed.md", "self-review-working-the-rounds-case")
+@pytest.mark.reads("design-script-settled.md", "ferry-design-drafted-after-its-first-round", "review-taken-up-and-stamped")
 def test_self_review_after_a_round_working_its_case_and_reading_each_miss_passes(fixtures, work, monkeypatch, capsys):
     root = after_a_round(work, fixtures, "self-review-working-the-rounds-case")
     assert acted(monkeypatch, root, dd.check_settled_report, SELF) == 0
@@ -186,9 +206,11 @@ def test_self_review_after_a_round_working_its_case_and_reading_each_miss_passes
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-cover-the-misses]
 @pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-settled.md", "ferry-design-drafted-after-its-first-round", "review-taken-up-and-stamped")
-@pytest.mark.reads("design-script-self-reviewed.md", "self-review-working-the-rounds-case-reading-no-guide")
 @pytest.mark.parametrize("action, heading", MET)
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-self-reviewed.md", "self-review-working-the-rounds-case-reading-no-guide")
+@pytest.mark.reads("design-script-settled.md", "ferry-design-drafted-after-its-first-round", "review-taken-up-and-stamped")
 def test_reads_leaving_out_a_place_a_miss_names_are_reported(fixtures, work, monkeypatch, capsys, action, heading):
     root = after_a_round(work, fixtures, "self-review-working-the-rounds-case-reading-no-guide")
     assert "its Reads leave out %s, a place a Miss of the phase names" % FERRY in refused(root, monkeypatch, capsys, action, heading)
@@ -197,14 +219,17 @@ def test_reads_leaving_out_a_place_a_miss_names_are_reported(fixtures, work, mon
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: builder-checks-required]
 @pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-settled.md", "ferry-design-drafted-after-its-first-round", "review-taken-up-and-stamped")
-@pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
-@pytest.mark.reads("design-script-self-reviewed.md", "self-review-working-the-rounds-cause-alone")
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
-    ("ferry-self-review-before-approval", "no Builder Check of worked case, which is required of it"),
-    ("self-review-working-the-rounds-cause-alone", "its Builder Checks of worked case leave out `%s § Findings [Finding: reviewer-1-last-crossing-in-winter]`" % ROUND),
+    pytest.param("ferry-self-review-before-approval", "no Builder Check of worked case, which is required of it",
+        marks=pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")),
+    pytest.param("self-review-working-the-rounds-cause-alone",
+        "its Builder Checks of worked case leave out `%s § Findings [Finding: reviewer-1-last-crossing-in-winter]`" % ROUND,
+        marks=pytest.mark.reads("design-script-self-reviewed.md", "self-review-working-the-rounds-cause-alone")),
 ])
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-settled.md", "ferry-design-drafted-after-its-first-round", "review-taken-up-and-stamped")
 def test_self_review_after_a_round_working_no_case_of_its_change_is_reported(fixtures, work, monkeypatch, capsys, action, heading, report, said):
     assert said in refused(after_a_round(work, fixtures, report), monkeypatch, capsys, action, heading)
 
@@ -212,7 +237,9 @@ def test_self_review_after_a_round_working_no_case_of_its_change_is_reported(fix
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-reports.md", "ferry-self-review-structural-stop", "ferry-design-with-means-for-objective")
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-design-with-means-for-objective", "ferry-self-review-structural-stop")
 def test_structural_stop_explains_absent_goal_judgments(fixtures, work, monkeypatch, capsys):
     root = reviewed(work, fixtures, "ferry-self-review-structural-stop", design="ferry-design-with-means-for-objective")
     assert acted(monkeypatch, root, dd.check_settled_report, SELF) == 0
@@ -222,9 +249,11 @@ def test_structural_stop_explains_absent_goal_judgments(fixtures, work, monkeypa
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
-@pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
 @pytest.mark.parametrize("action, heading", MET)
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
 def test_new_full_self_review_requires_goal_judgments(fixtures, work, monkeypatch, capsys, action, heading):
     root = reviewed(work, fixtures, "ferry-self-review-report")
     assert "a full pre-approval review holds no goal judgments" in refused(root, monkeypatch, capsys, action, heading)
@@ -233,9 +262,11 @@ def test_new_full_self_review_requires_goal_judgments(fixtures, work, monkeypatc
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
-@pytest.mark.reads("design-script-reports.md", "ferry-self-review-unexplained-stop")
 @pytest.mark.parametrize("action, heading", MET)
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-unexplained-stop")
 def test_stopped_self_review_requires_a_structural_finding(fixtures, work, monkeypatch, capsys, action, heading):
     root = reviewed(work, fixtures, "ferry-self-review-unexplained-stop")
     assert "a structural stop needs a marked finding" in refused(root, monkeypatch, capsys, action, heading)
@@ -244,9 +275,11 @@ def test_stopped_self_review_requires_a_structural_finding(fixtures, work, monke
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: traces-name-their-paths]
 @pytest.mark.action("--stamp-settled-report", "--log-entry", "--check-settled-report")
 @pytest.mark.passes
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
-@pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
 def test_entered_self_review_does_not_acquire_a_later_table(fixtures, work, monkeypatch, capsys):
     root = reviewed(work, fixtures, "ferry-self-review-before-approval")
     appended(root, monkeypatch, capsys)
@@ -261,10 +294,11 @@ TRACE_FIXTURES = "design-script-self-reviewed.md"
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: traces-name-their-paths]
 @pytest.mark.action("--stamp-settled-report", "--log-entry", "--check-settled-report")
 @pytest.mark.reports
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
-@pytest.mark.reads("design-script-self-reviewed.md", "self-review-tracing-the-hours")
-@pytest.mark.reads(TRACE_FIXTURES, "entered-ferry-review-missing-the-recorded-table")
+@pytest.mark.reads("design-script-self-reviewed.md", "entered-ferry-review-missing-the-recorded-table", "self-review-tracing-the-hours")
 def test_recorded_mechanism_still_required_after_source_changes(fixtures, work, monkeypatch, capsys):
     root = reviewed(work, fixtures, "self-review-tracing-the-hours", guide="guide-holding-the-hours-table")
     appended(root, monkeypatch, capsys)
@@ -283,9 +317,10 @@ def trace_context(*, proving=False):
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: traces-name-their-paths]
 @pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
-@pytest.mark.reads(TRACE_FIXTURES, "applied-ferry-review-owing-the-season-table")
+@pytest.mark.reads("design-script-self-reviewed.md", "applied-ferry-review-owing-the-season-table")
 def test_no_baseline_checks_the_current_review_evidence(fixtures, work, monkeypatch, capsys):
     root = reviewed(work, fixtures, "applied-ferry-review-owing-the-season-table",
                     design="ferry-design-applying", guide="guide-holding-the-hours-table")
@@ -299,9 +334,10 @@ def test_no_baseline_checks_the_current_review_evidence(fixtures, work, monkeypa
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: traces-name-their-paths]
 @pytest.mark.action("--stamp-settled-report", "--log-entry", "--check-settled-report")
 @pytest.mark.passes
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
-@pytest.mark.reads(TRACE_FIXTURES, "applied-ferry-review-tracing-the-season-table", "historical-field-in-command-output")
+@pytest.mark.reads("design-script-self-reviewed.md", "applied-ferry-review-tracing-the-season-table", "historical-field-in-command-output")
 def test_partial_selection_and_verbatim_command_output_survive_append(fixtures, work, monkeypatch, capsys):
     root = reviewed(work, fixtures, "applied-ferry-review-tracing-the-season-table",
                     design="ferry-design-applying", guide="guide-holding-the-hours-table")
@@ -317,7 +353,7 @@ def test_partial_selection_and_verbatim_command_output_survive_append(fixtures, 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: traces-name-their-paths]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
-@pytest.mark.reads(TRACE_FIXTURES, "two-sections-have-tables")
+@pytest.mark.reads("design-script-self-reviewed.md", "two-sections-have-tables")
 def test_section_subject_identifies_both_tables(fixtures):
     assert dd.assigned_construct(fixtures["two-sections-have-tables"], 2) == "Decision Table"
 

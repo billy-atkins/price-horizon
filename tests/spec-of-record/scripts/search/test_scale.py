@@ -8,7 +8,7 @@ import sys
 
 import pytest
 
-from search_set import LIB, LIBRARY, READS_LIBRARY, search
+from search_set import LIB, LIBRARY, READS_LIBRARY, search, spec_text
 
 
 @pytest.mark.action("--show-similar-passages")
@@ -23,7 +23,7 @@ def test_a_search_by_meaning_computing_every_vector_missing_holds_no_more_memory
     program.write_text(fixtures["measure-a-search-by-meaning"], encoding="utf-8", newline="\n")
     texts.write_text(json.dumps({path: fixtures[key] for key, path in LIBRARY.items()}), encoding="utf-8")
     done = subprocess.run([sys.executable, "-B", str(program), str(LIB), str(work / "files"), str(work / "index"), str(texts), str(copies)],
-                          capture_output=True, text=True, encoding="utf-8")
+                          capture_output=True, text=True, encoding="utf-8", **spec_text.background_worker())
     assert done.returncode == 0, done.stderr
     vectors, memory = done.stdout.split()
     # each copy's file holds a sentence no other file holds, a passage of its own, so the vectors grow with the copies

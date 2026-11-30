@@ -12,8 +12,6 @@ from search_set import HERON, git, project, search
 SECTION = "specs/target.md § Target"
 KEPT = dict({k: p for k, p in HERON.items() if k not in ("heron-spec", "heron-function")},
             **{"heron-spec-cited-in-its-own-file": HERON["heron-spec"], "heron-class": HERON["heron-function"]})
-pytestmark = pytest.mark.reads("search-heron-project.md", *KEPT)
-SECOND_HERON = pytest.mark.reads("search-changed-files.md", "heron-spec-cited-in-its-own-file-with-a-second-heron")
 WORKING = {"target": search.WORKING, "paths": [".ai/plans/design-specs"]}
 
 # each kind of search whose answer the search keeps, as one question of it
@@ -44,6 +42,8 @@ def same_answer(one, other):
 
 @pytest.mark.passes
 @pytest.mark.parametrize("ask", KINDS)
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
+    "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_an_answer_asked_first_is_computed_and_not_kept(fixtures, opened, work, ask):
     s = opened(heron(work, fixtures), scratch=work / "index")
     assert not ask(s).kept and s.computed == 1
@@ -51,6 +51,8 @@ def test_an_answer_asked_first_is_computed_and_not_kept(fixtures, opened, work, 
 
 @pytest.mark.passes
 @pytest.mark.parametrize("ask", KINDS)
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
+    "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_an_answer_asked_again_while_the_files_stand_is_the_one_kept_computing_nothing_anew(fixtures, opened, work, ask):
     s = opened(heron(work, fixtures), scratch=work / "index")
     first, again = ask(s), ask(s)
@@ -60,6 +62,8 @@ def test_an_answer_asked_again_while_the_files_stand_is_the_one_kept_computing_n
 
 @pytest.mark.passes
 @pytest.mark.parametrize("ask", KINDS)
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
+    "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_a_later_search_gives_the_kept_answer_computing_nothing_and_the_same_as_an_index_built_anew_computes(fixtures, opened, work, ask):
     root = heron(work, fixtures)
     ask(opened(root, scratch=work / "index"))
@@ -71,6 +75,8 @@ def test_a_later_search_gives_the_kept_answer_computing_nothing_and_the_same_as_
 
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
+    "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_a_caller_whose_file_is_gone_asks_again_and_is_given_the_kept_answer_to_write_again(fixtures, opened, work):
     s = opened(heron(work, fixtures), scratch=work / "index")
     written = s.terms("heron").write(work / "searches" / "heron.md")
@@ -82,6 +88,8 @@ def test_a_caller_whose_file_is_gone_asks_again_and_is_given_the_kept_answer_to_
 
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
+    "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_the_results_an_earlier_version_left_in_the_scratch_space_are_cleared_as_the_index_is_brought_up_to_date(fixtures, opened, work):
     root = heron(work, fixtures)
     left = work / "index" / "results"
@@ -93,6 +101,8 @@ def test_the_results_an_earlier_version_left_in_the_scratch_space_are_cleared_as
 
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
+    "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_a_search_asked_through_its_code_writes_no_file(fixtures, opened, work):
     root = heron(work, fixtures)
     s = opened(root, scratch=work / "index")
@@ -107,6 +117,8 @@ def test_a_search_asked_through_its_code_writes_no_file(fixtures, opened, work):
 @pytest.mark.passes
 @pytest.mark.parametrize("ask", [lambda s: s.terms("egret"), lambda s: s.terms("reeds"), lambda s: s.terms("heron", ["specs"]), lambda s: s.pattern("heron")],
                          ids=["other-words", "other-words-again", "narrowed-to-other-paths", "of-another-kind"])
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
+    "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_a_question_differing_in_what_was_asked_its_paths_or_its_kind_is_computed_anew_and_kept_as_one_of_its_own(fixtures, opened, work, ask):
     s = opened(heron(work, fixtures), scratch=work / "index")
     s.terms("heron")
@@ -116,6 +128,8 @@ def test_a_question_differing_in_what_was_asked_its_paths_or_its_kind_is_compute
 
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
+    "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_an_answer_kept_for_the_files_as_they_stand_is_none_for_the_committed_files(fixtures, opened, work):
     root = heron(work, fixtures, committed=True)
     opened(root, scratch=work / "index").terms("heron")
@@ -125,6 +139,8 @@ def test_an_answer_kept_for_the_files_as_they_stand_is_none_for_the_committed_fi
 
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
+    "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_an_answer_kept_for_the_last_commit_is_none_for_a_search_naming_that_commit(fixtures, opened, work):
     root = heron(work, fixtures, committed=True)
     last = opened(root, scratch=work / "index", target=search.COMMITTED_OPERATIVE)
@@ -135,6 +151,8 @@ def test_an_answer_kept_for_the_last_commit_is_none_for_a_search_naming_that_com
 
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
+    "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_a_file_whose_time_of_change_alone_moved_leaves_the_kept_answer_standing(fixtures, opened, work):
     root = heron(work, fixtures)
     opened(root, scratch=work / "index").terms("heron")
@@ -146,7 +164,9 @@ def test_a_file_whose_time_of_change_alone_moved_leaves_the_kept_answer_standing
 
 @pytest.mark.action("--show-term-uses", "--show-citers")
 @pytest.mark.passes
-@SECOND_HERON
+@pytest.mark.reads("search-changed-files.md", "heron-spec-cited-in-its-own-file-with-a-second-heron")
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
+    "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_once_a_file_of_the_target_holds_something_new_each_answer_is_computed_anew_and_then_kept(fixtures, opened, work):
     root = heron(work, fixtures)
     before = opened(root, scratch=work / "index")
@@ -160,7 +180,9 @@ def test_once_a_file_of_the_target_holds_something_new_each_answer_is_computed_a
 
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
-@SECOND_HERON
+@pytest.mark.reads("search-changed-files.md", "heron-spec-cited-in-its-own-file-with-a-second-heron")
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
+    "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_an_answer_kept_for_the_committed_files_stands_while_no_commit_changed_them_whatever_the_files_as_they_stand_hold(fixtures, opened, work):
     root = heron(work, fixtures, committed=True)
     opened(root, scratch=work / "index", target=search.COMMITTED_OPERATIVE).terms("heron")
@@ -170,6 +192,8 @@ def test_an_answer_kept_for_the_committed_files_stands_while_no_commit_changed_t
 
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
+    "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_once_the_search_s_own_code_changed_a_kept_answer_is_not_given(fixtures, opened, work, monkeypatch):
     s = opened(heron(work, fixtures), scratch=work / "index")
     s.terms("heron")
@@ -179,6 +203,8 @@ def test_once_the_search_s_own_code_changed_a_kept_answer_is_not_given(fixtures,
 
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
+    "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_an_answer_another_code_of_the_search_computed_is_not_given_by_this_code_which_computes_its_own_and_keeps_it(fixtures, opened, work, monkeypatch):
     s = opened(heron(work, fixtures), scratch=work / "index")
     with monkeypatch.context() as another_copy:
@@ -197,6 +223,8 @@ def test_the_code_of_the_search_s_own_reading_is_built_again_the_same_from_its_s
 @pytest.mark.passes
 @pytest.mark.parametrize("ask", [lambda s: s.meaning("The heron stands in the reeds."), lambda s: s.code_structure("constructs", "Heron")],
                          ids=["by-meaning", "for-constructions"])
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
+    "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_no_answer_is_kept_of_a_search_by_meaning_or_of_one_for_constructions(fixtures, opened, work, ask):
     s = opened(heron(work, fixtures), scratch=work / "index")
     first, again = ask(s), ask(s)
@@ -205,7 +233,8 @@ def test_no_answer_is_kept_of_a_search_by_meaning_or_of_one_for_constructions(fi
 
 @pytest.mark.action("--show-term-uses", "--show-similar-passages", "--show-code-structure")
 @pytest.mark.passes
-@pytest.mark.reads("search-heron-project.md", "plan-holding-a-class-line")
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
+    "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "plan-holding-a-class-line", "stack-naming-one-code-root")
 def test_after_another_target_s_files_changed_a_kept_kind_gives_what_it_kept_and_the_others_are_computed_anew(fixtures, opened, work):
     root = heron(work, fixtures)
     first = opened(root, scratch=work / "index")
@@ -219,6 +248,8 @@ def test_after_another_target_s_files_changed_a_kept_kind_gives_what_it_kept_and
 
 @pytest.mark.action("--show-citers")
 @pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
+    "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_an_answer_of_a_search_of_the_working_files_is_kept(fixtures, opened, work):
     s = opened(heron(work, fixtures), scratch=work / "index", **WORKING)
     first = s.citers(SECTION)
@@ -228,6 +259,8 @@ def test_an_answer_of_a_search_of_the_working_files_is_kept(fixtures, opened, wo
 @pytest.mark.action("--show-citers")
 @pytest.mark.passes
 @pytest.mark.reads("search-changed-files.md", "heron-spec-retitled")
+@pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
+    "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_an_answer_of_the_working_files_is_computed_anew_once_an_operative_file_it_reads_citations_against_changed(fixtures, opened, work):
     root = heron(work, fixtures)
     opened(root, scratch=work / "index", **WORKING).citers(SECTION)

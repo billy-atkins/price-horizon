@@ -18,6 +18,16 @@ import reading
 NO_WINDOW = {"creationflags": 0x08000000} if os.name == "nt" else {}
 
 
+def background_worker():
+    """Give a Windows worker a hidden console that its own console children can inherit."""
+    if os.name != "nt":
+        return {}
+    startup = subprocess.STARTUPINFO()
+    startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    startup.wShowWindow = subprocess.SW_HIDE
+    return {"startupinfo": startup, "creationflags": subprocess.CREATE_NEW_CONSOLE}
+
+
 class CommitTree:
     """A commit's files read through git in memory, a path of the tree as pathlib.Path gives one: the one reader a check
     reads a tree through, the working tree being a pathlib.Path, so every check runs over either tree and writes no
@@ -473,9 +483,10 @@ FIXTURE_KEY = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 
 def fixtures_of(text):
-    """-> ([{key, holds, language, snippet, line}], [(1-based line, problem)]) for a fixture file's text: each fixture
+    """-> ([{key, holds, language, snippet, line, body_lines}], [(1-based line, problem)]) for a fixture file's text: each fixture
     it holds, its snippet as the tests read it, the fenced block's own indent taken off and each line ending in a line
-    feed, and each line that is no part of a fixture in its form. Nothing is said of what a snippet holds."""
+    feed, and each line that is no part of a fixture in its form. body_lines is the zero-based, half-open range of
+    the snippet body in the supplied text, excluding its fences."""
     lines = text.replace("\r\n", "\n").split("\n")
     found, problems, n = [], [], 0
     while n < len(lines) and not lines[n].strip():
@@ -521,7 +532,7 @@ def fixtures_of(text):
         if shallow:
             problems.append((shallow[0], "a line of the fixture %s's snippet stands outside its fenced block's indent" % key))
         found.append({"key": key, "holds": holds.group(1).strip(), "language": fence.group(2), "line": at,
-                      "snippet": "".join(l[FIXTURE_INDENT:] + "\n" for l in body)})
+                      "body_lines": (m + 1, end), "snippet": "".join(l[FIXTURE_INDENT:] + "\n" for l in body)})
         n = end + 1
     return found, problems
 

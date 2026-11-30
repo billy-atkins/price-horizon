@@ -13,6 +13,7 @@ A test is handed:
 A run runs every test it finds. It takes --action FLAG and --script-check NAME, each choosing the tests naming it, and
 --kept-links FILE, writing what each test names, for the design script's checks of coverage.
 """
+from contextlib import contextmanager
 import json
 import os
 import re
@@ -134,22 +135,68 @@ def work(request):
         pass
 
 
-@pytest.fixture
+def snippets(name):
+    if name not in HELD:
+        path = FIXTURES / name
+        if not path.is_file():
+            raise pytest.UsageError(f"fixture file {name} does not exist")
+        found, problems = spec_text.fixtures_of(path.read_text(encoding="utf-8"))
+        if problems:
+            line, problem = problems[0]
+            raise pytest.UsageError(f"{name}:{line}: {problem}")
+        HELD[name] = {record["key"]: record["snippet"] for record in found}
+    return HELD[name]
+
+
+class CaseFixtures:
+    """Snippet identities declared by one case, and those actually used to supply its inputs."""
+
+    def __init__(self, node):
+        self.case = node.nodeid
+        self.declared = set(read_fixtures(node))
+        self.exercised = set()
+        self.files = {}
+        for name, key in sorted(self.declared):
+            if key not in snippets(name):
+                raise pytest.UsageError(f"{self.case} declares {name} / {key}, which the file does not hold")
+            self.files.setdefault(key, []).append(name)
+
+    def __getitem__(self, reference):
+        if isinstance(reference, tuple):
+            name, key = reference
+        else:
+            key = reference
+            names = self.files.get(key, [])
+            if len(names) > 1:
+                raise AssertionError(f"{self.case}: fixture {key!r} is ambiguous in {names}; select it by (file, key)")
+            name = names[0] if names else None
+        if (name, key) not in self.declared:
+            candidates = [p.name for p in sorted(FIXTURES.glob("*.md")) if p.name != "index.md" and key in snippets(p.name)]
+            raise AssertionError(f"{self.case}: undeclared fixture {reference!r}, candidate files: {candidates}")
+        self.exercised.add((name, key))
+        return snippets(name)[key]
+
+    @contextmanager
+    def capture(self):
+        """Keep a cached build's inputs independently of any use earlier in the case."""
+        outer = self.exercised
+        self.exercised = set()
+        try:
+            yield self.exercised
+        finally:
+            self.exercised = outer
+
+    def verify(self):
+        unused = self.declared - self.exercised
+        missing = self.exercised - self.declared
+        if unused or missing:
+            pytest.fail(f"{self.case}: unused fixture declarations {sorted(unused)}; "
+                        f"missing fixture declarations {sorted(missing)}")
+
+
+@pytest.fixture(autouse=True)
 def fixtures(request):
-    """-> {key: snippet} for the fixtures the test's `reads` markers name, and no other."""
-    out = {}
-    for name, key in read_fixtures(request.node):
-        if name not in HELD:
-            path = FIXTURES / name
-            if not path.is_file():
-                raise pytest.UsageError("%s names the fixture file %s, which does not stand under %s" % (request.node.nodeid, name, spec_text.FIXTURES))
-            found, problems = spec_text.fixtures_of(path.read_text(encoding="utf-8"))
-            if problems:
-                raise pytest.UsageError("%s is out of the form of a fixture file: line %d, %s" % (name, problems[0][0], problems[0][1]))
-            HELD[name] = {f["key"]: f["snippet"] for f in found}
-        if key not in HELD[name]:
-            raise pytest.UsageError("%s names the fixture %s, which %s does not hold" % (request.node.nodeid, key, name))
-        if key in out and out[key] != HELD[name][key]:
-            raise pytest.UsageError("%s takes two fixtures under the key %s" % (request.node.nodeid, key))
-        out[key] = HELD[name][key]
-    return out
+    """Supply each snippet on lookup, and verify the collected declarations after each case."""
+    case = CaseFixtures(request.node)
+    yield case
+    case.verify()

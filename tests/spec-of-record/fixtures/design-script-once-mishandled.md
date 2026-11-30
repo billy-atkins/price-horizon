@@ -326,7 +326,7 @@
       **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:6e99903130131061
+      **Validated:** 2026-01-01T00:00:00Z sha256:d37c69f23f143821
 
       ## The Problem
 

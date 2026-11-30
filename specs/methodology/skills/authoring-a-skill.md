@@ -94,6 +94,10 @@ A path of `SCRIPT_FILES` ending in a slash names each file beneath it. A kept co
 | `reports` | that the test holds what it names where that reports; given names, that it holds those alone so |
 | `reads` | the fixtures the test takes: a fixture file's name, then the key of each fixture taken from it |
 
+A collected case identifies each snippet it exercises by fixture file and key. Its readers include cases that receive the snippet through a helper. When a helper prepares several projects, each project carries the identities of its own inputs. A case receives those identities when it selects that project, whether the helper builds the project then or returns a cached copy.
+
+Collection records the declarations without executing a case. During execution, the supplier records the file and key when a case looks up a snippet or selects a cached project that used it. Preparing the dictionary of available snippets records no use. The runner identifies the case and each missing or unused declaration. For an undeclared key it names the fixture files that contain it.
+
 A test holding a Script Check carries a canon-spec annotation ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) citing the check's record, and a test holding a check a skill's table enforces carries one citing the section the table enforces, each in the comment lines directly above the test, written as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#citing-from-code) writes one. What a test names is its actions and the checks it cites. A test's annotation says the test holds the check. It never counts as a unit carrying the check out.
 
 **A test takes what it needs from what the runner hands it.** `conftest.py` hands a test each of these, by pytest's way of handing a test what it asks for by name:
@@ -104,7 +108,7 @@ A test holding a Script Check carries a canon-spec annotation ([`specs/methodolo
 | Handed | Holds |
 |---|---|
 | `work` | the test's own folder within the run's folder, empty as the test starts and removed as it ends |
-| `fixtures` | the snippet of each fixture the test's `reads` marker names, by its key, and of no other fixture |
+| `fixtures` | each declared snippet, selected by its fixture file and key as `fixtures[file, key]`, or by `fixtures[key]` when one declared file supplies that key |
 | `project_files` | the folder holding the files the tests are run from: the project root, or the folder of a copy of the project's files |
 | `run_folder` | the run's folder |
 
@@ -154,7 +158,7 @@ python -B -m pytest tests/spec-of-record
 
 A run by hand takes pytest's own ways of choosing tests, a file, a test or a word of a test's name. It also takes `--action` with a flag, for the tests naming that action, `--script-check` with a check's Name, for the tests citing that check.
 
-**A run leaves the machine to the person using it.** A run puts itself below the priority of a person's own work as it starts, and each process a test starts takes that priority from it, so the system serves what the person is using first. The design script's run keeps the processes of tests it runs at once under half the machine's memory and half its processors, read from the machine as the run starts. It counts each process at the most a process holding the search's model takes, not at what a process takes as it starts, since the model is loaded later. It hands each process it starts the number of threads the search's model may work on, that process's share of the half, and the search builds its model on that number, in that process and in a serving process it starts. So a run made while a person works slows itself and not the person.
+**A run leaves the machine to the person using it.** Whether started by hand or by the design script, pytest and the commands started on its behalf leave keyboard focus with the person using the machine. A background run opens no visible terminal, including when a test starts another program. The run starts below ordinary priority, which its children inherit so the system serves the person’s work first. The design script's run keeps the processes of tests it runs at once under half the machine's memory and half its processors, read from the machine as the run starts. It counts each process at the most a process holding the search's model takes, not at what a process takes as it starts, since the model is loaded later. It hands each process it starts the number of threads the search's model may work on, that process's share of the half, and the search builds its model on that number, in that process and in a serving process it starts. So a run made while a person works slows itself and not the person.
 
 **Outside a run, a project's searches share one limit.** The searches of the project's own folder run one at a time in the one process serving them, all on one limit, half the machine's processors, however many callers ask at once. A search of a copy of the project's files runs in its caller's own process, on half the machine's processors, as `.ai/skills/search-spec-of-record-scope/` has a copy's search answered.
 

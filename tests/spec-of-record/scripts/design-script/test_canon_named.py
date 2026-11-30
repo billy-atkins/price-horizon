@@ -8,9 +8,6 @@ from design_script_set import design_documents
 
 import code_checks
 
-pytestmark = [pytest.mark.reads("design-script-kept-sets.md", "canon-of-the-tide-tables", "code-naming-the-canon-in-annotations-alone",
-                                "code-naming-a-section-after-code", "code-naming-a-canon-file-by-its-name",
-                                "code-naming-a-canon-path-on-a-line-of-its-own")]
 RULE = ("specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code"
         " § Script Checks [Name: canon-named-only-in-an-annotation]")
 
@@ -22,6 +19,7 @@ def named(fixtures, key):
 # @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
 @pytest.mark.action("--check-kept-tests")
 @pytest.mark.passes
+@pytest.mark.reads("design-script-kept-sets.md", "canon-of-the-tide-tables", "code-naming-the-canon-in-annotations-alone")
 def test_code_naming_the_canon_in_annotations_alone_passes(fixtures):
     assert named(fixtures, "code-naming-the-canon-in-annotations-alone") == []
 
@@ -30,10 +28,14 @@ def test_code_naming_the_canon_in_annotations_alone_passes(fixtures):
 @pytest.mark.action("--check-kept-tests")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, line", [
-    ("code-naming-a-section-after-code", 1),
-    ("code-naming-a-canon-file-by-its-name", 2),
-    ("code-naming-a-canon-path-on-a-line-of-its-own", 1),
+    pytest.param(key, line, marks=pytest.mark.reads("design-script-kept-sets.md", key))
+    for key, line in [
+        ("code-naming-a-section-after-code", 1),
+        ("code-naming-a-canon-file-by-its-name", 2),
+        ("code-naming-a-canon-path-on-a-line-of-its-own", 1),
+    ]
 ])
+@pytest.mark.reads("design-script-kept-sets.md", "canon-of-the-tide-tables")
 def test_canon_named_outside_an_annotation_is_reported_on_its_line(fixtures, key, line):
     assert [n for n, _ in named(fixtures, key)] == [line]
 
@@ -41,6 +43,7 @@ def test_canon_named_outside_an_annotation_is_reported_on_its_line(fixtures, key
 # @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
 @pytest.mark.action("--check-kept-tests")
 @pytest.mark.reports
+@pytest.mark.reads("design-script-kept-sets.md", "code-naming-a-section-after-code")
 def test_checks_of_the_tests_folder_report_a_test_naming_the_canon(fixtures, work):
     place = work / "tests/spec-of-record/scripts/tides/test_tides.py"
     place.parent.mkdir(parents=True)

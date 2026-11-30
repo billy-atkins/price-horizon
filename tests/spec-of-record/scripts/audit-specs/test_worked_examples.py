@@ -9,32 +9,31 @@ BREAD = {"methodology-index-of-loaves": "specs/methodology/index.md",
 
 
 # @canon-spec specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure
-@pytest.mark.reads("audit-worked-examples.md", "methodology-index-of-loaves",
-                  "loaves-naming-the-sourdough-examples", "loaves-naming-sourdough-and-rye-examples",
-                  "loaves-naming-a-levain-example", "sourdough-starter-example", "rye-proving-example")
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
+@pytest.mark.reads("audit-worked-examples.md", "loaves-naming-the-sourdough-examples", "methodology-index-of-loaves", "sourdough-starter-example")
 def test_examples_named_and_standing_pass(fixtures):
     placed = BREAD | {"loaves-naming-the-sourdough-examples": LOAVES}
     assert spec_checks.example_pointer_findings(scope(fixtures, placed)) == []
 
 
 # @canon-spec specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure
-@pytest.mark.reads("audit-worked-examples.md", "methodology-index-of-loaves",
-                  "loaves-naming-the-sourdough-examples", "loaves-naming-sourdough-and-rye-examples",
-                  "loaves-naming-a-levain-example", "sourdough-starter-example", "rye-proving-example")
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("added, reported", [
-    ({"loaves-naming-sourdough-and-rye-examples": LOAVES},
-     [(LOAVES, 7, "a worked example's directory or file that does not exist: specs/methodology/examples/bread/rye")]),
-    ({"loaves-naming-a-levain-example": LOAVES},
+    pytest.param({"loaves-naming-sourdough-and-rye-examples": LOAVES},
+     [(LOAVES, 7, "a worked example's directory or file that does not exist: specs/methodology/examples/bread/rye")],
+         marks=pytest.mark.reads("audit-worked-examples.md", "loaves-naming-sourdough-and-rye-examples")),
+    pytest.param({"loaves-naming-a-levain-example": LOAVES},
      [(LOAVES, 7, "a worked example's directory or file that does not exist: "
-                  "specs/methodology/examples/bread/sourdough/levain.md")]),
-    ({"loaves-naming-the-sourdough-examples": LOAVES, "rye-proving-example": "specs/methodology/examples/bread/rye/proving.md"},
+                  "specs/methodology/examples/bread/sourdough/levain.md")], marks=pytest.mark.reads("audit-worked-examples.md",
+                      "loaves-naming-a-levain-example")),
+    pytest.param({"loaves-naming-the-sourdough-examples": LOAVES, "rye-proving-example": "specs/methodology/examples/bread/rye/proving.md"},
      [("specs/methodology/examples/bread/rye", 0,
-       "a topic of the worked examples no section of the canon names: specs/methodology/examples/bread/rye")]),
+       "a topic of the worked examples no section of the canon names: specs/methodology/examples/bread/rye")],
+           marks=pytest.mark.reads("audit-worked-examples.md", "loaves-naming-the-sourdough-examples", "rye-proving-example")),
 ], ids=["folder-named-not-standing", "file-named-not-standing", "topic-unnamed"])
+@pytest.mark.reads("audit-worked-examples.md", "methodology-index-of-loaves", "sourdough-starter-example")
 def test_an_example_named_and_not_standing_or_standing_and_not_named_is_reported(fixtures, added, reported):
     found = spec_checks.example_pointer_findings(scope(fixtures, BREAD | added))
     assert [(path, line, message) for _, path, line, message in found] == reported
@@ -44,12 +43,12 @@ def test_an_example_named_and_not_standing_or_standing_and_not_named_is_reported
 # @canon-spec specs/methodology/spec-style/clear-prose.md § Clear Prose § Example Introduction § Script Checks [Name: example-opens-with-introduction]
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
-@pytest.mark.reads("audit-worked-examples.md",
-                  "starter-fed",
-                  "starter-two-feedings")
 @pytest.mark.parametrize("key", [
-    "starter-fed",
-    "starter-two-feedings",
+    pytest.param(key, marks=pytest.mark.reads("audit-worked-examples.md", key))
+    for key in [
+        "starter-fed",
+        "starter-two-feedings",
+    ]
 ])
 @pytest.mark.parametrize("path", ["specs/AGENTS.md", "specs/methodology/examples/bread/sourdough/starter.md"])
 def test_introduced_case_stays_citable(fixtures, key, path):
@@ -61,24 +60,18 @@ def test_introduced_case_stays_citable(fixtures, key, path):
 # @canon-spec specs/methodology/spec-style/clear-prose.md § Clear Prose § Example Introduction § Script Checks [Name: example-opens-with-introduction]
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
-@pytest.mark.reads("audit-worked-examples.md",
-                  "starter-unintroduced-first-case",
-                  "starter-unintroduced-correction",
-                  "starter-late-introduction",
-                  "starter-missing-consequence",
-                  "starter-misclassified-warning",
-                  "starter-unknown-purpose",
-                  "starter-missing-expectation",
-                  "starter-repeated-title")
 @pytest.mark.parametrize("key, reason", [
-    ("starter-unintroduced-first-case", "expected one Example Introductions section first"),
-    ("starter-unintroduced-correction", "expected one Example Introductions section first"),
-    ("starter-late-introduction", "expected one Example Introductions section first"),
-    ("starter-missing-consequence", "missing Consequence"),
-    ("starter-misclassified-warning", "Warning Sign belongs to an issue example"),
-    ("starter-unknown-purpose", "unknown Purpose"),
-    ("starter-missing-expectation", "missing Expected Behavior"),
-    ("starter-repeated-title", "ambiguous example section"),
+    pytest.param(key, reason, marks=pytest.mark.reads("audit-worked-examples.md", key))
+    for key, reason in [
+        ("starter-unintroduced-first-case", "expected one Example Introductions section first"),
+        ("starter-unintroduced-correction", "expected one Example Introductions section first"),
+        ("starter-late-introduction", "expected one Example Introductions section first"),
+        ("starter-missing-consequence", "missing Consequence"),
+        ("starter-misclassified-warning", "Warning Sign belongs to an issue example"),
+        ("starter-unknown-purpose", "unknown Purpose"),
+        ("starter-missing-expectation", "missing Expected Behavior"),
+        ("starter-repeated-title", "ambiguous example section"),
+    ]
 ])
 def test_faulty_case_opening_is_reported(fixtures, key, reason):
     placed = {key: "specs/AGENTS.md"}
@@ -92,14 +85,13 @@ def test_faulty_case_opening_is_reported(fixtures, key, reason):
 # @canon-spec specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure § Citing a Worked Example § Script Checks [Name: example-citation-reaches-case]
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
-@pytest.mark.reads("audit-worked-examples.md",
-                  "starter-citing-topic",
-                  "starter-citing-file",
-                  "starter-citing-specimen")
 @pytest.mark.parametrize("key, reason", [
-    ("starter-citing-topic", "example citation does not reach"),
-    ("starter-citing-file", "example citation does not reach"),
-    ("starter-citing-specimen", "example citation does not reach"),
+    pytest.param(key, reason, marks=pytest.mark.reads("audit-worked-examples.md", key))
+    for key, reason in [
+        ("starter-citing-topic", "example citation does not reach"),
+        ("starter-citing-file", "example citation does not reach"),
+        ("starter-citing-specimen", "example citation does not reach"),
+    ]
 ])
 def test_citation_misses_case(fixtures, key, reason):
     placed = {key: "specs/AGENTS.md"}
@@ -110,22 +102,17 @@ def test_citation_misses_case(fixtures, key, reason):
 # @canon-spec specs/methodology/spec-style/clear-prose.md § Clear Prose § Example Introduction § Script Checks [Name: example-opens-with-introduction]
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
-@pytest.mark.reads("audit-worked-examples.md",
-                  "starter-with-name",
-                  "starter-with-purpose",
-                  "starter-with-warning",
-                  "starter-with-fence-first",
-                  "starter-with-no-heading",
-                  "starter-with-file-heading",
-                  "starter-with-two-records")
 @pytest.mark.parametrize("key, reason", [
-    ("starter-with-name", "missing Name"),
-    ("starter-with-purpose", "missing Purpose"),
-    ("starter-with-warning", "missing Warning Sign"),
-    ("starter-with-fence-first", "expected one Example Introductions section first"),
-    ("starter-with-no-heading", "no dedicated example section"),
-    ("starter-with-file-heading", "expected a containing topic"),
-    ("starter-with-two-records", "expected exactly one introduction record"),
+    pytest.param(key, reason, marks=pytest.mark.reads("audit-worked-examples.md", key))
+    for key, reason in [
+        ("starter-with-name", "missing Name"),
+        ("starter-with-purpose", "missing Purpose"),
+        ("starter-with-warning", "missing Warning Sign"),
+        ("starter-with-fence-first", "expected one Example Introductions section first"),
+        ("starter-with-no-heading", "no dedicated example section"),
+        ("starter-with-file-heading", "expected a containing topic"),
+        ("starter-with-two-records", "expected exactly one introduction record"),
+    ]
 ])
 def test_standalone_opening_is_checked_without_a_caller(fixtures, key, reason):
     path = "specs/methodology/examples/bread/sourdough/starter.md"

@@ -75,7 +75,7 @@ def held(root, under="."):
 def entry_run(root, *args, skill="design-specs"):
     """-> (the exit status, what it printed) of an entry script run as a process of its own at a project's root."""
     done = subprocess.run([sys.executable, "-B", str(ENTRY[skill])] + [str(a) for a in args], cwd=root, capture_output=True,
-                          text=True, encoding="utf-8")
+                          text=True, encoding="utf-8", **spec_text.background_worker())
     return done.returncode, done.stdout + done.stderr
 
 
@@ -83,7 +83,7 @@ def git(root, *args):
     """-> what git prints, run in a project with a user of its own and no signing, the test failing where it fails."""
     done = subprocess.run(["git", "-c", "user.name=design-script-tests", "-c", "user.email=design-script-tests@example.invalid",
                            "-c", "core.autocrlf=false", "-c", "commit.gpgsign=false", "-c", "init.defaultBranch=main"] + list(args),
-                          cwd=root, capture_output=True, text=True, encoding="utf-8")
+                          cwd=root, capture_output=True, text=True, encoding="utf-8", **spec_text.NO_WINDOW)
     assert done.returncode == 0, "git %s: %s" % (" ".join(args), done.stderr)
     return done.stdout.strip()
 

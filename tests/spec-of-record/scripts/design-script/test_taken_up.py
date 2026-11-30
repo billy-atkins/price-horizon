@@ -16,11 +16,12 @@ def round_settled(work, fixtures, design, report, **more):
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: findings-anchored-in-the-design]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-taken-up.md", "ferry-design-drafted-its-goal-renamed", "review-taken-up-its-goal-renamed-by-the-builder",
-                   "ferry-design-drafted-its-objective-revised", "review-taken-up-its-finding-naming-an-objective")
 @pytest.mark.parametrize("design, report", [
-    ("ferry-design-drafted-its-goal-renamed", "review-taken-up-its-goal-renamed-by-the-builder"),
-    ("ferry-design-drafted-its-objective-revised", "review-taken-up-its-finding-naming-an-objective"),
+    pytest.param(design, report, marks=pytest.mark.reads("design-script-taken-up.md", design, report))
+    for design, report in [
+        ("ferry-design-drafted-its-goal-renamed", "review-taken-up-its-goal-renamed-by-the-builder"),
+        ("ferry-design-drafted-its-objective-revised", "review-taken-up-its-finding-naming-an-objective"),
+    ]
 ])
 def test_finding_stands_though_the_part_it_names_is_gone_from_the_design(fixtures, work, monkeypatch, capsys, design, report):
     root = round_settled(work, fixtures, design, report)
@@ -42,12 +43,12 @@ def test_entry_of_a_report_whose_finding_names_a_renamed_goal_is_appended_once_s
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: findings-settled-once]
 @pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
-@pytest.mark.reads("design-script-taken-up.md", "review-taken-up-settling-another-finding")
 @pytest.mark.parametrize("action, heading", [
     (dd.check_settled_report, "== check-settled-report"),
     (dd.stamp_settled_report, "== stamp-settled-report, not stamped"),
 ])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-taken-up.md", "review-taken-up-settling-another-finding")
 def test_builders_fault_stays_with_the_builder(fixtures, work, monkeypatch, capsys, action, heading):
     root = round_settled(work, fixtures, "ferry-design-drafted", "review-taken-up-settling-another-finding")
     before = held(root)
@@ -59,8 +60,8 @@ def test_builders_fault_stays_with_the_builder(fixtures, work, monkeypatch, caps
 
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-taken-up.md", "ferry-design-freed-of-a-complete-design", "review-taken-up-cut-short-by-a-freeing")
 @pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-taken-up.md", "ferry-design-freed-of-a-complete-design", "review-taken-up-cut-short-by-a-freeing")
 def test_check_cut_short_by_a_freeing_is_logged_at_the_version_its_report_read(fixtures, work, monkeypatch, capsys):
     root = round_settled(work, fixtures, "ferry-design-freed-of-a-complete-design", "review-taken-up-cut-short-by-a-freeing",
                          **{"harbor-dredged-complete": ".ai/plans/design-specs/harbor-dredged.md"})

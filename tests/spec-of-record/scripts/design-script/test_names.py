@@ -6,9 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from design_script_set import DESIGN, NAME, WORKSTACK_READS, acted, design_documents as dd, held, project, workstack
+from design_script_set import DESIGN, NAME, acted, design_documents as dd, held, project, workstack
 
-pytestmark = WORKSTACK_READS
 PLANS, CODE_PLANS = ".ai/plans/design-specs", ".ai/plans/implement-specs"
 CODE_DESIGN = "%s/%s.md" % (CODE_PLANS, NAME)
 FINISHED_HEADING = "Finished, each one a design to archive by --archive-design:"
@@ -20,12 +19,18 @@ def designs_of(root, folder=PLANS):
 
 @pytest.mark.parametrize("name, reading", [("quay-rebuilt", "unfinished"), ("harbor-dredged", "finished"), ("pier-closed", "finished"),
                                            ("tide-tables-printed", "gone"), ("no-such-design", "gone")])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
 def test_name_reads_as_the_design_of_that_name_stands_in_a_plans_folder(fixtures, work, name, reading):
     assert dd.read_name(designs_of(workstack(work, fixtures)), name) == reading
 
 
-@pytest.mark.reads("design-script-workstack.md", "ferry-code-design-drafted-naming-an-unfinished-design")
 @pytest.mark.parametrize("name, reading", [("implement-specs/" + NAME, "unfinished"), ("implement-specs/tide-tables-printed", "gone")])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "ferry-code-design-drafted-naming-an-unfinished-design", "pier-closed-abandoned",
+    "quay-rebuilt-in-progress", "tide-tables-printed-complete")
 def test_name_of_another_plans_folder_is_read_from_that_folder(fixtures, work, name, reading):
     root = workstack(work, fixtures, {"ferry-code-design-drafted-naming-an-unfinished-design": CODE_DESIGN})
     assert dd.read_name(designs_of(root), name) == reading
@@ -33,13 +38,19 @@ def test_name_of_another_plans_folder_is_read_from_that_folder(fixtures, work, n
 
 @pytest.mark.action("--check-design-names")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design", "ferry-design-drafted-naming-a-gone-design")
-@pytest.mark.reads("design-script-workstack.md", "ferry-design-drafted-naming-an-abandoned-design")
 @pytest.mark.parametrize("key, said", [
-    ("ferry-design-drafted-naming-a-complete-design", "harbor-dredged, finished: a design of that name stands in a plans folder complete or abandoned"),
-    ("ferry-design-drafted-naming-an-abandoned-design", "pier-closed, finished: a design of that name stands in a plans folder complete or abandoned"),
-    ("ferry-design-drafted-naming-a-gone-design", "tide-tables-printed, gone: no design of that name stands in a plans folder"),
+    pytest.param("ferry-design-drafted-naming-a-complete-design",
+        "harbor-dredged, finished: a design of that name stands in a plans folder complete or abandoned",
+        marks=pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")),
+    pytest.param("ferry-design-drafted-naming-an-abandoned-design",
+        "pier-closed, finished: a design of that name stands in a plans folder complete or abandoned",
+        marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-drafted-naming-an-abandoned-design")),
+    pytest.param("ferry-design-drafted-naming-a-gone-design", "tide-tables-printed, gone: no design of that name stands in a plans folder",
+        marks=pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-gone-design")),
 ])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
 def test_name_of_a_finished_or_gone_design_is_reported(fixtures, work, monkeypatch, capsys, key, said):
     assert acted(monkeypatch, workstack(work, fixtures, {key: DESIGN}), dd.check_design_names, DESIGN) == 1
     out = capsys.readouterr().out
@@ -48,7 +59,10 @@ def test_name_of_a_finished_or_gone_design_is_reported(fixtures, work, monkeypat
 
 @pytest.mark.action("--check-design-names")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-workstack.md", "ferry-design-drafted-naming-an-unfinished-design")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "ferry-design-drafted-naming-an-unfinished-design", "pier-closed-abandoned",
+    "quay-rebuilt-in-progress", "tide-tables-printed-complete")
 def test_name_of_an_unfinished_design_is_listed_as_blocking_it(fixtures, work, monkeypatch, capsys):
     root = workstack(work, fixtures, {"ferry-design-drafted-naming-an-unfinished-design": DESIGN})
     assert acted(monkeypatch, root, dd.check_design_names, DESIGN) == 0
@@ -57,8 +71,16 @@ def test_name_of_an_unfinished_design_is_listed_as_blocking_it(fixtures, work, m
 
 @pytest.mark.action("--check-design-names")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-workstack.md", "ferry-design-complete-naming-a-gone-design", "ferry-design-abandoned-naming-an-unfinished-design")
-@pytest.mark.parametrize("key", ["ferry-design-complete-naming-a-gone-design", "ferry-design-abandoned-naming-an-unfinished-design"])
+@pytest.mark.parametrize("key", [
+    pytest.param(key, marks=pytest.mark.reads("design-script-workstack.md", key))
+    for key in [
+        "ferry-design-complete-naming-a-gone-design",
+        "ferry-design-abandoned-naming-an-unfinished-design",
+    ]
+])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
 def test_names_of_a_finished_design_are_its_history(fixtures, work, monkeypatch, capsys, key):
     assert acted(monkeypatch, workstack(work, fixtures, {key: DESIGN}), dd.check_design_names, DESIGN) == 0
     out = capsys.readouterr().out
@@ -67,8 +89,16 @@ def test_names_of_a_finished_design_are_its_history(fixtures, work, monkeypatch,
 
 @pytest.mark.action("--check-design-names")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted", "code-design-drafted")
-@pytest.mark.parametrize("key, at", [("ferry-design-agreed-undrafted", DESIGN), ("code-design-drafted", CODE_PLANS + "/code-design.md")])
+@pytest.mark.parametrize("key, at", [
+    pytest.param(key, at, marks=pytest.mark.reads("design-script-designs.md", key))
+    for key, at in [
+        ("ferry-design-agreed-undrafted", DESIGN),
+        ("code-design-drafted", CODE_PLANS + "/code-design.md"),
+    ]
+])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
 def test_design_naming_no_design_passes(fixtures, work, monkeypatch, capsys, key, at):
     assert acted(monkeypatch, workstack(work, fixtures, {key: at}), dd.check_design_names, at) == 0
     out = capsys.readouterr().out
@@ -77,7 +107,9 @@ def test_design_naming_no_design_passes(fixtures, work, monkeypatch, capsys, key
 
 @pytest.mark.action("--check-design-names")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
 def test_design_standing_in_an_archive_is_reported_as_in_no_plans_folder(fixtures, work, monkeypatch, capsys):
     at = PLANS + "/archive/%s.md" % NAME
     assert acted(monkeypatch, workstack(work, fixtures, {"ferry-design-drafted-naming-a-complete-design": at}), dd.check_design_names, at) == 1
@@ -86,7 +118,10 @@ def test_design_standing_in_an_archive_is_reported_as_in_no_plans_folder(fixture
 
 @pytest.mark.action("--check-design-names")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-workstack.md", "ferry-design-drafted-naming-three-designs")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "ferry-design-drafted-naming-three-designs", "pier-closed-abandoned",
+    "quay-rebuilt-in-progress", "tide-tables-printed-complete")
 def test_design_naming_several_has_each_finished_and_gone_name_reported(fixtures, work, monkeypatch, capsys):
     root = workstack(work, fixtures, {"ferry-design-drafted-naming-three-designs": DESIGN})
     assert acted(monkeypatch, root, dd.check_design_names, DESIGN) == 1
@@ -96,16 +131,21 @@ def test_design_naming_several_has_each_finished_and_gone_name_reported(fixtures
 
 @pytest.mark.action("--show-workstack")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design", "ferry-design-drafted-naming-a-gone-design")
-@pytest.mark.reads("design-script-workstack.md", "ferry-design-drafted-naming-an-unfinished-design", "ferry-design-approved-naming-an-unfinished-design",
-                   "ferry-design-complete-naming-a-gone-design")
 @pytest.mark.parametrize("key, drawn, listed", [
-    ("ferry-design-drafted-naming-an-unfinished-design", "[in-progress, blocked by quay-rebuilt]", "frame or wait: "),
-    ("ferry-design-approved-naming-an-unfinished-design", "[approved, blocked by quay-rebuilt, validated]", "move back: "),
-    ("ferry-design-drafted-naming-a-complete-design", "[in-progress, waiting to be freed of harbor-dredged finished]", "free: "),
-    ("ferry-design-drafted-naming-a-gone-design", "[in-progress, waiting to be freed of tide-tables-printed gone]", "free: "),
-    ("ferry-design-complete-naming-a-gone-design", "[complete]", None),
+    pytest.param("ferry-design-drafted-naming-an-unfinished-design", "[in-progress, blocked by quay-rebuilt]", "frame or wait: ",
+        marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-drafted-naming-an-unfinished-design")),
+    pytest.param("ferry-design-approved-naming-an-unfinished-design", "[approved, blocked by quay-rebuilt, validated]", "move back: ",
+        marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-naming-an-unfinished-design")),
+    pytest.param("ferry-design-drafted-naming-a-complete-design", "[in-progress, waiting to be freed of harbor-dredged finished]", "free: ",
+        marks=pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")),
+    pytest.param("ferry-design-drafted-naming-a-gone-design", "[in-progress, waiting to be freed of tide-tables-printed gone]", "free: ",
+        marks=pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-gone-design")),
+    pytest.param("ferry-design-complete-naming-a-gone-design", "[complete]", None, marks=pytest.mark.reads("design-script-workstack.md",
+        "ferry-design-complete-naming-a-gone-design")),
 ])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
 def test_workstack_draws_each_design_by_what_its_names_read_as(fixtures, work, key, drawn, listed):
     lines = dd.check_stack(workstack(work, fixtures, {key: DESIGN}) / PLANS)[0]
     assert "  %s %s" % (NAME, drawn) in lines
@@ -115,6 +155,9 @@ def test_workstack_draws_each_design_by_what_its_names_read_as(fixtures, work, k
 @pytest.mark.action("--show-workstack")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
 def test_workstack_lists_each_finished_design_in_a_plans_folder(fixtures, work):
     lines = dd.check_stack(workstack(work, fixtures, {"ferry-design-drafted": DESIGN}) / PLANS)[0]
     assert lines[lines.index(FINISHED_HEADING) + 1:] == ["  harbor-dredged", "  pier-closed"]
@@ -122,11 +165,14 @@ def test_workstack_lists_each_finished_design_in_a_plans_folder(fixtures, work):
 
 @pytest.mark.action("--show-workstack")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-workstack.md", "ferry-code-design-drafted-naming-an-unfinished-design")
 @pytest.mark.parametrize("folder, drawn", [
     (PLANS, "  implement-specs/%s [in-progress, blocked by quay-rebuilt]" % NAME),
     (CODE_PLANS, "  %s [in-progress, blocked by design-specs/quay-rebuilt]" % NAME),
 ])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "ferry-code-design-drafted-naming-an-unfinished-design", "pier-closed-abandoned",
+    "quay-rebuilt-in-progress", "tide-tables-printed-complete")
 def test_workstack_names_a_design_beside_its_plans_folder_by_that_folder(fixtures, work, folder, drawn):
     root = workstack(work, fixtures, {"ferry-code-design-drafted-naming-an-unfinished-design": CODE_DESIGN})
     assert drawn in dd.check_stack(root / folder)[0]
@@ -134,9 +180,16 @@ def test_workstack_names_a_design_beside_its_plans_folder_by_that_folder(fixture
 
 @pytest.mark.action("--check-workstack")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-naming-an-unfinished-design", "ferry-design-applying-naming-an-unfinished-design")
-@pytest.mark.parametrize("key, status", [("ferry-design-approved-naming-an-unfinished-design", "approved"),
-                                         ("ferry-design-applying-naming-an-unfinished-design", "applying")])
+@pytest.mark.parametrize("key, status", [
+    pytest.param(key, status, marks=pytest.mark.reads("design-script-workstack.md", key))
+    for key, status in [
+        ("ferry-design-approved-naming-an-unfinished-design", "approved"),
+        ("ferry-design-applying-naming-an-unfinished-design", "applying"),
+    ]
+])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
 def test_design_past_its_framing_naming_an_unfinished_design_is_reported(fixtures, work, key, status):
     assert dd.check_stack(workstack(work, fixtures, {key: DESIGN}) / PLANS)[1] == [
         (NAME, "%s, but its Depends On Designs names quay-rebuilt, unfinished: no agent takes a blocked design past its framing, "
@@ -145,14 +198,24 @@ def test_design_past_its_framing_naming_an_unfinished_design_is_reported(fixture
 
 @pytest.mark.action("--check-workstack")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")
-@pytest.mark.reads("design-script-workstack.md", "ferry-design-drafted-naming-an-unfinished-design", "ferry-design-not-started-naming-a-complete-design",
-                   "ferry-design-complete-naming-a-gone-design", "ferry-design-abandoned-naming-an-unfinished-design",
-                   "ferry-code-design-drafted-naming-an-unfinished-design")
-@pytest.mark.parametrize("key, at", [("ferry-design-drafted-naming-an-unfinished-design", DESIGN), ("ferry-design-drafted-naming-a-complete-design", DESIGN),
-                                     ("ferry-design-not-started-naming-a-complete-design", DESIGN), ("ferry-design-complete-naming-a-gone-design", DESIGN),
-                                     ("ferry-design-abandoned-naming-an-unfinished-design", DESIGN),
-                                     ("ferry-code-design-drafted-naming-an-unfinished-design", CODE_DESIGN)])
+@pytest.mark.parametrize("key, at", [pytest.param("ferry-design-drafted-naming-an-unfinished-design", DESIGN,
+    marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-drafted-naming-an-unfinished-design")),
+    pytest.param("ferry-design-drafted-naming-a-complete-design", DESIGN, marks=pytest.mark.reads("design-script-once-mishandled.md",
+    "ferry-design-drafted-naming-a-complete-design")),
+                                     pytest.param("ferry-design-not-started-naming-a-complete-design", DESIGN,
+                                         marks=pytest.mark.reads("design-script-workstack.md",
+                                         "ferry-design-not-started-naming-a-complete-design")),
+                                         pytest.param("ferry-design-complete-naming-a-gone-design", DESIGN,
+                                         marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-complete-naming-a-gone-design")),
+                                     pytest.param("ferry-design-abandoned-naming-an-unfinished-design", DESIGN,
+                                         marks=pytest.mark.reads("design-script-workstack.md",
+                                         "ferry-design-abandoned-naming-an-unfinished-design")),
+                                     pytest.param("ferry-code-design-drafted-naming-an-unfinished-design", CODE_DESIGN,
+                                         marks=pytest.mark.reads("design-script-workstack.md",
+                                         "ferry-code-design-drafted-naming-an-unfinished-design"))])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
 def test_design_short_of_its_framing_or_finished_is_no_problem_of_the_workstack(fixtures, work, key, at):
     root = workstack(work, fixtures, {key: at})
     assert dd.check_stack(root / PLANS)[1] == [] and dd.check_stack(root / CODE_PLANS)[1] == []
@@ -160,11 +223,12 @@ def test_design_short_of_its_framing_or_finished_is_no_problem_of_the_workstack(
 
 @pytest.mark.action("--check-workstack")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-workstack.md", "design-first-naming-second", "design-second-naming-first", "design-first-spawned-by-second",
-                   "design-second-spawned-by-first")
 @pytest.mark.parametrize("first, second, problem", [
-    ("design-first-naming-second", "design-second-naming-first", "Depends On Designs runs in a cycle: first -> second -> first"),
-    ("design-first-spawned-by-second", "design-second-spawned-by-first", "Spawned By runs in a loop: first -> second -> first"),
+    pytest.param(first, second, problem, marks=pytest.mark.reads("design-script-workstack.md", first, second))
+    for first, second, problem in [
+        ("design-first-naming-second", "design-second-naming-first", "Depends On Designs runs in a cycle: first -> second -> first"),
+        ("design-first-spawned-by-second", "design-second-spawned-by-first", "Spawned By runs in a loop: first -> second -> first"),
+    ]
 ])
 def test_designs_naming_each_other_in_a_loop_are_reported(fixtures, work, first, second, problem):
     root = project(work, fixtures, {first: PLANS + "/first.md", second: PLANS + "/second.md"})
@@ -174,6 +238,9 @@ def test_designs_naming_each_other_in_a_loop_are_reported(fixtures, work, first,
 @pytest.mark.action("--show-workstack", "--check-workstack")
 @pytest.mark.reports
 @pytest.mark.parametrize("action", [dd.show_workstack, dd.check_workstack])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
 def test_folder_that_is_no_plans_folder_is_refused(fixtures, work, monkeypatch, capsys, action):
     assert acted(monkeypatch, workstack(work, fixtures), action, PLANS + "/archive") == 2
     assert "no plans folder, a skill's plans directory under .ai/plans/" in capsys.readouterr().err
@@ -195,6 +262,9 @@ def with_folder(root, name):
 @pytest.mark.action("--archive-design")
 @pytest.mark.passes
 @pytest.mark.parametrize("name, status", [("harbor-dredged", "complete"), ("pier-closed", "abandoned")])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
 def test_finished_design_is_archived_and_its_folder_deleted(fixtures, work, monkeypatch, capsys, name, status):
     root = workstack(work, fixtures)
     folder = with_folder(root, name)
@@ -209,6 +279,9 @@ def test_finished_design_is_archived_and_its_folder_deleted(fixtures, work, monk
 
 @pytest.mark.action("--archive-design")
 @pytest.mark.reports
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
 def test_deletion_cut_short_leaves_the_design_in_its_plans_folder_and_a_second_run_finishes(fixtures, work, monkeypatch, capsys):
     root = workstack(work, fixtures)
     folder = with_folder(root, "harbor-dredged")
@@ -229,6 +302,9 @@ def test_deletion_cut_short_leaves_the_design_in_its_plans_folder_and_a_second_r
 
 @pytest.mark.action("--archive-design")
 @pytest.mark.passes
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
 def test_finished_design_holding_no_folder_is_archived(fixtures, work, monkeypatch, capsys):
     root = workstack(work, fixtures)
     assert acted(monkeypatch, root, dd.archive_design, PLANS + "/harbor-dredged.md") == 0
@@ -238,6 +314,9 @@ def test_finished_design_holding_no_folder_is_archived(fixtures, work, monkeypat
 
 @pytest.mark.action("--archive-design")
 @pytest.mark.reports
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
 def test_unfinished_design_is_not_archived(fixtures, work, monkeypatch, capsys):
     root = workstack(work, fixtures)
     folder = with_folder(root, "quay-rebuilt")
@@ -249,6 +328,9 @@ def test_unfinished_design_is_not_archived(fixtures, work, monkeypatch, capsys):
 
 @pytest.mark.action("--archive-design")
 @pytest.mark.reports
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
 def test_design_whose_name_an_archived_design_holds_is_not_archived(fixtures, work, monkeypatch, capsys):
     root = workstack(work, fixtures)
     (root / PLANS / "tide-tables-printed.md").write_bytes((root / PLANS / "archive/tide-tables-printed.md").read_bytes())
@@ -261,6 +343,9 @@ def test_design_whose_name_an_archived_design_holds_is_not_archived(fixtures, wo
 
 @pytest.mark.action("--archive-design")
 @pytest.mark.reports
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
 def test_design_in_no_plans_folder_is_not_archived(fixtures, work, monkeypatch, capsys):
     root = workstack(work, fixtures)
     before = held(root)
