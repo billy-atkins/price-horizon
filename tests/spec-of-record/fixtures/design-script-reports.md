@@ -222,7 +222,7 @@
           **Goals:**
             - guide-says-when-the-ferry-runs
 
-          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+          **Description:** A visitor uses the guide to plan a crossing.
 
       The sweep read the guide whole.
 
@@ -242,7 +242,7 @@
           **Goals:**
             - guide-says-when-the-ferry-runs
 
-          **Description:** The times stand in the section naming the ferry, and nowhere else.
+          **Description:** A visitor can find the current ferry times in the guide.
 
       ### Frame Outcomes
 
@@ -251,7 +251,7 @@
           **Goals:**
             - guide-says-when-the-ferry-runs
 
-          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+          **Description:** A visitor can choose an available crossing using the guide alone.
 
       ## Design Plan Steps
 
@@ -580,7 +580,8 @@
 
       **Design:** ferry-times-in-the-guide \
       **Entry:** self-review-1 \
-      **Goal Comparison:** compared with reviewed goals
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
 
       ## Reading
 
@@ -595,7 +596,26 @@
         - **Goal:** guide-says-when-the-ferry-runs \
           **Wording:** The guide says when the ferry runs. \
           **Outcome Only:** met \
-          **Genuine Change:** met
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
 
       ## Builder Checks
 
@@ -696,4 +716,350 @@
       **Ending:** a coffee break \
       **Earlier Reports:**
         - none
+      ```
+
+  - **Fixture:** ferry-design-after-frame-steer \
+    **Holds:** a design whose Scope changed after its goals and frame were reviewed at version 1.0.1 \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.1.0 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Kind:** documentation \
+      **Target:** `docs/guide.md` \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. The visitor can start from either shore.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor can find the current ferry times in the guide.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor can choose an available crossing using the guide alone.
+
+      ## Steering Decisions
+
+      **Records:**
+        - **Name:** either-shore \
+          **Prompted By:** The user expanded the planning situation. \
+          **Type:** directive \
+          **Steer:** "Cover either shore." \
+          **Decision:** The traveler may start on either shore. \
+          **Changes:**
+            - the Scope
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+        - **Entry:** steer-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Design Version:** 1.1.0 \
+          **Steering Decision:** either-shore \
+          **Running Work:** none
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ```
+
+  - **Fixture:** ferry-design-with-exclusive-placement \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its goals, frame and one step as the design of the ferry's times holds them, and a log of three entries: entered, goals-agreed and plan-change \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Kind:** documentation \
+      **Target:** `docs/guide.md` \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor uses the guide to plan a crossing.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor can choose an available crossing using the guide alone.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ```
+
+  - **Fixture:** ferry-design-after-outcome-steer \
+    **Holds:** the ferry design after a steer replaced the outcome requiring the ferry entry alone with one admitting other ways to choose a crossing \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.1.0 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Kind:** documentation \
+      **Target:** `docs/guide.md` \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. The visitor can start from either shore.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor can find the current ferry times in the guide.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor can choose an available crossing using the guide alone.
+
+      ## Steering Decisions
+
+      **Records:**
+        - **Name:** choose-a-crossing-from-the-guide \
+          **Prompted By:** The user accepted other ways for the guide to help a visitor choose a crossing. \
+          **Type:** directive \
+          **Steer:** "Let the visitor choose a departure anywhere in the guide." \
+          **Decision:** Replace the outcome requiring the ferry entry alone with one admitting any way to choose an available crossing in the guide. \
+          **Changes:**
+            - the Frame Outcomes
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+        - **Entry:** steer-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Design Version:** 1.1.0 \
+          **Steering Decision:** choose-a-crossing-from-the-guide \
+          **Running Work:** none
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
       ```

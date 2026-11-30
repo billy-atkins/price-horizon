@@ -3,7 +3,8 @@
 **Design:** {the design's Name ([`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report))} \
 **Entry:** {the log entry naming the report, its kind and its count, as `self-review-1` ([`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report))} \
 **Stopped At:** {`the structure` when the pre-approval self-review stops at the structure ([`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report))} \
-**Goal Comparison:** {in a full pre-approval review, the basis on which its goal coverage can be verified ([`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report))}
+**Goal Comparison:** {in a full pre-approval review, the basis on which its goal coverage can be verified ([`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report))} \
+**Frame Comparison:** {the independent comparison basis for the frame as reviewed ([`specs/methodology/working-files/main.md § A Check's Report § Evidence Owed for Goals`](/specs/methodology/working-files/main.md#evidence-owed-for-goals))}
 
 ## Reading
 
@@ -23,7 +24,18 @@
   - **Goal:** {the Name of a goal this review judged ([`specs/methodology/working-files/main.md § A Check's Report § Goal Judgment`](/specs/methodology/working-files/main.md#goal-judgment))} \
     **Wording:** {its complete Description as read ([`specs/methodology/working-files/main.md § A Check's Report § Goal Judgment`](/specs/methodology/working-files/main.md#goal-judgment))} \
     **Outcome Only:** {the answer to the outcome question ([`specs/methodology/working-files/main.md § A Check's Report § Goal Judgment`](/specs/methodology/working-files/main.md#goal-judgment))} \
-    **Genuine Change:** {the answer to the change question ([`specs/methodology/working-files/main.md § A Check's Report § Goal Judgment`](/specs/methodology/working-files/main.md#goal-judgment))}
+    **Genuine Change:** {the answer to the change question ([`specs/methodology/working-files/main.md § A Check's Report § Goal Judgment`](/specs/methodology/working-files/main.md#goal-judgment))} \
+    **Reason:** {the alternative and its consequence for the user's requirement in this wording ([`specs/methodology/working-files/main.md § A Check's Report § Goal Judgment`](/specs/methodology/working-files/main.md#goal-judgment))}
+
+## Frame Judgments
+
+{Include in a full pre-approval review as [`specs/methodology/working-files/main.md § A Check's Report § Evidence Owed for Goals`](/specs/methodology/working-files/main.md#evidence-owed-for-goals) requires.}
+
+**Records:**
+  - **Part:** {the Name of the frame part ([`specs/methodology/working-files/main.md § A Check's Report § Frame Judgment`](/specs/methodology/working-files/main.md#frame-judgment))} \
+    **Wording:** {its complete Description as read ([`specs/methodology/working-files/main.md § A Check's Report § Frame Judgment`](/specs/methodology/working-files/main.md#frame-judgment))} \
+    **Direction:** {the passing answer or the finding that establishes the failure ([`specs/methodology/working-files/main.md § A Check's Report § Frame Judgment`](/specs/methodology/working-files/main.md#frame-judgment))} \
+    **Reason:** {what another means preserves or would lose, and whether the wording admits it ([`specs/methodology/working-files/main.md § A Check's Report § Frame Judgment`](/specs/methodology/working-files/main.md#frame-judgment))}
 
 ## Findings
 

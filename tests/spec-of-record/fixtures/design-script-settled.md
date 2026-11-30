@@ -264,7 +264,7 @@
           **Goals:**
             - guide-says-when-the-ferry-runs
 
-          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+          **Description:** A visitor uses the guide to plan a crossing.
 
       The sweep read the guide whole.
 
@@ -284,7 +284,7 @@
           **Goals:**
             - guide-says-when-the-ferry-runs
 
-          **Description:** The times stand in the section naming the ferry, and nowhere else.
+          **Description:** A visitor can find the current ferry times in the guide.
 
       ### Frame Outcomes
 
@@ -293,7 +293,7 @@
           **Goals:**
             - guide-says-when-the-ferry-runs
 
-          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+          **Description:** A visitor can choose an available crossing using the guide alone.
 
       ## Design Plan Steps
 

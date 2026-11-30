@@ -310,6 +310,34 @@ def test_recorded_mechanism_still_required_after_source_changes(fixtures, work, 
     assert "no Trace of the Decision Table at " + FERRY in capsys.readouterr().out
 
 
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
+@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
+@pytest.mark.reports
+@pytest.mark.parametrize("action, heading", MET)
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-self-reviewed.md", "self-review-missing-directional-reason")
+def test_fresh_review_owes_a_directional_reason(fixtures, work, monkeypatch, capsys, action, heading):
+    root = reviewed(work, fixtures, "self-review-missing-directional-reason")
+    assert "missing directional reason for goal" in refused(root, monkeypatch, capsys, action, heading)
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.passes
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
+@pytest.mark.reads("design-script-self-reviewed.md", "entered-ferry-goal-only-review", "self-review-tracing-the-hours")
+def test_entered_goal_only_review_keeps_its_form(fixtures, work, monkeypatch, capsys):
+    root = reviewed(work, fixtures, "self-review-tracing-the-hours", guide="guide-holding-the-hours-table")
+    appended(root, monkeypatch, capsys)
+    (root / SELF).write_text(fixtures["entered-ferry-goal-only-review"], encoding="utf-8")
+    assert acted(monkeypatch, root, dd.check_settled_report, SELF) == 0
+    assert "0 problems" in capsys.readouterr().out
+
+
 def trace_context(*, proving=False):
     return {"entry": "self-review-3", "logged": True, "applied": True, "proving": proving, "rule": str}
 
