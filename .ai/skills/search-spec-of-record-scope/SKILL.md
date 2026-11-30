@@ -172,7 +172,6 @@ A search by meaning compares passages by what they say. A small language model, 
 A search of committed files locates the repository and reports the outcome of the operation that reads the requested commit.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
 **Conditions:** Under version control the search reads?, Outcome of the committed read \
 **Input Values:**
   - Outcome of the committed read: "executable absent", "other launch failure", "command failed", "content unreadable", "success"
@@ -288,14 +287,13 @@ Every hit starts with a source citation in the form of `specs/methodology/sourci
 A place cites the narrowest thing that holds every line it gives:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
 **Conditions:** Every line in one keyed part?, Every line in one section?
 
 | Every line in one keyed part? | Every line in one section? | The place cites |
 |---|---|---|
 | true | - | that keyed part |
-| - | true | the deepest section holding its lines |
-| - | - | its file |
+| false | true | the deepest section holding its lines |
+| false | false | its file |
 
 ### What a place says its lines stand in
 

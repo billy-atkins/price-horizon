@@ -16,13 +16,12 @@ A rule may be a constitutional principle only where it meets every requirement t
 - **Brief with its why?** The rule is stated briefly, with its why.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
-**Conditions:** Universal?, Binding rules of every kind?, Held?, Guarding against a pull?, Brief with its why?
+**Conditions:** Universal?, Binding rules of every kind?, Held?, Guarding against a pull?, Brief with its why? \
+**Default Output:** keeps its home below the principles
 
 | Universal? | Binding rules of every kind? | Held? | Guarding against a pull? | Brief with its why? | Stands |
 |---|---|---|---|---|---|
 | true | true | true | true | true | may be admitted among the principles |
-| - | - | - | - | - | keeps its home below the principles |
 
 Importance is none of the table's questions, so importance alone earns a rule no place among the principles, however much rests on it.
 
@@ -215,20 +214,26 @@ The Frame Outcomes are settled before the draft, so that the draft is judged by 
 
 The builder judges a change to a mechanism by the outcome the change serves. A mechanism qualifies when a step changes its states, routes or deciding facts, including a route expressed in prose. The builder traces the step to an agreed goal through its Objectives. The link holds when the changed behavior contributes to the intended result. The Scope must cover the situation in which the changed behavior matters, and a Frame Outcome must distinguish the intended result from a failure. One situation and one observable property can cover several mechanisms. Discovering another way to achieve the same result leaves that coverage intact. At self-review the builder reads each changed mechanism from the steps' What and Objectives, as `§ Design, Refactor, Refine § Measure Twice, Cut Once § Tracing a Mechanism` has it read. At settlement it tests a decision drawing findings again, as `§ Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Group` has a cause weighed. Its answer goes in the self-review's Trace or the continuing Cause (`specs/methodology/working-files/main.md § A Check's Report § Trace`, `specs/methodology/working-files/main.md § A Check's Report § Cause`). A missed mechanism is a design flaw for the user to triage under `§ Design, Refactor, Refine § Converging, or Not § A Design Flaw`. At self-review that call comes before the adversarial round.
 
+Whether a changed mechanism is covered:
+
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
 **Conditions:** Asked at, Findings drawn again?, On a mechanism the steps change?, Does the mechanism's change serve an agreed goal?, The situation covered by Scope?, An Outcome judging its result? \
 **Input Values:**
   - Asked at: "the self-review", "settling"
 
-**Why:** The exceptions take precedence over the coverage check. The final row matches any remaining case, including a change that serves an agreed goal but whose result the frame cannot judge.
-
 | Asked at | Findings drawn again? | On a mechanism the steps change? | Does the mechanism's change serve an agreed goal? | The situation covered by Scope? | An Outcome judging its result? | The goals and the frame |
 |---|---|---|---|---|---|---|
-| settling | false | - | - | - | - | not asked |
-| - | - | false | - | - | - | not asked |
-| - | - | - | true | true | true | cover the mechanism |
-| - | - | - | - | - | - | miss the mechanism, a design flaw |
+| "settling" | false | - | - | - | - | not asked |
+| "the self-review" | - | false | - | - | - | not asked |
+| "settling" | true | false | - | - | - | not asked |
+| "the self-review" | - | true | true | true | true | cover the mechanism |
+| "settling" | true | true | true | true | true | cover the mechanism |
+| "the self-review" | - | true | false | - | - | miss the mechanism, a design flaw |
+| "settling" | true | true | false | - | - | miss the mechanism, a design flaw |
+| "the self-review" | - | true | true | false | - | miss the mechanism, a design flaw |
+| "settling" | true | true | true | false | - | miss the mechanism, a design flaw |
+| "the self-review" | - | true | true | true | false | miss the mechanism, a design flaw |
+| "settling" | true | true | true | true | false | miss the mechanism, a design flaw |
 
 ### Design
 
@@ -829,7 +834,6 @@ The test sorts each item a review reports, and each finding of an audit or of th
   - a reference or a value that is wrong.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
 **Conditions:** An audit's finding not caused?, Against a kept item, Anchored in, Justified?, Goals or frame shown wrong?, Bloat?, May merit a change of its own?, Shows a harm? \
 **Input Values:**
   - Against a kept item: "alters or worsens it", "leaves it true as it was", "none"
@@ -838,15 +842,19 @@ The test sorts each item a review reports, and each finding of an audit or of th
 | An audit's finding not caused? | Against a kept item | Anchored in | Justified? | Goals or frame shown wrong? | Bloat? | May merit a change of its own? | Shows a harm? | The Item |
 |---|---|---|---|---|---|---|---|---|
 | true | - | - | - | - | - | - | - | not caused |
-| - | alters or worsens it | - | - | - | - | - | - | a review finding |
-| - | leaves it true as it was | - | - | - | - | - | - | a review observation |
-| - | - | the work's breach | true | - | - | - | - | a review finding |
-| - | - | the plan | true | true | - | - | - | a design flaw |
-| - | - | the plan | - | - | true | true | - | a review observation |
-| - | - | the plan | - | - | true | - | - | dropped |
-| - | - | the plan | true | - | - | - | true | a review finding |
-| - | - | neither | - | - | - | - | - | a review observation |
-| - | - | - | - | - | - | - | - | dropped |
+| false | "alters or worsens it" | - | - | - | - | - | - | a review finding |
+| false | "leaves it true as it was" | - | - | - | - | - | - | a review observation |
+| false | "none" | "the work's breach" | true | - | - | - | - | a review finding |
+| false | "none" | "the work's breach" | false | - | - | - | - | dropped |
+| false | "none" | "neither" | - | - | - | - | - | a review observation |
+| false | "none" | "the plan" | true | true | - | - | - | a design flaw |
+| false | "none" | "the plan" | false | - | true | true | - | a review observation |
+| false | "none" | "the plan" | false | - | true | false | - | dropped |
+| false | "none" | "the plan" | false | - | false | - | - | dropped |
+| false | "none" | "the plan" | true | false | true | true | - | a review observation |
+| false | "none" | "the plan" | true | false | true | false | - | dropped |
+| false | "none" | "the plan" | true | false | false | - | true | a review finding |
+| false | "none" | "the plan" | true | false | false | - | false | dropped |
 
 A review finding and a design flaw are needed, since each is justified. The builder never drops a design flaw: it goes to the user, as `§ Design, Refactor, Refine § Who Decides` has the call brought, as does each review observation, a breach in text the design only reads among them. An audit's finding the design did not cause is no review's, and is settled as `specs/methodology/working-files/main.md § A Design Document § Changes After Approval` settles one. A dropped finding holds no mark, so no count by mark, no Fact and no run reads it. It is listed as dropped in the round's settlement, or in the builder's triage of an audit, and counted in Dropped (`specs/methodology/working-files/main.md § Design Log Entry § What a Check Counts`).
 
@@ -903,16 +911,15 @@ Whose call a kept finding's fix is, before the apply and after it, an audit's fi
 Where the builder departs from a finding's writer, each question is answered from the reading `§ Design, Refactor, Refine § Settling a Round § Order and Lineage` gives a departure.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
 **Conditions:** Another call the user's?, Justified?, Tertiary?, Its fix changes the plan?
 
 | Another call the user's? | Justified? | Tertiary? | Its fix changes the plan? | Fix Authority |
 |---|---|---|---|---|
 | true | - | - | - | the user's |
-| - | false | - | - | the user's |
-| - | - | true | - | the user's |
-| - | - | - | true | the user's |
-| - | - | - | - | the builder's |
+| false | false | - | - | the user's |
+| false | true | true | - | the user's |
+| false | true | false | true | the user's |
+| false | true | false | false | the builder's |
 
 Its outcome is one of `specs/methodology/working-files/main.md § A Check's Report § Settlement § Fix Authorities`. A fix the table gives the user is made only on the user's decision, however its finding is framed. Where a finding is left unfixed, its Settlement records whose call left it, as `specs/methodology/working-files/main.md § A Check's Report § Settlement` has it. Every finding the user judges wrong, before the plan's approval as after it, is set aside, with the user's authority and decision: it counts in no count, and no run reads it, as none reads a dropped finding. A finding the user keeps keeps its writer's verdict.
 

@@ -7,7 +7,6 @@ The methodology's files state Spec of Record's methodology rules. They do not se
 - **More than one skill needs it?** Whether more than one skill applies the rule. A working file's form is needed by each skill that reads or writes the file.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
 **Conditions:** A specification rule?, More than one skill needs it?
 
 | A specification rule? | More than one skill needs it? | Lives In |

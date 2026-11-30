@@ -59,7 +59,8 @@ Each row names a sub-scope holding a changed file and the sub-scopes downstream 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Order:** any \
 **Hit Policy:** Collect \
-**Conditions:** Core canon changed?, Skills changed?, Application specs changed?, Documentation changed?, Other files changed?
+**Conditions:** Core canon changed?, Skills changed?, Application specs changed?, Documentation changed?, Other files changed? \
+**Why:** A design may change files of several sub-scopes at once. Written Unique, the table would need a row for each mix of changed sub-scopes. Under Collect, a design changing the skills and the application specs takes `skills`, `core-canon` and `application-specs` from two rows.
 
 | Core canon changed? | Skills changed? | Application specs changed? | Documentation changed? | Other files changed? | Sub-scopes |
 |---|---|---|---|---|---|

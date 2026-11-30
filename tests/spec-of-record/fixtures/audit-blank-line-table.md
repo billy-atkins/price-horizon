@@ -54,7 +54,6 @@
       A blank line separates groups that differ.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-      **Hit Policy:** First \
       **Conditions:** The element above, The element below, Ends a list item?, Nested beneath the field above? \
       **Annotations:** Why \
       **Input Values:**
@@ -76,7 +75,6 @@
       A blank line separates groups that differ.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-      **Hit Policy:** First \
       **Conditions:** The element above, The element below, Ends a list item?, Nested beneath the field above? \
       **Annotations:** Why \
       **Input Values:**

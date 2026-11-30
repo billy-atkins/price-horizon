@@ -42,7 +42,7 @@
       ```
 
   - **Fixture:** guide-holding-the-hours-table \
-    **Holds:** a guide to an island whose section The Ferry holds a Decision Table of the ferry's hours by season, its Hit Policy First \
+    **Holds:** a guide to an island whose section The Ferry holds a Decision Table of the ferry's hours by season, written Unique, a row for winter and a row for every other season \
     **Snippet:**
 
       ```markdown
@@ -55,13 +55,12 @@
       The ferry leaves from the north quay.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-      **Hit Policy:** First \
       **Conditions:** Season
 
       | Season | The ferry |
       |---|---|
       | "winter" | runs twice a day |
-      | - | runs each hour |
+      | not("winter") | runs each hour |
 
       ## The Lighthouse
 
@@ -157,4 +156,62 @@
       # Notes
 
       The ferry's quay is named in [`docs/guide.md § The Ferry`](/docs/guide.md#the-ferry).
+      ```
+
+  - **Fixture:** guide-holding-crossings-collected-with-a-why \
+    **Holds:** a guide to an island whose section The Ferry holds a Collect Decision Table of the ferry's crossings by season and day, its Order any, stating its Why \
+    **Snippet:**
+
+      ```markdown
+      # The Island Guide
+
+      A visitor reaches the island by water.
+
+      ## The Ferry
+
+      The ferry leaves from the north quay.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Order:** any \
+      **Hit Policy:** Collect \
+      **Conditions:** Season, Day \
+      **Input Values:**
+        - Season: "summer", "winter"
+        - Day: "a weekday", "a weekend day"
+
+      **Why:** A day takes every crossing its season runs and every crossing its day runs, so a summer weekend day takes the morning, the evening and the late crossing together, where one row could give it only one.
+
+      | Season | Day | The ferry crosses |
+      |---|---|---|
+      | - | - | in the morning |
+      | "summer" | - | in the evening |
+      | - | "a weekend day" | late at night |
+      ```
+
+  - **Fixture:** guide-holding-crossings-collected-without-a-why \
+    **Holds:** the same guide, its Collect table of the crossings stating no Why \
+    **Snippet:**
+
+      ```markdown
+      # The Island Guide
+
+      A visitor reaches the island by water.
+
+      ## The Ferry
+
+      The ferry leaves from the north quay.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Order:** any \
+      **Hit Policy:** Collect \
+      **Conditions:** Season, Day \
+      **Input Values:**
+        - Season: "summer", "winter"
+        - Day: "a weekday", "a weekend day"
+
+      | Season | Day | The ferry crosses |
+      |---|---|---|
+      | - | - | in the morning |
+      | "summer" | - | in the evening |
+      | - | "a weekend day" | late at night |
       ```

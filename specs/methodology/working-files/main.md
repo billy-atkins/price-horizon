@@ -120,18 +120,20 @@ The design script alone works the version out from the log, by the entries raisi
 - **Changes the goals or the frame?** Whether the highest part the Changes of the Steering Decisions a `steer` entry names hold is the goals or a part of the frame ([`§ Steering Decision`](#steering-decision)).
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
-**Conditions:** Entry, Starts a major version?, In initial development?, Changes the goals or the frame?
+**Conditions:** Entry, Starts a major version?, In initial development?, Changes the goals or the frame? \
+**Annotations:** Why
 
-| Entry | Starts a major version? | In initial development? | Changes the goals or the frame? | Raises |
-|---|---|---|---|---|
-| `design-reassessment`, `reassessment` | true | false | - | major |
-| `goals-agreed` | - | true | - | major |
-| `steer` | - | - | true | minor |
-| `plan-change` | - | - | - | revision |
-| - | - | - | - | nothing |
-
-A design reassessment in initial development raises nothing, since a design with no report has nothing to make afresh. A `goals-agreed` entry after initial development raises nothing. A set of steers raises the minor once, since its one `steer` entry names each of its Steering Decisions. A set changing the steps alone raises nothing of itself, since the `plan-change` its revision brings raises the revision counter. The step back, the user's approval given there and a set changing nothing raise nothing.
+| Entry | Starts a major version? | In initial development? | Changes the goals or the frame? | Raises | Why |
+|---|---|---|---|---|---|
+| "design-reassessment", "reassessment" | true | false | - | major | |
+| "design-reassessment", "reassessment" | true | true | - | nothing | a design with no report has nothing to make afresh |
+| "design-reassessment", "reassessment" | false | - | - | nothing | an old `reassessment` entry whose Decision is `go on` records no design reassessment |
+| "goals-agreed" | - | true | - | major | |
+| "goals-agreed" | - | false | - | nothing | the major version whose goals it agrees was already raised by the design reassessment before it |
+| "steer" | - | - | true | minor | a set of steers raises it once, since its one `steer` entry names each of its Steering Decisions |
+| "steer" | - | - | false | nothing | a set changing the steps alone raises nothing of itself, since the `plan-change` its revision brings raises the revision counter, and a set changing nothing raises nothing |
+| "plan-change" | - | - | - | revision | |
+| not("design-reassessment", "reassessment", "goals-agreed", "steer", "plan-change") | - | - | - | nothing | no other entry changes what the version counts: the step back, the user's approval given there and every check among them |
 
 The version departs from the standard only where a row of its mapping says, each departure deliberate as [`specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard`](/specs/methodology/sourcing-and-citation/external-reference.md#a-mapping-onto-a-standard) has one:
 
@@ -162,7 +164,7 @@ Before each adversarial round and before the user's approval, the validation rev
 | Records | its design goals, its steering decisions, its design plan steps and each other record section, each record holding the fields its type declares, a Type among the values it declares, and each Name used once; each design log entry's count counting its kind from 1 in the order the entries stand, and each Timestamp no earlier than the one before it; its Version the one its log gives ([`§ A Design Document § The Design's Version`](#the-designs-version)), and the Design Version each entry holds one the log held as the entry was appended; and each check's entry standing after a `goals-agreed` entry of its major version ([`§ Design Log Entry § Script Checks [Name: goals-agreed-before-checks]`](#script-checks)) | a record out of its form is one no script can read |
 | References | each Name a field holds, a Frame Outcome's Goals, a step's Depends On Steps, and a step Objective's Goals and Upholds Frame Outcomes, and a case's and a principle's Goals, naming a part the design holds; no Name used twice across its goals, cases, principles, Frame Outcomes, steps and step Objectives; each goal served by a step Objective naming it, and each Frame Outcome upheld by one; no step depending on itself through the steps it depends on, and none standing before a step it depends on | a reference to nothing leads a reader, and the work, nowhere, and a part nothing serves or upholds is a gap in the plan |
 | Lineage | each area holding a `changes` verdict of its own is reached by a step naming it or a place within it. A change a place only inherits, as [`§ A Design Document § Assessed Area`](#assessed-area) has a place inherit it, is reached through the area it inherits from and asks no entry of the place. Each place a step names rests on effective change evidence for a goal it serves, and each area's combined Impact, sources and placement agree with the verdicts it holds of its own | a change can be traced to the research that requires it |
-| Drafts | each construct a step's Draft holds, as its block writes it, by the construct checks ([`§ Design Plan Step § A Draft`](#a-draft)). Each `markdown` block is read as a file of its own beside the specs as they stand. Its construct is read against its definition's table of fields and tables of columns as the design's Drafts leave them. A rule its definition's prose or Checks state is read as the specs stand until the apply. A block of code is checked by none | a Draft's construct is held to its form before a reviewer reads it, as the applied text's is at the apply |
+| Drafts | each construct a step's Draft holds, as its block writes it, a citation's link set aside as every script reading a citation sets it aside ([`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#a-citations-link)), by the construct checks ([`§ Design Plan Step § A Draft`](#a-draft)). Each `markdown` block is read as a file of its own beside the specs as they stand. Its construct is read against its definition's table of fields and tables of columns as the design's Drafts leave them. A rule its definition's prose or Checks state is read as the specs stand until the apply. A block of code is checked by none | a Draft's construct is held to its form before a reviewer reads it, as the applied text's is at the apply |
 | Research | of a design not yet approved alone, the research reports it reads, read together: each place a Search of them gives where its kind gives every place, and each place a Search of them of the Kind "meaning" holds, covered for each goal the Search serves by an effective verdict in current or admitted research, whichever share supplies it ([`§ A Check's Report § Script Checks [Name: research-covers-its-matches]`](#script-checks-1)); and each goal the design holds named by Searches by terms that together leave no operative file out, which search every file for it, and by Searches by meaning that together leave none out, which search only the files their places show ([`§ A Check's Report § Script Checks [Name: goals-searched-over-every-operative-file]`](#script-checks-1)). Of a design approved, applying or complete, it checks no research against the files | research shared among several cold agents is whole only as a union, so a gap between shares, in what they assessed or in the files their Searches reached, is found before a round reads the frame. Once the plan is approved the frame is frozen, and the files come to hold the apply's own writing, so research taken in from then on is held as the report of the round taking it in is validated, as [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) has it held |
 | Out of Scope | each item of its Out of Scope citing a steer of its Steering Decisions whose Changes holds `Out of Scope item`, read only of the design the review runs on | an item no steer approves is one the user never made the call on |
 
@@ -182,7 +184,6 @@ The builder recommends a route for each such problem, and the user decides it, a
 - **In a place the steps change?** Whether it stands in the text the design's steps rewrite: a unit their change is written whole in, as [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch`](/specs/AGENTS.md#revise-never-patch) has a unit, never all that a heading a step's What cites holds.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
 **Conditions:** Tertiary?, Kept by the Out of Scope?, Off any path by its kind?, Keeps a goal from being delivered?, In a place the steps change?
 
 | Tertiary? | Kept by the Out of Scope? | Off any path by its kind? | Keeps a goal from being delivered? | In a place the steps change? | The Builder Recommends |
@@ -192,7 +193,7 @@ The builder recommends a route for each such problem, and the user decides it, a
 | false | false | true | - | - | spawning a design or logging a follow-up, whichever suits how the user means to work it |
 | false | false | false | true | - | fixing it by the steps: the frame names it, the steps remove it, and the goal is unchanged; once the plan is approved, the design is sent back for it |
 | false | false | false | false | true | widening the goals to take it in, by the route any steer changing the goals takes, the problem joining the design's Problem |
-| - | - | - | - | - | spawning a design or logging a follow-up, whichever suits how the user means to work it |
+| false | false | false | false | false | spawning a design or logging a follow-up, whichever suits how the user means to work it |
 
 The builder fixes the problems on the path in dependency order. The user may choose another route in every case. A goal's blocker the design cannot remove now may be staged: an Out of Scope item hands a stage of the goal on, to a design or a follow-up. Before the plan's approval, any other problem may be left in the Out of Scope as a known problem the design leaves no worse. After the approval, a problem the user leaves is ignored, as [`§ A Design Document § Changes After Approval`](#changes-after-approval) has it. Work that changes only working files is logged as a follow-up, never spawned, since no design changes a working file ([`§ The Working Files`](#the-working-files)). The user approves each spawned design before it is written, with its text shown first, and each follow-up as [`§ A Follow-up`](#a-follow-up) has it. Nothing is spawned, logged or taken in on the builder's own call, so a migration of specs or code to a new rule or standard is always the user's deliberate choice. Work is spawned or logged when it is deferred, not when the design completes. A spawned design's Spawned By names the design it came from, so each design, and each review of it, holds one change. The design's research still reaches what the spawned change touches, and only the spawned design's steps change it.
 
@@ -235,7 +236,6 @@ A design is freed by an act made on that design alone, before any other act on i
 - **Goals agreed?** Whether the user's agreement to the design's goals stands in its log in its current major version, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts [Name: goals agreed?]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#facts) has it.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
 **Conditions:** The design's Status, Goals agreed? \
 **Input Values:**
   - The design's Status: "not-started", "in-progress", "approved", "applying", "complete", "abandoned"
@@ -243,7 +243,7 @@ A design is freed by an act made on that design alone, before any other act on i
 | The design's Status | Goals agreed? | The Freeing |
 |---|---|---|
 | "complete", "abandoned" | - | writes nothing |
-| - | false | removes each name of a finished or gone design from the design's Depends On Designs, and appends no entry |
+| "not-started", "in-progress", "approved", "applying" | false | removes each name of a finished or gone design from the design's Depends On Designs, and appends no entry |
 | "not-started", "in-progress" | true | removes each name of a finished or gone design from the design's Depends On Designs, and appends the `design-reassessment` entry |
 | "approved", "applying" | true | removes each name of a finished or gone design from the design's Depends On Designs, appends the `design-reassessment` entry, moves the design's Status to in-progress, and appends the `entered` entry of that move |
 
@@ -435,7 +435,6 @@ One search admission from an original research report.
 A surviving goal has an agreed counterpart. An eligible source is the last supported verdict for its original area and goal. Its basis covers the question, the attribution, the cited evidence and the scope searched. A gap is a newly reachable place or question.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
 **Conditions:** Surviving goal?, Eligible source?, Established basis?, Gap?
 
 | Surviving goal? | Eligible source? | Established basis? | Gap? | Next work |
@@ -495,7 +494,7 @@ Once the user approves the plan, a passage outside the Target that the apply lea
 - a post-apply review's finding placed as handed on;
 - each finding the builder's self-review makes over the work and does not fix where it is made, in the writing or in a pass proving the fixes.
 
-The builder triages and marks an audit's findings, as [`specs/AGENTS.md § Design, Refactor, Refine § An Audit`](/specs/AGENTS.md#an-audit) has an audit read. Before this section's table, the builder applies [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/AGENTS.md#the-test) to each finding the table would settle, recording each kept finding's two indicators, and what requires each finding the test drops, as [`§ A Check's Report § Settlement`](#settlement) has them. It records each finding the test drops in its triage. It orders each finding, and each place a fix it makes changes, as [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/AGENTS.md#order-and-lineage) has them ordered, bringing the user a tertiary finding's call before any fix is made there. Each finding the test keeps is presented to the user and settled by the questions that sort it, asked in order:
+The builder triages and marks an audit's findings, as [`specs/AGENTS.md § Design, Refactor, Refine § An Audit`](/specs/AGENTS.md#an-audit) has an audit read. Before this section's table, the builder applies [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/AGENTS.md#the-test) to each finding the table would settle, recording each kept finding's two indicators, and what requires each finding the test drops, as [`§ A Check's Report § Settlement`](#settlement) has them. It records each finding the test drops in its triage. It orders each finding, and each place a fix it makes changes, as [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/AGENTS.md#order-and-lineage) has them ordered, bringing the user a tertiary finding's call before any fix is made there. Each finding the test keeps is presented to the user and settled by the row its answers meet, to the questions that sort it:
 - **Caused by the design?** The builder's triage answers it, and a post-apply review's finding outside the Target is triaged as an audit's is, by the one test [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Whose a Finding Is`](/specs/AGENTS.md#whose-a-finding-is) states, which also gives what holds the files as they stood, with or without version control.
 - **On the design's path?** Whether a finding the design did not cause stands on the design's path, as [`§ A Design Document § Spawning a Change of Its Own`](#spawning-a-change-of-its-own) has a path.
 - **Judged wrong by the user?** The user's judgment as the finding is presented.
@@ -506,7 +505,6 @@ The builder triages and marks an audit's findings, as [`specs/AGENTS.md § Desig
 So a tactical fix never sends a design back, every other fix does, no design edits a file its Kind does not let it change, and no migration the frame hands on is made in the design:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
 **Conditions:** Caused by the design?, On the design's path?, Judged wrong by the user?, In a file the design's Kind lets it change?, Handed on by the frame?, A tactical fix?
 
 | Caused by the design? | On the design's path? | Judged wrong by the user? | In a file the design's Kind lets it change? | Handed on by the frame? | A tactical fix? | Settles |
@@ -1024,7 +1022,6 @@ These tell whose check a report records and which checks read it, never who writ
 A report is written by more than one hand, each writing only its own parts, and no hand changes a record another wrote. Which hand writes each part of each kind of report:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
 **Conditions:** Kind of report, Part \
 **Input Values:**
   - Kind of report: "a review's", "research", "another handed-off judgment's", "a Design, Refactor, Refine pass's", "a self-review's", "an audit's triage"
@@ -1036,8 +1033,9 @@ A report is written by more than one hand, each writing only its own parts, and 
 | - | "Settlement" | the builder, but for its Validated field, which the design script writes as the report is validated |
 | - | "Hand-back" | the design script, as the builder takes the report up |
 | "a review's" | "Searches" | the cold reviewer, the builder adding its own after the reviewer's |
-| "a review's", "research", "another handed-off judgment's" | - | the cold agent |
-| - | - | the builder |
+| "a review's" | not("Script Output", "Causes", "Settlement", "Hand-back", "Searches") | the cold agent |
+| "research", "another handed-off judgment's" | not("Script Output", "Causes", "Settlement", "Hand-back") | the cold agent |
+| "a Design, Refactor, Refine pass's", "a self-review's", "an audit's triage" | not("Script Output", "Causes", "Settlement", "Hand-back") | the builder |
 
 The Reading's Design Version is written by the agent that read the design's header, with the rest of the Reading, never by the builder at settling nor by `--log-entry` as the entry is appended, since either can come after a set of steers has raised the version.
 
@@ -1112,14 +1110,14 @@ A report is validated by the design script's `--stamp-settled-report`, once the 
 The stamp covers the report's text with its own field left out. It includes the paths and contents of any further files under [`§ A Stamp`](#a-stamp). A change to the report, the selection of files or their contents requires validation again before append. The design script alone writes the stamp.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
 **Conditions:** Review round?, Self-review?, Over applied work?
 
 | Review round? | Self-review? | Over applied work? | Further files covered |
 |---|---|---|---|
 | true | - | - | the judgment reports selected under [`§ A Check's Report § A Judgment Settled with a Round`](#a-judgment-settled-with-a-round) |
 | false | true | true | the durable files in the design's changes under [`§ A Design Document § Applying and Committing`](#applying-and-committing) |
-| false | - | - | none |
+| false | true | false | none |
+| false | false | - | none |
 
 `--check-settled-report` makes the same checks of the report, writes nothing and runs no test, so the builder may check its settling as often as it likes before it validates.
 
@@ -1142,7 +1140,6 @@ Which kinds of report state, in their Settlement, how their check ended. A repor
 What a check's ending decides, for each kind of check owing the statement: how it ended, the change it makes, its Causes, whether it binds and where its findings, nits among them, go, each known as the check is settled. A judgment settled with a round takes its round's ending, as [`§ A Check's Report § A Judgment Settled with a Round`](#a-judgment-settled-with-a-round) has it settled. So another handed-off judgment in this table is one settled on its own. The user stops or continues each check at a set's close, as [`specs/AGENTS.md § Design, Refactor, Refine § Who Decides § A Set of Steers`](/specs/AGENTS.md#a-set-of-steers) has the call made, and at the step back, where a check is also cut short, as [`specs/AGENTS.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/AGENTS.md#the-runs) has it. A design reassessment for a changed foundation cuts short every check of the design whose settling has not ended as the design is freed, one still running, one handed back and not yet taken up and one being settled alike, on no call of the user's: the builder stops each researcher and reviewer still working as it frees the design, and each such check binds nothing, its findings going nowhere.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
 **Conditions:** Check, Ended by \
 **Input Values:**
   - Check: "a review's round", "a research share", "another handed-off judgment", "the audit's triage"
@@ -1153,13 +1150,13 @@ What a check's ending decides, for each kind of check owing the statement: how i
 | "a review's round" | "its own settling" | its own settling | its own | as the Causes part of [`§ A Check's Report`](#a-checks-report) has them | true | its own change |
 | "a review's round" | "a set ending the round, its settling continued" | decided | none | none | true | the set's change |
 | "a review's round" | "the plan's approval" | decided | none | none | true | the approved plan |
-| - | "its own settling" | its own settling | none | none | true | its own settlement |
+| "a research share", "another handed-off judgment", "the audit's triage" | "its own settling" | its own settling | none | none | true | its own settlement |
 | - | "a set's close, the check stopped" | cut short | none | none | false | the set's change |
 | - | "the step back, the check stopped" | cut short | none | none | false | what the user decides at the step back, or the set's change where a set of steers closes there instead |
 | - | "a run's length" | cut short | none | none | false | what the user decides at the step back, or the set's change where a set of steers closes there instead |
 | - | "a design reassessment chosen at the step back" | cut short | none | none | false | the diagnosis |
 | - | "a design reassessment for a changed foundation" | cut short | none | none | false | nowhere |
-| - | - | no such ending | none | none | false | nowhere |
+| "a research share", "another handed-off judgment", "the audit's triage" | "a set ending the round, its settling continued", "the plan's approval" | no such ending | none | none | false | nowhere |
 
 ### A Value Holding Places
 
@@ -1181,15 +1178,15 @@ A report's findings bind the design while what it read stands, sorted by its ans
 - **Replaced by a later apply?** Whether a `post-apply-review` entry stands after an `apply` entry later than the one it lies over, the next apply's writing having replaced what it read.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
 **Conditions:** Of the current major version?, Cut short?, Over an apply?, Replaced by a later apply?
 
 | Of the current major version? | Cut short? | Over an apply? | Replaced by a later apply? | Binds the Design |
 |---|---|---|---|---|
 | false | - | - | - | false |
-| - | true | - | - | false |
-| - | - | true | true | false |
-| - | - | - | - | true |
+| true | true | - | - | false |
+| true | false | true | true | false |
+| true | false | true | false | true |
+| true | false | false | - | true |
 
 So a design reassessment unbinds every report before it, since it starts a major version and the design it read is made afresh. A check cut short binds nothing, kept as history, and a set's rebuild hands its brief again where it needs the check. A report no longer binding the design stays in the design's folder as the record of how the design came to be while the design is worked, read as [`specs/AGENTS.md § Design, Refactor, Refine § Reading the Earlier Reports`](/specs/AGENTS.md#reading-the-earlier-reports) has it read. Once the design is archived its folder is gone, and its log still names its reports and diagnoses as the history of how it came to be, which nothing reads.
 
@@ -1277,7 +1274,6 @@ The check asks which evidence establishes one mechanism or one path for this sel
 **Established at review?** Independent evidence from this review identifies the mechanism or path it owed. A later heading or a later path set by itself supplies no such evidence.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
 **Conditions:** Entered?, Established at review?
 
 | Entered? | Established at review? | Basis for checking the obligation |
@@ -1351,7 +1347,7 @@ What one reviewer of a review read, its records in a review's report's Reading, 
 
 ### Evidence Owed for Goals
 
-The report author follows the first matching row for a new report. An entered report keeps its form as recorded. A goal-only review written before frame judgments existed supplies its recorded goal answers alone. A pre-approval review here is an adversarial review or the builder's self-review for that round. Its reading names a version the log held in a major version whose goals were agreed. The reviewer judges the structural checks in [`specs/AGENTS.md § Design, Refactor, Refine § The Adversarial Review`](/specs/AGENTS.md#the-adversarial-review). A marked finding identifies the structural check it failed, the affected step Objective or the affected Frame Outcome. A reader judges whether that finding establishes the failure.
+A new report holds the evidence its row owes. An entered report keeps its form as recorded. A goal-only review written before frame judgments existed supplies its recorded goal answers alone. A pre-approval review here is an adversarial review or the builder's self-review for that round. Its reading names a version the log held in a major version whose goals were agreed. The reviewer judges the structural checks in [`specs/AGENTS.md § Design, Refactor, Refine § The Adversarial Review`](/specs/AGENTS.md#the-adversarial-review). A marked finding identifies the structural check it failed, the affected step Objective or the affected Frame Outcome. A reader judges whether that finding establishes the failure.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Pre-approval review?, Stopped at a structural failure?
@@ -1616,7 +1612,6 @@ A Cause holding no Proposed Change, its nits left or a Settlement naming it plac
 The Settlements available to check a Cause are the round's own and those of its selected judgments under [`§ A Check's Report § A Judgment Settled with a Round`](#a-judgment-settled-with-a-round). Ownership is known at first settlement and on recheck of an entry with Settled Judgments. A flaw in this decision is a design flaw or an implementation flaw.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
 **Conditions:** A flaw cites this Cause?, Ownership known?
 
 | A flaw cites this Cause? | Ownership known? | Misses on this Cause |
