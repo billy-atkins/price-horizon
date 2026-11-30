@@ -288,6 +288,15 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Caught By:**
       - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: builder-checks-required]`](/specs/methodology/working-files/main.md#script-checks-1)
 
+  - **Failure:** a post-apply review started without the design script's check of the order \
+    **Sections:**
+      - [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-order-of-a-designs-work)
+
+    **Rule:** [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]`](/specs/methodology/working-files/main.md#script-checks) \
+    **Leaves:** a post-apply review with no self-review current with the work before it, which no check reads \
+    **Caught By:**
+      - the user
+
   - **Failure:** a draft on goals or a frame the user has not agreed to \
     **Sections:**
       - [`specs/AGENTS.md § Design, Refactor, Refine`](/specs/AGENTS.md#design-refactor-refine)

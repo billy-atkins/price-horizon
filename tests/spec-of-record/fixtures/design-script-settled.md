@@ -3890,3 +3890,232 @@
       **Settling Reads:**
         - `docs/guide.md § The Ferry`
       ```
+
+  - **Fixture:** review-taken-up-and-stamped-approving-its-fix-under-its-goal \
+    **Holds:** the first adversarial review's report on the design ferry-times-in-the-guide, taken up and stamped, its Settlement times-by-season-kept holding Fix Authority the user's and User Decision approved under its goal, its Required By the goals \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-last-crossing-in-winter \
+          **Verdict:** implementation flaw \
+          **Decision:** the times the section gives \
+          **Affected Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The step's Objective gives one first and one last crossing, and the ferry keeps other hours in winter. \
+          **Evidence:**
+            - **Description:** The section names one quay and no season. \
+              **Places:**
+                - `docs/guide.md § The Ferry`
+
+          **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
+          **Possible Fix:**
+            - **Kind:** revision \
+              **Delivers:** An Objective giving the first and the last crossing of each season.
+
+      ## Searches
+
+      **Records:**
+        - **Search:** reviewer-1-winter-hours \
+          **For:** every place giving the hours the ferry keeps in winter \
+          **Goals:**
+            - none
+
+          **Kind:** meaning \
+          **Query:** In winter the ferry makes fewer crossings than in summer. \
+          **Ranking Part:** 1 to 20 \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+      ## Hand-back
+
+      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
+      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
+
+      ## Causes
+
+      **Records:**
+        - **Cause:** times-by-season \
+          **Decision:** the times the section gives \
+          **Misses:**
+            - **Miss:** winter-hours-not-read \
+              **Kind:** place not read \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Reads:**
+                - `docs/guide.md § The Ferry`
+
+          **Proposed Change:**
+            - **Kind:** revision \
+              **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
+              **Places:**
+                - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
+                  **Order:** primary \
+                  **Settles:**
+                    - reviewer-1-last-crossing-in-winter
+
+      ## Settlement
+
+      **Validated:** 2026-11-25T21:41:45Z sha256:a72d424c84c6a348 \
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+
+      **Settling Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Settlements:**
+        - **Settlement:** times-by-season-kept \
+          **Settled Findings:**
+            - reviewer-1-last-crossing-in-winter
+
+          **Verdict:** implementation flaw \
+          **Required By:** the goals \
+          **Justifying Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Assessment:** The guide says when the ferry runs only where it gives each season's hours. \
+          **Order:** primary \
+          **Fix Authority:** the user's \
+          **User Decision:** approved under its goal \
+          **Cause:** times-by-season \
+          **How Settled:** The Objective was revised to give each season's first and last crossing.
+      ```
+
+  - **Fixture:** review-taken-up-approving-its-fix-under-its-goal-required-by-nothing \
+    **Holds:** the first adversarial review's report on the design ferry-times-in-the-guide, taken up, its Settlement times-by-season-kept holding User Decision approved under its goal while its Required By is nothing, naming no goal \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-last-crossing-in-winter \
+          **Verdict:** implementation flaw \
+          **Decision:** the times the section gives \
+          **Affected Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The step's Objective gives one first and one last crossing, and the ferry keeps other hours in winter. \
+          **Evidence:**
+            - **Description:** The section names one quay and no season. \
+              **Places:**
+                - `docs/guide.md § The Ferry`
+
+          **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
+          **Possible Fix:**
+            - **Kind:** revision \
+              **Delivers:** An Objective giving the first and the last crossing of each season.
+
+      ## Searches
+
+      **Records:**
+        - **Search:** reviewer-1-winter-hours \
+          **For:** every place giving the hours the ferry keeps in winter \
+          **Goals:**
+            - none
+
+          **Kind:** meaning \
+          **Query:** In winter the ferry makes fewer crossings than in summer. \
+          **Ranking Part:** 1 to 20 \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+      ## Hand-back
+
+      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
+      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
+
+      ## Causes
+
+      **Records:**
+        - **Cause:** times-by-season \
+          **Decision:** the times the section gives \
+          **Misses:**
+            - **Miss:** winter-hours-not-read \
+              **Kind:** place not read \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Reads:**
+                - `docs/guide.md § The Ferry`
+
+          **Proposed Change:**
+            - **Kind:** revision \
+              **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
+              **Places:**
+                - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
+                  **Order:** primary \
+                  **Settles:**
+                    - reviewer-1-last-crossing-in-winter
+
+      ## Settlement
+
+      **Validated:** 2026-11-25T21:41:45Z sha256:a72d424c84c6a348 \
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+
+      **Settling Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Settlements:**
+        - **Settlement:** times-by-season-kept \
+          **Settled Findings:**
+            - reviewer-1-last-crossing-in-winter
+
+          **Verdict:** implementation flaw \
+          **Required By:** nothing \
+          **Assessment:** The guide says when the ferry runs only where it gives each season's hours. \
+          **Order:** primary \
+          **Fix Authority:** the user's \
+          **User Decision:** approved under its goal \
+          **Cause:** times-by-season \
+          **How Settled:** The Objective was revised to give each season's first and last crossing.
+      ```

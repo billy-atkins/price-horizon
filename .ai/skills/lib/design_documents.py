@@ -563,6 +563,20 @@ STATES = ("not-started", "in-progress", "approved", "applying", "complete", "aba
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What
 # the states a design finishes in
 FINISHED = ("complete", "abandoned")
+STATUS_RULE = ("specs/methodology/working-files/main.md § Design Log Entry § Script Checks "
+               "[Name: status-a-state-of-a-design]")
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+def status_unread(status):
+    """-> why a design's own Status is taken for no state, or None where it is one of STATES: a Status missing, or
+    written as none of the states a design moves through, is read as no state, never as an unfinished design, so no
+    action writes the design until the user names its state and the builder writes it."""
+    if status in STATES:
+        return None
+    return ("its Status is %s, which is no state of a design (%s): bring it to the user, write the state the user names, "
+            "and until then no action writes the design (%s)"
+            % (("`%s`" % status) if status else "missing", ", ".join(STATES), STATUS_RULE))
 KEY = r"\*\*([A-Z][A-Za-z ]*):\*\*"
 
 
@@ -665,14 +679,20 @@ def own_names(design):
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What
 def held_back(design, kind):
     """-> why --log-entry appends no entry of kind to the design at this path, by where it stands and what its Depends
-    On Designs names, or [] where the entry may be appended: a design in no plans folder is written by no action; one
+    On Designs names, or [] where the entry may be appended: a design in no plans folder, or whose Status is no state,
+    is written by no action; one
     naming a finished or gone design takes no entry until it is freed; and one naming an unfinished design takes no
     entry that begins or continues work past its frame. A complete or an abandoned design's names are its history,
     and hold nothing back."""
     names = own_names(design)
     if names is None:
         return [NO_PLANS_FOLDER]
-    if dict(read_design(Path(design))[1]).get("Status", "") in FINISHED:
+    status = dict(read_design(Path(design))[1]).get("Status", "")
+    # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+    # a design whose own Status is no state takes no entry until the state the user names is written
+    if status_unread(status):
+        return [status_unread(status)]
+    if status in FINISHED:
         return []
     changed = ["%s, %s" % (d, r) for d, r in names if r != UNFINISHED_NAME]
     if changed:
@@ -1693,9 +1713,10 @@ def check_stack(folder):
     """-> (report lines, [(file name, problem)]): the workstack the designs standing in the plans folders draw by
     their Spawned By and Depends On Designs, each name of a design not yet finished read by read_name from the plans
     folders as they stand, as the canon's rule of what blocks what has them: a name of an unfinished
-    design blocks the design naming it, and a name of a finished or gone design leaves it waiting to be freed. The
-    lines draw the tree, list what to work next, a design waiting to be freed first freed, list the blocked designs,
-    and list each finished design not yet archived, which --archive-design archives. The problems are a field of a design's
+    design, a named design whose Status is no state among them, blocks the design naming it, and a name of a finished
+    or gone design leaves it waiting to be freed. The lines draw the tree, list what to work next, a design waiting
+    to be freed first freed, list apart each design whose Status is no state with its Status, kept out of what to
+    work next, list the blocked designs, and list each finished design not yet archived, which --archive-design archives. The problems are a field of a design's
     header that its form does not take, named as check_form names it, since the workstack is drawn from the fields the
     form gives and from no other; an approved or applying design naming an unfinished design; and a loop in Depends On
     Designs or in Spawned By. A name a complete or an abandoned design holds is its history, and reads as nothing."""
@@ -1801,6 +1822,11 @@ def check_stack(folder):
     lines.append("Work next:")
     lines += ["  %s: %s, %d waiting on it" % (action(n), label(n), len(behind(n, set()))) for n in ready] or ["  none"]
     held = sorted(n for n in unfinished if blocked_by(n))
+    # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+    # a design whose Status is no state is listed on its own, so no design waits on one nothing shows
+    lines.append("Status no state, each one a design whose state the user names before any act on it:")
+    lines += ["  %s: %s" % (n, ("`%s`" % status(n)) if status(n) else "no Status")
+              for n in sorted(designs) if status_unread(status(n))] or ["  none"]
     lines.append("Blocked, worked no further than its agreed goals and frame:")
     lines += ["  %s: %s" % ("free" if changed(n) else "move back" if status(n) in ("approved", "applying") else "frame or wait",
                             label(n)) for n in held] or ["  none"]
@@ -2288,6 +2314,13 @@ def at_place(evidence, place):
     return {goal: verdict for goal, (_, verdict) in selected.items()}
 
 
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area
+def own_at(evidence, place):
+    """-> {goal: verdict} the place holds of its own, given at that place itself: what its frame entry answers. A
+    verdict it only inherits from an area covering it is answered at that area, by its entry and a step naming it."""
+    return {goal: verdict for (area, goal), verdict in evidence.items() if area == place}
+
+
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
 def verdict_lineage(design, text, plan, reports):
     evidence, _, problems = admitted_research(design, text, plan)
@@ -2310,7 +2343,7 @@ def verdict_lineage(design, text, plan, reports):
             if goal in sources or not path:
                 problems.append("duplicate or invalid Assessment Source for %s in %s" % (goal, cite(place)))
             sources[goal] = path[0] if path else ""
-        expected = {g: v for g, v in at_place(evidence, place).items() if v[0] - {"none"}}
+        expected = {g: v for g, v in own_at(evidence, place).items() if v[0] - {"none"}}
         if place not in locations or not expected:
             problems.append("no contributing verdict for assessed area " + cite(place))
         if frame[place] != set().union(*(impact for impact, _ in expected.values())):
@@ -2320,7 +2353,7 @@ def verdict_lineage(design, text, plan, reports):
     items = (section(text, "Out of Scope") or "") + "\n" + (section(text, IMPACT) or "")
     left = {place_of("`%s`" % m) for m in re.findall(r"^\s*- \*\*[^\n]+?\*\*\s*`([^`]+)`", items, re.M)}
     for place in locations:
-        impact = set().union(*(v[0] for v in at_place(evidence, place).values())) - {"none"}
+        impact = set().union(*(v[0] for v in own_at(evidence, place).values())) - {"none"}
         if impact and place not in frame and not ("changes" in impact and place in left):
             problems.append("effective verdict for %s needs a frame entry or a supported scope decision" % cite(place))
     reached = set()
@@ -2604,10 +2637,11 @@ def show_design(value):
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What § Freeing a Design
 def check_design_names(value):
-    """--check-design-names DESIGN: reports each design the design's own Depends On Designs names that is finished or
-    gone, and which of the two, read from the plans folders as they stand, so a misspelled name is seen before
-    --free-design writes anything; lists beside them each unfinished design it names, which blocks it; reports a
-    design standing in no plans folder, which no action works; a complete or an abandoned design's names are its
+    """--check-design-names DESIGN: reports the design's own Status where it is no state of a design, and each design
+    its own Depends On Designs names that is finished or gone, and which of the two, read from the plans folders as
+    they stand, so a misspelled name is seen before --free-design writes anything; lists beside them each unfinished
+    design it names, which blocks it, a named design whose Status is no state said so; reports a design standing in
+    no plans folder, which no action works; a complete or an abandoned design's names are its
     history, and none is reported; writes no file; -> 0, 1 where it reports, 2 where the design is not found."""
     design = design_file(value)
     if design is None:
@@ -2620,10 +2654,14 @@ def check_design_names(value):
     if status in FINISHED:
         print("%s, so each design its Depends On Designs names is its history, and nothing follows from it\n0 problems\n" % status)
         return 0
+    statuses = {n: dict(f).get("Status", "") for n, f, _, _ in read_designs(design.resolve().parent)}
     for d, reading in names:
         if reading == UNFINISHED_NAME:
-            print("blocked by %s, unfinished: it is worked no further than its agreed goals and frame" % d)
-    problems = [(design.stem, "its Depends On Designs names %s, %s: %s; its foundation has changed, and --free-design frees "
+            print("blocked by %s, unfinished%s: it is worked no further than its agreed goals and frame"
+                  % (d, ", its Status %s, no state, until its own builder writes a state"
+                     % (("`%s`" % statuses.get(d)) if statuses.get(d) else "missing") if status_unread(statuses.get(d, "")) else ""))
+    own = status_unread(status)
+    problems = ([(design.stem, own)] if own else []) + [(design.stem, "its Depends On Designs names %s, %s: %s; its foundation has changed, and --free-design frees "
                               "it before any other act on it (%s)"
                  % (d, reading, "a design of that name stands in a plans folder complete or abandoned" if reading == FINISHED_NAME
                     else "no design of that name stands in a plans folder", BLOCKS_RULE))
@@ -2642,9 +2680,10 @@ def free_design(value):
     agreement to its goals stands in its log in its current major version, it appends the `design-reassessment`
     entry, its Cause a changed foundation naming each design it was freed from and whether that design finished or
     is gone; and where the design then stood approved or applying, it moves its Status to in-progress and appends the
-    `entered` entry of that move, its Reason freed. A complete or an abandoned design, one naming no finished or gone
-    design and one standing in no plans folder are left as they stand; -> 0, 1 where the design stands in no plans
-    folder, 2 where it is not found."""
+    `entered` entry of that move, its Reason freed. A design whose own Status is no state is refused, writing nothing,
+    until the user names its state. A complete or an abandoned design, one naming no finished or gone design and one
+    standing in no plans folder are left as they stand; -> 0, 1 where the design stands in no plans folder or its
+    Status is no state, 2 where it is not found."""
     design = design_file(value)
     if design is None:
         return 2
@@ -2654,6 +2693,8 @@ def free_design(value):
     raw = design.read_bytes().decode("utf-8")
     text = raw.replace("\r\n", "\n")
     status = dict(read_design(design)[1]).get("Status", "")
+    if status_unread(status):
+        return report("free-design, not freed", [(design.stem, status_unread(status))])
     changed = [(d, reading) for d, reading in names if reading != UNFINISHED_NAME]
     print("== free-design %s [%s]" % (design.stem, status or "no Status"))
     if status in FINISHED:
@@ -2752,6 +2793,8 @@ def stamp_validation(value):
     if own_names(design) is None:
         return report("stamp-validation, not stamped", [(design.stem, NO_PLANS_FOLDER)])
     name, fields, _, text = read_design(design)
+    if status_unread(dict(fields).get("Status", "")):
+        return report("stamp-validation, not stamped", [(design.stem, status_unread(dict(fields).get("Status", "")))])
     if validation(text, fields)[0] == "validated" and "Research Carried Forward" not in frame_parts(text):
         print("== stamp-validation\nalready validated, the stamp current: %s\n" % dict(fields)["Validated"])
         return 0
@@ -2954,7 +2997,8 @@ def with_entry(text, kind, fields, read_version=None):
 def log_entry(value):
     """--log-entry DESIGN KIND [FIELD=VALUE ...]: appends an entry to the design's log, its count among its kind and
     the UTC time it is appended, refusing one out of its type; an entry the freeing of a design alone appends; any
-    entry to a design standing in no plans folder, or naming a finished or gone design and not yet freed; an entry of
+    entry to a design standing in no plans folder, whose Status is no state, or naming a finished or gone design and
+    not yet freed; an entry of
     work past the frame to a design naming an unfinished design, as held_back gives them; and a check's entry until
     its report stands in the design's folder holding a stamp current with it, its counts and the version its Reading
     holds taken from the report. It reads the design's header and log, for a steer the names of its steering
@@ -3154,8 +3198,10 @@ AUTHORITIES = ("the builder's", "the user's")
 # holding the builder's reason for a departure from a finding's writer
 LANDS_ON, DEPARTURE_REASON = "Lands On", "Departure Reason"
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement § User Decisions
-# the decision taking a tertiary line in, whose fix counts for no line
-WIDEN = "widen the goals"
+# the decisions taking a tertiary line in, each fix made under them counting for no line: the user's approval of the fix
+# under a goal the design holds, and the goals widened to take the line in
+UNDER_ITS_GOAL, WIDEN = "approved under its goal", "widen the goals"
+RESTARTS = (UNDER_ITS_GOAL, WIDEN)
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § What the Design Script Checks
 # the fields a Settlement holds with its two indicators, none of which a report settled before them holds
 INDICATORS = ("Required By", "Fix Authority", "User Decision")
@@ -3844,8 +3890,8 @@ def users_call(s, rep, report_rel, kind):
 def justified_problems(rep, ctx):
     """-> [(rule, message)]: a Settlement holding Justifying Goals or Justifying Rules other than its Required By names,
     or naming in its Justifying Goals a goal the design does not hold; one holding its Fix Authority the builder's where
-    the report shows the call the user's; and one holding a User Decision where its Fix Authority is not the
-    user's, or none where it is."""
+    the report shows the call the user's; one holding a User Decision where its Fix Authority is not the user's, or
+    none where it is; and one approving its fix under its goal whose Required By names no goal."""
     out, rule, cond = [], ctx["rule"]("Settlement"), []
     for s in rep["settlements"]:
         where = "line %d, Settlement %s" % (s["_line"] + 1, s.get("Settlement", ""))
@@ -3869,6 +3915,10 @@ def justified_problems(rep, ctx):
                         % (where, AUTHORITIES[0], why)))
         if s.get("Fix Authority") in AUTHORITIES:
             require(cond, where, s, "User Decision", s["Fix Authority"] == AUTHORITIES[1], "where its Fix Authority is the user's")
+        # a fix approved under its goal is made under a goal the Settlement names, so its Required By names the goals
+        if s.get("User Decision") == UNDER_ITS_GOAL and "Justifying Goals" not in (named or ()):
+            out.append((rule, "%s holds User Decision %s, where its Required By names no goal to make the fix under"
+                        % (where, UNDER_ITS_GOAL)))
     return out + [(rule, c) for c in cond]
 
 
@@ -3911,8 +3961,8 @@ def earlier_order(place, reports):
     """-> (the order of the earlier change a Lands On cites, whether that change starts its line again), as the canon
     has the design script work it out: the shallowest Order among the Settlements naming the Cause
     whose Proposed Change made it, or the Order of the Settlement whose Places record it, primary where a report settled
-    before Orders holds none, the change starting its line again where those Settlements hold the User Decision widen the
-    goals; None where no report of the design's current major version holds it."""
+    before Orders holds none, the change starting its line again where those Settlements hold the User Decision
+    approved under its goal or widen the goals; None where no report of the design's current major version holds it."""
     path, part, selector = place
     held = reports.get(path)
     if held is None or not selector or ": " not in selector:
@@ -3929,7 +3979,7 @@ def earlier_order(place, reports):
     else:
         return None
     orders = [x.get("Order") for x in naming if x.get("Order") in ORDERS]
-    return (min(orders, key=ORDERS.index) if orders else ORDERS[0]), any(x.get("User Decision") == WIDEN for x in naming)
+    return (min(orders, key=ORDERS.index) if orders else ORDERS[0]), any(x.get("User Decision") in RESTARTS for x in naming)
 
 
 def is_change(place):
@@ -3971,8 +4021,8 @@ def order_problems(rep, ctx, named):
     """-> [(rule, message)]: a Settlement or a Changed Place stating an order other than its lineage gives, as the
     canon has the design script work it out: a Settlement's from its own Lands On and from the Lands On of each finding
     it settles, taking the deeper. A Lands On counts only where the report it cites is of the design's current major
-    version and not cut short, and the change it names counts for a line, one taken in by widening the goals starting
-    its line again."""
+    version and not cut short, and the change it names counts for a line, one the user approved under its goal or
+    took in by widening the goals starting its line again."""
     out, settling, causing = [], ctx["rule"]("Settlement"), ctx["rule"]("Causes")
     reports = dict(named, **{ctx["report_rel"]: rep})
 
@@ -3988,7 +4038,8 @@ def order_problems(rep, ctx, named):
         if place[0] not in ctx["counted"]:
             return ORDERS[0], "it lands on %s, of no report binding the design in its current major version" % value
         if earlier[1]:
-            return ORDERS[0], "it lands on %s, a fix the user took in by widening the goals, which starts its line again" % value
+            return ORDERS[0], ("it lands on %s, a fix the user approved under its goal or took in by widening the goals, "
+                               "which starts its line again" % value)
         return deeper(earlier[0]), "it lands on %s, whose order is %s" % (value, earlier[0])
 
     for s in rep["settlements"]:
@@ -4207,6 +4258,41 @@ def check_audits(value):
     names = {"specs": "the specs audit, .ai/skills/audit-specs/", "code": "the code audit, .ai/skills/verify-spec-implementation/"}
     return report("check-audits " + design.stem, [(design.stem, "neither run nor bypassed since the last apply entry: "
                                                     + names[a]) for a in sorted(owed - accounted)])
+
+
+KEPT_RUN_RULE = "specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests § When the Kept Tests Are Run"
+ORDER_RULE = ("specs/methodology/working-files/main.md § Design Log Entry § Script Checks "
+              "[Name: post-apply-review-started-after-the-self-review]")
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]
+def check_self_review(value):
+    """--check-self-review DESIGN: run before the builder starts each post-apply review's cold agent, as the apply's
+    writing ends or for another round the user asks for; refuses the start where the design's log, after its last apply
+    entry, holds no self-review entry whose report's stamp is current with the applied work as it stands, so no review
+    started as the method has it reads work no self-review read: a change after the self-review, the builder's or the
+    user's, owes a fresh one, and a further round reads the last self-review, a pass proving its fixes among them. No
+    other action reads the order; writes no file; -> 0, 1 where it refuses, 2 where the design is not found."""
+    design = design_file(value)
+    if design is None:
+        return 2
+    root = repo_root()
+    text = design.read_bytes().decode("utf-8").replace("\r\n", "\n")
+    entries = log_entries(text)
+    applies = [i for i, e in enumerate(entries) if e[0] == "apply"]
+    reviews = [i for i, e in enumerate(entries) if e[0] == "self-review" and applies and i > applies[-1]]
+    if not applies:
+        problem = "its log holds no apply entry, so there is no applied work for a post-apply review to read"
+    elif not reviews:
+        problem = ("its log holds no self-review entry after its last apply entry: make the self-review of the applied "
+                   "work before the post-apply review starts")
+    else:
+        i = reviews[-1]
+        path = report_file(design, "self-review", entries[i][1])
+        stale = not path.is_file() or stamp_problems(root, text, "self-review", entries[:i], path)
+        problem = ("the applied work changed after its last self-review, self-review-%d, whose stamp no longer holds it: "
+                   "make a fresh self-review before the post-apply review starts" % entries[i][1]) if stale else None
+    return report("check-self-review " + design.stem, [(design.stem, "%s (%s)" % (problem, ORDER_RULE))] if problem else [])
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § What the Design Script Checks
@@ -6092,14 +6178,30 @@ def kept_tests_run(root, changed):
     return "\n".join(lines).rstrip("\n") + "\n", problems, listed
 
 
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests § When the Kept Tests Are Run
 def check_kept_tests(value):
     """--check-kept-tests [FILE ...]: the kept tests of each script whose files the changed files given hold, and each
     kept comparison whose script's files they hold, run by the registered runner, with what the run's report holds of
     each and the checks made with a run; given no file, the files the project holds changed against the last commit,
-    the working files aside. It names no design, so a direct edit outside a design runs it; -> 1 where a test fails,
+    the working files aside. Given files, it refuses a working file and a path naming neither a file of the project nor
+    a change against the last commit, running no test, and takes a file the change deleted as a changed file. It names
+    no design, so a direct edit outside a design runs it; -> 1 where a test fails or a path is refused,
     a set cannot be run or a check reports, else 0, whatever a comparison lists."""
     root = repo_root()
     changed = {rel_to(v, root) for v in value} if value else {p for p in uncommitted_changes(root) if not is_working_file(p)}
+    # each path given is decided before any test runs, a refused one named with its reason and no test run, so a run
+    # asked about what it cannot test never reads as a pass; a path the change deleted is a change
+    if value:
+        changes, top = set(uncommitted_changes(root)), Path(root).resolve()
+        # a file of the project is a regular file standing under its root: a folder, or a file outside the project,
+        # names none, and a path the change deleted names a change
+        in_project = lambda p: not Path(p).is_absolute() and (top / p).resolve().is_relative_to(top) and (top / p).is_file()
+        refused = [(p, "it is a working file, which holds no script's file" if is_working_file(p)
+                    else "it names neither a file of the project nor a change against the last commit")
+                   for p in sorted(changed) if is_working_file(p) or not (in_project(p) or p in changes)]
+        if refused:
+            return report("check-kept-tests, not run", [(p, "refused: %s, so no test is run (%s)" % (why, KEPT_RUN_RULE))
+                                                         for p, why in refused])
     output, problems, _ = kept_tests_run(root, changed)
     print("== check-kept-tests, over %d changed file%s\n%s" % (len(changed), "" if len(changed) == 1 else "s", output))
     for rule, problem in problems:
@@ -7301,13 +7403,13 @@ FLAGS = (
     ("--check-workstack", "PLANS_DIR", check_workstack,
      "report what is out of sync in the workstack, each name in a Depends On Designs read from the plans folders as they stand: a field of a design's header its form does not take, an approved or applying design naming an unfinished design, and a loop in Depends On Designs or Spawned By; a name of a finished or gone design is no problem of the workstack, and a complete or an abandoned design's names are its history; the builder runs it before each validation; reads the skill's plans folder, and those beside it, unless given another plans folder, and no design standing outside the plans folders"),
     ("--show-workstack", "PLANS_DIR", show_workstack,
-     "draw the workstack and list what to work next, each name in a Depends On Designs read from the plans folders as they stand: a design blocked by each unfinished design it names, a design waiting to be freed of each finished or gone design it names, the blocked designs apart, and each finished design, each to archive by --archive-design; writes no file; reads the skill's plans folder, and those beside it, unless given another plans folder, and no design standing outside the plans folders"),
+     "draw the workstack and list what to work next, each name in a Depends On Designs read from the plans folders as they stand: a design blocked by each unfinished design it names, a design waiting to be freed of each finished or gone design it names, the blocked designs apart, each design whose Status is no state apart with its Status, never listed to work next, and each finished design, each to archive by --archive-design; writes no file; reads the skill's plans folder, and those beside it, unless given another plans folder, and no design standing outside the plans folders"),
     ("--show-design", "DESIGN", show_design,
      "show the header and the goals of a design standing in a plans folder, given by its file or by its name as a Depends On Designs names it, and nothing else of it, so a builder learns what a design it links to decides without opening it; of a design whose header or goals do not hold the form working-files/main.md sets, show each field it can read and name each that is missing or not valid; of a design standing in no plans folder, show nothing and say so; writes no file and brings no design to its form"),
     ("--check-design-names", "DESIGN", check_design_names,
-     "report each design a design's own Depends On Designs names that is finished or gone, and which of the two, read from the plans folders as they stand, listing beside them each unfinished design it names, which blocks it; reports a design standing in no plans folder, and nothing of a complete or an abandoned design, whose names are its history; writes no file; the builder runs it before any other act on a design, so a misspelled name is seen before --free-design writes anything"),
+     "report a design's own Status where it is no state of a design, and each design its own Depends On Designs names that is finished or gone, and which of the two, read from the plans folders as they stand, listing beside them each unfinished design it names, which blocks it, a named design whose Status is no state said so; reports a design standing in no plans folder, and nothing of a complete or an abandoned design, whose names are its history; writes no file; the builder runs it before any other act on a design, so a misspelled name is seen before --free-design writes anything"),
     ("--free-design", "DESIGN", free_design,
-     "free a design of each finished or gone design its Depends On Designs names, writing that design alone: remove each such name and, where its goals are agreed in its current major version, append its design-reassessment entry, its Cause a changed foundation naming each design it was freed from, and, where it stood approved or applying, move its Status to in-progress and append its entered entry; writes nothing to a complete or an abandoned design, to one naming no such design, or to one standing in no plans folder; the builder runs it after --check-design-names, before any other act on the design"),
+     "free a design of each finished or gone design its Depends On Designs names, writing that design alone: remove each such name and, where its goals are agreed in its current major version, append its design-reassessment entry, its Cause a changed foundation naming each design it was freed from, and, where it stood approved or applying, move its Status to in-progress and append its entered entry; writes nothing to a complete or an abandoned design, to one naming no such design, or to one standing in no plans folder, and refuses a design whose own Status is no state until the user names its state; the builder runs it after --check-design-names, before any other act on the design"),
     ("--archive-design", "DESIGN", archive_design,
      "archive a finished design, complete or abandoned: move its design document to the archive/ beneath its plans folder and delete its folder under .ai/tmp/ whole, refusing a design not yet finished, one standing in no plans folder and one whose name an archived design already holds"),
     ("--show-dependents", "DESIGN NAME", show_dependents,
@@ -7315,9 +7417,9 @@ FLAGS = (
     ("--show-validation", "DESIGN", show_validation,
      "print a design document's stamped hash, its hash now, and whether it is validated, stale or never stamped"),
     ("--stamp-validation", "DESIGN", stamp_validation,
-     "run the validation review on one design document and, if it passes, write its validation stamp, taking in each log entry naming a report the review reads; refuses a design standing in no plans folder; the builder runs it at validating on the way to the user's approval"),
+     "run the validation review on one design document and, if it passes, write its validation stamp, taking in each log entry naming a report the review reads; refuses a design standing in no plans folder or whose Status is no state; the builder runs it at validating on the way to the user's approval"),
     ("--log-entry", "DESIGN KIND [FIELD=VALUE ...]", log_entry,
-     "append an entry to a design document's log, its count among its kind and the UTC time it is appended, refusing a kind, a field or a value out of the Design Log Entry type, a design-reassessment entry holding no Cause, an entry --free-design alone appends, any entry to a design standing in no plans folder or naming a finished or gone design and not yet freed, and an entry that begins or continues work past the frame to a design naming an unfinished design; for a check's entry, refusing it until its report at reports/<kind>/{n}.md in the design's folder holds a stamp --stamp-settled-report wrote, current with the report and the files it takes in, and taking the entry's counts and its version from the report, refusing any count the builder gives; it reads the design's header and log, checks the report no further and runs no test; the builder appends every entry through it"),
+     "append an entry to a design document's log, its count among its kind and the UTC time it is appended, refusing a kind, a field or a value out of the Design Log Entry type, a design-reassessment entry holding no Cause, an entry --free-design alone appends, any entry to a design standing in no plans folder, whose Status is no state, or naming a finished or gone design and not yet freed, and an entry that begins or continues work past the frame to a design naming an unfinished design; for a check's entry, refusing it until its report at reports/<kind>/{n}.md in the design's folder holds a stamp --stamp-settled-report wrote, current with the report and the files it takes in, and taking the entry's counts and its version from the report, refusing any count the builder gives; it reads the design's header and log, checks the report no further and runs no test; the builder appends every entry through it"),
     ("--check-handed-back", "REPORT", check_handed_back,
      "check a review's report at its path in a design's folder before its settlement, or a handed-off judgment's before the builder takes it in: the cold agent's part, its title, its Reading, its Findings, its Searches and its Read Assessments, held to the form working-files/main.md § A Check's Report gives it and to its layout, its values holding places in their form, each Search run again, each place it read lying within a Read Assessment's Area and each area it assesses again naming a cause that counts where it holds Read Assessments, and each marked Finding naming the parts of the design it bears on, or the rules it breaks; writes no file; the cold agent runs it before handing the report back, and the builder as settling starts"),
     ("--take-up-report", "REPORT", take_up_report,
@@ -7334,10 +7436,12 @@ FLAGS = (
      "list each file changed against the last commit outside the working files that the Target does not name, marking the user's edits and the direct edits the log names; the builder runs it at its self-review before the post-apply review"),
     ("--check-audits", "DESIGN", check_audits,
      "refuse a design whose log, after its last apply entry, records neither the run nor the user's bypass of an audit it must run, the specs audit where it changed a file of any sub-scope and the code audit where it changed code, its changes read as working-files/main.md § A Design Document § Applying and Committing has them read; writes no file; the builder runs it before it brings the user the commit, or, with no version control, before the design becomes applied"),
+    ("--check-self-review", "DESIGN", check_self_review,
+     "refuse to let a post-apply review start where the design's log, after its last apply entry, holds no self-review entry whose report's stamp is current with the applied work as it stands, as working-files/main.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review] has it; writes no file; the builder runs it before each post-apply review starts, as the apply's writing ends or for another round, and starts the round only once it reports no problem"),
     ("--check-work", "DESIGN", check_work,
      "run the specs' and the code's script checks over the design's work, the files changed against the last commit, whatever they touch: each finding the scope holds now that it did not hold then, each tree by the checks as they stood in it, matched by its rule, its file and its message, its repeats counted, a matched finding on a line the change added reported too; then, apart, each candidate in the reach the builder zooms out to from what the change wrote, the places citing it found by the search the skills share; with no version control, every finding the scope holds; writes no file; the builder runs it at its self-review, and the post-apply review runs it"),
     ("--check-kept-tests", "[FILE ...]", check_kept_tests,
-     "run, by the registered runner, the kept tests of each script whose files the changed files given hold, a script's files being its code, each file of the canon it reads a form from as it runs, its set of kept tests under tests/spec-of-record/scripts/ and each fixture file its tests read a fixture from, and each kept comparison whose script's files they hold; read each result from the run's report, .ai/tmp/kept-tests/report.xml, naming each test that failed; check with each set run that each action its script states and each Script Check it carries out is held by a test where it passes and by one where it reports; check the kept tests' folder as a whole where a set is run or the changed files hold a file under the tests; given no file, read the files the project holds changed against the last commit, the working files aside; names no design, so a direct edit of such a file runs it before the user approves the edit; fails where a test fails, a set cannot be run or a check reports, and never for what a comparison lists; --stamp-settled-report runs it as it validates the report of a self-review over applied work, over the design's changes"),
+     "run, by the registered runner, the kept tests of each script whose files the changed files given hold, a script's files being its code, each file of the canon it reads a form from as it runs, its set of kept tests under tests/spec-of-record/scripts/ and each fixture file its tests read a fixture from, and each kept comparison whose script's files they hold; read each result from the run's report, .ai/tmp/kept-tests/report.xml, naming each test that failed; check with each set run that each action its script states and each Script Check it carries out is held by a test where it passes and by one where it reports; check the kept tests' folder as a whole where a set is run or the changed files hold a file under the tests; given files, decide each before any test runs, refusing a working file and a path naming neither a regular file of the project nor a change against the last commit, a folder and a file outside the project among them, and running no test, and taking a file the change deleted as a changed file; name each script whose kept tests it ran and the changed files it ran them for; given no file, read the files the project holds changed against the last commit, the working files aside; names no design, so a direct edit of such a file runs it before the user approves the edit; fails where a test fails, a set cannot be run or a check reports, and never for what a comparison lists; --stamp-settled-report runs it as it validates the report of a self-review over applied work, over the design's changes"),
     ("--show-test-coverage", "", show_test_coverage,
      "show, for every script of the skills, each action it states and each Script Check it carries out that no kept test holds where it passes, or none where it reports, a script holding no kept tests among them, and say of a script stating no actions in the form the kept tests' rule gives that its actions cannot be read; runs no test and fails nothing for what it shows"),
     ("--show-kept-test-times", "", show_kept_test_times,
