@@ -3149,6 +3149,8 @@ STOPPED_AT, THE_STRUCTURE = "Stopped At", "the structure"
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Goal Judgment
 GOAL_COMPARISON, GOAL_JUDGMENTS = "Goal Comparison", "Goal Judgments"
 COMPARED_GOALS, REVIEWER_ACCOUNT = "compared with reviewed goals", "reviewer's account only"
+FRAME_COMPARISON, FRAME_JUDGMENTS = "Frame Comparison", "Frame Judgments"
+COMPARED_FRAME = "compared with reviewed frame"
 REVIEWS = ("adversarial-review", "post-apply-review")
 JUDGMENT = "handed-off-judgment"
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry
@@ -3170,14 +3172,14 @@ OWN_SETTLING, DECIDED, CUT_SHORT = "its own settling", "decided", "cut short"
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Who Writes Each Part
 # the parts a cold agent writes in a review's or a handed-off judgment's report, its Title among them, the parts the
 # builder and the design script write in it, and the parts holding records, each by its type's Plural Name
-REVIEWER_PARTS = ("Title", "Reading", GOAL_JUDGMENTS, "Findings", "Searches", "Read Assessments", "Traces", "Builder Checks")
+REVIEWER_PARTS = ("Title", "Reading", GOAL_JUDGMENTS, FRAME_JUDGMENTS, "Findings", "Searches", "Read Assessments", "Traces", "Builder Checks")
 # the one part of a review's report both hands write: its reviewer's Searches, and the builder's after them
 SEARCHES_PART = "Searches"
 BUILDER_PARTS = ("Hand-back", "Script Output", "Causes", "Settlement")
 HAND_BACK = "Hand-back"
 # a Hand-back line: a part's name and the fingerprint of its text, and, for a review's Searches, the lines it covers
 FINGERPRINT = re.compile(r"^- (?P<part>[A-Z][A-Za-z -]*?): (?P<sha>[0-9a-f]{64})(?:, (?P<n>\d+) lines)?$")
-RECORD_PARTS = (GOAL_JUDGMENTS, "Findings", "Searches", "Read Assessments", "Traces", "Builder Checks", "Causes")
+RECORD_PARTS = (GOAL_JUDGMENTS, FRAME_JUDGMENTS, "Findings", "Searches", "Read Assessments", "Traces", "Builder Checks", "Causes")
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Finding
 # a Finding's fields naming the parts of the design it bears on, by their Names, and the one citing the rules it breaks
 ANCHORS = {"Affected Goals": "goals", "Affected Frame Outcomes": "outcomes", "Affected Step Objectives": "objectives"}
@@ -3531,10 +3533,10 @@ def goal_judgment_problems(rep, ctx):
         if not affected and not structural_rules.intersection(cited):
             out.append((FORM_RULE, "a structural stop needs a marked finding about the plan's structure"))
     if not preapproval or stopped:
-        if part_held or GOAL_COMPARISON in title:
+        if part_held or GOAL_COMPARISON in title or FRAME_JUDGMENTS in dict(rep["parts"]) or FRAME_COMPARISON in title:
             out.append((FORM_RULE, "goal judgments and their comparison belong only to a full pre-approval review"))
         return out
-    if logged and not part_held and GOAL_COMPARISON not in title:
+    if logged and not part_held and GOAL_COMPARISON not in title and FRAME_COMPARISON not in title and FRAME_JUDGMENTS not in dict(rep["parts"]):
         return out  # entered under the earlier report form
     judgments = rep["records"][GOAL_JUDGMENTS]
     if not judgments:
@@ -3542,13 +3544,15 @@ def goal_judgment_problems(rep, ctx):
     if basis not in (COMPARED_GOALS, REVIEWER_ACCOUNT):
         out.append((FORM_RULE, "a full pre-approval review must state its Goal Comparison"))
     expected = None
+    frame_known = False
     if not logged:
         version = version or FIRST_VERSION
         current = (history or [FIRST_VERSION])[-1]
-        changed_goals = any(e[0] == "steer" and entry_version(e) > version
-                            and any("the goals" in changes_parts(changes.get(n)) for n in set_names(e))
-                            for e in entries)
-        if version[0] == current[0] and not changed_goals:
+        later_parts = {part for entry in entries if entry[0] == "steer" and entry_version(entry) > version
+                       for name in set_names(entry) for part in changes_parts(changes.get(name))}
+        goals_known = version[0] == current[0] and "the goals" not in later_parts
+        frame_known = goals_known and later_parts.isdisjoint({"the Scope", "the Approach", "the Frame Outcomes"})
+        if goals_known:
             expected = {r.get("Name"): r.get("Description") for r in
                         map(dict, records(section(ctx["design_text"], "Design Goals")) or [])}
         required = COMPARED_GOALS if expected is not None else REVIEWER_ACCOUNT
@@ -3577,6 +3581,62 @@ def goal_judgment_problems(rep, ctx):
                 out.append((FORM_RULE, "%s for %s needs an upheld design flaw on this goal" % (question, goal)))
     if expected is not None:
         out.extend((FORM_RULE, "missing goal judgment for " + goal) for goal in sorted(expected.keys() - seen))
+    if not logged or FRAME_COMPARISON in title or FRAME_JUDGMENTS in dict(rep["parts"]):
+        for judgment in judgments:
+            if not judgment.get("Reason", "").strip():
+                out.append((FORM_RULE, "missing directional reason for goal " + judgment.get("Goal", "")))
+        out.extend(frame_judgment_problems(rep, ctx, findings, frame_known))
+    return out
+
+
+def frame_finding_places(finding):
+    """The places cited by the evidence for a failed frame judgment."""
+    return {place for evidence in finding.get("Evidence", []) if isinstance(evidence, dict)
+            for place in place_list(evidence.get("Places", ""))}
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
+def frame_judgment_problems(rep, ctx, findings, frame_known):
+    """Compare the frame of the version read when available. Failures cite the exact part judged."""
+    out = []
+    basis = rep["title"].get(FRAME_COMPARISON, ("",))[0]
+    if basis not in (COMPARED_FRAME, REVIEWER_ACCOUNT):
+        out.append((FORM_RULE, "a full pre-approval review must state its Frame Comparison"))
+    elif not ctx.get("logged") and basis != (COMPARED_FRAME if frame_known else REVIEWER_ACCOUNT):
+        out.append((FORM_RULE, "Frame Comparison must read " + (COMPARED_FRAME if frame_known else REVIEWER_ACCOUNT)))
+    framed = frame_parts(ctx["design_text"]) if frame_known else {}
+    parts = [(heading, field) for heading, field, _, _ in FRAME_RECORDS] + [(OUTCOMES, "Records")]
+    expected = {}
+    for heading, field in parts:
+        for item in records_read(framed.get(heading), field) or []:
+            fields = values_of(item)
+            if "Name" in fields and "Description" in fields:
+                expected[record_types.value_of(fields["Name"])] = (heading, record_types.value_of(fields["Description"]))
+    headings = {"The Design Frame § " + heading for heading, _ in parts}
+    judgments = rep["records"][FRAME_JUDGMENTS]
+    if not judgments:
+        out.append((FORM_RULE, "a full pre-approval review holds no frame judgments"))
+    seen = set()
+    for judgment in judgments:
+        part = judgment.get("Part", "")
+        if part in seen:
+            out.append((FORM_RULE, "repeated frame judgment for " + part))
+        seen.add(part)
+        item = expected.get(part)
+        if frame_known and (item is None or judgment.get("Wording") != item[1]):
+            out.append((FORM_RULE, "unrecognized frame part or wording for " + part))
+        if not judgment.get("Reason", "").strip():
+            out.append((FORM_RULE, "missing directional reason for frame part " + part))
+        if judgment.get("Direction") == "met":
+            continue
+        finding = findings.get(judgment.get("Direction"), {})
+        places = frame_finding_places(finding)
+        possible = {"The Design Frame § " + item[0]} if item else headings
+        if finding.get("Verdict") != "design flaw" or not any(
+                (ctx["design_rel"], heading, "Name: " + part) in places for heading in possible):
+            out.append((FORM_RULE, "Direction for " + part + " needs an upheld design flaw citing this frame part"))
+    if frame_known:
+        out.extend((FORM_RULE, "missing frame judgment for " + part) for part in sorted(expected.keys() - seen))
     return out
 
 
@@ -3600,7 +3660,7 @@ def form_problems(rep, ctx, types, parts):
     titled = 0 not in taken_up
     title = rep["title"] if titled else {}
     if titled:
-        extra = [key for key in (STOPPED_AT, GOAL_COMPARISON) if key in title]
+        extra = [key for key in (STOPPED_AT, GOAL_COMPARISON, FRAME_COMPARISON) if key in title]
         if list(title) != list(TITLE_FIELDS) + extra:
             out.append((FORM_RULE, constructs.block_refusal("its title", list(title), list(TITLE_FIELDS) + extra,
                                                           TITLE_FIELDS, owner="its form")))
@@ -3685,6 +3745,9 @@ def form_problems(rep, ctx, types, parts):
                 unheld = ASSESSED if before else INDICATORS
                 spec = dict(spec, required=[f for f in spec["required"] if f not in unheld])
             rows = [r for r in raw[plural] if not r or r[0][2] not in taken_up]
+            if plural == GOAL_JUDGMENTS and ctx.get("logged") and FRAME_COMPARISON not in title and FRAME_JUDGMENTS not in held:
+                # An entered report retains the evidence required when it was written.
+                spec = dict(spec, required=[key for key in spec["required"] if key != "Reason"])
             if plural in ("Causes", "Traces") and ctx.get("logged"):
                 # Check the current record shape with the historical label translated only for this check.
                 rows = [[(k, "cover the mechanism" if k == "Outcome" and v == "name the mechanism" else v, line)
@@ -4710,11 +4773,23 @@ def anchor_problems(rep, ctx):
         comparison = rep["title"].get(GOAL_COMPARISON, ("",))[0]
         recorded = {j.get("Goal") for j in rep["records"][GOAL_JUDGMENTS]
                     if f.get("Finding") in (j.get("Outcome Only"), j.get("Genuine Change"))}
+        outcomes = plan["outcomes"]
+        if rep["title"].get(FRAME_COMPARISON, ("",))[0] == REVIEWER_ACCOUNT:
+            evidence = frame_finding_places(f)
+            judgments = rep["records"][FRAME_JUDGMENTS]
+            reviewed_names = {j.get("Part") for j in judgments}
+            # A current name alone cannot identify a historical outcome. A removed name
+            # is anchored by the failed judgment and this finding's keyed outcome evidence.
+            outcomes = reviewed_names.intersection(outcomes)
+            outcomes.update(j["Part"] for j in judgments
+                            if j.get("Direction") == f.get("Finding") and j.get("Part")
+                            and (ctx["design_rel"], "The Design Frame § " + OUTCOMES,
+                                 "Name: " + j["Part"]) in evidence)
         for key, kind in ANCHORS.items():
             historical = recorded if key == "Affected Goals" and (comparison == REVIEWER_ACCOUNT or ctx.get("logged")) else set()
             for n in named[key]:
                 if kind == "outcomes":
-                    identified = n in plan[kind]
+                    identified = n in outcomes
                 else:
                     identified = resolve_report_name(plan, kind[:-1], n, report_version(rep))
                     if not identified and n in historical:

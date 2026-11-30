@@ -319,6 +319,24 @@ A Frame Part is a named part of a design frame: a case of its Scope, a principle
 | Name | yes | yes | | text | the part's slug, in kebab-case as a design document's Name is ([`§ A Design Document`](#a-design-document)), by which a field names it |
 | Goals | no | yes | | text | the goals it rests on, a list, one goal's Name to an item, as [`§ Design Goal`](#design-goal) has a field name a goal |
 
+A frame part leaves open every way of delivering the result within the user’s constraints. When two ways differ, ask what the user would lose by choosing either. Where both deliver the promised result, the operational choice belongs in the steps. Where one loses a required result or constraint, the frame identifies that difference.
+
+#### Semantic Checks
+
+**Records:**
+  - **Name:** frame-part-leaves-valid-means-open \
+    **Tests:** each frame part describes a situation, a constraint or a property whose meaning survives a different way of meeting the user’s need. A means prescribed in the part is justified by the result or constraint that replacing it would lose, as this section has the frame leave the means open \
+    **Reads:**
+      - `working-files`
+
+    **Carried Out By:**
+      - `.ai/skills/design-specs/` Frame the change
+      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
+      - `.ai/skills/implement-specs/` Write the design
+      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
+
+    **Unit:** per frame part
+
 ### Scope Case
 
 A case the change governs, one of the cases of a design frame's Scope ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). Its records sit in the Scope's Cases field ([`§ A Design Document`](#a-design-document)):
@@ -329,7 +347,7 @@ A case the change governs, one of the cases of a design frame's Scope ([`specs/m
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Description | no | yes | | text | the case the change governs, and what tells it apart from the others |
+| Description | no | yes | | text | a situation distinguished by the result the user needs or the constraint it must satisfy |
 
 ### Assessed Area
 
@@ -438,11 +456,11 @@ A principle the solution applies, one of the principles of a design frame's Appr
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Description | no | yes | | text | the principle the solution applies |
+| Description | no | yes | | text | a constraint on admissible solutions and what it protects |
 
 ### Frame Outcome
 
-A Frame Outcome is one of a design frame's outcomes ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)): what a successful solution achieves, stated of the applied work and never of the plan, and how that is judged. So a reviewer judges it against the steps before the apply, and against the applied work after it. It names the goals it rests on, as [`§ A Design Document § Frame Part`](#frame-part) has it. The step Objectives naming it in their Upholds Frame Outcomes uphold it ([`§ Design Plan Step § Step Objective`](#step-objective)).
+A Frame Outcome states an observable property of successful applied work and how to recognize it. The property holds wherever the goals and Scope require it, including relevant cases first encountered while working out the steps. The reviewer judges it against the steps before the apply and against the applied work afterward. The outcome names its goals as [`§ A Design Document § Frame Part`](#frame-part) requires. The step Objectives that uphold it name it as [`§ Design Plan Step § Step Objective`](#step-objective) requires.
 
 A design's Frame Outcomes sit in its frame's record section of this type, after its Approach:
 
@@ -452,13 +470,13 @@ A design's Frame Outcomes sit in its frame's record section of this type, after 
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Description | no | yes | | text | what the applied work achieves, and how that is judged |
+| Description | no | yes | | text | the observable property the applied work must have and how a reader can judge it |
 
 #### Semantic Checks
 
 **Records:**
   - **Name:** outcome-upheld \
-    **Tests:** a Frame Outcome's Description states what the applied work achieves and how that is judged, and the step Objectives naming it in their Upholds Frame Outcomes together achieve that, judged as it says, in the steps before the apply and in the applied work after it, as this section has a Frame Outcome upheld \
+    **Tests:** a Frame Outcome's Description identifies an observable property of successful applied work and how it is judged, and the step Objectives naming it in their Upholds Frame Outcomes together achieve that, judged as it says, in the steps before the apply and in the applied work after it, as this section has a Frame Outcome upheld \
     **Reads:**
       - `working-files`
 
@@ -628,7 +646,7 @@ The builder designs the code from the specs on its own, with the specs as its st
 
 A design's goals ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) are agreed on before its design frame, and changed and weighed, as [`specs/AGENTS.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/AGENTS.md#the-goals-and-the-frame) has them. A goal is named, never numbered, so a record speaks of a goal by its Name however the list changes. A design's goals, the cases of its Scope and the principles of its Approach, its Frame Outcomes, steps and step Objectives each take a Name no other part of the design takes. A field naming any of them holds each by its Name alone, a list, one Name to an item, and the design script resolves each in the version its writer read. A report's references to a goal or step Objective follow [`§ Design Goal § Name Binding`](#name-binding). Prose cites a goal as a record is cited, by its record section and its Name ([`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation)).
 
-A goal states the change the user needs. Another means of achieving that change would satisfy the same goal. A goal may name the mechanism whose result matters to the user. Its steps and operation belong to the design of the means. An outcome already achieved in full wherever Spec of Record governs states no change. An outcome achieved only in part, including one that the canon requires but the work does not deliver, still states a change.
+A goal states the change the user needs and admits any means that delivers it within the user’s constraints. A tool or method can belong in a goal when replacing it would deprive the user of something they require. For a tool that can lead a reviewer to the correct source lines with either order of range endpoints, reaching those lines is the outcome. When the user needs to choose who installs prerequisites, an installation that eliminates the choice fails the goal. An outcome already achieved in full wherever Spec of Record governs states no change. An outcome achieved only in part, including one that the canon requires but the work does not deliver, still states a change.
 
 A design's goals sit in its record section of this type, a record type ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)):
 
@@ -645,7 +663,7 @@ A design's goals sit in its record section of this type, a record type ([`specs/
 
 **Records:**
   - **Name:** goal-states-an-outcome \
-    **Tests:** each goal's Description states the change the user needs in terms that hold across different ways of achieving it, as this section has a goal written \
+    **Tests:** each goal states the result the user needs across ways to deliver it, with a particular means required only where replacing it would lose a user requirement, as this section has a goal written \
     **Reads:**
       - `working-files`
 
@@ -769,7 +787,7 @@ A step creating or updating a construct a file holds, an instance of one of the 
 
 **Records:**
   - **Name:** draft-owed \
-    **Tests:** each step that creates or updates a modeling construct carries a Draft of it, and each other step whose means its Objectives alone leave in doubt carries a Draft of that means, as [`§ Design Plan Step § A Draft § When a Draft Earns Its Place`](#when-a-draft-earns-its-place) has a Draft earn its place. What a Draft of a construct holds is [`§ Design Plan Step § A Draft § Semantic Checks [Name: construct-drafted-whole]`](#semantic-checks-4)'s to test \
+    **Tests:** each step that creates or updates a modeling construct carries a Draft of it, and each other step whose means its Objectives alone leave in doubt carries a Draft of that means, as [`§ Design Plan Step § A Draft § When a Draft Earns Its Place`](#when-a-draft-earns-its-place) has a Draft earn its place. What a Draft of a construct holds is [`§ Design Plan Step § A Draft § Semantic Checks [Name: construct-drafted-whole]`](#semantic-checks-5)'s to test \
     **Reads:**
       - `working-files`
 
@@ -985,9 +1003,10 @@ These tell whose check a report records and which checks read it, never who writ
 
 | Part | Heading | Required | Holds |
 |---|---|---|---|
-| Title | `# Check's Report`, with the fields Design, Entry, Stopped At and Goal Comparison as owed | yes | Design and Entry identify the report. [`§ A Check's Report § Evidence Owed for Goals`](#evidence-owed-for-goals) gives its other title fields |
+| Title | `# Check's Report`, with the fields Design, Entry, Stopped At, Goal Comparison and Frame Comparison as owed | yes | Design and Entry identify the report. [`§ A Check's Report § Evidence Owed for Goals`](#evidence-owed-for-goals) gives its other title fields |
 | Reading | `## Reading` | yes | what the check read, each file read fresh as [`specs/AGENTS.md § Design, Refactor, Refine § Reading Fresh`](/specs/AGENTS.md#reading-fresh) has it, in a review's passes as [`specs/AGENTS.md § Design, Refactor, Refine § Weighing a Review's Findings`](/specs/AGENTS.md#weighing-a-reviews-findings) orders them |
-| Goal Judgments | `## Goal Judgments`, a record section of Goal Judgments | where [`§ A Check's Report § Evidence Owed for Goals`](#evidence-owed-for-goals) requires goal judgments | the wording and both answers for every goal, as [`§ A Check's Report § Goal Judgment`](#goal-judgment) has a judgment made |
+| Goal Judgments | `## Goal Judgments`, a record section of Goal Judgments | where [`§ A Check's Report § Evidence Owed for Goals`](#evidence-owed-for-goals) requires goal judgments | the wording, both answers and the reason for the directional judgment of every goal, as [`§ A Check's Report § Goal Judgment`](#goal-judgment) has a judgment made |
+| Frame Judgments | `## Frame Judgments`, a record section of Frame Judgments | where [`§ A Check's Report § Evidence Owed for Goals`](#evidence-owed-for-goals) requires frame judgments | the wording, answer and reason for every case, principle and Frame Outcome, as [`§ A Check's Report § Frame Judgment`](#frame-judgment) has a judgment made |
 | Findings | `## Findings`, a record section of Findings | where the check found anything | each finding, as [`specs/AGENTS.md § Design, Refactor, Refine § The Adversarial Review`](/specs/AGENTS.md#the-adversarial-review), [`specs/AGENTS.md § Design, Refactor, Refine § Weighing a Review's Findings`](/specs/AGENTS.md#weighing-a-reviews-findings) and the audit's settling in [`specs/AGENTS.md § Design, Refactor, Refine § An Audit`](/specs/AGENTS.md#an-audit) have one reported |
 | Searches | `## Searches`, a record section of Searches | where a search was run | each search the builder or a reviewer ran for its own check, as [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact) has a fact's home sought and [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Propose`](/specs/AGENTS.md#propose) has a tactical fix made at every place its defect stands, and each search a cold agent ran doing research, as [`specs/AGENTS.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research`](/specs/AGENTS.md#research) has research done |
 | Read Assessments | `## Read Assessments`, a record section of Read Assessments | where research assessed at least one area | each area the cold agent doing the research assessed, as [`specs/AGENTS.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research`](/specs/AGENTS.md#research) has research assessed |
@@ -1194,12 +1213,11 @@ The design script checks of a report what it works out from the files, and nothi
 - each Finding whose Verdict is a mark names in its Affected Goals, Affected Frame Outcomes or Affected Step Objectives what it bears on, each Name resolved as [`§ A Check's Report § Finding`](#finding) requires, or cites in its Broken Rules the rules it breaks;
 - each Search read as [`§ A Check's Report § What the Design Script Checks § Reading a Search`](#reading-a-search) has one read.
 
-Of the goal evidence [`§ A Check's Report § Evidence Owed for Goals`](#evidence-owed-for-goals) requires, as [`§ A Check's Report § Goal Judgment`](#goal-judgment) defines it:
-- for a full review, check one judgment per goal. When its goal set is independently available, compare every Name and complete Description. The current design supplies that set when no change of goals intervened. When the original set is unavailable, the comparison basis discloses that limitation;
-- each answer other than `met` names a Finding of this report whose reviewer marked it a design flaw and whose Affected Goals include the judged goal. Whether its evidence establishes failure on this question takes a reader;
-- for a structural stop, check for a marked finding identifying a structural rule, an affected step Objective or a Frame Outcome. The reader judges its substance.
+For the goal and frame evidence [`§ A Check's Report § Evidence Owed for Goals`](#evidence-owed-for-goals) requires, the checker compares each available set with the review’s Names and complete Descriptions. The current design supplies a set when it belongs to the same major version and no later change to that set intervened. A change of Scope, Approach or Frame Outcomes affects the frame comparison. A change of goals can rebuild their frame, so it affects both. A review that can establish only its author's account says so for that set.
 
-At hand-back and take-up the checker reads the cold reviewer's evidence. Once taken up, it preserves that evidence under [`§ A Check's Report § Who Writes Each Part`](#who-writes-each-part). A builder's self-review is checked before entry. On a later reading its judgments stand against the wording recorded at the time. An entered report written under an earlier form keeps that form.
+In a full review each judged item has a distinct Name, wording, the answers its record requires and a reason. A failed answer names a design flaw upheld by the reviewer for the same item. For a frame part the finding’s evidence identifies that part by its keyed citation in the reviewed design. For a goal the finding names it in Affected Goals. A structural stop requires a marked finding identifying a structural rule, affected step Objective or Frame Outcome. Whether the evidence supports an answer, including whether a reason actually weighs an alternative, takes a reader.
+
+The cold reviewer's evidence is checked at hand-back and take-up and then preserved as [`§ A Check's Report § Who Writes Each Part`](#who-writes-each-part) requires. The builder's self-review is checked before entry. Entered reports retain the judgments and comparison basis their form required when entered. Absence of evidence in an older form establishes no directional judgment of the frame.
 
 Of a report holding Read Assessments:
 - each place its Reads holds lying within the Area of one of its Read Assessments, as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has one place cover another, so each report is held to the places it was given to read;
@@ -1333,21 +1351,22 @@ What one reviewer of a review read, its records in a review's report's Reading, 
 
 ### Evidence Owed for Goals
 
-The report author follows the first matching row. A pre-approval review here is an adversarial review or the builder's self-review for that round. Its reading names a version the log held in a major version whose goals were agreed. The reviewer judges the structural checks in [`specs/AGENTS.md § Design, Refactor, Refine § The Adversarial Review`](/specs/AGENTS.md#the-adversarial-review). A marked finding identifies the structural check it failed, the affected step Objective or the affected Frame Outcome. A reader judges whether that finding establishes the failure.
+The report author follows the first matching row for a new report. An entered report keeps its form as recorded. A goal-only review written before frame judgments existed supplies its recorded goal answers alone. A pre-approval review here is an adversarial review or the builder's self-review for that round. Its reading names a version the log held in a major version whose goals were agreed. The reviewer judges the structural checks in [`specs/AGENTS.md § Design, Refactor, Refine § The Adversarial Review`](/specs/AGENTS.md#the-adversarial-review). A marked finding identifies the structural check it failed, the affected step Objective or the affected Frame Outcome. A reader judges whether that finding establishes the failure.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Hit Policy:** First \
 **Conditions:** Pre-approval review?, Stopped at a structural failure?
 
 | Pre-approval review? | Stopped at a structural failure? | Evidence owed |
 |---|---|---|
-| false | - | neither goal judgments nor a title field about them or the structural stop |
+| false | - | no judgments of the goals or frame and no comparison or structural-stop field |
 | true | true | Stopped At holding `the structure` and the findings explaining the stop |
-| true | false | Goal Comparison and the Goal Judgments for every goal read |
+| true | false | Goal Comparison and Frame Comparison, with a judgment of every goal and frame part read |
 
 ### Goal Judgment
 
-A full review states once how its goal coverage can be verified. Goal Comparison holds `compared with reviewed goals` when the set of Names and Descriptions from the version reviewed is available for independent comparison. When the reviewed set is unavailable, `reviewer's account only` identifies the reviewer as the source of the wording and answers. The reader can inspect that account but cannot independently confirm its completeness or wording. Each answer is either `met` or the key of a design flaw the reviewer upheld about that goal and that question in this report. One such finding can support both answers when it establishes both failures.
+A full review states its comparison basis for goals and for frame parts separately. Goal Comparison holds `compared with reviewed goals` when the reviewed set of goals can be verified. Frame Comparison holds `compared with reviewed frame` when the reviewed set of frame parts can be verified. Each otherwise holds `reviewer's account only`. [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) determines which comparison is available. Each answer is `met` or the key of a design flaw the reviewer upheld on that item and question in this report. A single finding may establish more than one failure.
+
+For a directional judgment the reviewer gives a reason tied to the wording read in this version. For wording that restricts the means, weigh an alternative that actually relaxes the restriction. Identify the result or constraint that the user would lose, or acknowledge that the alternative delivers both and the wording excludes it. For wording that leaves the means open, show how another means would fit. An earlier pass alone gives no reason to pass again. One worked alternative may support several judgments when each explains its bearing on the part it judges. Where a finding supplies the explanation, the reason can refer to that finding. The review distinguishes the user's own requirement from a route originally offered by the builder as [`§ Steering Decision § A Steer's Type`](#a-steers-type) provides.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Goal Judgments \
@@ -1357,12 +1376,28 @@ A full review states once how its goal coverage can be verified. Goal Comparison
 |---|---|---|---|---|---|
 | Goal | yes | yes | | text | the Name of the goal judged |
 | Wording | no | yes | | text | the full Description the reviewer judged |
-| Outcome Only | no | yes | | text | the answer to [`§ Design Goal § Semantic Checks [Name: goal-states-an-outcome]`](#semantic-checks-2) |
-| Genuine Change | no | yes | | text | the answer to [`§ Design Goal § Semantic Checks [Name: goal-states-a-change]`](#semantic-checks-2) |
+| Outcome Only | no | yes | | text | the answer to [`§ Design Goal § Semantic Checks [Name: goal-states-an-outcome]`](#semantic-checks-3) |
+| Genuine Change | no | yes | | text | the answer to [`§ Design Goal § Semantic Checks [Name: goal-states-a-change]`](#semantic-checks-3) |
+| Reason | no | yes | | text | the reason for the Outcome Only answer |
+
+### Frame Judgment
+
+A Frame Judgment is the reviewer's judgment of one Scope case, Approach principle or Frame Outcome in the version read. The part's Name identifies it across the three kinds. The reason is read as [`§ A Check's Report § Goal Judgment`](#goal-judgment) has a directional judgment explained. A failed judgment identifies the part in its finding’s evidence and relates the failure to the goal the part serves.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+**Plural Name:** Frame Judgments \
+**Reference Key:** Part
+
+| Field | Unique | Required | Default Value | Values | Holds |
+|---|---|---|---|---|---|
+| Part | yes | yes | | text | the Name of the case, principle or Frame Outcome judged |
+| Wording | no | yes | | text | the full Description as reviewed |
+| Direction | no | yes | | text | the directional judgment’s answer |
+| Reason | no | yes | | text | the reason for that answer |
 
 ### Finding
 
-A finding a check reports, of any verdict, its records in a report's Findings. A Finding whose Verdict is a mark and that is anchored in the plan names what it bears on in its Affected Goals, its Affected Frame Outcomes and its Affected Step Objectives, each Name resolved in the version its report read, a goal or step Objective as [`§ Design Goal § Name Binding`](#name-binding) specifies. For a goal judgment, the Finding refers to the goal as it stood in the version reviewed. Where the original goal set is unavailable, the Goal Judgment that cites the Finding supplies the goal’s Name and wording, as [`§ A Check's Report § Goal Judgment`](#goal-judgment) has the comparison disclosed. One showing the work's breach cites each rule it breaks in its Broken Rules, as [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/AGENTS.md#the-test) sorts a finding. A Finding names no steer: a review judges the design, so a finding pressing on a steer names the part of the design carrying the steer's choice, and the builder finds the steers behind the parts it names at settling ([`§ Steering Decision § Revisiting a Steer`](#revisiting-a-steer)). A triage's Finding may stand for the audit rows one decision settles, and is counted once:
+A finding a check reports, of any verdict, its records in a report's Findings. A Finding whose Verdict is a mark and that is anchored in the plan names what it bears on in its Affected Goals, its Affected Frame Outcomes and its Affected Step Objectives, each Name resolved in the version its report read, a goal or step Objective as [`§ Design Goal § Name Binding`](#name-binding) specifies. For a goal judgment, the Finding refers to the goal as it stood in the version reviewed. When the earlier frame is known only from the reviewer's account, a failed Frame Judgment and the Finding's keyed evidence together identify the affected Frame Outcome in that version. Where the original goal set is unavailable, the Goal Judgment that cites the Finding supplies the goal’s Name and wording, as [`§ A Check's Report § Goal Judgment`](#goal-judgment) has the comparison disclosed. One showing the work's breach cites each rule it breaks in its Broken Rules, as [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/AGENTS.md#the-test) sorts a finding. A Finding names no steer: a review judges the design, so a finding pressing on a steer names the part of the design carrying the steer's choice, and the builder finds the steers behind the parts it names at settling ([`§ Steering Decision § Revisiting a Steer`](#revisiting-a-steer)). A triage's Finding may stand for the audit rows one decision settles, and is counted once:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Findings \
@@ -1831,7 +1866,7 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `.ai/skills/implement-specs/` `--check-handed-back`
 
   - **Name:** report-in-its-form \
-    **Tests:** each report a check's entry names holds the parts required by its kind, phase and stopping point in their order, with the fields and records their form gives them. Its goal judgments hold the wording, two answers and comparison basis [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) has checked \
+    **Tests:** each report a check's entry names holds the parts required by its kind, phase and stopping point in their order, with the fields and records their form gives them. Each judgment of a goal or frame part holds the wording, required answers, reason and comparison basis [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) has checked \
     **Reads:**
       - `working-files`
 
