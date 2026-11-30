@@ -1,5 +1,7 @@
 """The project root and the files worked over: which files a search naming no project works over, where the model is
 found, and where a command-line search writes its result: the file its caller names, at whatever depth it stands."""
+from pathlib import Path
+
 import pytest
 
 from search_set import HERON, PROJECT_FILES, READS_HERON, SKILL_FOLDER, git, places_in, project, run_entry, search
@@ -40,9 +42,13 @@ def test_a_search_naming_no_project_works_over_the_files_holding_the_working_dir
 
 
 def test_a_search_run_outside_every_project_works_over_the_files_its_own_code_stands_in(work, monkeypatch):
-    work.mkdir(parents=True, exist_ok=True)
     monkeypatch.chdir(work)
-    assert search.files_worked_over() == PROJECT_FILES
+    markers = {folder / SKILL_FOLDER for folder in (work, *work.parents)}
+    is_dir = Path.is_dir
+    monkeypatch.setattr(Path, "is_dir", lambda path: path not in markers and is_dir(path))
+    fallback = work / "separate-installation"
+    monkeypatch.setattr(search, "__file__", str(fallback / ".ai/skills/lib/search.py"))
+    assert search.files_worked_over() == fallback.resolve()
 
 
 @pytest.mark.action("--show-term-uses")

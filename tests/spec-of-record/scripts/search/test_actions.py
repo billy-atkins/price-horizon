@@ -232,5 +232,7 @@ def test_an_action_writing_no_result_refuses_a_file_to_write(heron, work, capsys
 @pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-function",
     "heron-spec", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_the_entry_script_exits_as_its_action_says_and_with_no_traceback(fixtures, work):
-    ran, printed = run_entry(project(work / "heron", fixtures, HERON), "--show-pattern-matches", "heron (stands")
-    assert ran == 2 and "search-spec-of-record-scope: " in printed and "Traceback" not in printed
+    root = project(work / "heron", fixtures, HERON)
+    ran, printed = run_entry(root, "--show-pattern-matches", "heron (stands", "--output", ".ai/tmp/result.md")
+    assert ran == 2 and "unterminated subpattern" in printed and "Traceback" not in printed
+    assert not (root / ".ai/tmp/result.md").exists()

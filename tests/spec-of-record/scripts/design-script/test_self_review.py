@@ -9,7 +9,10 @@ ROUND = REPORTS + "/adversarial-review/1.md"
 REGISTRY = "specs/methodology/skills/registered-skills.md"
 ENTRY = [DESIGN, "self-review", "Model=a model", "Effort=medium"]
 FERRY, LIGHTHOUSE = "`docs/guide.md § The Ferry`", "`docs/guide.md § The Lighthouse`"
-MET = [(dd.check_settled_report, "== check-settled-report " + SELF), (dd.stamp_settled_report, "== stamp-settled-report, not stamped " + SELF)]
+MET = [
+    pytest.param(dd.check_settled_report, "== check-settled-report " + SELF, marks=pytest.mark.action("--check-settled-report")),
+    pytest.param(dd.stamp_settled_report, "== stamp-settled-report, not stamped " + SELF, marks=pytest.mark.action("--stamp-settled-report")),
+]
 
 
 def reviewed(work, fixtures, report, design="ferry-design-drafted", at=SELF, guide="island-guide", **more):
@@ -80,7 +83,6 @@ def test_self_reviews_entry_is_appended_once_stamped(fixtures, work, monkeypatch
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: builder-checks-required]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
@@ -99,7 +101,6 @@ def test_required_builder_check_missing_is_reported(fixtures, work, monkeypatch,
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: builder-checks-required]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
@@ -136,7 +137,6 @@ def test_later_self_review_of_a_major_version_asks_no_re_evaluation(fixtures, wo
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: builder-checks-required]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
@@ -165,7 +165,6 @@ def test_self_review_tracing_the_mechanism_a_step_names_passes(fixtures, work, m
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: traces-name-their-paths]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
@@ -204,7 +203,6 @@ def test_self_review_after_a_round_working_its_case_and_reading_each_miss_passes
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-cover-the-misses]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
@@ -217,7 +215,6 @@ def test_reads_leaving_out_a_place_a_miss_names_are_reported(fixtures, work, mon
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: builder-checks-required]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
@@ -247,7 +244,6 @@ def test_structural_stop_explains_absent_goal_judgments(fixtures, work, monkeypa
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
@@ -260,7 +256,6 @@ def test_new_full_self_review_requires_goal_judgments(fixtures, work, monkeypatc
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
@@ -311,7 +306,6 @@ def test_recorded_mechanism_still_required_after_source_changes(fixtures, work, 
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")

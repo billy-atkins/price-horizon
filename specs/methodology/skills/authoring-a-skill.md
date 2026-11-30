@@ -89,7 +89,7 @@ A path of `SCRIPT_FILES` ending in a slash names each file beneath it. A kept co
 
 | Marker | Says |
 |---|---|
-| `action` | each action of its script the test holds, by the flag the script states the action under, whether the test calls the unit carrying the action out or runs the entry script with the flag |
+| `action` | each action the individual case exercises, by the flag the script states the action under, whether the case calls the unit carrying the action out or runs the entry script with the flag |
 | `passes` | that the test holds what it names where that passes; given names, that it holds those alone so |
 | `reports` | that the test holds what it names where that reports; given names, that it holds those alone so |
 | `reads` | the fixtures the test takes: a fixture file's name, then the key of each fixture taken from it |
@@ -115,6 +115,8 @@ A test holding a Script Check carries a canon-spec annotation ([`specs/methodolo
 A test builds everything it needs within `work`, or holds it in memory, and writes nowhere else. A project of fixtures it runs the script over is one or the other: written within `work`, or held in memory as the scope a unit taking one is handed, which writes nothing. What several tests of one file share, a file's own pytest fixture builds once within the run's folder.
 
 The runner hands a test nothing that stands in for an assertion.
+
+Each collected case earns credit for the action and rule it exercises. Cases sharing a rule annotation each demonstrate that rule. A case's input and observed result distinguish the promised behavior from a violation under those circumstances. Where the promise requires work to be skipped, starting that work can make the case fail even if the expected diagnostic is printed.
 
 #### A Kept Test's Shape
 
