@@ -53,9 +53,20 @@ def test_missing_git_and_old_pytest_identify_remedies_without_installation(prepa
 @pytest.mark.action("--check-workspace")
 @pytest.mark.reports
 def test_unsupported_python_blocks_probes(prepared, work, capsys, monkeypatch):
+    def unexpected_probe(*args, **kwargs):
+        pytest.fail("setup started a probe under unsupported Python")
+
     monkeypatch.setattr(prepared.sys, "version_info", (3, 9))
+    for probe in ("run", "windows_paths", "local_diagram", "offline_search", "test_collection"):
+        monkeypatch.setattr(prepared, probe, unexpected_probe)
+    monkeypatch.setattr(importlib.metadata, "version", unexpected_probe)
+    monkeypatch.setattr(importlib, "import_module", unexpected_probe)
+    monkeypatch.setattr(search, "tree_sitter_parser", unexpected_probe)
+    for requirement in search.REQUIREMENTS:
+        monkeypatch.setattr(requirement, "present", unexpected_probe)
     assert prepared.main(["--check-workspace"], work) == 1
     assert "Python 3.10 or later" in capsys.readouterr().out
+    assert not (work / ".ai").exists()
 
 
 @pytest.mark.action("--check-workspace")

@@ -235,9 +235,11 @@ def test_designs_naming_each_other_in_a_loop_are_reported(fixtures, work, first,
     assert ("first", problem) in dd.check_stack(root / PLANS)[1]
 
 
-@pytest.mark.action("--show-workstack", "--check-workstack")
 @pytest.mark.reports
-@pytest.mark.parametrize("action", [dd.show_workstack, dd.check_workstack])
+@pytest.mark.parametrize("action", [
+    pytest.param(dd.show_workstack, marks=pytest.mark.action("--show-workstack")),
+    pytest.param(dd.check_workstack, marks=pytest.mark.action("--check-workstack")),
+])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
 @pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")

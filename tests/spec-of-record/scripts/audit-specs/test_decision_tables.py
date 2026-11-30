@@ -107,7 +107,6 @@ def outcome_of(decided, outputs):
         ("watering-unique", {"soil": "sand", "season": "winter"}, ("light",)),
         ("watering-default", {"soil": "clay", "season": "summer"}, ("little",)),
         ("shared-task", {"soil": "clay", "season": "winter"}, ("aerate",)),
-        ("watering-priority", {"soil": "clay", "season": "summer"}, ("light",)),
         ("watering-first", {"soil": "sand", "season": "summer"}, ("heavy",)),
         ("watering-rule-order", {"soil": "sand", "season": "summer"}, [("heavy",), ("light",), ("little",)]),
         ("watering-output-order", {"soil": "sand", "season": "summer"}, [("little",), ("light",), ("heavy",)]),
@@ -123,6 +122,16 @@ def test_a_table_decides_as_written(fixtures, key, given, expected):
     values, rows, conditions = table_of(fixtures[key])
     outputs = [column for column in rows[0] if column not in conditions]
     assert outcome_of(constructs.evaluate(values, rows, conditions, outputs, given), outputs) == expected
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-constructs-decision-tables.md", "watering-priority")
+def test_priority_selects_the_higher_ranked_output_from_overlapping_rows(fixtures):
+    fields, rows, conditions = table_of(fixtures["watering-priority"])
+    given = {"soil": "clay", "season": "summer"}
+    assert constructs.evaluate(fields, rows, conditions, ["water"], given)["water"] == "light"
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table

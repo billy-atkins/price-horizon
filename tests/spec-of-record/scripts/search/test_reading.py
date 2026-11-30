@@ -1,5 +1,8 @@
 """The one reading the search reads a file by: where a line stands, a fenced block as a unit, a heading's path and a
 citation's form. The tests call the reading's units with a fixture's text."""
+import subprocess
+import sys
+
 import pytest
 
 from search_set import reading
@@ -101,5 +104,15 @@ def test_the_reading_answers_for_any_text_one_that_is_no_file_among_them(fixture
     assert [b.content for b in reading.blocks(fixtures[key])] == contents
 
 
-def test_the_reading_needs_nothing_a_search_requires():
-    assert not ({"search", "sqlite3", "spec_text"} & set(vars(reading)))
+@pytest.mark.reads("search-reading-forms.md", "one-diagram-block")
+def test_the_reading_needs_nothing_a_search_requires(fixtures):
+    program = """
+import runpy
+import sys
+for dependency in ("search", "sqlite3", "spec_text"):
+    sys.modules[dependency] = None
+reader = runpy.run_path(sys.argv[1])
+assert [block.content for block in reader["blocks"](sys.stdin.read())] == ["flowchart TD"]
+"""
+    subprocess.run([sys.executable, "-I", "-B", "-c", program, reading.__file__],
+                   input=fixtures["one-diagram-block"], text=True, check=True)

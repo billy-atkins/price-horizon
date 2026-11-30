@@ -11,7 +11,10 @@ AUDIT, SELF = REPORTS + "/audit-specs/1.md", REPORTS + "/self-review/1.md"
 JUDGMENT = [DESIGN, "handed-off-judgment", "Model=a model", "Effort=medium"]
 AUDITED = [DESIGN, "audit-specs", "Model=a model", "Effort=medium", "Led To=validating"]
 FERRY, LIGHTHOUSE = "`docs/guide.md § The Ferry`", "`docs/guide.md § The Lighthouse`"
-HANDED = [(dd.check_handed_back, "== check-handed-back "), (dd.take_up_report, "== take-up-report, not taken up ")]
+HANDED = [
+    pytest.param(dd.check_handed_back, "== check-handed-back ", marks=pytest.mark.action("--check-handed-back")),
+    pytest.param(dd.take_up_report, "== take-up-report, not taken up ", marks=pytest.mark.action("--take-up-report")),
+]
 # what a design's validation reads of research whose Search holds a place no Area covers and whose goal no Search by
 # terms names
 UNCOVERED = ("Search ferry-times-by-meaning of %s holds %s, which no binding research report's Read Assessment's Area covers" % (RESEARCH, LIGHTHOUSE),
@@ -31,7 +34,6 @@ def unchanged(root, monkeypatch, action, value, code=1):
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-assessed]
-@pytest.mark.action("--check-handed-back", "--take-up-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", HANDED)
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -80,7 +82,6 @@ def assessed_again(work, fixtures, report, design="ferry-design-agreed-researche
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
-@pytest.mark.action("--check-handed-back", "--take-up-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", HANDED)
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -113,9 +114,11 @@ def test_area_assessed_again_for_what_is_no_cause_is_reported(fixtures, work, mo
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
-@pytest.mark.action("--check-handed-back", "--take-up-report")
 @pytest.mark.passes
-@pytest.mark.parametrize("action, heading", [(dd.check_handed_back, "== check-handed-back "), (dd.take_up_report, "== take-up-report ")])
+@pytest.mark.parametrize("action, heading", [
+    pytest.param(dd.check_handed_back, "== check-handed-back ", marks=pytest.mark.action("--check-handed-back")),
+    pytest.param(dd.take_up_report, "== take-up-report ", marks=pytest.mark.action("--take-up-report")),
+])
 @pytest.mark.parametrize("design, report", [
     pytest.param(design, report, marks=pytest.mark.reads("design-script-researched.md", design, report))
     for design, report in [
@@ -159,9 +162,11 @@ def test_checks_entry_once_the_goals_are_agreed_is_appended(fixtures, work, monk
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
-@pytest.mark.action("--check-design-form", "--check-design")
 @pytest.mark.reports
-@pytest.mark.parametrize("action, heading", [(dd.check_design_form, "== check-design-form " + NAME), (dd.check_design, "== check-design " + NAME)])
+@pytest.mark.parametrize("action, heading", [
+    pytest.param(dd.check_design_form, "== check-design-form " + NAME, marks=pytest.mark.action("--check-design-form")),
+    pytest.param(dd.check_design, "== check-design " + NAME, marks=pytest.mark.action("--check-design")),
+])
 @pytest.mark.parametrize("design, said, rule", [
     pytest.param(design, said, rule, marks=pytest.mark.reads("design-script-researched.md", design))
     for design, said, rule in [
@@ -218,10 +223,12 @@ def test_header_version_other_than_its_log_gives_is_reported(fixtures, work, mon
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
-@pytest.mark.action("--check-design-form", "--check-design")
 @pytest.mark.passes
 @pytest.mark.reports
-@pytest.mark.parametrize("action, heading", [(dd.check_design_form, "== check-design-form " + NAME), (dd.check_design, "== check-design " + NAME)])
+@pytest.mark.parametrize("action, heading", [
+    pytest.param(dd.check_design_form, "== check-design-form " + NAME, marks=pytest.mark.action("--check-design-form")),
+    pytest.param(dd.check_design, "== check-design " + NAME, marks=pytest.mark.action("--check-design")),
+])
 @pytest.mark.parametrize("design, code, said", [
     pytest.param(design, code, said, marks=pytest.mark.reads("design-script-researched.md", design))
     for design, code, said in [
@@ -277,9 +284,11 @@ def test_audit_entry_keeping_each_changed_sub_scope_is_appended(fixtures, work, 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-every-operative-file]
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: research-covers-its-matches]
-@pytest.mark.action("--check-design", "--stamp-validation")
 @pytest.mark.reports
-@pytest.mark.parametrize("action, heading", [(dd.check_design, "== check-design " + NAME), (dd.stamp_validation, "== stamp-validation, not stamped")])
+@pytest.mark.parametrize("action, heading", [
+    pytest.param(dd.check_design, "== check-design " + NAME, marks=pytest.mark.action("--check-design")),
+    pytest.param(dd.stamp_validation, "== stamp-validation, not stamped", marks=pytest.mark.action("--stamp-validation")),
+])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-once-mishandled.md", "ferry-research-report-reading-the-lighthouse")
 @pytest.mark.reads("design-script-researched.md", "ferry-design-drafted-researched")
@@ -291,9 +300,11 @@ def test_binding_research_leaving_a_place_or_a_goal_out_is_reported(fixtures, wo
     assert "[Name: research-covers-its-matches]" in out and "[Name: goals-searched-over-every-operative-file]" in out
 
 
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
-@pytest.mark.parametrize("action, heading", [(dd.check_settled_report, "== check-settled-report"), (dd.stamp_settled_report, "== stamp-settled-report, not stamped")])
+@pytest.mark.parametrize("action, heading", [
+    pytest.param(dd.check_settled_report, "== check-settled-report", marks=pytest.mark.action("--check-settled-report")),
+    pytest.param(dd.stamp_settled_report, "== stamp-settled-report, not stamped", marks=pytest.mark.action("--stamp-settled-report")),
+])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-once-mishandled.md", "ferry-research-report-reading-the-lighthouse")
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")

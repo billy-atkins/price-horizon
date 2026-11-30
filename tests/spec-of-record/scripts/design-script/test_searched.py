@@ -16,7 +16,10 @@ FIXTURE_FILE, OTHER_FIXTURE_FILE = "tests/spec-of-record/fixtures/guide.md", "te
 QUAY = "[north quay]  The ferry leaves from the north quay."
 SEARCH_GIVES = "Search reviewer-1-winter-hours gives %s, which its Places do not cover"
 SEARCH_INDEX = ".ai/tmp/search-spec-of-record-scope/"
-HANDED = [(dd.check_handed_back, "== check-handed-back "), (dd.take_up_report, "== take-up-report ")]
+HANDED = [
+    pytest.param(dd.check_handed_back, "== check-handed-back ", marks=pytest.mark.action("--check-handed-back")),
+    pytest.param(dd.take_up_report, "== take-up-report ", marks=pytest.mark.action("--take-up-report")),
+]
 
 
 def searched(work, fixtures, design, guide="island-guide", notes="walkers-notes", **placed):
@@ -144,7 +147,6 @@ def test_retired_wording_is_found_in_no_fixture_file_the_target_does_not_hold(fi
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: searches-cover-their-matches]
-@pytest.mark.action("--check-handed-back", "--take-up-report")
 @pytest.mark.passes
 @pytest.mark.parametrize("action, heading", HANDED)
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -158,9 +160,11 @@ def test_reviewers_search_holding_each_place_it_gives_passes(fixtures, work, mon
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: searches-cover-their-matches]
-@pytest.mark.action("--check-handed-back", "--take-up-report")
 @pytest.mark.reports
-@pytest.mark.parametrize("action, heading", [(dd.check_handed_back, "== check-handed-back "), (dd.take_up_report, "== take-up-report, not taken up ")])
+@pytest.mark.parametrize("action, heading", [
+    pytest.param(dd.check_handed_back, "== check-handed-back ", marks=pytest.mark.action("--check-handed-back")),
+    pytest.param(dd.take_up_report, "== take-up-report, not taken up ", marks=pytest.mark.action("--take-up-report")),
+])
 @pytest.mark.parametrize("report, guide, gives", [
     pytest.param("review-handed-back-searching-by-terms-its-places-none", "island-guide", FERRY,
         marks=[pytest.mark.reads("design-script-ferry.md", "island-guide"), pytest.mark.reads("design-script-searched.md",
@@ -227,9 +231,11 @@ def test_research_searching_each_goal_both_ways_is_handed_back(fixtures, work, m
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: searches-cover-their-matches]
-@pytest.mark.action("--check-handed-back", "--take-up-report")
 @pytest.mark.reports
-@pytest.mark.parametrize("action, heading", [(dd.check_handed_back, "== check-handed-back "), (dd.take_up_report, "== take-up-report, not taken up ")])
+@pytest.mark.parametrize("action, heading", [
+    pytest.param(dd.check_handed_back, "== check-handed-back ", marks=pytest.mark.action("--check-handed-back")),
+    pytest.param(dd.take_up_report, "== take-up-report, not taken up ", marks=pytest.mark.action("--take-up-report")),
+])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")

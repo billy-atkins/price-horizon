@@ -374,7 +374,7 @@
       ```
 
   - **Fixture:** watering-priority \
-    **Holds:** a garden decision table using Priority and the columns soil, season, water \
+    **Holds:** overlapping summer rules whose first match gives little water and whose higher-priority match gives light water for clay \
     **Snippet:**
 
       ```markdown
@@ -388,8 +388,8 @@
       | soil | season | water |
       |---|---|---|
       | sand | - | heavy |
-      | - | summer | light |
       | - | - | little |
+      | - | summer | light |
       ```
 
   - **Fixture:** watering-first \

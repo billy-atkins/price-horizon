@@ -26,15 +26,11 @@ def others(files, own=DESIGN):
     return {path: text for path, text in files.items() if path != own}
 
 
-@pytest.mark.action("--stamp-validation", "--free-design", "--log-entry")
 @pytest.mark.passes
 @pytest.mark.parametrize("key, action, value", [
-    pytest.param("ferry-design-applying-edited-since-its-stamp", dd.stamp_validation, DESIGN,
-        marks=pytest.mark.reads("design-script-designs.md", "ferry-design-applying-edited-since-its-stamp")),
-    pytest.param("ferry-design-drafted-naming-a-complete-design", dd.free_design, DESIGN,
-        marks=pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")),
-    pytest.param("ferry-design-drafted", dd.log_entry, [DESIGN, "user-edit", "Places=docs/guide.md"],
-        marks=pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")),
+    pytest.param("ferry-design-applying-edited-since-its-stamp", dd.stamp_validation, DESIGN, marks=[pytest.mark.reads("design-script-designs.md", "ferry-design-applying-edited-since-its-stamp"), pytest.mark.action("--stamp-validation")]),
+    pytest.param("ferry-design-drafted-naming-a-complete-design", dd.free_design, DESIGN, marks=[pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design"), pytest.mark.action("--free-design")]),
+    pytest.param("ferry-design-drafted", dd.log_entry, [DESIGN, "user-edit", "Places=docs/guide.md"], marks=[pytest.mark.reads("design-script-designs.md", "ferry-design-drafted"), pytest.mark.action("--log-entry")]),
 ])
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 def test_writing_action_writes_the_design_it_is_run_on_alone(fixtures, work, monkeypatch, key, action, value):

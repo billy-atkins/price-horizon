@@ -41,11 +41,10 @@ def test_entry_of_a_report_whose_finding_names_a_renamed_goal_is_appended_once_s
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: findings-settled-once]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", [
-    (dd.check_settled_report, "== check-settled-report"),
-    (dd.stamp_settled_report, "== stamp-settled-report, not stamped"),
+    pytest.param(dd.check_settled_report, "== check-settled-report", marks=pytest.mark.action("--check-settled-report")),
+    pytest.param(dd.stamp_settled_report, "== stamp-settled-report, not stamped", marks=pytest.mark.action("--stamp-settled-report")),
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-taken-up.md", "review-taken-up-settling-another-finding")

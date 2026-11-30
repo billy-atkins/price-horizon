@@ -9,7 +9,10 @@ REVIEW, SECOND, RESEARCH = REPORTS + "/adversarial-review/1.md", REPORTS + "/adv
 ENTRY = [DESIGN, "adversarial-review", "Model=a model", "Effort=medium", "Led To=validating"]
 FINDING, KEPT, FERRY = "reviewer-1-last-crossing-in-winter", "Settlement times-by-season-kept", "`docs/guide.md § The Ferry`"
 # each way a settled report a check reports is met: checked, or refused its stamp, writing nothing
-MET = [(dd.check_settled_report, "== check-settled-report " + REVIEW), (dd.stamp_settled_report, "== stamp-settled-report, not stamped " + REVIEW)]
+MET = [
+    pytest.param(dd.check_settled_report, "== check-settled-report " + REVIEW, marks=pytest.mark.action("--check-settled-report")),
+    pytest.param(dd.stamp_settled_report, "== stamp-settled-report, not stamped " + REVIEW, marks=pytest.mark.action("--stamp-settled-report")),
+]
 BUILDERS_PARTS = ("## Hand-back", "## Script Output", "## Causes", "## Settlement")
 
 
@@ -135,7 +138,6 @@ def test_report_sent_back_is_cleared_of_a_searches_part_the_builder_added(fixtur
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: cold-parts-kept]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -160,7 +162,6 @@ def test_searches_part_added_to_research_handing_none_back_is_reported(fixtures,
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: findings-settled-once]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -172,7 +173,6 @@ def test_finding_settled_twice_is_reported(fixtures, work, monkeypatch, capsys, 
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-keys-name-records]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
@@ -191,7 +191,6 @@ def test_key_naming_no_record_is_reported(fixtures, work, monkeypatch, capsys, a
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: settlements-justified]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
@@ -212,7 +211,6 @@ def test_settlement_unjustified_is_reported(fixtures, work, monkeypatch, capsys,
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: orders-follow-their-lineage]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
@@ -230,7 +228,6 @@ def test_order_other_than_its_lineage_gives_is_reported(fixtures, work, monkeypa
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: departures-reasoned]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -242,7 +239,6 @@ def test_departure_unreasoned_is_reported(fixtures, work, monkeypatch, capsys, a
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -254,7 +250,6 @@ def test_settling_reads_leaving_out_the_evidence_are_reported(fixtures, work, mo
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
@@ -273,7 +268,6 @@ def test_builders_part_out_of_its_form_is_reported(fixtures, work, monkeypatch, 
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("report, said", [
