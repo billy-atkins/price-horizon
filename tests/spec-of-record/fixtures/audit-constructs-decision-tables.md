@@ -243,3 +243,80 @@
       | clay | little |
       | sand | heavy |
       ```
+
+  - **Fixture:** blank-lines-leaving-a-heading-above-a-paragraph \
+    **Holds:** a file titled Markdown of one section, Blank Lines, declaring a Decision Table of where a blank line falls with the four conditions the layout check works out, Input Values giving "a heading" and "a paragraph" for the element above and the element below, and two rows, a paragraph above anything and a heading above a heading, so a heading above a paragraph is a case no row decides and no Default Output takes \
+    **Snippet:**
+
+      ```markdown
+      # Markdown
+
+      ## Blank Lines
+
+      Where a blank line falls.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** The element above, The element below, Ends a list item?, Nested beneath the field above? \
+      **Input Values:**
+        - The element above: "a heading", "a paragraph"
+        - The element below: "a heading", "a paragraph"
+
+      | The element above | The element below | Ends a list item? | Nested beneath the field above? | A blank line between? |
+      |---|---|---|---|---|
+      | "a paragraph" | - | - | - | true |
+      | "a heading" | "a heading" | false | false | true |
+      ```
+
+  - **Fixture:** garden-tasks-collected-with-a-why \
+    **Holds:** a file titled Garden Tasks of one section, Bed Tasks, declaring a Collect Decision Table of the tasks a bed is given by its soil and the season, its Order any, its Why, on its line after the Input Values, stating that a bed takes each task its soil and its season call for, and three rows: clay aerated, winter mulched and sand in summer watered deeply \
+    **Snippet:**
+
+      ```markdown
+      # Garden Tasks
+
+      ## Bed Tasks
+
+      The tasks a garden bed is given, by its soil and the season.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Order:** any \
+      **Hit Policy:** Collect \
+      **Conditions:** soil, season \
+      **Input Values:**
+        - soil: "clay", "sand"
+        - season: "summer", "winter"
+
+      **Why:** A bed takes each task its soil calls for and each its season calls for, so a clay bed in winter is both aerated and mulched, where one row could give it only one.
+
+      | soil | season | task |
+      |---|---|---|
+      | clay | - | aerate |
+      | - | winter | mulch |
+      | sand | summer | water deeply |
+      ```
+
+  - **Fixture:** garden-tasks-collected-without-a-why \
+    **Holds:** the same file and table, the Construct field on line 7, holding no Why field \
+    **Snippet:**
+
+      ```markdown
+      # Garden Tasks
+
+      ## Bed Tasks
+
+      The tasks a garden bed is given, by its soil and the season.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Order:** any \
+      **Hit Policy:** Collect \
+      **Conditions:** soil, season \
+      **Input Values:**
+        - soil: "clay", "sand"
+        - season: "summer", "winter"
+
+      | soil | season | task |
+      |---|---|---|
+      | clay | - | aerate |
+      | - | winter | mulch |
+      | sand | summer | water deeply |
+      ```

@@ -252,6 +252,39 @@ def test_section_evidence_cannot_authorize_a_whole_file(fixtures, work, monkeypa
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafting-a-table-citing-in-a-cell")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.passes
+def test_form_passes_a_drafts_table_whose_cell_opens_with_a_citations_link(fixtures, work, monkeypatch, capsys):
+    # a ferry design whose Draft copies a Decision Table, a cell of it opening with a citation's link
+    root = a_design(work, fixtures, "ferry-design-drafting-a-table-citing-in-a-cell")
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 0
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafting-crossings-collected-with-a-why")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.passes
+def test_form_passes_a_drafts_table_of_another_hit_policy_stating_its_why(fixtures, work, monkeypatch, capsys):
+    root = a_design(work, fixtures, "ferry-design-drafting-crossings-collected-with-a-why")
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 0
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafting-crossings-collected-without-a-why")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
+def test_form_reports_a_drafts_table_of_another_hit_policy_with_no_why(fixtures, work, monkeypatch, capsys):
+    root = a_design(work, fixtures, "ferry-design-drafting-crossings-collected-without-a-why")
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 1
+    out = capsys.readouterr().out
+    assert "a Collect table with no Why field" in out and "1 problem" in out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafting-a-constraints-keeper")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.action("--check-design-form")

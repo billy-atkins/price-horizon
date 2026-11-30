@@ -19,7 +19,8 @@ What a citation may name depends on where it is written. Each row its source mat
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Order:** any \
 **Hit Policy:** Collect \
-**Conditions:** From
+**Conditions:** From \
+**Why:** A product, a technical or a methodology spec matches the row of its own layer and the row granting the root `AGENTS.md`. Written Unique, each layer's row would restate the root `AGENTS.md` grant. A change to that grant would then be made in each of those rows.
 
 | From | May cite |
 |---|---|

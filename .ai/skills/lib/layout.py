@@ -93,8 +93,8 @@ _RULES = {}
 
 
 def rules(text=None):
-    """-> (the rows of the canon's Decision Table of blank lines, each {column: cell}, its conditions and its outcome
-    column, or None, and the problems with reading it), read from the canon beside the script's own code once, whatever root a
+    """-> (the rows of the canon's Decision Table of blank lines, each {column: cell}, its conditions, its outcome
+    column and its fields' values, or None, and the problems with reading it), read from the canon beside the script's own code once, whatever root a
     check is given; or, given the text of the table's file as a scope holds it, read from that text, citations' links
     stripped, so the module's copy of the table's names is held against the file a check is handed."""
     root = own_files()
@@ -120,7 +120,7 @@ def rules(text=None):
                 problems.append((RULE, HOME, 0, f"a condition the table names that the module does not work out: {name}"))
             if conditions and outcome and all(c in header for c in conditions) and not unknown:
                 rows = [dict(zip(header, cells)) for _, cells in tables[0]["rows"] if len(cells) == len(header)]
-                table = (rows, conditions, outcome)
+                table = (rows, conditions, outcome, values)
             # the element names this module holds, compared with the Input Values the table gives, so a renamed
             # element fails where the names stand
             given = set()
@@ -149,26 +149,13 @@ NESTED = "Nested beneath the field above?"
 CONDITIONS = (ABOVE, BELOW, ENDS, NESTED)
 
 
-def _matches(cell, value):
-    cell = cell.strip()
-    if cell == "-":
-        return True
-    quoted = constructs.quoted_values(cell)
-    if quoted is not None:
-        return value in quoted
-    if cell in ("true", "false"):
-        return value is (cell == "true")
-    return value == cell
-
-
 def decide(table, given):
-    """-> whether a blank line stands between the element above and the element below, by the table's first row
-    matching `given`, {condition's name: its value}, or None where no row matches."""
-    rows, conditions, outcome = table
-    for row in rows:
-        if all(_matches(row[c], given[c]) for c in conditions):
-            return row[outcome].strip() == "true"
-    return None
+    """-> whether a blank line stands between the element above and the element below, by the canon's table of
+    blank lines as it is written, run by constructs.evaluate; a case the table decides no outcome for, or decides
+    by two rows, raises constructs.Undecided or constructs.Overlapping, which findings() reports as the table's
+    fault."""
+    rows, conditions, outcome, values = table
+    return constructs.evaluate(values, rows, conditions, [outcome], given)[outcome].strip() == "true"
 
 
 def _key_indent(el):
@@ -193,8 +180,16 @@ def findings(text, table, offset=0):
             above = els[prev]
             nested = (el.kind == FIELD and above.kind in (FIELD, RECORD) and opened is not None
                       and el.indent == _key_indent(els[opened]) + 2)
-            want = decide(table, {ABOVE: above.kind, BELOW: el.kind,
-                                  ENDS: above.holder is not None and el.indent < above.holder, NESTED: nested})
+            # a case the table does not decide by one row is reported as the table's fault, never taken as no finding
+            try:
+                want = decide(table, {ABOVE: above.kind, BELOW: el.kind,
+                                      ENDS: above.holder is not None and el.indent < above.holder, NESTED: nested})
+            except constructs.Undecided:
+                out.append((RULE, i + 1 + offset, f"a case the table of blank lines decides no outcome for: {above.kind} above {el.kind}"))
+                want = None
+            except constructs.Overlapping:
+                out.append((RULE, i + 1 + offset, f"a case two rows of the table of blank lines decide: {above.kind} above {el.kind}"))
+                want = None
             if want is True and blank is None:
                 out.append((RULE, i + 1 + offset, f"a blank line missing between {above.kind} and {el.kind}"))
             elif want is False and blank is not None:

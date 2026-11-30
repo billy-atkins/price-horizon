@@ -1609,10 +1609,12 @@ def drafted_definitions(blocks):
 def draft_problems(design, text, root):
     """-> problems with the constructs each step's Draft holds: the construct checks' findings over each of its
     `markdown` blocks, each read as a file of its own, by its block's path, beside the specs as they stand, which give
-    what it reads and does not declare, as constructs.run_checks reads every file, each construct read against its
+    what it reads and does not declare, as constructs.run_checks reads every file, a citation's link set aside in both as
+    spec_texts sets it aside in the specs' texts, so a link never decides whether a Draft is refused; each construct read against its
     definition's table of fields and tables of columns as the design's Drafts leave them (drafted_definitions); a block
     of code is checked by none. The checks run only where a Draft holds a `markdown` block."""
-    blocks = [(s["name"], b) for s in read_steps(text) or [] for b in s["draft"] if b["info"] == layout.MARKDOWN_INFO]
+    blocks = [(s["name"], dict(b, text=citation_links.strip(b["text"])))
+              for s in read_steps(text) or [] for b in s["draft"] if b["info"] == layout.MARKDOWN_INFO]
     if not blocks:
         return []
     try:

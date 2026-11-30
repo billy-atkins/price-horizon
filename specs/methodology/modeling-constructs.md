@@ -506,6 +506,8 @@ Under Rule order, Output order or a Collect that does not aggregate, a table tak
   - an aggregating Collect, a count aside, whose outcome is not of numbers;
   - and a case two rows match whose outcomes cannot both be carried out where it is Rule order, Output order or a Collect that does not aggregate.
 
+Beside the groups, the Checks report a table that holds no `Why` field and declares a hit policy DMN names other than Unique. DMN asks no why of a hit policy, so this report is the canon's addition. It is a fault of the table's fields. It withholds the judgment of no group, since a missing why causes no breach a later group reads. A hit policy DMN does not name is reported once, as a fault of the table's fields too, and owes no `Why`.
+
 The worked Decision Tables are collected in `specs/methodology/examples/construct/decision-table/`.
 
 #### A Condition's Fact
@@ -822,7 +824,6 @@ A State Machine means what UML's StateMachine means for what the machine's table
 **A trigger.** A trigger names what happens. What moves the entity decides the trigger's kind:
 
 **Construct:** `§ Constructs § Decision Table` \
-**Hit Policy:** First \
 **Conditions:** What moves the entity, Counted on
 
 | What moves the entity | Counted on | Its trigger |
@@ -831,8 +832,8 @@ A State Machine means what UML's StateMachine means for what the machine's table
 | "a periodic job's run, detecting a time or a condition" | - | something done: the job's run, as [`§ Time`](#time) has it |
 | "time, counted from entering the state the transition leaves" | "the wall clock, every day alike" | time passing, relative, `after` its amount |
 | "time, counted from entering the state the transition leaves" | "the wall clock, in business days" | time passing, an absolute instant computed from a fact recording when the state was entered, `at` it, as [`§ Time`](#time) has it |
-| "time, counted from anything else" | "the wall clock, every day alike", "the wall clock, in business days" | time passing, an absolute instant computed from a fact, `at` it |
-| "time, counted from entering the state the transition leaves", "time, counted from anything else" | "another clock" | a condition becoming true on that clock's fact, `when {clock} >= {instant}`, its instant computed from a fact recording when the time began, as [`§ Time`](#time) has it |
+| "time, counted from a fact other than entering the state the transition leaves" | "the wall clock, every day alike", "the wall clock, in business days" | time passing, an absolute instant computed from a fact, `at` it |
+| "time, counted from entering the state the transition leaves", "time, counted from a fact other than entering the state the transition leaves" | "another clock" | a condition becoming true on that clock's fact, `when {clock} >= {instant}`, its instant computed from a fact recording when the time began, as [`§ Time`](#time) has it |
 | "a fact reaching a value, whatever changed it" | - | a condition becoming true, `when` it |
 | "a part of another construct being reached, or another machine's state being entered" | - | that part reached, or that state entered |
 | "an action of an actor, or a message from another system, by its happening" | - | something done |
@@ -1358,7 +1359,8 @@ Choose the simplest construct that meets the need, by the questions this section
 
 **Construct:** `§ Constructs § Decision Table` \
 **Hit Policy:** First \
-**Conditions:** Decided by one fact?, Claimed of every reachable state?, An outcome from conditions alone?, Tasks some of which run at once?, Steps run in turn?, Waits for occurrences?, Entries of one kind?
+**Conditions:** Decided by one fact?, Claimed of every reachable state?, An outcome from conditions alone?, Tasks some of which run at once?, Steps run in turn?, Waits for occurrences?, Entries of one kind? \
+**Why:** Each question is asked of the case on its own, and a case can answer yes to several, as a rule decided by one fact may also give an outcome from conditions alone. First takes the earliest row a case meets, so the rows' order is the ranking. Written Unique, each row would restate every earlier question's no, and moving one construct in the ranking would rewrite each row it moves past.
 
 | Decided by one fact? | Claimed of every reachable state? | An outcome from conditions alone? | Tasks some of which run at once? | Steps run in turn? | Waits for occurrences? | Entries of one kind? | Construct |
 |---|---|---|---|---|---|---|---|
@@ -1395,7 +1397,8 @@ None of these questions is asked of:
 
 **Construct:** `§ Constructs § Decision Table` \
 **Hit Policy:** First \
-**Conditions:** There to decide an outcome?, More than a row declares?
+**Conditions:** There to decide an outcome?, More than a row declares? \
+**Why:** Each question is asked of the table on its own, and a table can answer yes to both, as one deciding an outcome may give a list as its outcome. First takes the earliest row a case meets, so the rows' order is the ranking. Written Unique, each row would restate every earlier question's no, and moving one construct in the ranking would rewrite each row it moves past.
 
 | There to decide an outcome? | More than a row declares? | Construct |
 |---|---|---|

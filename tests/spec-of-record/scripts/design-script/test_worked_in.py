@@ -188,6 +188,24 @@ def test_construct_out_of_its_form_is_reported(fixtures, work, monkeypatch, caps
 
 
 @pytest.mark.action("--check-constructs")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-pages-changed.md", "guide-holding-crossings-collected-with-a-why")
+def test_a_table_of_another_hit_policy_stating_its_why_passes_on_its_own(fixtures, work, monkeypatch, capsys):
+    root = project(work, fixtures, {"guide-holding-crossings-collected-with-a-why": "docs/guide.md"})
+    assert acted(monkeypatch, root, dd.check_constructs, "docs/guide.md") == 0
+
+
+@pytest.mark.action("--check-constructs")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-pages-changed.md", "guide-holding-crossings-collected-without-a-why")
+def test_a_table_of_another_hit_policy_with_no_why_is_reported_on_its_own(fixtures, work, monkeypatch, capsys):
+    root = project(work, fixtures, {"guide-holding-crossings-collected-without-a-why": "docs/guide.md"})
+    assert acted(monkeypatch, root, dd.check_constructs, "docs/guide.md") == 1
+    out = capsys.readouterr().out
+    assert "a Collect table with no Why field" in out and "1 finding" in out
+
+
+@pytest.mark.action("--check-constructs")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")

@@ -1051,6 +1051,11 @@ def _fields(r, line, name, fields, found):
     values = dict((k, v) for _, k, v in fields)
     if values.get("Hit Policy") in ("Priority", "Output order") and "Output Values" not in values:
         found.append((FIELD_RULE["Output Values"], r, line, f"a {values['Hit Policy']} table with no Output Values field"))
+    # a hit policy DMN names other than Unique, its why owed; a policy DMN does not name is reported as none of DMN's,
+    # so it takes no second finding. A fault of the fields, it is read beside the groups _decision_table gates, and gates none of them
+    policy = values.get("Hit Policy")
+    if name == "Decision Table" and policy in POLICIES and "Why" not in values:
+        found.append((RULE + " § Decision Table", r, line, f"a {policy} table with no Why field"))
     for ln, key, value in fields:
         if key == "Hit Policy" and value not in POLICIES + (DEFAULTS["Hit Policy"],):
             found.append((RULE + " § Decision Table", r, ln, f"a Hit Policy that is none of DMN's: {value}"))
@@ -1818,6 +1823,135 @@ def computing(header):
     """Whether a condition's header computes the value its column tests, a question never doing so."""
     return not header.endswith("?") and bool(expressions.COMPUTING.search(header))
 
+# ---------------------------------------------------------------------------------------------------------------
+# The one evaluator the skills share: a Decision Table of the canon run as it is written
+
+
+class Undecided(Exception):
+    """A case a Decision Table taking one row decides no outcome for: no row matching it and no Default Output."""
+
+
+class Overlapping(Exception):
+    """A case two rows of a Decision Table match where its hit policy forbids it: any two under Unique, two giving
+    different outcomes under Any."""
+
+
+def absent_of(header, idx, domains, facts):
+    """-> for each condition column, whether its values hold an absent one: its values matching null, or its
+    Facts record saying its fact may be absent. The rule checks and the evaluator read `-` against it alike."""
+    return [bool(domains.get(header[k]) and matches(domains[header[k]], NULL))
+            or header[k] in facts and facts[header[k]][2] == "Yes" for k in idx]
+
+
+def as_read(x):
+    """A value a caller gives -> the form the checks read a cell against: a yes or no as the word FEEL writes it,
+    `true` or `false`, and a number as a float; any other value as it is."""
+    if x is True or x is False:
+        return "true" if x else "false"
+    if isinstance(x, int):
+        return float(x)
+    return x
+
+
+def _given_text(x):
+    """A value given for a fact -> the text a cell's test would write it as."""
+    return repr(x) if isinstance(x, float) else f'"{x}"' if isinstance(x, str) else str(x)
+
+
+def resolve(cell, given):
+    """A cell read by feel -> the same cell, each end of a comparison or a range naming a fact, as `< pause end` or
+    `[1..max term]`, given that fact's value from `given`. A fact the case does not give raises KeyError, a fault
+    of the call, never matched as no hit."""
+    neg, tests = cell
+
+    def end(text):
+        text = text.strip()
+        return _given_text(given[text]) if _end(text) and _end(text)[0] == "name" else text
+
+    out = []
+    for t in tests:
+        if t[0] != "sym" or not t[2]:
+            out.append(t)
+            continue
+        m = re.fullmatch(r'([\[\(])\s*(.+?)\s*\.\.\s*(.+?)\s*([\]\)])', t[1])
+        if m:
+            out.append(_test(f"{m.group(1)}{end(m.group(2))}..{end(m.group(3))}{m.group(4)}"))
+            continue
+        op, rest = re.fullmatch(r'(<=|>=|<|>|=)\s*(.+)', t[1]).groups()
+        out.append(_test(end(rest) if op == "=" else f"{op} {end(rest)}"))
+    return neg, out
+
+
+def _outputs_ranked(values):
+    """The table's Output Values -> {outcome column: [its values, the first highest]}, read as the checks read it."""
+    return _ranked(values.get("Output Values", "")) or {}
+
+
+def rank(values, outputs, row):
+    """-> the place a row's outcome stands in the table's Output Values, read as the checks read that field."""
+    ranked = _outputs_ranked(values)
+    return tuple(ranked[o].index(_outcome(row[o].strip())) if o in ranked and _outcome(row[o].strip()) in ranked[o]
+                 else len(ranked.get(o, ())) for o in outputs)
+
+
+def aggregate(policy, outcomes):
+    """-> the sum, the count, the least or the greatest of the matched rows' one outcome, as `Collect sum`,
+    `Collect count`, `Collect min` or `Collect max` gives it."""
+    if policy == "Collect count":
+        return len(outcomes)
+    nums = [_num(o.strip()) for o in outcomes]
+    return {"Collect sum": sum, "Collect min": min, "Collect max": max}[policy](nums)
+
+
+def default_output(values, outputs):
+    """-> the Default Output as a row the case matched, {outcome column: value}, its value read as the checks read
+    that field: the field's one value for a table of one outcome column, and each column's value the field names for
+    a table of several, so a case the Default Output takes reads as a case a row decides."""
+    field = values["Default Output"].strip()
+    if len(outputs) == 1:
+        return {outputs[0]: field}
+    named = dict((k.strip(), v.strip()) for k, _, v in (i.partition(":") for i in field.split("\n")))
+    return {o: named[o] for o in outputs}
+
+
+def _has_default(values):
+    return "Default Output" in values and values["Default Output"].strip() not in ("", "none")
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+def evaluate(values, rows, conditions, outputs, given, absent=frozenset()):
+    """-> the outcome a Decision Table gives a case, by the table as the canon writes it. `given` holds each
+    condition's value and each fact a cell names, each read by as_read; each cell is read by feel, given its facts by
+    resolve and matched by matches, as the checks read a cell, `-` meeting an absent fact where `absent` names its
+    condition, as absent_of works it out. Each hit policy gives the outcome the canon's table of hit policies gives
+    it: one row under Unique, Any, Priority and First; every matched row under Rule order, in the table's order, and
+    under Output order, in the order of the Output Values; every matched row under Collect, or its aggregate under
+    `Collect sum`, `Collect count`, `Collect min` or `Collect max`. A case no row matches takes the Default Output;
+    with none, it gives null, no row applying, under a hit policy taking every matching row, and is Undecided under
+    one taking a single row."""
+    given = {name: as_read(x) for name, x in given.items()}
+    policy = values.get("Hit Policy", "Unique").strip() or "Unique"
+    hit = [row for row in rows
+           if all(matches(resolve(feel(row[c]), given), given[c], c in absent) for c in conditions)]
+    outcome = lambda row: tuple(_outcome(row[o].strip()) for o in outputs)
+    if not hit:
+        if _has_default(values):
+            return default_output(values, outputs)
+        if multi_hit(policy):
+            return NULL
+        raise Undecided(given)
+    if policy == "Unique" and len(hit) > 1 or policy == "Any" and len(set(map(outcome, hit))) > 1:
+        raise Overlapping(given)
+    if policy == "Priority":
+        return min(hit, key=lambda row: rank(values, outputs, row))
+    if policy == "Output order":
+        return sorted(hit, key=lambda row: rank(values, outputs, row))
+    if policy.startswith("Collect "):
+        return aggregate(policy, [row[outputs[0]] for row in hit])
+    if multi_hit(policy):
+        return hit
+    return hit[0]
+
 
 def _outcome(v):
     """An outcome cell's value, a word quoted or plain alike; a quoted value that would read as another kind
@@ -2223,8 +2357,7 @@ def _decision_table(r, line, name, fields, tables, found, facts=None):
                                           and any(not agg_ok(ln, outs[0], row[outs[0]]) for ln, row in table["rows"])):
         found.append((rule, r, line, f"a {policy} table whose outcome is not one column{'' if policy == 'Collect count' else ' of numbers'}"))
     doms = [domains.get(header[k]) for k in idx]
-    absent = [bool(d and matches(d, NULL)) or header[k] in facts and facts[header[k]][2] == "Yes"
-              for k, d in zip(idx, doms)]
+    absent = absent_of(header, idx, domains, facts)
     rows = [(ln, [cells[(ln, k)] for k in idx], [_outcome(row[k]) for k in outs]) for ln, row in table["rows"]]
     ranked = None
     if "Output Values" in values:

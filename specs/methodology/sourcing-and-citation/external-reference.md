@@ -30,7 +30,8 @@ A need a form meets takes a standard's form before one of the canon's own, as [`
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Hit Policy:** First \
-**Conditions:** a registered standard fits?, a published standard fits?, a product's convention fits?
+**Conditions:** a registered standard fits?, a published standard fits?, a product's convention fits? \
+**Why:** Each question is asked of the need on its own. A need can be fit by a registered standard, a published one and a product's convention at once. First takes the form of the earliest row a need meets, so the rows' order is the ranking. Written Unique, each row would restate every earlier question's no. Moving one form in the ranking would then rewrite each row it moves past.
 
 | a registered standard fits? | a published standard fits? | a product's convention fits? | Form |
 |---|---|---|---|

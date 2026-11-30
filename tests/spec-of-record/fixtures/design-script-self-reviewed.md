@@ -141,7 +141,7 @@
             - **Path:** "winter" \
               **Result:** The ferry runs twice a day in winter.
 
-            - **Path:** - \
+            - **Path:** not("winter") \
               **Result:** The ferry runs hourly in other seasons.
 
       ## Builder Checks
