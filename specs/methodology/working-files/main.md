@@ -161,7 +161,7 @@ Before each adversarial round and before the user's approval, the validation rev
 | Form | its heading, its fields and its sections in the order and the form [`§ A Design Document`](#a-design-document)'s table of parts gives them, each block of fields and each list a field holds as [`specs/methodology/modeling-constructs.md § Fields`](/specs/methodology/modeling-constructs.md#fields) has them, read by its one reader, each blank line placed as [`specs/methodology/spec-style/markdown.md § Blank Lines`](/specs/methodology/spec-style/markdown.md#blank-lines) has it, and, by the time it is validated, no goal, no part of its frame and no step section reading `Not yet stated.` or `Not yet drafted.`; and no construct and no table in a step Objective ([`§ Design Plan Step § Step Objective`](#step-objective)) | a reader and a script find each part where the form puts it |
 | Records | its design goals, its steering decisions, its design plan steps and each other record section, each record holding the fields its type declares, a Type among the values it declares, and each Name used once; each design log entry's count counting its kind from 1 in the order the entries stand, and each Timestamp no earlier than the one before it; its Version the one its log gives ([`§ A Design Document § The Design's Version`](#the-designs-version)), and the Design Version each entry holds one the log held as the entry was appended; and each check's entry standing after a `goals-agreed` entry of its major version ([`§ Design Log Entry § Script Checks [Name: goals-agreed-before-checks]`](#script-checks)) | a record out of its form is one no script can read |
 | References | each Name a field holds, a Frame Outcome's Goals, a step's Depends On Steps, and a step Objective's Goals and Upholds Frame Outcomes, and a case's and a principle's Goals, naming a part the design holds; no Name used twice across its goals, cases, principles, Frame Outcomes, steps and step Objectives; each goal served by a step Objective naming it, and each Frame Outcome upheld by one; no step depending on itself through the steps it depends on, and none standing before a step it depends on | a reference to nothing leads a reader, and the work, nowhere, and a part nothing serves or upholds is a gap in the plan |
-| Lineage | each changed area is reached by a step, each place a step names rests on effective change evidence for a goal it serves, and each area's combined Impact, sources and placement agree with its effective verdicts | a change can be traced to the research that requires it |
+| Lineage | each area holding a `changes` verdict of its own is reached by a step naming it or a place within it. A change a place only inherits, as [`§ A Design Document § Assessed Area`](#assessed-area) has a place inherit it, is reached through the area it inherits from and asks no entry of the place. Each place a step names rests on effective change evidence for a goal it serves, and each area's combined Impact, sources and placement agree with the verdicts it holds of its own | a change can be traced to the research that requires it |
 | Drafts | each construct a step's Draft holds, as its block writes it, by the construct checks ([`§ Design Plan Step § A Draft`](#a-draft)). Each `markdown` block is read as a file of its own beside the specs as they stand. Its construct is read against its definition's table of fields and tables of columns as the design's Drafts leave them. A rule its definition's prose or Checks state is read as the specs stand until the apply. A block of code is checked by none | a Draft's construct is held to its form before a reviewer reads it, as the applied text's is at the apply |
 | Research | of a design not yet approved alone, the research reports it reads, read together: each place a Search of them gives where its kind gives every place, and each place a Search of them of the Kind "meaning" holds, covered for each goal the Search serves by an effective verdict in current or admitted research, whichever share supplies it ([`§ A Check's Report § Script Checks [Name: research-covers-its-matches]`](#script-checks-1)); and each goal the design holds named by Searches by terms that together leave no operative file out, which search every file for it, and by Searches by meaning that together leave none out, which search only the files their places show ([`§ A Check's Report § Script Checks [Name: goals-searched-over-every-operative-file]`](#script-checks-1)). Of a design approved, applying or complete, it checks no research against the files | research shared among several cold agents is whole only as a union, so a gap between shares, in what they assessed or in the files their Searches reached, is found before a round reads the frame. Once the plan is approved the frame is frozen, and the files come to hold the apply's own writing, so research taken in from then on is held as the report of the round taking it in is validated, as [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) has it held |
 | Out of Scope | each item of its Out of Scope citing a steer of its Steering Decisions whose Changes holds `Out of Scope item`, read only of the design the review runs on | an item no steer approves is one the user never made the call on |
@@ -202,17 +202,16 @@ A design's Depends On Designs is the one record of what blocks what. It names ea
 
 **What a name means.** A name in a design's Depends On Designs is read from the plans folders as they stand, each time it is read, and never from an event having reached the design naming it. The working files are plain files. The user may move or delete any design at any time, and nothing done as one design finishes can be counted on to reach every design naming it. A plans folder is a skill's plans directory, as [`§ The Working Files`](#the-working-files) has one, and a design stands in it where its file sits directly in that directory. A design document standing anywhere else, in an `archive/` beneath a plans folder among them, is no design of the workstack: no action of the design script reads it as one, and none writes it. What a name means is decided by its answers to the questions:
 - **Stands in a plans folder?** Whether a design of that name stands in a plans folder as the name is read.
-- **The named design's Status.** The Status of the design so standing, a state of [`§ A Design Document § The States It Moves Through`](#the-states-it-moves-through).
+- **The named design's Status.** The Status of the design so standing: a state of [`§ A Design Document § The States It Moves Through`](#the-states-it-moves-through), or, written as none of them or left out, no state.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Stands in a plans folder?, The named design's Status \
-**Input Values:**
-  - The named design's Status: "not-started", "in-progress", "approved", "applying", "complete", "abandoned"
+**Conditions:** Stands in a plans folder?, The named design's Status
 
 | Stands in a plans folder? | The named design's Status | The Name |
 |---|---|---|
 | true | "not-started", "in-progress", "approved", "applying" | names an unfinished design, which blocks the design naming it |
 | true | "complete", "abandoned" | names a finished design, so the foundation of the design naming it has changed |
+| true | not("not-started", "in-progress", "approved", "applying", "complete", "abandoned") | names an unfinished design whose Status is no state, which blocks the design naming it until its own builder brings the Status to a state |
 | false | - | names a gone design, so the foundation of the design naming it has changed |
 
 A gone design is one moved to an `archive/` or elsewhere, deleted, or never there under that name. A name means what the table gives it wherever it is read, however and whenever the named design came to stand as it does. A name that a complete or an abandoned design holds is that design's history: no check reports it, and nothing follows from it.
@@ -231,7 +230,7 @@ The design script holds a blocked design to its frame, deciding each entry by wh
 
 #### Freeing a Design
 
-A design is freed by an act made on that design alone, before any other act on it, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-order-of-a-designs-work) has the freeing come first. Two actions of the design script make it. Its `--check-design-names` reports each of the design's own names that is finished or gone, and which of the two, and writes nothing, so a misspelled name is seen before anything is written. Its `--free-design` then frees the design. What the freeing writes is decided by its answers to the questions:
+A design is freed by an act made on that design alone, before any other act on it, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-order-of-a-designs-work) has the freeing come first. Two actions of the design script make it. Its `--check-design-names` writes nothing. It reports the design's own Status where that is no state, written as none of the states [`§ A Design Document § The States It Moves Through`](#the-states-it-moves-through) gives or left out, and each of the design's own names that is finished or gone, and which of the two, so a misspelled name is seen before anything is written. A design whose own Status is no state is freed of nothing until its builder brings the Status to the user and writes the state the user names, since only the user knows which state it meant: every action writing the design refuses it until then, as [`§ Design Log Entry § Script Checks [Name: status-a-state-of-a-design]`](#script-checks) has it. Its `--free-design` then frees the design by its state. What the freeing writes is decided by its answers to the questions:
 - **The design's Status.** The Status of the design being freed, as it is freed.
 - **Goals agreed?** Whether the user's agreement to the design's goals stands in its log in its current major version, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts [Name: goals agreed?]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#facts) has it.
 
@@ -334,7 +333,7 @@ A case the change governs, one of the cases of a design frame's Scope ([`specs/m
 
 ### Assessed Area
 
-The frame lists the union of the effective impacts for each area and gives the original report for each contributing goal. Read eligible verdicts in log order. Only a later verdict for the same exact area and same goal replaces its predecessor. At a particular place, take the most specific verdict separately for each goal before combining them. Keep an explicit `none` in the evidence even when an area has no contribution to list. Each place a step changes needs surviving `changes` evidence for a goal an Objective of that step serves. A change declined goes to the user for the Out of Scope. A canon design hands application changes on through its Impact on the Application Specs. The approval boundary established in [`§ A Check's Report § Over Applied Work, and a Phase's Record`](#over-applied-work-and-a-phases-record) freezes the evidence.
+The frame lists, for each area, the union of the impacts of the verdicts it holds of its own and gives the original report for each goal contributing one. Read eligible verdicts in log order. Only a later verdict for the same exact area and same goal replaces its predecessor. At a particular place, take the most specific verdict separately for each goal before combining them. Keep an explicit `none` in the evidence even when an area has no contribution to list. A verdict a place only inherits from an area covering it is answered at that area, by the area's entry and a step naming it, and asks no entry of the place. Each place a step changes needs surviving `changes` evidence for a goal an Objective of that step serves. A change declined goes to the user for the Out of Scope. A canon design hands application changes on through its Impact on the Application Specs. The approval boundary established in [`§ A Check's Report § Over Applied Work, and a Phase's Record`](#over-applied-work-and-a-phases-record) freezes the evidence.
 
 A design's Assessed Areas sit in its frame's record section of this type, after its Scope, a record type ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)):
 
@@ -345,7 +344,7 @@ A design's Assessed Areas sit in its frame's record section of this type, after 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
 | Area | yes | yes | | text | the area, a file or a section, one place as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
-| Impact | no | yes | | text | the combined list of effective impacts other than `none` |
+| Impact | no | yes | | text | the combined list of the impacts, other than `none`, of the effective verdicts the area holds of its own |
 | Assessments | no | yes | | a list of [`§ A Design Document § Assessed Area § Assessment Source`](#assessment-source) | the original report for each contributing goal |
 
 #### Assessment Source
@@ -359,7 +358,7 @@ The original report supporting one contributing goal in a frame area.
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
 | Goal | yes | yes | | text | the current name of the contributing goal |
-| Report | no | yes | | text | the original report containing the effective verdict for this goal |
+| Report | no | yes | | text | the original report containing the effective verdict the area holds of its own for this goal |
 
 #### Research Carried Forward
 
@@ -937,6 +936,32 @@ Each count of a check's entry is taken from its report, never given by the build
       - `.ai/skills/design-specs/` `--check-audits`
       - `.ai/skills/implement-specs/` `--check-audits`
 
+  - **Name:** post-apply-review-started-after-the-self-review \
+    **Tests:** before the builder starts a post-apply review's cold agent, the design's log, after its last `apply` entry, holds a `self-review` entry whose report's stamp is current with the applied work as it stands, as [`§ A Check's Report § A Report's Stamp`](#a-reports-stamp) has a self-review's stamp take in the files it read: `--check-self-review` reports a design whose log holds none, or holds one only whose stamp a later change to the work has left behind, the builder's or the user's, as a problem, naming the rule, and writes nothing; no other action reads the order, and a log written before this check stands as it is \
+    **Reads:**
+      - `working-files`
+
+    **Carried Out By:**
+      - `.ai/skills/design-specs/` `--check-self-review`
+      - `.ai/skills/implement-specs/` `--check-self-review`
+
+  - **Name:** status-a-state-of-a-design \
+    **Tests:** a design's own Status is a state [`§ A Design Document § The States It Moves Through`](#the-states-it-moves-through) lists: the first check run on a design, before any other act on it, reports a Status that is missing or is no state, naming it and the states, beside each name it reports, and writes nothing; and while the Status stands so, every action writing the design document refuses it, naming the Status, and writes nothing, as [`§ A Design Document § What Blocks What § Freeing a Design`](#freeing-a-design) has such a design's Status brought to the user; and the workstack lists each design whose Status stands so apart, naming its Status, and never among the designs ready to work \
+    **Reads:**
+      - `working-files`
+
+    **Carried Out By:**
+      - `.ai/skills/design-specs/` `--check-design-names`
+      - `.ai/skills/design-specs/` `--free-design`
+      - `.ai/skills/design-specs/` `--log-entry`
+      - `.ai/skills/design-specs/` `--stamp-validation`
+      - `.ai/skills/design-specs/` `--show-workstack`
+      - `.ai/skills/implement-specs/` `--check-design-names`
+      - `.ai/skills/implement-specs/` `--free-design`
+      - `.ai/skills/implement-specs/` `--log-entry`
+      - `.ai/skills/implement-specs/` `--stamp-validation`
+      - `.ai/skills/implement-specs/` `--show-workstack`
+
   - **Name:** entry-names-a-stamped-report \
     **Tests:** a check's entry is appended only where the report it names holds a stamp current with it, as [`§ A Check's Report § A Report's Stamp`](#a-reports-stamp) has a report stamped, and the appending makes no other check of the report than the refusals the canon keeps with it, the entry's version read from the report's Reading among them, and runs no test \
     **Reads:**
@@ -1207,7 +1232,7 @@ Of a round's settlement:
 - a Proposed Change that is a tactical fix citing a Search, its own Places covering each place the Searches [`§ A Check's Report § What the Design Script Checks § Reading a Search`](#reading-a-search) requires of a tactical fix found.
 
 Of each Settlement, its two indicators:
-- what requires its findings: its Justifying Goals and its Justifying Rules held as its Required By names them, each goal one the design holds;
+- what requires its findings: its Justifying Goals and its Justifying Rules held as its Required By names them, each goal one the design holds, and its Required By naming the goals where its User Decision is `approved under its goal`, the fix made under a goal it names;
 - whose authority their fix is, held only where its Verdict is other than dropped, since a finding The Test drops has no fix: its User Decision held where its Fix Authority is the user's, and its Fix Authority the user's where the report or its entry shows [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § Whose Fix It Is`](/specs/AGENTS.md#whose-fix-it-is) giving the user the call, which it shows where:
   - the report is the builder's triage of an audit, its entry's kind `audit-specs` or `verify-spec-implementation`;
   - its Verdict, or the Verdict of a finding it settles, is a design flaw, a review observation, set aside or not caused;
@@ -1216,7 +1241,7 @@ Of each Settlement, its two indicators:
   - such a change is made, its Places or its Cause's Proposed Change recording it, and its Required By is nothing.
 
 Of each Settlement and each Changed Place, the order its lineage gives:
-- a Settlement's Order as [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § Order and Lineage § A Finding's Order`](/specs/AGENTS.md#a-findings-order) gives it, worked out from its own Lands On and from the Lands On of each finding it settles, taking the deeper. The fix a Lands On names is a Cause's Proposed Change or a Settlement's Places, and that fix's order is the shallowest Order among the Settlements naming its Cause, or the Order of the Settlement holding its Places. A fix whose Settlements hold the User Decision `widen the goals` starts its line again;
+- a Settlement's Order as [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § Order and Lineage § A Finding's Order`](/specs/AGENTS.md#a-findings-order) gives it, worked out from its own Lands On and from the Lands On of each finding it settles, taking the deeper. The fix a Lands On names is a Cause's Proposed Change or a Settlement's Places, and that fix's order is the shallowest Order among the Settlements naming its Cause, or the Order of the Settlement holding its Places. A fix whose Settlements hold the User Decision `approved under its goal` or `widen the goals` starts its line again;
 - a Changed Place's Order primary where it holds Settles, each Finding one its change settles, secondary where it Follows a primary place of its own change, and tertiary where it Follows a secondary one.
 
 Of each Settlement, each departure from a finding it settles, in Verdict, in Lies In or in Lands On, holding its Departure Reason.
@@ -1696,6 +1721,7 @@ The decisions the user makes on findings whose Fix Authority is the user's, held
 | taken by the step back | no | the check holding them was stopped at the step back, cut short by a run reaching its length, or cut short by the design reassessment the user chose after it was continued past the step back, and what the user decides at the step back takes them: a design reassessment's diagnosis, the plan's approval or abandoning, or, where a set of steers closes there instead, the set's change |
 | taken by a changed foundation | no | the check holding them had not ended its settling as the design was freed from a name of a finished or gone design, whether it was still running, handed back and not yet taken up, or being settled, and was cut short by that design reassessment: they bind nothing and go to no diagnosis and no round, the design being made afresh |
 | carried by a steer | no | a steer the user gives decides them, recorded as [`§ Steering Decision § When a Steer Is Recorded`](#when-a-steer-is-recorded) has it |
+| approved under its goal | yes | the user approves the tertiary fix as under a goal the design already holds, the goal its Settlement's Justifying Goals names, and it is made under that goal, the goals unchanged |
 | widen the goals | yes | the user widens the goals to take the line in, by a steer, and the tertiary fix is made under the widened goals |
 | cut at the secondary | yes | the line is cut off at its secondary: no tertiary fix is made, and the secondary stands |
 | remove at the root | yes | the change at the line's primary is removed, and each change down the line with it |
@@ -1847,7 +1873,7 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `.ai/skills/implement-specs/` `--check-settled-report`
 
   - **Name:** settlements-justified \
-    **Tests:** each Settlement of a report a check's entry names holds its two indicators as [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) reads them: its Justifying Goals and Justifying Rules as its Required By names them, each goal one the design holds; and, where its Verdict is other than dropped, its Fix Authority, the user's wherever the report shows the call the user's, with the User Decision it holds, and none where its Verdict is dropped \
+    **Tests:** each Settlement of a report a check's entry names holds its two indicators as [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) reads them: its Justifying Goals and Justifying Rules as its Required By names them, each goal one the design holds, its Required By naming the goals where its User Decision is `approved under its goal`; and, where its Verdict is other than dropped, its Fix Authority, the user's wherever the report shows the call the user's, with the User Decision it holds, and none where its Verdict is dropped \
     **Reads:**
       - `working-files`
 
