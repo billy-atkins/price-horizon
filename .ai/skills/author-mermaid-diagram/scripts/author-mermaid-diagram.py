@@ -5,11 +5,7 @@ Hand-tracing Mermaid grammar catches parse errors and nothing else. Layout and
 semantic defects survive it intact and only show up on render. This renders a
 diagram to an image file, which an agent can then read back.
 
-Renderers, tried in order:
-  - mmdc (@mermaid-js/mermaid-cli), if on PATH. Local, offline, and pinnable,
-    so what is rendered matches whatever version is installed. Needs Node 18+.
-  - mermaid.ink over HTTPS. No install, but sends the diagram to a third party
-    and runs whatever Mermaid version that service runs.
+Rendering requires the local mmdc executable from @mermaid-js/mermaid-cli on PATH.
 
 Usage, the arguments given the script:
   --render-diagrams FILE              # every mermaid block in FILE
@@ -30,7 +26,6 @@ Each success reports its absolute PNG path. Earlier previews belong to the calle
 from __future__ import annotations
 
 import argparse
-import base64
 import hashlib
 import os
 import json
@@ -39,7 +34,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import zlib
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # no cache beside the shared code, untracked in the project
@@ -131,82 +125,26 @@ def publish(preview, directory, stem):
         return path
 
 
-def render_local(code: str, out: Path) -> bool:
-    mmdc = shutil.which("mmdc") or shutil.which("mmdc.cmd")
-    if not mmdc:
-        return False
-    with tempfile.NamedTemporaryFile("w", suffix=".mmd", delete=False, encoding="utf-8") as fh:
-        fh.write(code)
-        src = Path(fh.name)
+def render(mmdc: str, code: str, out: Path) -> tuple[str | None, str]:
+    """Render a diagram using the local Mermaid CLI."""
+    src = out.with_suffix(".mmd")
+    src.write_text(code, encoding="utf-8")
     try:
         proc = subprocess.run(
             [mmdc, "-i", str(src), "-o", str(out), "-b", "white"],
-            capture_output=True, text=True, timeout=120,
+            capture_output=True, text=True, errors="replace", timeout=120,
         )
-        if proc.returncode != 0:
-            sys.stderr.write(f"mmdc failed, falling back to mermaid.ink:\n{proc.stderr.strip()}\n")
-            return False
-        return out.exists()
-    except Exception as exc:  # noqa: BLE001 - any local failure just means fall back
-        sys.stderr.write(f"mmdc error, falling back to mermaid.ink: {exc}\n")
-        return False
-    finally:
-        src.unlink(missing_ok=True)
-
-
-def render_remote(code: str, out: Path, attempts: int = 2) -> tuple[bool, str]:
-    """Render via mermaid.ink. Returns (ok, reason) where reason is '', 'invalid'
-    when the service rejected the diagram, or 'unreachable' when the network did.
-    The distinction matters: 'invalid' means fix the diagram, 'unreachable' means
-    it simply has not been checked yet."""
-    import urllib.error
-    import urllib.request
-
-    payload = json.dumps({"code": code}).encode()
-    deflate = zlib.compressobj(9, zlib.DEFLATED, 15)
-    packed = deflate.compress(payload) + deflate.flush()
-    token = base64.urlsafe_b64encode(packed).decode().rstrip("=")
-    url = f"https://mermaid.ink/img/pako:{token}?type=png"
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-
-    for attempt in range(1, attempts + 1):
-        try:
-            with urllib.request.urlopen(req, timeout=40) as resp:
-                data = resp.read()
-        except urllib.error.HTTPError as exc:
-            detail = ""
-            try:
-                detail = exc.read().decode("utf-8", "replace")[:400]
-            except Exception:  # noqa: BLE001
-                pass
-            sys.stderr.write(
-                f"mermaid.ink rejected the diagram (HTTP {exc.code}); it most likely "
-                f"does not parse.\n{detail}\n"
-            )
-            return False, "invalid"
-        except Exception as exc:  # noqa: BLE001
-            if attempt < attempts:
-                sys.stderr.write(f"mermaid.ink did not respond ({exc}); retrying.\n")
-                continue
-            sys.stderr.write(f"mermaid.ink unreachable after {attempts} attempts: {exc}\n")
-            return False, "unreachable"
-
-        if not data.startswith(b"\x89PNG"):
-            sys.stderr.write("mermaid.ink returned something that is not a PNG.\n")
-            return False, "invalid"
-        out.write_bytes(data)
-        return True, ""
-
-    return False, "unreachable"
-
-
-def render(code: str, out: Path) -> tuple[str | None, str]:
-    """Returns (renderer_used, failure_reason)."""
-    out.parent.mkdir(parents=True, exist_ok=True)
-    if render_local(code, out):
-        return "mmdc (local)", ""
-    ok, reason = render_remote(code, out)
-    return ("mermaid.ink (remote)", "") if ok else (None, reason)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return None, f"could not run mmdc: {exc}"
+    if proc.returncode:
+        detail = (proc.stderr or proc.stdout).strip()
+        return None, f"mmdc exited with status {proc.returncode}: {detail}"
+    if not out.is_file():
+        return None, "mmdc did not produce a PNG"
+    with out.open("rb") as image:
+        if image.read(8) != b"\x89PNG\r\n\x1a\n":
+            return None, "mmdc produced an invalid PNG"
+    return "mmdc (local)", ""
 
 
 def load(file):
@@ -228,6 +166,10 @@ def list_diagrams(file) -> int:
 
 
 def render_diagrams(file, block, out_dir) -> int:
+    mmdc = shutil.which("mmdc") or shutil.which("mmdc.cmd")
+    if not mmdc:
+        print("mmdc is missing from PATH. Run setup-spec-of-record to install the Mermaid CLI.", file=sys.stderr)
+        return 1
     blocks = load(file)
     if block is not None and not 1 <= block <= len(blocks):
         sys.stderr.write(f"--block {block} out of range; the file has {len(blocks)}\n")
@@ -242,10 +184,9 @@ def render_diagrams(file, block, out_dir) -> int:
             directory.mkdir(parents=True, exist_ok=True)
             with tempfile.TemporaryDirectory(dir=directory) as work:
                 preview = Path(work) / "preview.png"
-                via, reason = render(code, preview)
+                via, reason = render(mmdc, code, preview)
                 if not via:
-                    message = "DOES NOT PARSE" if reason == "invalid" else "NOT CHECKED, no renderer reachable"
-                    print(f"block {i} {message}", file=sys.stderr)
+                    print(f"block {i}: {reason}", file=sys.stderr)
                     status = 1
                     continue
                 path = publish(preview, directory, preview_stem(file, lineage))

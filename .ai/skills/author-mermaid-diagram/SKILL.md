@@ -21,7 +21,7 @@ description: Author or edit a Mermaid diagram. Use when adding a diagram to a do
     python <skill-dir>/scripts/author-mermaid-diagram.py --list-diagrams path/to/file.md              # list selectable block numbers
     python <skill-dir>/scripts/author-mermaid-diagram.py --render-diagrams path/to/file.md --block 2 --output-directory .ai/tmp/<owning-skill>/<design>/scratch/  # one block, by the number --list-diagrams shows
 
-The script strips markdown blockquote prefixes, so a diagram drafted inside a quoted design note renders the same as one already checked in. It uses a local `mmdc` when one is on PATH, and falls back to rendering over the network otherwise. It reports which it used. If neither works, say so plainly rather than implying the diagram is verified.
+The script strips markdown blockquote prefixes, so a diagram drafted inside a quoted design note renders the same as one already checked in. It renders with the local `mmdc` executable required by `setup-spec-of-record`. If rendering fails, report the local diagnostic.
 
 The filename combines a readable source path and heading lineage with a short source identifier. Every successful render creates a new PNG with a numeric suffix, beginning at 1 for that stem in the destination directory. The requester owns cleanup. Archiving the design removes its scratch directory. Standalone callers can choose a directory or use the default `.ai/tmp/author-mermaid-diagram/`. See example `§ Workflow § Example of naming a diagram render` and example `§ Workflow § Example of colliding diagram render names`.
 

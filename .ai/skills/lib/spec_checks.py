@@ -8,9 +8,12 @@ Standard library and the code the skills share only: constructs, the construct c
 the reading of a spec's text and of a tree; record_types, the record types and facts the specs declare; layout; and
 citation_links.
 """
+import os
 import posixpath
 import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path, PurePosixPath
 
 import citation_links
@@ -893,7 +896,7 @@ def bold_span_findings(path, text):
             elif m.group(1).endswith(":") and not FIELD_LINE.match(line):
                 found.append((FIELDS, i, f"a field not in its form, its key in bold, then a space, any list marker a hyphen: {line[m.start():m.end() + 10][:60]}"))
             elif not m.group(1).endswith((":", ".", "?")):
-                found.append((BOLD_LEAD_INS, i, f"bold opening a line closes on neither a colon nor a period: {line[m.start():m.end()][:60]}"))
+                found.append((BOLD_LEAD_INS, i, f"bold opening a line must close on a colon, period or question mark: {line[m.start():m.end()][:60]}"))
         if "—" in prose or "–" in prose:
             found.append((CLEAR_PROSE, i, "an em dash or an en dash, where a sentence takes a period, a comma, a colon or parentheses"))
         if ODD_EMPHASIS.search(prose):
@@ -1359,27 +1362,31 @@ def ignored_findings(scope):
     if table is None:
         return [(WORKING_FILES_RULE, WORKING_FILES, 0, "no table of working files to check")]
     gi = root / ".gitignore"
-    ignored, negated = set(), set()
-    if gi.exists():
-        for line in read(gi).split("\n"):
-            line = line.strip()
-            if not line or line.startswith("#"):
-                continue
-            body = line.lstrip("!").lstrip("/")
-            (negated if line.startswith("!") else ignored).add((body.rstrip("/"), body.endswith("/")))
-    found = []
-    for row in table[1]:
-        m = re.match(r'`([^`]+)`', row[0]) if row else None
-        if not m:
-            continue
-        is_dir = m.group(1).endswith("/")
-        parts = m.group(1).rstrip("/").split("/")
-        dirs = {"/".join(parts[:k]) for k in range(1, len(parts))}
-        full = "/".join(parts)
-        hit = lambda entries: any(n in dirs or (n == full and (is_dir or not d)) for n, d in entries)
-        if not hit(ignored) or hit(negated):
-            found.append((WORKING_FILES_RULE, ".gitignore", 0, f"a working file is not ignored: {m.group(1)}"))
-    return found
+    paths = [match[1] for row in table[1] if row and (match := re.match(r"`([^`]+)`", row[0]))]
+    if not paths:
+        return []
+    # A snapshot or a fixture may have no Git worktree. Check only the root ignore
+    # text supplied by that tree, independent of checkout, index, templates and user configuration.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+    with tempfile.TemporaryDirectory() as folder:
+        def git(args, **kwargs):
+            return subprocess.run(["git", "-c", "core.excludesFile=" + os.devnull, *args],
+                                  cwd=folder, env=env, capture_output=True, **kwargs)
+
+        try:
+            git(["init", "--quiet", "--template="], check=True)
+            if gi.exists():
+                (Path(folder) / ".gitignore").write_text(read(gi), encoding="utf-8")
+            result = git(["check-ignore", "--no-index", "--stdin", "-z"],
+                         input=b"\0".join(os.fsencode(path) for path in paths) + b"\0")
+            if result.returncode not in (0, 1):
+                raise OSError(result.stderr.decode(errors="replace").strip())
+        except (OSError, subprocess.CalledProcessError) as error:
+            return [(WORKING_FILES_RULE, ".gitignore", 0, f"cannot verify working-file ignore rules: {error}")]
+    ignored = {os.fsdecode(path) for path in result.stdout.split(b"\0") if path}
+    return [(WORKING_FILES_RULE, ".gitignore", 0, f"a working file is not ignored: {path}")
+            for path in paths if path not in ignored]
 
 
 STYLE_RULE_DIR = "specs/methodology/spec-style/"

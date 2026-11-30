@@ -555,14 +555,24 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/AGENTS.md#check-roles)
       - the user
 
+  - **Failure:** a finding wrongly classified as a review observation \
+    **Sections:**
+      - [`specs/AGENTS.md § Design, Refactor, Refine`](/specs/AGENTS.md#design-refactor-refine)
+
+    **Rule:** [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § What a Review Reads`](/specs/AGENTS.md#what-a-review-reads) \
+    **Leaves:** a settled verdict whose classification requires judgment \
+    **Caught By:**
+      - the user
+
   - **Failure:** a review observation counted \
     **Sections:**
       - [`specs/AGENTS.md § Design, Refactor, Refine`](/specs/AGENTS.md#design-refactor-refine)
 
     **Rule:** [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § What a Review Reads`](/specs/AGENTS.md#what-a-review-reads) \
-    **Leaves:** nothing the script reads \
+    **Leaves:** the entry’s counts include a settled review observation \
     **Caught By:**
-      - the user
+      - `.ai/skills/design-specs/` `--log-entry`
+      - `.ai/skills/implement-specs/` `--log-entry`
 
   - **Failure:** a review observation not brought \
     **Sections:**
@@ -868,6 +878,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) \
     **Leaves:** a citation of another file that does not resolve \
     **Caught By:**
+      - [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the builder's self-review]`](/specs/AGENTS.md#check-roles)
       - `.ai/skills/design-specs/` `--check-cited-headings`
       - `.ai/skills/implement-specs/` `--check-cited-headings`
       - [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/AGENTS.md#check-roles)
@@ -879,6 +890,9 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/working-files/main.md § A Design Document § The Kinds of Change`](/specs/methodology/working-files/main.md#the-kinds-of-change) \
     **Leaves:** a Target naming a file the design's Kind does not let it change \
     **Caught By:**
+      - `.ai/skills/design-specs/` `--check-target-kind`
+      - `.ai/skills/implement-specs/` `--check-target-kind`
+      - [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the builder's self-review]`](/specs/AGENTS.md#check-roles)
       - [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/AGENTS.md#check-roles)
 
   - **Failure:** a construct or a table in an Objective \
@@ -921,7 +935,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - `.ai/skills/design-specs/` `--check-changed-files`
       - `.ai/skills/implement-specs/` `--check-changed-files`
 
-  - **Failure:** a tactical fix sent back \
+  - **Failure:** an accepted tactical fix owned by the design sent back \
     **Sections:**
       - [`specs/methodology/working-files/main.md § A Design Document § Changes After Approval`](/specs/methodology/working-files/main.md#changes-after-approval)
 

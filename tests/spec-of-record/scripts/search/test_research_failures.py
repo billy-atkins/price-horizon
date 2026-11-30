@@ -31,7 +31,7 @@ def marked(places, path):
 
 @pytest.fixture
 def library(shared, fixtures):
-    """-> a search over the library's ten files, whose file on loans holds, as a paragraph of one sentence, the rule
+    """-> a search over the library's files, whose file on loans holds, as a paragraph of one sentence, the rule
     that a member owing more than five pounds borrows nothing until the debt is cleared."""
     def build():
         root = project(shared.folder / "library", fixtures, LIBRARY)
@@ -77,10 +77,9 @@ def test_a_term_asked_for_exact_is_found_only_where_its_words_stand_together(wor
     r = words.terms("run again", exact=True)
     path = r.write(work / "run-again.md")
     assert not any(p.apart for p in r.places) and r.exact and "    **Exact:** yes \\\n" in path.read_text(encoding="utf-8")
-    # asked for exact, the search gives what it gave before the change: the words together, the two sentences of one
-    # line among them, read as the index reads a line
-    assert lines_of(p for p in r.places if p.path == "specs/running.md") == {("specs/running.md", line_holding(held, "is run again")),
-                                                                             ("specs/running.md", line_holding(held, "have run. Again"))}
+    assert lines_of(p for p in r.places if p.path == "specs/running.md") == {
+        ("specs/running.md", line_holding(held, "is run again"))
+    }
     assert search.Result.check(path) == []
 
 

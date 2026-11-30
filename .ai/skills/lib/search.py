@@ -2134,7 +2134,7 @@ class Search:
             broken = {(path, n) for path, n in self.db.execute("select f.path, t.n from term_pairs t join files f on f.sha = t.sha where term_pairs match ?", (query,))
                       if (path, n) not in alone and (path, n + 1) not in alone}
             for path, n in alone | broken:
-                if self._within(path, narrowed) and (exact or self._together_in_prose(path, n, form, (path, n) in broken)):
+                if self._within(path, narrowed) and self._together_in_prose(path, n, form, (path, n) in broken):
                     found.setdefault((path, n), form)
         places = [self._place(path, n) for path, n in sorted(found)]
         if not exact:
@@ -2185,7 +2185,7 @@ class Search:
         for first, last, s in covering:
             if first == last == n:
                 rest = rest.replace(s, " ")
-        return together_in(stems(rest), wanted)
+        return any(together_in(stems(sentence), wanted) for _, _, sentence in run_sentences([(n, rest)]))
 
     def _line(self, path, n):
         """-> the text of a file's line n, counted from 1, as the index holds it."""

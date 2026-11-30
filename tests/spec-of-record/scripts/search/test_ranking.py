@@ -1,5 +1,5 @@
 """A ranking by meaning: a sentence restated in a longer passage, and a ranking read in parts. The file's tests of parts
-share one index of the invented library, built once in the file's folder: its ten files hold well over a hundred
+share one index of the invented library, built once in the file's folder: its files hold well over a hundred
 passages, and its section on renewals is cited from three other sections, of the files on overdue items, on holds and
 on rooms."""
 import pytest
@@ -14,7 +14,7 @@ RESTATED = pytest.mark.reads("search-restated-sentence.md", "stocktake-rule-and-
 
 @pytest.fixture
 def library(shared, fixtures):
-    """-> a search over the library's ten files, written and indexed by the first test asking for it."""
+    """-> a search over the library's files, written and indexed by the first test asking for it."""
     def build():
         root = project(shared.folder / "project", fixtures, LIBRARY)
         return shared.opened(root, cover=every_file(root), scratch=shared.folder / "index")

@@ -60,3 +60,22 @@
       .bakery/drafts/
       .bakery/oven-log.md/
       ```
+
+  - **Fixture:** open-the-log \
+    **Holds:** an ignore file matching the contents of the bakery folder with an exception for its log \
+    **Snippet:**
+
+      ```gitignore
+      .bakery/*
+      !.bakery/oven-log.md
+      ```
+
+  - **Fixture:** exclude-the-log-again \
+    **Holds:** an ignore file matching the contents of the bakery folder with an exception for its log and a later exclusion of that log \
+    **Snippet:**
+
+      ```gitignore
+      .bakery/*
+      !.bakery/oven-log.md
+      .bakery/oven-log.md
+      ```
