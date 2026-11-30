@@ -1615,9 +1615,8 @@ def drafted_definitions(blocks):
     the specs hold it; a block drafting an instance, headed by what it is named for, drafts none."""
     drafted = {}
     for b in blocks:
-        head = next((l for l in b["text"].split("\n") if l.startswith("#")), "")
-        name = head.lstrip("#").strip()
-        if head.startswith("### ") and "Constructs § " + name in constructs.FIELD_TABLES:
+        name = next((l for l in b["text"].split("\n") if l.startswith("#")), "").lstrip("#").strip()
+        if drafts_a_definition(b):
             fields = constructs.field_table_of(b["text"])
             columns = constructs.column_tables_of(b["text"])
             if fields or columns:
@@ -1626,14 +1625,42 @@ def drafted_definitions(blocks):
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Plan Step § A Draft
+def drafts_a_definition(block):
+    """Whether a `markdown` block drafts a construct's definition, as drafted_definitions reads one: its first heading
+    the definition's own, at its own level, naming a definition the script holds a table of fields for."""
+    head = next((l for l in block["text"].split("\n") if l.startswith("#")), "")
+    return head.startswith("### ") and "Constructs § " + head.lstrip("#").strip() in constructs.FIELD_TABLES
+
+
+def drafted_files(text, root):
+    """-> {heading's lineage: {path}}: each heading a citation in a step's Draft names in a file not yet in the project, the
+    file lying within the Target, as check_citations reads such a heading as one a Draft creates."""
+    spans, _, _ = draft_spans(text)
+    named, out = target_named(text), {}
+    for at, path, target in cross_file_citations(text):
+        if not any(a <= at < b for a, b in spans):
+            continue
+        found, _ = citation_file(path, root, target, None, ())
+        if found is None and within_target(path, named, {path}):
+            out.setdefault(target, set()).add(path.lstrip("/"))
+    return out
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § A Draft
 def draft_problems(design, text, root):
-    """-> problems with the constructs each step's Draft holds: the construct checks' findings over each of its
-    `markdown` blocks, each read as a file of its own, by its block's path, beside the specs as they stand, which give
-    what it reads and does not declare, as constructs.run_checks reads every file, a citation's link set aside in both as
-    spec_texts sets it aside in the specs' texts, so a link never decides whether a Draft is refused; each construct read against its
-    definition's table of fields and tables of columns as the design's Drafts leave them (drafted_definitions); a block
-    of code is checked by none. The checks run only where a Draft holds a `markdown` block."""
-    blocks = [(s["name"], dict(b, text=citation_links.strip(b["text"])))
+    """-> problems with the constructs each step's Draft holds, every Draft read against the specs with all the
+    design's steps applied (constructs.drafted_texts), a citation's link set aside as spec_texts sets it aside in the
+    specs' texts, so a link never decides whether a Draft is refused. A problem on a line a placed block puts in the
+    files is that block's step's; any other problem the files as the placed Drafts leave them hold and the specs as
+    they stand do not is the design's, counted by its file, rule and message. A block drafting a definition, and one
+    drafted_texts cannot place unambiguously, is read apart as a file of its own by its block's path, beside the specs
+    as they stand, its own findings taken from that run alone, a citation of a part it holds read by none, and it
+    stands beside the placed Drafts too, so what it changes in another file's findings cancels. The audit-specs
+    script's check that a citation of a part matches exactly one part is read with the construct checks. Each construct is read against its
+    definition's table of fields and tables of columns as the design's Drafts leave them (drafted_definitions); a
+    block of code is checked by none. The checks run only where a Draft holds a `markdown` block."""
+    blocks = [(s["name"], dict(b, text=citation_links.strip(b["text"])),
+               named_places(str(record_types.value_of(s["fields"]["What"]))) if "What" in s["fields"] else [])
               for s in read_steps(text) or [] for b in s["draft"] if b["info"] == layout.MARKDOWN_INFO]
     if not blocks:
         return []
@@ -1641,13 +1668,34 @@ def draft_problems(design, text, root):
         rel = Path(design).resolve().relative_to(Path(root).resolve()).as_posix()
     except ValueError:
         rel = Path(design).name
-    text_of, held = dict(spec_texts(root)), {}
-    for step, b in blocks:
-        path = record_types.block_path(rel, b["line"])
-        text_of[path], held[path] = b["text"], (step, b["line"])
-    found, _, _ = constructs.run_checks(text_of, definitions=drafted_definitions([b for _, b in blocks]))
-    return ["design plan step %s's Draft, line %d: %s: %s" % (held[path][0], held[path][1] + 1 + line, rule, msg)
-            for rule, path, line, msg in sorted(found, key=lambda f: (str(f[1]), f[2] or 0)) if path in held]
+    specs = dict(spec_texts(root))
+    definitions = drafted_definitions([b for _, b, _ in blocks])
+    after_of, origin, unplaced = constructs.drafted_texts(
+        specs, [(s, b, w) for s, b, w in blocks if not drafts_a_definition(b)], drafted_files(text, root))
+    unplaced = {id(b) for _, b in unplaced}
+    apart, held = {}, {}
+    for step, b, _ in blocks:
+        if drafts_a_definition(b) or id(b) in unplaced:
+            path = record_types.block_path(rel, b["line"])
+            apart[path], held[path] = b["text"], (step, b["line"])
+    before, _, _ = constructs.run_checks({**specs, **apart}, definitions=definitions, citations=True, apart=apart)
+    after, _, _ = constructs.run_checks({**after_of, **apart}, definitions=definitions, citations=True, apart=apart)
+    order = lambda f: (str(f[1]), f[2] or 0)
+    # a block read apart takes its own findings from the run beside the specs as they stand, as it was read before
+    problems = ["design plan step %s's Draft, line %d: %s: %s" % (held[path][0], held[path][1] + 1 + line, rule, msg)
+                for rule, path, line, msg in sorted(before, key=order) if path in held]
+    stood = collections.Counter((path, rule, msg) for rule, path, _, msg in before if path not in held)
+    for rule, path, line, msg in sorted(after, key=order):
+        if path in held:
+            continue
+        if (path, line) in origin:
+            step, at = origin[(path, line)]
+            problems.append("design plan step %s's Draft, line %d: %s: %s" % (step, at, rule, msg))
+        elif stood[(path, rule, msg)]:
+            stood[(path, rule, msg)] -= 1
+        else:
+            problems.append("the design's Drafts leave %s, line %s: %s: %s" % (path, line, rule, msg))
+    return problems
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Kinds of Change
