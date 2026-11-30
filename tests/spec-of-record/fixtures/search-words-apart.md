@@ -16,7 +16,7 @@
       ```
 
   - **Fixture:** run-again-together-and-apart \
-    **Holds:** a Markdown file of three sections: one sentence holding the words runs and again with other words between them, one holding the words run again together, and two sentences of one line, the first ending on the word run and the second opening with the word again \
+    **Holds:** a Markdown file of three sections: one sentence holding the words runs and again with other words between them, one holding the words run again together, and both single-line and wrapped sentence pairs, the first sentence in each pair ending on the word run and the second opening with the word again \
     **Snippet:**
 
       ```markdown
@@ -33,6 +33,10 @@
       ## Two Sentences
 
       Each report waits until its checks have run. Again, its entry waits until they pass.
+
+      They start
+      to run. Again they check
+      the ledger.
       ```
 
   - **Fixture:** identifier-together-and-its-words-apart \
