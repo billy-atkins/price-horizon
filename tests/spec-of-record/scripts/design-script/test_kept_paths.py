@@ -1,0 +1,53 @@
+"""--check-kept-tests given paths: each path decided before any test runs, a working file and a path naming neither a
+file of the project nor a change against the last commit refused with no test run, and a file the change deleted
+taken as a changed file, its script's tests run. Each project holds the guide's set of kept tests, committed."""
+import pytest
+
+from design_script_set import KEPT_SET_READS, acted, committed, design_documents as dd, kept_set
+
+pytestmark = list(KEPT_SET_READS) + [pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests")]
+
+
+def ran_for(output):
+    """-> {a script: the changed files its kept tests were run for} of what a run gave."""
+    return dict(line[len("the kept tests of "):].split(", run for ", 1) for line in output.split("\n") if line.startswith("the kept tests of "))
+
+
+@pytest.mark.action("--check-kept-tests")
+@pytest.mark.reports
+@pytest.mark.parametrize("given, why", [
+    (".ai/plans/design-specs/ferry-times-in-the-guide.md", "it is a working file, which holds no script's file"),
+    ("tools/guid.py", "it names neither a file of the project nor a change against the last commit"),
+])
+def test_path_it_cannot_test_is_refused_and_no_test_run(fixtures, work, monkeypatch, capsys, given, why):
+    root = committed(kept_set(work, fixtures))
+    assert acted(monkeypatch, root, dd.check_kept_tests, ["tools/guide.py", given]) == 1
+    out = capsys.readouterr().out
+    assert "== check-kept-tests, not run\n%s\n  refused: %s, so no test is run" % (given, why) in out
+    assert "$ python -B -m pytest" not in out and "\n1 problem\n" in out
+
+
+@pytest.mark.action("--check-kept-tests")
+@pytest.mark.reports
+@pytest.mark.parametrize("outside", [False, True])
+def test_folder_or_file_outside_the_project_is_refused_and_no_test_run(fixtures, work, monkeypatch, capsys, outside):
+    root = committed(kept_set(work, fixtures))
+    given = "tools"
+    if outside:
+        (work / "guide.py").write_bytes((root / "tools/guide.py").read_bytes())
+        given = str(work / "guide.py")
+    assert acted(monkeypatch, root, dd.check_kept_tests, [given]) == 1
+    out = capsys.readouterr().out
+    assert "refused: it names neither a file of the project nor a change against the last commit, so no test is run" in out
+    assert "$ python -B -m pytest" not in out and "\n1 problem\n" in out
+
+
+@pytest.mark.action("--check-kept-tests")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_file_the_change_deleted_is_taken_and_its_scripts_tests_run(fixtures, work, monkeypatch, capsys):
+    root = committed(kept_set(work, fixtures, {"island-guide": "docs/guide.md"}))
+    (root / "docs/guide.md").unlink()
+    assert acted(monkeypatch, root, dd.check_kept_tests, ["docs/guide.md"]) == 0
+    out = capsys.readouterr().out
+    assert ran_for(out) == {"guide": "docs/guide.md"} and "\n0 problems\n" in out
