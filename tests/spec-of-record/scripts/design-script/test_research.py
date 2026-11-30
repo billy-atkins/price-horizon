@@ -6,7 +6,6 @@ import pytest
 
 from design_script_set import DESIGN, NAME, REPORTS, acted, design_documents as dd, held, project
 
-pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide")]
 RESEARCH, SECOND = REPORTS + "/handed-off-judgment/1.md", REPORTS + "/handed-off-judgment/2.md"
 AUDIT, SELF = REPORTS + "/audit-specs/1.md", REPORTS + "/self-review/1.md"
 JUDGMENT = [DESIGN, "handed-off-judgment", "Model=a model", "Effort=medium"]
@@ -34,9 +33,10 @@ def unchanged(root, monkeypatch, action, value, code=1):
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-assessed]
 @pytest.mark.action("--check-handed-back", "--take-up-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
-@pytest.mark.reads("design-script-researched.md", "research-handed-back-reading-the-lighthouse")
 @pytest.mark.parametrize("action, heading", HANDED)
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "research-handed-back-reading-the-lighthouse")
 def test_read_lying_in_no_assessed_area_is_reported(fixtures, work, monkeypatch, capsys, action, heading):
     root = researched(work, fixtures, "ferry-design-drafted", **{"research-handed-back-reading-the-lighthouse": RESEARCH})
     unchanged(root, monkeypatch, action, RESEARCH)
@@ -48,6 +48,7 @@ def test_read_lying_in_no_assessed_area_is_reported(fixtures, work, monkeypatch,
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-researched.md", "research-handed-back-reading-the-design")
 def test_reads_each_in_an_assessed_area_the_design_aside_pass(fixtures, work, monkeypatch, capsys):
     root = researched(work, fixtures, "ferry-design-drafted", **{"research-handed-back-reading-the-design": RESEARCH})
@@ -58,12 +59,15 @@ def test_reads_each_in_an_assessed_area_the_design_aside_pass(fixtures, work, mo
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
-@pytest.mark.reads("design-script-researched.md", "research-handed-back-its-impact-none-beside-changes", "research-handed-back-naming-a-goal-not-held")
 @pytest.mark.parametrize("report, said", [
-    ("research-handed-back-its-impact-none-beside-changes", "Impact is not a list holding none alone"),
-    ("research-handed-back-naming-a-goal-not-held", "Goals name guide-says-what-the-ferry-costs, which is no design goal's Name"),
+    pytest.param(report, said, marks=pytest.mark.reads("design-script-researched.md", report))
+    for report, said in [
+        ("research-handed-back-its-impact-none-beside-changes", "Impact is not a list holding none alone"),
+        ("research-handed-back-naming-a-goal-not-held", "Goals name guide-says-what-the-ferry-costs, which is no design goal's Name"),
+    ]
 ])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_read_assessment_out_of_its_form_is_reported(fixtures, work, monkeypatch, capsys, report, said):
     root = researched(work, fixtures, "ferry-design-drafted", **{report: RESEARCH})
     unchanged(root, monkeypatch, dd.check_handed_back, RESEARCH)
@@ -78,9 +82,10 @@ def assessed_again(work, fixtures, report, design="ferry-design-agreed-researche
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
 @pytest.mark.action("--check-handed-back", "--take-up-report")
 @pytest.mark.reports
+@pytest.mark.parametrize("action, heading", HANDED)
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 @pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched", "second-research-handed-back-assessing-the-ferry-again")
-@pytest.mark.parametrize("action, heading", HANDED)
 def test_area_assessed_again_naming_no_cause_is_reported(fixtures, work, monkeypatch, capsys, action, heading):
     root = assessed_again(work, fixtures, "second-research-handed-back-assessing-the-ferry-again")
     unchanged(root, monkeypatch, action, SECOND)
@@ -92,13 +97,16 @@ def test_area_assessed_again_naming_no_cause_is_reported(fixtures, work, monkeyp
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
-@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched", "second-research-handed-back-assessing-the-ferry-again-for-steer-1",
-                   "second-research-handed-back-assessing-the-ferry-again-for-a-second-look")
 @pytest.mark.parametrize("report, said", [
-    ("second-research-handed-back-assessing-the-ferry-again-for-steer-1", "names steer-1, a set's entry the design's log does not hold"),
-    ("second-research-handed-back-assessing-the-ferry-again-for-a-second-look", "names a second look, neither a set's steer entry nor a finding cited as a place"),
+    pytest.param(report, said, marks=pytest.mark.reads("design-script-researched.md", report))
+    for report, said in [
+        ("second-research-handed-back-assessing-the-ferry-again-for-steer-1", "names steer-1, a set's entry the design's log does not hold"),
+        ("second-research-handed-back-assessing-the-ferry-again-for-a-second-look", "names a second look, neither a set's steer entry nor a finding cited as a place"),
+    ]
 ])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched")
 def test_area_assessed_again_for_what_is_no_cause_is_reported(fixtures, work, monkeypatch, capsys, report, said):
     unchanged(assessed_again(work, fixtures, report), monkeypatch, dd.check_handed_back, SECOND)
     assert said in capsys.readouterr().out
@@ -107,16 +115,16 @@ def test_area_assessed_again_for_what_is_no_cause_is_reported(fixtures, work, mo
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
 @pytest.mark.action("--check-handed-back", "--take-up-report")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
-@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched", "ferry-design-agreed-researched-and-steered",
-                   "second-research-handed-back-assessing-the-ferry-again-for-steer-1", "second-research-handed-back-assessing-the-lighthouse")
 @pytest.mark.parametrize("action, heading", [(dd.check_handed_back, "== check-handed-back "), (dd.take_up_report, "== take-up-report ")])
 @pytest.mark.parametrize("design, report", [
-    # assessed again for a set of steers logged after the report that assessed it
-    ("ferry-design-agreed-researched-and-steered", "second-research-handed-back-assessing-the-ferry-again-for-steer-1"),
-    # an Area no binding report assesses asks no cause
-    ("ferry-design-agreed-researched", "second-research-handed-back-assessing-the-lighthouse"),
+    pytest.param(design, report, marks=pytest.mark.reads("design-script-researched.md", design, report))
+    for design, report in [
+        ("ferry-design-agreed-researched-and-steered", "second-research-handed-back-assessing-the-ferry-again-for-steer-1"),
+        ("ferry-design-agreed-researched", "second-research-handed-back-assessing-the-lighthouse"),
+    ]
 ])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 def test_area_assessed_again_for_its_cause_or_first_assessed_passes(fixtures, work, monkeypatch, capsys, action, heading, design, report):
     assert acted(monkeypatch, assessed_again(work, fixtures, report, design), action, SECOND) == 0
     assert heading + SECOND + "\n0 problems" in capsys.readouterr().out
@@ -125,6 +133,7 @@ def test_area_assessed_again_for_its_cause_or_first_assessed_passes(fixtures, wo
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-researched.md", "ferry-design-entered", "research-taken-up")
 def test_checks_entry_before_the_goals_agreement_is_refused(fixtures, work, monkeypatch, capsys):
     root = researched(work, fixtures, "ferry-design-entered", **{"research-taken-up": RESEARCH})
@@ -138,6 +147,7 @@ def test_checks_entry_before_the_goals_agreement_is_refused(fixtures, work, monk
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-researched.md", "ferry-design-entered", "research-taken-up")
 def test_checks_entry_once_the_goals_are_agreed_is_appended(fixtures, work, monkeypatch, capsys):
     root = researched(work, fixtures, "ferry-design-entered", **{"research-taken-up": RESEARCH})
@@ -151,14 +161,15 @@ def test_checks_entry_once_the_goals_are_agreed_is_appended(fixtures, work, monk
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
 @pytest.mark.action("--check-design-form", "--check-design")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-researched.md", "ferry-design-researched-before-its-goals-agreed", "ferry-design-logging-research-at-a-version-never-held")
 @pytest.mark.parametrize("action, heading", [(dd.check_design_form, "== check-design-form " + NAME), (dd.check_design, "== check-design " + NAME)])
 @pytest.mark.parametrize("design, said, rule", [
-    ("ferry-design-researched-before-its-goals-agreed",
-     "log entry handed-off-judgment-1 is a check's entry with no goals-agreed entry before it in its major version", "goals-agreed-before-checks"),
-    ("ferry-design-logging-research-at-a-version-never-held",
-     "log entry handed-off-judgment-1's Design Version is 1.4.0, a version its log never held before it", "entry-at-the-version-read"),
+    pytest.param(design, said, rule, marks=pytest.mark.reads("design-script-researched.md", design))
+    for design, said, rule in [
+        ("ferry-design-researched-before-its-goals-agreed", "log entry handed-off-judgment-1 is a check's entry with no goals-agreed entry before it in its major version", "goals-agreed-before-checks"),
+        ("ferry-design-logging-research-at-a-version-never-held", "log entry handed-off-judgment-1's Design Version is 1.4.0, a version its log never held before it", "entry-at-the-version-read"),
+    ]
 ])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_log_holding_a_checks_entry_out_of_its_gates_is_reported(fixtures, work, monkeypatch, capsys, action, heading, design, said, rule):
     unchanged(researched(work, fixtures, design), monkeypatch, action, DESIGN)
     out = capsys.readouterr().out
@@ -169,6 +180,7 @@ def test_log_holding_a_checks_entry_out_of_its_gates_is_reported(fixtures, work,
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-researched.md", "research-taken-up")
 def test_checks_entry_stands_at_the_version_its_report_read(fixtures, work, monkeypatch, capsys):
     root = researched(work, fixtures, "ferry-design-drafted", **{"research-taken-up": RESEARCH})
@@ -184,6 +196,7 @@ def test_checks_entry_stands_at_the_version_its_report_read(fixtures, work, monk
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-researched.md", "research-taken-up-reading-version-1-4-0")
 def test_checks_entry_whose_report_read_a_version_never_held_is_refused(fixtures, work, monkeypatch, capsys):
     root = researched(work, fixtures, "ferry-design-drafted", **{"research-taken-up-reading-version-1-4-0": RESEARCH})
@@ -197,6 +210,7 @@ def test_checks_entry_whose_report_read_a_version_never_held_is_refused(fixtures
 
 @pytest.mark.action("--check-design-form")
 @pytest.mark.reports
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-researched.md", "ferry-design-drafted-its-header-at-1-2-0")
 def test_header_version_other_than_its_log_gives_is_reported(fixtures, work, monkeypatch, capsys):
     unchanged(researched(work, fixtures, "ferry-design-drafted-its-header-at-1-2-0"), monkeypatch, dd.check_design_form, DESIGN)
@@ -207,14 +221,16 @@ def test_header_version_other_than_its_log_gives_is_reported(fixtures, work, mon
 @pytest.mark.action("--check-design-form", "--check-design")
 @pytest.mark.passes
 @pytest.mark.reports
-@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
-@pytest.mark.reads("design-script-researched.md", "ferry-design-applying-audited-in-its-sub-scopes", "ferry-design-applying-audited-in-the-attic")
 @pytest.mark.parametrize("action, heading", [(dd.check_design_form, "== check-design-form " + NAME), (dd.check_design, "== check-design " + NAME)])
 @pytest.mark.parametrize("design, code, said", [
-    ("ferry-design-applying-audited-in-its-sub-scopes", 0, "0 problems"),
-    ("ferry-design-applying-audited-in-the-attic", 1,
-     "an audit-specs entry's Settled Sub-scopes names the-attic, not one of core-canon, skills, application-specs, documentation, other"),
+    pytest.param(design, code, said, marks=pytest.mark.reads("design-script-researched.md", design))
+    for design, code, said in [
+        ("ferry-design-applying-audited-in-its-sub-scopes", 0, "0 problems"),
+        ("ferry-design-applying-audited-in-the-attic", 1, "an audit-specs entry's Settled Sub-scopes names the-attic, not one of core-canon, skills, application-specs, documentation, other"),
+    ]
 ])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 def test_audit_entry_in_a_log_naming_sub_scopes_alone(fixtures, work, monkeypatch, capsys, action, heading, design, code, said):
     assert acted(monkeypatch, researched(work, fixtures, design, **{"ferry-research-report": RESEARCH}), action, DESIGN) == code
     out = capsys.readouterr().out
@@ -232,12 +248,13 @@ def audited(work, fixtures, monkeypatch):
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
-@pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
 @pytest.mark.parametrize("settled, said", [
     ("the-attic", "Settled Sub-scopes names the-attic, not one of"),
     ("core-canon", "the audit-specs entry's Settled Sub-scopes drop documentation, each holding a file the design changed"),
 ])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
 def test_audit_entry_naming_no_sub_scope_or_dropping_a_changed_one_is_refused(fixtures, work, monkeypatch, capsys, settled, said):
     root = audited(work, fixtures, monkeypatch)
     unchanged(root, monkeypatch, dd.log_entry, AUDITED + ["Settled Sub-scopes=" + settled])
@@ -250,6 +267,7 @@ def test_audit_entry_naming_no_sub_scope_or_dropping_a_changed_one_is_refused(fi
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
 def test_audit_entry_keeping_each_changed_sub_scope_is_appended(fixtures, work, monkeypatch, capsys):
     root = audited(work, fixtures, monkeypatch)
@@ -261,9 +279,10 @@ def test_audit_entry_keeping_each_changed_sub_scope_is_appended(fixtures, work, 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: research-covers-its-matches]
 @pytest.mark.action("--check-design", "--stamp-validation")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-researched.md", "ferry-design-drafted-researched")
-@pytest.mark.reads("design-script-once-mishandled.md", "ferry-research-report-reading-the-lighthouse")
 @pytest.mark.parametrize("action, heading", [(dd.check_design, "== check-design " + NAME), (dd.stamp_validation, "== stamp-validation, not stamped")])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "ferry-research-report-reading-the-lighthouse")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-drafted-researched")
 def test_binding_research_leaving_a_place_or_a_goal_out_is_reported(fixtures, work, monkeypatch, capsys, action, heading):
     root = researched(work, fixtures, "ferry-design-drafted-researched", **{"ferry-research-report-reading-the-lighthouse": RESEARCH})
     unchanged(root, monkeypatch, action, DESIGN)
@@ -274,10 +293,11 @@ def test_binding_research_leaving_a_place_or_a_goal_out_is_reported(fixtures, wo
 
 @pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-researched.md", "ferry-design-drafted-researched")
+@pytest.mark.parametrize("action, heading", [(dd.check_settled_report, "== check-settled-report"), (dd.stamp_settled_report, "== stamp-settled-report, not stamped")])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-once-mishandled.md", "ferry-research-report-reading-the-lighthouse")
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")
-@pytest.mark.parametrize("action, heading", [(dd.check_settled_report, "== check-settled-report"), (dd.stamp_settled_report, "== stamp-settled-report, not stamped")])
+@pytest.mark.reads("design-script-researched.md", "ferry-design-drafted-researched")
 def test_first_builder_check_after_research_reads_the_research(fixtures, work, monkeypatch, capsys, action, heading):
     root = researched(work, fixtures, "ferry-design-drafted-researched", **{"ferry-research-report-reading-the-lighthouse": RESEARCH,
                                                                             "ferry-self-review-report": SELF})
@@ -289,10 +309,12 @@ def test_first_builder_check_after_research_reads_the_research(fixtures, work, m
 
 @pytest.mark.action("--check-design")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
-@pytest.mark.reads("design-script-researched.md", "ferry-design-applying-researched", "ferry-design-complete-researched")
+@pytest.mark.parametrize("design", [pytest.param("ferry-design-approved-researched", marks=pytest.mark.reads("design-script-designs.md",
+    "ferry-design-approved-researched")), pytest.param("ferry-design-applying-researched",
+    marks=pytest.mark.reads("design-script-researched.md", "ferry-design-applying-researched")),
+    pytest.param("ferry-design-complete-researched", marks=pytest.mark.reads("design-script-researched.md", "ferry-design-complete-researched"))])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-once-mishandled.md", "ferry-research-report-reading-the-lighthouse")
-@pytest.mark.parametrize("design", ["ferry-design-approved-researched", "ferry-design-applying-researched", "ferry-design-complete-researched"])
 def test_research_of_a_design_past_its_approval_is_not_read_again(fixtures, work, monkeypatch, capsys, design):
     root = researched(work, fixtures, design, **{"ferry-research-report-reading-the-lighthouse": RESEARCH})
     assert acted(monkeypatch, root, dd.check_design, DESIGN) == 0
@@ -328,6 +350,7 @@ def test_later_research_keeps_other_goals_and_narrow_none(fixtures):
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-times-and-fares-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-handed-back.md", "ferry-and-fares-missing-verdict")
 def test_missing_goal_at_hand_back(fixtures, work, monkeypatch, capsys):
     root = researched(work, fixtures, "ferry-times-and-fares-drafted", **{"ferry-and-fares-missing-verdict": RESEARCH})
@@ -339,6 +362,7 @@ def test_missing_goal_at_hand_back(fixtures, work, monkeypatch, capsys):
 @pytest.mark.action("--take-up-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-times-and-fares-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-handed-back.md", "ferry-and-fares-both-verdicts")
 def test_take_up_both_verdicts_can_be_retried(fixtures, work, monkeypatch):
     root = researched(work, fixtures, "ferry-times-and-fares-drafted", **{"ferry-and-fares-both-verdicts": RESEARCH})
@@ -350,14 +374,16 @@ def test_take_up_both_verdicts_can_be_retried(fixtures, work, monkeypatch):
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-assessed]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
-@pytest.mark.reads("design-script-handed-back.md", "ferry-assessment-broader-than-assignment", "initial-ferry-claiming-focused",
-                   "first-ferry-verdict-with-cause")
 @pytest.mark.parametrize("key,message", [
-    ("ferry-assessment-broader-than-assignment", "unassigned verdict"),
-    ("initial-ferry-claiming-focused", "first sweep"),
-    ("first-ferry-verdict-with-cause", "first verdict cannot name"),
+    pytest.param(key, message, marks=pytest.mark.reads("design-script-handed-back.md", key))
+    for key, message in [
+        ("ferry-assessment-broader-than-assignment", "unassigned verdict"),
+        ("initial-ferry-claiming-focused", "first sweep"),
+        ("first-ferry-verdict-with-cause", "first verdict cannot name"),
+    ]
 ])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_hand_back_refuses_invalid_scope_or_replacement(fixtures, work, monkeypatch, capsys, key, message):
     root = researched(work, fixtures, "ferry-design-drafted", **{key: RESEARCH})
     unchanged(root, monkeypatch, dd.check_handed_back, RESEARCH)
@@ -367,8 +393,9 @@ def test_hand_back_refuses_invalid_scope_or_replacement(fixtures, work, monkeypa
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched", "lighthouse-research-scope-absent")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched", "lighthouse-research-scope-absent")
 def test_later_share_must_identify_its_scope(fixtures, work, monkeypatch, capsys):
     root = assessed_again(work, fixtures, "lighthouse-research-scope-absent")
     unchanged(root, monkeypatch, dd.check_handed_back, SECOND)
@@ -378,10 +405,15 @@ def test_later_share_must_identify_its_scope(fixtures, work, monkeypatch, capsys
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-assessed]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.passes
+@pytest.mark.parametrize("key", [
+    pytest.param(key, marks=pytest.mark.reads("design-script-handed-back.md", key))
+    for key in [
+        "no-ferry-matches",
+        "ferry-verdict-for-keyed-search-hit",
+    ]
+])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide-with-winter-crossing")
-@pytest.mark.reads("design-script-handed-back.md", "no-ferry-matches", "ferry-verdict-for-keyed-search-hit")
-@pytest.mark.parametrize("key", ["no-ferry-matches", "ferry-verdict-for-keyed-search-hit"])
 def test_search_only_hand_back(fixtures, work, monkeypatch, key):
     root = project(work, fixtures, {"ferry-design-drafted": DESIGN, "island-guide-with-winter-crossing": "docs/guide.md",
                                     key: RESEARCH})

@@ -7,9 +7,6 @@ from audit_set import constructs
 RULE = "modeling-constructs.md § Constructs § Constraint"
 PLOTS = "specs/garden/plots.md"
 
-pytestmark = [pytest.mark.reads("audit-constructs-constraints.md", "allotment-rules", "allotment-rules-held-sometimes",
-                                "allotment-rules-kept-by-the-committee", "allotment-rules-counting-plots")]
-
 
 def findings(fixtures, key):
     found, _, _ = constructs.run_checks({PLOTS: fixtures[key]})
@@ -19,6 +16,7 @@ def findings(fixtures, key):
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
+@pytest.mark.reads("audit-constructs-constraints.md", "allotment-rules")
 def test_rules_holding_always_and_after_an_algorithm_each_enforced_pass(fixtures):
     assert findings(fixtures, "allotment-rules") == []
 
@@ -27,10 +25,12 @@ def test_rules_holding_always_and_after_an_algorithm_each_enforced_pass(fixtures
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, found", [
-    ("allotment-rules-held-sometimes",
-     [(RULE, 9, "an Applies To that is neither `always` nor `after` or `before` a citation: sometimes")]),
-    ("allotment-rules-kept-by-the-committee", [(RULE, 9, "a rule stated but enforced nowhere: its Enforced By cites nothing")]),
-    ("allotment-rules-counting-plots", [(RULE, 9, "a rule giving no yes or no, a number: count(plots)")]),
+    pytest.param(key, found, marks=pytest.mark.reads("audit-constructs-constraints.md", key))
+    for key, found in [
+        ("allotment-rules-held-sometimes", [(RULE, 9, "an Applies To that is neither `always` nor `after` or `before` a citation: sometimes")]),
+        ("allotment-rules-kept-by-the-committee", [(RULE, 9, "a rule stated but enforced nowhere: its Enforced By cites nothing")]),
+        ("allotment-rules-counting-plots", [(RULE, 9, "a rule giving no yes or no, a number: count(plots)")]),
+    ]
 ])
 def test_a_rule_out_of_its_form_is_reported(fixtures, key, found):
     assert findings(fixtures, key) == found

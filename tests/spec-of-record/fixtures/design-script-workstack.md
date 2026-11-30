@@ -844,7 +844,7 @@
       **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** harbor-dredged \
-      **Validated:** 2026-01-01T00:00:00Z sha256:dabcc5e27647b90d
+      **Validated:** 2026-01-01T00:00:00Z sha256:0901c048f59ac765
 
       ## The Problem
 

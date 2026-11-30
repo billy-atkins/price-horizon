@@ -54,6 +54,9 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 
 LIB = Path(".ai") / "skills" / "lib"
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / LIB))
+from spec_text import NO_WINDOW, background_worker
+
 RUN_IN = Path.cwd().resolve()
 # the project the comparison is run in, or, run from outside every project, the one holding this file
 PROJECT = next((p for p in (RUN_IN, *RUN_IN.parents) if (p / LIB / "design_documents.py").is_file()), Path(__file__).resolve().parents[4])
@@ -111,7 +114,7 @@ json.dump({"flags": of_a_design + of_a_report + of_a_folder, "runs": runs}, sys.
 
 
 def git(*args, cwd=PROJECT):
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8")
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8", **NO_WINDOW)
 
 
 def remove_worktree(path):
@@ -224,7 +227,7 @@ def read_by(side, asked):
     run in its copy."""
     ran = subprocess.run([sys.executable, "-c", SIDE, str(side)], cwd=side, capture_output=True,
                          input=json.dumps({"folders": asked, "skipped": READS_THE_WORK}).encode("utf-8"),
-                         env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONIOENCODING="utf-8"))
+                         env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONIOENCODING="utf-8"), **background_worker())
     if ran.returncode:
         raise RuntimeError("the design script of %s could not be run:\n%s" % (side.name, ran.stderr.decode("utf-8", "replace")))
     return json.loads(ran.stdout.decode("utf-8"))

@@ -344,7 +344,7 @@
       ```
 
   - **Fixture:** review-taken-up-its-finding-dropped \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, the reviewer's one Search by meaning, one Cause revising the design's step, and a Settlement dropping the finding, giving its reason and naming no Cause \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, the reviewer's one Search by meaning, no Causes section, and a Settlement dropping the finding, giving its reason and naming no Cause \
     **Snippet:**
 
       ```markdown

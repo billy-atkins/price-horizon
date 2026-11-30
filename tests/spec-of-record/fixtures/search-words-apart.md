@@ -52,7 +52,7 @@
       ```
 
   - **Fixture:** run-and-again-in-rows-cells-and-fields \
-    **Holds:** a Markdown file of a table and a record, the word run ending one table row and the word again opening the next, the two words in two cells of one row, and the two words in two fields of one record, with no sentence holding both \
+    **Holds:** a Markdown table with runs at the end of one row and again in the second cell of the following row, runs and again in separate cells of another row, and a record with the words in separate fields \
     **Snippet:**
 
       ```markdown

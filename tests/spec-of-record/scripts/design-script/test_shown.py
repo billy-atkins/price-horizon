@@ -3,8 +3,6 @@ import pytest
 
 from design_script_set import DESIGN, NAME, acted, design_documents as dd, held, project
 
-pytestmark = [pytest.mark.reads("design-script-designs.md", "ferry-design-drafted", "ferry-design-not-started", "code-design-drafted",
-                                "ferry-design-of-an-older-form", "design-holding-no-goals")]
 CODE_DESIGN = ".ai/plans/implement-specs/code-design.md"
 ARCHIVED = ".ai/plans/design-specs/archive/%s.md" % NAME
 
@@ -12,6 +10,7 @@ ARCHIVED = ".ai/plans/design-specs/archive/%s.md" % NAME
 @pytest.mark.action("--show-design")
 @pytest.mark.passes
 @pytest.mark.parametrize("given", [DESIGN, NAME])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 def test_header_and_goals_are_shown_and_nothing_else(fixtures, work, monkeypatch, capsys, given):
     root = project(work, fixtures, {"ferry-design-drafted": DESIGN})
     before = held(root)
@@ -26,6 +25,7 @@ def test_header_and_goals_are_shown_and_nothing_else(fixtures, work, monkeypatch
 
 @pytest.mark.action("--show-design")
 @pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "code-design-drafted", "ferry-design-drafted")
 def test_design_of_the_plans_folder_beside_is_shown_by_its_name(fixtures, work, monkeypatch, capsys):
     root = project(work, fixtures, {"ferry-design-drafted": DESIGN, "code-design-drafted": CODE_DESIGN})
     assert acted(monkeypatch, root, dd.show_design, "implement-specs/code-design") == 0
@@ -35,6 +35,7 @@ def test_design_of_the_plans_folder_beside_is_shown_by_its_name(fixtures, work, 
 
 @pytest.mark.action("--show-design")
 @pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-not-started")
 def test_goals_not_yet_stated_are_shown_as_the_section_holds_them(fixtures, work, monkeypatch, capsys):
     root = project(work, fixtures, {"ferry-design-not-started": DESIGN})
     assert acted(monkeypatch, root, dd.show_design, DESIGN) == 0
@@ -43,6 +44,7 @@ def test_goals_not_yet_stated_are_shown_as_the_section_holds_them(fixtures, work
 
 @pytest.mark.action("--show-design")
 @pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-of-an-older-form")
 def test_older_form_is_shown_as_far_as_it_reads(fixtures, work, monkeypatch, capsys):
     root = project(work, fixtures, {"ferry-design-of-an-older-form": DESIGN})
     before = held(root)
@@ -56,6 +58,7 @@ def test_older_form_is_shown_as_far_as_it_reads(fixtures, work, monkeypatch, cap
 
 @pytest.mark.action("--show-design")
 @pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "design-holding-no-goals")
 def test_goals_section_missing_is_named(fixtures, work, monkeypatch, capsys):
     root = project(work, fixtures, {"design-holding-no-goals": ".ai/plans/design-specs/no-goals.md"})
     assert acted(monkeypatch, root, dd.show_design, ".ai/plans/design-specs/no-goals.md") == 1
@@ -70,6 +73,7 @@ def test_goals_section_missing_is_named(fixtures, work, monkeypatch, capsys):
     ("elsewhere/%s.md" % NAME, "elsewhere/%s.md" % NAME),
     (DESIGN, "no-such-design"),
 ])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 def test_nothing_is_shown_outside_the_plans_folders(fixtures, work, monkeypatch, capsys, at, given):
     root = project(work, fixtures, {"ferry-design-drafted": at})
     before = held(root)

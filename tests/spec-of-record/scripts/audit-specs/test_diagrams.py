@@ -4,9 +4,7 @@ import pytest
 
 from audit_set import messages, scope, spec_checks
 
-pytestmark = [pytest.mark.reads("audit-diagrams.md", "index-of-a-ferry-guide", "crossing-drawn-from-its-sections",
-                                "crossing-drawn-without-a-caption", "crossing-drawn-from-a-silent-section",
-                                "crossing-drawn-from-sections-out-of-order", "crossing-drawn-after-a-sentence")]
+pytestmark = [pytest.mark.reads("audit-diagrams.md", "index-of-a-ferry-guide")]
 CROSSING = "specs/crossing.md"
 
 
@@ -18,6 +16,7 @@ def ferry(fixtures, key):
 # @canon-spec specs/methodology/modeling-constructs.md § Diagrams
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
+@pytest.mark.reads("audit-diagrams.md", "crossing-drawn-from-its-sections")
 def test_a_diagram_in_its_form_cited_back_by_its_sources_passes(fixtures):
     held = ferry(fixtures, "crossing-drawn-from-its-sections")
     assert spec_checks.diagram_form_findings(CROSSING, held.text_of[CROSSING], held) == []
@@ -27,10 +26,13 @@ def test_a_diagram_in_its_form_cited_back_by_its_sources_passes(fixtures):
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, message", [
-    ("crossing-drawn-without-a-caption", "a diagram not followed by its **Caption:**"),
-    ("crossing-drawn-from-a-silent-section", "source does not cite the diagram back: specs/crossing.md § Sailing"),
-    ("crossing-drawn-from-sections-out-of-order", "a diagram's Sources list is not sorted"),
-    ("crossing-drawn-after-a-sentence", "a diagram's section holds something before the diagram"),
+    pytest.param(key, message, marks=pytest.mark.reads("audit-diagrams.md", key))
+    for key, message in [
+        ("crossing-drawn-without-a-caption", "a diagram not followed by its **Caption:**"),
+        ("crossing-drawn-from-a-silent-section", "source does not cite the diagram back: specs/crossing.md § Sailing"),
+        ("crossing-drawn-from-sections-out-of-order", "a diagram's Sources list is not sorted"),
+        ("crossing-drawn-after-a-sentence", "a diagram's section holds something before the diagram"),
+    ]
 ])
 def test_a_diagram_out_of_its_form_is_reported(fixtures, key, message):
     held = ferry(fixtures, key)

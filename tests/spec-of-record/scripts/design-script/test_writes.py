@@ -2,9 +2,12 @@
 and, of an action that checks or shows, no file at all."""
 import pytest
 
-from design_script_set import DESIGN, NAME, REPORTS, WORKSTACK_READS, acted, design_documents as dd, held, workstack
+from design_script_set import DESIGN, NAME, REPORTS, acted, design_documents as dd, held, workstack
 
-pytestmark = WORKSTACK_READS + [pytest.mark.reads("design-script-workstack.md", "design-waiting-on-the-ferry")]
+pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide"),
+              pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete"),
+              pytest.mark.reads("design-script-workstack.md", "design-waiting-on-the-ferry", "pier-closed-abandoned",
+                  "quay-rebuilt-in-progress", "tide-tables-printed-complete")]
 PLANS = ".ai/plans/design-specs"
 RESEARCH, REVIEW = REPORTS + "/handed-off-judgment/1.md", REPORTS + "/adversarial-review/1.md"
 # a design naming the one acted on, in the plans folder and in its archive
@@ -25,14 +28,15 @@ def others(files, own=DESIGN):
 
 @pytest.mark.action("--stamp-validation", "--free-design", "--log-entry")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-edited-since-its-stamp", "ferry-design-drafted")
-@pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")
-@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 @pytest.mark.parametrize("key, action, value", [
-    ("ferry-design-applying-edited-since-its-stamp", dd.stamp_validation, DESIGN),
-    ("ferry-design-drafted-naming-a-complete-design", dd.free_design, DESIGN),
-    ("ferry-design-drafted", dd.log_entry, [DESIGN, "user-edit", "Places=docs/guide.md"]),
+    pytest.param("ferry-design-applying-edited-since-its-stamp", dd.stamp_validation, DESIGN,
+        marks=pytest.mark.reads("design-script-designs.md", "ferry-design-applying-edited-since-its-stamp")),
+    pytest.param("ferry-design-drafted-naming-a-complete-design", dd.free_design, DESIGN,
+        marks=pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")),
+    pytest.param("ferry-design-drafted", dd.log_entry, [DESIGN, "user-edit", "Places=docs/guide.md"],
+        marks=pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")),
 ])
+@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 def test_writing_action_writes_the_design_it_is_run_on_alone(fixtures, work, monkeypatch, key, action, value):
     root = around(work, fixtures, {key: DESIGN, "ferry-research-report": RESEARCH})
     before = held(root)
@@ -74,8 +78,8 @@ def test_design_naming_one_unfinished_is_blocked_by_it(fixtures, work, monkeypat
 
 @pytest.mark.action("--check-design-names")
 @pytest.mark.reports
-@pytest.mark.reads("design-script-workstack.md", "ferry-design-complete-naming-a-gone-design")
-@pytest.mark.parametrize("placed, reading", [({"ferry-design-complete-naming-a-gone-design": DESIGN}, "finished"), ({}, "gone")])
+@pytest.mark.parametrize("placed, reading", [pytest.param({"ferry-design-complete-naming-a-gone-design": DESIGN}, "finished",
+    marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-complete-naming-a-gone-design")), ({}, "gone")])
 def test_design_naming_one_that_finishes_reads_it_from_the_files_as_they_stand(fixtures, work, monkeypatch, capsys, placed, reading):
     root = around(work, fixtures, placed)
     assert acted(monkeypatch, root, dd.check_design_names, WAITING["design-waiting-on-the-ferry"]) == 1
@@ -83,15 +87,15 @@ def test_design_naming_one_that_finishes_reads_it_from_the_files_as_they_stand(f
     assert "== check-design-names waits-on-it" in out and "its Depends On Designs names %s, %s" % (NAME, reading) in out
 
 
-@pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
-@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
-@pytest.mark.reads("design-script-workstack.md", "ferry-review-report-handed-back")
 @pytest.mark.parametrize("action, value", [
     (dd.check_cited_headings, DESIGN), (dd.check_design_form, DESIGN), (dd.check_target_kind, DESIGN), (dd.check_design, DESIGN),
     (dd.check_workstack, PLANS), (dd.show_workstack, PLANS), (dd.show_design, DESIGN), (dd.check_design_names, DESIGN),
     (dd.show_dependents, (DESIGN, "guide-says-when-the-ferry-runs")), (dd.show_validation, DESIGN), (dd.check_handed_back, REVIEW),
     (dd.check_audits, DESIGN), (dd.check_changed_files, DESIGN), (dd.check_constructs, "docs/guide.md"),
 ])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
+@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
+@pytest.mark.reads("design-script-workstack.md", "ferry-review-report-handed-back")
 def test_action_that_checks_or_shows_writes_no_file(fixtures, work, monkeypatch, action, value):
     root = around(work, fixtures, {"ferry-design-approved-researched": DESIGN, "ferry-research-report": RESEARCH,
                                    "ferry-review-report-handed-back": REVIEW})

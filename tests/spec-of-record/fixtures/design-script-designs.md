@@ -1424,7 +1424,7 @@
       **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:1c8aca0051b89bce
+      **Validated:** 2026-01-01T00:00:00Z sha256:65c7569deb86b47b
 
       ## The Problem
 
@@ -3426,3 +3426,283 @@
 
       Nothing the research found is left out.
       ```
+
+  - **Fixture:** design-drafting-fixture-inputs \
+    **Holds:** a design excerpt citing The Ferry and drafting a fixture record with an invented heading and citation inside its Snippet \
+    **Snippet:**
+
+      `````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide
+
+      ## The Problem
+
+      See `docs/guide.md § The Ferry`.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** write-the-input \
+          **What:** `tests/spec-of-record/fixtures/guide.md` \
+          **Why:** The ferry case needs an input. \
+          **Depends On Steps:** none \
+          **Draft:**
+
+            ````markdown
+            **Records:**
+              - **Fixture:** island-stops \
+                **Holds:** a guide to a harbor \
+                **Snippet:**
+
+                  ~~~~markdown
+                  # Invented Harbor
+
+                  See `docs/guide.md § Invented Harbor`.
+                  ~~~~
+            ````
+
+          **Objectives:**
+            - **Name:** ferry-case-visible
+      `````
+
+  - **Fixture:** design-drafting-fixture-outer-citations \
+    **Holds:** a design excerpt citing Invented Harbor in its prose and fixture description, Low Water in an ordinary draft, and Invented Harbor inside its fixture Snippet \
+    **Snippet:**
+
+      `````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide
+
+      ## The Problem
+
+      See `docs/guide.md § Invented Harbor`.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** write-the-input \
+          **What:** `tests/spec-of-record/fixtures/guide.md` \
+          **Why:** The ferry case needs an input. \
+          **Depends On Steps:** none \
+          **Draft:**
+
+            ````markdown
+            **Records:**
+              - **Fixture:** island-stops \
+                **Holds:** a guide citing `docs/guide.md § Invented Harbor` \
+                **Snippet:**
+
+                  ~~~~markdown
+                  # Invented Harbor
+
+                  See `docs/guide.md § Invented Harbor`.
+                  ~~~~
+            ````
+
+            ```markdown
+            `docs/guide.md § Low Water`
+            ```
+
+          **Objectives:**
+            - **Name:** ferry-case-visible
+      `````
+
+  - **Fixture:** design-drafting-fixture-malformed \
+    **Holds:** a design excerpt with a draft record whose block of ferry text has a Source field in the position of Snippet \
+    **Snippet:**
+
+      `````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide
+
+      ## The Problem
+
+      See `docs/guide.md § The Ferry`.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** write-the-input \
+          **What:** `tests/spec-of-record/fixtures/guide.md` \
+          **Why:** The ferry case needs an input. \
+          **Depends On Steps:** none \
+          **Draft:**
+
+            ````markdown
+            **Records:**
+              - **Fixture:** island-stops \
+                **Holds:** a guide to a harbor \
+                **Source:**
+
+                  ~~~~markdown
+                  # Invented Harbor
+
+                  See `docs/guide.md § Invented Harbor`.
+                  ~~~~
+            ````
+
+          **Objectives:**
+            - **Name:** ferry-case-visible
+      `````
+
+  - **Fixture:** design-drafting-fixture-unclosed \
+    **Holds:** a design excerpt whose Draft contains a fixture with an unclosed tilde fence \
+    **Snippet:**
+
+      `````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide
+
+      ## The Problem
+
+      See `docs/guide.md § The Ferry`.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** write-the-input \
+          **What:** `tests/spec-of-record/fixtures/guide.md` \
+          **Why:** The ferry case needs an input. \
+          **Depends On Steps:** none \
+          **Draft:**
+
+            ````markdown
+            **Records:**
+              - **Fixture:** island-stops \
+                **Holds:** a guide to a harbor \
+                **Snippet:**
+
+                  ~~~~markdown
+                  # Invented Harbor
+
+                  See `docs/guide.md § Invented Harbor`.
+            ````
+
+          **Objectives:**
+            - **Name:** ferry-case-visible
+      `````
+
+  - **Fixture:** design-drafting-fixture-description \
+    **Holds:** a design excerpt citing The Ferry in its prose and an invented heading in its fixture description and again inside its fixture Snippet \
+    **Snippet:**
+
+      `````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide
+
+      ## The Problem
+
+      See `docs/guide.md § The Ferry`.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** write-the-input \
+          **What:** `tests/spec-of-record/fixtures/guide.md` \
+          **Why:** The ferry case needs an input. \
+          **Depends On Steps:** none \
+          **Draft:**
+
+            ````markdown
+            **Records:**
+              - **Fixture:** island-stops \
+                **Holds:** a guide citing `docs/guide.md § Invented Harbor` \
+                **Snippet:**
+
+                  ~~~~markdown
+                  # Invented Harbor
+
+                  See `docs/guide.md § Invented Harbor`.
+                  ~~~~
+            ````
+
+          **Objectives:**
+            - **Name:** ferry-case-visible
+      `````
+
+  - **Fixture:** design-drafting-fixture-before-an-ordinary-reference \
+    **Holds:** a design excerpt citing The Ferry and drafting a fixture record with an invented heading and citation inside its Snippet, followed by an ordinary Draft citing that same heading \
+    **Snippet:**
+
+      `````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide
+
+      ## The Problem
+
+      See `docs/guide.md § The Ferry`.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** write-the-input \
+          **What:** `tests/spec-of-record/fixtures/guide.md` \
+          **Why:** The ferry case needs an input. \
+          **Depends On Steps:** none \
+          **Draft:**
+
+            ````markdown
+            **Records:**
+              - **Fixture:** island-stops \
+                **Holds:** a guide to a harbor \
+                **Snippet:**
+
+                  ~~~~markdown
+                  # Invented Harbor
+
+                  See `docs/guide.md § Invented Harbor`.
+                  ~~~~
+            ````
+
+            ```markdown
+            See `docs/guide.md § Invented Harbor`.
+            ```
+
+          **Objectives:**
+            - **Name:** ferry-case-visible
+      `````
+
+  - **Fixture:** design-drafting-fixture-without-a-language \
+    **Holds:** a design excerpt citing The Ferry and drafting a fixture record with an invented heading and citation inside a Snippet fenced without a language \
+    **Snippet:**
+
+      `````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide
+
+      ## The Problem
+
+      See `docs/guide.md § The Ferry`.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** write-the-input \
+          **What:** `tests/spec-of-record/fixtures/guide.md` \
+          **Why:** The ferry case needs an input. \
+          **Depends On Steps:** none \
+          **Draft:**
+
+            ````markdown
+            **Records:**
+              - **Fixture:** island-stops \
+                **Holds:** a guide to a harbor \
+                **Snippet:**
+
+                  ~~~~
+                  # Invented Harbor
+
+                  See `docs/guide.md § Invented Harbor`.
+                  ~~~~
+            ````
+
+          **Objectives:**
+            - **Name:** ferry-case-visible
+      `````

@@ -130,13 +130,13 @@ def run_entry(root, *argv, env=None):
     """-> (the exit code, what was printed) of the entry script run as a process in a project. The project is given
     the skill's folder, empty, by which a run there takes the project for the files it answers over and writes in."""
     (Path(root) / SKILL_FOLDER).mkdir(parents=True, exist_ok=True)
-    done = subprocess.run([sys.executable, "-B", str(ENTRY)] + [str(a) for a in argv], cwd=root, capture_output=True, env=dict(os.environ, **(env or {})))
+    done = subprocess.run([sys.executable, "-B", str(ENTRY)] + [str(a) for a in argv], cwd=root, capture_output=True, env=dict(os.environ, **(env or {})), **spec_text.background_worker())
     return done.returncode, (done.stdout + done.stderr).decode("utf-8", "replace").replace("\r\n", "\n")
 
 
 def git(root, *args):
     done = subprocess.run(["git", "-c", "user.name=search-tests", "-c", "user.email=search-tests@example.invalid", "-c", "core.autocrlf=false",
-                           "-c", "commit.gpgsign=false"] + list(args), cwd=root, capture_output=True, text=True)
+                           "-c", "commit.gpgsign=false"] + list(args), cwd=root, capture_output=True, text=True, **spec_text.NO_WINDOW)
     if done.returncode:
         raise AssertionError("git %s: %s" % (" ".join(args), done.stderr))
     return done.stdout.strip()
@@ -185,12 +185,15 @@ class Shared:
 
     def once(self, name, build):
         if name not in self.built:
-            self.built[name] = build()
-        return self.built[name]
+            with self.fixtures.capture() as dependencies:
+                self.built[name] = build(), dependencies
+        value, dependencies = self.built[name]
+        self.fixtures.exercised.update(dependencies)
+        return value
 
 
 @pytest.fixture(scope="module")
-def shared(request, run_folder):
+def shared_cache(request, run_folder):
     """The file's own folder within the run's folder, named for the file, cleared before its first test and after its last."""
     folder = run_folder / Path(str(request.path)).stem
     spec_text.clear_run(folder)
@@ -202,6 +205,13 @@ def shared(request, run_folder):
         folder.rmdir()
     except OSError:
         pass
+
+
+@pytest.fixture
+def shared(shared_cache, fixtures):
+    shared_cache.fixtures = fixtures
+    yield shared_cache
+    shared_cache.fixtures = None
 
 
 # What the tests of the serving process share. A test holds the serving process over a project it wrote, naming that
@@ -262,7 +272,7 @@ class Serving:
                  "project": str(root) if served else None, "owner": owner or os.getpid(), "bounds": {n: getattr(search, n) for n in search.BOUNDS}}
         if served:
             self.roots.append(Path(root))
-        started = subprocess.Popen([sys.executable, "-B", "-c", SEARCHER, str(LIB), json.dumps(given)], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        started = subprocess.Popen([sys.executable, "-B", "-c", SEARCHER, str(LIB), json.dumps(given)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, **spec_text.background_worker())
         self.searchers.append(started)
         return started
 

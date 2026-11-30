@@ -4,11 +4,8 @@ import pytest
 
 from audit_set import scope, spec_checks
 
-pytestmark = [pytest.mark.reads("audit-skill-registry.md", "registry-of-one-skill"),
-              pytest.mark.reads("audit-canon-spec-annotations.md", "loaves-spec-of-a-script-check"),
-              pytest.mark.reads("audit-canon-named.md", "bread-code-naming-the-canon-in-an-annotation-alone",
-                                "bread-code-naming-a-section-after-code", "bread-code-naming-a-file-in-a-docstring",
-                                "bread-code-naming-a-path-in-a-comment")]
+pytestmark = [pytest.mark.reads("audit-canon-spec-annotations.md", "loaves-spec-of-a-script-check"),
+              pytest.mark.reads("audit-skill-registry.md", "registry-of-one-skill")]
 CODE = ".ai/skills/bake-bread/scripts/prove.py"
 BAKERY = {"registry-of-one-skill": "specs/methodology/skills/registered-skills.md",
           "loaves-spec-of-a-script-check": "specs/methodology/loaves.md"}
@@ -17,6 +14,7 @@ BAKERY = {"registry-of-one-skill": "specs/methodology/skills/registered-skills.m
 # @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
+@pytest.mark.reads("audit-canon-named.md", "bread-code-naming-the-canon-in-an-annotation-alone")
 def test_code_naming_the_canon_in_an_annotation_alone_passes(fixtures):
     placed = BAKERY | {"bread-code-naming-the-canon-in-an-annotation-alone": CODE}
     assert spec_checks.canon_named_findings(scope(fixtures, placed)) == []
@@ -26,12 +24,12 @@ def test_code_naming_the_canon_in_an_annotation_alone_passes(fixtures):
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, line, message", [
-    ("bread-code-naming-a-section-after-code", 3,
-     "names the canon outside a spec annotation: return loaf  # as § Proving has it"),
-    ("bread-code-naming-a-file-in-a-docstring", 2,
-     "names the canon outside a spec annotation: \"\"\"-> the loaf, proved as loaves.md has it.\"\"\""),
-    ("bread-code-naming-a-path-in-a-comment", 1,
-     "names the canon outside a spec annotation: # the hour comes from specs/methodology/loaves.md"),
+    pytest.param(key, line, message, marks=pytest.mark.reads("audit-canon-named.md", key))
+    for key, line, message in [
+        ("bread-code-naming-a-section-after-code", 3, "names the canon outside a spec annotation: return loaf  # as § Proving has it"),
+        ("bread-code-naming-a-file-in-a-docstring", 2, "names the canon outside a spec annotation: \"\"\"-> the loaf, proved as loaves.md has it.\"\"\""),
+        ("bread-code-naming-a-path-in-a-comment", 1, "names the canon outside a spec annotation: # the hour comes from specs/methodology/loaves.md"),
+    ]
 ])
 def test_code_naming_the_canon_outside_an_annotation_is_reported(fixtures, key, line, message):
     found = spec_checks.canon_named_findings(scope(fixtures, BAKERY | {key: CODE}))

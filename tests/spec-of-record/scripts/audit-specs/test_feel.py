@@ -12,14 +12,6 @@ from audit_set import constructs, messages
 HOME = "specs/methodology/expressions.md"
 FEEL = "expressions.md § Expressions § FEEL"
 
-pytestmark = [pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "pickup-day-instance-of-date",
-                                "pickup-day-instance-of-loaf", "loaves-in-stock-and-one", "in-stock-and-one",
-                                "pickup-day-month", "pickup-day-hour", "crust-length", "crust-length-of-two",
-                                "pickup-month-end", "pickup-day-two-business-days-on", "pickup-day-adjusted-sideways"),
-              pytest.mark.reads("audit-feel-tables.md", "kept-words-listed-whole", "kept-words-listed-with-unless",
-                                "built-in-functions-listed-whole", "built-in-functions-counting-in-words",
-                                "calendar-functions-listed-whole", "calendar-functions-without-adjust")]
-
 
 def checked(fixtures, key):
     """-> (kind, problems) of the fixture's expression, the bakery's facts in scope."""
@@ -35,6 +27,7 @@ def held_to_home(fixtures, key, rule):
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Values
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
+@pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "pickup-day-instance-of-date")
 def test_instance_of_a_type_feel_names_passes(fixtures):
     assert checked(fixtures, "pickup-day-instance-of-date") == ("boolean", [])
 
@@ -42,6 +35,7 @@ def test_instance_of_a_type_feel_names_passes(fixtures):
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Values
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
+@pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "pickup-day-instance-of-loaf")
 def test_instance_of_a_type_feel_does_not_name_is_reported(fixtures):
     assert checked(fixtures, "pickup-day-instance-of-loaf") == ("boolean", ["no type FEEL names: loaf"])
 
@@ -49,6 +43,7 @@ def test_instance_of_a_type_feel_does_not_name_is_reported(fixtures):
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
+@pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "loaves-in-stock-and-one")
 def test_a_name_holding_a_kept_word_after_its_first_passes(fixtures):
     assert checked(fixtures, "loaves-in-stock-and-one") == ("number", [])
 
@@ -56,6 +51,7 @@ def test_a_name_holding_a_kept_word_after_its_first_passes(fixtures):
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
+@pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "in-stock-and-one")
 def test_a_name_opening_with_a_kept_word_is_reported(fixtures):
     assert checked(fixtures, "in-stock-and-one") == (
         None, ["an expression in no form FEEL has: a name opening with a word FEEL keeps: in"])
@@ -64,6 +60,7 @@ def test_a_name_opening_with_a_kept_word_is_reported(fixtures):
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
+@pytest.mark.reads("audit-feel-tables.md", "kept-words-listed-whole")
 def test_kept_words_listed_as_the_copy_holds_them_pass(fixtures):
     assert held_to_home(fixtures, "kept-words-listed-whole", f"{FEEL} § Names") == []
 
@@ -71,6 +68,7 @@ def test_kept_words_listed_as_the_copy_holds_them_pass(fixtures):
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
+@pytest.mark.reads("audit-feel-tables.md", "kept-words-listed-with-unless")
 def test_kept_words_listed_out_of_step_with_the_copy_are_reported(fixtures):
     assert held_to_home(fixtures, "kept-words-listed-with-unless", f"{FEEL} § Names") == [
         "a word FEEL keeps the script's copy does not hold: unless",
@@ -80,6 +78,7 @@ def test_kept_words_listed_out_of_step_with_the_copy_are_reported(fixtures):
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
+@pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "pickup-day-month")
 def test_a_part_a_date_holds_passes(fixtures):
     assert checked(fixtures, "pickup-day-month") == ("number", [])
 
@@ -87,6 +86,7 @@ def test_a_part_a_date_holds_passes(fixtures):
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
+@pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "pickup-day-hour")
 def test_a_part_a_date_does_not_hold_is_reported(fixtures):
     assert checked(fixtures, "pickup-day-hour") == (None, ["a date holding no part named hour"])
 
@@ -94,6 +94,7 @@ def test_a_part_a_date_does_not_hold_is_reported(fixtures):
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Functions
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
+@pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "crust-length")
 def test_a_built_in_call_given_what_it_takes_passes(fixtures):
     assert checked(fixtures, "crust-length") == ("number", [])
 
@@ -101,6 +102,7 @@ def test_a_built_in_call_given_what_it_takes_passes(fixtures):
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Functions
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
+@pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "crust-length-of-two")
 def test_a_built_in_call_given_more_than_it_takes_is_reported(fixtures):
     assert checked(fixtures, "crust-length-of-two") == (
         "number", ["a call giving string length 2 arguments, which it does not take"])
@@ -109,6 +111,7 @@ def test_a_built_in_call_given_more_than_it_takes_is_reported(fixtures):
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Functions
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
+@pytest.mark.reads("audit-feel-tables.md", "built-in-functions-listed-whole")
 def test_built_in_functions_tabled_as_the_copy_holds_them_pass(fixtures):
     assert held_to_home(fixtures, "built-in-functions-listed-whole", f"{FEEL} § Its Functions") == []
 
@@ -116,6 +119,7 @@ def test_built_in_functions_tabled_as_the_copy_holds_them_pass(fixtures):
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Functions
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
+@pytest.mark.reads("audit-feel-tables.md", "built-in-functions-counting-in-words")
 def test_a_built_in_function_tabled_out_of_step_with_the_copy_is_reported(fixtures):
     assert held_to_home(fixtures, "built-in-functions-counting-in-words", f"{FEEL} § Its Functions") == [
         "a function row the script's copy does not hold: ['count', 'list', 'string']",
@@ -125,6 +129,7 @@ def test_a_built_in_function_tabled_out_of_step_with_the_copy_is_reported(fixtur
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
+@pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope", "pickup-month-end")
 def test_a_canon_function_call_given_what_it_takes_passes(fixtures):
     assert checked(fixtures, "pickup-month-end") == ("date", [])
 
@@ -133,9 +138,13 @@ def test_a_canon_function_call_given_what_it_takes_passes(fixtures):
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, problem", [
-    ("pickup-day-two-business-days-on", "a call giving add business days 2 arguments, which it does not take"),
-    ("pickup-day-adjusted-sideways", "a call giving adjust's convention a value it is not held to: SIDEWAYS"),
+    pytest.param(key, problem, marks=pytest.mark.reads("audit-feel-expressions.md", key))
+    for key, problem in [
+        ("pickup-day-two-business-days-on", "a call giving add business days 2 arguments, which it does not take"),
+        ("pickup-day-adjusted-sideways", "a call giving adjust's convention a value it is not held to: SIDEWAYS"),
+    ]
 ])
+@pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope")
 def test_a_canon_function_call_given_what_it_does_not_take_is_reported(fixtures, key, problem):
     assert checked(fixtures, key) == ("date", [problem])
 
@@ -143,6 +152,7 @@ def test_a_canon_function_call_given_what_it_does_not_take_is_reported(fixtures,
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
+@pytest.mark.reads("audit-feel-tables.md", "calendar-functions-listed-whole")
 def test_canon_functions_tabled_as_the_copy_holds_them_pass(fixtures):
     assert held_to_home(fixtures, "calendar-functions-listed-whole", f"{FEEL} § The Canon's Functions") == []
 
@@ -150,6 +160,7 @@ def test_canon_functions_tabled_as_the_copy_holds_them_pass(fixtures):
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
+@pytest.mark.reads("audit-feel-tables.md", "calendar-functions-without-adjust")
 def test_a_canon_function_left_out_of_its_table_is_reported(fixtures):
     assert held_to_home(fixtures, "calendar-functions-without-adjust", f"{FEEL} § The Canon's Functions") == [
         "a function row the table does not hold, of the script's copy: ['adjust', 'day: date, convention: string, "

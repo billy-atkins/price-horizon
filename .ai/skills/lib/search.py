@@ -3090,6 +3090,12 @@ def _start(argv, cwd, detached=True):
     process group of its own, out of its starter's job wherever the system lets it leave."""
     given = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True, cwd=str(cwd))
     if os.name == "nt":
+        # A Windows venv redirector starts another process without forwarding the
+        # console flags. Launch the interpreter directly, as multiprocessing does,
+        # and let it use the selected environment's executable and packages.
+        base = getattr(sys, "_base_executable", sys.executable)
+        if argv[0] == sys.executable and base and os.path.normcase(base) != os.path.normcase(sys.executable):
+            given.update(executable=base, env=dict(os.environ, __PYVENV_LAUNCHER__=sys.executable))
         flags = DETACHED_PROCESS | NEW_PROCESS_GROUP if detached else NO_WINDOW
         try:
             return subprocess.Popen(argv, creationflags=flags | BREAKAWAY_FROM_JOB, **given)

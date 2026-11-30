@@ -25,7 +25,8 @@ def command_line(args):
 
 
 def run(command, root, env=None):
-    done = subprocess.run(command, cwd=root, capture_output=True, text=True, errors="replace", env=env)
+    from spec_text import NO_WINDOW, background_worker
+    done = subprocess.run(command, cwd=root, capture_output=True, text=True, errors="replace", env=env, **(NO_WINDOW if command[0] == 'git' else background_worker()))
     if done.returncode:
         raise RuntimeError((done.stderr or done.stdout).strip() or f"exit status {done.returncode}")
     return done.stdout.strip()

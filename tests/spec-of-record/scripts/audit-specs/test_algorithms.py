@@ -7,10 +7,6 @@ from audit_set import constructs
 RULE = "modeling-constructs.md § Constructs § Algorithm"
 WATERING = "specs/garden/watering.md"
 
-pytestmark = [pytest.mark.reads("audit-constructs-algorithms.md", "watering-ration", "watering-ration-never-set",
-                                "watering-ration-jumping-past-its-end", "watering-ration-without-an-end",
-                                "watering-ration-rounded-to-nearest")]
-
 
 def findings(fixtures, key):
     found, _, _ = constructs.run_checks({WATERING: fixtures[key]})
@@ -20,6 +16,7 @@ def findings(fixtures, key):
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
+@pytest.mark.reads("audit-constructs-algorithms.md", "watering-ration")
 def test_an_algorithm_setting_its_output_on_every_path_passes(fixtures):
     assert findings(fixtures, "watering-ration") == []
 
@@ -28,9 +25,12 @@ def test_an_algorithm_setting_its_output_on_every_path_passes(fixtures):
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, found", [
-    ("watering-ration-never-set", [(RULE, 5, "an Output fact nothing sets: water")]),
-    ("watering-ration-jumping-past-its-end", [(RULE, 17, "a jump to a step the table does not hold: 7")]),
-    ("watering-ration-without-an-end", [(RULE, 14, "a last step, or a branch of it, that neither ends nor jumps")]),
+    pytest.param(key, found, marks=pytest.mark.reads("audit-constructs-algorithms.md", key))
+    for key, found in [
+        ("watering-ration-never-set", [(RULE, 5, "an Output fact nothing sets: water")]),
+        ("watering-ration-jumping-past-its-end", [(RULE, 17, "a jump to a step the table does not hold: 7")]),
+        ("watering-ration-without-an-end", [(RULE, 14, "a last step, or a branch of it, that neither ends nor jumps")]),
+    ]
 ])
 def test_an_algorithm_whose_steps_leave_its_run_unfinished_is_reported(fixtures, key, found):
     assert findings(fixtures, key) == found
@@ -40,6 +40,7 @@ def test_an_algorithm_whose_steps_leave_its_run_unfinished_is_reported(fixtures,
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
+@pytest.mark.reads("audit-constructs-algorithms.md", "watering-ration")
 def test_a_rounding_mode_of_feels_passes(fixtures):
     assert findings(fixtures, "watering-ration") == []
 
@@ -48,6 +49,7 @@ def test_a_rounding_mode_of_feels_passes(fixtures):
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
+@pytest.mark.reads("audit-constructs-algorithms.md", "watering-ration-rounded-to-nearest")
 def test_a_rounding_mode_of_none_of_feels_modes_is_reported(fixtures):
     assert findings(fixtures, "watering-ration-rounded-to-nearest") == [
         (RULE, 5, "a Rounding Mode that is neither a mode nor a fact the Algorithm knows: nearest")]

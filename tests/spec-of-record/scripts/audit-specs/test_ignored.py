@@ -4,14 +4,13 @@ import pytest
 
 from audit_set import messages, scope, spec_checks
 
-pytestmark = [pytest.mark.reads("audit-ignored.md", "bakery-working-files", "bakery-working-files-untabled", "ignore-the-bakery-folder",
-                                "ignore-the-drafts-alone", "ignore-the-bakery-folder-but-its-log", "ignore-the-log-as-a-folder")]
 WORKING_FILES = "specs/methodology/working-files/main.md"
 
 
 # @canon-spec specs/methodology/working-files/main.md § The Working Files
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
+@pytest.mark.reads("audit-ignored.md", "bakery-working-files", "ignore-the-bakery-folder")
 def test_each_working_file_ignored_passes(fixtures):
     placed = {"bakery-working-files": WORKING_FILES, "ignore-the-bakery-folder": ".gitignore"}
     assert spec_checks.ignored_findings(scope(fixtures, placed)) == []
@@ -21,10 +20,13 @@ def test_each_working_file_ignored_passes(fixtures):
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("table, ignore, message", [
-    ("bakery-working-files", "ignore-the-drafts-alone", "a working file is not ignored: .bakery/oven-log.md"),
-    ("bakery-working-files", "ignore-the-bakery-folder-but-its-log", "a working file is not ignored: .bakery/oven-log.md"),
-    ("bakery-working-files", "ignore-the-log-as-a-folder", "a working file is not ignored: .bakery/oven-log.md"),
-    ("bakery-working-files-untabled", "ignore-the-bakery-folder", "no table of working files to check"),
+    pytest.param(table, ignore, message, marks=pytest.mark.reads("audit-ignored.md", table, ignore))
+    for table, ignore, message in [
+        ("bakery-working-files", "ignore-the-drafts-alone", "a working file is not ignored: .bakery/oven-log.md"),
+        ("bakery-working-files", "ignore-the-bakery-folder-but-its-log", "a working file is not ignored: .bakery/oven-log.md"),
+        ("bakery-working-files", "ignore-the-log-as-a-folder", "a working file is not ignored: .bakery/oven-log.md"),
+        ("bakery-working-files-untabled", "ignore-the-bakery-folder", "no table of working files to check"),
+    ]
 ])
 def test_a_working_file_left_unignored_is_reported(fixtures, table, ignore, message):
     placed = {table: WORKING_FILES, ignore: ".gitignore"}

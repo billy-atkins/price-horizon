@@ -7,8 +7,6 @@ from audit_set import constructs
 RULE = "modeling-constructs.md § Constructs § Construct"
 BEDS = "specs/garden/beds.md"
 
-pytestmark = [pytest.mark.reads("audit-constructs-record-values.md", "beds-holding-plantings", "beds-holding-plantings-in-words")]
-
 
 def findings(fixtures, key):
     found, _, _ = constructs.run_checks({BEDS: fixtures[key]})
@@ -18,6 +16,7 @@ def findings(fixtures, key):
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
+@pytest.mark.reads("audit-constructs-record-values.md", "beds-holding-plantings")
 def test_a_list_of_a_cited_record_type_passes(fixtures):
     assert findings(fixtures, "beds-holding-plantings") == []
 
@@ -25,6 +24,7 @@ def test_a_list_of_a_cited_record_type_passes(fixtures):
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
+@pytest.mark.reads("audit-constructs-record-values.md", "beds-holding-plantings-in-words")
 def test_a_list_of_records_named_in_words_is_reported(fixtures):
     assert findings(fixtures, "beds-holding-plantings-in-words") == [
         (RULE, 26, "a Values cell in none of its forms: a list of plantings")]

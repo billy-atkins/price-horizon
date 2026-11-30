@@ -84,6 +84,7 @@ def test_a_search_bringing_down_each_process_that_runs_it_stops_after_tries_sayi
         queued.answer(180)
     finally:
         killing.stopped = True
+        killing.join()
     assert isinstance(longer.error, search.NotServed) and "was lost %d times while it ran it" % search.TRIES in str(longer.error)
     assert not queued.error and queued.found.served and len(killing.ended) == search.TRIES
 

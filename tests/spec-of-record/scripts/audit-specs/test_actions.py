@@ -7,15 +7,8 @@ import sys
 
 import pytest
 
-from audit_set import ENTRY, entry_script, layout, project
+from audit_set import ENTRY, entry_script, layout, project, spec_text
 
-pytestmark = [pytest.mark.reads("audit-whole-project.md", "project-specs-index", "project-methodology-index", "project-skills-index",
-                                "project-glossary-index", "project-registry-of-three-skills", "project-glossary-of-one-term",
-                                "project-skill-file", "project-ignore-file", "project-scope-index", "project-skipped-steps",
-                                "project-working-files-index", "project-working-files", "project-spec-style-index",
-                                "project-clear-prose", "project-finished-style", "project-register", "project-audit-skill",
-                                "project-verify-skill", "project-moorings", "project-moorings-numbered",
-                                "project-moorings-counting-boats", "project-moorings-with-no-blank-line")]
 # a project breaking no rule holds each table of its data the audit reads, each of the harbor's own
 PROJECT = {"project-specs-index": "specs/index.md", "project-methodology-index": "specs/methodology/index.md",
            "project-skills-index": "specs/methodology/skills/index.md", "project-glossary-index": "specs/methodology/glossary/index.md",
@@ -47,6 +40,10 @@ def run(action, root, *values, detail=False):
 
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
+@pytest.mark.reads("audit-whole-project.md", "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
+    "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings", "project-register",
+    "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
+    "project-spec-style-index", "project-specs-index", "project-verify-skill", "project-working-files", "project-working-files-index")
 def test_checking_a_project_breaking_no_rule_finds_nothing(fixtures, work, capsys):
     assert run(entry_script().check_scope, harbor(work, fixtures)) == 0
     assert capsys.readouterr().out.strip().endswith("0 findings across 18 files")
@@ -54,6 +51,10 @@ def test_checking_a_project_breaking_no_rule_finds_nothing(fixtures, work, capsy
 
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
+@pytest.mark.reads("audit-whole-project.md", "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
+    "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings-numbered", "project-register",
+    "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
+    "project-spec-style-index", "project-specs-index", "project-verify-skill", "project-working-files", "project-working-files-index")
 def test_checking_a_project_reports_each_finding_under_its_rule(fixtures, work, capsys):
     assert run(entry_script().check_scope, harbor(work, fixtures, "project-moorings-numbered")) == 1
     out = capsys.readouterr().out
@@ -63,6 +64,10 @@ def test_checking_a_project_reports_each_finding_under_its_rule(fixtures, work, 
 
 @pytest.mark.action("--list-candidates")
 @pytest.mark.passes
+@pytest.mark.reads("audit-whole-project.md", "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
+    "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings", "project-register",
+    "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
+    "project-spec-style-index", "project-specs-index", "project-verify-skill", "project-working-files", "project-working-files-index")
 def test_listing_candidates_in_a_project_holding_none_lists_no_place(fixtures, work, capsys):
     assert run(entry_script().list_candidates, harbor(work, fixtures), detail=True) == 0
     assert [line for line in capsys.readouterr().out.split("\n") if line.startswith("  ")] == []
@@ -70,6 +75,10 @@ def test_listing_candidates_in_a_project_holding_none_lists_no_place(fixtures, w
 
 @pytest.mark.action("--list-candidates")
 @pytest.mark.reports
+@pytest.mark.reads("audit-whole-project.md", "project-audit-skill", "project-glossary-index", "project-glossary-of-one-term",
+    "project-ignore-file", "project-methodology-index", "project-moorings", "project-register", "project-registry-of-three-skills",
+    "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps", "project-spec-style-index",
+    "project-specs-index", "project-verify-skill", "project-working-files", "project-working-files-index")
 def test_listing_candidates_lists_each_table_of_words_the_project_holds_none_of(fixtures, work, capsys):
     placed = {k: p for k, p in PROJECT.items() if k not in ("project-clear-prose", "project-finished-style")}
     assert run(entry_script().list_candidates, project(work, fixtures, {**placed, "project-moorings": "specs/moorings.md"}), detail=True) == 0
@@ -81,6 +90,10 @@ def test_listing_candidates_lists_each_table_of_words_the_project_holds_none_of(
 
 @pytest.mark.action("--list-candidates")
 @pytest.mark.reports
+@pytest.mark.reads("audit-whole-project.md", "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
+    "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings-counting-boats", "project-register",
+    "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
+    "project-spec-style-index", "project-specs-index", "project-verify-skill", "project-working-files", "project-working-files-index")
 def test_listing_candidates_lists_a_count_and_a_direction_where_they_stand(fixtures, work, capsys):
     assert run(entry_script().list_candidates, harbor(work, fixtures, "project-moorings-counting-boats")) == 0
     out = capsys.readouterr().out
@@ -91,6 +104,10 @@ def test_listing_candidates_lists_a_count_and_a_direction_where_they_stand(fixtu
 
 @pytest.mark.action("--check-layout")
 @pytest.mark.passes
+@pytest.mark.reads("audit-whole-project.md", "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
+    "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings", "project-register",
+    "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
+    "project-spec-style-index", "project-specs-index", "project-verify-skill", "project-working-files", "project-working-files-index")
 def test_checking_the_layout_of_a_file_in_form_finds_nothing(fixtures, work, capsys):
     root = harbor(work, fixtures)
     assert run(entry_script().check_layout, root, str(root / "specs/moorings.md")) == 0
@@ -99,6 +116,11 @@ def test_checking_the_layout_of_a_file_in_form_finds_nothing(fixtures, work, cap
 
 @pytest.mark.action("--check-layout")
 @pytest.mark.reports
+@pytest.mark.reads("audit-whole-project.md", "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
+    "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings-with-no-blank-line",
+    "project-register", "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index",
+    "project-skipped-steps", "project-spec-style-index", "project-specs-index", "project-verify-skill", "project-working-files",
+    "project-working-files-index")
 def test_checking_the_layout_reports_a_blank_line_missing(fixtures, work, capsys):
     root = harbor(work, fixtures, "project-moorings-with-no-blank-line")
     assert run(entry_script().check_layout, root, str(root / "specs/moorings.md")) == 1
@@ -108,6 +130,11 @@ def test_checking_the_layout_reports_a_blank_line_missing(fixtures, work, capsys
 
 @pytest.mark.action("--check-layout")
 @pytest.mark.reports
+@pytest.mark.reads("audit-whole-project.md", "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
+    "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings-with-no-blank-line",
+    "project-register", "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index",
+    "project-skipped-steps", "project-spec-style-index", "project-specs-index", "project-verify-skill", "project-working-files",
+    "project-working-files-index")
 def test_checking_the_layout_leaves_the_rules_it_read_as_they_were(fixtures, work, capsys):
     root = harbor(work, fixtures, "project-moorings-with-no-blank-line")
     before = list(layout.rules()[1])
@@ -117,6 +144,10 @@ def test_checking_the_layout_leaves_the_rules_it_read_as_they_were(fixtures, wor
 
 @pytest.mark.action("--check-layout")
 @pytest.mark.reports
+@pytest.mark.reads("audit-whole-project.md", "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
+    "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings", "project-register",
+    "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
+    "project-spec-style-index", "project-specs-index", "project-verify-skill", "project-working-files", "project-working-files-index")
 def test_checking_the_layout_refuses_a_file_that_is_not_there(fixtures, work):
     root = harbor(work, fixtures)
     with pytest.raises(SystemExit, match="--check-layout names no file"):
@@ -125,10 +156,14 @@ def test_checking_the_layout_refuses_a_file_that_is_not_there(fixtures, work):
 
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
+@pytest.mark.reads("audit-whole-project.md", "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
+    "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings-numbered", "project-register",
+    "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
+    "project-spec-style-index", "project-specs-index", "project-verify-skill", "project-working-files", "project-working-files-index")
 def test_the_entry_script_takes_a_flag_reaches_its_action_and_exits_as_it_says(fixtures, work):
     root = harbor(work, fixtures, "project-moorings-numbered")
     done = subprocess.run([sys.executable, "-B", str(ENTRY), "--check-scope", "--root", str(root)],
-                          capture_output=True, text=True, encoding="utf-8")
+                          capture_output=True, text=True, encoding="utf-8", **spec_text.background_worker())
     assert done.returncode == 1 and "heading carries an ordinal: 1. Swinging Moorings" in done.stdout
 
 
@@ -139,5 +174,5 @@ def test_the_entry_script_takes_a_flag_reaches_its_action_and_exits_as_it_says(f
     (["--check-scope", "--root", "elsewhere"], "holds no specs/ directory"),
 ])
 def test_the_entry_script_refuses_a_run_it_cannot_make(work, given, said):
-    done = subprocess.run([sys.executable, "-B", str(ENTRY)] + given, capture_output=True, text=True, encoding="utf-8", cwd=work)
+    done = subprocess.run([sys.executable, "-B", str(ENTRY)] + given, capture_output=True, text=True, encoding="utf-8", cwd=work, **spec_text.background_worker())
     assert done.returncode == 2 and said in done.stderr

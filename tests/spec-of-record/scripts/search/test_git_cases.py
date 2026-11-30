@@ -8,9 +8,9 @@ sets the path to an empty folder for the test alone.
 """
 import pytest
 
-from search_set import HERON, READS_HERON, ask, git, project, search
+from search_set import HERON, ask, git, project, search
 
-pytestmark = [READS_HERON[0], pytest.mark.reads("search-heron-project.md", "head-git-cannot-read"), pytest.mark.reads("search-commits.md", "spoiled-git-object")]
+pytestmark = pytest.mark.reads("search-heron-project.md", *HERON)
 SECTION = "specs/target.md § Target"
 TARGETS = {"current": {}, "working": {"target": search.WORKING, "paths": [".ai/plans"]}, "committed": {"target": search.COMMITTED_OPERATIVE}}
 
@@ -24,19 +24,26 @@ def committed(root):
 
 @pytest.fixture
 def projects(shared, fixtures):
-    """-> {name: root} of the four copies of the project, and the empty folder a test keeping git from the search
-    sets the path to."""
-    def build():
-        folder = shared.folder
-        spoiled = committed(project(folder / "spoiled", fixtures, HERON))
-        held = spoiled / ".git" / "objects" / git(spoiled, "rev-parse", "HEAD:specs/target.md")[:2] / git(spoiled, "rev-parse", "HEAD:specs/target.md")[2:]
-        held.chmod(0o666)
-        held.write_bytes(fixtures["spoiled-git-object"].encode("utf-8"))
-        (folder / "no-git-on-path").mkdir()
-        return {"under-git": committed(project(folder / "under-git", fixtures, HERON)),
-                "unreadable": project(folder / "unreadable", fixtures, dict(HERON, **{"head-git-cannot-read": ".git/HEAD"})),
-                "under-none": project(folder / "under-none", fixtures, HERON), "spoiled": spoiled, "no-git-on-path": folder / "no-git-on-path"}
-    return shared.once("projects", build)
+    """Build each project on selection so a case consumes only its selected variants."""
+    def build(name):
+        folder = shared.folder / name
+        if name == "no-git-on-path":
+            folder.mkdir()
+            return folder
+        placed = dict(HERON)
+        if name == "unreadable":
+            placed["head-git-cannot-read"] = ".git/HEAD"
+        root = project(folder, fixtures, placed)
+        if name in ("under-git", "spoiled"):
+            committed(root)
+        if name == "spoiled":
+            oid = git(root, "rev-parse", "HEAD:specs/target.md")
+            obj = root / ".git" / "objects" / oid[:2] / oid[2:]
+            obj.chmod(0o666)
+            obj.write_bytes(fixtures["spoiled-git-object"].encode("utf-8"))
+        return root
+
+    return lambda name: shared.once(("project", name), lambda: build(name))
 
 
 def answered(opened, root, scratch, **given):
@@ -48,13 +55,15 @@ def answered(opened, root, scratch, **given):
 @pytest.fixture
 def under_git(shared, projects):
     """-> {target: places} each target gives over the project under git, with git at hand."""
-    return shared.once("under-git", lambda: {name: answered(shared.opened, projects["under-git"], shared.folder / ("index-" + name), **given)
+    return shared.once("under-git", lambda: {name: answered(shared.opened, projects("under-git"), shared.folder / ("index-" + name), **given)
                                              for name, given in TARGETS.items()})
 
 
-@pytest.mark.parametrize("name, case", [("under-git", search.GIT), ("unreadable", search.GIT), ("under-none", search.NONE_READ), ("spoiled", search.GIT)])
+@pytest.mark.parametrize("name, case", [("under-git", search.GIT), pytest.param("unreadable", search.GIT,
+    marks=pytest.mark.reads("search-heron-project.md", "head-git-cannot-read")), ("under-none", search.NONE_READ), pytest.param("spoiled",
+    search.GIT, marks=pytest.mark.reads("search-commits.md", "spoiled-git-object"))])
 def test_the_case_a_project_is_in_is_told_from_its_files(projects, name, case):
-    assert search.version_control(projects[name]) == case
+    assert search.version_control(projects(name)) == case
 
 
 @pytest.mark.action("--show-term-uses", "--show-citers")
@@ -67,41 +76,46 @@ def test_with_git_at_hand_each_target_answers_over_the_project_under_git(under_g
 @pytest.mark.action("--show-term-uses", "--show-citers")
 @pytest.mark.reports
 @pytest.mark.parametrize("name, hidden, said, unsaid", [
-    ("unreadable", False, ["git answered with a failure", "`git rev-parse --verify HEAD^{commit}`", "git answered: fatal:"], None),
+    pytest.param("unreadable", False, ["git answered with a failure", "`git rev-parse --verify HEAD^{commit}`", "git answered: fatal:"], None,
+        marks=pytest.mark.reads("search-heron-project.md", "head-git-cannot-read")),
     ("under-none", False, ["under no version control the search reads"], None),
     ("under-git", True, ["the project is under git and git is not installed"], "no version control"),
     ("under-none", True, ["under no version control the search reads"], None),
-    ("spoiled", False, ["git gave no content for a file the commit lists", "`git cat-file --batch`", "missing"], None),
+    pytest.param("spoiled", False, ["git gave no content for a file the commit lists", "`git cat-file --batch`", "missing"], None,
+        marks=pytest.mark.reads("search-commits.md", "spoiled-git-object")),
 ], ids=["git-cannot-read-the-repository", "under-no-version-control", "git-not-installed", "under-no-version-control-and-git-not-installed",
         "git-gives-no-content-for-a-file"])
 def test_a_search_of_the_committed_files_stops_saying_which_case_it_is_in_and_writes_nothing(projects, opened, work, monkeypatch, name, hidden, said, unsaid):
     if hidden:
-        monkeypatch.setenv("PATH", str(projects["no-git-on-path"]))
+        monkeypatch.setenv("PATH", str(projects("no-git-on-path")))
     with pytest.raises(search.CannotSearch) as stopped:
-        opened(projects[name], scratch=work / "index", target=search.COMMITTED_OPERATIVE)
+        opened(projects(name), scratch=work / "index", target=search.COMMITTED_OPERATIVE)
     assert all(words in str(stopped.value) for words in said) and not (unsaid and unsaid in str(stopped.value))
     if name == "spoiled":
-        assert git(projects[name], "rev-parse", "HEAD:specs/target.md") in str(stopped.value)
+        assert git(projects(name), "rev-parse", "HEAD:specs/target.md") in str(stopped.value)
     assert not (work / "index").exists()
 
 
 @pytest.mark.action("--show-term-uses", "--show-citers")
 @pytest.mark.passes
 @pytest.mark.parametrize("target", ["current", "working"])
-@pytest.mark.parametrize("name, hidden", [("unreadable", False), ("under-none", False), ("under-git", True), ("spoiled", False)],
+@pytest.mark.parametrize("name, hidden", [pytest.param("unreadable", False, marks=pytest.mark.reads("search-heron-project.md",
+    "head-git-cannot-read")), ("under-none", False), ("under-git", True), pytest.param("spoiled", False,
+    marks=pytest.mark.reads("search-commits.md", "spoiled-git-object"))],
                          ids=["git-cannot-read-the-repository", "under-no-version-control", "git-not-installed", "git-gives-no-content-for-a-file"])
 def test_a_search_of_every_other_target_answers_as_it_does_over_the_project_under_git(projects, under_git, opened, work, monkeypatch, name, hidden, target):
     if hidden:
-        monkeypatch.setenv("PATH", str(projects["no-git-on-path"]))
-    assert answered(opened, projects[name], work / "index", **TARGETS[target]) == under_git[target]
+        monkeypatch.setenv("PATH", str(projects("no-git-on-path")))
+    assert answered(opened, projects(name), work / "index", **TARGETS[target]) == under_git[target]
 
 
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.reports
-@pytest.mark.parametrize("name, said", [("under-none", "under no version control the search reads"), ("spoiled", "`git cat-file --batch`")],
+@pytest.mark.parametrize("name, said", [("under-none", "under no version control the search reads"), pytest.param("spoiled",
+    "`git cat-file --batch`", marks=pytest.mark.reads("search-commits.md", "spoiled-git-object"))],
                          ids=["under-no-version-control", "git-gives-no-content-for-a-file"])
 def test_the_entry_script_s_main_stops_with_the_words_of_a_search_it_cannot_answer_and_no_usage(projects, capsys, name, said):
-    assert ask(projects[name], "--show-term-uses", "heron", "--target", search.COMMITTED_OPERATIVE) == 1
+    assert ask(projects(name), "--show-term-uses", "heron", "--target", search.COMMITTED_OPERATIVE) == 1
     printed = capsys.readouterr().out
     assert said in printed and "usage:" not in printed
 
@@ -109,7 +123,7 @@ def test_the_entry_script_s_main_stops_with_the_words_of_a_search_it_cannot_answ
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.reports
 def test_denied_committed_launch_identifies_the_command(projects, opened, work, monkeypatch, operation):
-    root, scratch = projects["under-git"], work / "index"
+    root, scratch = projects("under-git"), work / "index"
     run = search.subprocess.run
     def deny(command, **kwargs):
         if command[:2] == ["git", operation]:

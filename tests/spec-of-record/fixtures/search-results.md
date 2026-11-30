@@ -244,7 +244,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-heron-9f08a0-e2a0f0af \
+        - **Result:** terms-heron-9f08a0-f8382795 \
           **Kind:** terms \
           **Query:** heron \
           **Target:** working-files \
@@ -253,7 +253,7 @@
 
           **Snapshot:** 2f509deed56230ca \
           **Operative Snapshot:** 7c1d0e94a3b25f68 \
-          **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `reeds`. The glossary gives the term no other name \
+          **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `heron`. The glossary gives the term no other name \
           **Completeness:** complete \
           **Places:**
             - `.ai/plans/design-specs/a-design.md § The Problem` line 5

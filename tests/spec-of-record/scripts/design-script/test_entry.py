@@ -5,11 +5,10 @@ import pytest
 
 from design_script_set import DESIGN, NAME, entry_run, project
 
-pytestmark = [pytest.mark.reads("design-script-designs.md", "ferry-design-holding-a-field-out-of-its-form", "code-design-drafted")]
-
 
 @pytest.mark.action("--check-design-form")
 @pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-holding-a-field-out-of-its-form")
 def test_entry_script_takes_a_flag_reaches_its_action_and_exits_as_it_says(fixtures, work):
     root = project(work, fixtures, {"ferry-design-holding-a-field-out-of-its-form": DESIGN})
     code, out = entry_run(root, "--check-design-form", DESIGN)
@@ -18,6 +17,7 @@ def test_entry_script_takes_a_flag_reaches_its_action_and_exits_as_it_says(fixtu
 
 @pytest.mark.action("--show-workstack")
 @pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "code-design-drafted")
 def test_implementation_skills_entry_script_reads_its_own_plans_folder(fixtures, work):
     root = project(work, fixtures, {"code-design-drafted": ".ai/plans/implement-specs/code-design.md"})
     code, out = entry_run(root, "--show-workstack", skill="implement-specs")
