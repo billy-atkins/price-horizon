@@ -352,3 +352,26 @@ def test_design_in_no_plans_folder_is_not_archived(fixtures, work, monkeypatch, 
     assert acted(monkeypatch, root, dd.archive_design, PLANS + "/archive/tide-tables-printed.md") == 1
     assert held(root) == before
     assert "it stands in no plans folder, so it is read as no design of the workstack and written by no action" in capsys.readouterr().out
+
+
+@pytest.mark.action("--show-workstack")
+@pytest.mark.passes
+@pytest.mark.parametrize("observations, drawn", [
+    pytest.param("observations-keeping-the-cafe-hours", "[in-progress, 1 open observation]",
+        marks=pytest.mark.reads("design-script-settled.md", "observations-keeping-the-cafe-hours")),
+    pytest.param(None, "[in-progress]"),
+])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
+def test_workstack_shows_beside_a_design_how_many_of_its_kept_observations_stand_open(fixtures, work, monkeypatch, capsys,
+                                                                                      observations, drawn):
+    root = workstack(work, fixtures, {"ferry-design-drafted": DESIGN})
+    if observations:
+        design = root / DESIGN
+        text = design.read_text(encoding="utf-8").rstrip("\n") + "\n\n" + fixtures[observations].rstrip("\n") + "\n"
+        design.write_text(text, encoding="utf-8", newline="\n")
+    assert acted(monkeypatch, root, dd.show_workstack, PLANS) == 0
+    lines = capsys.readouterr().out.split("\n")
+    assert "  %s %s" % (NAME, drawn) in lines and not any("observation" in l for l in lines if NAME not in l)

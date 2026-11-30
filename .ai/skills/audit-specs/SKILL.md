@@ -83,7 +83,7 @@ Each audit reads its unit against every rule that the sections in its Enforces c
 
 ### Directory summary currency
 
-This audit's reading is made as `specs/methodology/semantic-check-methods/directory-summary-currency.md § Directory Summary Currency` has it. This skill reads no code, so of what a directory's overview describes beyond the directory, the audit leaves the code aside. Of `specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views`, this audit reads the paragraph on a directory's `architecture.md`.
+This audit's reading is made as `specs/methodology/semantic-check-methods/directory-summary-currency.md § Directory Summary Currency` has it. This skill reads no code, so of what a directory's overview describes beyond the directory, the audit leaves the code aside. Of `specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views`, this audit reads the paragraphs on a directory's `architecture.md` and on a directory's `index.md` row.
 
 ### Where a rule lives
 
@@ -168,7 +168,7 @@ A run states the unit it covered and gives a verdict on it: current, current wit
 
 A report carries the warnings the script listed for its unit, under a heading of their own. Each warning is a rule the specs record as kept by nothing. A warning is listed, and is never a finding. A report also carries what was examined and declined: the candidate that had the shape of a defect and turned out not to be one, with the reason it failed the test. This record is neither padding nor optional. The expensive half of an audit is arriving at the judgment that something suspicious is correct. A report that keeps only the findings throws that half away, so the next run pays for it again and may reach the opposite answer. Declining a candidate in writing is also what makes an over-eager audit reviewable: a reader can check a rejection as easily as a finding.
 
-A report carries its review observations (`specs/methodology/glossary/glossary.md`) apart from its findings, under a heading of their own and uncounted: what the auditor noticed beyond the audits it ran. A run in a design's apply has the builder bring each to the user with its triage, as `specs/AGENTS.md § Design, Refactor, Refine § Who Decides` has it.
+A report carries its review observations (`specs/methodology/glossary/glossary.md`) apart from its findings and uncounted: what the auditor noticed beyond the audits it ran. They stand in the report's `## Review Observations` part, as `specs/methodology/working-files/main.md § A Check's Report` has an audit run's report hold them. A run in a design's apply has the builder's triage hold each as a finding of its own and sift it, as `specs/AGENTS.md § Design, Refactor, Refine § Who Decides` has a review observation sifted.
 
 Each run writes one file to `.ai/tmp/audit-specs/`, named for the unit and the date. A run clears any earlier report for the same unit. That earlier report is stale output, which a skill cleans as `specs/methodology/working-files/main.md § The Working Files` has it.
 

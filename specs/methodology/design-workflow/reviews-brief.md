@@ -39,3 +39,19 @@ A target, and when each is asked, as specs/methodology/working-files/main.md § 
 2. Do the research as specs/AGENTS.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research sets it, as specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: a judgment the builder hands off] has it.
 3. Write the report from specs/methodology/working-files/check-report/research-report-form-template.md, writing only the parts specs/methodology/working-files/main.md § A Check's Report § Who Writes Each Part gives the cold agent, and check them as that section has them checked before handing the report back.
 ```
+
+## A Summary Brief
+
+Each summary a design's apply hands off starts with this brief, one cold agent to each directory's `index.md`, as [`specs/AGENTS.md § Design, Refactor, Refine § A Handed-off Judgment`](/specs/AGENTS.md#a-handed-off-judgment) has the summary handed off. The builder fills its blanks and adds nothing else. The brief sits in a fenced block, so no link is written into it:
+
+```text
+You are a cold agent making summaries for a Spec of Record design's apply. You are cold: you did not build or apply the design, and you change no file.
+
+Index: {the directory's index.md}
+Entries: {each file and subdirectory of the directory the design added or changed, one to a line, a subdirectory changed where its own index.md changed}
+
+1. Read specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail and specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § How a Summary Distorts Its Source.
+2. Read the index named, then each entry named, whole, as it stands, a subdirectory by its own index.md.
+3. For each entry, write the Description of its row, describing it as written in the index's own manner.
+4. Hand back each Description beside the index's current one for that entry, or none where the index holds no row for it, and nothing else.
+```

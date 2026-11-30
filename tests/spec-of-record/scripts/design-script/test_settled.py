@@ -594,3 +594,158 @@ def test_earlier_round_can_disprove_its_own_finding_for_a_cause(fixtures, work, 
     root = settled(work, fixtures, "review-taken-up-its-settlement-naming-a-cause-not-held", design="ferry-design-drafted-after-its-first-round")
     assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 1
     assert "names " + FINDING + " in its Settles, a finding its change does not settle" in capsys.readouterr().out
+
+
+SIFTED, KEEPING = "review-taken-up-keeping-a-review-observation", "observations-keeping-the-cafe-hours"
+AUDIT, RUN = REPORTS + "/audit-specs/1.md", ".ai/tmp/audit-specs/ferry-guide-2026-01-01.md"
+
+
+def kept_in_the_design(work, fixtures, observations=None, settlement=None):
+    """-> the root of a project holding the guide, the design drafted with the Observations section given after its
+    other parts, and a review's report holding a review observation, its Settlement part the one given."""
+    root = settled(work, fixtures, SIFTED)
+    if observations:
+        design = root / DESIGN
+        text = design.read_text(encoding="utf-8").rstrip("\n") + "\n\n" + fixtures[observations].rstrip("\n") + "\n"
+        design.write_text(text, encoding="utf-8", newline="\n")
+    if settlement:
+        text = (root / REVIEW).read_text(encoding="utf-8")
+        text = text[:text.index("## Settlement\n")] + fixtures[settlement].rstrip("\n") + "\n"
+        (root / REVIEW).write_text(text, encoding="utf-8", newline="\n")
+    return root
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: settlements-justified]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.passes
+@pytest.mark.parametrize("observations, settlement", [
+    pytest.param(KEEPING, None, id="kept", marks=pytest.mark.reads("design-script-settled.md", KEEPING)),
+    pytest.param(None, "settlement-passing-the-observation-over", id="passed-over",
+        marks=pytest.mark.reads("design-script-settled.md", "settlement-passing-the-observation-over")),
+])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-settled.md", SIFTED)
+def test_review_observation_sifted_in_its_form_passes(fixtures, work, monkeypatch, capsys, observations, settlement):
+    root = kept_in_the_design(work, fixtures, observations, settlement)
+    before = held(root)
+    assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 0
+    assert "== check-settled-report %s\n0 problems" % REVIEW in capsys.readouterr().out and held(root) == before
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: settlements-justified]
+@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
+@pytest.mark.reports
+@pytest.mark.parametrize("action, heading", MET)
+@pytest.mark.parametrize("settlement, said", [
+    pytest.param(settlement, said, marks=pytest.mark.reads("design-script-settled.md", settlement))
+    for settlement, said in [
+        ("settlement-sifting-no-observation", ["Settlement cafe-hours-sifted holds no Sift, which its form requires where its Verdict is a review observation"]),
+        ("settlement-sifting-the-observation-on-an-authority", ["Settlement cafe-hours-sifted holds a Fix Authority, which its form gives it only "
+            "where its Verdict is other than dropped or a review observation, or is a review observation departing from a writer's mark"]),
+        ("settlement-keeping-the-observation-as-no-record", ["Settlement cafe-hours-sifted's Kept As names cafe-hours-unnoted, which is no record of the design's Observations",
+            "Settlement cafe-hours-sifted keeps Finding reviewer-1-quay-cafe-hours, but its Kept As names no record of the design's Observations whose Source names that Finding"]),
+        ("settlement-departing-to-an-observation-on-the-builders-authority", [KEPT + " holds Fix Authority the builder's, where Whose Fix It Is gives the user the call: its Verdict is review observation"]),
+    ]
+])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-settled.md", SIFTED, KEEPING)
+def test_review_observation_sifted_out_of_its_form_is_reported(fixtures, work, monkeypatch, capsys, action, heading, settlement, said):
+    root = kept_in_the_design(work, fixtures, KEEPING, settlement)
+    before = held(root)
+    assert acted(monkeypatch, root, action, REVIEW) == 1
+    out = capsys.readouterr().out
+    assert heading in out and all(s in out for s in said) and held(root) == before
+
+
+# @canon-spec specs/methodology/working-files/main.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+@pytest.mark.action("--check-design-form", "--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-settled.md", SIFTED, KEEPING)
+def test_observations_kept_in_their_form_pass_and_stand_last(fixtures, work, monkeypatch, capsys):
+    root = kept_in_the_design(work, fixtures, KEEPING)
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 0
+    assert "== check-design-form ferry-times-in-the-guide\n0 problems" in capsys.readouterr().out
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "plan-change"]) == 0
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    assert "- **Entry:** plan-change-2" in text and text.index("## Out of Scope") < text.index("## Observations")
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 0
+
+
+# @canon-spec specs/methodology/working-files/main.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+@pytest.mark.action("--check-design-form", "--log-entry")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-settled.md", SIFTED, "observations-out-of-their-form")
+def test_observations_out_of_their_form_are_reported_and_refuse_an_entry(fixtures, work, monkeypatch, capsys):
+    root = kept_in_the_design(work, fixtures, "observations-out-of-their-form")
+    before = held(root)
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 1
+    out = capsys.readouterr().out
+    assert all(s in out for s in [
+        "a kept observation leaves out Recommendation Reason, a field its type requires",
+        "kept observation fares-unlisted holds no Route, which its form requires where its Triage is folded in or handed on",
+        "kept observation fares-unlisted holds no User's Words, which its form requires where its Triage is other than open",
+        "kept observation quay-renamed has a Recommended Triage that is not one of open, ignored, folded in, handed on: fixed at once",
+        "kept observation gull-warning's Source names neither a Finding of a report standing in the design's folder"])
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "plan-change"]) == 1
+    out = capsys.readouterr().out
+    assert "== log-entry, not logged" in out and "[Name: kept-observations-in-their-form]" in out and held(root) == before
+
+
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-settled.md", KEEPING)
+def test_observations_are_left_out_of_the_designs_stamp(fixtures):
+    text = fixtures["ferry-design-drafted"].rstrip("\n") + "\n"
+    assert dd.content_hash(text + "\n" + fixtures[KEEPING].rstrip("\n") + "\n") == dd.content_hash(text)
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: audit-observations-carried]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.passes
+@pytest.mark.parametrize("triage, run", [
+    pytest.param("audit-triage-holding-the-runs-observation", "audit-run-noticing-the-cafe-hours",
+        marks=pytest.mark.reads("design-script-settled.md", "audit-triage-holding-the-runs-observation", "audit-run-noticing-the-cafe-hours")),
+    pytest.param("audit-report-finding-nothing", "audit-run-noticing-nothing",
+        marks=[pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing"),
+               pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")]),
+])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_audit_triage_holding_each_of_its_runs_observations_passes(fixtures, work, monkeypatch, capsys, triage, run):
+    root = settled(work, fixtures, triage, AUDIT, **{run: RUN})
+    assert acted(monkeypatch, root, dd.check_settled_report, AUDIT) == 0
+    assert "== check-settled-report %s\n0 problems" % AUDIT in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: audit-observations-carried]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.reports
+@pytest.mark.parametrize("triage, run, said", [
+    pytest.param("audit-report-finding-nothing", "audit-run-noticing-the-cafe-hours",
+        "the triage leaves out review observation cafe-hours-stale of %s, which it holds as a Finding of its own under its key" % RUN,
+        marks=[pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing"),
+               pytest.mark.reads("design-script-settled.md", "audit-run-noticing-the-cafe-hours")]),
+    pytest.param("audit-report-finding-nothing", "audit-run-writing-its-observations-as-notes",
+        "%s holds no Review Observations part, which every audit run's report holds, `none` where it noticed none" % RUN,
+        marks=[pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing"),
+               pytest.mark.reads("design-script-settled.md", "audit-run-writing-its-observations-as-notes")]),
+    pytest.param("audit-report-finding-nothing", "audit-run-writing-its-observations-as-prose",
+        "%s's Review Observations part holds neither `none` nor records in a Finding's form" % RUN,
+        marks=[pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing"),
+               pytest.mark.reads("design-script-settled.md", "audit-run-writing-its-observations-as-prose")]),
+    pytest.param("audit-triage-naming-no-run", "audit-run-noticing-nothing",
+        "the triage names in its Reads no report of the audit run it triages, one under .ai/tmp/audit-specs/",
+        marks=pytest.mark.reads("design-script-settled.md", "audit-triage-naming-no-run", "audit-run-noticing-nothing")),
+])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_audit_triage_leaving_out_its_runs_observations_is_reported(fixtures, work, monkeypatch, capsys, triage, run, said):
+    root = settled(work, fixtures, triage, AUDIT, **{run: RUN})
+    before = held(root)
+    assert acted(monkeypatch, root, dd.check_settled_report, AUDIT) == 1
+    assert said in capsys.readouterr().out and held(root) == before

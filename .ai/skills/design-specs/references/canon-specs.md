@@ -26,7 +26,7 @@ These are the steps a change to the canon owes beyond the Workflow of `.ai/skill
 
 **Keep the methodology's own files in sync.** Within `.ai/skills/design-specs/SKILL.md § Workflow § State each step as its outcome`, research each of these for what restates what the step changes, as `.ai/skills/design-specs/SKILL.md § Workflow § Synchronize whatever restates what you changed` has it researched, and name each in the step's What and in the Target as `specs/methodology/working-files/main.md § Design Plan Step § What a Step Rests On` has a What name an area. Within `.ai/skills/design-specs/SKILL.md § Workflow § Synchronize whatever restates what you changed`, keep them in sync:
 - the methodology's `architecture.md` and `specs/architecture.md`, per `specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views`;
-- `index.md`, per `specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`;
+- `index.md`, per `specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`, and each row describing a file or subdirectory a step changes, per `specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views`;
 - the tree `specs/methodology/scope/what-spec-of-record-governs.md § The Shape of the Scope` draws;
 - `specs/AGENTS.md § Writing specs` and the index it holds.
 
