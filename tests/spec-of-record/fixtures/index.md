@@ -5,6 +5,7 @@
 
 | File | Description |
 |---|---|
+| `mermaid-previews.md` | Raw Mermaid input and Markdown sources with successive blocks, a long heading, and an empty diagram selection |
 | `audit-abbreviations.md` | A leaflet naming the proving drawer in full or as PD; indexes of specs holding an application folder that names `ovens.md`; and oven files recording an abbreviation as DKO, as PD, or as D O with a space |
 | `audit-blank-line-table.md` | A bakery's index chain from the specifications down to a style folder holding `markdown.md`, and a section titled Blank Lines holding a Decision Table of where a blank line stands, once with its Input Values naming the nine elements and once naming a quote as well |
 | `audit-blank-lines.md` | Markdown files on a bakery: one with each group of lines, a title, a sentence, a sentence directly above its list and a block of two fields, set one blank line apart; one with a sentence directly under its title, one with a blank line between a sentence and the list it introduces, and one with a blank line between two fields |

@@ -24,13 +24,7 @@ project root (or pass --output-directory) if the default output location matters
 Markdown blockquote prefixes ("> ") are stripped, so a diagram quoted inside a
 design note renders the same as one checked into a spec.
 
-Output is named for where the diagram lives: the source path, flattened, then the
-headings above the block, e.g. docs/api/overview.md under "## Diagrams" and
-"### Request Flow" renders to docs_api_overview--diagrams--request-flow.png. A
-name built from the file's basename alone collided: files both called overview.md
-wrote to the same PNG, and rendering one deleted the other's output as stale. The
-document's level-1 title is left out, since it names the same thing the path
-already does.
+Each success reports its absolute PNG path. Earlier previews belong to the caller.
 """
 
 from __future__ import annotations
@@ -76,11 +70,6 @@ def extract_blocks(text: str) -> list[tuple[list[str], str]]:
     return found
 
 
-# Windows refuses these as a file name whatever the extension: CON.png cannot exist.
-RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(10)),
-            *(f"LPT{i}" for i in range(10))}
-
-
 def slug(text: str) -> str:
     """Lowercase ASCII letters, digits and single hyphens only, so a name is legal
     on every filesystem: no path separator or NUL (Linux), no colon (macOS Finder), none of
@@ -106,24 +95,40 @@ def source_prefix(path: Path) -> str:
     return PATH_SEP.join(slug(p) for p in parts)
 
 
-def output_names(prefix: str, blocks: list[tuple[list[str], str]]) -> list[str]:
-    """One PNG name per block, unique within the file. Blocks sharing a heading
-    lineage, or sitting under no heading at all, are told apart by position."""
-    stems = [SEP.join([prefix] + [slug(h) for h in lineage]) for lineage, _ in blocks]
-    total = {s: stems.count(s) for s in stems}
-    seen: dict[str, int] = {}
-    names = []
-    for s in stems:
-        if total[s] > 1:
-            seen[s] = seen.get(s, 0) + 1
-            s = f"{s}{SEP}{seen[s]}"
-        if len(s) > MAX_NAME:
-            digest = hashlib.sha1(s.encode()).hexdigest()[:8]
-            s = f"{s[:MAX_NAME - 10]}{SEP}{digest}"
-        if s.upper() in RESERVED:
-            s = f"{s}-diagram"
-        names.append(f"{s}.png")
-    return names
+def preview_stem(file, lineage):
+    path = None if file == "-" else Path(file).resolve()
+    source = None if path is None else os.path.normcase(str(path))
+    identity = json.dumps([source, lineage]).encode("ascii")
+    digest = hashlib.sha256(identity).hexdigest()[:16]
+    prefix = "stdin" if path is None else source_prefix(path)
+    readable = SEP.join([prefix, *(slug(heading) for heading in lineage)])
+    return f"{readable[:MAX_NAME - 40]}{SEP}{digest}"
+
+
+def publish(preview, directory, stem):
+    prefix = stem + "-"
+    numbers = []
+    for entry in directory.iterdir():
+        name = entry.name.lower()
+        if name.startswith(prefix) and name.endswith(".png"):
+            digits = name[len(prefix):-4]
+            if digits.isascii() and digits.isdecimal():
+                numbers.append(int(digits))
+    number = max(numbers, default=0) + 1
+    while True:
+        path = directory / f"{stem}-{number}.png"
+        try:
+            output = path.open("xb")
+        except FileExistsError:
+            number += 1
+            continue
+        try:
+            with output, preview.open("rb") as source:
+                shutil.copyfileobj(source, output)
+        except BaseException:
+            path.unlink(missing_ok=True)
+            raise
+        return path
 
 
 def render_local(code: str, out: Path) -> bool:
@@ -205,90 +210,64 @@ def render(code: str, out: Path) -> tuple[str | None, str]:
 
 
 def load(file):
-    """-> (blocks, prefix), or an exit status: the mermaid blocks FILE holds, or the
-    diagram stdin carries when FILE is -, and the prefix their renders are named with."""
+    """Read a raw diagram or the Mermaid blocks of a Markdown source."""
     if file == "-":
-        return [([], sys.stdin.read())], "stdin"
+        return [([], sys.stdin.read())]
     path = Path(file)
-    if not path.exists():
-        sys.stderr.write(f"no such file: {path}\n")
-        return 2
     text = path.read_text(encoding="utf-8")
-    blocks = extract_blocks(text) if reading.blocks(text) else [([], text)]
-    if not blocks:
-        sys.stderr.write("no ```mermaid blocks found\n")
-        return 1
-    return blocks, source_prefix(path)
+    if path.suffix.lower() in {".md", ".markdown", ".mdown", ".mkd"} or reading.blocks(text):
+        return extract_blocks(text)
+    return [([], text)]
 
 
 def list_diagrams(file) -> int:
-    loaded = load(file)
-    if isinstance(loaded, int):
-        return loaded
-    blocks, prefix = loaded
-    for i, ((lineage, code), name) in enumerate(zip(blocks, output_names(prefix, blocks)), 1):
+    for i, (lineage, code) in enumerate(load(file), 1):
         where = " > ".join(lineage) or "(no heading)"
-        print(f"{i}: {where}  ({len(code.splitlines())} lines)\n   -> {name}")
+        print(f"{i}: {where}  ({len(code.splitlines())} lines)")
     return 0
 
 
 def render_diagrams(file, block, out_dir) -> int:
-    loaded = load(file)
-    if isinstance(loaded, int):
-        return loaded
-    blocks, prefix = loaded
-    names = output_names(prefix, blocks)
-    if block is None:
-        wanted = list(enumerate(zip(blocks, names), 1))
-    elif 1 <= block <= len(blocks):
-        wanted = [(block, (blocks[block - 1], names[block - 1]))]
-    else:
+    blocks = load(file)
+    if block is not None and not 1 <= block <= len(blocks):
         sys.stderr.write(f"--block {block} out of range; the file has {len(blocks)}\n")
         return 2
 
-    out_dir = Path(out_dir)
+    directory = Path(out_dir).resolve()
+    status = 0
+    for i, (lineage, code) in enumerate(blocks, 1):
+        if block is not None and block != i:
+            continue
+        try:
+            directory.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=directory) as work:
+                preview = Path(work) / "preview.png"
+                via, reason = render(code, preview)
+                if not via:
+                    message = "DOES NOT PARSE" if reason == "invalid" else "NOT CHECKED, no renderer reachable"
+                    print(f"block {i} {message}", file=sys.stderr)
+                    status = 1
+                    continue
+                path = publish(preview, directory, preview_stem(file, lineage))
+            print(f"rendered block {i} via {via}\n  {path}")
+        except OSError as error:
+            print(f"block {i}: {error}", file=sys.stderr)
+            status = 1
+    return status
 
-    # Clear this source's previous renders before writing new ones. Without this a
-    # block that has since been deleted leaves its PNG behind, and the next reader
-    # has no way to tell a current diagram from one that no longer exists anywhere.
-    # Matching on the full flattened path, never the basename, is what keeps this
-    # from deleting another file's renders.
-    out_dir.mkdir(parents=True, exist_ok=True)
-    for old in list(out_dir.glob(f"{prefix}.png")) + list(out_dir.glob(f"{prefix}{SEP}*.png")):
-        old.unlink(missing_ok=True)
 
-    invalid, unreachable = 0, 0
-    for i, ((_, code), name) in wanted:
-        out = out_dir / name
-        via, reason = render(code, out)
-        if via:
-            print(f"rendered block {i} via {via}\n  {out.resolve()}")
-        elif reason == "invalid":
-            print(f"block {i} DOES NOT PARSE ({name})")
-            invalid += 1
-        else:
-            print(f"block {i} NOT CHECKED, no renderer reachable ({name})")
-            unreachable += 1
-
-    if invalid:
-        print(f"\n{invalid} diagram(s) failed to parse. Fix the source; see the errors above.")
-    if unreachable:
-        print(
-            f"\n{unreachable} diagram(s) could not be rendered because no renderer was "
-            "reachable. This says nothing about whether they are correct: they are "
-            "unverified, not wrong. Do not describe them as checked."
-        )
-    return 1 if (invalid or unreachable) else 0
+FLAGS = (
+    ("--list-diagrams", "list selectable Mermaid blocks without rendering"),
+    ("--render-diagrams", "render Mermaid blocks to numbered PNG files"),
+)
 
 
 def main() -> int:
     # each action is a flag
     ap = argparse.ArgumentParser(description="Render Mermaid diagrams to PNG.", allow_abbrev=False)
-    ap.add_argument("--render-diagrams", metavar="FILE", action="append",
-                    help="render every mermaid block in FILE, a markdown or .mmd file, to PNG; - reads one diagram "
-                         "from stdin; repeat it for more files")
-    ap.add_argument("--list-diagrams", metavar="FILE", action="append",
-                    help="list FILE's mermaid blocks and the name each renders to, without rendering; repeat it for more files")
+    for flag, description in FLAGS:
+        ap.add_argument(flag, metavar="FILE", action="append",
+                        help=f"{description}; - reads stdin; repeat for multiple files")
     ap.add_argument("--block", type=int, metavar="N",
                     help="with a single --render-diagrams, render only block N, 1-based, as --list-diagrams numbers them")
     ap.add_argument("--output-directory", metavar="DIR", default=str(DEFAULT_OUT_DIR), help="the directory renders are written to")
@@ -304,10 +283,14 @@ def main() -> int:
         sys.stderr.write("stdin can be read by one action per run\n")
         return 2
     status = 0
-    for file in lists:
-        status = max(status, list_diagrams(file))
-    for file in renders:
-        status = max(status, render_diagrams(file, args.block, args.output_directory))
+    for action, files in ((list_diagrams, lists), (render_diagrams, renders)):
+        for file in files:
+            try:
+                result = action(file) if action is list_diagrams else action(file, args.block, args.output_directory)
+            except (OSError, UnicodeError) as error:
+                print(error, file=sys.stderr)
+                result = 2
+            status = max(status, result)
     return status
 
 
