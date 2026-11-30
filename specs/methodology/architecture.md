@@ -71,7 +71,7 @@ The Record Form gives the form of an open question, which [`specs/methodology/sp
 - what a name in a design's Depends On Designs means, read from the plans folders as they stand: a blocked design waiting at its agreed goals and frame, and a design naming a finished or gone design freed by an act on itself and, its goals agreed, reassessed;
 - how a design changing a working file's form keeps its own files in the form in force until its apply lands the new form;
 - how a design changing the process runs under the process it writes;
-- how a finding after the approval is settled: a tactical fix made in place and proved by the builder's passes, and every other fix sending the design back;
+- how a finding after the approval is settled: the user’s disposition of existing findings, work handed on, and the conditions for fixing the writing in place or sending the design back;
 - what becomes of each uncommitted change in a design's project, at each event of the design's work;
 - how a design sent back keeps its changes, and how a design applies meanwhile, those changes stashed.
 

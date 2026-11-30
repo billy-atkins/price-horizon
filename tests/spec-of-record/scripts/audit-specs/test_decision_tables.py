@@ -60,7 +60,7 @@ def test_a_table_of_another_hit_policy_with_no_why_is_reported(fixtures):
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
-@pytest.mark.action("--check-scope")
+@pytest.mark.action("--list-candidates")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-decision-tables.md", "watering-by-questions")
 def test_conditions_asked_as_questions_are_not_listed_for_reading(fixtures):
@@ -69,7 +69,7 @@ def test_conditions_asked_as_questions_are_not_listed_for_reading(fixtures):
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
-@pytest.mark.action("--check-scope")
+@pytest.mark.action("--list-candidates")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-decision-tables.md", "watering-need")
 def test_conditions_of_words_only_the_table_names_are_listed_for_reading(fixtures):
@@ -90,17 +90,6 @@ def table_of(text):
             return values, rows, [c.strip() for c in values["Conditions"].split(",")]
 
 
-WATER = [{"soil": 'not("clay")', "season": "winter", "water": "light"},
-         {"soil": 'not("clay")', "season": "summer", "water": "heavy"}]
-MOST = [{"soil": "sand", "season": "-", "water": "heavy"},
-        {"soil": "-", "season": "summer", "water": "light"},
-        {"soil": "-", "season": "-", "water": "little"}]
-TASKS = [{"soil": "clay", "season": "-", "task": "aerate"}, {"soil": "-", "season": "winter", "task": "mulch"}]
-SAME = [{"soil": "clay", "season": "-", "task": "aerate"}, {"soil": "-", "season": "winter", "task": "aerate"}]
-LITRES = [{"soil": "clay", "season": "-", "litres": "2"}, {"soil": "-", "season": "winter", "litres": "3"}]
-SOIL_SEASON = ["soil", "season"]
-
-
 def outcome_of(decided, outputs):
     """-> a decided outcome as the test compares it: None for null, a list of outcomes for every matched row, or one."""
     read = lambda row: tuple(row[o] for o in outputs)
@@ -112,65 +101,51 @@ def outcome_of(decided, outputs):
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
-@pytest.mark.parametrize("values, rows, given, outcome", [
-    # under Unique, a row testing by not(...) decides the case it matches
-    ({}, WATER, {"soil": "sand", "season": "winter"}, ("light",)),
-    # a case no row matches takes the Default Output
-    ({"Default Output": "little"}, WATER, {"soil": "clay", "season": "summer"}, ("little",)),
-    # under Any, the one outcome the matched rows share
-    ({"Hit Policy": "Any"}, SAME, {"soil": "clay", "season": "winter"}, ("aerate",)),
-    # under Priority, the matched row whose outcome stands first in the Output Values
-    ({"Hit Policy": "Priority", "Output Values": 'water: "heavy", "light", "little"'}, MOST, {"soil": "clay", "season": "summer"}, ("light",)),
-    # under First, the first matched row in the table's order
-    ({"Hit Policy": "First"}, MOST, {"soil": "sand", "season": "summer"}, ("heavy",)),
-    # under Rule order, every matched row in the table's order
-    ({"Hit Policy": "Rule order"}, MOST, {"soil": "sand", "season": "summer"}, [("heavy",), ("light",), ("little",)]),
-    # under Output order, every matched row in the order of the Output Values
-    ({"Hit Policy": "Output order", "Output Values": 'water: "little", "light", "heavy"'}, MOST, {"soil": "sand", "season": "summer"},
-     [("little",), ("light",), ("heavy",)]),
-    # under Collect, every matched row, and null where no row applies
-    ({"Hit Policy": "Collect", "Order": "any"}, TASKS, {"soil": "clay", "season": "winter"}, [("aerate",), ("mulch",)]),
-    ({"Hit Policy": "Collect", "Order": "any"}, TASKS, {"soil": "sand", "season": "summer"}, None),
+@pytest.mark.parametrize("key, given, expected", [
+    pytest.param(key, given, expected, marks=pytest.mark.reads("audit-constructs-decision-tables.md", key))
+    for key, given, expected in [
+        ("watering-unique", {"soil": "sand", "season": "winter"}, ("light",)),
+        ("watering-default", {"soil": "clay", "season": "summer"}, ("little",)),
+        ("shared-task", {"soil": "clay", "season": "winter"}, ("aerate",)),
+        ("watering-priority", {"soil": "clay", "season": "summer"}, ("light",)),
+        ("watering-first", {"soil": "sand", "season": "summer"}, ("heavy",)),
+        ("watering-rule-order", {"soil": "sand", "season": "summer"}, [("heavy",), ("light",), ("little",)]),
+        ("watering-output-order", {"soil": "sand", "season": "summer"}, [("little",), ("light",), ("heavy",)]),
+        ("bed-tasks", {"soil": "clay", "season": "winter"}, [("aerate",), ("mulch",)]),
+        ("bed-tasks", {"soil": "sand", "season": "summer"}, None),
+        ("frost-tasks", {"frost?": True}, ("cover",)),
+        ("frost-tasks", {"frost?": False}, ("water",)),
+        ("rainfall-shortfall", {"rainfall": 10, "weekly need": 25}, ("the shortfall",)),
+        ("rainfall-shortfall", {"rainfall": 30, "weekly need": 25}, ("none",)),
+    ]
 ])
-def test_a_table_run_at_run_time_decides_as_written(values, rows, given, outcome):
-    outputs = [c for c in rows[0] if c not in SOIL_SEASON]
-    assert outcome_of(constructs.evaluate(values, rows, SOIL_SEASON, outputs, given), outputs) == outcome
+def test_a_table_decides_as_written(fixtures, key, given, expected):
+    values, rows, conditions = table_of(fixtures[key])
+    outputs = [column for column in rows[0] if column not in conditions]
+    assert outcome_of(constructs.evaluate(values, rows, conditions, outputs, given), outputs) == expected
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
-@pytest.mark.parametrize("policy, outcome", [("Collect sum", 5), ("Collect count", 2), ("Collect min", 2), ("Collect max", 3)])
-def test_an_aggregating_collect_gives_its_aggregate_of_the_matched_rows(policy, outcome):
-    given = {"soil": "clay", "season": "winter"}
-    assert constructs.evaluate({"Hit Policy": policy}, LITRES, SOIL_SEASON, ["litres"], given) == outcome
+@pytest.mark.parametrize("key, expected", [
+    pytest.param(key, expected, marks=pytest.mark.reads("audit-constructs-decision-tables.md", key))
+    for key, expected in [("litres-sum", 5), ("litres-count", 2), ("litres-min", 2), ("litres-max", 3)]
+])
+def test_aggregating_collect(fixtures, key, expected):
+    values, rows, conditions = table_of(fixtures[key])
+    assert constructs.evaluate(values, rows, conditions, ["litres"], {"soil": "clay", "season": "winter"}) == expected
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
-@pytest.mark.parametrize("nullable, outcome", [({"soil"}, [TASKS[1]]), (set(), constructs.NULL)])
-def test_an_absent_fact_meets_any_only_where_its_values_hold_null(nullable, outcome):
-    given = {"soil": constructs.NULL, "season": "winter"}
-    assert constructs.evaluate({"Hit Policy": "Collect"}, TASKS, SOIL_SEASON, ["task"], given, nullable) == outcome
-
-
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
-@pytest.mark.action("--check-scope")
-@pytest.mark.passes
-@pytest.mark.parametrize("frost, task", [(True, "cover"), (False, "water")])
-def test_a_question_column_is_matched_by_a_yes_or_no_given(frost, task):
-    rows = [{"frost?": "true", "task": "cover"}, {"frost?": "false", "task": "water"}]
-    assert constructs.evaluate({}, rows, ["frost?"], ["task"], {"frost?": frost})["task"] == task
-
-
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
-@pytest.mark.action("--check-scope")
-@pytest.mark.passes
-@pytest.mark.parametrize("rainfall, water", [(10, "the shortfall"), (30, "none")])
-def test_a_cell_naming_a_fact_is_read_against_that_fact(rainfall, water):
-    rows = [{"rainfall": "< weekly need", "water": "the shortfall"}, {"rainfall": ">= weekly need", "water": "none"}]
-    assert constructs.evaluate({}, rows, ["rainfall"], ["water"], {"rainfall": rainfall, "weekly need": 25})["water"] == water
+@pytest.mark.reads("audit-constructs-decision-tables.md", "bed-tasks")
+@pytest.mark.parametrize("nullable, expected", [({"soil"}, [("mulch",)]), (set(), None)])
+def test_an_absent_fact_meets_any_only_where_its_values_hold_null(fixtures, nullable, expected):
+    values, rows, conditions = table_of(fixtures["bed-tasks"])
+    decided = constructs.evaluate(values, rows, conditions, ["task"], {"soil": constructs.NULL, "season": "winter"}, nullable)
+    assert outcome_of(decided, ["task"]) == expected
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
@@ -186,17 +161,21 @@ def test_a_case_two_unique_rows_match_is_reported_not_settled_by_order(fixtures)
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
-def test_two_rows_giving_different_outcomes_under_any_are_reported():
+@pytest.mark.reads("audit-constructs-decision-tables.md", "conflicting-tasks")
+def test_two_rows_giving_different_outcomes_under_any_are_reported(fixtures):
+    values, rows, conditions = table_of(fixtures["conflicting-tasks"])
     with pytest.raises(constructs.Overlapping):
-        constructs.evaluate({"Hit Policy": "Any"}, TASKS, SOIL_SEASON, ["task"], {"soil": "clay", "season": "winter"})
+        constructs.evaluate(values, rows, conditions, ["task"], {"soil": "clay", "season": "winter"})
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
-def test_a_case_no_row_decides_under_a_single_hit_policy_is_reported():
+@pytest.mark.reads("audit-constructs-decision-tables.md", "watering-unique")
+def test_a_case_no_row_decides_under_a_single_hit_policy_is_reported(fixtures):
+    values, rows, conditions = table_of(fixtures["watering-unique"])
     with pytest.raises(constructs.Undecided):
-        constructs.evaluate({}, WATER, SOIL_SEASON, ["water"], {"soil": "clay", "season": "summer"})
+        constructs.evaluate(values, rows, conditions, ["water"], {"soil": "clay", "season": "summer"})
 
 
 # @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines

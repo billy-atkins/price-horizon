@@ -45,9 +45,11 @@ def test_named_design_whose_status_is_no_state_blocks_the_design_naming_it(fixtu
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
-@pytest.mark.action("--free-design", "--stamp-validation")
 @pytest.mark.reports
-@pytest.mark.parametrize("action", [dd.free_design, dd.stamp_validation])
+@pytest.mark.parametrize("action", [
+    pytest.param(dd.free_design, marks=pytest.mark.action("--free-design")),
+    pytest.param(dd.stamp_validation, marks=pytest.mark.action("--stamp-validation")),
+])
 @pytest.mark.parametrize("key, shown", OWN)
 def test_design_whose_status_is_no_state_is_written_by_no_action(fixtures, work, monkeypatch, capsys, action, key, shown):
     root = workstack(work, fixtures, {key: DESIGN})

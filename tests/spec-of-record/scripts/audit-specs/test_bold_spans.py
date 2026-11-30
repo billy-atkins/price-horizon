@@ -28,7 +28,7 @@ def test_bold_opening_lines_passes(fixtures):
     for key, rule, message in [
         ("bold-in-a-line-middle", spec_checks.EMPHASIS, "bold outside a line's opening: **dark**"),
         ("bold-field-after-an-asterisk-marker", spec_checks.FIELDS, "a field not in its form, its key in bold, then a space, any list marker a hyphen: **Oven:** Deck"),
-        ("bold-opening-closing-on-a-word", spec_checks.BOLD_LEAD_INS, "bold opening a line closes on neither a colon nor a period: **Fresh bread**"),
+        ("bold-opening-closing-on-a-word", spec_checks.BOLD_LEAD_INS, "bold opening a line must close on a colon, period or question mark: **Fresh bread**"),
         ("bold-prose-with-an-em-dash", spec_checks.CLEAR_PROSE, "an em dash or an en dash, where a sentence takes a period, a comma, a colon or parentheses"),
         ("bold-italic-lead-in", spec_checks.EMPHASIS, "bold italic or underscore bold"),
         ("bold-in-underscores", spec_checks.EMPHASIS, "bold italic or underscore bold"),

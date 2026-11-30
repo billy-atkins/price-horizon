@@ -320,3 +320,266 @@
       | - | winter | mulch |
       | sand | summer | water deeply |
       ```
+
+  - **Fixture:** watering-unique \
+    **Holds:** a Unique watering table with no default \
+    **Snippet:**
+
+      ```markdown
+      ## Garden Decisions
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** soil, season \
+      **Hit Policy:** Unique
+
+      | soil | season | water |
+      |---|---|---|
+      | not("clay") | winter | light |
+      | not("clay") | summer | heavy |
+      ```
+
+  - **Fixture:** watering-default \
+    **Holds:** a Unique watering table with a default for uncovered inputs \
+    **Snippet:**
+
+      ```markdown
+      ## Garden Decisions
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** soil, season \
+      **Hit Policy:** Unique \
+      **Default Output:** little
+
+      | soil | season | water |
+      |---|---|---|
+      | not("clay") | winter | light |
+      | not("clay") | summer | heavy |
+      ```
+
+  - **Fixture:** shared-task \
+    **Holds:** an Any table whose overlapping rules give the same task \
+    **Snippet:**
+
+      ```markdown
+      ## Garden Decisions
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** soil, season \
+      **Hit Policy:** Any
+
+      | soil | season | task |
+      |---|---|---|
+      | clay | - | aerate |
+      | - | winter | aerate |
+      ```
+
+  - **Fixture:** watering-priority \
+    **Holds:** a garden decision table using Priority and the columns soil, season, water \
+    **Snippet:**
+
+      ```markdown
+      ## Garden Decisions
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** soil, season \
+      **Hit Policy:** Priority \
+      **Output Values:** water: "heavy", "light", "little"
+
+      | soil | season | water |
+      |---|---|---|
+      | sand | - | heavy |
+      | - | summer | light |
+      | - | - | little |
+      ```
+
+  - **Fixture:** watering-first \
+    **Holds:** a garden decision table using First and the columns soil, season, water \
+    **Snippet:**
+
+      ```markdown
+      ## Garden Decisions
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** soil, season \
+      **Hit Policy:** First
+
+      | soil | season | water |
+      |---|---|---|
+      | sand | - | heavy |
+      | - | summer | light |
+      | - | - | little |
+      ```
+
+  - **Fixture:** watering-rule-order \
+    **Holds:** a garden decision table using Rule order and the columns soil, season, water \
+    **Snippet:**
+
+      ```markdown
+      ## Garden Decisions
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** soil, season \
+      **Hit Policy:** Rule order
+
+      | soil | season | water |
+      |---|---|---|
+      | sand | - | heavy |
+      | - | summer | light |
+      | - | - | little |
+      ```
+
+  - **Fixture:** watering-output-order \
+    **Holds:** a garden decision table using Output order and the columns soil, season, water \
+    **Snippet:**
+
+      ```markdown
+      ## Garden Decisions
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** soil, season \
+      **Hit Policy:** Output order \
+      **Output Values:** water: "little", "light", "heavy"
+
+      | soil | season | water |
+      |---|---|---|
+      | sand | - | heavy |
+      | - | summer | light |
+      | - | - | little |
+      ```
+
+  - **Fixture:** bed-tasks \
+    **Holds:** a garden decision table using Collect and the columns soil, season, task \
+    **Snippet:**
+
+      ```markdown
+      ## Garden Decisions
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** soil, season \
+      **Hit Policy:** Collect \
+      **Order:** any
+
+      | soil | season | task |
+      |---|---|---|
+      | clay | - | aerate |
+      | - | winter | mulch |
+      ```
+
+  - **Fixture:** conflicting-tasks \
+    **Holds:** an Any table whose overlapping rules give different tasks \
+    **Snippet:**
+
+      ```markdown
+      ## Garden Decisions
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** soil, season \
+      **Hit Policy:** Any
+
+      | soil | season | task |
+      |---|---|---|
+      | clay | - | aerate |
+      | - | winter | mulch |
+      ```
+
+  - **Fixture:** frost-tasks \
+    **Holds:** a garden decision table using Unique and the columns frost?, task \
+    **Snippet:**
+
+      ```markdown
+      ## Garden Decisions
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** frost? \
+      **Hit Policy:** Unique
+
+      | frost? | task |
+      |---|---|
+      | true | cover |
+      | false | water |
+      ```
+
+  - **Fixture:** rainfall-shortfall \
+    **Holds:** a garden decision table using Unique and the columns rainfall, water \
+    **Snippet:**
+
+      ```markdown
+      ## Garden Decisions
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** rainfall \
+      **Hit Policy:** Unique
+
+      | rainfall | water |
+      |---|---|
+      | < weekly need | the shortfall |
+      | >= weekly need | none |
+      ```
+
+  - **Fixture:** litres-sum \
+    **Holds:** a garden decision table using Collect sum and the columns soil, season, litres \
+    **Snippet:**
+
+      ```markdown
+      ## Garden Decisions
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** soil, season \
+      **Hit Policy:** Collect sum
+
+      | soil | season | litres |
+      |---|---|---|
+      | clay | - | 2 |
+      | - | winter | 3 |
+      ```
+
+  - **Fixture:** litres-count \
+    **Holds:** a garden decision table using Collect count and the columns soil, season, litres \
+    **Snippet:**
+
+      ```markdown
+      ## Garden Decisions
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** soil, season \
+      **Hit Policy:** Collect count
+
+      | soil | season | litres |
+      |---|---|---|
+      | clay | - | 2 |
+      | - | winter | 3 |
+      ```
+
+  - **Fixture:** litres-min \
+    **Holds:** a garden decision table using Collect min and the columns soil, season, litres \
+    **Snippet:**
+
+      ```markdown
+      ## Garden Decisions
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** soil, season \
+      **Hit Policy:** Collect min
+
+      | soil | season | litres |
+      |---|---|---|
+      | clay | - | 2 |
+      | - | winter | 3 |
+      ```
+
+  - **Fixture:** litres-max \
+    **Holds:** a garden decision table using Collect max and the columns soil, season, litres \
+    **Snippet:**
+
+      ```markdown
+      ## Garden Decisions
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** soil, season \
+      **Hit Policy:** Collect max
+
+      | soil | season | litres |
+      |---|---|---|
+      | clay | - | 2 |
+      | - | winter | 3 |
+      ```
