@@ -15,15 +15,15 @@ description: Author or edit a Mermaid diagram. Use when adding a diagram to a do
 
 **Give it its caption and its sources, and cite it from each source.** Per `specs/methodology/modeling-constructs.md § Diagrams`. Add the citation back in the same change. `.ai/skills/audit-specs/scripts/audit-specs.py` checks both.
 
-**Render it and look at it.** Rendering is required. Hand-tracing Mermaid grammar catches parse errors and nothing else. A layout defect survives hand-tracing and shows on the first render. Run this skill's `scripts/author-mermaid-diagram.py` from the project root, then read the PNG it writes:
+**Render it and look at it.** Rendering is required. Hand-tracing Mermaid grammar catches parse errors and nothing else. A layout defect survives hand-tracing and shows on the first render. Run this skill's `scripts/author-mermaid-diagram.py` from the project root, then open each exact PNG path it reports. For design work, pass the active design’s scratch directory, as `specs/methodology/working-files/main.md § The Working Files` places script output there.
 
-    python <skill-dir>/scripts/author-mermaid-diagram.py --render-diagrams path/to/file.md            # every block
-    python <skill-dir>/scripts/author-mermaid-diagram.py --list-diagrams path/to/file.md              # what blocks exist, and the name each renders to
-    python <skill-dir>/scripts/author-mermaid-diagram.py --render-diagrams path/to/file.md --block 2  # one block, by the number --list-diagrams shows
+    python <skill-dir>/scripts/author-mermaid-diagram.py --render-diagrams path/to/file.md --output-directory .ai/tmp/<owning-skill>/<design>/scratch/
+    python <skill-dir>/scripts/author-mermaid-diagram.py --list-diagrams path/to/file.md              # list selectable block numbers
+    python <skill-dir>/scripts/author-mermaid-diagram.py --render-diagrams path/to/file.md --block 2 --output-directory .ai/tmp/<owning-skill>/<design>/scratch/  # one block, by the number --list-diagrams shows
 
 The script strips markdown blockquote prefixes, so a diagram drafted inside a quoted design note renders the same as one already checked in. It uses a local `mmdc` when one is on PATH, and falls back to rendering over the network otherwise. It reports which it used. If neither works, say so plainly rather than implying the diagram is verified.
 
-Each render is named for where its diagram lives. The name is the source path as given from the project root, with its folders joined by `_`, then the headings above the block, joined by `--`. See example `§ Workflow § Example of naming a diagram render`. Hyphens only ever appear inside a name, never between folders, so `a/b-c.md` and `a-b/c.md` cannot collide. Names use only lowercase ASCII letters, digits and hyphens, so they are legal on Windows, macOS and Linux. Because they are lowercase, no two names can differ only in case, which Windows and macOS would treat as the same file. Rendering a file clears that file's earlier renders and no other file's. That is why the root matters. See example `§ Workflow § Example of colliding diagram render names`.
+The filename combines a readable source path and heading lineage with a short source identifier. Every successful render creates a new PNG with a numeric suffix, beginning at 1 for that stem in the destination directory. The requester owns cleanup. Archiving the design removes its scratch directory. Standalone callers can choose a directory or use the default `.ai/tmp/author-mermaid-diagram/`. See example `§ Workflow § Example of naming a diagram render` and example `§ Workflow § Example of colliding diagram render names`.
 
 Then judge what only the render shows, as `specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency` has it judged. `§ Layout traps` says how to fix what the render shows.
 
@@ -34,11 +34,11 @@ Then judge what only the render shows, as `specs/methodology/semantic-check-meth
 **Records:**
   - **Name:** naming-a-diagram-render \
     **Purpose:** Example to follow \
-    **Expected Behavior:** Combine the path from the project root with the heading lineage.
+    **Expected Behavior:** Open the exact numbered path reported for each preview.
 
 #### Specimen
 
-So a diagram in `docs/api/overview.md` under `## Diagrams` and `### Request Flow` renders to `docs_api_overview--diagrams--request-flow.png`.
+Two renders of the same Request Flow block in an empty directory have the same citation-derived stem. Their names end in `-1.png` and `-2.png`. Both remain available for comparison.
 
 ### Example of colliding diagram render names
 
