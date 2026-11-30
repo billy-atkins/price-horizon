@@ -18,6 +18,7 @@ def setup_script():
 @pytest.fixture
 def prepared(monkeypatch):
     setup = setup_script()
+    monkeypatch.setattr(setup, "local_diagram", lambda root, directory: "rendered a local PNG")
     monkeypatch.setattr(setup, "offline_search", lambda root, directory: "verified offline")
     monkeypatch.setattr(setup, "test_collection", lambda root, directory: "120 tests collected")
     monkeypatch.setattr(setup, "windows_paths", lambda directory: "usable")
@@ -32,6 +33,7 @@ def test_verified_workspace_reports_observed_git_version_and_interpreter(prepare
     assert prepared.main(["--check-workspace"], work) == 0
     report = capsys.readouterr().out
     assert "git version 2.test" in report and prepared.sys.executable in report
+    assert "rendered a local PNG" in report
     assert "verified offline" in report and "120 tests collected" in report and "Workspace ready." in report
 
 
@@ -54,6 +56,18 @@ def test_unsupported_python_blocks_probes(prepared, work, capsys, monkeypatch):
     monkeypatch.setattr(prepared.sys, "version_info", (3, 9))
     assert prepared.main(["--check-workspace"], work) == 1
     assert "Python 3.10 or later" in capsys.readouterr().out
+
+
+@pytest.mark.action("--check-workspace")
+@pytest.mark.reports
+def test_unusable_mermaid_blocks_readiness(prepared, work, capsys, monkeypatch):
+    def broken(root, directory):
+        raise RuntimeError("browser launch failed")
+    monkeypatch.setattr(prepared, "local_diagram", broken)
+    assert prepared.main(["--check-workspace"], work) == 1
+    output = capsys.readouterr().out
+    assert "browser launch failed" in output and "npm install -g @mermaid-js/mermaid-cli" in output
+    assert "Workspace ready." not in output
 
 
 def test_collection_preserves_prior_runner_evidence(work, monkeypatch):

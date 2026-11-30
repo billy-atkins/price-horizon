@@ -155,7 +155,7 @@ Work the apply in the order `specs/methodology/design-workflow/order-of-a-design
 
 ## Search for the fact before drafting the sentence
 
-Not after. Not during review. Search before, because once a well-formed paragraph exists, the instinct is to place it rather than delete it. A second home for a fact is nearly invisible afterward. Both copies read correctly, and they diverge later when one is edited.
+Search before drafting. Once a paragraph is written, an editor is more likely to look for a place to keep it and overlook an existing home for the same fact. Both copies can read correctly until one is edited.
 
 The search is cheap and mechanical, and it is research, handed off as `§ Workflow § Find the fact's existing home` has it. Take the fact's distinctive nouns as Searches by terms, and the fact stated in a sentence as a Search by meaning, which finds it where other words say it, and a cold agent runs them and assesses each place they give. If an assessment finds a document already covering the subject, read it before writing anything, even when you are confident it says something different.
 
