@@ -1,9 +1,16 @@
 ---
 name: setup-spec-of-record
-description: Prepare or repair a Spec of Record workspace for local search and the required tests. Use for first-time workspace setup, missing prerequisites, or Windows long-path setup.
+description: Prepare or repair a Spec of Record workspace for local diagram rendering, offline search and the required tests. Use for first-time workspace setup, missing prerequisites, or Windows long-path setup.
 ---
 
 # Set up a Spec of Record workspace
+
+## Workspace prerequisites
+
+- Python 3.10 or later and Git.
+- Node.js and npm for the Mermaid CLI package `@mermaid-js/mermaid-cli`. Install it with `npm install -g @mermaid-js/mermaid-cli`. Its `mmdc` executable must be on PATH and able to launch its local browser. `--check-workspace` verifies both by rendering a PNG.
+- The Python search packages, SQLite capabilities and local model listed by `python -B .ai/skills/search-spec-of-record-scope/scripts/search-spec-of-record-scope.py --check-requirements`. The inventory gives the install or repair command for each missing requirement.
+- pytest from the release series registered in `specs/methodology/external-references.md § External References [Name: pytest]`. The workspace check reports the required version and installation command if the installed version is unsuitable.
 
 ## Workflow
 
@@ -13,7 +20,7 @@ Work from the checkout the user wants to prepare. Find an installed Python 3 int
 
 ### Check the workspace
 
-Run the following with the selected Python. The command reports its executable, actual Git version, search dependencies, offline search result and required test collection. On Windows it also writes, closes and reopens a long path in this workspace. Collection uses separate scratch so a previous test report remains available. The required test runner is the release adopted by `specs/methodology/external-references.md § External References [Name: pytest]`.
+Run the following with the selected Python to verify `§ Workspace prerequisites`. The command reports its executable, actual Git version, a local Mermaid render, search dependencies, offline search result and required test collection. On Windows it also writes, closes and reopens a long path in this workspace. Collection uses separate scratch so a previous test report remains available. The required test runner is the release adopted by `specs/methodology/external-references.md § External References [Name: pytest]`.
 
 ```text
 python -B .ai/skills/setup-spec-of-record/scripts/setup-spec-of-record.py --check-workspace

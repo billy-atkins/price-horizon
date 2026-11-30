@@ -358,3 +358,63 @@ def test_design_citations_outside_recognized_inputs_are_checked(fixtures, work, 
     assert acted(monkeypatch, root, dd.check_cited_headings, DESIGN) == 1
     reported = [line.split("§ ")[-1] for line in capsys.readouterr().out.splitlines() if line.startswith("BROKEN")]
     assert sorted(reported) == sorted(headings)
+
+
+FARES = {"fares-crossing": "docs/crossing.md", "fares-fares": "docs/fares.md"}
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafting-the-fares")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.passes
+def test_form_passes_drafts_read_among_the_files_they_change(fixtures, work, monkeypatch, capsys):
+    root = a_design(work, fixtures, "ferry-design-drafting-the-fares", **FARES)
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 0
+    assert "== check-design-form %s\n0 problems" % NAME in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafting-the-fare-stamp-run-in-words")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
+def test_form_reports_a_drafts_runs_when_leaving_out_a_runner_in_another_file(fixtures, work, monkeypatch, capsys):
+    root = a_design(work, fixtures, "ferry-design-drafting-the-fare-stamp-run-in-words", **FARES)
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 1
+    out = capsys.readouterr().out
+    assert "design plan step fare-stamp-restated's Draft" in out
+    assert "a Runs When leaving out a construct that runs it: docs/crossing.md § Ferry Crossing" in out
+    assert "1 problem" in out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafting-the-fare-stamp-into-the-log")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
+def test_form_reports_a_problem_a_draft_leaves_in_another_file(fixtures, work, monkeypatch, capsys):
+    root = a_design(work, fixtures, "ferry-design-drafting-the-fare-stamp-into-the-log", **FARES)
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 1
+    out = capsys.readouterr().out
+    assert "the design's Drafts leave docs/crossing.md" in out
+    assert "an Effect cell citing no Algorithm or Decision Table: `docs/fares.md § Fare Stamp`" in out
+    assert "1 problem" in out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-designs.md", "ferry-design-dropping-the-child-fares-name")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
+def test_form_reports_a_part_citation_a_draft_leaves_finding_no_part(fixtures, work, monkeypatch, capsys):
+    root = a_design(work, fixtures, "ferry-design-dropping-the-child-fares-name", **FARES)
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 1
+    out = capsys.readouterr().out
+    assert "the design's Drafts leave docs/crossing.md" in out
+    assert "a part citation matches no part" in out and "[Name: Child Fare]" in out
+    assert "1 problem" in out

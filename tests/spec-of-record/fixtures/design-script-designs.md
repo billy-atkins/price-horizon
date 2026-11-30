@@ -4615,3 +4615,550 @@
 
       Nothing the research found is left out.
       ```
+
+  - **Fixture:** ferry-design-drafting-the-fares \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its Target `docs/fares.md`, its goals as the design of the ferry's times holds them and its Assessed Areas the sections of `docs/fares.md` its steps change, and two steps: one whose Draft holds the Fare Stamp Algorithm whole, its Runs When citing `docs/crossing.md § Ferry Crossing`, the Fares Decision Table whole with its Name column and a child's fare of 1, and a Facts section holding the record fare floor alone; and one, depending on the first, whose Draft creates the section Fare Floor, a Constraint that fare is at least fare floor, declaring neither fact \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The fares never say what a child pays." \
+      **Kind:** documentation \
+      **Target:** `docs/fares.md` \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The fares tell a passenger what a crossing costs, and `docs/fares.md § Fares` gives a child's fare without the least any fare may be.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the fares whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/fares.md § Fare Stamp` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+        - **Area:** `docs/fares.md § Fares` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+        - **Area:** `docs/fares.md § Facts` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** fares-restated \
+          **What:** `docs/fares.md § Fare Stamp`; `docs/fares.md § Fares`; `docs/fares.md § Facts` \
+          **Why:** The fares never say the quay the stamp is taken at, nor the least a fare may be. \
+          **Depends On Steps:** none \
+          **Draft:**
+
+            ```markdown
+            ## Fare Stamp
+
+            The moment a crossing's fares are taken, recorded as the ferry casts off from the north quay.
+
+            **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+            **Inputs:** none \
+            **Output:**
+              - sold at
+
+            **Runs When:** `docs/crossing.md § Ferry Crossing`
+
+            | Step | Action |
+            |---|---|
+            | 1 | Set sold at to now() |
+            | 2 | End |
+            ```
+
+            ```markdown
+            ## Fares
+
+            What a passenger pays to cross, by their age.
+
+            **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+            **Conditions:** age band \
+            **Computed:** fare
+
+            | Name | age band | fare |
+            |---|---|---|
+            | Adult Fare | "adult" | 4 |
+            | Child Fare | "child" | 1 |
+            ```
+
+            ```markdown
+            ## Facts
+
+            **Records:**
+              - **Name:** fare floor \
+                **Type:** number \
+                **Means:** the least any passenger pays to cross
+            ```
+
+          **Objectives:**
+            - **Name:** fares-restated-whole \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The fares say where the stamp is taken, what a child pays and the least any fare may be.
+
+        - **Name:** fare-floor-kept \
+          **What:** `docs/fares.md § Fares` \
+          **Why:** No rule keeps a fare above the least a fare may be. \
+          **Depends On Steps:**
+            - fares-restated
+
+          **Draft:**
+
+            ```markdown
+            ## Fare Floor
+
+            What every fare holds to.
+
+            **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Constraint`
+
+            | Constraint | Applies To | Enforced By |
+            |---|---|---|
+            | fare >= fare floor | always | nothing: the fares are set by hand, and the harbour master reads them each spring |
+            ```
+
+          **Objectives:**
+            - **Name:** every-fare-above-the-floor \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** Every fare holds to the least a fare may be.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** ferry-design-drafting-the-fare-stamp-run-in-words \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its Target `docs/fares.md`, its goals as the design of the ferry's times holds them and its Assessed Areas the sections of `docs/fares.md` its steps change, and one step whose Draft holds the Fare Stamp Algorithm whole, its Runs When written in words citing no construct \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The fares never say what a child pays." \
+      **Kind:** documentation \
+      **Target:** `docs/fares.md` \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The fares tell a passenger what a crossing costs, and `docs/fares.md § Fares` gives a child's fare without the least any fare may be.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the fares whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/fares.md § Fare Stamp` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** fare-stamp-restated \
+          **What:** `docs/fares.md § Fare Stamp` \
+          **Why:** The stamp never says the quay it is taken at. \
+          **Depends On Steps:** none \
+          **Draft:**
+
+            ```markdown
+            ## Fare Stamp
+
+            The moment a crossing's fares are taken, recorded as the ferry casts off from the north quay.
+
+            **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+            **Inputs:** none \
+            **Output:**
+              - sold at
+
+            **Runs When:** as the ferry casts off
+
+            | Step | Action |
+            |---|---|
+            | 1 | Set sold at to now() |
+            | 2 | End |
+            ```
+
+          **Objectives:**
+            - **Name:** fare-stamp-placed \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The stamp says where it is taken.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** ferry-design-drafting-the-fare-stamp-into-the-log \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its Target `docs/fares.md`, its goals as the design of the ferry's times holds them and its Assessed Areas the sections of `docs/fares.md` its steps change, and one step whose Draft holds the section Fare Stamp as a sentence alone, declaring no construct \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The fares never say what a child pays." \
+      **Kind:** documentation \
+      **Target:** `docs/fares.md` \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The fares tell a passenger what a crossing costs, and `docs/fares.md § Fares` gives a child's fare without the least any fare may be.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the fares whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/fares.md § Fare Stamp` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** fare-stamp-logged \
+          **What:** `docs/fares.md § Fare Stamp` \
+          **Why:** The stamp is kept in the ferry's log, not worked out. \
+          **Depends On Steps:** none \
+          **Draft:**
+
+            ```markdown
+            ## Fare Stamp
+
+            The moment a crossing's fares are taken is written in the ferry's log.
+            ```
+
+          **Objectives:**
+            - **Name:** fare-stamp-in-the-log \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The moment the fares are taken is kept in the ferry's log.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** ferry-design-dropping-the-child-fares-name \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its Target `docs/fares.md`, its goals as the design of the ferry's times holds them and its Assessed Areas the sections of `docs/fares.md` its steps change, and one step whose Draft restates the Fares Decision Table without its Name column, the column a sentence of `docs/crossing.md` cites a row by \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The fares never say what a child pays." \
+      **Kind:** documentation \
+      **Target:** `docs/fares.md` \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The fares tell a passenger what a crossing costs, and `docs/fares.md § Fares` gives a child's fare without the least any fare may be.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the fares whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/fares.md § Fares` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** fares-by-age \
+          **What:** `docs/fares.md § Fares` \
+          **Why:** A fare is found by the passenger's age, not by a name. \
+          **Depends On Steps:** none \
+          **Draft:**
+
+            ```markdown
+            ## Fares
+
+            What a passenger pays to cross, by their age.
+
+            **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+            **Conditions:** age band \
+            **Computed:** fare
+
+            | age band | fare |
+            |---|---|
+            | "adult" | 4 |
+            | "child" | 2 |
+            ```
+
+          **Objectives:**
+            - **Name:** fares-found-by-age \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** Each fare is found by the passenger's age alone.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````

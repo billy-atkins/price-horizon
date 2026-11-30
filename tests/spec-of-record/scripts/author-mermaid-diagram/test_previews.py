@@ -15,7 +15,9 @@ def renderer(monkeypatch):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
 
-    def render(code, out):
+    monkeypatch.setattr(module.shutil, "which", lambda name: "mmdc")
+
+    def render(mmdc, code, out):
         if code.strip() == "invalid":
             return None, "invalid"
         out.write_bytes(code.encode())
@@ -27,6 +29,17 @@ def renderer(monkeypatch):
 
 def invoke(monkeypatch, *args):
     monkeypatch.setattr(sys, "argv", [str(SCRIPT), *map(str, args)])
+
+
+@pytest.mark.action("--render-diagrams")
+@pytest.mark.reports
+def test_missing_cli_stops_before_render_io(renderer, work, monkeypatch, capsys):
+    monkeypatch.setattr(renderer.shutil, "which", lambda name: None)
+    destination = work / "previews"
+    invoke(monkeypatch, "--render-diagrams", work / "missing.mmd", "--output-directory", destination)
+    assert renderer.main() == 1
+    assert "mmdc is missing from PATH" in capsys.readouterr().err
+    assert not destination.exists()
 
 
 def reported_paths(capsys):
@@ -66,6 +79,7 @@ def test_concurrent_requests(renderer, work, fixtures):
 @pytest.mark.passes
 @pytest.mark.reads("mermaid-previews.md", "mixed-blocks")
 def test_list_diagrams(renderer, work, monkeypatch, capsys, fixtures):
+    monkeypatch.setattr(renderer.shutil, "which", lambda name: None)
     source = work / "flow.md"
     source.write_text(fixtures["mixed-blocks"])
     invoke(monkeypatch, "--list-diagrams", source)
