@@ -3148,6 +3148,40 @@ def with_entry(text, kind, fields, read_version=None):
     return text[:m[1]] + body.rstrip("\n") + "\n\n" + block + "\n" + ("\n" if end < len(text) else "") + text[end:], block
 
 
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+# the entries enabling the autopilot, disabling it and stopping it at a call, and the entry disabling it beside them
+AUTOPILOT_ENABLED, AUTOPILOT_DISABLED, AUTOPILOT_USER_ANSWER = "autopilot-enabled", "autopilot-disabled", "autopilot-user-answer"
+AUTOPILOT_RULE = ("specs/methodology/working-files/main.md § Design Log Entry § Script Checks "
+                  "[Name: autopilot-entries-where-the-log-allows]")
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
+def autopilot_enabled(entries):
+    """Whether the autopilot stands enabled after a design's log entries: an `autopilot-enabled` entry stands with no
+    `autopilot-disabled` or `design-reassessment` entry after it."""
+    last = max((i for i, e in enumerate(entries) if e[0] == AUTOPILOT_ENABLED), default=None)
+    return last is not None and not any(e[0] in (AUTOPILOT_DISABLED, DESIGN_REASSESSMENT) for e in entries[last + 1:])
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
+def autopilot_problems(entries, kind):
+    """-> why the log does not allow an autopilot entry of kind appended after these entries, or [] where it does, or
+    where kind is no autopilot entry's: an `autopilot-enabled` entry before the `goals-agreed` entry of the design's
+    current major version or while the autopilot is enabled, and an `autopilot-disabled` or `autopilot-user-answer` entry
+    while it is not."""
+    enabled = autopilot_enabled(entries)
+    if kind == AUTOPILOT_ENABLED and not agreed_before(entries + [(kind, 0, {})], len(entries)):
+        return ["an %s entry standing before the %s entry of the design's current major version: the autopilot is "
+                "enabled only once its goals and its frame are agreed" % (kind, GOALS_AGREED)]
+    if kind == AUTOPILOT_ENABLED and enabled:
+        return ["an %s entry while the autopilot is enabled, an %s entry standing with no %s or %s entry after it"
+                % (kind, AUTOPILOT_ENABLED, AUTOPILOT_DISABLED, DESIGN_REASSESSMENT)]
+    if kind in (AUTOPILOT_DISABLED, AUTOPILOT_USER_ANSWER) and not enabled:
+        return ["an %s entry while the autopilot is not enabled, no %s entry standing without an %s or %s entry after it"
+                % (kind, AUTOPILOT_ENABLED, AUTOPILOT_DISABLED, DESIGN_REASSESSMENT)]
+    return []
+
+
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
@@ -3214,6 +3248,11 @@ def log_entry(value):
         return report("log-entry, not logged", [(design.stem, p) for p in refused])
     raw = design.read_bytes().decode("utf-8")
     text = raw.replace("\r\n", "\n")
+    # an autopilot entry only where the log allows it, by whether the autopilot stands enabled as it is appended
+    # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
+    refused = autopilot_problems(log_entries(text), kind)
+    if refused:
+        return report("log-entry, not logged", [(AUTOPILOT_RULE, p) for p in refused])
     # each kept observation held to its form as each entry is appended, through the apply as before it
     # @canon-spec specs/methodology/working-files/main.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
     kept = observation_problems(design, text)
@@ -3359,19 +3398,20 @@ REQUIRED_BY = {"the goals": ("Justifying Goals",), "the rules": ("Justifying Rul
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement § Fix Authorities
 AUTHORITIES = ("the builder's", "the user's")
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement
-# a finding's lineage, a Finding's as its writer traces it and a Settlement's as the builder settles it, and the field
-# holding the builder's reason for a departure from a finding's writer
-LANDS_ON, DEPARTURE_REASON = "Lands On", "Departure Reason"
+# a finding's lineage, a Finding's as its writer traces it and a Settlement's as the builder settles it, the field
+# holding the builder's reason for a departure from a finding's writer, and the one naming the research report
+# confirming a verdict other than the design flaw a finding's writer marked
+LANDS_ON, DEPARTURE_REASON, CONFIRMED_BY = "Lands On", "Departure Reason", "Confirmed By"
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement § User Decisions
-# the decisions taking a tertiary line in, each fix made under them counting for no line: the user's approval of the fix
-# under a goal the design holds, and the goals widened to take the line in
-UNDER_ITS_GOAL, WIDEN = "approved under its goal", "widen the goals"
-RESTARTS = (UNDER_ITS_GOAL, WIDEN)
+# the user's approval of a fix, at whatever order it stands: under a goal the design holds where a goal requires it,
+# and as a fix no goal requires otherwise; neither changes the order of a finding landing on the fix
+UNDER_ITS_GOAL, FIX_APPROVED = "approved under its goal", "fix approved"
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § What the Design Script Checks
 # the fields a Settlement holds with its two indicators, none of which a report settled before them holds
 INDICATORS = ("Required By", "Fix Authority", "User Decision")
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement § User Decisions
-# the decisions under which no fix of a Settlement's findings is made
+# the decisions under which a Settlement's findings take no fix whose places it must record: no fix is made, or, under
+# the approval carrying them after the apply, a tactical fix made in place where one is made at all
 UNFIXED = ("left as it stands", "sent back", "carried by the approval", "carried by a steer", "cut at the secondary",
            "hand on", "taken by the step back", "taken by a changed foundation")
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
@@ -3387,9 +3427,10 @@ PLACE_FIELDS = {"Reading": ("Reads",), "Settlement": ("Earlier Reports", "Settli
                 "Reviewer Readings": ("Collecting Reads", "Earlier Reports", "Weighing Reads"),
                 "Findings": (BROKEN_RULES,), "Report Evidence Items": ("Places",),
                 "Searches": ("Places",), "Read Assessments": ("Area",), "Builder Checks": ("Places Checked",),
-                "Causes": ("Conflicting Steers",), "Misses": ("Place", "Reads"), "Settlements": ("Justifying Rules",),
-                "Changed Places": ("Place", "Follows")}
-ONE_PLACE = {("Misses", "Place"), ("Read Assessments", "Area"), ("Changed Places", "Place"), ("Changed Places", "Follows")}
+                "Causes": ("Conflicting Steers",), "Misses": ("Place", "Reads"),
+                "Settlements": ("Justifying Rules", CONFIRMED_BY), "Changed Places": ("Place", "Follows")}
+ONE_PLACE = {("Misses", "Place"), ("Read Assessments", "Area"), ("Changed Places", "Place"), ("Changed Places", "Follows"),
+             ("Settlements", CONFIRMED_BY)}
 NONE_HELD = {("Reading", "Reads"), ("Settlement", "Earlier Reports"), ("Settlement", "Settling Reads"),
              ("Reviewer Readings", "Collecting Reads"),
              ("Reviewer Readings", "Earlier Reports"), ("Reviewer Readings", "Weighing Reads"), ("Searches", "Places"),
@@ -4142,9 +4183,10 @@ def findings_of(rep, s):
 def users_call(s, rep, report_rel, kind):
     """-> why the report or its entry shows Whose Fix It Is giving the user the call on a Settlement's findings, else
     None: the report the builder's triage of an audit and its Verdict other than dropped, its Verdict or a finding's it
-    settles a design flaw, a review observation, set aside or not caused, its Lies In or a finding's the plan or handed
-    on, its findings tertiary or a change settling them reaching a tertiary place, or a change settling them made, its
-    Places or its Cause's Proposed Change recording it, where its Required By is nothing."""
+    settles a design flaw, a review observation, set aside or not caused, a finding's design flaw only where the
+    Settlement names in no Confirmed By the research report confirming another verdict, its Lies In or a finding's the
+    plan or handed on, its findings tertiary or a change settling them reaching a tertiary place, or a change settling
+    them made, its Places or its Cause's Proposed Change recording it, where its Required By is nothing."""
     # a finding dropped has no fix, so no call on one is given anyone
     if s.get("Verdict") == "dropped":
         return None
@@ -4153,8 +4195,10 @@ def users_call(s, rep, report_rel, kind):
     if kind in AUDITS:
         return "the report is the builder's triage of an audit, its entry's kind %s" % kind
     # a departure from a finding's writer never moves its fix to the builder's own authority: the writer's Verdict and
-    # Lies In read beside the builder's
-    for who, rec in [("its", s)] + [("Finding %s's" % f.get("Finding", ""), f) for f in found]:
+    # Lies In read beside the builder's, but a writer's design flaw that research confirmed another verdict, whose fix
+    # takes the authority the confirmed verdict gives
+    for who, rec in [("its", s)] + [("Finding %s's" % f.get("Finding", ""), f) for f in found
+                                    if not (f.get("Verdict") == MARKS[0] and CONFIRMED_BY in s)]:
         if rec.get("Verdict") in (MARKS[0], "review observation", "set aside", "not caused"):
             return "%s Verdict is %s" % (who, rec["Verdict"])
     # a finding lying handed on is settled as Changes After Approval settles an audit's finding, the user's call
@@ -4173,9 +4217,11 @@ def justified_problems(rep, ctx):
     """-> [(rule, message)]: a Settlement holding Justifying Goals or Justifying Rules other than its Required By names,
     or naming in its Justifying Goals a goal the design does not hold; one holding its Fix Authority the builder's where
     the report shows the call the user's; one holding a User Decision where its Fix Authority is not the user's, or
-    none where it is; one approving its fix under its goal whose Required By names no goal; and, for a review
-    observation, one holding no Sift, a Fix Authority though no Finding it settles bears its writer's mark, or a kept
-    Sift whose Kept As names no record of the design's Observations whose Source names each Finding it settles."""
+    none where it is; at whatever order it stands, one approving its fix under its goal whose Required By names no goal,
+    and one approving its fix as one no goal requires whose Required By names the goals; and, for a review
+    observation, one holding no Sift, a Fix Authority though no Finding it settles bears its writer's mark, a design
+    flaw whose other verdict its Confirmed By's research confirmed aside, or a kept Sift whose Kept As names no record
+    of the design's Observations whose Source names each Finding it settles."""
     out, rule, cond = [], ctx["rule"]("Settlement"), []
     for s in rep["settlements"]:
         where = "line %d, Settlement %s" % (s["_line"] + 1, s.get("Settlement", ""))
@@ -4193,9 +4239,11 @@ def justified_problems(rep, ctx):
                 if not resolve_report_name(plan, "goal", g, settled_at)]
         # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement § Sifts
         # a review observation takes the builder's sift and no fix, but where the Settlement departs from a finding its
-        # writer marked, which stays the user's call; a report settled before the sift settles one as a finding
+        # writer marked, which stays the user's call, a writer's design flaw whose verdict research confirmed aside; a
+        # report settled before the sift settles one as a finding
         observation = s.get("Verdict") == "review observation" and not ctx.get("settled_before_sifts")
-        departs = observation and any(f.get("Verdict") in MARKS for f in findings_of(rep, s))
+        departs = observation and any(f.get("Verdict") in MARKS and not (f.get("Verdict") == MARKS[0] and CONFIRMED_BY in s)
+                                      for f in findings_of(rep, s))
         if not ctx.get("settled_before_sifts"):
             require(cond, where, s, "Sift", observation, "where its Verdict is a review observation")
             require(cond, where, s, "Kept As", s.get("Sift") == SIFTS[0], "where its Sift is kept")
@@ -4213,10 +4261,16 @@ def justified_problems(rep, ctx):
                         % (where, AUTHORITIES[0], why)))
         if s.get("Fix Authority") in AUTHORITIES:
             require(cond, where, s, "User Decision", s["Fix Authority"] == AUTHORITIES[1], "where its Fix Authority is the user's")
-        # a fix approved under its goal is made under a goal the Settlement names, so its Required By names the goals
-        if s.get("User Decision") == UNDER_ITS_GOAL and "Justifying Goals" not in (named or ()):
+        # each fix the user approves says whether a goal requires it, at whatever order it stands: one approved under its
+        # goal is made under a goal its Justifying Goals name, held to the design's goals above, and one a goal
+        # requires is approved under that goal and never as a fix no goal requires
+        goals = "Justifying Goals" in (named or ())
+        if s.get("User Decision") == UNDER_ITS_GOAL and not goals:
             out.append((rule, "%s holds User Decision %s, where its Required By names no goal to make the fix under"
                         % (where, UNDER_ITS_GOAL)))
+        if s.get("User Decision") == FIX_APPROVED and goals:
+            out.append((rule, "%s holds User Decision %s, where its Required By names the goals: a goal requires its fix, "
+                        "so it is %s" % (where, FIX_APPROVED, UNDER_ITS_GOAL)))
     return out + [(rule, c) for c in cond]
 
 
@@ -4243,17 +4297,42 @@ def kept_as_problems(s, rep, ctx, where):
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: departures-reasoned]
 def departure_problems(rep, ctx):
     """-> [(rule, message)]: a Settlement departing from a finding it settles, in Verdict, in Lies In or in Lands On,
-    holding no Departure Reason. A Lands On is compared by the place it cites, `none` or no Lands On naming none, and a
-    Lies In only where the finding holds one."""
+    holding no Departure Reason, a departure in Verdict from a writer's design flaw to the verdict its Confirmed By's
+    research confirmed aside; one settling a finding its writer marked a design flaw as a verdict other than a design
+    flaw or set aside on the builder's authority, dropped or its Fix Authority the builder's, naming in no Confirmed By
+    the research report confirming that verdict; and one holding a Confirmed By where it settles no such finding so, or
+    naming in it no report a `handed-off-judgment` entry of the design's log names. A Lands On is compared by the
+    place it cites, `none` or no Lands On naming none, and a Lies In only where the finding holds one. A report the log
+    holds already, settled before a field none of its Settlements holds, is refused for nothing that field is checked
+    for: for no departure where none holds a Departure Reason, and for no confirmation where none holds a Confirmed By."""
     out, rule = [], ctx["rule"]("Settlement")
     lands = lambda rec: place_key(place_of(rec.get(LANDS_ON, "")) or ("", None, None))
+    research = {rel_to(report_file(ctx["design_path"], k, n), ctx["root"]) for k, n, _ in ctx["entries"] if k == JUDGMENT}
     for s in rep["settlements"]:
-        if DEPARTURE_REASON in s:
-            continue
         where = "line %d, Settlement %s" % (s["_line"] + 1, s.get("Settlement", ""))
-        for f in findings_of(rep, s):
+        found, confirmed = findings_of(rep, s), CONFIRMED_BY in s
+        # @canon-spec specs/AGENTS.md § Design, Refactor, Refine § Converging, or Not § A Design Flaw
+        # a writer's design flaw settled as a verdict other than a design flaw or set aside, which research distilled
+        # from its issue confirms
+        reported = [f for f in found if f.get("Verdict") == MARKS[0] and s.get("Verdict") not in (MARKS[0], "set aside")]
+        if not ctx.get("settled_before_confirmations"):
+            if confirmed and not reported:
+                out.append((rule, "%s holds a %s, which its form gives it only where it settles a finding its writer "
+                            "marked a design flaw as a verdict other than a design flaw or set aside" % (where, CONFIRMED_BY)))
+            elif confirmed:
+                place = place_of(s[CONFIRMED_BY].strip())
+                if place and not (place[1] is None and place[0] in research):
+                    out.append((rule, "%s's %s names %s, which is no research report a %s entry of the design's log "
+                                "names" % (where, CONFIRMED_BY, s[CONFIRMED_BY].strip(), JUDGMENT)))
+            elif reported and s.get("Fix Authority") != AUTHORITIES[1]:
+                out += [(rule, "%s settles Finding %s, which its writer marked a design flaw, as %s on the builder's "
+                         "authority, and names in no %s the research report confirming that verdict"
+                         % (where, f.get("Finding", ""), s.get("Verdict", "no verdict"), CONFIRMED_BY)) for f in reported]
+        if DEPARTURE_REASON in s or ctx.get("settled_before_departures"):
+            continue
+        for f in found:
             departs = [field for field, differs in (
-                ("Verdict", f.get("Verdict") != s.get("Verdict")),
+                ("Verdict", f.get("Verdict") != s.get("Verdict") and not (confirmed and f in reported)),
                 ("Lies In", "Lies In" in f and f.get("Lies In") != s.get("Lies In")),
                 (LANDS_ON, lands(f) != lands(s))) if differs]
             if departs:
@@ -4276,11 +4355,11 @@ def deeper(order):
 
 
 def earlier_order(place, reports):
-    """-> (the order of the earlier change a Lands On cites, whether that change starts its line again), as the canon
-    has the design script work it out: the shallowest Order among the Settlements naming the Cause
-    whose Proposed Change made it, or the Order of the Settlement whose Places record it, primary where a report settled
-    before Orders holds none, the change starting its line again where those Settlements hold the User Decision
-    approved under its goal or widen the goals; None where no report of the design's current major version holds it."""
+    """-> the order of the earlier change a Lands On cites, as the canon has the design script work it out: the
+    shallowest Order among the Settlements naming the Cause whose Proposed Change made it, or the Order of the
+    Settlement whose Places record it, primary where a report settled before Orders holds none, whatever User Decision
+    those Settlements hold, so no decision starts a line again; None where no report of the design's current major
+    version holds it."""
     path, part, selector = place
     held = reports.get(path)
     if held is None or not selector or ": " not in selector:
@@ -4297,7 +4376,7 @@ def earlier_order(place, reports):
     else:
         return None
     orders = [x.get("Order") for x in naming if x.get("Order") in ORDERS]
-    return (min(orders, key=ORDERS.index) if orders else ORDERS[0]), any(x.get("User Decision") in RESTARTS for x in naming)
+    return min(orders, key=ORDERS.index) if orders else ORDERS[0]
 
 
 def is_change(place):
@@ -4339,8 +4418,8 @@ def order_problems(rep, ctx, named):
     """-> [(rule, message)]: a Settlement or a Changed Place stating an order other than its lineage gives, as the
     canon has the design script work it out: a Settlement's from its own Lands On and from the Lands On of each finding
     it settles, taking the deeper. A Lands On counts only where the report it cites is of the design's current major
-    version and not cut short, and the change it names counts for a line, one the user approved under its goal or
-    took in by widening the goals starting its line again."""
+    version and not cut short, and the change it names counts for its line whatever decision settled it, so a finding
+    landing on a secondary finding's fix is tertiary whatever was approved up its line."""
     out, settling, causing = [], ctx["rule"]("Settlement"), ctx["rule"]("Causes")
     reports = dict(named, **{ctx["report_rel"]: rep})
 
@@ -4355,10 +4434,7 @@ def order_problems(rep, ctx, named):
             return None
         if place[0] not in ctx["counted"]:
             return ORDERS[0], "it lands on %s, of no report binding the design in its current major version" % value
-        if earlier[1]:
-            return ORDERS[0], ("it lands on %s, a fix the user approved under its goal or took in by widening the goals, "
-                               "which starts its line again" % value)
-        return deeper(earlier[0]), "it lands on %s, whose order is %s" % (value, earlier[0])
+        return deeper(earlier), "it lands on %s, whose order is %s" % (value, earlier)
 
     for s in rep["settlements"]:
         where = "line %d, Settlement %s" % (s["_line"] + 1, s.get("Settlement", ""))
@@ -5715,8 +5791,9 @@ def entry_report_problems(root, design, design_text, kind, n, report_text=None, 
     ctx["settled_before_orders"] = (own is not None and SETTLED_JUDGMENTS not in full[own][2]
                                     and not any("Order" in s for s in rep["settlements"]))
     ctx["settled_before_indicators"] = own is not None and not any("Required By" in s for s in rep["settlements"])
-    # and one holding no Departure Reason refused for no departure
+    # and one holding no Departure Reason refused for no departure, and one holding no Confirmed By for no confirmation
     ctx["settled_before_departures"] = own is not None and not any(DEPARTURE_REASON in s for s in rep["settlements"])
+    ctx["settled_before_confirmations"] = own is not None and not any(CONFIRMED_BY in s for s in rep["settlements"])
     # and one holding no Sift, settled before the sift, its review observations settled as findings
     ctx["settled_before_sifts"] = own is not None and not any("Sift" in s for s in rep["settlements"])
     problems = form_problems(rep, ctx, report_types(), report_parts())
@@ -5731,8 +5808,7 @@ def entry_report_problems(root, design, design_text, kind, n, report_text=None, 
             problems += order_problems(rep, ctx, named)
         if not ctx["settled_before_indicators"]:
             problems += justified_problems(rep, ctx)
-        if not ctx["settled_before_departures"]:
-            problems += departure_problems(rep, ctx)
+        problems += departure_problems(rep, ctx)
         # the checks run only as an entry is appended: a cold agent's parts against their fingerprints, and the
         # coverage of the binding research where the entry is the one it sits at
         if own is None:

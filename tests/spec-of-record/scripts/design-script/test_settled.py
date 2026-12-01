@@ -238,6 +238,49 @@ def test_departure_unreasoned_is_reported(fixtures, work, monkeypatch, capsys, a
     assert KEPT + " departs from Finding %s in Verdict and holds no Departure Reason" % FINDING in out
 
 
+def researched(work, fixtures, report):
+    """-> the root of a project holding the guide, the walker's notes, a registry of one skill, the design whose log
+    names its first research, that research's report and a review's report given."""
+    return settled(work, fixtures, report, design="ferry-design-drafted-researched", **{
+        "notes-citing-nothing": "docs/notes.md", "project-registry-of-one-skill": "specs/methodology/skills/registered-skills.md",
+        "research-taken-up-searching-both-ways": RESEARCH})
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: departures-reasoned]
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: settlements-justified]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-settled.md", "review-taken-up-settling-a-design-flaw-as-the-research-confirmed")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-drafted-researched")
+@pytest.mark.reads("design-script-searched.md", "research-taken-up-searching-both-ways")
+def test_design_flaw_settled_as_the_research_confirmed_passes(fixtures, work, monkeypatch, capsys):
+    root = researched(work, fixtures, "review-taken-up-settling-a-design-flaw-as-the-research-confirmed")
+    assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 0
+    assert "== check-settled-report %s\n0 problems" % REVIEW in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: departures-reasoned]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-settled.md", "review-taken-up-settling-a-design-flaw-unconfirmed")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-drafted-researched")
+@pytest.mark.reads("design-script-searched.md", "research-taken-up-searching-both-ways")
+def test_design_flaw_settled_otherwise_with_no_research_confirming_it_is_reported(fixtures, work, monkeypatch, capsys):
+    root = researched(work, fixtures, "review-taken-up-settling-a-design-flaw-unconfirmed")
+    before = held(root, "docs")
+    assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 1
+    out = capsys.readouterr().out
+    assert (KEPT + " settles Finding %s, which its writer marked a design flaw, as implementation flaw on the builder's "
+            "authority, and names in no Confirmed By the research report confirming that verdict" % FINDING) in out
+    assert held(root, "docs") == before
+
+
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)

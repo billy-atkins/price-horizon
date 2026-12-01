@@ -286,3 +286,55 @@ def test_entry_of_a_diagnosis_out_of_its_form_is_refused_and_writes_nothing(fixt
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "design-reassessment"] + ["%s=%s" % f for f in STEP_BACK]) == 1
     out = capsys.readouterr().out
     assert NOT_LOGGED in out and "no longer applies, and holds no Why Not" in out and RULE in out and held(root) == before
+
+
+# the autopilot's entries, each as --log-entry is given it
+ENABLED = [DESIGN, "autopilot-enabled", 'Words="take it to the commit"']
+ANSWERED = [DESIGN, "autopilot-user-answer", "Call=the step back: the design's runs"]
+DISABLED = [DESIGN, "autopilot-disabled", 'Words="I will take it from here"']
+AUTOPILOT_RULE = "[Name: autopilot-entries-where-the-log-allows]"
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_autopilot_enabled_answered_and_disabled_on_agreed_goals_is_appended(fixtures, work, monkeypatch, capsys):
+    root = a_project(work, fixtures)
+    for entry in (ENABLED, ANSWERED, DISABLED):
+        assert acted(monkeypatch, root, dd.log_entry, entry) == 0
+    out = capsys.readouterr().out
+    assert NOT_LOGGED not in out
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    assert '- **Entry:** autopilot-enabled-1 \\' in text and '**Words:** "take it to the commit"' in text
+    assert "- **Entry:** autopilot-user-answer-1 \\" in text and "**Call:** the step back: the design's runs" in text
+    assert "- **Entry:** autopilot-disabled-1 \\" in text and '**Words:** "I will take it from here"' in text
+    assert text.index("autopilot-enabled-1") < text.index("autopilot-user-answer-1") < text.index("autopilot-disabled-1")
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
+@pytest.mark.parametrize("design, before, entry, said", [
+    pytest.param("ferry-design-not-started", [], ENABLED,
+                 "an autopilot-enabled entry standing before the goals-agreed entry of the design's current major version",
+                 marks=pytest.mark.reads("design-script-designs.md", "ferry-design-not-started")),
+    pytest.param("ferry-design-drafted", [ENABLED], ENABLED, "an autopilot-enabled entry while the autopilot is enabled",
+                 marks=pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")),
+    pytest.param("ferry-design-drafted", [], DISABLED, "an autopilot-disabled entry while the autopilot is not enabled",
+                 marks=pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")),
+    pytest.param("ferry-design-drafted", [ENABLED, DISABLED], ANSWERED, "an autopilot-user-answer entry while the autopilot is not enabled",
+                 marks=pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")),
+])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_autopilot_entry_the_log_does_not_allow_is_refused_and_writes_nothing(fixtures, work, monkeypatch, capsys, design, before,
+                                                                              entry, said):
+    root = a_project(work, fixtures, design)
+    for earlier in before:
+        assert acted(monkeypatch, root, dd.log_entry, earlier) == 0
+    capsys.readouterr()
+    kept = held(root)
+    assert acted(monkeypatch, root, dd.log_entry, entry) == 1
+    out = capsys.readouterr().out
+    assert NOT_LOGGED in out and said in out and AUTOPILOT_RULE in out and held(root) == kept
