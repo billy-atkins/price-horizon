@@ -22,7 +22,7 @@ def prepared(monkeypatch):
     monkeypatch.setattr(setup, "offline_search", lambda root, directory: "verified offline")
     monkeypatch.setattr(setup, "test_collection", lambda root, directory: "120 tests collected")
     monkeypatch.setattr(setup, "windows_paths", lambda directory: "usable")
-    monkeypatch.setattr(importlib.metadata, "version", lambda name: "9.0.3")
+    monkeypatch.setattr(importlib.metadata, "version", lambda name: "9.2.0")
     monkeypatch.setattr(setup, "run", lambda args, root, env=None: "git version 2.test")
     return setup
 

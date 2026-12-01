@@ -24,6 +24,8 @@ Verify native access from the registered skills’ source locations in the agent
 
 ### Select the environment
 
+Run interpreter discovery and the workspace check in the environment the user is preparing. When preparing the host machine from a sandbox, use the host shell and interpreter. Confirm any failure observed in the sandbox on the host before proposing a repair.
+
 Work from the checkout the user wants to prepare. Find an installed Python 3 interpreter and check its executable path and version. On Windows the Python launcher can list installed interpreters with `py -0p`. Use Python 3.10 or later. If no suitable interpreter exists, offer to install a supported Python for the user or provide instructions for their operating system. Let them choose. Resume with the selected executable once it is available.
 
 ### Check the workspace
