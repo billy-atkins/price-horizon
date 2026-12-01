@@ -120,11 +120,11 @@ tests/spec-of-record/       the tests of the skills' scripts
 docs/                       user documentation, still to come
 ```
 
-Every directory under `specs/` holds an `index.md` listing what it holds, and a `main.md` only where it has content to hold. An overview, an `architecture.md`, describes how the files of its directory fit together, and the glossary defines each term the methodology gives a meaning of its own. The `AGENTS.md` files are the agent instructions, what an AI agent reads before it works here.
+Every directory under [`specs/`](/specs) holds an `index.md` listing what it holds, and a `main.md` only where it has content to hold. An overview, an `architecture.md`, describes how the files of its directory fit together, and the glossary defines each term the methodology gives a meaning of its own. The `AGENTS.md` files are the agent instructions, what an AI agent reads before it works here.
 
 Each part is written for its reader. The product specifications are written for a product owner, and the technical specifications for a software engineer. The methodology specifications are written for a practitioner: a software engineer designing a project's specifications. The agent instructions and the skills are written for an AI agent arriving with no context but what it reads, and any agent can follow them.
 
-The skills under `.ai/skills/` carry the methodology out. Each is a set of instructions any AI agent can follow, with scripts wherever programming logic alone can decide, and each records the failures that motivated it:
+The skills under [`.ai/skills/`](/.ai/skills) carry the methodology out. Each is a set of instructions any AI agent can follow, with scripts wherever programming logic alone can decide, and each records the failures that motivated it:
 - `design-specs` takes a change to any set of specifications, the methodology's or an application's, through the Design, Refactor, Refine process as a design document, and runs Refactor and Refine cycles over specifications that have already landed.
 - `audit-specs` checks the specifications, the agent instructions, the skills and this README against every rule that governs them. Its script clears what programming logic can decide, and a reading audit judges the rest, from an overview that has fallen behind its files to a rule stated twice.
 - `implement-specs` designs the code for one product module from its specifications, takes that design through the same reviews as a change to the specifications, and then writes the code, its tests and the wiring between them.
@@ -161,7 +161,7 @@ After that comes reverse engineering specifications from existing code, so a tea
 
 ## License
 
-Text is licensed under [CC BY 4.0](LICENSE): the specifications, the methodology, the documentation, and the fixture files under `tests/spec-of-record/fixtures/`, which are text the tests read. Code is licensed under the [MIT License](LICENSE-CODE): the scripts under `.ai/skills/*/scripts/` and `.ai/skills/lib/`, and the code of the tests, which is everything under `tests/spec-of-record/` outside its `fixtures/` folder.
+Text is licensed under [CC BY 4.0](LICENSE): the specifications, the methodology, the documentation, and the fixture files under [`tests/spec-of-record/fixtures/`](/tests/spec-of-record/fixtures), which are text the tests read. Code is licensed under the [MIT License](LICENSE-CODE): the scripts under `.ai/skills/*/scripts/` and [`.ai/skills/lib/`](/.ai/skills/lib), and the code of the tests, which is everything under [`tests/spec-of-record/`](/tests/spec-of-record) outside its `fixtures/` folder.
 
 Attribution: "PriceHorizon by Billy Atkins, https://github.com/billy-atkins/price-horizon"
 

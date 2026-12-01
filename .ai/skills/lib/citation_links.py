@@ -17,6 +17,11 @@ import reading
 LINKED_ROOTS = ("specs", "docs")
 LINKED_FILES = ("README.md",)
 UNLINKED_NAMES = ("AGENTS.md",)
+# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
+# These containers hold documents. Below them a spec may itself be laid out as a folder.
+SPEC_COLLECTIONS = {"specs", "specs/methodology", "specs/application",
+                    "specs/application/product", "specs/application/technical"}
 # a field whose value declares what a definition or an instance is, rather than sending a reader to text: its key's
 # line, its value ending at the space and the backslash that end a field's line; the list beneath its key is read
 # through the one reader of a block of fields
@@ -75,7 +80,7 @@ class Resolver:
         self.root, self.cache = root, {}
         # a link reaches only a file GitHub serves, one version control tracks; where the files are under none, as in a
         # scratch copy, every file is taken as served
-        self.tracked = tracked(root, others=True) or None
+        self.tracked = tracked(root)
 
     def served(self, rel):
         """-> whether GitHub serves the file: one version control tracks, never a folder's index, which nothing cites."""
@@ -89,11 +94,26 @@ class Resolver:
             self.cache[rel] = anchors(f.read_text(encoding="utf-8").replace("\r\n", "\n")) if f.is_file() else None
         return self.cache[rel]
 
+    def directory_target(self, rel):
+        """Resolve a whole directory. Within specs, only known collections can be distinguished
+        mechanically from documents laid out as folders."""
+        from spec_text import EXAMPLES
+        if any(part in ("", ".", "..") for part in rel.split("/")) or not (self.root / rel).is_dir():
+            return None
+        prefix = rel + "/"
+        if rel.startswith("specs/") and rel not in SPEC_COLLECTIONS and not prefix.startswith(EXAMPLES):
+            return None
+        if self.tracked is not None and not any(path.startswith(prefix) for path in self.tracked):
+            return None
+        return f"/{rel}"
+
     def target(self, span, host):
         """-> the link's target for a citation's span, or None where it is no citation or resolves to nothing."""
         c = reading.parse_citation(span)  # the one reading of a citation's form
-        if c is None or (c.file and not c.file.endswith(".md")):
+        if c is None:
             return None
+        if c.file and not c.file.endswith(".md"):
+            return None if c.lineage else self.directory_target(c.file)
         if c.lineage:
             rel = c.file or host
             if not self.served(rel):

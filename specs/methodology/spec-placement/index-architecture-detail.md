@@ -1,6 +1,6 @@
 ## Index, Architecture, Detail
 
-Every directory under `specs/` organizes its files by altitude. New content belongs at the altitude that matches what it is.
+Every directory under [`specs/`](/specs) organizes its files by altitude. New content belongs at the altitude that matches what it is.
 
 **Reference Key:** Altitude \
 **Required:** File, Holds
@@ -34,5 +34,5 @@ An overview describes its directory, every directory beneath it, and what this t
 
 | Directory | Describes beyond it |
 |---|---|
-| `specs/methodology/` | the skills registered as Spec of Record's, and the code their scripts share ([`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills), [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill`](/specs/methodology/skills/authoring-a-skill.md#authoring-a-skill)) |
-| `specs/application/technical/` | the code carrying out the application specs, within the code roots its technical stack names ([`specs/methodology/spec-placement/technical-stack.md § The Technical Stack`](/specs/methodology/spec-placement/technical-stack.md#the-technical-stack), [`specs/methodology/code.md`](/specs/methodology/code.md)) |
+| [`specs/methodology/`](/specs/methodology) | the skills registered as Spec of Record's, and the code their scripts share ([`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills), [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill`](/specs/methodology/skills/authoring-a-skill.md#authoring-a-skill)) |
+| [`specs/application/technical/`](/specs/application/technical) | the code carrying out the application specs, within the code roots its technical stack names ([`specs/methodology/spec-placement/technical-stack.md § The Technical Stack`](/specs/methodology/spec-placement/technical-stack.md#the-technical-stack), [`specs/methodology/code.md`](/specs/methodology/code.md)) |

@@ -93,9 +93,9 @@ In a language with block comments only, each annotation is a block comment of it
       - `canon-specs`
 
     **Carried Out By:**
-      - `.ai/skills/audit-specs/` `--check-scope`
-      - `.ai/skills/design-specs/` `--check-kept-tests`
-      - `.ai/skills/implement-specs/` `--check-kept-tests`
+      - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--check-scope`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-kept-tests`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-kept-tests`
 
 #### Example of writing spec annotations in code
 
@@ -115,7 +115,7 @@ In a language with block comments only, each annotation is a block comment of it
 
 ### A Citation's Link
 
-A citation in a file a person reads on GitHub is also a link the reader can follow. Those files are `README.md`, the files under `docs/`, and every spec but [`specs/AGENTS.md`](/specs/AGENTS.md). Agents read the skills and the `AGENTS.md` files, so their citations carry no link. The citation itself is the link's text:
+A citation in a file a person reads on GitHub is also a link the reader can follow. Those files are `README.md`, the files under [`docs/`](/docs), and every spec but [`specs/AGENTS.md`](/specs/AGENTS.md). Agents read the skills and the `AGENTS.md` files, so their citations carry no link. The citation itself is the link's text:
 
 See example [`§ Writing a Citation § A Citation's Link § Example of linking a section citation`](#example-of-linking-a-section-citation).
 
@@ -134,7 +134,7 @@ The citation identifies, and the link navigates. GitHub addresses a heading by a
 
 A heading's anchor follows GitHub's convention, which GitHub Flavored Markdown does not define ([`specs/methodology/external-references.md § External References [Name: GFM]`](/specs/methodology/external-references.md#external-references)). The title is written in lowercase. Every character but a letter, a digit, a space, a hyphen or an underscore is dropped, and each space becomes a hyphen. A title met again in the same file takes `-1`, `-2` and so on, in the order the headings stand. A citation is resolved to its one heading by its lineage first, so its link reaches that heading even where titles repeat. A link reaches only a file GitHub serves, one version control tracks. It never reaches an `index.md`, which nothing cites. A bare file name is no citation and carries no link, as in an `index.md`'s row naming a file beside it, or in words naming a kind of file.
 
-**Written by a script, never by an author.** An author writes only the citation. The `--refresh-links` option of `.ai/skills/design-specs/` writes and refreshes every link, and a design's apply runs it once the text its steps call for is written. Every script reading a citation sets its link aside first. `.ai/skills/audit-specs/` reports a citation missing its link, a link not reaching what its citation resolves to, and a link where none belongs.
+**Written by a script, never by an author.** An author writes only the citation. The `--refresh-links` option of [`.ai/skills/design-specs/`](/.ai/skills/design-specs) writes and refreshes every link, and a design's apply runs it once the text its steps call for is written. Every script reading a citation sets its link aside first. [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) reports a citation missing its link, a link not reaching what its citation resolves to, and a link where none belongs.
 
 #### Example of linking a section citation
 

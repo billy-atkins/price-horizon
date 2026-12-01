@@ -41,7 +41,7 @@ This file holds the terms Spec of Record gives a meaning of its own. Each is def
 | Field label |  | A name of one or more words, its first word opening with a capital and each later word opening with a capital or made of digits alone, and a single space between words: each word made of letters or digits, a hyphen joining two parts of one word, and no other punctuation. |
 | File unit |  | Content of a spec standing alone, meant to be read by itself and citing whatever else it relies on, which takes a file of its own. Not content merely cited as one whole, or a unit of code. |
 | Fixture |  | A snippet a test reads, standing in a fixture file with an account of what it holds, and governed by the tests it serves. Not the registered runner's fixture, the function handing a test what it needs, and not the fixtures of an application's test. |
-| Fixture file |  | A durable file standing under `tests/spec-of-record/fixtures/`, the folder of the tests' fixtures, whatever it holds. Its text governs nothing. Not a fixture, the snippet a file of fixtures holds. |
+| Fixture file |  | A durable file standing under [`tests/spec-of-record/fixtures/`](/tests/spec-of-record/fixtures), the folder of the tests' fixtures, whatever it holds. Its text governs nothing. Not a fixture, the snippet a file of fixtures holds. |
 | Governed code |  | Code that carries out a spec, or a test that checks one. Not code a governance process approves. |
 | Home |  | The one place where a fact or a rule is stated. |
 | Implementation flaw |  | A fault in the steps, or in the text or code written at the apply, that carry a design's goals and frame out, however serious. Not a fault in the goals or the frame, a design flaw. |

@@ -17,7 +17,7 @@ A skill keeps its form templates among its references ([`specs/methodology/skill
       - `canon-specs`
 
     **Carried Out By:**
-      - `.ai/skills/audit-specs/` `--check-scope`
+      - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--check-scope`
 
 ### Example of replacing a placeholder
 

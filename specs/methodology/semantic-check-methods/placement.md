@@ -2,6 +2,8 @@
 
 This check reads whether each file sits where the rules of placement put it, and is named as they name it.
 
+For the application's project structure, trace each capability to its responsible projects and tests. Check their locations against the stack's code roots. Compare the stated build, runtime, release and contract boundaries with the technical specs for that capability. Judge the arrangement the engineer chose by [`specs/methodology/spec-placement/product-module.md § A Product Module § Project Structure`](/specs/methodology/spec-placement/product-module.md#project-structure).
+
 The reader reads a directory together with its `index.md` and every file in it. What is easy to miss:
 - one particular file named by a bare filename that another directory also uses, against [`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes);
 - a kind of file named by a path, against [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation);

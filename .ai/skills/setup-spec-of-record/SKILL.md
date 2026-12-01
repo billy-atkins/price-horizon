@@ -12,7 +12,7 @@ description: Check access to project skills and prepare or repair a Spec of Reco
 - The Python search packages `fastembed`, `sqlite-vec`, `tree-sitter`, `tree-sitter-typescript`, `tree-sitter-c-sharp`, `markdown-it-py` and `uniseg`, plus the SQLite capabilities and local model listed by `python -B .ai/skills/search-spec-of-record-scope/scripts/search-spec-of-record-scope.py --check-requirements`.
 - pytest for required test collection.
 
-Each package's Version in [`specs/methodology/external-references.md § External References`](/specs/methodology/external-references.md#external-references) gives its required major.minor release series. The workspace check reports the installed version and gives a series-constrained install command when repair is needed.
+Each package's Version in `specs/methodology/external-references.md § External References` gives its required major.minor release series. The workspace check reports the installed version and gives a series-constrained install command when repair is needed.
 
 ## Workflow
 

@@ -1403,11 +1403,13 @@ SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+(?=[A-Z*`(\"])")
 APPLICATION_PATH = re.compile(r"specs/application/[\w./-]+\.md")
 # @canon-spec specs/methodology/spec-placement/environments.md § Environments
 # @canon-spec specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail
+# @canon-spec specs/methodology/spec-placement/product-module.md § A Product Module § Project Structure
 # @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
 GENERIC_APPLICATION_FILES = {"specs/application/index.md", "specs/application/product/index.md",
                              "specs/application/product/architecture.md", "specs/application/technical/index.md",
                              "specs/application/technical/architecture.md", "specs/application/technical/stack.md",
-                             "specs/application/technical/environments.md"}
+                             "specs/application/technical/environments.md",
+                             "specs/application/technical/project-structure.md"}
 EXAMPLE_PATH = re.compile(r"/example[\w-]*(?:/|\.md$)")
 
 
