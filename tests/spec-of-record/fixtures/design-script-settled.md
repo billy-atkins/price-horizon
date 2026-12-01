@@ -240,7 +240,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -3460,7 +3459,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -3585,10 +3583,9 @@
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md`; `docs/notes.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:3359fa6fb8f631f4
+      **Validated:** 2026-01-01T00:00:00Z sha256:9dd900e617eb03bd
 
       ## The Problem
 
@@ -3644,7 +3641,7 @@
 
       **Records:**
         - **Name:** ferry-times-stated \
-          **What:** `docs/guide.md § The Ferry` \
+          **What:** `docs/guide.md § The Ferry`; `docs/notes.md` \
           **Why:** The section names the ferry and gives no time. \
           **Depends On Steps:** none \
           **Objectives:**

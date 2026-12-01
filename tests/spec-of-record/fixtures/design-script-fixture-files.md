@@ -1,6 +1,6 @@
 **Records:**
   - **Fixture:** canon-design-targeting-a-fixture-file \
-    **Holds:** the design ferry-times-in-the-guide of the kind canon-specs in progress at version 1.0.1, its Target the fixture file tests/spec-of-record/fixtures/guide.md, and a log of three entries \
+    **Holds:** the design ferry-times-in-the-guide of the kind canon-specs in progress at version 1.0.1, its steps naming the fixture file tests/spec-of-record/fixtures/guide.md, and a log of three entries \
     **Snippet:**
 
       ```markdown
@@ -11,7 +11,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** canon-specs \
-      **Target:** `tests/spec-of-record/fixtures/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -70,7 +69,7 @@
 
       **Records:**
         - **Name:** ferry-times-stated \
-          **What:** `docs/guide.md § The Ferry` \
+          **What:** `tests/spec-of-record/fixtures/guide.md` \
           **Why:** The section names the ferry and gives no time. \
           **Depends On Steps:** none \
           **Objectives:**
@@ -104,7 +103,7 @@
       ```
 
   - **Fixture:** ferry-design-targeting-the-guide-and-a-fixture-file \
-    **Holds:** the design ferry-times-in-the-guide of the kind documentation in progress at version 1.0.1, its Target the guide and the fixture file tests/spec-of-record/fixtures/guide.md, and a log of three entries \
+    **Holds:** the design ferry-times-in-the-guide of the kind documentation in progress at version 1.0.1, its steps naming the guide and the fixture file tests/spec-of-record/fixtures/guide.md, and a log of three entries \
     **Snippet:**
 
       ```markdown
@@ -115,7 +114,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md`; `tests/spec-of-record/fixtures/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -174,7 +172,7 @@
 
       **Records:**
         - **Name:** ferry-times-stated \
-          **What:** `docs/guide.md § The Ferry` \
+          **What:** `docs/guide.md § The Ferry`; `tests/spec-of-record/fixtures/guide.md` \
           **Why:** The section names the ferry and gives no time. \
           **Depends On Steps:** none \
           **Objectives:**
@@ -208,7 +206,7 @@
       ```
 
   - **Fixture:** canon-design-applying-to-a-fixture-file \
-    **Holds:** the design ferry-times-in-the-guide of the kind canon-specs applying at version 1.0.1, its Target the fixture file tests/spec-of-record/fixtures/guide.md, its Validated a stamp current with its content, and a log of five entries ending in apply \
+    **Holds:** the design ferry-times-in-the-guide of the kind canon-specs applying at version 1.0.1, its steps naming the fixture file tests/spec-of-record/fixtures/guide.md, its Validated a stamp current with its content, and a log of five entries ending in apply \
     **Snippet:**
 
       ```markdown
@@ -219,10 +217,9 @@
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** canon-specs \
-      **Target:** `tests/spec-of-record/fixtures/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:630c2ad227e8c704
+      **Validated:** 2026-01-01T00:00:00Z sha256:2fdf1000247b101e
 
       ## The Problem
 
@@ -278,7 +275,7 @@
 
       **Records:**
         - **Name:** ferry-times-stated \
-          **What:** `docs/guide.md § The Ferry` \
+          **What:** `tests/spec-of-record/fixtures/guide.md` \
           **Why:** The section names the ferry and gives no time. \
           **Depends On Steps:** none \
           **Objectives:**

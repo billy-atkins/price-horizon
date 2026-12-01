@@ -11,7 +11,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -111,7 +110,6 @@
       **Status:** abandoned \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -211,10 +209,9 @@
       **Status:** complete \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:199c4330d728268e
+      **Validated:** 2026-01-01T00:00:00Z sha256:d465571fd0e4d8aa
 
       ## The Problem
 
@@ -324,7 +321,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** quay-rebuilt \
       **Validated:** none
@@ -428,7 +424,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** pier-closed \
       **Validated:** none
@@ -532,7 +527,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** pier-closed \
       **Validated:** none
@@ -619,10 +613,9 @@
       **Status:** approved \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** quay-rebuilt \
-      **Validated:** 2026-01-01T00:00:00Z sha256:b02b06e96aa70023
+      **Validated:** 2026-01-01T00:00:00Z sha256:a80badfc49e0c6ce
 
       ## The Problem
 
@@ -728,10 +721,9 @@
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** quay-rebuilt \
-      **Validated:** 2026-01-01T00:00:00Z sha256:b02b06e96aa70023
+      **Validated:** 2026-01-01T00:00:00Z sha256:a80badfc49e0c6ce
 
       ## The Problem
 
@@ -841,10 +833,9 @@
       **Status:** approved \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** harbor-dredged \
-      **Validated:** 2026-01-01T00:00:00Z sha256:0901c048f59ac765
+      **Validated:** 2026-01-01T00:00:00Z sha256:6c5b62ed7f1c2419
 
       ## The Problem
 
@@ -950,10 +941,9 @@
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** tide-tables-printed \
-      **Validated:** 2026-01-01T00:00:00Z sha256:8d33891338afacc0
+      **Validated:** 2026-01-01T00:00:00Z sha256:5fd38211ee2f2160
 
       ## The Problem
 
@@ -1052,7 +1042,7 @@
       ```
 
   - **Fixture:** ferry-design-not-started-naming-a-complete-design \
-    **Holds:** the design ferry-times-in-the-guide not yet started: its Target none, its goals, each part of its frame and its steps not yet stated or drafted, no log, and its Depends On Designs naming harbor-dredged \
+    **Holds:** the design ferry-times-in-the-guide not yet started: its goals, each part of its frame and its steps not yet stated or drafted, no log, and its Depends On Designs naming harbor-dredged \
     **Snippet:**
 
       ```markdown
@@ -1062,7 +1052,6 @@
       **Status:** not-started \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** none \
       **Spawned By:** none \
       **Depends On Designs:** harbor-dredged \
       **Validated:** none
@@ -1113,7 +1102,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** tide-tables-printed \
       **Validated:** none
@@ -1196,10 +1184,9 @@
       **Status:** complete \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** tide-tables-printed \
-      **Validated:** 2026-01-01T00:00:00Z sha256:8d33891338afacc0
+      **Validated:** 2026-01-01T00:00:00Z sha256:5fd38211ee2f2160
 
       ## The Problem
 
@@ -1309,7 +1296,6 @@
       **Status:** abandoned \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** quay-rebuilt \
       **Validated:** none
@@ -1396,7 +1382,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** quay-rebuilt; harbor-dredged; tide-tables-printed \
       **Validated:** none
@@ -1500,10 +1485,9 @@
       **Status:** approved \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** tide-tables-printed \
-      **Validated:** 2026-01-01T00:00:00Z sha256:0cf2d920dda33e96
+      **Validated:** 2026-01-01T00:00:00Z sha256:6a874b41a6f8e14e
 
       ## The Problem
 
@@ -1608,7 +1592,7 @@
       ```
 
   - **Fixture:** ferry-code-design-drafted-naming-an-unfinished-design \
-    **Holds:** the design ferry-times-in-the-guide of the kind code in progress at version 1.0.1, its Target `src/ferry.py`, its reports under the implementation skill's working files, a log of three entries: entered, goals-agreed and plan-change, and its Depends On Designs naming design-specs/quay-rebuilt, a design of the plans folder beside its own \
+    **Holds:** the design ferry-times-in-the-guide of the kind code in progress at version 1.0.1, its steps naming `src/ferry.py`, its reports under the implementation skill's working files, a log of three entries: entered, goals-agreed and plan-change, and its Depends On Designs naming design-specs/quay-rebuilt, a design of the plans folder beside its own \
     **Snippet:**
 
       ```markdown
@@ -1619,7 +1603,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** code \
-      **Target:** `src/ferry.py` \
       **Spawned By:** none \
       **Depends On Designs:** design-specs/quay-rebuilt \
       **Validated:** none
@@ -1723,7 +1706,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** second \
       **Validated:** none
@@ -1823,7 +1805,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** first \
       **Validated:** none
@@ -1923,7 +1904,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** second \
       **Depends On Designs:** none \
       **Validated:** none
@@ -2023,7 +2003,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** first \
       **Depends On Designs:** none \
       **Validated:** none
@@ -2123,7 +2102,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** ferry-times-in-the-guide \
       **Validated:** none
@@ -2223,7 +2201,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -2332,7 +2309,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** quay-rebuilt \
       **Validated:** none
@@ -2451,7 +2427,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -2660,7 +2635,6 @@
       **Status:** completed \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** quay-rebuilt \
       **Validated:** none
@@ -2763,7 +2737,6 @@
       **Version:** 1.0.1 \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** quay-rebuilt \
       **Validated:** none
@@ -2867,7 +2840,6 @@
       **Status:** completed \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none

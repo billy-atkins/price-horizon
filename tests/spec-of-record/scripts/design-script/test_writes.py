@@ -84,7 +84,7 @@ def test_design_naming_one_that_finishes_reads_it_from_the_files_as_they_stand(f
 
 
 @pytest.mark.parametrize("action, value", [
-    (dd.check_cited_headings, DESIGN), (dd.check_design_form, DESIGN), (dd.check_target_kind, DESIGN), (dd.check_design, DESIGN),
+    (dd.check_cited_headings, DESIGN), (dd.check_design_form, DESIGN), (dd.check_kind_of_steps, DESIGN), (dd.check_design, DESIGN),
     (dd.check_workstack, PLANS), (dd.show_workstack, PLANS), (dd.show_design, DESIGN), (dd.check_design_names, DESIGN),
     (dd.show_dependents, (DESIGN, "guide-says-when-the-ferry-runs")), (dd.show_validation, DESIGN), (dd.check_handed_back, REVIEW),
     (dd.check_audits, DESIGN), (dd.check_changed_files, DESIGN), (dd.check_constructs, "docs/guide.md"),

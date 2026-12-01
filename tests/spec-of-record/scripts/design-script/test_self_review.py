@@ -66,7 +66,7 @@ def test_stamp_writes_the_script_output_where_the_form_orders_it(fixtures, work,
     now = (root / SELF).read_text(encoding="utf-8")
     assert "## Script Output\n\n```text\n" + dd.TRACE_HEADER in now
     assert "$ --check-cited-headings %s\n" % DESIGN in now
-    assert "$ --check-target-kind %s\n== check-target-kind %s\n0 problems\n\nexit 0\n" % (DESIGN, NAME) in now
+    assert "$ --check-kind %s\n== check-kind %s\n0 problems\n\nexit 0\n" % (DESIGN, NAME) in now
     # a self-review before the apply runs no kept tests
     assert now.index("## Builder Checks") < now.index("## Script Output") < now.index("## Settlement") and "check-kept-tests" not in now
 

@@ -1,6 +1,6 @@
 **Records:**
   - **Fixture:** ferry-design-not-started \
-    **Holds:** the design ferry-times-in-the-guide not yet started: its Target none, its goals, each part of its frame and its steps not yet stated or drafted, and no log \
+    **Holds:** the design ferry-times-in-the-guide not yet started: its goals, each part of its frame and its steps not yet stated or drafted, and no log \
     **Snippet:**
 
       ```markdown
@@ -10,7 +10,6 @@
       **Status:** not-started \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** none \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -62,7 +61,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -166,7 +164,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -253,10 +250,9 @@
       **Status:** approved \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:7013bf55c36d31e2
+      **Validated:** 2026-01-01T00:00:00Z sha256:2e489b40e972f9fe
 
       ## The Problem
 
@@ -362,10 +358,9 @@
       **Status:** approved \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:6af162ca56010af9
+      **Validated:** 2026-01-01T00:00:00Z sha256:b39a75b8692b33bc
 
       ## The Problem
 
@@ -469,6 +464,124 @@
       Nothing the research found is left out.
       ```
 
+  - **Fixture:** ferry-design-approved-researched-creating-under-the-tides \
+    **Holds:** the design ferry-times-in-the-guide approved at version 1.0.1, its Validated a stamp current with its content, and a log of five entries: entered, goals-agreed, a handed-off-judgment naming its first research report, plan-change and plan-approval, its step naming the tides folder as created under beside the guide \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** approved \
+      **Source:** "The guide never says when the ferry runs." \
+      **Kind:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** 2026-01-01T00:00:00Z sha256:dee2e664d7c25a11
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry`; `docs/tides/` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** handed-off-judgment-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.0 \
+          **Model:** a model \
+          **Effort:** medium \
+          **Design Flaws:** 0 \
+          **Implementation Flaws:** 0 \
+          **Nits:** 0 \
+          **Dropped:** 0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Design Version:** 1.0.1
+
+        - **Entry:** plan-approval-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Design Version:** 1.0.1 \
+          **Approval:** approved
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ```
+
   - **Fixture:** ferry-design-applying-edited-since-its-stamp \
     **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its log of six entries: entered, goals-agreed, a handed-off-judgment naming its first research report, plan-change, plan-approval and apply, and its Validated a stamp taken before its Problem gained the words or from where \
     **Snippet:**
@@ -481,7 +594,6 @@
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** 2026-01-01T00:00:00Z sha256:6af162ca56010af9
@@ -603,9 +715,96 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Reviewed By:** nobody \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ```
+
+  - **Fixture:** ferry-design-holding-a-target \
+    **Holds:** the design ferry-times-in-the-guide in progress with no log, its header holding a Target field naming the guide \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Kind:** documentation \
+      **Target:** `docs/guide.md` \
+      **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
 
@@ -693,7 +892,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -786,7 +984,7 @@
       ```
 
   - **Fixture:** ferry-design-targeting-a-canon-file \
-    **Holds:** the design ferry-times-in-the-guide of the kind documentation in progress at version 1.0.1, its Target naming the guide and the canon's file specs/methodology/code.md \
+    **Holds:** the design ferry-times-in-the-guide of the kind documentation in progress at version 1.0.1, its steps naming the guide and the canon's file specs/methodology/code.md \
     **Snippet:**
 
       ```markdown
@@ -797,7 +995,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md`; `specs/methodology/code.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -856,7 +1053,7 @@
 
       **Records:**
         - **Name:** ferry-times-stated \
-          **What:** `docs/guide.md § The Ferry` \
+          **What:** `docs/guide.md § The Ferry`; `specs/methodology/code.md` \
           **Why:** The section names the ferry and gives no time. \
           **Depends On Steps:** none \
           **Objectives:**
@@ -890,7 +1087,7 @@
       ```
 
   - **Fixture:** ferry-design-targeting-a-working-file \
-    **Holds:** the design ferry-times-in-the-guide of the kind documentation in progress at version 1.0.1, its Target naming the working file .ai/follow-ups.md \
+    **Holds:** the design ferry-times-in-the-guide of the kind documentation in progress at version 1.0.1, its steps naming the working file .ai/follow-ups.md \
     **Snippet:**
 
       ```markdown
@@ -901,7 +1098,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `.ai/follow-ups.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -960,7 +1156,7 @@
 
       **Records:**
         - **Name:** ferry-times-stated \
-          **What:** `docs/guide.md § The Ferry` \
+          **What:** `docs/guide.md § The Ferry`; `.ai/follow-ups.md` \
           **Why:** The section names the ferry and gives no time. \
           **Depends On Steps:** none \
           **Objectives:**
@@ -994,7 +1190,7 @@
       ```
 
   - **Fixture:** code-design-drafted \
-    **Holds:** the design code-design of the kind code in progress at version 1.0.1, its Target `src/ferry.py`, its one Assessed Area and its step's What that file, its reports under the implementation skill's working files, and a log of three entries \
+    **Holds:** the design code-design of the kind code in progress at version 1.0.1, its steps naming `src/ferry.py`, its one Assessed Area and its step's What that file, its reports under the implementation skill's working files, and a log of three entries \
     **Snippet:**
 
       ```markdown
@@ -1005,7 +1201,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** code \
-      **Target:** `src/ferry.py` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -1108,7 +1303,6 @@
       **Version:** 1.0.1 \
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On:** quay-rebuilt \
       **Validated:** none
@@ -1210,7 +1404,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -1308,10 +1501,9 @@
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:7013bf55c36d31e2
+      **Validated:** 2026-01-01T00:00:00Z sha256:2e489b40e972f9fe
 
       ## The Problem
 
@@ -1421,10 +1613,9 @@
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:65c7569deb86b47b
+      **Validated:** 2026-01-01T00:00:00Z sha256:845fe90700de7708
 
       ## The Problem
 
@@ -1523,7 +1714,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-to-the-guide-and-the-tides \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its Target the guide and the folder docs/tides/, and a log of five entries ending in apply \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its steps naming the guide and, as created under, the folder docs/tides/, and a log of five entries ending in apply \
     **Snippet:**
 
       ```markdown
@@ -1534,10 +1725,9 @@
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md`; `docs/tides/` \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:88e4258484e8abd7
+      **Validated:** 2026-01-01T00:00:00Z sha256:2796262effd9ab26
 
       ## The Problem
 
@@ -1593,7 +1783,7 @@
 
       **Records:**
         - **Name:** ferry-times-stated \
-          **What:** `docs/guide.md § The Ferry` \
+          **What:** `docs/guide.md § The Ferry`; `docs/tides/` \
           **Why:** The section names the ferry and gives no time. \
           **Depends On Steps:** none \
           **Objectives:**
@@ -1636,7 +1826,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-to-the-guide-and-the-tides-noting-a-user-edit \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its Target the guide and the folder docs/tides/, and a log of six entries ending in apply and a user-edit naming docs/notes.md \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its steps naming the guide and, as created under, the folder docs/tides/, and a log of six entries ending in apply and a user-edit naming docs/notes.md \
     **Snippet:**
 
       ```markdown
@@ -1647,10 +1837,9 @@
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md`; `docs/tides/` \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:88e4258484e8abd7
+      **Validated:** 2026-01-01T00:00:00Z sha256:2796262effd9ab26
 
       ## The Problem
 
@@ -1706,7 +1895,7 @@
 
       **Records:**
         - **Name:** ferry-times-stated \
-          **What:** `docs/guide.md § The Ferry` \
+          **What:** `docs/guide.md § The Ferry`; `docs/tides/` \
           **Why:** The section names the ferry and gives no time. \
           **Depends On Steps:** none \
           **Objectives:**
@@ -1765,10 +1954,9 @@
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:7013bf55c36d31e2
+      **Validated:** 2026-01-01T00:00:00Z sha256:2e489b40e972f9fe
 
       ## The Problem
 
@@ -1883,10 +2071,9 @@
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:7013bf55c36d31e2
+      **Validated:** 2026-01-01T00:00:00Z sha256:2e489b40e972f9fe
 
       ## The Problem
 
@@ -2008,10 +2195,9 @@
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:7013bf55c36d31e2
+      **Validated:** 2026-01-01T00:00:00Z sha256:2e489b40e972f9fe
 
       ## The Problem
 
@@ -2140,7 +2326,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -2244,7 +2429,6 @@
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** 2026-01-01T00:00:00Z sha256:0123456789abcdef
@@ -2349,7 +2533,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -2456,7 +2639,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -2575,10 +2757,9 @@
       **Status:** approved \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:1e5ecf322860757f
+      **Validated:** 2026-01-01T00:00:00Z sha256:798c060f6ef18931
 
       ## The Problem
 
@@ -2696,10 +2877,9 @@
       **Status:** approved \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:6fc30e070ca09844
+      **Validated:** 2026-01-01T00:00:00Z sha256:46c7a3aeca05e2f1
 
       ## The Problem
 
@@ -2817,7 +2997,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -2982,7 +3161,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -3136,7 +3314,7 @@
       ```
 
   - **Fixture:** ferry-design-drafting-the-tides \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its Target `docs/guide.md` and `docs/tides/`, its goals and frame as the design of the ferry's times holds them, and two steps: one whose indented Draft creates a heading Crossing Times under The Ferry in the guide and a heading Tide Tables at the top of a block, and one whose Draft cites `docs/guide.md § The Ferry § Crossing Times` and `docs/tides/tables.md § Tide Tables`, a file the project does not hold \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/guide.md` and `docs/tides/`, its goals and frame as the design of the ferry's times holds them, and two steps: one whose indented Draft creates a heading Crossing Times under The Ferry in the guide and a heading Tide Tables at the top of a block, and one whose Draft cites `docs/guide.md § The Ferry § Crossing Times` and `docs/tides/tables.md § Tide Tables`, a file the project does not hold \
     **Snippet:**
 
       ```markdown
@@ -3147,7 +3325,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md`; `docs/tides/` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -3206,7 +3383,7 @@
 
       **Records:**
         - **Name:** times-and-tides-drafted \
-          **What:** `docs/guide.md § The Ferry` \
+          **What:** `docs/guide.md § The Ferry`; `docs/tides/` \
           **Why:** The guide gives no crossing times and no tides. \
           **Depends On Steps:** none \
           **Draft:**
@@ -3293,7 +3470,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md`; `docs/tides/` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -3352,7 +3528,7 @@
 
       **Records:**
         - **Name:** times-and-tides-drafted \
-          **What:** `docs/guide.md § The Ferry` \
+          **What:** `docs/guide.md § The Ferry`; `docs/tides/` \
           **Why:** The guide gives no crossing times and no tides. \
           **Depends On Steps:** none \
           **Draft:**
@@ -3719,7 +3895,6 @@
       **Status:** approved \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** 2026-01-01T00:00:00Z sha256:1e5ecf322860757f
@@ -3848,7 +4023,6 @@
       **Status:** approved \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** 2026-01-01T00:00:00Z sha256:1e5ecf322860757f
@@ -3980,7 +4154,6 @@
       **Status:** approved \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** 2026-01-01T00:00:00Z sha256:1e5ecf322860757f
@@ -4109,10 +4282,9 @@
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:7013bf55c36d31e2
+      **Validated:** 2026-01-01T00:00:00Z sha256:2e489b40e972f9fe
 
       ## The Problem
 
@@ -4254,7 +4426,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -4374,7 +4545,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -4502,7 +4672,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -4617,7 +4786,7 @@
       ```
 
   - **Fixture:** ferry-design-drafting-the-fares \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its Target `docs/fares.md`, its goals as the design of the ferry's times holds them and its Assessed Areas the sections of `docs/fares.md` its steps change, and two steps: one whose Draft holds the Fare Stamp Algorithm whole, its Runs When citing `docs/crossing.md § Ferry Crossing`, the Fares Decision Table whole with its Name column and a child's fare of 1, and a Facts section holding the record fare floor alone; and one, depending on the first, whose Draft creates the section Fare Floor, a Constraint that fare is at least fare floor, declaring neither fact \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/fares.md`, its goals as the design of the ferry's times holds them and its Assessed Areas the sections of `docs/fares.md` its steps change, and two steps: one whose Draft holds the Fare Stamp Algorithm whole, its Runs When citing `docs/crossing.md § Ferry Crossing`, the Fares Decision Table whole with its Name column and a child's fare of 1, and a Facts section holding the record fare floor alone; and one, depending on the first, whose Draft creates the section Fare Floor, a Constraint that fare is at least fare floor, declaring neither fact \
     **Snippet:**
 
       ````markdown
@@ -4628,7 +4797,6 @@
       **Status:** in-progress \
       **Source:** "The fares never say what a child pays." \
       **Kind:** documentation \
-      **Target:** `docs/fares.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -4807,7 +4975,7 @@
       ````
 
   - **Fixture:** ferry-design-drafting-the-fare-stamp-run-in-words \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its Target `docs/fares.md`, its goals as the design of the ferry's times holds them and its Assessed Areas the sections of `docs/fares.md` its steps change, and one step whose Draft holds the Fare Stamp Algorithm whole, its Runs When written in words citing no construct \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/fares.md`, its goals as the design of the ferry's times holds them and its Assessed Areas the sections of `docs/fares.md` its steps change, and one step whose Draft holds the Fare Stamp Algorithm whole, its Runs When written in words citing no construct \
     **Snippet:**
 
       ````markdown
@@ -4818,7 +4986,6 @@
       **Status:** in-progress \
       **Source:** "The fares never say what a child pays." \
       **Kind:** documentation \
-      **Target:** `docs/fares.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -4931,7 +5098,7 @@
       ````
 
   - **Fixture:** ferry-design-drafting-the-fare-stamp-into-the-log \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its Target `docs/fares.md`, its goals as the design of the ferry's times holds them and its Assessed Areas the sections of `docs/fares.md` its steps change, and one step whose Draft holds the section Fare Stamp as a sentence alone, declaring no construct \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/fares.md`, its goals as the design of the ferry's times holds them and its Assessed Areas the sections of `docs/fares.md` its steps change, and one step whose Draft holds the section Fare Stamp as a sentence alone, declaring no construct \
     **Snippet:**
 
       ````markdown
@@ -4942,7 +5109,6 @@
       **Status:** in-progress \
       **Source:** "The fares never say what a child pays." \
       **Kind:** documentation \
-      **Target:** `docs/fares.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -5043,7 +5209,7 @@
       ````
 
   - **Fixture:** ferry-design-dropping-the-child-fares-name \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its Target `docs/fares.md`, its goals as the design of the ferry's times holds them and its Assessed Areas the sections of `docs/fares.md` its steps change, and one step whose Draft restates the Fares Decision Table without its Name column, the column a sentence of `docs/crossing.md` cites a row by \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/fares.md`, its goals as the design of the ferry's times holds them and its Assessed Areas the sections of `docs/fares.md` its steps change, and one step whose Draft restates the Fares Decision Table without its Name column, the column a sentence of `docs/crossing.md` cites a row by \
     **Snippet:**
 
       ````markdown
@@ -5054,7 +5220,6 @@
       **Status:** in-progress \
       **Source:** "The fares never say what a child pays." \
       **Kind:** documentation \
-      **Target:** `docs/fares.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none

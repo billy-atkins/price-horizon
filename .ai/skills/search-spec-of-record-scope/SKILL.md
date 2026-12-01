@@ -117,7 +117,7 @@ python <skill-dir>/scripts/search-spec-of-record-scope.py --show-similar-passage
 python <skill-dir>/scripts/search-spec-of-record-scope.py --show-pattern-matches "§  +" --output <file>
 python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --paths specs/methodology .ai/skills --output <file>
 python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --target committed-operative-files --output <file>
-python <skill-dir>/scripts/search-spec-of-record-scope.py --show-similar-passages "A design document whose Target names a working file." --target current-fixture-files --output <file>
+python <skill-dir>/scripts/search-spec-of-record-scope.py --show-similar-passages "A design document one of whose steps names a working file in its What." --target current-fixture-files --output <file>
 python <skill-dir>/scripts/search-spec-of-record-scope.py --show-term-uses "design frame" --target working-files --paths .ai/plans/design-specs --output <file>
 python <skill-dir>/scripts/search-spec-of-record-scope.py --show-snapshot-code --target committed-operative-files
 ```

@@ -4,10 +4,10 @@ design document to its form, its references within, the lineage from research to
 step's Draft holds, through the construct checks of the constructs module, before the apply, drawing only on the document, the
 reports of the handed-off judgments its log names that read_entries gives, the canon's declarations of its form and,
 for a Draft's constructs, the specs as they stand, and stamps a design that passes; and the builder's tools, which
-append a design's log entries, check a design's own names and free it of each finished or gone design it names, check the headings a proposal cites, a Target against its Kind and the constructs a
+append a design's log entries, check a design's own names and free it of each finished or gone design it names, check the headings a proposal cites, the places its steps' What names against its Kind and the constructs a
 file in scope states, through the same checks, for its self-review at the apply, show and check the wording a design
 retires, list the files changed outside
-its Target, check the work against the specs' and the code's script checks in spec_checks and code_checks, check
+the steps' bound, check the work against the specs' and the code's script checks in spec_checks and code_checks, check
 the workstack, show a design's header and goals, show a validation, list the parts of a design naming one of its
 parts, write citations' links, run the kept tests of each script a set of changed files holds a file of, with the
 design script's own comparison of the designs a change reads differently, and show what a
@@ -63,7 +63,7 @@ PLANS =".ai/plans/design-specs"  # set by the entry script calling main
 # @canon-spec specs/methodology/working-files/main.md § A Design Document
 CODE_PLANS = "implement-specs"  # the plans folder of the designs changing code, whose kind is code
 # @canon-spec specs/methodology/working-files/main.md § A Design Document
-FIELDS = ("Name", "Version", "Status", "Source", "Kind", "Target", "Spawned By", "Depends On Designs", "Validated")
+FIELDS = ("Name", "Version", "Status", "Source", "Kind", "Spawned By", "Depends On Designs", "Validated")
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Design's Version
 # a design holding no version is read as 0.1.0, the version's default, left out
 UNVERSIONED = tuple(f for f in FIELDS if f != "Version")
@@ -1450,9 +1450,10 @@ def header_problems(design, fields, text):
     text its text, each naming the field it is a problem of: a field its form does not take, one it requires left
     out, or its fields out of their order; a Version that is no version, is written at its default or is not the one
     the design's log gives; a Name that is empty, no slug or not its file's name; a Status that is no state; a Kind
-    that is no kind, or not the one its plans folder sets; a Target that is not paths; and a Validated that is neither
+    that is no kind, or not the one its plans folder sets; and a Validated that is neither
     none nor a stamp, or not the stamp its Status asks."""
     problems, keys, values = [], [k for k, _ in fields], dict(fields)
+    # each field the form does not take is reported by this one rule, whatever the design's Status
     if keys not in (list(FIELDS), list(UNVERSIONED)):
         problems.append(constructs.block_refusal("its header", keys, FIELDS, UNVERSIONED, owner="its form"))
     # the header's Version the one the log gives, never written at 0.1.0, its default
@@ -1478,10 +1479,6 @@ def header_problems(design, fields, text):
     # the folder sets the kind
     if values.get("Kind") and (values["Kind"] == "code") != (design.resolve().parent.name == CODE_PLANS):
         problems.append("Kind is code for a design under .ai/plans/%s/ and for no other: %s" % (CODE_PLANS, values["Kind"]))
-    target = values.get("Target", "")
-    unknown = values.get("Status") == "not-started" and target.lower() == "none"
-    if not unknown and not all(re.fullmatch(r"`[^`]+`", p.strip()) for p in (target.split(";") if target else [""])):
-        problems.append("Target is not paths in backticks separated by semicolons: " + target)
     # @canon-spec specs/methodology/working-files/main.md § A Design Document § A Form the Methodology Is Still Adding
     # no design is validated by hand
     validated = values.get("Validated", "")
@@ -1634,14 +1631,14 @@ def drafts_a_definition(block):
 
 def drafted_files(text, root):
     """-> {heading's lineage: {path}}: each heading a citation in a step's Draft names in a file not yet in the project, the
-    file lying within the Target, as check_citations reads such a heading as one a Draft creates."""
+    file lying under a directory a step's What names, as check_citations reads such a heading as one a Draft creates."""
     spans, _, _ = draft_spans(text)
-    named, out = target_named(text), {}
+    named, out = step_places(text), {}
     for at, path, target in cross_file_citations(text):
         if not any(a <= at < b for a, b in spans):
             continue
         found, _ = citation_file(path, root, target, None, ())
-        if found is None and within_target(path, named, {path}):
+        if found is None and within_steps(path, named, {path}):
             out.setdefault(target, set()).add(path.lstrip("/"))
     return out
 
@@ -1725,36 +1722,29 @@ def is_working_file(path):
 
 
 def check_kind(design, root):
-    """-> (1, [(file name, problem)]) where one design document's Target strays from its Kind."""
+    """-> (1, [(file name, problem)]) where a place one design document's steps' What names strays from its Kind: each
+    standing file holding a place a step's What names, and each directory a step's What names as created under."""
     if not registry(root)[0]:
         return 0, [(REGISTRY, "no registered skills read, so a skill's files cannot be classified")]
     skills = skill_dirs(root)
     problems, designs = [], [read_design(design)]
     for title, fields, _, _ in designs:
         fields = dict(fields)
-        value, target = fields.get("Kind"), fields.get("Target")
+        value = fields.get("Kind")
         if not value:
             problems.append((title, "no Kind field"))
-            continue
-        if not target:
-            problems.append((title, "no Target field"))
             continue
         if value not in KINDS:
             problems.append((title, "Kind is not %s: %s" % (KIND_LIST, value)))
             continue
-        if fields.get("Status") == "not-started" and target.lower() == "none":
-            continue
-        if not re.findall(r"`([^`]+)`", target):
-            problems.append((title, "Target names no path"))
-            continue
-        for path in re.findall(r"`([^`]+)`", target):
+        for path in sorted(step_places(read_design(design)[3])):
             if is_working_file(path):
-                problems.append((title, "Target names a working file, which no design changes: " + path))
+                problems.append((title, "a step's What names a working file, which no design changes: " + path))
                 continue
             k = kind_of(path, skills)
             if k and k != value:
                 article = lambda w: ("an " if w[0] in "aeiou" else "a ") + w
-                problems.append((title, "Target names %s file in %s design: %s" % (article(k), article(value), path)))
+                problems.append((title, "a step's What names %s file in %s design: %s" % (article(k), article(value), path)))
     return len(designs), problems
 
 
@@ -1955,7 +1945,7 @@ def check_citations(proposal, root, kept=(), extra=""):
     # a Draft's construct cites sections as the files will stand once the design's steps apply, a heading another of
     # its Drafts creates among them
     spans, drafted, snippet_bodies = draft_spans(text) if is_design(Path(proposal)) else ([], set(), [])
-    named = target_named(text)
+    named = step_places(text)
     # a record citation's [...] selector names a record; only its section resolves here. A citation is read once for
     # each kind of place it stands in, a Draft's or another part's, so a citation a Draft makes is read as a Draft's
     # wherever another part of the design cites the same heading
@@ -1968,10 +1958,10 @@ def check_citations(proposal, root, kept=(), extra=""):
         seen.add((path, target, in_draft))
         target_file, note = citation_file(path, root, target, head, kept)
         if target_file is None:
-            # a file no commit or tree holds, which a Draft creates where the file lies within the Target's
-            # directories and a Draft holds the heading at the top of its block; a path naming the wrong new file
+            # a file no commit or tree holds, which a Draft creates where the file lies under a directory a step's
+            # What names and a Draft holds the heading at the top of its block; a path naming the wrong new file
             # is reported once the apply writes the files, by the citation checks over the files as they stand
-            ok = in_draft and within_target(path, named, {path}) and target in drafted
+            ok = in_draft and within_steps(path, named, {path}) and target in drafted
             results.append((ok, path, target, "a heading in a file the design's Drafts create" if ok else note))
             continue
         found = lineages(read(target_file))
@@ -2065,6 +2055,25 @@ def named_places(text):
     return [p for p in cited_places(text) if "/" in p[0] or re.search(r"\.\w+$", p[0])]
 
 
+def what_paths(text):
+    """-> the path of each place a step's What names, as written: a directory it names as created under keeps the
+    slash its path ends in, `./` naming the project's root."""
+    out = []
+    for raw in re.findall(r"`([^`]+)`", text or ""):
+        path = re.split(r" § | \[", raw, maxsplit=1)[0].strip()
+        path = path if path == "./" else path.lstrip("/")
+        if "/" in path or re.search(r"\.\w+$", path):
+            out.append(path)
+    return out
+
+
+def standing_places(text):
+    """-> each standing place a step's What names, each directory it names as created under, a path ending in a
+    slash, left out."""
+    dirs = {d.rstrip("/") or "." for d in what_paths(text) if d.endswith("/")}
+    return [p for p in named_places(text) if not (p[1] is None and p[2] is None and (p[0].strip("/") or ".") in dirs)]
+
+
 def reaches(a, b):
     """Whether place a reaches place b, as a What reaches an Area: a is b, lies within it or holds it, a directory
     holding each file under it and a part a keyed instance holds lying within its section."""
@@ -2108,7 +2117,9 @@ def lineage_problems(design, text, plan=None):
     problems = []
     areas = [(place_of(a), a, impact, place_of(assessment)) for a, impact, assessment in plan["areas"]]
     changing = [p for p, _, impact, _ in areas if p and "changes" in impact]
-    whats = [(s["name"], named_places(str(record_types.value_of(s["fields"]["What"]))))
+    # a directory a step's What names is a place created under, holding no text to assess, so it reaches no Assessed
+    # Area, is reported for none and answers for none
+    whats = [(s["name"], standing_places(str(record_types.value_of(s["fields"]["What"]))))
              for s in plan["steps"] if "What" in s["fields"]]
     for step, places_ in whats:
         problems += ["design plan step %s's What names %s, which reaches no Assessed Area whose Impact holds changes"
@@ -2409,7 +2420,7 @@ def verdict_lineage(design, text, plan, reports):
     reached = set()
     for step in plan["steps"]:
         goals = {g for _, (parent, gs, _) in plan["objectives"].items() if parent == step["name"] for g in gs}
-        for place in named_places(str(record_types.value_of(step["fields"]["What"]))) if "What" in step["fields"] else []:
+        for place in standing_places(str(record_types.value_of(step["fields"]["What"]))) if "What" in step["fields"] else []:
             supported = set()
             for area, impacts in frame.items():
                 if "changes" not in impacts or not covers(area, place):
@@ -2503,9 +2514,9 @@ def check_design_form(value):
     return 2 if design is None else report("check-design-form " + design.stem, check_form(design)[1])
 
 
-def check_target_kind(value):
+def check_kind_of_steps(value):
     design = design_file(value)
-    return 2 if design is None else report("check-target-kind " + design.stem, check_kind(design, Path.cwd())[1])
+    return 2 if design is None else report("check-kind " + design.stem, check_kind(design, Path.cwd())[1])
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document
@@ -4317,7 +4328,7 @@ def sub_scope_of(path, kind):
 def design_changes(root, design_text):
     """-> the paths of a design's changes, read the one way: with version control, the files changed against the last
     commit, a file added, edited or removed, the untracked files among them; with none, the files and directories its
-    Target names, a directory read in place of the files created under it, and the places its direct-edit and
+    steps' What names, a directory read in place of the files created under it, and the places its direct-edit and
     user-edit entries log."""
     try:
         runs = [subprocess.run(args, capture_output=True, text=True, cwd=root, **NO_WINDOW)
@@ -4330,9 +4341,9 @@ def design_changes(root, design_text):
 
 
 def declared_design_changes(design_text):
-    """File and directory scope available from the design without a commit."""
-    target = re.search(r"^\*\*Target:\*\*(.*)$", design_text, re.M)
-    paths = set(re.findall(r"`([^`]+)`", target.group(1))) if target else set()
+    """File and directory scope available from the design without a commit: the paths its steps' What names, and the
+    places its direct-edit and user-edit entries log."""
+    paths = set(step_places(design_text))
     paths |= {place.split(" § ")[0].strip().strip("`") for kind, _, f in log_entries(design_text)
               if kind in ("direct-edit", "user-edit") for place in f.get("Places", "").split(";") if place.strip()}
     return {p.rstrip("/") for p in paths if p}
@@ -4417,7 +4428,7 @@ SEARCH_SUB_SCOPES = "Search Sub-scopes"
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § What the Design Script Checks
 def search_ground(root, design_rel, design_text, target, kept):
     """-> a function giving a Search's ground as {path: text}, read once: the design document and the files of each
-    kind of those its Target names, a canon design's own kind among them, with, for canon-specs, the files of each sub-scope its frame's Search Sub-scopes
+    kind of those its steps' What names, a canon design's own kind among them, with, for canon-specs, the files of each sub-scope its frame's Search Sub-scopes
     names, and, for application-specs, the code; the working files aside."""
     held = {}
 
@@ -4426,7 +4437,7 @@ def search_ground(root, design_rel, design_text, target, kept):
             import code_checks
             skills, code = skill_dirs(root), code_checks.code_roots(root) or ([], [])
             kind = lambda p: file_kind(p, skills, code)
-            # a canon design's ground holds the two sub-scopes its kind spans before its Target names a file
+            # a canon design's ground holds the two sub-scopes its kind spans before its steps' What names a file
             design_kind = re.search(r"^\*\*Kind:\*\*\s*(\S+)", design_text, re.M)
             kinds = ({kind(p) for p in target} - {FIXTURE_FILES}) | ({"canon-specs"} if design_kind and design_kind.group(1) == "canon-specs" else set())
             field = field_of(frame_parts(design_text).get("Scope"), SEARCH_SUB_SCOPES)
@@ -5187,7 +5198,7 @@ def earlier_trace_requirements(rep, ctx):
 def current_trace_requirements(rep, ctx):
     if not ctx["applied"] or ctx["trace_baseline"]:
         return traced_constructs(ctx, own_reads(rep) if ctx.get("proving") else None)
-    # Without a diff, the target identifies files but cannot identify changed sections.
+    # Without a diff, the steps' What identifies files but cannot identify changed sections.
     # A contemporaneous construct choice can identify them. Read their current paths.
     texts = spec_texts(ctx["root"])
     scope = declared_design_changes(ctx["design_text"])
@@ -5360,13 +5371,13 @@ def tactical_fix_problems(rep, ctx):
                     elif ctx["applied"] and (target != CURRENT_FILES or narrowed):
                         out.append((ctx["rule"]("Causes"), "%s names Search %s, which over applied work is to name %s and be narrowed "
                                                            "to no path, so it reads every operative file" % (where, s.get("Search"), CURRENT_FILES)))
-                    elif ctx["applied"] and holds_fixture_file(target_named(ctx["design_text"])):
+                    elif ctx["applied"] and holds_fixture_file(step_places(ctx["design_text"])):
                         # the Search of the fixture files standing beside it: one asking the same of them, narrowed to no path
                         beside = [b for b in searches.values() if not logged_form(b) and search_target(b)[0] == CURRENT_FIXTURES and not search_target(b)[2]
                                   and unquoted(b.get("Kind", "")) == unquoted(s.get("Kind", "")) and unquoted(b.get("Query", "")) == unquoted(s.get("Query", ""))]
                         if not beside:
                             out.append((ctx["rule"]("Causes"), "%s names Search %s of the operative files with no Search of %s asking the same "
-                                                               "beside it, though the design's Target holds a fixture file" % (where, s.get("Search"), CURRENT_FIXTURES)))
+                                                               "beside it, though a step's What names a fixture file or a directory holding one" % (where, s.get("Search"), CURRENT_FIXTURES)))
                         also += [p for b in beside for p in place_list(b.get("Places", ""))]
                     elif not ctx["applied"] and (target != WORKING_FILES_TARGET or ctx["design_rel"] not in narrowed):
                         out.append((ctx["rule"]("Causes"), "%s names Search %s, which before the apply is to name %s with the design "
@@ -5460,8 +5471,7 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
             # a pass proving the fixes: a self-review standing after a post-apply-review entry of the apply
             "proving": kind == "self-review" and applied and any(e[0] == REVIEWS[1] for e in entries[start:own]),
             "judgment_settlements": [],
-            "ground": search_ground(root, rel_to(design, root), design_text,
-                                    re.findall(r"`([^`]+)`", fields.get("Target", "")), kept),
+            "ground": search_ground(root, rel_to(design, root), design_text, sorted(step_places(design_text)), kept),
             "kept": bool(kept),
             "record": phase_record(design, entries, applied, root) if not reviewer else [],
             "goals": {dict(r).get("Name", "").strip() for r in records(section(design_text, "Design Goals")) or []},
@@ -5693,8 +5703,7 @@ def union_coverage_problems(root, design, design_text, entries, ctx=None, among=
     if ctx is None:
         fields = dict(read_design(design)[1])
         kept = [] if over_applied(entries) else kept_changes(root, design_text)
-        ctx = {"ground": search_ground(root, rel_to(design, root), design_text,
-                                       re.findall(r"`([^`]+)`", fields.get("Target", "")), kept),
+        ctx = {"ground": search_ground(root, rel_to(design, root), design_text, sorted(step_places(design_text)), kept),
                "kept": bool(kept), "root": root,
                "steps": step_lines(design_text), "design_rel": rel_to(design, root)}
     out, seen = [(RESEARCH_COVERS_RULE, issue) for issue in issues], set()
@@ -6400,22 +6409,22 @@ def show_kept_test_times(value):
 
 def self_review_output(root, design, design_text):
     """-> the output of the design script's checks the self-review runs for its phase: before the apply,
-    --check-cited-headings, --check-target-kind, and --show-reach where it records Retired Phrases; at the apply, --check-constructs on each file of the Target holding a
+    --check-cited-headings, --check-kind, and --show-reach where it records Retired Phrases; at the apply, --check-constructs on each file within the steps' bound holding a
     construct the diff changed, --check-work, --check-retired-wording and --check-changed-files. Stamping an applied
     self-review adds the output of kept_tests_run."""
     value = str(design)
     if not over_applied(log_entries(design_text)):
-        runs = [("--check-cited-headings", check_cited_headings, value), ("--check-target-kind", check_target_kind, value)]
+        runs = [("--check-cited-headings", check_cited_headings, value), ("--check-kind", check_kind_of_steps, value)]
         if retired_phrases(design_text):
             runs.append(("--show-reach", show_reach, value))
     else:
         commit = last_commit(root)
         changes = work_changes(root, commit)[0] if commit else {}
-        target = set(re.findall(r"`([^`]+)`", dict(read_design(design)[1]).get("Target", "")))
+        places = step_places(design_text)
         created = created_paths()
         text_of = spec_texts(root)
         runs = [("--check-constructs", check_constructs, str(root / p)) for p in sorted(changes)
-                if within_target(p, target, created) and p in text_of and constructs_in(p, text_of[p], changes[p])]
+                if within_steps(p, places, created) and p in text_of and constructs_in(p, text_of[p], changes[p])]
         runs += [("--check-work", check_work, value), ("--check-retired-wording", check_retired_wording, value),
                  ("--check-changed-files", check_changed_files, value)]
     out = io.StringIO()
@@ -6884,9 +6893,9 @@ def phrase_places(root, phrases, committed=False, fixtures=None):
     """-> [(path, line number, line, phrase, replacement)] for each line of an operative file holding a retired phrase
     in whatever form it takes, a plural and an identifier among them, outside the places it stays right: found by the
     search the skills share as it finds a term asked for exact, its words together, over the operative files as they stand or, committed, as the last
-    commit held them. fixtures, where given, says of a fixture file's path whether a design's Target holds it: the
-    fixture files are then searched too, each by a search of its own target, and a line of one the Target holds is
-    given. A fixture file no Target holds is read for no design's wording, and a file outside Spec of Record's scope
+    commit held them. fixtures, where given, says of a fixture file's path whether it lies within a design's steps'
+    bound: the fixture files are then searched too, each by a search of its own target, and a line of one within that
+    bound is given. A fixture file within no design's steps' bound is read for no design's wording, and a file outside Spec of Record's scope
     is not read."""
     import search as searching
     asked = [(searching.COMMITTED_OPERATIVE if committed else searching.CURRENT_OPERATIVE, lambda path: True)]
@@ -6921,16 +6930,21 @@ def phrase_places(root, phrases, committed=False, fixtures=None):
     return sorted(out)
 
 
-def target_named(design_text):
-    """-> the paths a design's Target names, read from its text."""
-    target = re.search(r"^\*\*Target:\*\*(.*)$", design_text, re.M)
-    return set(re.findall(r"`([^`]+)`", target.group(1))) if target else set()
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § Applying and Committing
+# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § What a Step Rests On
+def step_places(design_text):
+    """-> the paths a design's steps' What names, read from its text, every reader of where a design may change and
+    create taking this one reading: each standing file holding a place a step's What names, and each directory a
+    step's What names as created under, a path ending in a slash, `./` naming the project's root; a design whose steps
+    are not yet drafted names none."""
+    return {p for s in read_plan(design_text)["steps"] if "What" in s["fields"]
+            for p in what_paths(str(record_types.value_of(s["fields"]["What"])))}
 
 
-def holds_fixture_file(target):
-    """Whether a design's Target, its paths, holds a fixture file: one it names, or the fixtures' folder or a folder
-    holding it."""
-    return any(durable_kind(p.rstrip("/")) == FIXTURE or FIXTURES.startswith(p.rstrip("/") + "/") for p in target)
+def holds_fixture_file(places):
+    """Whether the paths a design's steps' What names hold a fixture file: one it names, or the fixtures' folder or a
+    folder holding it."""
+    return any(durable_kind(p.rstrip("/")) == FIXTURE or FIXTURES.startswith(p.rstrip("/") + "/") for p in places)
 
 
 def scope_files(root):
@@ -6975,32 +6989,33 @@ def created_paths():
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § Applying and Committing
-def within_target(path, target, created):
-    """-> whether path lies within the Target: a file it names, or a file created under a directory it names, a
-    path ending in a slash, `./` naming the project's root, which every path lies under; a file standing under such a
-    directory before the apply lies outside it."""
-    return path in target or (path in created and any(t.endswith("/") and (t == "./" or path.startswith(t)) for t in target))
+def within_steps(path, places, created):
+    """-> whether path lies within the steps' bound, places the paths step_places reads: a standing file a step's What
+    names, or a file created under a directory it names, a path ending in a slash, `./` naming the project's root,
+    which every path lies under; a file standing under such a directory before the apply lies outside it."""
+    return path in places or (path in created and any(t.endswith("/") and (t == "./" or path.startswith(t)) for t in places))
 
 
-def target_files(target, created):
-    """-> the files the Target's readers read: each file it names, and each file created under a directory it names."""
-    return sorted({t for t in target if not t.endswith("/")} | {p for p in created if within_target(p, target, created)})
+def step_files(places, created):
+    """-> the files the readers of the steps' bound read: each standing file a step's What names, and each file
+    created under a directory it names."""
+    return sorted({t for t in places if not t.endswith("/")} | {p for p in created if within_steps(p, places, created)})
 
 
 # @canon-spec specs/methodology/working-files/main.md § Retired Phrase
 def show_reach(value):
     """--show-reach DESIGN: each line of an operative file holding a retired phrase in whatever form it takes, those
-    outside the Target marked, and each such line of a fixture file the Target holds, found by the search the skills
+    outside the steps' bound marked, and each such line of a fixture file within that bound, found by the search the skills
     share over the files as they stand, and as the last commit held them while a design's uncommitted changes are
     kept; -> 0, and 2 where the search cannot be run."""
     design = design_file(value)
     if design is None:
         return 2
     _, fields, _, text = read_design(design)
-    phrases, target = retired_phrases(text), set(re.findall(r"`([^`]+)`", dict(fields).get("Target", "")))
+    phrases, places = retired_phrases(text), step_places(text)
     created, root = created_paths(), repo_root()
     kept = [] if over_applied(log_entries(text)) else kept_changes(root, text)
-    held = (lambda path: within_target(path, target, created)) if holds_fixture_file(target) else None
+    held = (lambda path: within_steps(path, places, created)) if holds_fixture_file(places) else None
     try:
         found = phrase_places(root, phrases, committed=bool(kept), fixtures=held) if phrases else []
     except Exception as exc:  # the search's own account of what it requires and lacks
@@ -7008,26 +7023,26 @@ def show_reach(value):
         return 2
     print("== show-reach " + design.stem)
     for path, i, line, phrase, _ in found:
-        inside = within_target(path, target, created)
-        print("%s:%d%s  [%s]  %s" % (path, i, "" if inside else "  (outside the Target)", phrase, line[:160]))
+        inside = within_steps(path, places, created)
+        print("%s:%d%s  [%s]  %s" % (path, i, "" if inside else "  (outside the steps' bound)", phrase, line[:160]))
     print("%d line%s\n" % (len(found), "" if len(found) == 1 else "s"))
     return 0
 
 
 def check_retired_wording(value):
-    """--check-retired-wording DESIGN: each line of the Target's operative files, and of the operative files created under
-    a Target directory, holding a retired phrase in whatever form it takes, with its replacement, found by the search
-    the skills share over the operative files as they stand; a file of the Target outside Spec of Record's scope is not
-    read; -> 1 where any stands, and 2 where the search cannot be run."""
+    """--check-retired-wording DESIGN: each line of the operative files within the steps' bound, the operative files
+    created under a directory a step's What names among them, holding a retired phrase in whatever form it takes, with
+    its replacement, found by the search the skills share over the operative files as they stand; a file within that
+    bound outside Spec of Record's scope is not read; -> 1 where any stands, and 2 where the search cannot be run."""
     design = design_file(value)
     if design is None:
         return 2
     _, fields, _, text = read_design(design)
     phrases = retired_phrases(text)
-    target = set(re.findall(r"`([^`]+)`", dict(fields).get("Target", "")))
+    places = step_places(text)
     created = created_paths()
-    read_ = set(target_files(target, created))
-    held = (lambda path: within_target(path, target, created)) if holds_fixture_file(target) else None
+    read_ = set(step_files(places, created))
+    held = (lambda path: within_steps(path, places, created)) if holds_fixture_file(places) else None
     try:
         found = phrase_places(repo_root(), phrases, fixtures=held) if phrases else []
     except Exception as exc:  # the search's own account of what it requires and lacks
@@ -7050,8 +7065,8 @@ def logged_places(text, kind):
 
 def check_changed_files(value):
     """--check-changed-files DESIGN: each file changed against the last commit, a new untracked one among them,
-    outside the working files and the Target, a file created under a Target directory within it, a user's edit or a
-    direct edit the log names marked; -> 1 where one stands that no entry names."""
+    outside the working files and the steps' bound, a file created under a directory a step's What names within it, a
+    user's edit or a direct edit the log names marked; -> 1 where one stands that no entry names."""
     design = design_file(value)
     if design is None:
         return 2
@@ -7061,18 +7076,18 @@ def check_changed_files(value):
         print("== check-changed-files %s\nno version control, so the files changed cannot be listed\n" % design.stem)
         return 0
     created = {path for status, path in changes if status == "??" or status[0] == "A"}
-    target = set(re.findall(r"`([^`]+)`", dict(fields).get("Target", "")))
+    places = step_places(text)
     users, directs = logged_places(text, "user-edit"), logged_places(text, "direct-edit")
     problems, marked = [], []
     for path in sorted({path for _, path in changes}):
-        if is_working_file(path) or within_target(path, target, created):
+        if is_working_file(path) or within_steps(path, places, created):
             continue
         if path in users:
-            marked.append((path, "changed outside the Target, the user's edit"))
+            marked.append((path, "changed outside the steps' bound, the user's edit"))
         elif path in directs:
-            marked.append((path, "changed outside the Target, a direct edit"))
+            marked.append((path, "changed outside the steps' bound, a direct edit"))
         else:
-            problems.append((path, "changed outside the Target, and no entry of the log names it"))
+            problems.append((path, "changed outside the steps' bound, and no entry of the log names it"))
     for path, note in marked:
         print("%s\n  %s" % (path, note))
     return report("check-changed-files " + design.stem, problems)
@@ -7521,8 +7536,8 @@ FLAGS = (
      "confirm every cross-file citation in the proposal points to a heading that exists"),
     ("--check-design-form", "DESIGN", check_design_form,
      "confirm a design document holds the form working-files/main.md sets"),
-    ("--check-target-kind", "DESIGN", check_target_kind,
-     "confirm every file a design document's Target names is of the kind its Kind field declares, and that it names no working file"),
+    ("--check-kind", "DESIGN", check_kind_of_steps,
+     "confirm every file and directory a design document's steps' What names is of the kind its Kind field declares, and that none is a working file"),
     ("--check-design", "DESIGN", check_design,
      "run the validation review on one design document, writing no stamp: its form, its records, the references within it, the lineage from research to its steps and, by the construct checks, each construct a step's Draft holds, drawing only on the document, the reports of the handed-off judgments of its current major version its log names, as working-files/main.md § A Design Document § The Record's Checks bounds them, the canon's declarations of its form and, for a Draft's constructs, the specs as they stand; the builder runs it at validating before each adversarial round"),
     ("--check-workstack", "PLANS_DIR", check_workstack,
@@ -7554,11 +7569,11 @@ FLAGS = (
     ("--stamp-settled-report", "REPORT", stamp_settled_report,
      "validate a check's settled report at its path in a design's folder: every check --check-settled-report makes of it, and, for a self-review over applied work, --check-kept-tests run over the design's changes, its output written into the report's Script Output with the script checks'; where nothing is reported, write the report's stamp into its Settlement's Validated field, taking in, for such a self-review, the text of each file the design's changes hold; where anything is, write no stamp and clear one the report held; takes no report whose entry the log holds; the builder runs it once a check's settling ends, before it appends the entry through --log-entry"),
     ("--show-reach", "DESIGN", show_reach,
-     "list each line of an operative file holding a phrase the design's Retired Phrases record in whatever form it takes, outside its Stays Right, marking those outside the Target, found by the search the skills share, at the last commit while a design's uncommitted changes are kept; the builder runs it at drafting"),
+     "list each line of an operative file holding a phrase the design's Retired Phrases record in whatever form it takes, outside its Stays Right, marking those outside the steps' bound, found by the search the skills share, at the last commit while a design's uncommitted changes are kept; the builder runs it at drafting"),
     ("--check-retired-wording", "DESIGN", check_retired_wording,
-     "report each line of the Target's operative files holding a retired phrase in whatever form it takes outside its Stays Right, with its replacement, found by the search the skills share; the builder runs it at its self-review before the post-apply review"),
+     "report each line of the operative files within the steps' bound holding a retired phrase in whatever form it takes outside its Stays Right, with its replacement, found by the search the skills share; the builder runs it at its self-review before the post-apply review"),
     ("--check-changed-files", "DESIGN", check_changed_files,
-     "list each file changed against the last commit outside the working files that the Target does not name, marking the user's edits and the direct edits the log names; the builder runs it at its self-review before the post-apply review"),
+     "list each file changed against the last commit outside the working files and the steps' bound, marking the user's edits and the direct edits the log names; the builder runs it at its self-review before the post-apply review"),
     ("--check-audits", "DESIGN", check_audits,
      "refuse a design whose log, after its last apply entry, records neither the run nor the user's bypass of an audit it must run, the specs audit where it changed a file of any sub-scope and the code audit where it changed code, its changes read as working-files/main.md § A Design Document § Applying and Committing has them read; writes no file; the builder runs it before it brings the user the commit, or, with no version control, before the design becomes applied"),
     ("--check-self-review", "DESIGN", check_self_review,

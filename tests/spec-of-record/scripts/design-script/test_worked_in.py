@@ -44,14 +44,14 @@ def test_applying_design_citing_a_heading_its_apply_wrote_is_reported(fixtures, 
     pytest.param("ferry-design-applying-to-the-guide-and-the-tides", {}, None, marks=pytest.mark.reads("design-script-designs.md",
         "ferry-design-applying-to-the-guide-and-the-tides")),
     pytest.param("ferry-design-applying-to-the-guide-and-the-tides-noting-a-user-edit", {"notes-citing-nothing": "docs/notes.md"},
-     "docs/notes.md\n  changed outside the Target, the user's edit", marks=[pytest.mark.reads("design-script-designs.md",
+     "docs/notes.md\n  changed outside the steps' bound, the user's edit", marks=[pytest.mark.reads("design-script-designs.md",
          "ferry-design-applying-to-the-guide-and-the-tides-noting-a-user-edit"), pytest.mark.reads("design-script-pages.md",
          "notes-citing-nothing")]),
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry")
 @pytest.mark.reads("design-script-pages.md", "spring-tides-page")
-def test_files_changed_within_the_target_or_named_by_the_log_pass(fixtures, work, monkeypatch, capsys, design, beside, marked):
+def test_files_changed_within_the_steps_bound_or_named_by_the_log_pass(fixtures, work, monkeypatch, capsys, design, beside, marked):
     root = committed(project(work, fixtures, {**GUIDE, design: DESIGN}))
     project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md", "spring-tides-page": "docs/tides/spring.md", **beside})
     assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 0
@@ -64,11 +64,48 @@ def test_files_changed_within_the_target_or_named_by_the_log_pass(fixtures, work
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")
-def test_file_changed_outside_the_target_that_no_entry_names_is_reported(fixtures, work, monkeypatch, capsys):
+def test_file_changed_outside_the_steps_bound_that_no_entry_names_is_reported(fixtures, work, monkeypatch, capsys):
     root = committed(project(work, fixtures, {**GUIDE, "ferry-design-applying-to-the-guide-and-the-tides": DESIGN}))
     project(work, fixtures, {"notes-citing-nothing": "docs/notes.md"})
     assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 1
-    assert "docs/notes.md\n  changed outside the Target, and no entry of the log names it" in capsys.readouterr().out
+    assert "docs/notes.md\n  changed outside the steps' bound, and no entry of the log names it" in capsys.readouterr().out
+
+
+@pytest.mark.action("--check-changed-files")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "spring-tides-page", "notes-citing-nothing")
+def test_standing_file_under_a_directory_created_under_that_no_step_names_is_reported(fixtures, work, monkeypatch, capsys):
+    # the tides folder a step's What names as created under already holds the spring page, which no step names
+    root = committed(project(work, fixtures, {**GUIDE, "spring-tides-page": "docs/tides/spring.md",
+                                              "ferry-design-applying-to-the-guide-and-the-tides": DESIGN}))
+    project(work, fixtures, {"notes-citing-nothing": "docs/tides/spring.md"})
+    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 1
+    assert "docs/tides/spring.md\n  changed outside the steps' bound, and no entry of the log names it" in capsys.readouterr().out
+
+
+@pytest.mark.action("--check-changed-files")
+@pytest.mark.passes
+@pytest.mark.reports
+@pytest.mark.reads("design-script-searched.md", "ferry-design-applying-to-the-guide-and-the-notes")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "walkers-notes", "notes-citing-nothing")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry")
+@pytest.mark.reads("design-script-fares.md", "fares-fares", "fares-crossing")
+def test_steps_changing_standing_files_in_one_folder_read_each_within_and_another_outside(fixtures, work, monkeypatch, capsys):
+    # the shape a design stating its files twice left: its steps change the guide and the notes in one folder and
+    # state them nowhere else, and the fares beside them in that folder no step names
+    root = committed(project(work, fixtures, {**GUIDE, "walkers-notes": "docs/notes.md", "fares-fares": "docs/fares.md",
+                                              "ferry-design-applying-to-the-guide-and-the-notes": DESIGN}))
+    project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md", "notes-citing-nothing": "docs/notes.md"})
+    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 0
+    assert "== check-changed-files %s\n0 problems" % NAME in capsys.readouterr().out
+    project(work, fixtures, {"fares-crossing": "docs/fares.md"})
+    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 1
+    out = capsys.readouterr().out
+    assert "docs/fares.md\n  changed outside the steps' bound, and no entry of the log names it" in out
+    assert "docs/guide.md" not in out and "docs/notes.md" not in out
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
