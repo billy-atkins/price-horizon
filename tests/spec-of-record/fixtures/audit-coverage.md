@@ -64,13 +64,13 @@
       ```
 
   - **Fixture:** harbor-audits-naming-tides \
-    **Holds:** a Markdown file titled Audit the Harbor whose section The audits holds a table with the header Audit and Enforces and one row, its Enforces cell citing `specs/methodology/tides.md § Tides` \
+    **Holds:** a Markdown file titled Audit the Harbor whose section Specification Reading Checks holds a table with the header Audit and Enforces and one row, its Enforces cell citing `specs/methodology/tides.md § Tides` \
     **Snippet:**
 
       ```markdown
       # Audit the Harbor
 
-      ## The audits
+      ### Specification Reading Checks
 
       | Audit | Enforces |
       |---|---|
@@ -78,13 +78,13 @@
       ```
 
   - **Fixture:** harbor-audits-without-enforces \
-    **Holds:** a Markdown file titled Audit the Harbor whose section The audits holds a table with the header Audit and Reads and one row, its Reads cell citing `specs/methodology/tides.md § Tides` \
+    **Holds:** a Markdown file titled Audit the Harbor whose section Specification Reading Checks holds a table with the header Audit and Reads and one row, its Reads cell citing `specs/methodology/tides.md § Tides` \
     **Snippet:**
 
       ```markdown
       # Audit the Harbor
 
-      ## The audits
+      ### Specification Reading Checks
 
       | Audit | Reads |
       |---|---|
@@ -143,13 +143,13 @@
       ```
 
   - **Fixture:** harbor-code-checks \
-    **Holds:** a Markdown file titled Verify the Harbor's Code whose section The checks holds a table with the header Check and Enforces and one row, its Enforces cell citing `specs/methodology/moorings.md § Moorings` \
+    **Holds:** a Markdown file titled Verify the Harbor's Code whose section Code Reading Checks holds a table with the header Check and Enforces and one row, its Enforces cell citing `specs/methodology/moorings.md § Moorings` \
     **Snippet:**
 
       ```markdown
       # Verify the Harbor's Code
 
-      ## The checks
+      ## Code Reading Checks
 
       | Check | Enforces |
       |---|---|

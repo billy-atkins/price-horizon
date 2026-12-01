@@ -1,6 +1,6 @@
 """The checks made with a run of the tests, each held by calling its unit: what a script's tests hold, read from
 what the runner gives of each test, the script's actions read from its file and its check units by their annotations,
-a section a skill's table enforces among them; and the tests' folder as a whole. And --show-test-coverage, which
+a section its table entry enforces among them; and the tests' folder as a whole. And --show-test-coverage, which
 shows what the first check finds of every script and runs no test."""
 import pytest
 
@@ -132,6 +132,36 @@ def test_actions_are_read_from_the_tuple_its_script_states_them_in(fixtures, wor
 def test_sections_a_table_enforces_are_read_of_each_registered_skill_whose_entry_script_is_the_scripts(fixtures, work, left_out, files, enforced):
     root = project(work, fixtures, {key: path for key, path in BAKERY.items() if key not in left_out})
     assert dd.table_enforced(root, files) == enforced
+
+
+@pytest.mark.action("--check-tests")
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-three-skills", "project-code-checks", "project-audit-checks")
+@pytest.mark.parametrize("owner, expected", [
+    ("audit-specs", "specs/methodology/audit-script-checks.md § Audit Script Checks § Workflow"),
+    ("verify-spec-implementation", "specs/methodology/glossary/glossary.md § Glossary"),
+])
+def test_methodology_tables_supply_only_the_owning_scripts_checks(fixtures, work, owner, expected):
+    root = project(work, fixtures, {
+        "project-registry-of-three-skills": "specs/methodology/skills/registered-skills.md",
+        "project-audit-checks": "specs/methodology/audit-script-checks.md",
+           "project-code-checks": "specs/methodology/code-reading-checks.md",
+    })
+    assert dd.table_enforced(root, [f".ai/skills/{owner}/scripts/{owner}.py"]) == {expected}
+
+
+@pytest.mark.action("--check-tests")
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-three-skills")
+@pytest.mark.reads("design-script-test-sets.md", "guide-script")
+def test_missing_audit_table_reports_even_when_the_script_action_is_covered(fixtures, work):
+    entry = ".ai/skills/audit-specs/scripts/audit-specs.py"
+    root = project(work, fixtures, {
+        "project-registry-of-three-skills": "specs/methodology/skills/registered-skills.md",
+        "guide-script": entry,
+    })
+    suite = {**BREAD_SET, "files": [entry], "actions_in": entry}
+    tests = [row("pass", ways=("passes",)), row("report", ways=("reports",))]
+    problems = dd.coverage_problems(root, suite, tests, {})
+    assert (dd.TEST_HELD_RULE, "specs/methodology/audit-script-checks.md has no populated Audit Script Checks table") in problems
 
 
 @pytest.mark.action("--check-tests")

@@ -5,7 +5,7 @@
 
 | File | Description |
 |---|---|
-| `main.md` | What every semantic check shares: reading the files in full, reading a passage beside its source, using a candidate list, and saying which side a finding's fix goes on. The ways a summary distorts its source, and how a passage still stating wording a change replaced is found. |
+| `main.md` | How readers use candidate lists, read files in full, compare a passage with its source and identify where a finding needs a fix. How to recognize a distorted summary and find passages that still state a replaced fact. The file kinds, rules and reading units for each specification audit, and how each audit is read. |
 | `directory-summary-currency.md` | How a directory's `index.md` and `architecture.md` are read against the files they summarize, and the test for a fact an overview leaves out. |
 | `counterpart-currency.md` | How a product file is read against the technical files that build its capabilities, from each side and for an entry that cites nothing back. |
 | `scenario-coverage.md` | How a product file's test scenarios are read against the prose they test, both ways. |

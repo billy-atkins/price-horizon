@@ -16,7 +16,7 @@
       ```
 
   - **Fixture:** project-methodology-index \
-    **Holds:** an index titled Keeping the Guide, a table of six rows naming the folders `skills/`, `glossary/`, `scope/`, `working-files/` and `spec-style/` and the file `external-references.md` \
+    **Holds:** an index titled Keeping the Guide, a table naming the folders `skills/`, `glossary/`, `scope/`, `working-files/` and `spec-style/` and the files `code-reading-checks.md`, `audit-script-checks.md` and `external-references.md` and the folder `semantic-check-methods/` \
     **Snippet:**
 
       ```markdown
@@ -28,6 +28,9 @@
       | File | Description |
       |---|---|
       | `skills/` | The skills the guide is kept with |
+      | `semantic-check-methods/` | Reading methods |
+      | `code-reading-checks.md` | Code checks |
+      | `audit-script-checks.md` | Audit checks |
       | `glossary/` | The guide's terms |
       | `scope/` | What checks each of the guide's rules |
       | `working-files/` | What the guide's keepers write as they work |
@@ -324,7 +327,7 @@
       ```
 
   - **Fixture:** project-audit-skill \
-    **Holds:** a skill's file opening with front matter naming the skill `audit-specs`, then a Workflow section of one step citing `specs/methodology/glossary/glossary.md § Glossary`, and a section The audits holding a table headed Audit and Enforces whose rows cite each section of the guide's methodology \
+    **Holds:** the registered skill with its Workflow \
     **Snippet:**
 
       ```markdown
@@ -338,22 +341,10 @@
       ## Workflow
 
       **Read the terms.** Walk the moorings knowing each term of `specs/methodology/glossary/glossary.md § Glossary`.
-
-      ## The audits
-
-      | Audit | Enforces |
-      |---|---|
-      | Registry | `specs/methodology/skills/registered-skills.md § Registered Skills` |
-      | Glossary | `specs/methodology/glossary/glossary.md § Glossary` |
-      | Rules and skills | `specs/methodology/scope/rules-and-skills.md § Rules and Skills` |
-      | Working files | `specs/methodology/working-files/main.md § The Working Files` |
-      | Clear prose | `specs/methodology/spec-style/clear-prose.md § Clear Prose` |
-      | Finished style | `specs/methodology/spec-style/what-a-finished-spec-reads-like.md § What a Finished Spec Reads Like` |
-      | External references | `specs/methodology/external-references.md § External References` |
       ```
 
   - **Fixture:** project-verify-skill \
-    **Holds:** a skill's file opening with front matter naming the skill `verify-spec-implementation`, then a Workflow section of one sentence, and a section The checks holding a table headed Check and Enforces of one row citing `specs/methodology/glossary/glossary.md § Glossary` \
+    **Holds:** the registered skill with its Workflow \
     **Snippet:**
 
       ```markdown
@@ -367,10 +358,71 @@
       ## Workflow
 
       Read the code, then the guide.
+      ```
 
-      ## The checks
+  - **Fixture:** project-reading-checks \
+    **Holds:** the Specification Reading Checks table for the harbor project \
+    **Snippet:**
+
+      ```markdown
+      ## Semantic Check Methods
+
+      ### Specification Reading Checks
+
+      | Audit | Enforces |
+      |---|---|
+      | Registry | [`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills) |
+      | Glossary | [`specs/methodology/glossary/glossary.md § Glossary`](/specs/methodology/glossary/glossary.md#glossary) |
+      | Rules and skills | [`specs/methodology/scope/rules-and-skills.md § Rules and Skills`](/specs/methodology/scope/rules-and-skills.md#rules-and-skills) |
+      | Working files | [`specs/methodology/working-files/main.md § The Working Files`](/specs/methodology/working-files/main.md#the-working-files) |
+      | Clear prose | [`specs/methodology/spec-style/clear-prose.md § Clear Prose`](/specs/methodology/spec-style/clear-prose.md#clear-prose-1) |
+      | Finished style | [`specs/methodology/spec-style/what-a-finished-spec-reads-like.md § What a Finished Spec Reads Like`](/specs/methodology/spec-style/what-a-finished-spec-reads-like.md#what-a-finished-spec-reads-like-1) |
+      | External references | [`specs/methodology/external-references.md § External References`](/specs/methodology/external-references.md#external-references) |
+      | Methods | [`specs/methodology/semantic-check-methods/main.md § Semantic Check Methods`](/specs/methodology/semantic-check-methods/main.md#semantic-check-methods) |
+      | Checks | [`specs/methodology/code-reading-checks.md § Code Reading Checks`](/specs/methodology/code-reading-checks.md#code-reading-checks) |
+      | Audit checks | [`specs/methodology/audit-script-checks.md § Audit Script Checks`](/specs/methodology/audit-script-checks.md#audit-script-checks) |
+      ```
+
+  - **Fixture:** project-code-checks \
+    **Holds:** the verification table for the harbor project \
+    **Snippet:**
+
+      ```markdown
+      ## Code Reading Checks
 
       | Check | Enforces |
       |---|---|
-      | Terms defined | `specs/methodology/glossary/glossary.md § Glossary` |
+      | Terms defined | [`specs/methodology/glossary/glossary.md § Glossary`](/specs/methodology/glossary/glossary.md#glossary) |
+
+      ```
+
+  - **Fixture:** project-audit-checks \
+    **Holds:** a table citing its own nested Workflow section \
+    **Snippet:**
+
+      ```markdown
+      ## Audit Script Checks
+
+      | Check | Section |
+      |---|---|
+      | Workflow | [`§ Audit Script Checks § Workflow`](#workflow) |
+
+      ### Workflow
+
+      A reading follows its workflow.
+      ```
+
+  - **Fixture:** project-methods-index \
+    **Holds:** an index naming the harbor reading methods \
+    **Snippet:**
+
+      ```markdown
+      ## Reading Methods
+
+      **Reference Key:** File \
+      **Required:** Description
+
+      | File | Description |
+      |---|---|
+      | `main.md` | Reading checks |
       ```

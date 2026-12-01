@@ -47,16 +47,4 @@ Write the report to `.ai/tmp/verify-spec-implementation/`, one file per run, cle
 
 ## The checks
 
-Each check names the section it enforces (`specs/methodology/scope/rules-and-skills.md § Rules and Skills`).
-
-**Reference Key:** Check \
-**Required:** How, Enforces
-
-| Check | How | Enforces |
-|---|---|---|
-| Annotations | `--check-annotations`, then reading | `specs/methodology/code.md § Citing the Specs From Code` |
-| Governed code and wiring | reading, from `--list-candidates` | `specs/methodology/code.md § Governed Code and Wiring Code` |
-| Tests | reading | `specs/methodology/code.md § Tests` |
-| American English in code | reading the code in every code root | `specs/methodology/code.md § Changing Code` |
-| Revise, Never Patch | reading the code in every code root, by `specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: unit-reads-as-written]` | `specs/AGENTS.md § Constitutional Principles § Revise, Never Patch` |
-| The technical overview's account of the code | reading | `specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views` |
+Read `specs/methodology/code-reading-checks.md § Code Reading Checks` for each check, how it is made and which rules it enforces.

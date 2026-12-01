@@ -11,6 +11,8 @@ Using this skill, you are the builder (`specs/methodology/glossary/glossary.md`)
 
 ## Workflow
 
+Use `specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Specification Reading Checks` to select each specification reading the work requires. For checks on code use `specs/methodology/code-reading-checks.md § Code Reading Checks`.
+
 Each step applying a rule carries its point-of-use citation (`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`). The script is `scripts/implement-specs.py`, the only one this skill runs. Its `--help` gives its actions. Its workstack actions read this skill's plans folder and the other plans folders beside it. Its validation review draws only on the design, the canon's declarations of its form, current research and admitted original reports with their verified areas and renewed search ground before approval and, for a Draft's constructs, the specs, as `specs/methodology/working-files/main.md § A Design Document § The Record's Checks` bounds them, as `specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the validation review]` has it. A name in another folder is printed as that folder's name, a slash and the design's Name.
 
 Each step runs in the phase its work belongs to. A step deciding what the code does runs on the design's plan steps, before validation. A step writing the code, or checking what was written, runs at the apply (`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`).
