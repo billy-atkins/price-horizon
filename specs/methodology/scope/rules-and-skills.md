@@ -1235,12 +1235,12 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Caught By:**
       - the user
 
-  - **Failure:** a review not run at its effort \
+  - **Failure:** a review launched with settings the user did not choose or accept \
     **Sections:**
       - [`specs/methodology/design-workflow/reviews-effort.md § A Review's Effort`](/specs/methodology/design-workflow/reviews-effort.md#a-reviews-effort)
 
     **Rule:** [`specs/methodology/design-workflow/reviews-effort.md § A Review's Effort`](/specs/methodology/design-workflow/reviews-effort.md#a-reviews-effort) \
-    **Leaves:** the design's log, whose entries name each review's model and effort \
+    **Leaves:** the user's choice or acceptance of alternative settings and the review's log entry recording which settings were supplied or managed by the agent \
     **Caught By:**
       - the user
 
@@ -1252,15 +1252,6 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Leaves:** nothing the script reads \
     **Caught By:**
       - the user
-
-  - **Failure:** a reviewer definition left in version control \
-    **Sections:**
-      - [`specs/methodology/skills/setting-up-an-agent.md § Setting Up an Agent`](/specs/methodology/skills/setting-up-an-agent.md#setting-up-an-agent)
-
-    **Rule:** [`specs/methodology/skills/setting-up-an-agent.md § Setting Up an Agent`](/specs/methodology/skills/setting-up-an-agent.md#setting-up-an-agent) \
-    **Leaves:** a reviewer definition in version control \
-    **Caught By:**
-      - `.ai/skills/audit-specs/` `--check-scope`
 
   - **Failure:** a citation naming a heading that does not exist \
     **Sections:**

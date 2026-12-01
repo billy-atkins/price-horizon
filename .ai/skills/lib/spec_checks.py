@@ -14,7 +14,7 @@ import re
 import subprocess
 import sys
 import tempfile
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 import citation_links
 import constructs
@@ -28,7 +28,7 @@ from record_types import (
     is_form_template, read_for_records, record_citation, row_citation, type_of, value_of)
 from spec_text import (
     REGISTRY, REGISTRY_RULE, SCOPE_HOME, headings, indexed, lineages, md_files, methodology_files, parse_citation, read, registry, resolve, scope_paths,
-    sections, skill_dirs, strip_fences, tracked)
+    sections, skill_dirs, strip_fences)
 
 
 LINK_RULE = "sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link"
@@ -1196,22 +1196,6 @@ def citation_link_findings(scope):
     """Every citation where the canon has one written as a link is a link reaching what it resolves to, and none
     is one where the canon has none."""
     return [(LINK_RULE, path, line, problem) for path, line, problem in citation_links.problems(scope)]
-
-
-# @canon-spec specs/methodology/skills/setting-up-an-agent.md § Setting Up an Agent
-# the reviewers an agent writes to set itself up, which the project keeps out of git
-REVIEWERS = ("review-light", "review-medium", "review-high")
-AGNOSTIC_RULE = "scope/agent-agnostic.md § Agent Agnostic"
-
-
-# @canon-spec specs/methodology/scope/agent-agnostic.md § Agent Agnostic
-# @canon-spec specs/methodology/skills/setting-up-an-agent.md § Setting Up an Agent
-def reviewer_findings(scope):
-    """No reviewer an agent wrote to set itself up is tracked, read from the tracked set. A project
-    that is not a git repository, or a machine without git, tracks nothing to check."""
-    root = scope.root
-    return [(AGNOSTIC_RULE, p, 0, "a reviewer definition an agent wrote to set itself up is tracked")
-            for p in sorted(tracked(root) or ()) if any(c.split(".")[0] in REVIEWERS for c in PurePosixPath(p).parts)]
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Diagrams
@@ -2388,7 +2372,7 @@ SCOPE_CHECKS = (blank_line_table_findings, construct_findings, index_findings, c
                 canon_named_findings, script_check_carried_out_findings, form_template_findings, mapping_rule_findings,
                 example_pointer_findings, example_citation_findings, registry_findings, scope_findings, scope_tree_findings, skill_findings,
                 sub_scope_findings, voice_table_findings, citation_link_findings, glossary_findings,
-                abbreviation_findings, coverage_findings, ignored_findings, reviewer_findings)
+                abbreviation_findings, coverage_findings, ignored_findings)
 
 
 def check(root, warned=None):

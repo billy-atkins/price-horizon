@@ -874,8 +874,8 @@ A design's log sits in its record section of this type, a record type ([`specs/m
 | Entry | yes | yes | | text | its kind, one of this section's kinds table, a hyphen and its count among its kind from 1, as `adversarial-review-2` |
 | Timestamp | no | yes | | text | the UTC time it was appended, as [`§ A Stamp`](#a-stamp) writes a timestamp |
 | Design Version | no | no | 0.1.0 | text | the version of the design its work read, written as [`§ A Design Document § The Design's Version`](#the-designs-version) has a version written |
-| Model | no | where its kind gives it | | text | the model the check ran on |
-| Effort | no | where its kind gives it | | "light", "medium", "high", "as the agent allows" | the reasoning effort the check ran at, one of the levels [`specs/AGENTS.md § Design, Refactor, Refine § Each Review's Model and Effort`](/specs/AGENTS.md#each-reviews-model-and-effort) names, or `as the agent allows` where the agent could not apply the level chosen, or where, for a builder's own check, no level it ran at is named |
+| Model | no | where its kind gives it | | text | the model supplied at launch, or an indication that the agent managed model selection |
+| Effort | no | where its kind gives it | | "light", "medium", "high", "as the agent allows" | the reasoning effort supplied at launch, one of the levels [`specs/AGENTS.md § Design, Refactor, Refine § Each Review's Model and Effort`](/specs/AGENTS.md#each-reviews-model-and-effort) names, or `as the agent allows` where the agent manages effort internally, or where, for a builder's own check, no level it ran at is named |
 | Design Flaws | no | where its kind gives it | | text | the count of design flaws the check found, a whole number |
 | Implementation Flaws | no | where its kind gives it | | text | the count of implementation flaws the check found, a whole number |
 | Nits | no | where its kind gives it | | text | the count of nits the check found, a whole number |
@@ -938,7 +938,7 @@ A check's entry names its report, in the design's folder as [`§ The Working Fil
 
 ### What a Check Counts
 
-Each count of a check's entry is taken from its report, never given by the builder. Each finding the report holds is counted once, by the verdict of the Settlement settling it ([`§ A Check's Report § Settlement`](#settlement)), in the count [`§ A Check's Report § Verdicts`](#verdicts) gives that verdict, a reviewer's own drop the builder upholds counted in Dropped. The builder marks what its own Design, Refactor, Refine pass, self-review and handed-off judgment found as a review's findings are marked, and appends each entry with the model and effort it ran on.
+Each count of a check's entry is taken from its report, never given by the builder. Each finding the report holds is counted once, by the verdict of the Settlement settling it ([`§ A Check's Report § Settlement`](#settlement)), in the count [`§ A Check's Report § Verdicts`](#verdicts) gives that verdict, a reviewer's own drop the builder upholds counted in Dropped. The builder marks what its own Design, Refactor, Refine pass, self-review and handed-off judgment found as a review's findings are marked, and appends each entry with its Model and Effort as defined in [`§ Design Log Entry`](#design-log-entry).
 
 ### Script Checks
 
