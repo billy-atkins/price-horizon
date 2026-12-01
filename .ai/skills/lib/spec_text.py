@@ -361,8 +361,8 @@ def skill_dirs(root):
     return registry(root)[0] + (["lib"] if (root / ".ai/skills/lib").is_dir() else [])
 
 
-KEPT_TESTS = "tests/spec-of-record"  # the folder of the skills' tests
-FIXTURES = KEPT_TESTS + "/fixtures"  # the one folder of the tests' fixture files
+TESTS = "tests/spec-of-record"  # the folder of the skills' tests
+FIXTURES = TESTS + "/fixtures"  # the one folder of the tests' fixture files
 OPERATIVE, FIXTURE = "operative", "fixture"  # the two kinds of durable file
 
 
@@ -393,7 +393,7 @@ def canon_texts():
     files aside, read once, for a check taking its setup from the canon apart from the texts it checks."""
     if not canon_texts.held:
         base = own_files()
-        canon = {p for p in canon_files(base) if not p.startswith(KEPT_TESTS + "/")}
+        canon = {p for p in canon_files(base) if not p.startswith(TESTS + "/")}
         canon_texts.held.update((p, t) for p, t in spec_texts(base).items() if p in canon)
     return canon_texts.held
 
@@ -406,7 +406,7 @@ def canon_files(root):
     file and overview, the methodology's files, each registered skill's files with the code their scripts share, and
     the tests' files, their fixture files among them."""
     out = [p for p in ("specs/AGENTS.md", "specs/index.md", "specs/architecture.md") if (root / p).is_file()]
-    for base in ["specs/methodology"] + [".ai/skills/" + n for n in skill_dirs(root)] + [KEPT_TESTS]:
+    for base in ["specs/methodology"] + [".ai/skills/" + n for n in skill_dirs(root)] + [TESTS]:
         d = root / base
         out += [f.relative_to(root).as_posix() for f in d.rglob("*") if f.is_file() and "__pycache__" not in f.parts] \
             if d.is_dir() else []
@@ -419,7 +419,7 @@ def scope_paths(root, kind=OPERATIVE):
     it leaves out by `durable_kind`. The fixture files: the fixtures folder alone."""
     if kind == FIXTURE:
         return [FIXTURES]
-    return ["AGENTS.md", "README.md", "docs", "specs"] + [".ai/skills/" + n for n in skill_dirs(root)] + [KEPT_TESTS]
+    return ["AGENTS.md", "README.md", "docs", "specs"] + [".ai/skills/" + n for n in skill_dirs(root)] + [TESTS]
 
 
 # @canon-spec specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure
@@ -540,7 +540,7 @@ def fixtures_of(text):
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run
 # where a run of the tests writes, among the working files, the report it leaves there, and the name a run
 # started by another is told its own folder under
-KEPT_RUN, KEPT_REPORT, KEPT_RUN_NAMED = ".ai/tmp/kept-tests", "report.xml", "SPEC_OF_RECORD_KEPT_RUN"
+TEST_RUN, TEST_REPORT, TEST_RUN_NAMED = ".ai/tmp/tests", "report.xml", "SPEC_OF_RECORD_TEST_RUN"
 # the variable a run of the tests names to each process it starts the threads the search's model works on
 MODEL_THREADS_NAMED = "SPEC_OF_RECORD_MODEL_THREADS"
 # the priority a run of the tests takes, below that of a person's own work, by each system's own name for it

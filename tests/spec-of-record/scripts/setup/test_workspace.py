@@ -93,7 +93,7 @@ def test_collection_preserves_prior_runner_evidence(work, monkeypatch):
         assert env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] == "1"
         import spec_text
         calls.append(command)
-        folder = Path(env[spec_text.KEPT_RUN_NAMED])
+        folder = Path(env[spec_text.TEST_RUN_NAMED])
         assert folder.is_relative_to(work) and folder != work
         return "305 tests collected in 1.3s"
     monkeypatch.setattr(setup, "run", collect)
