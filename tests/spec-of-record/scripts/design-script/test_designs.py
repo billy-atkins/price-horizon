@@ -1,7 +1,7 @@
-"""One design document checked and shown: its form, the headings it cites, its Target against its Kind, the
-validation review and its stamp, and the parts of a design naming a part, each action called in a project of
-fixtures; a design's Drafts read as the files will stand, a construct against its definition as the Drafts leave it and
-a citation against the headings the Drafts create."""
+"""One design document checked and shown: its form, the headings it cites, the places its steps' What names against
+its Kind, the validation review and its stamp, and the parts of a design naming a part, each action called in a
+project of fixtures; a design's Drafts read as the files will stand, a construct against its definition as the Drafts
+leave it and a citation against the headings the Drafts create."""
 import pytest
 
 from design_script_set import DESIGN, NAME, REPORTS, acted, design_documents as dd, held, project
@@ -46,6 +46,19 @@ def test_form_reports_a_field_out_of_the_form(fixtures, work, monkeypatch, capsy
     assert "its header" in out and "Reviewed By" in out
 
 
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-designs.md", "ferry-design-holding-a-target")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
+def test_form_reports_a_target_field(fixtures, work, monkeypatch, capsys):
+    # its steps' What states where it changes and creates, so a Target field is a part the form does not hold
+    assert acted(monkeypatch, a_design(work, fixtures, "ferry-design-holding-a-target"), dd.check_design_form, DESIGN) == 1
+    out = capsys.readouterr().out
+    # reported once, as the header's one rule reports any field the form does not take
+    assert "its header gives Target, a field its form does not take" in out and "1 problem" in out
+
+
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.action("--check-cited-headings")
@@ -76,29 +89,29 @@ def test_proposal_citing_nothing_is_refused(fixtures, work, monkeypatch, capsys)
 
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.action("--check-target-kind")
+@pytest.mark.action("--check-kind")
 @pytest.mark.passes
 @pytest.mark.parametrize("key, at, plans", [
     design_case("ferry-design-drafted", DESIGN, None),
     design_case("code-design-drafted", ".ai/plans/implement-specs/code-design.md", ".ai/plans/implement-specs"),
 ])
-def test_target_of_the_designs_kind_passes(fixtures, work, monkeypatch, capsys, key, at, plans):
+def test_steps_places_of_the_designs_kind_pass(fixtures, work, monkeypatch, capsys, key, at, plans):
     root = a_design(work, fixtures, key, at, **{"project-registry-of-one-skill": REGISTRY})
-    assert acted(monkeypatch, root, dd.check_target_kind, at, plans) == 0
+    assert acted(monkeypatch, root, dd.check_kind_of_steps, at, plans) == 0
     assert "0 problems" in capsys.readouterr().out
 
 
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.action("--check-target-kind")
+@pytest.mark.action("--check-kind")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, message", [
-    design_case("ferry-design-targeting-a-canon-file", "Target names a canon-specs file in a documentation design: specs/methodology/code.md"),
-    design_case("ferry-design-targeting-a-working-file", "Target names a working file, which no design changes: .ai/follow-ups.md"),
+    design_case("ferry-design-targeting-a-canon-file", "a step's What names a canon-specs file in a documentation design: specs/methodology/code.md"),
+    design_case("ferry-design-targeting-a-working-file", "a step's What names a working file, which no design changes: .ai/follow-ups.md"),
 ])
-def test_target_of_another_kind_is_reported(fixtures, work, monkeypatch, capsys, key, message):
+def test_steps_place_of_another_kind_is_reported(fixtures, work, monkeypatch, capsys, key, message):
     root = a_design(work, fixtures, key, **{"project-registry-of-one-skill": REGISTRY})
-    assert acted(monkeypatch, root, dd.check_target_kind, DESIGN) == 1
+    assert acted(monkeypatch, root, dd.check_kind_of_steps, DESIGN) == 1
     assert message in capsys.readouterr().out
 
 
@@ -111,6 +124,38 @@ def test_approved_design_with_its_research_passes(fixtures, work, monkeypatch, c
     root = a_design(work, fixtures, "ferry-design-approved-researched", **{"ferry-research-report": RESEARCH})
     assert acted(monkeypatch, root, dd.check_design, DESIGN) == 0
     assert "== check-design %s\n0 problems" % NAME in capsys.readouterr().out
+
+
+CREATING_UNDER = "ferry-design-approved-researched-creating-under-the-tides"
+
+
+def creating_under(work, fixtures):
+    """-> the root of a project holding the approved design whose step names the guide, a standing file its research
+    assessed, and the tides folder as created under, which holds no text to assess, with a spring page created there."""
+    return a_design(work, fixtures, CREATING_UNDER, **{"ferry-research-report": RESEARCH, "spring-tides-page": "docs/tides/spring.md"})
+
+
+@pytest.mark.reads("design-script-designs.md", CREATING_UNDER)
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
+@pytest.mark.reads("design-script-pages.md", "spring-tides-page")
+@pytest.mark.action("--check-design")
+@pytest.mark.passes
+def test_directory_created_under_reaches_no_assessed_area(fixtures, work, monkeypatch, capsys):
+    # the Lineage check asks no area of the tides folder, while the guide rests on the research's
+    assert acted(monkeypatch, creating_under(work, fixtures), dd.check_design, DESIGN) == 0
+    assert "== check-design %s\n0 problems" % NAME in capsys.readouterr().out
+
+
+@pytest.mark.reads("design-script-designs.md", CREATING_UNDER)
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
+@pytest.mark.reads("design-script-pages.md", "spring-tides-page")
+def test_search_ground_takes_in_the_files_created_under_a_directory_a_step_names(fixtures, work):
+    root = creating_under(work, fixtures)
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    ground = dd.search_ground(root, DESIGN, text, sorted(dd.step_places(text)), [])()
+    assert {"docs/guide.md", "docs/tides/spring.md", DESIGN} <= set(ground)
 
 
 @pytest.mark.reads("design-script-ferry.md", "island-guide")

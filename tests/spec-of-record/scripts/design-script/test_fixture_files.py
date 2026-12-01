@@ -42,23 +42,23 @@ def test_shorthand_names_the_one_operative_file_of_its_name(fixtures, work, monk
     assert "2 citations, 0 broken" in out and "ok        guide.md" in out and "ambiguous" not in out
 
 
-@pytest.mark.action("--check-target-kind")
+@pytest.mark.action("--check-kind")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-fixture-files.md", "canon-design-targeting-a-fixture-file")
-def test_fixture_file_in_a_canon_designs_target_passes(fixtures, work, monkeypatch, capsys):
+def test_fixture_file_a_canon_designs_steps_name_passes(fixtures, work, monkeypatch, capsys):
     root = holding_a_fixture_file(work, fixtures, **{"canon-design-targeting-a-fixture-file": DESIGN})
-    assert acted(monkeypatch, root, dd.check_target_kind, DESIGN) == 0
-    assert "== check-target-kind %s\n0 problems" % NAME in capsys.readouterr().out
+    assert acted(monkeypatch, root, dd.check_kind_of_steps, DESIGN) == 0
+    assert "== check-kind %s\n0 problems" % NAME in capsys.readouterr().out
 
 
-@pytest.mark.action("--check-target-kind")
+@pytest.mark.action("--check-kind")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-fixture-files.md", "ferry-design-targeting-the-guide-and-a-fixture-file")
-def test_fixture_file_in_a_documentation_designs_target_is_reported(fixtures, work, monkeypatch, capsys):
+def test_fixture_file_a_documentation_designs_steps_name_is_reported(fixtures, work, monkeypatch, capsys):
     root = holding_a_fixture_file(work, fixtures, **{"ferry-design-targeting-the-guide-and-a-fixture-file": DESIGN})
     before = held(root)
-    assert acted(monkeypatch, root, dd.check_target_kind, DESIGN) == 1
-    assert "Target names a canon-specs file in a documentation design: " + FIXTURE_FILE in capsys.readouterr().out and held(root) == before
+    assert acted(monkeypatch, root, dd.check_kind_of_steps, DESIGN) == 1
+    assert "a step's What names a canon-specs file in a documentation design: " + FIXTURE_FILE in capsys.readouterr().out and held(root) == before
 
 
 @pytest.mark.parametrize("path, kind, sub_scope", [(FIXTURE_FILE, "fixture-files", "skills"), ("docs/guide.md", "documentation", "documentation")])

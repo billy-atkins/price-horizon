@@ -11,7 +11,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -115,7 +114,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -564,7 +562,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none

@@ -1,6 +1,6 @@
 ## A Design's Reviews
 
-A design's Kind sizes its reviews and its audit. The effort they take grows with what a flaw in the design would cost where the review can find it: its decisions before the apply, and its text after it. A design whose Target names files or directories of more than one Kind takes, in each phase, the highest effort among them. Each Kind gives the effort this table names, which [`specs/AGENTS.md § Design, Refactor, Refine § Each Review's Model and Effort`](/specs/AGENTS.md#each-reviews-model-and-effort) has a review run at, by the answer to the question:
+A design's Kind sizes its reviews and its audit. The effort they take grows with what a flaw in the design would cost where the review can find it: its decisions before the apply, and its text after it. A design whose steps' What names files or directories of more than one Kind takes, in each phase, the highest effort among them. Each Kind gives the effort this table names, which [`specs/AGENTS.md § Design, Refactor, Refine § Each Review's Model and Effort`](/specs/AGENTS.md#each-reviews-model-and-effort) has a review run at, by the answer to the question:
 - **After the apply?** True for a review or an audit reading the applied work, and false for an adversarial round.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \

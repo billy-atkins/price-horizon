@@ -4326,7 +4326,7 @@ def _placement(block, places, cur, new_files):
     cannot be placed unambiguously: ("into", (path, lineage)) where its heading names exactly one live section in
     exactly one file its step's What names; ("after", place) where it names none, the What names exactly one place and
     that place holds no logic construct of a form the section holds; ("file", path) where its heading is one the
-    design's Drafts cite in a file not yet in the project, within the Target; and, for a block with no heading holding no logic
+    design's Drafts cite in a file not yet in the project, under a directory a step's What names; and, for a block with no heading holding no logic
     construct, ("merge", [(its unit's index, (path, lineage))]) where each construct it holds matches exactly one
     construct of its form and Reference Key in the places its step's What names."""
     from spec_text import sections
@@ -4502,7 +4502,7 @@ def drafted_texts(text_of, placed, new_files=None):
     beneath it narrowing a title more than one section holds. A section whose heading names no live section in any
     file its step's What names stands at the end of the place the What names, where it names exactly one and that
     place holds no logic construct of the form the section holds. A block whose heading the design's Drafts cite in a file not yet in the project,
-    within the Target, `new_files` giving each such heading's files, stands as that file. A block with no heading,
+    under a directory a step's What names, `new_files` giving each such heading's files, stands as that file. A block with no heading,
     holding no logic construct, whose constructs each match exactly one construct of its form and Reference Key in the
     places its step's What names merges into them the same way. Each line a block puts in a file is mapped back to
     the block's own line in the design, a block's fence line `block["line"]`."""

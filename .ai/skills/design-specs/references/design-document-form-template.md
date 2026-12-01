@@ -5,7 +5,6 @@
 **Status:** {a state (`specs/methodology/working-files/main.md § A Design Document § The States It Moves Through`)} \
 **Source:** {the user's words, quoted, or the finding (`specs/methodology/working-files/main.md § A Design Document`)} \
 **Kind:** {a kind of change (`specs/methodology/working-files/main.md § A Design Document § The Kinds of Change`)} \
-**Target:** {paths in backticks, separated by semicolons (`specs/methodology/working-files/main.md § A Design Document`)} \
 **Spawned By:** {a design document's Name, or none (`specs/methodology/working-files/main.md § A Design Document § Spawning a Change of Its Own`)} \
 **Depends On Designs:** {design documents' Names, separated by semicolons, or none (`specs/methodology/working-files/main.md § A Design Document`)} \
 **Validated:** none
@@ -124,7 +123,7 @@
 
 **Records:**
   - **Name:** {a slug (`specs/methodology/working-files/main.md § Design Plan Step`)} \
-    **What:** {places (`specs/methodology/working-files/main.md § Design Plan Step`)} \
+    **What:** {where the step changes and creates: each place it changes, and each directory it creates under (`specs/methodology/working-files/main.md § Design Plan Step`)} \
     **Why:** {why the step is needed (`specs/methodology/working-files/main.md § Design Plan Step`)} \
     **Depends On Steps:** {none, or a list of steps' Names, one to an item (`specs/methodology/working-files/main.md § Design Plan Step`)} \
     **Draft:** {this field only where the step owes a Draft, as `specs/methodology/working-files/main.md § Design Plan Step § A Draft § When a Draft Earns Its Place` has one owed, its fenced blocks beneath the key (`specs/methodology/working-files/main.md § Design Plan Step § A Draft`)}

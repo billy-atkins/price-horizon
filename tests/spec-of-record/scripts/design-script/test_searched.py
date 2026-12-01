@@ -4,7 +4,7 @@ project of fixtures the search reads as the action runs. The design script runs 
 needs the search's model."""
 import pytest
 
-from design_script_set import DESIGN, NAME, REPORTS, acted, design_documents as dd, held, project
+from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, held, project
 
 pytestmark = [pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")]
 REVIEW, RESEARCH, SELF = REPORTS + "/adversarial-review/1.md", REPORTS + "/handed-off-judgment/1.md", REPORTS + "/self-review/1.md"
@@ -44,7 +44,7 @@ def test_reach_lists_each_line_holding_a_retired_phrase(fixtures, work, monkeypa
     assert acted(monkeypatch, searched(work, fixtures, "ferry-design-drafted-retiring-the-north-quay"), dd.show_reach, DESIGN) == 0
     out = capsys.readouterr().out
     assert "== show-reach " + NAME in out and "2 lines" in out and "docs/guide.md:7  " + QUAY in out
-    assert "docs/notes.md:3  (outside the Target)  [north quay]  A walker's notes: the north quay is slippery after rain." in out
+    assert "docs/notes.md:3  (outside the steps' bound)  [north quay]  A walker's notes: the north quay is slippery after rain." in out
 
 
 @pytest.mark.action("--show-reach")
@@ -85,8 +85,8 @@ def test_reach_of_a_file_that_is_not_there_is_refused(fixtures, work, monkeypatc
 @pytest.mark.passes
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
 @pytest.mark.reads("design-script-searched.md", "ferry-design-applying-retiring-the-north-quay", "island-guide-naming-the-north-pier")
-def test_target_holding_no_retired_phrase_passes(fixtures, work, monkeypatch, capsys):
-    # a file outside the Target, the walker's notes, still holds the phrase
+def test_steps_bound_holding_no_retired_phrase_passes(fixtures, work, monkeypatch, capsys):
+    # a file outside the steps' bound, the walker's notes, still holds the phrase
     root = searched(work, fixtures, "ferry-design-applying-retiring-the-north-quay", "island-guide-naming-the-north-pier")
     assert acted(monkeypatch, root, dd.check_retired_wording, DESIGN) == 0
     assert "== check-retired-wording %s\n0 problems" % NAME in capsys.readouterr().out
@@ -97,11 +97,82 @@ def test_target_holding_no_retired_phrase_passes(fixtures, work, monkeypatch, ca
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
 @pytest.mark.reads("design-script-searched.md", "ferry-design-applying-retiring-the-north-quay")
-def test_target_holding_a_retired_phrase_is_reported(fixtures, work, monkeypatch, capsys):
+def test_steps_bound_holding_a_retired_phrase_is_reported(fixtures, work, monkeypatch, capsys):
     assert acted(monkeypatch, searched(work, fixtures, "ferry-design-applying-retiring-the-north-quay"), dd.check_retired_wording, DESIGN) == 1
     out = capsys.readouterr().out
     assert "docs/guide.md\n  line 7 holds north quay, retired for north pier: The ferry leaves from the north quay." in out and "1 problem" in out
 
+
+TIDES = "ferry-design-applying-retiring-the-north-quay-and-creating-under-the-tides"
+
+
+TIDES_READS = (pytest.mark.reads("design-script-ferry.md", "island-guide"),
+               pytest.mark.reads("design-script-pages.md", "walkers-notes"),
+               pytest.mark.reads("design-script-searched.md", TIDES))
+
+
+def creating_under_the_tides(work, fixtures):
+    """-> the root of a committed project holding the design whose one step names the guide, a standing file, and the
+    tides folder as created under, and a spring page the apply then creates there; the walker's notes stand outside
+    both, and each of the three names the north quay."""
+    root = committed(searched(work, fixtures, TIDES))
+    project(work, fixtures, {"walkers-notes": "docs/tides/spring.md"})
+    return root
+
+
+def tides_reads(test):
+    for mark in TIDES_READS:
+        test = mark(test)
+    return test
+
+
+@tides_reads
+def test_steps_places_keep_a_directory_created_under_and_bound_the_files_created_beneath_it(fixtures, work, monkeypatch):
+    root = creating_under_the_tides(work, fixtures)
+    places = dd.step_places((root / DESIGN).read_text(encoding="utf-8"))
+    assert places == {"docs/guide.md", "docs/tides/"}
+    monkeypatch.chdir(root)
+    assert dd.step_files(places, dd.created_paths()) == ["docs/guide.md", "docs/tides/spring.md"]
+
+
+@tides_reads
+@pytest.mark.action("--show-reach")
+@pytest.mark.passes
+def test_reach_marks_only_the_lines_outside_the_steps_bound(fixtures, work, monkeypatch, capsys):
+    root = creating_under_the_tides(work, fixtures)
+    assert acted(monkeypatch, root, dd.show_reach, DESIGN) == 0
+    out = capsys.readouterr().out
+    assert "docs/guide.md:7  " + QUAY in out and "docs/notes.md:3  (outside the steps' bound)" in out
+    assert "docs/tides/spring.md:3  " in out and "docs/tides/spring.md:3  (outside" not in out
+
+
+@tides_reads
+@pytest.mark.action("--check-retired-wording")
+@pytest.mark.reports
+def test_retired_wording_reads_the_standing_file_and_the_file_created_under_a_directory_alone(fixtures, work, monkeypatch, capsys):
+    root = creating_under_the_tides(work, fixtures)
+    assert acted(monkeypatch, root, dd.check_retired_wording, DESIGN) == 1
+    out = capsys.readouterr().out
+    assert "docs/guide.md\n  line 7 holds north quay" in out and "docs/tides/spring.md\n  line 3 holds" in out
+    assert "docs/notes.md" not in out and "2 problems" in out
+
+
+@tides_reads
+@pytest.mark.action("--check-changed-files")
+@pytest.mark.passes
+def test_changed_files_take_a_file_created_under_a_directory_a_step_names_as_the_designs(fixtures, work, monkeypatch, capsys):
+    root = creating_under_the_tides(work, fixtures)
+    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 0
+    assert "== check-changed-files %s\n0 problems" % NAME in capsys.readouterr().out
+
+
+@tides_reads
+@pytest.mark.action("--check-kind")
+@pytest.mark.passes
+def test_kind_reads_a_directory_created_under_by_its_kind(fixtures, work, monkeypatch, capsys):
+    root = creating_under_the_tides(work, fixtures)
+    assert acted(monkeypatch, root, dd.check_kind_of_steps, DESIGN) == 0
+    assert "0 problems" in capsys.readouterr().out
 
 def holding_fixture_files(work, fixtures, design):
     """-> the root of a project holding two fixture files, each one line naming the north quay, and the index listing
@@ -117,12 +188,12 @@ def holding_fixture_files(work, fixtures, design):
 @pytest.mark.reads("design-script-kept-sets.md", "fixture-file-of-one-line")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
 @pytest.mark.reads("design-script-searched.md", "ferry-design-applying-retiring-the-north-quay-in-a-fixture-file", "index-listing-two-files")
-def test_retired_wording_is_found_in_a_fixture_file_the_target_holds(fixtures, work, monkeypatch, capsys):
+def test_retired_wording_is_found_in_a_fixture_file_within_the_steps_bound(fixtures, work, monkeypatch, capsys):
     root = holding_fixture_files(work, fixtures, "ferry-design-applying-retiring-the-north-quay-in-a-fixture-file")
     assert acted(monkeypatch, root, dd.show_reach, DESIGN) == 0
     out = capsys.readouterr().out
     assert "3 lines" in out and "docs/guide.md:7  " + QUAY in out and "%s:7  %s" % (FIXTURE_FILE, QUAY) in out
-    assert "docs/notes.md:3  (outside the Target)" in out and OTHER_FIXTURE_FILE not in out
+    assert "docs/notes.md:3  (outside the steps' bound)" in out and OTHER_FIXTURE_FILE not in out
     assert acted(monkeypatch, root, dd.check_retired_wording, DESIGN) == 1
     out = capsys.readouterr().out
     assert "%s\n  line 7 holds north quay, retired for north pier: The ferry leaves from the north quay." % FIXTURE_FILE in out
@@ -136,7 +207,7 @@ def test_retired_wording_is_found_in_a_fixture_file_the_target_holds(fixtures, w
 @pytest.mark.reads("design-script-kept-sets.md", "fixture-file-of-one-line")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
 @pytest.mark.reads("design-script-searched.md", "ferry-design-applying-retiring-the-north-quay", "index-listing-two-files")
-def test_retired_wording_is_found_in_no_fixture_file_the_target_does_not_hold(fixtures, work, monkeypatch, capsys):
+def test_retired_wording_is_found_in_no_fixture_file_outside_the_steps_bound(fixtures, work, monkeypatch, capsys):
     root = holding_fixture_files(work, fixtures, "ferry-design-applying-retiring-the-north-quay")
     assert acted(monkeypatch, root, dd.show_reach, DESIGN) == 0
     out = capsys.readouterr().out
@@ -468,7 +539,7 @@ def test_tactical_fix_over_applied_work_covering_each_search_it_owes_passes(fixt
     pytest.param(report, said, unsaid, marks=pytest.mark.reads("design-script-searched.md", report))
     for report, said, unsaid in [
         ("post-apply-review-taken-up-searching-the-operative-files-alone", ["Cause times-by-season's tactical fix names Search ferry-times-by-terms of the operative files with no Search of current-fixture-files asking the same beside it, "
-      "though the design's Target holds a fixture file"], "\0"),
+      "though a step's What names a fixture file or a directory holding one"], "\0"),
         ("post-apply-review-taken-up-searching-the-fixture-files-beside-changing-the-operative-places", ["Cause times-by-season's tactical fix leaves out `%s`, a place its Search found" % f for f in (FIXTURE_FILE, OTHER_FIXTURE_FILE)], "with no Search of current-fixture-files"),
     ]
 ])

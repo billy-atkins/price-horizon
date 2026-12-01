@@ -21,7 +21,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -132,7 +131,6 @@
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -232,7 +230,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-retiring-the-north-quay \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its Target the guide, a log of five entries ending in apply, its Retired Phrases retiring north quay for north pier \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its steps naming the guide, a log of five entries ending in apply, its Retired Phrases retiring north quay for north pier \
     **Snippet:**
 
       ```markdown
@@ -243,7 +241,6 @@
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** 2026-01-01T00:00:00Z sha256:7013bf55c36d31e2
@@ -351,8 +348,8 @@
       Nothing the research found is left out.
       ```
 
-  - **Fixture:** ferry-design-applying-retiring-the-north-quay-in-a-fixture-file \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its Target the guide and the fixture file tests/spec-of-record/fixtures/guide.md, a log of five entries ending in apply, its Retired Phrases retiring north quay for north pier \
+  - **Fixture:** ferry-design-applying-retiring-the-north-quay-and-creating-under-the-tides \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its steps naming the guide, a log of five entries ending in apply, its Retired Phrases retiring north quay for north pier, its step naming the tides folder as created under beside the guide \
     **Snippet:**
 
       ```markdown
@@ -363,7 +360,125 @@
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md`; `tests/spec-of-record/fixtures/guide.md` \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** 2026-01-01T00:00:00Z sha256:7013bf55c36d31e2
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry`; `docs/tides/` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Retired Phrases
+
+      **Records:**
+        - **Phrase:** north quay \
+          **Replacement:** north pier \
+          **Stays Right:** none
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+        - **Entry:** plan-approval-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Design Version:** 1.0.1 \
+          **Approval:** approved
+
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ```
+
+  - **Fixture:** ferry-design-applying-retiring-the-north-quay-in-a-fixture-file \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its steps naming the guide and the fixture file tests/spec-of-record/fixtures/guide.md, a log of five entries ending in apply, its Retired Phrases retiring north quay for north pier \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** applying \
+      **Source:** "The guide never says when the ferry runs." \
+      **Kind:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** 2026-01-01T00:00:00Z sha256:5aefc191af4c587b
@@ -422,7 +537,7 @@
 
       **Records:**
         - **Name:** ferry-times-stated \
-          **What:** `docs/guide.md § The Ferry` \
+          **What:** `docs/guide.md § The Ferry`; `tests/spec-of-record/fixtures/guide.md` \
           **Why:** The section names the ferry and gives no time. \
           **Depends On Steps:** none \
           **Objectives:**
@@ -1825,7 +1940,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-to-the-guide-the-notes-and-the-fixtures \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its Target the guide, docs/notes.md and the folder tests/spec-of-record/fixtures/, and a log of five entries ending in apply \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its steps naming the guide, docs/notes.md and the folder tests/spec-of-record/fixtures/, and a log of five entries ending in apply \
     **Snippet:**
 
       ```markdown
@@ -1836,10 +1951,9 @@
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md`; `docs/notes.md`; `tests/spec-of-record/fixtures/` \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:6dbf8df848a9a8af
+      **Validated:** 2026-01-01T00:00:00Z sha256:92633f0829dc455a
 
       ## The Problem
 
@@ -1895,7 +2009,7 @@
 
       **Records:**
         - **Name:** ferry-times-stated \
-          **What:** `docs/guide.md § The Ferry` \
+          **What:** `docs/guide.md § The Ferry`; `docs/notes.md`; `tests/spec-of-record/fixtures/` \
           **Why:** The section names the ferry and gives no time. \
           **Depends On Steps:** none \
           **Objectives:**
@@ -1938,7 +2052,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-to-the-guide-and-the-notes \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its Target the guide and docs/notes.md, and a log of five entries ending in apply \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its steps naming the guide and docs/notes.md, and a log of five entries ending in apply \
     **Snippet:**
 
       ```markdown
@@ -1949,10 +2063,9 @@
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
       **Kind:** documentation \
-      **Target:** `docs/guide.md`; `docs/notes.md` \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:3359fa6fb8f631f4
+      **Validated:** 2026-01-01T00:00:00Z sha256:9dd900e617eb03bd
 
       ## The Problem
 
@@ -2008,7 +2121,7 @@
 
       **Records:**
         - **Name:** ferry-times-stated \
-          **What:** `docs/guide.md § The Ferry` \
+          **What:** `docs/guide.md § The Ferry`; `docs/notes.md` \
           **Why:** The section names the ferry and gives no time. \
           **Depends On Steps:** none \
           **Objectives:**

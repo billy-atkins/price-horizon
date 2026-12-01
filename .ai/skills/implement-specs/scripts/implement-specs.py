@@ -2,7 +2,7 @@
 """implement-specs' entry script: the design document tooling the skills share, reading the design documents that
 change code, under .ai/plans/implement-specs/. Its actions are in its --help; --check-design among them runs the
 construct checks over each construct a step's Draft holds, before the apply, and --check-constructs reads applied spec
-files, which a code design's Target does not hold; --check-work runs the script checks of the code and of the specs
+files, which no step of a code design names in its What; --check-work runs the script checks of the code and of the specs
 over the code a design changing it writes."""
 
 import sys
