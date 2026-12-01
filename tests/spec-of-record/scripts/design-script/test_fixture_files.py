@@ -6,7 +6,7 @@ import pytest
 from design_script_set import DESIGN, NAME, REPORTS, acted, design_documents as dd, held, project, spec_text
 
 pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide"),
-              pytest.mark.reads("design-script-kept-sets.md", "fixture-file-of-one-line", "index-listing-one-file"),
+              pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "index-listing-one-file"),
               pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")]
 FIXTURE_FILE, INDEX = "tests/spec-of-record/fixtures/guide.md", "tests/spec-of-record/fixtures/index.md"
 AUDIT = REPORTS + "/audit-specs/1.md"

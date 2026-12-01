@@ -94,8 +94,8 @@ In a language with block comments only, each annotation is a block comment of it
 
     **Carried Out By:**
       - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--check-scope`
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-kept-tests`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-kept-tests`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-tests`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-tests`
 
 #### Example of writing spec annotations in code
 

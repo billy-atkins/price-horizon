@@ -72,13 +72,13 @@
           return Heron()
       ```
 
-  - **Fixture:** heron-kept-test \
+  - **Fixture:** heron-test \
     **Holds:** a Python function named heron_test returning a string that holds the word heron \
     **Snippet:**
 
       ```python
       def heron_test():
-          return 'a heron in a kept test'
+          return 'a heron in a test'
       ```
 
   - **Fixture:** design-citing-the-heron \

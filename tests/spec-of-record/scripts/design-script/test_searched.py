@@ -185,7 +185,7 @@ def holding_fixture_files(work, fixtures, design):
 @pytest.mark.passes("--show-reach")
 @pytest.mark.reports("--check-retired-wording")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.reads("design-script-kept-sets.md", "fixture-file-of-one-line")
+@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
 @pytest.mark.reads("design-script-searched.md", "ferry-design-applying-retiring-the-north-quay-in-a-fixture-file", "index-listing-two-files")
 def test_retired_wording_is_found_in_a_fixture_file_within_the_steps_bound(fixtures, work, monkeypatch, capsys):
@@ -204,7 +204,7 @@ def test_retired_wording_is_found_in_a_fixture_file_within_the_steps_bound(fixtu
 @pytest.mark.passes("--show-reach")
 @pytest.mark.reports("--check-retired-wording")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.reads("design-script-kept-sets.md", "fixture-file-of-one-line")
+@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
 @pytest.mark.reads("design-script-searched.md", "ferry-design-applying-retiring-the-north-quay", "index-listing-two-files")
 def test_retired_wording_is_found_in_no_fixture_file_outside_the_steps_bound(fixtures, work, monkeypatch, capsys):
@@ -523,7 +523,7 @@ def applied(work, fixtures, design, report):
     ]
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.reads("design-script-kept-sets.md", "fixture-file-of-one-line")
+@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
 @pytest.mark.reads("design-script-searched.md", "index-listing-two-files")
 def test_tactical_fix_over_applied_work_covering_each_search_it_owes_passes(fixtures, work, monkeypatch, capsys, design, report):
@@ -544,7 +544,7 @@ def test_tactical_fix_over_applied_work_covering_each_search_it_owes_passes(fixt
     ]
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.reads("design-script-kept-sets.md", "fixture-file-of-one-line")
+@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
 @pytest.mark.reads("design-script-searched.md", "ferry-design-applying-to-the-guide-the-notes-and-the-fixtures", "index-listing-two-files")
 def test_tactical_fix_over_applied_work_leaving_the_fixture_files_out_is_reported(fixtures, work, monkeypatch, capsys, report, said, unsaid):

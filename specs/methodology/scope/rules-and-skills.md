@@ -496,12 +496,23 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Caught By:**
       - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: findings-anchored-in-the-design]`](/specs/methodology/working-files/main.md#script-checks-1)
 
+  - **Failure:** the autopilot run otherwise than its rules have it \
+    **Sections:**
+      - [`specs/methodology/autopilot.md § Autopilot`](/specs/methodology/autopilot.md#autopilot)
+
+    **Rule:** [`specs/methodology/autopilot.md § Autopilot`](/specs/methodology/autopilot.md#autopilot) \
+    **Leaves:** the autopilot enabled before the goals and the frame are agreed, a call settled while it is enabled with an answer its table does not give, a call its table gives no action settled without the user, or the user not shown at its end what each approval it gave would have shown and each observation it kept \
+    **Caught By:**
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
+      - the user
+
   - **Failure:** a reviewer's kept finding dropped on the builder's own call \
     **Sections:**
       - [`specs/AGENTS.md § Design, Refactor, Refine`](/specs/AGENTS.md#design-refactor-refine)
 
     **Rule:** [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/AGENTS.md#the-test) \
-    **Leaves:** a dropped Settlement departing from its writer's kept verdict, holding a Departure Reason and no User Decision, which no field the script compares tells from a drop the user made \
+    **Leaves:** a dropped Settlement departing from its writer's kept verdict, holding a Departure Reason and no User Decision, which no field the script compares tells from a drop the user made, a writer's design flaw whose confirming research found nothing at fault aside \
     **Caught By:**
       - [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/AGENTS.md#check-roles)
       - the user
@@ -541,9 +552,19 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/AGENTS.md § Design, Refactor, Refine`](/specs/AGENTS.md#design-refactor-refine)
 
     **Rule:** [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/AGENTS.md#order-and-lineage) \
-    **Leaves:** a Settlement departing from a finding it settles, in verdict, in where it lies or in lineage, holding no Departure Reason \
+    **Leaves:** a Settlement departing from a finding it settles, in verdict, in where it lies or in lineage, holding no Departure Reason, a writer's design flaw whose verdict its confirming research report settled aside \
     **Caught By:**
       - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: departures-reasoned]`](/specs/methodology/working-files/main.md#script-checks-1)
+
+  - **Failure:** a reported design flaw settled unconfirmed \
+    **Sections:**
+      - [`specs/AGENTS.md § Design, Refactor, Refine`](/specs/AGENTS.md#design-refactor-refine)
+
+    **Rule:** [`specs/AGENTS.md § Design, Refactor, Refine § Converging, or Not § A Design Flaw`](/specs/AGENTS.md#a-design-flaw) \
+    **Leaves:** a finding its writer marks a design flaw brought to the user, or settled as another verdict, with no research distilled from its issue confirming its verdict \
+    **Caught By:**
+      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: departures-reasoned]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the builder's self-review]`](/specs/AGENTS.md#check-roles)
 
   - **Failure:** a finding settled or dropped against the test \
     **Sections:**

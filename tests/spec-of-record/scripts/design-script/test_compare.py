@@ -1,4 +1,4 @@
-"""The design script's kept comparison: which designs the script of the last commit and the script as it stands read
+"""The design script's test comparison: which designs the script of the last commit and the script as it stands read
 differently, each side reading the form of its own copy of the project's files, held over a project of fixtures whose script at the design
 script's place is a stand-in, under version control."""
 import subprocess

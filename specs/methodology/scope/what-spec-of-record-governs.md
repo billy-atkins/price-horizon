@@ -33,6 +33,7 @@ specs/
 │   ├── index.md
 │   ├── architecture.md
 │   ├── acceptance-scenarios.md
+│   ├── autopilot.md
 │   ├── checks.md
 │   ├── code.md
 │   ├── design-workflow/

@@ -48,7 +48,7 @@ import reading
 import record_types
 from spec_text import REGISTRY, canon_texts, lineages, parse_citation, md_files, read, registry, scope_paths, sections, skill_dirs, spec_texts
 from spec_text import NO_WINDOW, background_worker, CommitTree, fixtures_of, indexed, strip_fences, tracked
-from spec_text import FIXTURE, FIXTURES, KEPT_TESTS as KEPT_FOLDER, OPERATIVE, durable_kind
+from spec_text import FIXTURE, FIXTURES, TESTS as TEST_FOLDER, OPERATIVE, durable_kind
 from spec_text import resolve as resolve_citation
 
 
@@ -1796,7 +1796,7 @@ def kind_of(path, skills):
         return "canon-specs"
     if any(path.startswith(".ai/skills/" + n + "/") for n in skills):
         return "canon-specs"
-    if path == KEPT_FOLDER or path.startswith(KEPT_FOLDER + "/"):
+    if path == TEST_FOLDER or path.startswith(TEST_FOLDER + "/"):
         return "canon-specs"
     if path.startswith("specs/application/"):
         return "application-specs"
@@ -3148,6 +3148,40 @@ def with_entry(text, kind, fields, read_version=None):
     return text[:m[1]] + body.rstrip("\n") + "\n\n" + block + "\n" + ("\n" if end < len(text) else "") + text[end:], block
 
 
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+# the entries enabling the autopilot, disabling it and stopping it at a call, and the entry disabling it beside them
+AUTOPILOT_ENABLED, AUTOPILOT_DISABLED, AUTOPILOT_USER_ANSWER = "autopilot-enabled", "autopilot-disabled", "autopilot-user-answer"
+AUTOPILOT_RULE = ("specs/methodology/working-files/main.md § Design Log Entry § Script Checks "
+                  "[Name: autopilot-entries-where-the-log-allows]")
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
+def autopilot_enabled(entries):
+    """Whether the autopilot stands enabled after a design's log entries: an `autopilot-enabled` entry stands with no
+    `autopilot-disabled` or `design-reassessment` entry after it."""
+    last = max((i for i, e in enumerate(entries) if e[0] == AUTOPILOT_ENABLED), default=None)
+    return last is not None and not any(e[0] in (AUTOPILOT_DISABLED, DESIGN_REASSESSMENT) for e in entries[last + 1:])
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
+def autopilot_problems(entries, kind):
+    """-> why the log does not allow an autopilot entry of kind appended after these entries, or [] where it does, or
+    where kind is no autopilot entry's: an `autopilot-enabled` entry before the `goals-agreed` entry of the design's
+    current major version or while the autopilot is enabled, and an `autopilot-disabled` or `autopilot-user-answer` entry
+    while it is not."""
+    enabled = autopilot_enabled(entries)
+    if kind == AUTOPILOT_ENABLED and not agreed_before(entries + [(kind, 0, {})], len(entries)):
+        return ["an %s entry standing before the %s entry of the design's current major version: the autopilot is "
+                "enabled only once its goals and its frame are agreed" % (kind, GOALS_AGREED)]
+    if kind == AUTOPILOT_ENABLED and enabled:
+        return ["an %s entry while the autopilot is enabled, an %s entry standing with no %s or %s entry after it"
+                % (kind, AUTOPILOT_ENABLED, AUTOPILOT_DISABLED, DESIGN_REASSESSMENT)]
+    if kind in (AUTOPILOT_DISABLED, AUTOPILOT_USER_ANSWER) and not enabled:
+        return ["an %s entry while the autopilot is not enabled, no %s entry standing without an %s or %s entry after it"
+                % (kind, AUTOPILOT_ENABLED, AUTOPILOT_DISABLED, DESIGN_REASSESSMENT)]
+    return []
+
+
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
@@ -3214,6 +3248,11 @@ def log_entry(value):
         return report("log-entry, not logged", [(design.stem, p) for p in refused])
     raw = design.read_bytes().decode("utf-8")
     text = raw.replace("\r\n", "\n")
+    # an autopilot entry only where the log allows it, by whether the autopilot stands enabled as it is appended
+    # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
+    refused = autopilot_problems(log_entries(text), kind)
+    if refused:
+        return report("log-entry, not logged", [(AUTOPILOT_RULE, p) for p in refused])
     # each kept observation held to its form as each entry is appended, through the apply as before it
     # @canon-spec specs/methodology/working-files/main.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
     kept = observation_problems(design, text)
@@ -3359,19 +3398,20 @@ REQUIRED_BY = {"the goals": ("Justifying Goals",), "the rules": ("Justifying Rul
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement § Fix Authorities
 AUTHORITIES = ("the builder's", "the user's")
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement
-# a finding's lineage, a Finding's as its writer traces it and a Settlement's as the builder settles it, and the field
-# holding the builder's reason for a departure from a finding's writer
-LANDS_ON, DEPARTURE_REASON = "Lands On", "Departure Reason"
+# a finding's lineage, a Finding's as its writer traces it and a Settlement's as the builder settles it, the field
+# holding the builder's reason for a departure from a finding's writer, and the one naming the research report
+# confirming a verdict other than the design flaw a finding's writer marked
+LANDS_ON, DEPARTURE_REASON, CONFIRMED_BY = "Lands On", "Departure Reason", "Confirmed By"
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement § User Decisions
-# the decisions taking a tertiary line in, each fix made under them counting for no line: the user's approval of the fix
-# under a goal the design holds, and the goals widened to take the line in
-UNDER_ITS_GOAL, WIDEN = "approved under its goal", "widen the goals"
-RESTARTS = (UNDER_ITS_GOAL, WIDEN)
+# the user's approval of a fix, at whatever order it stands: under a goal the design holds where a goal requires it,
+# and as a fix no goal requires otherwise; neither changes the order of a finding landing on the fix
+UNDER_ITS_GOAL, FIX_APPROVED = "approved under its goal", "fix approved"
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § What the Design Script Checks
 # the fields a Settlement holds with its two indicators, none of which a report settled before them holds
 INDICATORS = ("Required By", "Fix Authority", "User Decision")
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement § User Decisions
-# the decisions under which no fix of a Settlement's findings is made
+# the decisions under which a Settlement's findings take no fix whose places it must record: no fix is made, or, under
+# the approval carrying them after the apply, a tactical fix made in place where one is made at all
 UNFIXED = ("left as it stands", "sent back", "carried by the approval", "carried by a steer", "cut at the secondary",
            "hand on", "taken by the step back", "taken by a changed foundation")
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
@@ -3387,9 +3427,10 @@ PLACE_FIELDS = {"Reading": ("Reads",), "Settlement": ("Earlier Reports", "Settli
                 "Reviewer Readings": ("Collecting Reads", "Earlier Reports", "Weighing Reads"),
                 "Findings": (BROKEN_RULES,), "Report Evidence Items": ("Places",),
                 "Searches": ("Places",), "Read Assessments": ("Area",), "Builder Checks": ("Places Checked",),
-                "Causes": ("Conflicting Steers",), "Misses": ("Place", "Reads"), "Settlements": ("Justifying Rules",),
-                "Changed Places": ("Place", "Follows")}
-ONE_PLACE = {("Misses", "Place"), ("Read Assessments", "Area"), ("Changed Places", "Place"), ("Changed Places", "Follows")}
+                "Causes": ("Conflicting Steers",), "Misses": ("Place", "Reads"),
+                "Settlements": ("Justifying Rules", CONFIRMED_BY), "Changed Places": ("Place", "Follows")}
+ONE_PLACE = {("Misses", "Place"), ("Read Assessments", "Area"), ("Changed Places", "Place"), ("Changed Places", "Follows"),
+             ("Settlements", CONFIRMED_BY)}
 NONE_HELD = {("Reading", "Reads"), ("Settlement", "Earlier Reports"), ("Settlement", "Settling Reads"),
              ("Reviewer Readings", "Collecting Reads"),
              ("Reviewer Readings", "Earlier Reports"), ("Reviewer Readings", "Weighing Reads"), ("Searches", "Places"),
@@ -4142,9 +4183,10 @@ def findings_of(rep, s):
 def users_call(s, rep, report_rel, kind):
     """-> why the report or its entry shows Whose Fix It Is giving the user the call on a Settlement's findings, else
     None: the report the builder's triage of an audit and its Verdict other than dropped, its Verdict or a finding's it
-    settles a design flaw, a review observation, set aside or not caused, its Lies In or a finding's the plan or handed
-    on, its findings tertiary or a change settling them reaching a tertiary place, or a change settling them made, its
-    Places or its Cause's Proposed Change recording it, where its Required By is nothing."""
+    settles a design flaw, a review observation, set aside or not caused, a finding's design flaw only where the
+    Settlement names in no Confirmed By the research report confirming another verdict, its Lies In or a finding's the
+    plan or handed on, its findings tertiary or a change settling them reaching a tertiary place, or a change settling
+    them made, its Places or its Cause's Proposed Change recording it, where its Required By is nothing."""
     # a finding dropped has no fix, so no call on one is given anyone
     if s.get("Verdict") == "dropped":
         return None
@@ -4153,8 +4195,10 @@ def users_call(s, rep, report_rel, kind):
     if kind in AUDITS:
         return "the report is the builder's triage of an audit, its entry's kind %s" % kind
     # a departure from a finding's writer never moves its fix to the builder's own authority: the writer's Verdict and
-    # Lies In read beside the builder's
-    for who, rec in [("its", s)] + [("Finding %s's" % f.get("Finding", ""), f) for f in found]:
+    # Lies In read beside the builder's, but a writer's design flaw that research confirmed another verdict, whose fix
+    # takes the authority the confirmed verdict gives
+    for who, rec in [("its", s)] + [("Finding %s's" % f.get("Finding", ""), f) for f in found
+                                    if not (f.get("Verdict") == MARKS[0] and CONFIRMED_BY in s)]:
         if rec.get("Verdict") in (MARKS[0], "review observation", "set aside", "not caused"):
             return "%s Verdict is %s" % (who, rec["Verdict"])
     # a finding lying handed on is settled as Changes After Approval settles an audit's finding, the user's call
@@ -4173,9 +4217,11 @@ def justified_problems(rep, ctx):
     """-> [(rule, message)]: a Settlement holding Justifying Goals or Justifying Rules other than its Required By names,
     or naming in its Justifying Goals a goal the design does not hold; one holding its Fix Authority the builder's where
     the report shows the call the user's; one holding a User Decision where its Fix Authority is not the user's, or
-    none where it is; one approving its fix under its goal whose Required By names no goal; and, for a review
-    observation, one holding no Sift, a Fix Authority though no Finding it settles bears its writer's mark, or a kept
-    Sift whose Kept As names no record of the design's Observations whose Source names each Finding it settles."""
+    none where it is; at whatever order it stands, one approving its fix under its goal whose Required By names no goal,
+    and one approving its fix as one no goal requires whose Required By names the goals; and, for a review
+    observation, one holding no Sift, a Fix Authority though no Finding it settles bears its writer's mark, a design
+    flaw whose other verdict its Confirmed By's research confirmed aside, or a kept Sift whose Kept As names no record
+    of the design's Observations whose Source names each Finding it settles."""
     out, rule, cond = [], ctx["rule"]("Settlement"), []
     for s in rep["settlements"]:
         where = "line %d, Settlement %s" % (s["_line"] + 1, s.get("Settlement", ""))
@@ -4193,9 +4239,11 @@ def justified_problems(rep, ctx):
                 if not resolve_report_name(plan, "goal", g, settled_at)]
         # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement § Sifts
         # a review observation takes the builder's sift and no fix, but where the Settlement departs from a finding its
-        # writer marked, which stays the user's call; a report settled before the sift settles one as a finding
+        # writer marked, which stays the user's call, a writer's design flaw whose verdict research confirmed aside; a
+        # report settled before the sift settles one as a finding
         observation = s.get("Verdict") == "review observation" and not ctx.get("settled_before_sifts")
-        departs = observation and any(f.get("Verdict") in MARKS for f in findings_of(rep, s))
+        departs = observation and any(f.get("Verdict") in MARKS and not (f.get("Verdict") == MARKS[0] and CONFIRMED_BY in s)
+                                      for f in findings_of(rep, s))
         if not ctx.get("settled_before_sifts"):
             require(cond, where, s, "Sift", observation, "where its Verdict is a review observation")
             require(cond, where, s, "Kept As", s.get("Sift") == SIFTS[0], "where its Sift is kept")
@@ -4213,10 +4261,16 @@ def justified_problems(rep, ctx):
                         % (where, AUTHORITIES[0], why)))
         if s.get("Fix Authority") in AUTHORITIES:
             require(cond, where, s, "User Decision", s["Fix Authority"] == AUTHORITIES[1], "where its Fix Authority is the user's")
-        # a fix approved under its goal is made under a goal the Settlement names, so its Required By names the goals
-        if s.get("User Decision") == UNDER_ITS_GOAL and "Justifying Goals" not in (named or ()):
+        # each fix the user approves says whether a goal requires it, at whatever order it stands: one approved under its
+        # goal is made under a goal its Justifying Goals name, held to the design's goals above, and one a goal
+        # requires is approved under that goal and never as a fix no goal requires
+        goals = "Justifying Goals" in (named or ())
+        if s.get("User Decision") == UNDER_ITS_GOAL and not goals:
             out.append((rule, "%s holds User Decision %s, where its Required By names no goal to make the fix under"
                         % (where, UNDER_ITS_GOAL)))
+        if s.get("User Decision") == FIX_APPROVED and goals:
+            out.append((rule, "%s holds User Decision %s, where its Required By names the goals: a goal requires its fix, "
+                        "so it is %s" % (where, FIX_APPROVED, UNDER_ITS_GOAL)))
     return out + [(rule, c) for c in cond]
 
 
@@ -4243,17 +4297,42 @@ def kept_as_problems(s, rep, ctx, where):
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: departures-reasoned]
 def departure_problems(rep, ctx):
     """-> [(rule, message)]: a Settlement departing from a finding it settles, in Verdict, in Lies In or in Lands On,
-    holding no Departure Reason. A Lands On is compared by the place it cites, `none` or no Lands On naming none, and a
-    Lies In only where the finding holds one."""
+    holding no Departure Reason, a departure in Verdict from a writer's design flaw to the verdict its Confirmed By's
+    research confirmed aside; one settling a finding its writer marked a design flaw as a verdict other than a design
+    flaw or set aside on the builder's authority, dropped or its Fix Authority the builder's, naming in no Confirmed By
+    the research report confirming that verdict; and one holding a Confirmed By where it settles no such finding so, or
+    naming in it no report a `handed-off-judgment` entry of the design's log names. A Lands On is compared by the
+    place it cites, `none` or no Lands On naming none, and a Lies In only where the finding holds one. A report the log
+    holds already, settled before a field none of its Settlements holds, is refused for nothing that field is checked
+    for: for no departure where none holds a Departure Reason, and for no confirmation where none holds a Confirmed By."""
     out, rule = [], ctx["rule"]("Settlement")
     lands = lambda rec: place_key(place_of(rec.get(LANDS_ON, "")) or ("", None, None))
+    research = {rel_to(report_file(ctx["design_path"], k, n), ctx["root"]) for k, n, _ in ctx["entries"] if k == JUDGMENT}
     for s in rep["settlements"]:
-        if DEPARTURE_REASON in s:
-            continue
         where = "line %d, Settlement %s" % (s["_line"] + 1, s.get("Settlement", ""))
-        for f in findings_of(rep, s):
+        found, confirmed = findings_of(rep, s), CONFIRMED_BY in s
+        # @canon-spec specs/AGENTS.md § Design, Refactor, Refine § Converging, or Not § A Design Flaw
+        # a writer's design flaw settled as a verdict other than a design flaw or set aside, which research distilled
+        # from its issue confirms
+        reported = [f for f in found if f.get("Verdict") == MARKS[0] and s.get("Verdict") not in (MARKS[0], "set aside")]
+        if not ctx.get("settled_before_confirmations"):
+            if confirmed and not reported:
+                out.append((rule, "%s holds a %s, which its form gives it only where it settles a finding its writer "
+                            "marked a design flaw as a verdict other than a design flaw or set aside" % (where, CONFIRMED_BY)))
+            elif confirmed:
+                place = place_of(s[CONFIRMED_BY].strip())
+                if place and not (place[1] is None and place[0] in research):
+                    out.append((rule, "%s's %s names %s, which is no research report a %s entry of the design's log "
+                                "names" % (where, CONFIRMED_BY, s[CONFIRMED_BY].strip(), JUDGMENT)))
+            elif reported and s.get("Fix Authority") != AUTHORITIES[1]:
+                out += [(rule, "%s settles Finding %s, which its writer marked a design flaw, as %s on the builder's "
+                         "authority, and names in no %s the research report confirming that verdict"
+                         % (where, f.get("Finding", ""), s.get("Verdict", "no verdict"), CONFIRMED_BY)) for f in reported]
+        if DEPARTURE_REASON in s or ctx.get("settled_before_departures"):
+            continue
+        for f in found:
             departs = [field for field, differs in (
-                ("Verdict", f.get("Verdict") != s.get("Verdict")),
+                ("Verdict", f.get("Verdict") != s.get("Verdict") and not (confirmed and f in reported)),
                 ("Lies In", "Lies In" in f and f.get("Lies In") != s.get("Lies In")),
                 (LANDS_ON, lands(f) != lands(s))) if differs]
             if departs:
@@ -4276,11 +4355,11 @@ def deeper(order):
 
 
 def earlier_order(place, reports):
-    """-> (the order of the earlier change a Lands On cites, whether that change starts its line again), as the canon
-    has the design script work it out: the shallowest Order among the Settlements naming the Cause
-    whose Proposed Change made it, or the Order of the Settlement whose Places record it, primary where a report settled
-    before Orders holds none, the change starting its line again where those Settlements hold the User Decision
-    approved under its goal or widen the goals; None where no report of the design's current major version holds it."""
+    """-> the order of the earlier change a Lands On cites, as the canon has the design script work it out: the
+    shallowest Order among the Settlements naming the Cause whose Proposed Change made it, or the Order of the
+    Settlement whose Places record it, primary where a report settled before Orders holds none, whatever User Decision
+    those Settlements hold, so no decision starts a line again; None where no report of the design's current major
+    version holds it."""
     path, part, selector = place
     held = reports.get(path)
     if held is None or not selector or ": " not in selector:
@@ -4297,7 +4376,7 @@ def earlier_order(place, reports):
     else:
         return None
     orders = [x.get("Order") for x in naming if x.get("Order") in ORDERS]
-    return (min(orders, key=ORDERS.index) if orders else ORDERS[0]), any(x.get("User Decision") in RESTARTS for x in naming)
+    return min(orders, key=ORDERS.index) if orders else ORDERS[0]
 
 
 def is_change(place):
@@ -4339,8 +4418,8 @@ def order_problems(rep, ctx, named):
     """-> [(rule, message)]: a Settlement or a Changed Place stating an order other than its lineage gives, as the
     canon has the design script work it out: a Settlement's from its own Lands On and from the Lands On of each finding
     it settles, taking the deeper. A Lands On counts only where the report it cites is of the design's current major
-    version and not cut short, and the change it names counts for a line, one the user approved under its goal or
-    took in by widening the goals starting its line again."""
+    version and not cut short, and the change it names counts for its line whatever decision settled it, so a finding
+    landing on a secondary finding's fix is tertiary whatever was approved up its line."""
     out, settling, causing = [], ctx["rule"]("Settlement"), ctx["rule"]("Causes")
     reports = dict(named, **{ctx["report_rel"]: rep})
 
@@ -4355,10 +4434,7 @@ def order_problems(rep, ctx, named):
             return None
         if place[0] not in ctx["counted"]:
             return ORDERS[0], "it lands on %s, of no report binding the design in its current major version" % value
-        if earlier[1]:
-            return ORDERS[0], ("it lands on %s, a fix the user approved under its goal or took in by widening the goals, "
-                               "which starts its line again" % value)
-        return deeper(earlier[0]), "it lands on %s, whose order is %s" % (value, earlier[0])
+        return deeper(earlier), "it lands on %s, whose order is %s" % (value, earlier)
 
     for s in rep["settlements"]:
         where = "line %d, Settlement %s" % (s["_line"] + 1, s.get("Settlement", ""))
@@ -4514,7 +4590,7 @@ def sub_scope_of(path, kind):
     if kind == FIXTURE_FILES:
         return "skills"
     if kind == "canon-specs":
-        return "skills" if path.startswith((".ai/skills/", KEPT_FOLDER + "/")) else "core-canon"
+        return "skills" if path.startswith((".ai/skills/", TEST_FOLDER + "/")) else "core-canon"
     return kind if kind in SUB_SCOPES else None
 
 
@@ -4578,7 +4654,7 @@ def check_audits(value):
                                                     + names[a]) for a in sorted(owed - accounted)])
 
 
-KEPT_RUN_RULE = "specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run"
+TEST_RUN_RULE = "specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run"
 ORDER_RULE = ("specs/methodology/working-files/main.md § Design Log Entry § Script Checks "
               "[Name: post-apply-review-started-after-the-self-review]")
 
@@ -5306,7 +5382,7 @@ def required_checks(ctx, reads=None):
         # the code the specs govern is no script, its tests checking it
         scripts = [(p, None, None) for p in sorted(ctx["changes"]) if p.endswith(SCRIPTS) and file_kind(p, skills, code) != "code"
                    and (reads is None or any(r[0] == p for r in reads))]
-        # and, where the entry's appending ran the design script's kept comparison, each design it listed, whose
+        # and, where the entry's appending ran the design script's test comparison, each design it listed, whose
         # reading the builder judges as a difference the change meant or a fault
         scripts += [(p, None, None) for p in ctx.get("compared") or []]
         out += [(DIFFERENTIAL, scripts)] if scripts else []
@@ -5687,7 +5763,7 @@ def entry_report_problems(root, design, design_text, kind, n, report_text=None, 
     gives, so nothing the design or the files have come to hold since the take-up refuses a part the cold agent wrote,
     which cold_parts_problems holds to its fingerprint as the entry is appended. A report whose entry the log holds
     already is read against the log as it stood before that entry; report_text, where given, is read in place of the
-    file; compared, where the entry's appending ran the design script's kept comparison, gives the designs it listed,
+    file; compared, where the entry's appending ran the design script's test comparison, gives the designs it listed,
     each of which a self-review's differential test then covers."""
     full = log_entries(design_text)
     own = next((i for i, (k, m, _) in enumerate(full) if k == kind and m == n), None)
@@ -5715,8 +5791,9 @@ def entry_report_problems(root, design, design_text, kind, n, report_text=None, 
     ctx["settled_before_orders"] = (own is not None and SETTLED_JUDGMENTS not in full[own][2]
                                     and not any("Order" in s for s in rep["settlements"]))
     ctx["settled_before_indicators"] = own is not None and not any("Required By" in s for s in rep["settlements"])
-    # and one holding no Departure Reason refused for no departure
+    # and one holding no Departure Reason refused for no departure, and one holding no Confirmed By for no confirmation
     ctx["settled_before_departures"] = own is not None and not any(DEPARTURE_REASON in s for s in rep["settlements"])
+    ctx["settled_before_confirmations"] = own is not None and not any(CONFIRMED_BY in s for s in rep["settlements"])
     # and one holding no Sift, settled before the sift, its review observations settled as findings
     ctx["settled_before_sifts"] = own is not None and not any("Sift" in s for s in rep["settlements"])
     problems = form_problems(rep, ctx, report_types(), report_parts())
@@ -5731,8 +5808,7 @@ def entry_report_problems(root, design, design_text, kind, n, report_text=None, 
             problems += order_problems(rep, ctx, named)
         if not ctx["settled_before_indicators"]:
             problems += justified_problems(rep, ctx)
-        if not ctx["settled_before_departures"]:
-            problems += departure_problems(rep, ctx)
+        problems += departure_problems(rep, ctx)
         # the checks run only as an entry is appended: a cold agent's parts against their fingerprints, and the
         # coverage of the binding research where the entry is the one it sits at
         if own is None:
@@ -6005,24 +6081,24 @@ def goals_searched_problems(root, design, design_text, entries, among=None, file
 AUTHORING_HOME = "specs/methodology/skills/authoring-a-skill.md"
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
 # where the skills' tests stand, as the canon's home has them: a set of tests a folder named for its script,
-# whose declaring file, KEPT_DECLARES, says which files are its script's by the names of KEPT_FILES, each a tuple of paths, and which
-# file states its actions, under the name FLAGS; the kept comparison standing in a set; and the files every set is run
+# whose declaring file, TEST_DECLARES, says which files are its script's by the names of SUITE_FILE_FIELDS, each a tuple of paths, and which
+# file states its actions, under the name FLAGS; the test comparison standing in a set; and the files every set is run
 # with, the runner's settings and what each test is handed
-KEPT = KEPT_FOLDER + "/scripts"
-KEPT_DECLARES, KEPT_COMPARISON, KEPT_TEST_FILES = "conftest.py", "comparison.py", "test_*.py"
-KEPT_FILES, KEPT_ACTIONS, KEPT_ACTIONS_NAME = ("SCRIPT_FILES", "FORM_FILES"), "ACTIONS_IN", "FLAGS"
-KEPT_SHARED = (KEPT_FOLDER + "/pytest.ini", KEPT_FOLDER + "/conftest.py")
-KEPT_WAYS = ("passes", "reports")
-KEPT_CHECKS = AUTHORING_HOME + " § Authoring a Skill § Script Checks [Name: %s]"
-KEPT_TESTS_RULE = KEPT_CHECKS % "kept-tests-pass-at-the-self-review"
-KEPT_HELD_RULE = KEPT_CHECKS % "each-script-check-and-action-held-by-a-test"
-KEPT_NO_INSTRUCTIONS_RULE = KEPT_CHECKS % "no-instructions-name-kept-under-the-tests"
-KEPT_INDEX_RULE = KEPT_CHECKS % "fixtures-index-lists-its-folder"
-KEPT_FIXTURE_FORM_RULE = KEPT_CHECKS % "fixture-file-holds-fixtures-in-their-form"
-KEPT_FIXTURE_READ_RULE = KEPT_CHECKS % "each-fixture-read-by-a-kept-test"
-KEPT_REPORT_RULE = KEPT_CHECKS % "kept-test-results-read-from-the-report"
+TEST_SCRIPTS_DIR = TEST_FOLDER + "/scripts"
+TEST_DECLARES, TEST_COMPARISON, TEST_FILE_PATTERN = "conftest.py", "comparison.py", "test_*.py"
+SUITE_FILE_FIELDS, TEST_ACTIONS, TEST_ACTIONS_NAME = ("SCRIPT_FILES", "FORM_FILES"), "ACTIONS_IN", "FLAGS"
+TEST_SHARED = (TEST_FOLDER + "/pytest.ini", TEST_FOLDER + "/conftest.py")
+TEST_WAYS = ("passes", "reports")
+TEST_CHECKS = AUTHORING_HOME + " § Authoring a Skill § Script Checks [Name: %s]"
+TESTS_RULE = TEST_CHECKS % "tests-pass-at-the-self-review"
+TEST_HELD_RULE = TEST_CHECKS % "each-script-check-and-action-held-by-a-test"
+TEST_NO_INSTRUCTIONS_RULE = TEST_CHECKS % "no-instructions-file-under-the-tests"
+TEST_INDEX_RULE = TEST_CHECKS % "fixtures-index-lists-its-folder"
+TEST_FIXTURE_FORM_RULE = TEST_CHECKS % "fixture-file-holds-fixtures-in-their-form"
+TEST_FIXTURE_READ_RULE = TEST_CHECKS % "each-fixture-read-by-a-test"
+TEST_REPORT_RULE = TEST_CHECKS % "test-results-read-from-the-report"
 # @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
-KEPT_CANON_NAMED_RULE = ("specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code"
+TEST_CANON_NAMED_RULE = ("specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code"
                          " § Script Checks [Name: canon-named-only-in-an-annotation]")
 # @canon-spec specs/methodology/external-references.md § External References
 INSTRUCTIONS_NAME = "AGENTS.md"
@@ -6031,39 +6107,39 @@ COMPARED = re.compile(r"^design (\S+)$", re.M)
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
-def kept_scripts(root):
-    """-> [a set of tests] for each folder standing under KEPT that holds a KEPT_DECLARES file, read from the files'
+def script_test_suites(root):
+    """-> [a set of tests] for each folder standing under TEST_SCRIPTS_DIR that holds a TEST_DECLARES file, read from the files'
     text and never run: {script, the folder's name; folder, its path from the root; files, the files it says are its
     script's, or None; actions_in, the file it says states the script's actions, or None; tests, its files of tests;
-    comparison, its kept comparison or None; why, why it cannot be read, or None}."""
+    comparison, its test comparison or None; why, why it cannot be read, or None}."""
     import ast
-    out, folder = [], Path(root) / KEPT
+    out, folder = [], Path(root) / TEST_SCRIPTS_DIR
     for held in sorted(p for p in folder.iterdir() if p.is_dir()) if folder.is_dir() else []:
-        declares = held / KEPT_DECLARES
+        declares = held / TEST_DECLARES
         if not declares.is_file():
             continue
         rel, named = rel_to(held, root), {}
         one = {"script": held.name, "folder": rel, "files": None, "actions_in": None, "why": None,
-               "tests": sorted(rel_to(p, root) for p in held.rglob(KEPT_TEST_FILES)),
-               "comparison": rel + "/" + KEPT_COMPARISON if (held / KEPT_COMPARISON).is_file() else None}
+               "tests": sorted(rel_to(p, root) for p in held.rglob(TEST_FILE_PATTERN)),
+               "comparison": rel + "/" + TEST_COMPARISON if (held / TEST_COMPARISON).is_file() else None}
         out.append(one)
         try:
             for node in ast.parse(declares.read_text(encoding="utf-8")).body:
-                if isinstance(node, ast.Assign) and len(node.targets) == 1 and getattr(node.targets[0], "id", None) in KEPT_FILES + (KEPT_ACTIONS,):
+                if isinstance(node, ast.Assign) and len(node.targets) == 1 and getattr(node.targets[0], "id", None) in SUITE_FILE_FIELDS + (TEST_ACTIONS,):
                     named[node.targets[0].id] = ast.literal_eval(node.value)
         except (SyntaxError, ValueError) as exc:
-            one["why"] = "its %s cannot be read: %s" % (KEPT_DECLARES, exc)
+            one["why"] = "its %s cannot be read: %s" % (TEST_DECLARES, exc)
             continue
-        wrong = [k for k in KEPT_FILES if not isinstance(named.get(k), (tuple, list)) or not all(isinstance(p, str) for p in named[k])]
+        wrong = [k for k in SUITE_FILE_FIELDS if not isinstance(named.get(k), (tuple, list)) or not all(isinstance(p, str) for p in named[k])]
         if wrong:
-            one["why"] = "its %s names no %s as a tuple of paths at its top level" % (KEPT_DECLARES, " and no ".join(wrong))
+            one["why"] = "its %s names no %s as a tuple of paths at its top level" % (TEST_DECLARES, " and no ".join(wrong))
             continue
-        one["files"] = tuple(p for k in KEPT_FILES for p in named[k])
-        one["actions_in"] = named.get(KEPT_ACTIONS) if isinstance(named.get(KEPT_ACTIONS), str) else None
+        one["files"] = tuple(p for k in SUITE_FILE_FIELDS for p in named[k])
+        one["actions_in"] = named.get(TEST_ACTIONS) if isinstance(named.get(TEST_ACTIONS), str) else None
     return out
 
 
-def kept_file_holds(files, path):
+def suite_covers_path(files, path):
     """Whether a path is among the files a set of tests names: one it names, or one beneath a folder it names, a
     path ending in a slash."""
     return any(path == f or (f.endswith("/") and path.startswith(f)) for f in files)
@@ -6079,7 +6155,7 @@ def stated_actions(root, path):
     except (OSError, SyntaxError, ValueError):
         return None
     for node in body:
-        if isinstance(node, ast.Assign) and len(node.targets) == 1 and getattr(node.targets[0], "id", None) == KEPT_ACTIONS_NAME \
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and getattr(node.targets[0], "id", None) == TEST_ACTIONS_NAME \
                 and isinstance(node.value, (ast.Tuple, ast.List)):
             flags = [row.elts[0].value for row in node.value.elts if isinstance(row, (ast.Tuple, ast.List)) and row.elts
                      and isinstance(row.elts[0], ast.Constant) and isinstance(row.elts[0].value, str)]
@@ -6115,7 +6191,7 @@ def script_check_records(root):
 def held_by_script(files, records):
     """-> the Name of each Script Check record a script carries out: one whose Carried Out By names a skill whose
     scripts are among the script's files."""
-    return sorted(name for name, skills in records.items() if any(kept_file_holds(files, ".ai/skills/%s/scripts/x" % s) for s in skills))
+    return sorted(name for name, skills in records.items() if any(suite_covers_path(files, ".ai/skills/%s/scripts/x" % s) for s in skills))
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
@@ -6127,7 +6203,7 @@ def held_both_ways(names, rows):
     out = []
     for name in names:
         naming = [r for r in rows if name in r["actions"] or name in r["script_checks"]]
-        for way in KEPT_WAYS:
+        for way in TEST_WAYS:
             if not any(way in r["ways"] and (not r["ways"][way] or name in r["ways"][way]) for r in naming):
                 out.append((name, way))
     return out
@@ -6144,7 +6220,7 @@ def table_enforced(root, files):
     file."""
     out = set()
     for skill in skill_dirs(Path(root)):
-        if not kept_file_holds(files, ".ai/skills/%s/scripts/%s.py" % (skill, skill)):
+        if not suite_covers_path(files, ".ai/skills/%s/scripts/%s.py" % (skill, skill)):
             continue
         own = Path(root) / ".ai/skills" / skill / "SKILL.md"
         lines = read(own).replace("\r\n", "\n").split("\n") if own.is_file() else []
@@ -6189,32 +6265,32 @@ def coverage_problems(root, one, rows, records):
     states, each Script Check it carries out and each section its skill's table enforces that a unit of its files
     cites, that no test of the set holds both ways; and each test naming an action, a Script Check or a section its
     script does not hold."""
-    where = "%s/%s" % (one["folder"], KEPT_DECLARES)
+    where = "%s/%s" % (one["folder"], TEST_DECLARES)
     actions = stated_actions(root, one["actions_in"]) if one["actions_in"] else None
     if actions is None:
-        return [(KEPT_HELD_RULE, "%s names no file stating its script's actions under %s, or the file it names, %s, holds no tuple "
+        return [(TEST_HELD_RULE, "%s names no file stating its script's actions under %s, or the file it names, %s, holds no tuple "
                  "named %s at its top level with a row to each action opening with its flag, so its actions cannot be read"
-                 % (where, KEPT_ACTIONS, one["actions_in"] or "none", KEPT_ACTIONS_NAME))]
+                 % (where, TEST_ACTIONS, one["actions_in"] or "none", TEST_ACTIONS_NAME))]
     checks = held_by_script(one["files"], records)
     sections = sorted(p for p in check_units(root, one["files"], table_enforced(root, one["files"])) if p not in records)
     mine = [r for r in rows if r["file"].startswith(one["folder"] + "/")]
 
     def what(name):
         return "action" if name in actions else "section" if name in sections else "Script Check"
-    out = [(KEPT_HELD_RULE, "the %s %s of %s is held by no test where it %s" % (what(name), name, one["script"], way))
+    out = [(TEST_HELD_RULE, "the %s %s of %s is held by no test where it %s" % (what(name), name, one["script"], way))
            for name, way in held_both_ways(actions + checks + sections, mine)]
     for r in mine:
-        out += [(KEPT_HELD_RULE, "%s names the action %s, which its script does not state" % (r["test"], a)) for a in r["actions"] if a not in actions]
-        out += [(KEPT_HELD_RULE, "%s cites the section %s, which no check unit of its script cites" % (r["test"], c) if " § " in c else
+        out += [(TEST_HELD_RULE, "%s names the action %s, which its script does not state" % (r["test"], a)) for a in r["actions"] if a not in actions]
+        out += [(TEST_HELD_RULE, "%s cites the section %s, which no check unit of its script cites" % (r["test"], c) if " § " in c else
                  "%s cites the Script Check %s, which its script does not carry out" % (r["test"], c))
                 for c in r["script_checks"] if c not in checks + sections]
     return out
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-kept-test]
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-test]
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: no-instructions-name-kept-under-the-tests]
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]
 # @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
 def tests_folder_problems(root, rows):
     """-> [(rule, message)] of the tests' folder as a whole, read from the files alone: a file kept there under
@@ -6225,11 +6301,11 @@ def tests_folder_problems(root, rows):
     reads and a test naming a fixture that does not stand. rows None, the runner having given nothing, leaves the
     last two unread."""
     from spec_text import FIXTURES_INDEX
-    folder, out = Path(root) / KEPT_FOLDER, []
+    folder, out = Path(root) / TEST_FOLDER, []
     if not folder.is_dir():
         return out
     standing = sorted(p for p in folder.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
-    out += [(KEPT_NO_INSTRUCTIONS_RULE, "%s carries the name of an agent instructions file" % rel_to(p, root))
+    out += [(TEST_NO_INSTRUCTIONS_RULE, "%s carries the name of an agent instructions file" % rel_to(p, root))
             for p in standing if p.name.lower() == INSTRUCTIONS_NAME.lower()]
     fixtures, index = Path(root) / FIXTURES, Path(root) / FIXTURES / FIXTURES_INDEX
     import code_checks
@@ -6238,32 +6314,32 @@ def tests_folder_problems(root, rows):
     for p in standing:
         if p.suffix == ".py" and fixtures not in p.parents:
             rel = rel_to(p, root)
-            out += [(KEPT_CANON_NAMED_RULE, "%s line %d names the canon outside a spec annotation: %s" % (rel, n, line.strip()))
+            out += [(TEST_CANON_NAMED_RULE, "%s line %d names the canon outside a spec annotation: %s" % (rel, n, line.strip()))
                     for n, line in code_checks.canon_named_outside_an_annotation(rel, read(p), canon)]
     files = sorted(p.relative_to(fixtures).as_posix() for p in standing if fixtures in p.parents and p != index)
     if not files and not index.is_file():
         return out
     listed = re.findall(r"^\|\s*`([^`]+)`\s*\|", read(index), re.M) if index.is_file() else []
     if not index.is_file():
-        out.append((KEPT_INDEX_RULE, "%s holds no %s" % (FIXTURES, FIXTURES_INDEX)))
-    out += [(KEPT_INDEX_RULE, "%s/%s does not list %s, which stands in its folder" % (FIXTURES, FIXTURES_INDEX, f)) for f in files if f not in listed]
-    out += [(KEPT_INDEX_RULE, "%s/%s lists %s, which does not stand in its folder" % (FIXTURES, FIXTURES_INDEX, f)) for f in listed if f not in files]
+        out.append((TEST_INDEX_RULE, "%s holds no %s" % (FIXTURES, FIXTURES_INDEX)))
+    out += [(TEST_INDEX_RULE, "%s/%s does not list %s, which stands in its folder" % (FIXTURES, FIXTURES_INDEX, f)) for f in files if f not in listed]
+    out += [(TEST_INDEX_RULE, "%s/%s lists %s, which does not stand in its folder" % (FIXTURES, FIXTURES_INDEX, f)) for f in listed if f not in files]
     held = {}
     for f in files:
         rel = "%s/%s" % (FIXTURES, f)
         if not f.endswith(".md"):
-            out.append((KEPT_FIXTURE_FORM_RULE, "%s is neither the folder's index nor a Markdown file of fixtures" % rel))
+            out.append((TEST_FIXTURE_FORM_RULE, "%s is neither the folder's index nor a Markdown file of fixtures" % rel))
             continue
         found, problems = fixtures_of((fixtures / f).read_text(encoding="utf-8"))
-        out += [(KEPT_FIXTURE_FORM_RULE, "%s line %d: %s" % (rel, line, problem)) for line, problem in problems]
+        out += [(TEST_FIXTURE_FORM_RULE, "%s line %d: %s" % (rel, line, problem)) for line, problem in problems]
         if not found and not problems:
-            out.append((KEPT_FIXTURE_FORM_RULE, "%s holds no fixture" % rel))
+            out.append((TEST_FIXTURE_FORM_RULE, "%s holds no fixture" % rel))
         held[f] = [x["key"] for x in found]
     if rows is not None:
         read_ = {(f, key): r["test"] for r in rows for f, key in r["reads"]}
-        out += [(KEPT_FIXTURE_READ_RULE, "the fixture %s of %s/%s is read by no test" % (key, FIXTURES, f))
+        out += [(TEST_FIXTURE_READ_RULE, "the fixture %s of %s/%s is read by no test" % (key, FIXTURES, f))
                 for f in sorted(held) for key in held[f] if (f, key) not in read_]
-        out += [(KEPT_FIXTURE_READ_RULE, "%s names the fixture %s of %s, which does not stand" % (test, key, f))
+        out += [(TEST_FIXTURE_READ_RULE, "%s names the fixture %s of %s, which does not stand" % (test, key, f))
                 for (f, key), test in sorted(read_.items()) if key not in held.get(f, [])]
     return out
 
@@ -6290,7 +6366,7 @@ JUNIT_TIME = re.compile(r"(([0-9]{0,3},)*[0-9]{3}|[0-9]{0,3})*(\.[0-9]{0,3})?") 
 JUNIT_FAILED = ("failure", "error")
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-test-results-read-from-the-report]
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: test-results-read-from-the-report]
 def junit_problems(element, top=True):
     """-> [what puts a report out of the registered schema], for an element of it and each element beneath."""
     if element.tag not in JUNIT or (top and element.tag not in JUNIT_ROOTS):
@@ -6305,8 +6381,8 @@ def junit_problems(element, top=True):
     return out
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-test-results-read-from-the-report]
-def read_kept_report(path):
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: test-results-read-from-the-report]
+def read_test_report(path):
     """-> ([{test, the test's name with its class before it; outcome, passed, failed or skipped; said, what a failing
     test reported; time, its seconds as the report holds them}], the report's root element) for a run's report, or
     (None, why it cannot be read): the file not standing, no XML, or out of the registered schema."""
@@ -6330,18 +6406,18 @@ def read_kept_report(path):
     return out, root
 
 
-def kept_run_folder(root):
-    from spec_text import KEPT_RUN
-    return Path(root) / KEPT_RUN
+def test_run_folder(root):
+    from spec_text import TEST_RUN
+    return Path(root) / TEST_RUN
 
 
 def run_pytest(root, folder, args, threads=None):
     """Runs the registered runner over the tests, as a process of its own, from the root of the files worked over, told the
     folder it writes within, to compile no module to a file and, where threads is given, the threads the search's
     model works on -> the completed process."""
-    from spec_text import KEPT_RUN_NAMED
+    from spec_text import TEST_RUN_NAMED
     return subprocess.run([sys.executable, "-B", "-m", "pytest"] + args, cwd=root, capture_output=True,
-                          env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", **{KEPT_RUN_NAMED: str(folder)},
+                          env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", **{TEST_RUN_NAMED: str(folder)},
                                    **model_threads_env(threads)), **background_worker())
 
 
@@ -6365,12 +6441,12 @@ def run_size(memory, processors, each=None):
     return processes, max(1, half // processes)
 
 
-def kept_links(root, run):
+def collect_test_links(root, run):
     """-> (what the runner gives of each test it finds, running none: its file, the actions it names, the way it
     holds them, the Script Checks it cites and the fixtures it takes; None), or (None, why the runner could not find
     the tests)."""
     links = run / "links.json"
-    found = run_pytest(root, run / "found", [KEPT_FOLDER, "--collect-only", "-q", "--kept-links", str(links)])
+    found = run_pytest(root, run / "found", [TEST_FOLDER, "--collect-only", "-q", "--test-links", str(links)])
     try:
         rows = json.loads(links.read_text(encoding="utf-8")) if links.is_file() else None
     except ValueError:
@@ -6381,10 +6457,10 @@ def kept_links(root, run):
     return rows, None
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-tests-pass-at-the-self-review]
-def kept_tests_run(root, changed):
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+def tests_run(root, changed):
     """Runs, by the registered runner, the tests of each script whose files a set of changed files holds, and
-    each kept comparison whose script's files they hold, with the checks made with a run -> (what the run gave, as
+    each test comparison whose script's files they hold, with the checks made with a run -> (what the run gave, as
     text; [(rule, message)] for each test that fails, each set that cannot be run and each check that reports; the
     designs a comparison lists as read differently, each a path, or None where none was run).
 
@@ -6401,28 +6477,28 @@ def kept_tests_run(root, changed):
     import code_checks
     import concurrent.futures
     import xml.etree.ElementTree as ET
-    from spec_text import KEPT_REPORT, KEPT_RUN, clear_run, machine, yield_the_machine
+    from spec_text import TEST_REPORT, TEST_RUN, clear_run, machine, yield_the_machine
     root = Path(root)
     # a run leaves the machine to the person using it: this process goes below the priority of a person's own work, and
     # each process it starts, the runner's and the comparison's, takes that priority from it
     yield_the_machine()
-    sets, changed, run = kept_scripts(root), sorted(changed), kept_run_folder(root)
+    sets, changed, run = script_test_suites(root), sorted(changed), test_run_folder(root)
     lines, listed = [], None
-    problems = [(KEPT_TESTS_RULE, "%s cannot be run: %s" % (one["folder"], one["why"])) for one in sets if one["why"]]
-    under_tests = [p for p in changed if p == KEPT_FOLDER or p.startswith(KEPT_FOLDER + "/")]
+    problems = [(TESTS_RULE, "%s cannot be run: %s" % (one["folder"], one["why"])) for one in sets if one["why"]]
+    under_tests = [p for p in changed if p == TEST_FOLDER or p.startswith(TEST_FOLDER + "/")]
     rows = None
     if sets or under_tests:
         clear_run(run)
-        rows, why = kept_links(root, run)
+        rows, why = collect_test_links(root, run)
         if why:
-            problems.append((KEPT_TESTS_RULE, why))
+            problems.append((TESTS_RULE, why))
     reads = {one["folder"]: {"%s/%s" % (FIXTURES, f) for r in rows or [] if r["file"].startswith(one["folder"] + "/") for f, _ in r["reads"]} for one in sets}
     called = []
     for one in sets:
         if one["files"] is None:
             continue
-        files = one["files"] + (one["folder"] + "/",) + KEPT_SHARED + tuple(sorted(reads[one["folder"]]))
-        held = [p for p in changed if kept_file_holds(files, p)]
+        files = one["files"] + (one["folder"] + "/",) + TEST_SHARED + tuple(sorted(reads[one["folder"]]))
+        held = [p for p in changed if suite_covers_path(files, p)]
         if held:
             called.append((one, held))
 
@@ -6432,7 +6508,7 @@ def kept_tests_run(root, changed):
     def run_file(numbered):
         n, rel = numbered
         folder = run / ("run-%d" % n)
-        return run_pytest(root, folder, [rel, "-q", "--junitxml", str(folder / KEPT_REPORT)], threads), folder / KEPT_REPORT
+        return run_pytest(root, folder, [rel, "-q", "--junitxml", str(folder / TEST_REPORT)], threads), folder / TEST_REPORT
 
     def run_comparison(rel):
         return subprocess.run([sys.executable, "-B", str(root / rel)], cwd=root, capture_output=True,
@@ -6451,28 +6527,28 @@ def kept_tests_run(root, changed):
     for one, held in called:
         lines += ["the tests of %s, run for %s" % (one["script"], ", ".join(held))]
         if not one["tests"]:
-            problems.append((KEPT_TESTS_RULE, "%s holds no file of tests" % one["folder"]))
+            problems.append((TESTS_RULE, "%s holds no file of tests" % one["folder"]))
         for rel in one["tests"]:
             if rel in none_found:
-                problems.append((KEPT_TESTS_RULE, "%s holds no test the runner finds" % rel))
+                problems.append((TESTS_RULE, "%s holds no test the runner finds" % rel))
                 continue
             ran, report_at = gave[rel]
-            cases, suite = read_kept_report(report_at)
+            cases, suite = read_test_report(report_at)
             lines.append("$ python -B -m pytest %s" % rel)
             if cases is None:
                 said = (ran.stdout + ran.stderr).decode("utf-8", "replace").replace("\r\n", "\n").strip().split("\n")
                 lines += ["  " + l for l in said[-8:] if l.strip()] + ["exit %d" % ran.returncode]
-                problems.append((KEPT_REPORT_RULE, "%s could not be run: %s, exit %d" % (rel, suite, ran.returncode)))
+                problems.append((TEST_REPORT_RULE, "%s could not be run: %s, exit %d" % (rel, suite, ran.returncode)))
                 continue
             failed = [c for c in cases if c["outcome"] == "failed"]
             lines.append("  %d test%s, %d failed" % (len(cases), "" if len(cases) == 1 else "s", len(failed)))
             for c in failed:
                 lines += ["  FAILED %s" % c["test"]] + ["    " + l for l in c["said"].split("\n")[:12]]
-                problems.append((KEPT_TESTS_RULE, "%s holds a test that fails: %s" % (rel, c["test"])))
+                problems.append((TESTS_RULE, "%s holds a test that fails: %s" % (rel, c["test"])))
             if not cases:
-                problems.append((KEPT_TESTS_RULE, "%s holds no test the runner finds" % rel))
+                problems.append((TESTS_RULE, "%s holds no test the runner finds" % rel))
             elif ran.returncode and not failed:
-                problems.append((KEPT_TESTS_RULE, "%s could not be run whole, exit %d" % (rel, ran.returncode)))
+                problems.append((TESTS_RULE, "%s could not be run whole, exit %d" % (rel, ran.returncode)))
             for element in ([suite] if suite.tag == "testsuite" else list(suite)):
                 element.set("name", rel)
                 joined.append(element)
@@ -6483,25 +6559,25 @@ def kept_tests_run(root, changed):
             if ran.returncode == 0:
                 listed = (listed or []) + COMPARED.findall("\n".join(said))
             else:
-                problems.append((KEPT_TESTS_RULE, "%s could not be made, exit %d" % (one["comparison"], ran.returncode)))
+                problems.append((TESTS_RULE, "%s could not be made, exit %d" % (one["comparison"], ran.returncode)))
         if rows is not None:
             problems += coverage_problems(root, one, rows, script_check_records(root))
         lines.append("")
     if called or under_tests:
         problems += tests_folder_problems(root, rows)
-        lines.append("the checks of %s as a whole were made" % KEPT_FOLDER)
+        lines.append("the checks of %s as a whole were made" % TEST_FOLDER)
     if sets or under_tests:
         clear_run(run)
         if test_files:
             for total in ("tests", "failures", "errors"):
                 joined.set(total, str(sum(int(s.attrib.get(total) or 0) for s in joined)))
-            ET.ElementTree(joined).write(run / KEPT_REPORT, encoding="utf-8", xml_declaration=True)
-            lines.append("the run's report: %s/%s" % (KEPT_RUN, KEPT_REPORT))
+            ET.ElementTree(joined).write(run / TEST_REPORT, encoding="utf-8", xml_declaration=True)
+            lines.append("the run's report: %s/%s" % (TEST_RUN, TEST_REPORT))
     skills, code = skill_dirs(root), code_checks.code_roots(root) or ([], [])
     named = [one["files"] for one in sets if one["files"] is not None]
     untested = [p for p in changed if p.endswith(SCRIPTS) and file_kind(p, skills, code) not in (None, "code")
-                and kind_of(p, skills) == "canon-specs" and not p.startswith(KEPT_FOLDER + "/")
-                and not any(kept_file_holds(files, p) for files in named)]
+                and kind_of(p, skills) == "canon-specs" and not p.startswith(TEST_FOLDER + "/")
+                and not any(suite_covers_path(files, p) for files in named)]
     lines += ["no set of tests names %s" % p for p in untested]
     if not lines:
         lines = ["no changed file is a file of a script holding tests"]
@@ -6509,9 +6585,9 @@ def kept_tests_run(root, changed):
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run
-def check_kept_tests(value):
-    """--check-kept-tests [FILE ...]: the tests of each script whose files the changed files given hold, and each
-    kept comparison whose script's files they hold, run by the registered runner, with what the run's report holds of
+def check_tests(value):
+    """--check-tests [FILE ...]: the tests of each script whose files the changed files given hold, and each
+    test comparison whose script's files they hold, run by the registered runner, with what the run's report holds of
     each and the checks made with a run; given no file, the files the project holds changed against the last commit,
     the working files aside. Given files, it refuses a working file and a path naming neither a file of the project nor
     a change against the last commit, running no test, and takes a file the change deleted as a changed file. It names
@@ -6530,10 +6606,10 @@ def check_kept_tests(value):
                     else "it names neither a file of the project nor a change against the last commit")
                    for p in sorted(changed) if is_working_file(p) or not (in_project(p) or p in changes)]
         if refused:
-            return report("check-kept-tests, not run", [(p, "refused: %s, so no test is run (%s)" % (why, KEPT_RUN_RULE))
+            return report("check-tests, not run", [(p, "refused: %s, so no test is run (%s)" % (why, TEST_RUN_RULE))
                                                          for p, why in refused])
-    output, problems, _ = kept_tests_run(root, changed)
-    print("== check-kept-tests, over %d changed file%s\n%s" % (len(changed), "" if len(changed) == 1 else "s", output))
+    output, problems, _ = tests_run(root, changed)
+    print("== check-tests, over %d changed file%s\n%s" % (len(changed), "" if len(changed) == 1 else "s", output))
     for rule, problem in problems:
         print("%s\n  %s" % (rule, problem))
     print("%d problem%s\n" % (len(problems), "" if len(problems) == 1 else "s"))
@@ -6548,13 +6624,13 @@ def show_test_coverage(value):
     actions in the home's form that its actions cannot be read. It runs no test; -> 0 whatever it shows, and 2 where
     the runner cannot find the tests."""
     root = repo_root()
-    sets, records, run = kept_scripts(root), script_check_records(root), kept_run_folder(root)
-    from spec_text import KEPT_REPORT, clear_run
+    sets, records, run = script_test_suites(root), script_check_records(root), test_run_folder(root)
+    from spec_text import TEST_REPORT, clear_run
     rows = []
     if sets:
-        clear_run(run, keep=(KEPT_REPORT,))
-        rows, why = kept_links(root, run)
-        clear_run(run, keep=(KEPT_REPORT,))
+        clear_run(run, keep=(TEST_REPORT,))
+        rows, why = collect_test_links(root, run)
+        clear_run(run, keep=(TEST_REPORT,))
         if why:
             sys.stderr.write("--show-test-coverage: %s\n" % why)
             return 2
@@ -6563,16 +6639,16 @@ def show_test_coverage(value):
     held = [files for _, files, _, _, _ in scripts]
     for skill in skill_dirs(root):
         entry = ".ai/skills/%s/scripts/%s.py" % (skill, skill)
-        if (root / entry).is_file() and not any(kept_file_holds(files, entry) for files in held):
+        if (root / entry).is_file() and not any(suite_covers_path(files, entry) for files in held):
             scripts.append((skill, (".ai/skills/%s/scripts/" % skill,), entry, [], False))
     unheld = 0
-    for script, files, actions_in, mine, kept in scripts:
+    for script, files, actions_in, mine, suite in scripts:
         actions = stated_actions(root, actions_in) if actions_in else None
         checks = held_by_script(files, records)
         sections = sorted(p for p in check_units(root, files, table_enforced(root, files)) if p not in records)
-        print("%s: %s, %d test%s" % (script, "a set of tests" if kept else "no tests", len(mine), "" if len(mine) == 1 else "s"))
+        print("%s: %s, %d test%s" % (script, "a set of tests" if suite else "no tests", len(mine), "" if len(mine) == 1 else "s"))
         if actions is None:
-            print("  its actions cannot be read: %s states none in the form of %s" % (actions_in or "no file", KEPT_ACTIONS_NAME))
+            print("  its actions cannot be read: %s states none in the form of %s" % (actions_in or "no file", TEST_ACTIONS_NAME))
         for name, way in held_both_ways((actions or []) + checks + sections, mine):
             unheld += 1
             what = "action" if name in (actions or []) else "section" if name in sections else "Script Check"
@@ -6581,14 +6657,14 @@ def show_test_coverage(value):
     return 0
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-test-results-read-from-the-report]
-def show_kept_test_times(value):
-    """--show-kept-test-times: each test of the last run of the tests with its result and its time, the slowest
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: test-results-read-from-the-report]
+def show_test_times(value):
+    """--show-test-times: each test of the last run of the tests with its result and its time, the slowest
     first, read from the run's report; -> 0, and 2 where no report in the registered schema stands."""
-    from spec_text import KEPT_REPORT, KEPT_RUN
-    cases, why = read_kept_report(kept_run_folder(repo_root()) / KEPT_REPORT)
+    from spec_text import TEST_REPORT, TEST_RUN
+    cases, why = read_test_report(test_run_folder(repo_root()) / TEST_REPORT)
     if cases is None:
-        sys.stderr.write("--show-kept-test-times reads %s/%s: %s\n" % (KEPT_RUN, KEPT_REPORT, why))
+        sys.stderr.write("--show-test-times reads %s/%s: %s\n" % (TEST_RUN, TEST_REPORT, why))
         return 2
 
     def seconds(case):
@@ -6596,7 +6672,7 @@ def show_kept_test_times(value):
             return float(case["time"].replace(",", ""))
         except ValueError:
             return 0.0
-    print("== show-kept-test-times, %d test%s" % (len(cases), "" if len(cases) == 1 else "s"))
+    print("== show-test-times, %d test%s" % (len(cases), "" if len(cases) == 1 else "s"))
     for case in sorted(cases, key=seconds, reverse=True):
         print("%8.2f s  %-7s %s" % (seconds(case), case["outcome"], case["test"]))
     print()
@@ -6607,7 +6683,7 @@ def self_review_output(root, design, design_text):
     """-> the output of the design script's checks the self-review runs for its phase: before the apply,
     --check-cited-headings, --check-kind, and --show-reach where it records Retired Phrases; at the apply, --check-constructs on each file within the steps' bound holding a
     construct the diff changed, --check-work, --check-retired-wording and --check-changed-files. Stamping an applied
-    self-review adds the output of kept_tests_run."""
+    self-review adds the output of tests_run."""
     value = str(design)
     if not over_applied(log_entries(design_text)):
         runs = [("--check-cited-headings", check_cited_headings, value), ("--check-kind", check_kind_of_steps, value)]
@@ -7025,8 +7101,8 @@ def stamp_settled_report(value):
     if kind == "self-review":
         output = self_review_output(root, design, text)
         if over_applied(entries):
-            kept_output, unpassed, compared = kept_tests_run(root, set(files))
-            output += "$ --check-kept-tests\n" + kept_output
+            test_output, unpassed, compared = tests_run(root, set(files))
+            output += "$ --check-tests\n" + test_output
     problems, rep = entry_report_problems(root, design, text, kind, n, compared=compared,
                                           judgments=judgments, script_output=output)
     if output is not None:
@@ -7763,7 +7839,7 @@ FLAGS = (
     ("--check-settled-report", "REPORT", check_settled_report,
      "check a check's report at its path in a design's folder once it is settled, by every check --stamp-settled-report makes of it as it validates the report: its form, its layout, its values holding places in their form, each finding settled once, each key naming a record, each Search's matches covered, each marked Finding anchored in the design, and its records covering what working-files/main.md § A Check's Report § What the Design Script Checks has the script check of them; of a report a cold agent wrote it reads the builder's parts alone, holding each part that agent wrote to the fingerprint the take-up wrote of it and to nothing the design or the files have come to hold since; writes no file and runs no test, a self-review's report read with the Script Output --stamp-settled-report would write into it but for the tests' run; the builder runs it as often as it likes while settling, before it validates the report"),
     ("--stamp-settled-report", "REPORT", stamp_settled_report,
-     "validate a check's settled report at its path in a design's folder: every check --check-settled-report makes of it, and, for a self-review over applied work, --check-kept-tests run over the design's changes, its output written into the report's Script Output with the script checks'; where nothing is reported, write the report's stamp into its Settlement's Validated field, taking in, for such a self-review, the text of each file the design's changes hold; where anything is, write no stamp and clear one the report held; takes no report whose entry the log holds; the builder runs it once a check's settling ends, before it appends the entry through --log-entry"),
+     "validate a check's settled report at its path in a design's folder: every check --check-settled-report makes of it, and, for a self-review over applied work, --check-tests run over the design's changes, its output written into the report's Script Output with the script checks'; where nothing is reported, write the report's stamp into its Settlement's Validated field, taking in, for such a self-review, the text of each file the design's changes hold; where anything is, write no stamp and clear one the report held; takes no report whose entry the log holds; the builder runs it once a check's settling ends, before it appends the entry through --log-entry"),
     ("--show-reach", "DESIGN", show_reach,
      "list each line of an operative file holding a phrase the design's Retired Phrases record in whatever form it takes, outside its Stays Right, marking those outside the steps' bound, found by the search the skills share, at the last commit while a design's uncommitted changes are kept; the builder runs it at drafting"),
     ("--check-retired-wording", "DESIGN", check_retired_wording,
@@ -7776,11 +7852,11 @@ FLAGS = (
      "refuse to let a post-apply review start where the design's log, after its last apply entry, holds no self-review entry whose report's stamp is current with the applied work as it stands, as working-files/main.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review] has it; writes no file; the builder runs it before each post-apply review starts, as the apply's writing ends or for another round, and starts the round only once it reports no problem"),
     ("--check-work", "DESIGN", check_work,
      "run the specs' and the code's script checks over the design's work, the files changed against the last commit, whatever they touch: each finding the scope holds now that it did not hold then, each tree by the checks as they stood in it, matched by its rule, its file and its message, its repeats counted, a matched finding on a line the change added reported too; then, apart, each candidate in the reach the builder zooms out to from what the change wrote, the places citing it found by the search the skills share; with no version control, every finding the scope holds; writes no file; the builder runs it at its self-review, and the post-apply review runs it"),
-    ("--check-kept-tests", "[FILE ...]", check_kept_tests,
-     "run, by the registered runner, the tests of each script whose files the changed files given hold, a script's files being its code, each file of the canon it reads a form from as it runs, its set of tests under tests/spec-of-record/scripts/ and each fixture file its tests read a fixture from, and each kept comparison whose script's files they hold; read each result from the run's report, .ai/tmp/kept-tests/report.xml, naming each test that failed; check with each set run that each action its script states and each Script Check it carries out is held by a test where it passes and by one where it reports; check the tests' folder as a whole where a set is run or the changed files hold a file under the tests; given files, decide each before any test runs, refusing a working file and a path naming neither a regular file of the project nor a change against the last commit, a folder and a file outside the project among them, and running no test, and taking a file the change deleted as a changed file; name each script whose tests it ran and the changed files it ran them for; given no file, read the files the project holds changed against the last commit, the working files aside; names no design, so a direct edit of such a file runs it before the user approves the edit; fails where a test fails, a set cannot be run or a check reports, and never for what a comparison lists; --stamp-settled-report runs it as it validates the report of a self-review over applied work, over the design's changes"),
+    ("--check-tests", "[FILE ...]", check_tests,
+     "run, by the registered runner, the tests of each script whose files the changed files given hold, a script's files being its code, each file of the canon it reads a form from as it runs, its set of tests under tests/spec-of-record/scripts/ and each fixture file its tests read a fixture from, and each test comparison whose script's files they hold; read each result from the run's report, .ai/tmp/tests/report.xml, naming each test that failed; check with each set run that each action its script states and each Script Check it carries out is held by a test where it passes and by one where it reports; check the tests' folder as a whole where a set is run or the changed files hold a file under the tests; given files, decide each before any test runs, refusing a working file and a path naming neither a regular file of the project nor a change against the last commit, a folder and a file outside the project among them, and running no test, and taking a file the change deleted as a changed file; name each script whose tests it ran and the changed files it ran them for; given no file, read the files the project holds changed against the last commit, the working files aside; names no design, so a direct edit of such a file runs it before the user approves the edit; fails where a test fails, a set cannot be run or a check reports, and never for what a comparison lists; --stamp-settled-report runs it as it validates the report of a self-review over applied work, over the design's changes"),
     ("--show-test-coverage", "", show_test_coverage,
      "show, for every script of the skills, each action it states and each Script Check it carries out that no test holds where it passes, or none where it reports, a script holding no tests among them, and say of a script stating no actions in the form the tests' rule gives that its actions cannot be read; runs no test and fails nothing for what it shows"),
-    ("--show-kept-test-times", "", show_kept_test_times,
+    ("--show-test-times", "", show_test_times,
      "show each test of the last run of the tests with its result and its time, the slowest first, read from the run's report; refuses where no report in the registered schema stands"),
     ("--refresh-links", "ROOT", refresh_links,
      "write and refresh the link every citation in a file a person reads on GitHub carries, README.md, the files under docs/ and every spec but specs/AGENTS.md; the apply runs it once the text its steps call for is written; reads the repository holding the current directory unless given a root"),
@@ -7805,7 +7881,7 @@ def main(argv, plans=PLANS):
             parser.add_argument(flag, metavar=("DESIGN", "NAME"), nargs=2, action="append", help=help_text)
         elif flag == "--log-entry":
             parser.add_argument(flag, metavar="ARG", nargs="+", action="append", help=metavar + ": " + help_text)
-        elif flag == "--check-kept-tests":
+        elif flag == "--check-tests":
             parser.add_argument(flag, metavar="FILE", nargs="*", action="append", help=help_text)
         elif not metavar:
             # an action taking no value
