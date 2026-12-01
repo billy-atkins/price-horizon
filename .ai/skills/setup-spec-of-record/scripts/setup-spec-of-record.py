@@ -66,7 +66,7 @@ def test_collection(root, scratch):
     import spec_text
     args = [sys.executable, "-B", "-m", "pytest", "--collect-only", "-q", "tests/spec-of-record"]
     with tempfile.TemporaryDirectory(dir=scratch) as name:
-        env = dict(os.environ, **{spec_text.KEPT_RUN_NAMED: name})
+        env = dict(os.environ, **{spec_text.TEST_RUN_NAMED: name})
         env.pop("PYTEST_ADDOPTS", None)
         env.pop("PYTEST_PLUGINS", None)
         env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The kept comparison of the design script: which designs a change to the script, or to a form of the canon it reads,
+"""The test comparison of the design script: which designs a change to the script, or to a form of the canon it reads,
 reads differently.
 
   run with no argument               the designs of the project's own plans folders, each named for a skill

@@ -360,7 +360,7 @@ Beside those, it makes the checks only the builder makes, each as `specs/methodo
 
 It records each reading, search, trace and test in its report, as `specs/methodology/working-files/main.md § A Check's Report` has it. The design script's `--check-settled-report` checks the report as often as the builder runs it. Its `--stamp-settled-report` validates the report by the script checks among those `§ Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the builder's self-review]` runs, stamping it once they pass, as `specs/methodology/working-files/main.md § A Check's Report § A Report's Stamp` has a report stamped. `--log-entry` then appends the self-review's entry, reading the stamp and checking the report no further.
 
-Over applied work, the design script runs the tests (`specs/methodology/glossary/glossary.md`), and the checks made with a run of them, as it validates the report of the self-review and of each pass proving the fixes. `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run` sets what a design's changes run. `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-tests-pass-at-the-self-review]` sets what keeps the report from being stamped and where each run's result is written. Where the run holds the design script's comparison, the comparison is the differential test of a changed design script. The builder picks no inputs for one. It records in the self-review its judgment of each design the comparison lists, as `specs/methodology/working-files/main.md § A Check's Report § Kinds of Builder Check [Check Kind: differential test]` has it.
+Over applied work, the design script runs the tests (`specs/methodology/glossary/glossary.md`), and the checks made with a run of them, as it validates the report of the self-review and of each pass proving the fixes. `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run` sets what a design's changes run. `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]` sets what keeps the report from being stamped and where each run's result is written. Where the run holds the design script's comparison, the comparison is the differential test of a changed design script. The builder picks no inputs for one. It records in the self-review its judgment of each design the comparison lists, as `specs/methodology/working-files/main.md § A Check's Report § Kinds of Builder Check [Check Kind: differential test]` has it.
 
 ##### When the Self-Review Is Made
 
@@ -681,7 +681,7 @@ The adversarial review, the post-apply review and an audit in the apply each run
 
 Outside a design's apply, a small tactical fix (`specs/methodology/glossary/glossary.md`), narrow in scope and low in risk, may skip this process and be applied directly, once the user approves it, as `§ Design, Refactor, Refine § Who Decides` has the call made. Anything larger or riskier goes through the process.
 
-A direct edit changing one of a script's files runs the script's tests (`specs/methodology/glossary/glossary.md`) before the user approves it. `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run` names a script's files and sets what a change holding one runs, the checks made with a run among it. The builder runs the design script's `--check-kept-tests` over the files the edit changes. It shows the user all that run gave with the edit. So no change to one of a script's files is approved with its tests unrun.
+A direct edit changing one of a script's files runs the script's tests (`specs/methodology/glossary/glossary.md`) before the user approves it. `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run` names a script's files and sets what a change holding one runs, the checks made with a run among it. The builder runs the design script's `--check-tests` over the files the edit changes. It shows the user all that run gave with the edit. So no change to one of a script's files is approved with its tests unrun.
 
 In a design's apply, a tactical fix settling a finding or carrying out the user's feedback is made and approved as `specs/methodology/working-files/main.md § A Design Document § Changes After Approval § A Tactical Fix After the Apply` has it. An edit made in a design's apply outside the steps' bound is one of the design's changes (`specs/methodology/working-files/main.md § A Design Document § Applying and Committing`). So the tests run as the self-review's report is validated hold it too, as `§ Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review` has that run made. It is logged as a `direct-edit` entry naming its places, as `specs/methodology/working-files/main.md § Design Log Entry` has it.
 
@@ -926,13 +926,13 @@ A Check Role is one check a design or its work goes through: who makes it, where
       - `specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: sub-scopes-named]`
       - `specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]`
       - `specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]`
-      - `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-tests-pass-at-the-self-review]`
+      - `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]`
       - `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]`
-      - `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: no-instructions-name-kept-under-the-tests]`
+      - `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]`
       - `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]`
       - `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]`
-      - `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-kept-test]`
-      - `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-test-results-read-from-the-report]`
+      - `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-test]`
+      - `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: test-results-read-from-the-report]`
 
     **Leaves:**
       - The design document's form is the validation review's.

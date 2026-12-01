@@ -1,5 +1,5 @@
 **Records:**
-  - **Fixture:** kept-runner-settings \
+  - **Fixture:** test-runner-settings \
     **Holds:** the settings of a runner of tests written for pytest: its tests under scripts in files named test_, each module imported by its path, no cache, the report in the xunit2 form, and four markers declared, action, passes, reports and reads \
     **Snippet:**
 
@@ -16,8 +16,8 @@
           reads: the fixtures the test takes
       ```
 
-  - **Fixture:** kept-runner-conftest \
-    **Holds:** the conftest.py of a runner of tests written for pytest, standing beside its settings: it takes the folder of its run from the variable SPEC_OF_RECORD_KEPT_RUN, or the project's .ai/tmp/kept-tests, and puts the runner's temporary folders there; given --kept-links and a file, it writes into that file, as JSON, a row of each test found, its node id, its file from the project's root, the actions it names, no Script Check, the ways its markers give with the names each holds, and the fixtures its reads markers name; and it hands a test work, a folder of its own in the run's folder, fixtures, the whole text of each fixture file the test names under each key the test names of it, and check, a function asserting that what it is given holds \
+  - **Fixture:** test-runner-conftest \
+    **Holds:** the conftest.py of a runner of tests written for pytest, standing beside its settings: it takes the folder of its run from the variable SPEC_OF_RECORD_TEST_RUN, or the project's .ai/tmp/tests, and puts the runner's temporary folders there; given --test-links and a file, it writes into that file, as JSON, a row of each test found, its node id, its file from the project's root, the actions it names, no Script Check, the ways its markers give with the names each holds, and the fixtures its reads markers name; and it hands a test work, a folder of its own in the run's folder, fixtures, the whole text of each fixture file the test names under each key the test names of it, and check, a function asserting that what it is given holds \
     **Snippet:**
 
       ```python
@@ -31,11 +31,11 @@
 
       TESTS = Path(__file__).resolve().parent
       ROOT = TESTS.parent.parent
-      RUN = Path(os.environ.get("SPEC_OF_RECORD_KEPT_RUN") or ROOT / ".ai" / "tmp" / "kept-tests")
+      RUN = Path(os.environ.get("SPEC_OF_RECORD_TEST_RUN") or ROOT / ".ai" / "tmp" / "tests")
 
 
       def pytest_addoption(parser):
-          parser.addoption("--kept-links", default=None)
+          parser.addoption("--test-links", default=None)
 
 
       def pytest_configure(config):
@@ -48,7 +48,7 @@
 
 
       def pytest_collection_modifyitems(config, items):
-          links = config.getoption("--kept-links")
+          links = config.getoption("--test-links")
           if links:
               rows = [{"test": item.nodeid, "file": Path(str(item.path)).resolve().relative_to(ROOT).as_posix(),
                        "actions": named(item, "action"), "script_checks": [],
@@ -212,7 +212,7 @@
       print("the guide")
       ```
 
-  - **Fixture:** kept-report-of-two-tests \
+  - **Fixture:** test-report-of-two-tests \
     **Holds:** a run's report in the JUnit XML form of one suite of two tests of scripts.guide.test_guide: test_the_quay_is_named, passed in 0.010 seconds, and test_no_pier_is_named, failed in 0.030 seconds with an assertion that two and two make four \
     **Snippet:**
 
@@ -228,7 +228,7 @@
       </testsuites>
       ```
 
-  - **Fixture:** kept-report-holding-an-undeclared-attribute \
+  - **Fixture:** test-report-holding-an-undeclared-attribute \
     **Holds:** a run's report in the JUnit XML form of one suite of one passed test, whose testcase holds an attribute ferry beside its own \
     **Snippet:**
 
@@ -241,7 +241,7 @@
       </testsuites>
       ```
 
-  - **Fixture:** kept-report-holding-an-undeclared-element \
+  - **Fixture:** test-report-holding-an-undeclared-element \
     **Holds:** a run's report in the JUnit XML form of one suite of one passed test, whose testcase holds an element crossing \
     **Snippet:**
 
@@ -256,7 +256,7 @@
       </testsuites>
       ```
 
-  - **Fixture:** kept-report-of-a-test-lacking-its-name \
+  - **Fixture:** test-report-of-a-test-lacking-its-name \
     **Holds:** a run's report in the JUnit XML form of one suite of one passed test, whose testcase holds a classname and a time and no name \
     **Snippet:**
 
@@ -269,7 +269,7 @@
       </testsuites>
       ```
 
-  - **Fixture:** kept-report-that-is-no-xml \
+  - **Fixture:** test-report-that-is-no-xml \
     **Holds:** the opening of a run's report in the JUnit XML form, cut off within its second element, so it is no XML \
     **Snippet:**
 

@@ -5,7 +5,7 @@ Two small projects under git are written once in the file's folder, and no test 
 about herons, the spec gains the ibis with the second commit and the egret since then, and the stack has come to name
 `src` as its code root in place of `code`. In the one of durable files, a commit holding no fixture file, whose
 operative files hold a spec citing a section and a test's code, is followed by one holding two fixture files: a
-text that shares a sentence with an operative spec and cites the same section, and code defining the name the kept
+text that shares a sentence with an operative spec and cites the same section, and code defining the name the
 test's code defines. The fixture text has since gained the avocet.
 """
 import pytest
@@ -16,18 +16,18 @@ SECTION = "specs/target.md § Target"
 CODE = search.code_checks.STACK
 COMMITTED, WORKING = search.COMMITTED_OPERATIVE, search.WORKING
 FIXTURE, FIXTURE_CODE = search.spec_text.FIXTURES + "/herons.md", search.spec_text.FIXTURES + "/herons.py"
-KEPT_TEST = "tests/spec-of-record/scripts/heron-tests.py"
+TEST = "tests/spec-of-record/scripts/heron-tests.py"
 SAID = "A heron waits among the reeds at the water's edge for a fish."
 PASSAGE = "specs/reeds.md § Herons"
 OF_A_COMMIT = pytest.mark.reads("search-commits.md", "heron-spec-with-the-ibis", "heron-spec-with-the-ibis-and-the-egret", "stack-naming-the-code-root-src")
-REEDS = pytest.mark.reads("search-heron-project.md", "reeds-spec", "heron-kept-test", "herons-text-holding-a-sentence-of-the-reeds")
+REEDS = pytest.mark.reads("search-heron-project.md", "reeds-spec", "heron-test", "herons-text-holding-a-sentence-of-the-reeds")
 AVOCET = pytest.mark.reads("search-commits.md", "herons-text-with-the-avocet", "marsh-spec-citing-the-target")
 LISTING_KINDS = ("--show-term-uses", "--show-pattern-matches", "--show-citers", "--show-cited-sections", "--show-code-structure")
 KINDS = {"terms": lambda s: s.terms("heron"), "pattern": lambda s: s.pattern("heron"), "citers": lambda s: s.citers(SECTION),
          "cited-sections": lambda s: s.cited_sections(), "code-structure": lambda s: s.code_structure("defines", "heron_test"),
          "meaning-of-words": lambda s: s.meaning(SAID), "meaning-of-a-passage": lambda s: s.meaning(PASSAGE)}
-OPERATIVE_FINDS = {"terms": ["code/sample.py", "specs/reeds.md", "specs/target.md", KEPT_TEST], "pattern": ["code/sample.py", "specs/reeds.md", "specs/target.md", KEPT_TEST],
-                   "citers": ["specs/marsh.md"], "cited-sections": ["specs/marsh.md"], "code-structure": [KEPT_TEST]}
+OPERATIVE_FINDS = {"terms": ["code/sample.py", "specs/reeds.md", "specs/target.md", TEST], "pattern": ["code/sample.py", "specs/reeds.md", "specs/target.md", TEST],
+                   "citers": ["specs/marsh.md"], "cited-sections": ["specs/marsh.md"], "code-structure": [TEST]}
 FIXTURE_FINDS = {"terms": [FIXTURE, FIXTURE_CODE], "pattern": [FIXTURE, FIXTURE_CODE], "citers": [FIXTURE], "cited-sections": [FIXTURE], "code-structure": [FIXTURE_CODE]}
 
 
@@ -56,10 +56,10 @@ def durable(shared, fixtures):
     """-> {root, before, last}: the project of durable files under git, its commit holding no fixture file and its last."""
     def build():
         root = project(shared.folder / "durable", fixtures, HERON)
-        project(root, fixtures, {"reeds-spec": "specs/reeds.md", "heron-kept-test": KEPT_TEST, "marsh-spec-citing-the-target": "specs/marsh.md"})
+        project(root, fixtures, {"reeds-spec": "specs/reeds.md", "heron-test": TEST, "marsh-spec-citing-the-target": "specs/marsh.md"})
         git(root, "init", "-q")
         before = commit(root, "before the fixtures", "specs", "code", "tests")
-        project(root, fixtures, {"herons-text-holding-a-sentence-of-the-reeds": FIXTURE, "heron-kept-test": FIXTURE_CODE})
+        project(root, fixtures, {"herons-text-holding-a-sentence-of-the-reeds": FIXTURE, "heron-test": FIXTURE_CODE})
         last = commit(root, "the fixtures", "tests")
         project(root, fixtures, {"herons-text-with-the-avocet": FIXTURE})
         return {"root": root, "before": before, "last": last}
@@ -239,9 +239,9 @@ def test_a_project_in_a_folder_of_a_larger_repository_is_read_as_under_git_by_it
 @REEDS
 @AVOCET
 @pytest.mark.parametrize("committed", [False, True], ids=["as-they-stand", "committed"])
-def test_the_listing_of_the_operative_files_holds_no_fixture_file_and_the_kept_tests_own_code(durable, committed):
+def test_the_listing_of_the_operative_files_holds_no_fixture_file_and_the_tests_own_code(durable, committed):
     listed = search.operative_files(durable["root"], committed=committed)
-    assert KEPT_TEST in listed and not [f for f in listed if f.startswith(search.spec_text.FIXTURES + "/")]
+    assert TEST in listed and not [f for f in listed if f.startswith(search.spec_text.FIXTURES + "/")]
 
 
 @READS_HERON[0]
@@ -325,7 +325,7 @@ def test_a_citation_of_a_fixture_file_s_section_names_no_place_among_the_operati
 @READS_HERON[0]
 @REEDS
 def test_a_search_of_the_operative_files_reads_no_fixture_file_added(fixtures, opened, work):
-    root = project(work / "project", fixtures, dict(HERON, **{"reeds-spec": "specs/reeds.md", "heron-kept-test": KEPT_TEST}))
+    root = project(work / "project", fixtures, dict(HERON, **{"reeds-spec": "specs/reeds.md", "heron-test": TEST}))
     opened(root, scratch=work / "index").db.close()
     project(root, fixtures, {"herons-text-holding-a-sentence-of-the-reeds": FIXTURE})
     assert opened(root, scratch=work / "index").read_count == 0
@@ -336,7 +336,7 @@ def test_a_search_of_the_operative_files_reads_no_fixture_file_added(fixtures, o
 @READS_HERON[0]
 @REEDS
 def test_a_ranking_by_meaning_of_the_operative_files_is_unchanged_by_a_fixture_file_holding_a_passage_of_it_word_for_word(fixtures, opened, work):
-    root = project(work / "project", fixtures, dict(HERON, **{"reeds-spec": "specs/reeds.md", "heron-kept-test": KEPT_TEST}))
+    root = project(work / "project", fixtures, dict(HERON, **{"reeds-spec": "specs/reeds.md", "heron-test": TEST}))
     first = opened(root, scratch=work / "index")
     ranked = [str(p) for p in first.meaning(SAID).places]
     first.db.close()
