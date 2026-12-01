@@ -6,6 +6,8 @@ These are the environments where PriceHorizon is built, tested and run. Each env
 
 **Kind:** local
 
+The developer starts the Web UI, Query Service, Materialization Service, Control Plane Service and Model Service through the Aspire AppHost. It uses the local tags built by the Images task on the same Docker engine, supplies runtime endpoints and connection settings, and waits for declared dependencies to become ready. The dashboard exposes logs and traces. The web client sends business requests directly to the application API.
+
 **What it is for.** A developer, or an agent writing code, builds, runs and tests the whole system on their own machine.
 
 **Where it runs.** A developer's own machine, running Windows, macOS or Linux, with every dependency in a container.
@@ -25,7 +27,6 @@ These are the environments where PriceHorizon is built, tested and run. Each env
 | Docker Desktop | 4.100.1 | Run Linux containers on developer hosts | Use the verified Windows installer retained for this release | Use the verified DMG retained for this release and Mac CPU | Use the Engine row |
 | Docker Engine | 29.10.1 | Run Linux containers natively | Use the Desktop row | Use the Desktop row | Select the exact Engine and CLI package builds for this release and distribution from Docker’s package repository |
 | PowerShell | 7.7.0 | Run the Playwright installer | Install the tagged MSI for the host CPU | Install the tagged macOS pkg for the host CPU | Install the distribution package or Linux release archive for the host CPU |
-| Helm | the stack’s | Verify the chart | Extract the Windows archive for the [pinned Helm release](https://github.com/helm/helm/releases/tag/v4.3.2) | Extract the Darwin archive for the named release | Extract the Linux archive for the named release |
 
 Choose the asset for the host OS and CPU from the named release. Substitute the exact versions from the tool or stack table for command placeholders. Verify the reported versions before running project tasks. On Windows and macOS, verify the Docker Desktop build as well as the bundled server version against the Engine advisory.
 
@@ -47,11 +48,10 @@ Activate fnm for the shell, run `fnm install <node>` and `fnm use <node>`, then 
 | Golden questions | `dotnet test backend --filter "Category=golden-question"` | Runs the golden-question suite ([`specs/application/technical/evaluation-and-monitoring.md § Evaluation and monitoring`](/specs/application/technical/evaluation-and-monitoring.md#evaluation-and-monitoring)) against the models the system serves |
 | Golden questions, targeted | `dotnet test backend --filter "(Category=golden-question)&(FullyQualifiedName~<name>)"` | Runs golden tests whose fully qualified name contains the argument |
 | Browsers | `pwsh artifacts/bin/PriceHorizon.AcceptanceTests/debug/playwright.ps1 install --with-deps` | Installs the browsers the acceptance tests drive, once the acceptance tests are built |
-| Acceptance test | `dotnet test acceptance-tests` | Runs every acceptance scenario against the whole system, started in containers |
-| Acceptance test, targeted | `dotnet test acceptance-tests --filter "Category=<tag>"` | Runs only the scenarios carrying the tag, the name of the product file holding them |
-| Chart check | `helm lint deploy`, `helm template pricehorizon deploy` | Lints the chart and renders the installation manifests |
-| Images | `dotnet publish backend -t:PublishContainer`, `docker build web`, `docker build model-serving` | Builds each part's container image |
-| Run | `dotnet run --project backend/PriceHorizon.AppHost` | Starts the whole system, with its dashboard of traces and logs |
+| Acceptance test | `dotnet test acceptance-tests` | After Images on this Docker engine and browser installation, runs every scenario against the containers started by AppHost |
+| Acceptance test, targeted | `dotnet test acceptance-tests --filter "Category=<tag>"` | With the same local images and browsers prepared, runs only the scenarios carrying the tag, the name of the product file holding them |
+| Images | `dotnet publish backend/PriceHorizon.Query -t:PublishContainer -p:ContainerRepository=pricehorizon/query`, `dotnet publish backend/PriceHorizon.Materialization -t:PublishContainer -p:ContainerRepository=pricehorizon/materialization`, `dotnet publish backend/PriceHorizon.ControlPlane -t:PublishContainer -p:ContainerRepository=pricehorizon/control-plane`, `docker build -t pricehorizon/web web`, `docker build -t pricehorizon/model-service model-serving` | Build the local application images for the AppHost. |
+| Run | `dotnet run --project backend/PriceHorizon.AppHost` | After the Images task on this Docker engine, starts the application images and their dependencies with the traces and logs dashboard |
 
 #### Environment release evidence
 
@@ -69,7 +69,7 @@ The supplier checks for environment-specific components are dated 26 November 20
 | Docker Engine | [docker-v29.10.1](https://github.com/moby/moby/tree/54cd494d0b39abfc7a958fcc876f706271f8b909) | No OSV match for this commit. The native Linux server pin contains the fix for [GHSA-vfmq-r373-x89f](https://github.com/advisories/GHSA-vfmq-r373-x89f). |
 | Ollama | [v0.40.18](https://github.com/ollama/ollama/tree/924cc286cc592f49c481fa84e15fa60dbc75989e) | No OSV match for this commit. The local and CI container base is provisional pending an image digest. |
 | Keycloak | [26.8.2](https://github.com/keycloak/keycloak/tree/e514445f9dcdabc5bdcf67cab56c1e49655de067) | No OSV match for this commit. The server pin is outside the affected ranges of [GHSA-6qm4-x97f-55fh](https://github.com/advisories/GHSA-6qm4-x97f-55fh). The local and CI image base is provisional pending a digest. |
-| Kubernetes | [v1.37.3](https://github.com/kubernetes/kubernetes/tree/f81a9c5f95912fd97b7c8aa4966301aeae84a253) | No OSV match for this commit. This is the chart compatibility target. The customer owns the deployed control plane and node patch levels. Supplier coverage for the deployed cluster is provisional until its versions are known. |
+| Kubernetes | [v1.37.3](https://github.com/kubernetes/kubernetes/tree/f81a9c5f95912fd97b7c8aa4966301aeae84a253) | No OSV match for this commit. This is the reference Kubernetes version for the proposed customer installation. The customer owns the deployed control plane and node patch levels. Supplier coverage for the deployed cluster is provisional until its versions are known. |
 
 ### Continuous Integration
 
@@ -92,8 +92,8 @@ The supplier checks for environment-specific components are dated 26 November 20
 | Restore, build, lint and test | [`§ Environments § Local [Local Tasks.Task: Restore]`](#local), [`§ Environments § Local [Local Tasks.Task: Build]`](#local), [`§ Environments § Local [Local Tasks.Task: Lint]`](#local), [`§ Environments § Local [Local Tasks.Task: Test]`](#local) | Restore the selected dependencies and run the backend, web and Python unit suites | Windows, macOS, Linux |
 | Targeted unit tests | [`§ Environments § Local [Local Tasks.Task: Test, targeted]`](#local) | Supply a known ordinary test filter, a matching web test-file pattern and a matching pytest expression. Confirm each invocation executed at least one selected test | Windows, macOS, Linux |
 | Golden questions | [`§ Environments § Local [Local Tasks.Task: Golden questions]`](#local), [`§ Environments § Local [Local Tasks.Task: Golden questions, targeted]`](#local) | Run the full model-backed suite, then select a known golden test by its name | Linux |
-| Acceptance tests | [`§ Environments § Local [Local Tasks.Task: Browsers]`](#local), [`§ Environments § Local [Local Tasks.Task: Acceptance test]`](#local), [`§ Environments § Local [Local Tasks.Task: Acceptance test, targeted]`](#local) | Install the matching browsers after Build. Run all scenarios, then select a known product-file tag | Linux |
-| Chart and images | [`§ Environments § Local [Local Tasks.Task: Chart check]`](#local), [`§ Environments § Local [Local Tasks.Task: Images]`](#local) | Lint and render the deployment chart and build the Linux container images | Linux |
+| Acceptance tests | [`§ Environments § Local [Local Tasks.Task: Images]`](#local), [`§ Environments § Local [Local Tasks.Task: Browsers]`](#local), [`§ Environments § Local [Local Tasks.Task: Acceptance test]`](#local), [`§ Environments § Local [Local Tasks.Task: Acceptance test, targeted]`](#local) | After Build, build the application images on this job's Docker engine and install the matching browsers. Run the full suite and a known product-file tag on that runner | Linux |
+| Application images | [`§ Environments § Local [Local Tasks.Task: Images]`](#local) | Build all application images under the names the local composition consumes. | Linux |
 
 The Linux acceptance suite checks the web transport rules in [`specs/application/technical/stack.md § Technical Stack § Web transport`](/specs/application/technical/stack.md#web-transport). A request to a trusted HTTPS endpoint succeeds. A plaintext endpoint, a downgrade redirect and a server with an untrusted or mismatched certificate each receive no application data. The model-serving unit suite checks that two HTTPS origins retain separate cookie state across redirects.
 
@@ -118,7 +118,7 @@ Evaluate each targeted invocation on each assigned runner. The matching test and
 
 **What it is for.** The customer's own people ask questions and administer PriceHorizon, in the installation [`specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md#deployment-topology) describes.
 
-**Where it runs.** The customer's own Kubernetes cluster, inside their environment. The deployment chart targets Kubernetes 1.37.3 for compatibility. The customer manages the deployed control plane and node patch levels.
+**Where it runs.** The proposed customer installation runs in the customer's Kubernetes cluster. The customer manages the control plane and node patch levels. The application release identifies a compatible set of application image versions. Local development and CI exercise the application through Aspire on Docker.
 
 **What differs from the stack.** The customer's own identity provider supplies federated identities. Where the customer already runs HashiCorp Vault or AWS Secrets Manager, that vault holds PriceHorizon's credentials through the vault adapter ([`specs/application/technical/secrets-management.md § Secrets management`](/specs/application/technical/secrets-management.md#secrets-management)). Otherwise the stack's vault holds them. The customer selects any external identity or vault server release compatible with the installation’s interfaces. For permitted external model calls, the client’s infrastructure team selects the Anthropic API or OpenAI API and dated model version for each call kind ([`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry)).
 
