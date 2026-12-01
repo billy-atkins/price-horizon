@@ -1,4 +1,4 @@
-"""The design script's set of kept tests: which files are the design script's, and what the set's tests share.
+"""The design script's set of tests: which files are the design script's, and what the set's tests share.
 
 A test calls a unit of the design script with a small input written from its fixtures, or calls an action as the
 entry scripts call it, in a project of fixtures written within the test's own folder, each fixture at the path the
@@ -98,7 +98,7 @@ def committed(root):
 
 sys.modules["design_script_set"] = sys.modules[__name__]
 
-# the kept tests' group: a project's own runner and its set of kept tests, written as fixtures, which the design script
+# the tests' group: a project's own runner and its set of tests, written as fixtures, which the design script
 # runs in that project in place of the project's own
 KEPT = "tests/spec-of-record"
 KEPT_RUN = ".ai/tmp/kept-tests"
@@ -112,7 +112,7 @@ KEPT_SET_READS = (pytest.mark.reads("design-script-kept-runs.md", "kept-runner-s
 
 
 def kept_set(work, fixtures, placed=None, tests="guide-set-tests", left_out=()):
-    """-> the root of a project of fixtures holding a runner of its own and the guide's set of kept tests: the
+    """-> the root of a project of fixtures holding a runner of its own and the guide's set of tests: the
     runner's settings and what it hands each test, the guide's script at tools/guide.py, the file its set says which
     files are its script's in, its file of
     tests, the fixture `tests` names, the fixture file one test reads and the fixtures' index, each but the keys

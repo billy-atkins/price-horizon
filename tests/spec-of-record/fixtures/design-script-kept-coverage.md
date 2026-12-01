@@ -115,7 +115,7 @@
     **Snippet:**
 
       ```markdown
-      # The Kept Tests' Fixtures
+      # The Script Tests' Fixtures
 
       **Reference Key:** File \
       **Required:** Description

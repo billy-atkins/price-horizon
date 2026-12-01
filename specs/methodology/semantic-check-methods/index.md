@@ -18,7 +18,7 @@
 | `placement.md` | How a directory is read for where its files sit and how they are named. |
 | `finished-style.md` | How the prose is read for what a finished spec reads like, when a listed word or construction is a finding, and how each rule's why is read for a why owed and missing, or one given where the rule's what shows it. |
 | `agent-agnostic.md` | How the instructions are read for anything that assumes one agent. |
-| `skill-form.md` | How each skill, and the checks the canon records, are read for their form. How a kept test is read against the rule for one, a fixture with the tests reading it, found by their `reads` marker, and the index of the fixture files against what its files hold. |
+| `skill-form.md` | How each skill is read for its form, how a section’s checks cover its rules, and how each check’s area and citations are judged. How a script test is read against its credited behavior, a fixture against its Holds and the tests whose `reads` markers name it, and a fixture file’s index description against its contents. |
 | `diagram-currency.md` | How a diagram is read against its sources and its host file, from its source and from its render. |
 | `principles-held.md` | How the files are read against the constitutional principles. |
 | `code-against-its-specs.md` | How the application's code is read against the specs it cites. |

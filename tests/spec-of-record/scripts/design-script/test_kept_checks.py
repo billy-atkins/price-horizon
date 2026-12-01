@@ -1,4 +1,4 @@
-"""The checks made with a run of the kept tests, each held by calling its unit: what a script's tests hold, read from
+"""The checks made with a run of the tests, each held by calling its unit: what a script's tests hold, read from
 what the runner gives of each test, the script's actions read from its file and its check units by their annotations,
 a section a skill's table enforces among them; and the tests' folder as a whole. And --show-test-coverage, which
 shows what the first check finds of every script and runs no test."""
@@ -57,14 +57,14 @@ def test_script_whose_every_action_check_and_section_a_test_holds_both_ways_pass
 @pytest.mark.reports
 @pytest.mark.parametrize("rows, said", [
     ([row("test_bakes"), row("test_burns", ways=("reports",))],
-     ["the Script Check %s of bread is held by no kept test where it passes" % PROVED, "the Script Check %s of bread is held by no kept test where it reports" % PROVED,
-      "the section %s of bread is held by no kept test where it passes" % SHAPING, "the section %s of bread is held by no kept test where it reports" % SHAPING]),
+     ["the Script Check %s of bread is held by no test where it passes" % PROVED, "the Script Check %s of bread is held by no test where it reports" % PROVED,
+      "the section %s of bread is held by no test where it passes" % SHAPING, "the section %s of bread is held by no test where it reports" % SHAPING]),
     ([row("test_bakes", checks=(PROVED, SHAPING))],
-     ["the action --show-guide of bread is held by no kept test where it reports", "the Script Check %s of bread is held by no kept test where it reports" % PROVED,
-      "the section %s of bread is held by no kept test where it reports" % SHAPING]),
+     ["the action --show-guide of bread is held by no test where it reports", "the Script Check %s of bread is held by no test where it reports" % PROVED,
+      "the section %s of bread is held by no test where it reports" % SHAPING]),
     ([row("test_bakes", checks=(PROVED, SHAPING), named=("--show-harbor",))] + EACH_HELD[1:],
-     ["the action --show-guide of bread is held by no kept test where it passes", "the Script Check %s of bread is held by no kept test where it passes" % PROVED,
-      "the section %s of bread is held by no kept test where it passes" % SHAPING]),
+     ["the action --show-guide of bread is held by no test where it passes", "the Script Check %s of bread is held by no test where it passes" % PROVED,
+      "the section %s of bread is held by no test where it passes" % SHAPING]),
     (EACH_HELD + [row("test_moors", actions=("--show-harbor",))], ["scripts/bread/test_x.py::test_moors names the action --show-harbor, which its script does not state"]),
     (EACH_HELD + [row("test_moors", checks=("specs/harbor.md § Moorings",))],
      ["scripts/bread/test_x.py::test_moors cites the section specs/harbor.md § Moorings, which no check unit of its script cites"]),
@@ -208,7 +208,7 @@ def test_tests_folder_in_order_passes(fixtures, work):
          marks=[pytest.mark.reads("design-script-kept-sets.md", "index-listing-one-file"), pytest.mark.reads("design-script-pages.md",
          "notes-citing-nothing")]),
     pytest.param({"fixture-file-of-two-fixtures": KEPT_FIXTURES + "/guide.md"}, (), QUAY_READ, "each-fixture-read-by-a-kept-test",
-     "the fixture harbor-line of %s/guide.md is read by no kept test" % KEPT_FIXTURES,
+     "the fixture harbor-line of %s/guide.md is read by no test" % KEPT_FIXTURES,
          marks=[pytest.mark.reads("design-script-kept-coverage.md", "fixture-file-of-two-fixtures"),
          pytest.mark.reads("design-script-kept-sets.md", "index-listing-one-file")]),
     pytest.param({}, (), [row("test_the_quay_is_named", reads=(("guide.md", "pier-line"),), folder=GUIDE_SET)], "each-fixture-read-by-a-kept-test",
@@ -255,7 +255,7 @@ def test_fixture_file_out_of_its_form_is_reported_on_its_line(fixtures, text, pr
 @pytest.mark.reports
 @pytest.mark.parametrize("tests, placed, changed, record, said", [
     pytest.param("guide-set-tests-holding-no-test-where-it-reports", {}, "docs/guide.md", "each-script-check-and-action-held-by-a-test",
-     "the action --show-guide of guide is held by no kept test where it reports", marks=pytest.mark.reads("design-script-kept-runs.md",
+     "the action --show-guide of guide is held by no test where it reports", marks=pytest.mark.reads("design-script-kept-runs.md",
          "guide-set-tests-holding-no-test-where-it-reports")),
     pytest.param("guide-set-tests", {"notes-citing-nothing": GUIDE_SET + "/AGENTS.md"}, KEPT_FIXTURES + "/index.md", "no-instructions-name-kept-under-the-tests",
      GUIDE_SET + "/AGENTS.md carries the name of an agent instructions file", marks=[pytest.mark.reads("design-script-kept-sets.md",
@@ -268,7 +268,7 @@ def test_checks_made_with_a_run_report_where_its_tests_pass(fixtures, work, test
     assert problems == [(dd.KEPT_CHECKS % record, said)] and " failed\n" not in output.replace(", 0 failed\n", "")
 
 
-BAKE_BREAD_UNHELD = "bake-bread: no kept tests, 0 tests\n  action --show-tides: held by no kept test where it passes\n  action --show-tides: held by no kept test where it reports\n"
+BAKE_BREAD_UNHELD = "bake-bread: no tests, 0 tests\n  action --show-tides: held by no test where it passes\n  action --show-tides: held by no test where it reports\n"
 
 
 @pytest.mark.action("--show-test-coverage")
@@ -281,7 +281,7 @@ def test_coverage_is_shown_of_every_script_and_nothing_is_run_or_written(fixture
     root = kept_set(work, fixtures, {"registry-of-one-skill": "specs/methodology/skills/registered-skills.md", "tides-script": BREAD + "bake-bread.py"})
     before = held(root)
     assert acted(monkeypatch, root, dd.show_test_coverage, None) == 0
-    assert capsys.readouterr().out == "== show-test-coverage\nguide: a set of kept tests, 2 tests\n%s2 not held\n\n" % BAKE_BREAD_UNHELD
+    assert capsys.readouterr().out == "== show-test-coverage\nguide: a set of tests, 2 tests\n%s2 not held\n\n" % BAKE_BREAD_UNHELD
     assert held(root) == before and not list((root / KEPT_RUN).rglob("report.xml"))
 
 
@@ -289,10 +289,10 @@ def test_coverage_is_shown_of_every_script_and_nothing_is_run_or_written(fixture
 @pytest.mark.reports
 @pytest.mark.parametrize("tests, placed, said", [
     pytest.param("guide-set-tests-holding-no-test-where-it-reports", {},
-        "guide: a set of kept tests, 2 tests\n  action --show-guide: held by no kept test where it reports\n1 not held\n",
+        "guide: a set of tests, 2 tests\n  action --show-guide: held by no test where it reports\n1 not held\n",
         marks=pytest.mark.reads("design-script-kept-runs.md", "guide-set-tests-holding-no-test-where-it-reports")),
     pytest.param("guide-set-tests", {"guide-script-stating-its-actions-under-another-name": "tools/guide.py"},
-     "guide: a set of kept tests, 2 tests\n  its actions cannot be read: tools/guide.py states none in the form of FLAGS\n0 not held\n",
+     "guide: a set of tests, 2 tests\n  its actions cannot be read: tools/guide.py states none in the form of FLAGS\n0 not held\n",
          marks=[pytest.mark.reads("design-script-kept-runs.md", "guide-script-stating-its-actions-under-another-name"),
          pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests")]),
 ])
@@ -312,7 +312,7 @@ def test_coverage_is_refused_where_the_runner_cannot_find_the_tests(fixtures, wo
     root = kept_set(work, fixtures, {"tests-file-of-no-python": GUIDE_SET + "/test_broken.py"})
     assert acted(monkeypatch, root, dd.show_test_coverage, None) == 2
     got = capsys.readouterr()
-    assert got.err.startswith("--show-test-coverage: the runner could not find the kept tests, exit 2") and "== show-test-coverage" not in got.out
+    assert got.err.startswith("--show-test-coverage: the runner could not find the tests, exit 2") and "== show-test-coverage" not in got.out
 
 
 @pytest.mark.reads("audit-citations.md", "registry-of-two-skills")

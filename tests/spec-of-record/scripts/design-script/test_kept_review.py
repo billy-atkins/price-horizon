@@ -1,8 +1,8 @@
-"""The kept tests run as a self-review over applied work is validated: --stamp-settled-report runs the design script's
+"""The tests run as a self-review over applied work is validated: --stamp-settled-report runs the design script's
 checks over the work and --check-kept-tests over the design's changes, read from version control, writes what both
 gave into the report's Script Output, and stamps the report only where no test fails, no check made with the run
 reports and the report judges each design a kept comparison lists. Each project is a ferry design applied to the
-guide, with the guide's set of kept tests and its own runner, all written as fixtures and committed, then the guide
+guide, with the guide's set of tests and its own runner, all written as fixtures and committed, then the guide
 changed."""
 import pytest
 
@@ -18,7 +18,7 @@ SELF = REPORTS + "/self-review/1.md"
 COMPARISON = GUIDE_SET + "/comparison.py"
 OTHER_DESIGN = ".ai/plans/design-specs/other-design.md"
 SEARCH_INDEX = ".ai/tmp/search-spec-of-record-scope/"
-RAN = "$ --check-kept-tests\nthe kept tests of guide, run for docs/guide.md\n$ python -B -m pytest " + GUIDE_SET + "/test_guide.py\n  2 tests, %d failed\n"
+RAN = "$ --check-kept-tests\nthe tests of guide, run for docs/guide.md\n$ python -B -m pytest " + GUIDE_SET + "/test_guide.py\n  2 tests, %d failed\n"
 FAILS = "%s/test_guide.py holds a test that fails: scripts.guide.test_guide::test_no_pier_is_named" % GUIDE_SET
 
 
@@ -29,7 +29,7 @@ def paths(skill):
 
 def applied(work, fixtures, tests="guide-set-tests", design="ferry-design-applying", before=None, after=None, report="ferry-self-review-report",
             skill="design-specs"):
-    """-> the root of a project holding the guide's set of kept tests, its file of tests the fixture `tests` names, the
+    """-> the root of a project holding the guide's set of tests, its file of tests the fixture `tests` names, the
     guide and the design given in the skill's plans folder, with what before maps, committed; then the guide giving
     the first ferry, the self-review's report given, and what after maps."""
     at, report_at = paths(skill)
@@ -81,7 +81,7 @@ def test_report_is_not_stamped_where_a_kept_test_fails_the_tests_result_in_it(fi
 @pytest.mark.reports
 @pytest.mark.parametrize("tests, after, said", [
     pytest.param("guide-set-tests-holding-no-test-where-it-reports", {},
-        "the action --show-guide of guide is held by no kept test where it reports", marks=pytest.mark.reads("design-script-kept-runs.md",
+        "the action --show-guide of guide is held by no test where it reports", marks=pytest.mark.reads("design-script-kept-runs.md",
         "guide-set-tests-holding-no-test-where-it-reports")),
     pytest.param("guide-set-tests", {"notes-citing-nothing": KEPT_FIXTURES + "/notes/agents.md"},
         KEPT_FIXTURES + "/notes/agents.md carries the name of an agent instructions file",
@@ -105,7 +105,7 @@ def test_no_kept_test_is_run_where_the_designs_changes_hold_no_file_of_a_script(
     root = applied(work, fixtures, tests="guide-set-tests-one-failing", design="ferry-design-applying-to-the-guide-and-the-tides",
                    after={"island-guide": "docs/guide.md", "spring-tides-page": "docs/tides/spring.md"})
     code, text = stamped(monkeypatch, root)
-    assert code == 0 and "$ --check-kept-tests\nno changed file is a file of a script holding kept tests\n" in text and "test_guide" not in text
+    assert code == 0 and "$ --check-kept-tests\nno changed file is a file of a script holding tests\n" in text and "test_guide" not in text
 
 
 @pytest.mark.action("--stamp-settled-report")

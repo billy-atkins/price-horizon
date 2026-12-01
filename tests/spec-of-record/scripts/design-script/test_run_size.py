@@ -1,4 +1,4 @@
-"""A run of the kept tests sized to the machine as it starts: how many processes of tests at once and the threads the
+"""A run of the tests sized to the machine as it starts: how many processes of tests at once and the threads the
 search's model works on in each, and the number handed to each process and read there."""
 import os
 

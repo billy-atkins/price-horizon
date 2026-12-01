@@ -1,6 +1,14 @@
 ## External References
 
 **Records:**
+  - **Name:** Agent evals \
+    **Title:** Demystifying evals for AI agents, Anthropic \
+    **Version:** the publication of 2026-01-09 \
+    **URL:** `https://www.anthropic.com/research/demystifying-evals-for-ai-agents` \
+    **Access:** free \
+    **Relation:** adopts \
+    **Covers:** task, trial, grader, observable outcome and execution trace in agent evaluations
+
   - **Name:** AGENTS.md \
     **Title:** AGENTS.md, stewarded by the Agentic AI Foundation \
     **Version:** the revision of 2026-09-10, which publishes no version \
@@ -79,7 +87,7 @@
     **URL:** `https://github.com/jenkinsci/xunit-plugin/blob/xunit-2.3.2/src/main/resources/org/jenkinsci/plugins/xunit/types/model/xsd/junit-10.xsd` \
     **Access:** free \
     **Relation:** adopts \
-    **Covers:** the report of a run of the kept tests: its test suites, its test cases and each case's failure, error or skip
+    **Covers:** the report of a run of the tests: its test suites, its test cases and each case's failure, error or skip
 
   - **Name:** Mermaid \
     **Title:** Mermaid, the Mermaid project \
@@ -96,6 +104,14 @@
     **Access:** paid \
     **Relation:** adopts \
     **Covers:** American spelling, a word's first spelling where an entry gives two
+
+  - **Name:** Offline and online evaluation \
+    **Title:** Evaluation concepts, LangSmith documentation \
+    **Version:** the revision of 2026-12-01 \
+    **URL:** `https://github.com/langchain-ai/docs/blob/9961951d272bb876ef753ba5cd2cd150d8cd16e0/src/langsmith/evaluation-concepts.mdx` \
+    **Access:** free \
+    **Relation:** adopts \
+    **Covers:** curated cases as offline evaluation and actual engineering runs as online evaluation
 
   - **Name:** pytest \
     **Title:** pytest, the pytest-dev team \

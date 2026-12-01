@@ -59,15 +59,17 @@ A flag setting how an action runs, rather than choosing one, is named for what i
 
 **Record what actually went wrong.** A skill earns its length by naming the failures that motivated it: the trap that only shows up at the wrong moment, and the fix that is not obvious from the symptom. Anything a reader can derive from the underlying tool's own documentation does not need to be in the skill.
 
-### Kept Tests
+### Script Tests
 
-A script's kept tests ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) hold what the script does, so a change that breaks it is found by a run and not by the next design to use it. A script is its code together with each file of the canon it reads a form from as it runs, so a change to a form alone changes the script.
+A script's tests ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) hold what the script does, so a change that breaks it is found by a run and not by the next design to use it. A script is its code together with each file of the canon it reads a form from as it runs, so a change to a form alone changes the script.
 
-**The kept tests stand under `tests/spec-of-record/`.** The registered runner's settings, `pytest.ini`, and what every test is handed, `conftest.py`, stand in the folder itself and nowhere else. The tests' code stands under `scripts/`. The fixture files stand under `fixtures/`. A fixture file is of its own kind, and each other file of the folder is a file of the skills, as [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs) has them. No file kept under the folder carries the name of an agent instructions file, `AGENTS.md` ([`specs/methodology/external-references.md § External References [Name: AGENTS.md]`](/specs/methodology/external-references.md#external-references)), so nothing looking for such a file by its name finds one there.
+Compare each promised result with an assertion that would fail for a plausible defect. Branch coverage identifies decisions that execution reached and the paths it missed. A passing assertion establishes only the result it distinguishes.
 
-**The kept tests are run by pytest.** pytest ([`specs/methodology/external-references.md § External References [Name: pytest]`](/specs/methodology/external-references.md#external-references)) finds, selects and runs each test, and writes the run's report. A test is written for pytest and uses pytest's own means for each thing pytest gives: finding and naming a test, handing a test what it needs, marking it, and running code before and after it. No set of tests holds a runner of its own.
+**The tests stand under `tests/spec-of-record/`.** The registered runner's settings, `pytest.ini`, and what every test is handed, `conftest.py`, stand in the folder itself and nowhere else. The tests' code stands under `scripts/`. The fixture files stand under `fixtures/`. A fixture file is of its own kind, and each other file of the folder is a file of the skills, as [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs) has them. No file kept under the folder carries the name of an agent instructions file, `AGENTS.md` ([`specs/methodology/external-references.md § External References [Name: AGENTS.md]`](/specs/methodology/external-references.md#external-references)), so nothing looking for such a file by its name finds one there.
 
-**A set of kept tests is a folder named for its script.** It stands at `tests/spec-of-record/scripts/<script>/`, as `search/` is the search's. A test is a function named `test_` and what it holds, in a file of the set named `test_` and what its tests are of. The set's `conftest.py` says which files are its script's, by names written out at its top level:
+**The tests are run by pytest.** pytest ([`specs/methodology/external-references.md § External References [Name: pytest]`](/specs/methodology/external-references.md#external-references)) finds, selects and runs each test, and writes the run's report. A test is written for pytest and uses pytest's own means for each thing pytest gives: finding and naming a test, handing a test what it needs, marking it, and running code before and after it. No set of tests holds a runner of its own.
+
+**A set of tests is a folder named for its script.** It stands at `tests/spec-of-record/scripts/<script>/`, as `search/` is the search's. A test is a function named `test_` and what it holds, in a file of the set named `test_` and what its tests are of. The set's `conftest.py` says which files are its script's, by names written out at its top level:
 
 **Reference Key:** Name \
 **Required:** Holds
@@ -80,7 +82,7 @@ A script's kept tests ([`specs/methodology/glossary/glossary.md`](/specs/methodo
 
 A path of `SCRIPT_FILES` ending in a slash names each file beneath it. A kept comparison stands in a script's set as `comparison.py`, which the runner takes for no test. The design script holds one, which shows the designs a change reads differently, as [`specs/methodology/working-files/main.md § A Check's Report § Kinds of Builder Check [Check Kind: differential test]`](/specs/methodology/working-files/main.md#kinds-of-builder-check) has it judged.
 
-**A script holding kept tests states its actions in one form.** The file its set names in `ACTIONS_IN` holds a tuple named `FLAGS` at its top level, with a row to each action, each row opening with the action's flag. So a check reads a script's actions from its file alone, running nothing.
+**A script holding tests states its actions in one form.** The file its set names in `ACTIONS_IN` holds a tuple named `FLAGS` at its top level, with a row to each action, each row opening with the action's flag. So a check reads a script's actions from its file alone, running nothing.
 
 **A test says what it holds.** It says so by pytest's markers, which `pytest.ini` declares, and by a canon-spec annotation:
 
@@ -118,7 +120,7 @@ The runner hands a test nothing that stands in for an assertion.
 
 Each collected case earns credit for the action and rule it exercises. Cases sharing a rule annotation each demonstrate that rule. A case's input and observed result distinguish the promised behavior from a violation under those circumstances. Where the promise requires work to be skipped, starting that work can make the case fail even if the expected diagnostic is printed.
 
-#### A Kept Test's Shape
+#### A Script Test's Shape
 
 **A test holds one behavior of one unit.** It imports the unit from the code the skills share or from its script's own code, calls it with a small input, and asserts what it returns or what it writes by pytest's own `assert`. The cases of one behavior, each a fixture or a value, are handed to one test by pytest's parameters, each case a test of its own in the run's report. So a failing test names the behavior that broke, and a test reads in a few lines.
 
@@ -126,7 +128,7 @@ Each collected case earns credit for the action and rule it exercises. Cases sha
 
 **A test works with its fixtures alone.** No test writes to, copies or takes as its subject a file of the canon or a real working file. What a test searches, ranks, audits or validates is fixtures. So is what the script reads of the project it is run over as its data, each table [`§ Authoring a Skill`](#authoring-a-skill) lists as the project's data among it. A test gives such a table by a fixture placed at the table's path. That fixture is no file of the canon: its rows are of a subject that is not the canon's, and none is a row of the canon's own table. A script reads its forms from the canon beside its own code, so a test has the script read them from the canon as it stands, whether it calls a unit or runs an entry script over a project of fixtures. No project a test builds holds a file of the canon or a copy of the skills' code. Each variant of a case is a fixture of its own, and no test alters a fixture's text to make one. A fault a check was once found with is held by a faulty fixture, the input the fault mishandled, which a test has the check report.
 
-**No test runs the kept tests.** A unit of a run, choosing what to run, sizing the run or reading its report, is held by calling it, never by starting a run. A test of an action that runs a set of tests has it run a set written as fixtures.
+**No test runs the tests.** A unit of a run, choosing what to run, sizing the run or reading its report, is held by calling it, never by starting a run. A test of an action that runs a set of tests has it run a set written as fixtures.
 
 #### Fixture
 
@@ -138,13 +140,13 @@ A fixture ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossar
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Fixture | yes | yes | | text | its key, by which a kept test takes it |
+| Fixture | yes | yes | | text | its key, by which a test takes it |
 | Holds | no | yes | | text | what the snippet holds, as plain fact, calling it neither right nor wrong and naming no test |
 | Snippet | no | yes | | text | what the tests read, Markdown or code or data of another language, in a fenced block naming its language, and only what the tests reading it need |
 
 **The fixture files stand in one folder.** They stand under `tests/spec-of-record/fixtures/` and nowhere else. Each file there is a Markdown file of fixtures or the folder's index. A file of fixtures holds a `**Records:**` list of fixtures and no other text. A fixture's key is lower-case words joined by hyphens, and no two fixtures of one file share a key. Its Snippet's fenced block stands in from the fixture's fields as a record's block does, and a test is handed the block's text with that indent taken off.
 
-**A fixture is governed by the tests it serves.** A scenario governs the test that carries it out the same way ([`specs/methodology/acceptance-scenarios.md`](/specs/methodology/acceptance-scenarios.md)). Its Holds says what the snippet holds and calls it neither right nor wrong. The test says how it uses the fixture and what it expects of it, so one fixture may serve one test as text a check passes and another as text a check reports. A snippet states nothing: no reader holds it to be true, and it may break a rule of the canon for a spec on purpose. A fixture holds only what the tests reading it need. No fixture is written into a test's code, and a variant a test needs is a fixture of its own ([`§ Authoring a Skill § Kept Tests § A Kept Test's Shape`](#a-kept-tests-shape)).
+**A fixture is governed by the tests it serves.** A scenario governs the test that carries it out the same way ([`specs/methodology/acceptance-scenarios.md`](/specs/methodology/acceptance-scenarios.md)). Its Holds says what the snippet holds and calls it neither right nor wrong. The test says how it uses the fixture and what it expects of it, so one fixture may serve one test as text a check passes and another as text a check reports. A snippet states nothing: no reader holds it to be true, and it may break a rule of the canon for a spec on purpose. A fixture holds only what the tests reading it need. No fixture is written into a test's code, and a variant a test needs is a fixture of its own ([`§ Authoring a Skill § Script Tests § A Script Test's Shape`](#a-script-tests-shape)).
 
 **A test reads an existing fixture where one already fits.** An agent writing a test looks for a fixture that fits before it writes one: it reads the folder's index, then the Holds of the fixtures in the file the index points it to, or it searches the fixture files (`.ai/skills/search-spec-of-record-scope/`). No fixture is changed to fit a second test. Where none fits as it stands, the test takes a new one.
 
@@ -152,7 +154,7 @@ A fixture ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossar
 
 #### A Run
 
-**A run is made by the design script or by hand.** The design script's `--check-kept-tests` runs the kept tests, as [`§ Authoring a Skill § Kept Tests § When the Kept Tests Are Run`](#when-the-kept-tests-are-run) has it. By hand, from the folder holding the files to be tested, which is the project root unless they stand in a copy of the project's files:
+**A run is made by the design script or by hand.** The design script's `--check-kept-tests` runs the tests, as [`§ Authoring a Skill § Script Tests § When Script Tests Run`](#when-script-tests-run) has it. By hand, from the folder holding the files to be tested, which is the project root unless they stand in a copy of the project's files:
 
 ```
 python -B -m pytest tests/spec-of-record
@@ -174,9 +176,9 @@ A run by hand takes pytest's own ways of choosing tests, a file, a test or a wor
 
 **A run's report is `report.xml` in the run's folder.** It holds to the schema of the JUnit XML report ([`specs/methodology/external-references.md § External References [Name: JUnit XML]`](/specs/methodology/external-references.md#external-references)). Each result the design script gives of a run is read from the report, never from the words a run prints: the tests run, each test that failed with what it reported, and each test's time. A run leaving no report, or one out of the schema, is a run of tests that could not be run.
 
-#### When the Kept Tests Are Run
+#### When Script Tests Run
 
-**A script's kept tests are run whenever a change holds one of its files.** The design script's `--check-kept-tests` runs them. For this, a script's files are its code, each file of the canon it reads a form from, its set of kept tests with the runner's settings and `conftest.py`, and each fixture file its tests read a fixture from. Given a set of changed files, the action runs the kept tests of each script whose files they hold and no others, each file of tests as a process of its own, and each kept comparison whose script's files they hold. It gives what the report holds of the run and says where the report stands. It fails where a test fails or cannot be run, and never for what a comparison lists. The design script runs the tests itself, so no builder records a run in place of one.
+**A script's tests are run whenever a change holds one of its files.** The design script's `--check-kept-tests` runs them. For this, a script's files are its code, each file of the canon it reads a form from, its set of tests with the runner's settings and `conftest.py`, and each fixture file its tests read a fixture from. Given a set of changed files, the action runs the tests of each script whose files they hold and no others, each file of tests as a process of its own, and each kept comparison whose script's files they hold. It gives what the report holds of the run and says where the report stands. It fails where a test fails or cannot be run, and never for what a comparison lists. The design script runs the tests itself, so no builder records a run in place of one.
 
 **A path given is taken or refused.** What the action is given are changed files, never a design. Given a set of them, it decides each path before it runs any test, and where it refuses any, it names each refused path with its reason and runs no test, so a run asked about what it cannot test never reads as a pass. A file the change deleted is a changed file, and its script's tests run. Its report names each script whose tests it ran. A path is decided by its answers to the questions:
 - **A working file?** Whether the path names a working file, as [`specs/methodology/working-files/main.md § The Working Files`](/specs/methodology/working-files/main.md#the-working-files) makes a file one.
@@ -194,11 +196,65 @@ A run by hand takes pytest's own ways of choosing tests, a file, a test or a wor
 | - | false | false | refused as naming neither a file nor a change |
 | - | - | - | taken as a changed file |
 
-**Checks are made with each run.** With a script's kept tests the action checks what those tests hold: each action the script states, each Script Check it carries out and each check of a skill's table it carries out is held by a test where it passes and by one where it reports, and no test names an action, a Script Check or a section its script does not hold ([`§ Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]`](#script-checks)). An action that checks reports where it finds what it checks for. An action that shows reports where it refuses what it is given, or shows the other of the states it tells apart, as a search shows that it gives no place. So what is held does not come to be unheld. Of a script holding no kept tests a run reports nothing, and such a script joins as it gains its first kept test. A changed script that no set of kept tests names holds none, and the action says so. The design script's `--show-test-coverage` shows the same for every script of the skills when asked, a script holding no kept tests among them, and fails nothing.
+**Checks are made with each run.** With a script's tests the action checks what those tests hold: each action the script states, each Script Check it carries out and each check of a skill's table it carries out is held by a test where it passes and by one where it reports, and no test names an action, a Script Check or a section its script does not hold ([`§ Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]`](#script-checks)). An action that checks reports where it finds what it checks for. An action that shows reports where it refuses what it is given, or shows the other of the states it tells apart, as a search shows that it gives no place. So what is held does not come to be unheld. Of a script holding no tests a run reports nothing, and such a script joins as it gains its first test. A changed script that no set of tests names holds none, and the action says so. The design script's `--show-test-coverage` shows the same for every script of the skills when asked, a script holding no tests among them, and fails nothing.
 
-**The tests' folder is checked as a whole.** A change holding any file under `tests/spec-of-record/` runs the checks of the folder, whether or not it runs a test, and so does each run of the kept tests the design script makes. Each is a Script Check: that no file there carries the name of an agent instructions file ([`§ Authoring a Skill § Script Checks [Name: no-instructions-name-kept-under-the-tests]`](#script-checks)), that the fixtures' index lists its folder ([`§ Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]`](#script-checks)), that each fixture file holds fixtures in their form ([`§ Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]`](#script-checks)), that each fixture is read by a kept test ([`§ Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-kept-test]`](#script-checks)), and that no comment or docstring of the kept tests' code names the canon outside a spec annotation ([`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#script-checks)).
+**The tests' folder is checked as a whole.** A change holding any file under `tests/spec-of-record/` runs the checks of the folder, whether or not it runs a test, and so does each run of the tests the design script makes. Each is a Script Check: that no file there carries the name of an agent instructions file ([`§ Authoring a Skill § Script Checks [Name: no-instructions-name-kept-under-the-tests]`](#script-checks)), that the fixtures' index lists its folder ([`§ Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]`](#script-checks)), that each fixture file holds fixtures in their form ([`§ Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]`](#script-checks)), that each fixture is read by a test ([`§ Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-kept-test]`](#script-checks)), and that no comment or docstring of the tests' code names the canon outside a spec annotation ([`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#script-checks)).
 
-**In a design and outside one.** In a design, `--stamp-settled-report` runs the action over the design's changes as it validates the report of a self-review over applied work, and stamps no such report where a test fails or cannot be run or a check made with the run reports, and appending the report's entry runs none, as [`§ Authoring a Skill § Script Checks [Name: kept-tests-pass-at-the-self-review]`](#script-checks) has it. Outside a design, a direct edit of one of a script's files runs it before the user approves the edit, as [`specs/AGENTS.md § Design, Refactor, Refine § Direct Edits`](/specs/AGENTS.md#direct-edits) has a direct edit made. A change to a script changes its kept tests with it: a new action, a new Script Check or a new check of a skill's table takes a test where it passes and one where it reports in the same change.
+**In a design and outside one.** In a design, `--stamp-settled-report` runs the action over the design's changes as it validates the report of a self-review over applied work, and stamps no such report where a test fails or cannot be run or a check made with the run reports, and appending the report's entry runs none, as [`§ Authoring a Skill § Script Checks [Name: kept-tests-pass-at-the-self-review]`](#script-checks) has it. Outside a design, a direct edit of one of a script's files runs it before the user approves the edit, as [`specs/AGENTS.md § Design, Refactor, Refine § Direct Edits`](/specs/AGENTS.md#direct-edits) has a direct edit made. A change to a script changes its tests with it: a new action, a new Script Check or a new check of a skill's table takes a test where it passes and one where it reports in the same change.
+
+### Agent Evaluations
+
+An agent evaluation (eval) measures how well an agent performs a task. A trial is one attempt. A grader assesses the resulting work against the task's success criteria. An eval of a semantic check measures whether the agent makes the judgment its rule requires. [`specs/methodology/external-references.md § External References [Name: Agent evals]`](/specs/methodology/external-references.md#external-references)
+
+**Define the task.** Give each case a stable identity, the governing check or task requirement, the input and starting state, and the allowed actions. Keep reference evidence and grading criteria separately identifiable so the agent receives only the material it would receive in use. Preserve the version of the cases and graders used for a comparison.
+
+**Run a trial.** Give the agent its ordinary instructions and tools in the stated environment. Record the case identity, configuration, observable task outcome and grading evidence. Start repeated trials in equivalent conditions. A workspace change needs evidence from the resulting state. Accept a different sequence of actions when it satisfies the task constraints.
+
+**Grade the outcome.** Use a deterministic check for observable facts. For a judgment, describe the acceptable conclusions and supporting evidence in a rubric. Grade the decision and its grounds separately. Include a known violation and a valid alternative. A missed violation and an unwarranted finding identify different weaknesses. Calibrate a judgment-based grader against human-reviewed examples. When a trial reveals an ambiguous input or an incorrect grading key, resolve the disagreement against the source, record the grader error and rerun the corrected case before using its score to compare agents.
+
+**Diagnose a failure.** An execution trace records observable actions, tool results and state changes available for inspection. Find the earliest discrepancy the evidence supports and record its consequence. Grade an individual action where the task constrains it. When the trace leaves the cause uncertain, keep that uncertainty with the result.
+
+#### Compare Agent Versions
+
+Run the baseline and candidate on the same representative tasks with the same grading criteria. Record the model, instructions, tools, starting environment and intended difference between versions. Repeat trials when outcomes vary. Report successes and attempts per task alongside the overall result. Include elapsed time and cost where measurable and identify missing measurements. Judge whether the observed difference supports adoption given variability, grader agreement and the tradeoffs that matter for the task. Record an inconclusive result when the evidence cannot distinguish the versions.
+
+#### Learn from Actual Use
+
+Offline evaluations use curated tasks. Online evaluations assess actual runs. In Spec of Record, actual use includes an engineer evolving the canon and an engineer using it to change application specifications or code. Either kind of evaluation can take place in a local or cloud workspace. [`specs/methodology/external-references.md § External References [Name: Offline and online evaluation]`](/specs/methodology/external-references.md#external-references)
+
+When an actual run exposes a failure, preserve the smallest replayable input, starting conditions and evidence that demonstrate the issue, within the access boundaries of the original work. Give the resulting regression case a link to the permitted failure evidence. Verify that it exposes the original outcome before comparing a candidate. A passing replay supports the fix on that case. Use evidence from subsequent actual work for a claim about improvement in use.
+
+### Test Selection and Audit Coverage
+
+**During the build.** Identify affected checks from changed behavior and shared dependencies. Follow changes in inputs, fixtures, governing rules, instructions, grading criteria or tools to the cases that rely on them. Run the affected pytest cases and offline agent evals while the work is in progress. Widen the run when the dependency is uncertain. Use the script selection described in [`§ Authoring a Skill § Script Tests § When Script Tests Run`](#when-script-tests-run) for changed script files.
+
+**At final audit.** On the audited revision, identify every check required by the supplied sub-scopes. Record the script cases, offline eval cases and prescribed reading units for each check. Use the union of these obligations across sub-scopes and preserve each association with its check. Execute every distinct case on this revision, including cases run during the build. Perform every prescribed reading, including unchanged material and checks with no associated case. Use the scoped checks and their recorded case identities to reconcile the evidence.
+
+#### Audit Coverage Reconciliation
+
+Each scoped check lists its associated case identities, including an empty list when it has none. Each obligation identifies a case or reading unit and the checks requiring it. Each result carries its identity and status on the audited revision. A skip, an interruption, failed collection or an unavailable grader leaves the affected obligation without a completed result.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+**Inputs:**
+  - scoped checks
+  - obligations
+  - results
+
+**Output:**
+  - failures
+  - gaps
+  - checks without cases
+
+**Runs When:** the auditor reconciles the scoped obligations with the evidence collected on the audited revision
+
+| Step | Action |
+|---|---|
+| 1 | Set completed to results[status = "passed" or status = "failed"] |
+| 2 | Set failures to completed[status = "failed"] |
+| 3 | Set gaps to obligations[not(list contains(completed.identity, identity))] |
+| 4 | Set checks without cases to scoped checks[count(case identities) = 0] |
+| 5 | Report failures and gaps against their associated checks. |
+| 6 | Report missing case evidence for each check in checks without cases alongside its prescribed reading results. End |
 
 ### Script Checks
 
@@ -212,7 +268,7 @@ A run by hand takes pytest's own ways of choosing tests, a file, a test or a wor
       - `.ai/skills/audit-specs/` `--check-scope`
 
   - **Name:** kept-tests-pass-at-the-self-review \
-    **Tests:** as the report of a self-review over applied work is validated, a pass's among them, the kept tests pass of each script any of whose files the design's changes hold, a script's files being those [`§ Authoring a Skill § Kept Tests § When the Kept Tests Are Run`](#when-the-kept-tests-are-run) names, each check made with a run of the kept tests reports nothing, the checks of the tests' folder among them where those changes hold a file under the tests, and the comparison has run where those changes hold a file of the design script, each run by the design script itself and its result written into the report's Script Output, as [`§ Authoring a Skill`](#authoring-a-skill) has a script's kept tests run whenever a design's changes hold one of its files: `--stamp-settled-report` stamps no such report where a test fails or cannot be run or such a check reports, and appending the report's entry runs none \
+    **Tests:** as the report of a self-review over applied work is validated, a pass's among them, the tests pass of each script any of whose files the design's changes hold, a script's files being those [`§ Authoring a Skill § Script Tests § When Script Tests Run`](#when-script-tests-run) names, each check made with a run of the tests reports nothing, the checks of the tests' folder among them where those changes hold a file under the tests, and the comparison has run where those changes hold a file of the design script, each run by the design script itself and its result written into the report's Script Output, as [`§ Authoring a Skill`](#authoring-a-skill) has a script's tests run whenever a design's changes hold one of its files: `--stamp-settled-report` stamps no such report where a test fails or cannot be run or such a check reports, and appending the report's entry runs none \
     **Reads:**
       - `canon-specs`
       - `fixture-files`
@@ -224,7 +280,7 @@ A run by hand takes pytest's own ways of choosing tests, a file, a test or a wor
       - `.ai/skills/implement-specs/` `--stamp-settled-report`
 
   - **Name:** each-script-check-and-action-held-by-a-test \
-    **Tests:** each unit carrying out a check, read by the citation its canon-spec annotation holds, a Script Check's record or the section a skill's table enforces, is held where it passes and where it reports by kept tests citing the same place, in each set whose script carries the check out: each set whose script files hold the entry script of a skill the record's Carried Out By names, or of the skill whose table enforces the section, and no set whose script does not carry it out; each action a script holding kept tests states is held the same two ways by tests marked with it, a test calling the unit carrying the action out among them; a script holding kept tests states its actions in the form [`§ Authoring a Skill`](#authoring-a-skill) gives, and no kept test names a Script Check, a section or an action its script does not hold, a test's citing never counting as a unit's that carries the check out \
+    **Tests:** each unit carrying out a check, read by the citation its canon-spec annotation holds, a Script Check's record or the section a skill's table enforces, is held where it passes and where it reports by tests citing the same place, in each set whose script carries the check out: each set whose script files hold the entry script of a skill the record's Carried Out By names, or of the skill whose table enforces the section, and no set whose script does not carry it out; each action a script holding tests states is held the same two ways by tests marked with it, a test calling the unit carrying the action out among them; a script holding tests states its actions in the form [`§ Authoring a Skill`](#authoring-a-skill) gives, and no test names a Script Check, a section or an action its script does not hold, a test's citing never counting as a unit's that carries the check out \
     **Reads:**
       - `canon-specs`
 
@@ -233,7 +289,7 @@ A run by hand takes pytest's own ways of choosing tests, a file, a test or a wor
       - `.ai/skills/implement-specs/` `--check-kept-tests`
 
   - **Name:** no-instructions-name-kept-under-the-tests \
-    **Tests:** no file kept under the kept tests' folder carries the name of an agent instructions file, `AGENTS.md`, as [`specs/methodology/external-references.md § External References [Name: AGENTS.md]`](/specs/methodology/external-references.md#external-references) gives it \
+    **Tests:** no file kept under the tests' folder carries the name of an agent instructions file, `AGENTS.md`, as [`specs/methodology/external-references.md § External References [Name: AGENTS.md]`](/specs/methodology/external-references.md#external-references) gives it \
     **Reads:**
       - `canon-specs`
       - `fixture-files`
@@ -243,7 +299,7 @@ A run by hand takes pytest's own ways of choosing tests, a file, a test or a wor
       - `.ai/skills/implement-specs/` `--check-kept-tests`
 
   - **Name:** fixtures-index-lists-its-folder \
-    **Tests:** the index of the kept tests' fixture files lists each file standing in the fixtures' folder, and each file it lists stands there \
+    **Tests:** the index of the tests' fixture files lists each file standing in the fixtures' folder, and each file it lists stands there \
     **Reads:**
       - `fixture-files`
 
@@ -252,7 +308,7 @@ A run by hand takes pytest's own ways of choosing tests, a file, a test or a wor
       - `.ai/skills/implement-specs/` `--check-kept-tests`
 
   - **Name:** fixture-file-holds-fixtures-in-their-form \
-    **Tests:** each file standing in the kept tests' fixtures folder is the folder's index or a Markdown file holding fixtures and no other text, and each fixture holds its key, what it holds and its snippet in a fenced block naming its language, as the Fixture record type has a fixture \
+    **Tests:** each file standing in the tests' fixtures folder is the folder's index or a Markdown file holding fixtures and no other text, and each fixture holds its key, what it holds and its snippet in a fenced block naming its language, as the Fixture record type has a fixture \
     **Reads:**
       - `fixture-files`
 
@@ -261,7 +317,7 @@ A run by hand takes pytest's own ways of choosing tests, a file, a test or a wor
       - `.ai/skills/implement-specs/` `--check-kept-tests`
 
   - **Name:** each-fixture-read-by-a-kept-test \
-    **Tests:** each fixture of a script's kept tests is read by a kept test of that script, as the registered runner gives which test takes which fixture \
+    **Tests:** each fixture of a script's tests is read by a test of that script, as the registered runner gives which test takes which fixture \
     **Reads:**
       - `canon-specs`
       - `fixture-files`
@@ -271,7 +327,7 @@ A run by hand takes pytest's own ways of choosing tests, a file, a test or a wor
       - `.ai/skills/implement-specs/` `--check-kept-tests`
 
   - **Name:** kept-test-results-read-from-the-report \
-    **Tests:** each result the design script gives of a run of the kept tests is read from the run's report, which holds to the registered schema of the report, and a run leaving no report, or one out of that schema, is reported as a kept file that cannot be run \
+    **Tests:** each result the design script gives of a run of the tests is read from the run's report, which holds to the registered schema of the report, and a run leaving no report, or one out of that schema, is reported as a kept file that cannot be run \
     **Reads:**
       - `canon-specs`
       - `working-files`

@@ -1,4 +1,4 @@
-"""--check-kept-tests: the kept tests of each script a set of changed files holds a file of, and its kept comparison,
+"""--check-kept-tests: the tests of each script a set of changed files holds a file of, and its kept comparison,
 run in a project of fixtures by that project's own runner, each result read from the run's report; and the units of a
 run, each held by calling it: the sets read from their files, what the runner gives of each test it finds, the run's
 report read and held to the registered schema, and the run leaving the machine to the person using it."""
@@ -19,8 +19,8 @@ FAILED = "scripts.guide.test_guide::test_no_pier_is_named"
 
 
 def ran_for(output):
-    """-> {a script: the changed files its kept tests were run for} of what a run gave."""
-    return dict(line[len("the kept tests of "):].split(", run for ", 1) for line in output.split("\n") if line.startswith("the kept tests of "))
+    """-> {a script: the changed files its tests were run for} of what a run gave."""
+    return dict(line[len("the tests of "):].split(", run for ", 1) for line in output.split("\n") if line.startswith("the tests of "))
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-tests-pass-at-the-self-review]
@@ -48,8 +48,8 @@ def test_tests_of_each_script_a_change_holds_a_file_of_are_run_and_no_others(fix
 @pytest.mark.action("--check-kept-tests")
 @pytest.mark.passes
 @pytest.mark.parametrize("changed, said", [
-    (["docs/notes.md", ".ai/skills/bake-bread/scripts/bake-bread.py"], "no set of kept tests names .ai/skills/bake-bread/scripts/bake-bread.py\n"),
-    (["docs/notes.md"], "no changed file is a file of a script holding kept tests\n"),
+    (["docs/notes.md", ".ai/skills/bake-bread/scripts/bake-bread.py"], "no set of tests names .ai/skills/bake-bread/scripts/bake-bread.py\n"),
+    (["docs/notes.md"], "no changed file is a file of a script holding tests\n"),
 ])
 @pytest.mark.reads("audit-skill-registry.md", "registry-of-one-skill")
 @pytest.mark.reads("design-script-kept-runs.md", "kept-runner-conftest", "kept-runner-settings")
@@ -80,10 +80,10 @@ def test_failing_test_is_named_with_what_it_reported_from_the_report(fixtures, w
     ({}, 0, "== check-kept-tests, over 0 changed files\n"),
     pytest.param({"walkers-notes": ".ai/tmp/notes.md"}, 0, "== check-kept-tests, over 0 changed files\n",
         marks=pytest.mark.reads("design-script-pages.md", "walkers-notes")),
-    pytest.param({"island-guide": "docs/guide.md"}, 1, "the kept tests of guide, run for docs/guide.md\n",
+    pytest.param({"island-guide": "docs/guide.md"}, 1, "the tests of guide, run for docs/guide.md\n",
         marks=pytest.mark.reads("design-script-ferry.md", "island-guide")),
     pytest.param({"island-guide": "docs/guide.md", "guide-set-tests": GUIDE_TESTS}, 0,
-        "the kept tests of guide, run for docs/guide.md, %s\n" % GUIDE_TESTS, marks=[pytest.mark.reads("design-script-ferry.md",
+        "the tests of guide, run for docs/guide.md, %s\n" % GUIDE_TESTS, marks=[pytest.mark.reads("design-script-ferry.md",
         "island-guide"), pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests")]),
 ])
 @pytest.mark.reads("design-script-kept-runs.md", "guide-set-tests-one-failing", "kept-runner-conftest", "kept-runner-settings")
@@ -192,7 +192,7 @@ def test_comparison_that_cannot_be_made_is_reported(fixtures, work):
     pytest.param({"tests-file-holding-no-test": GUIDE_SET + "/test_none.py"}, (), GUIDE_SET + "/test_none.py holds no test the runner finds",
         marks=[pytest.mark.reads("design-script-kept-runs.md", "tests-file-holding-no-test"), pytest.mark.reads("design-script-kept-sets.md",
         "guide-set-tests")]),
-    pytest.param({"tests-file-of-no-python": GUIDE_SET + "/test_broken.py"}, (), "the runner could not find the kept tests, exit 2",
+    pytest.param({"tests-file-of-no-python": GUIDE_SET + "/test_broken.py"}, (), "the runner could not find the tests, exit 2",
         marks=[pytest.mark.reads("design-script-kept-runs.md", "tests-file-of-no-python"), pytest.mark.reads("design-script-kept-sets.md",
         "guide-set-tests")]),
 ])
@@ -251,7 +251,7 @@ def test_runner_gives_what_each_test_names_and_runs_none(fixtures, work):
 def test_runner_that_cannot_find_the_tests_says_why(fixtures, work):
     root = kept_set(work, fixtures, {"tests-file-of-no-python": GUIDE_SET + "/test_broken.py"})
     rows, why = dd.kept_links(root, root / KEPT_RUN)
-    assert rows is None and why.startswith("the runner could not find the kept tests, exit 2: ")
+    assert rows is None and why.startswith("the runner could not find the tests, exit 2: ")
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-test-results-read-from-the-report]

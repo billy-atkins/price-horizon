@@ -5,7 +5,7 @@ reads differently.
   run with no argument               the designs of the project's own plans folders, each named for a skill
   run with PLANS_FOLDER ...          the designs of the plans folders given, with their reports
 
-It stands in the design script's set of kept tests, whose shared module says which files are the design script's: the
+It stands in the design script's set of tests, whose shared module says which files are the design script's: the
 design script runs it where a change holds one of them, and the runner takes it for no test.
 
 It runs each action of the design script that reads a design over the same design documents and reports by each of its
