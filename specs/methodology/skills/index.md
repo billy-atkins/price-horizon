@@ -6,4 +6,4 @@
 | File | Description |
 |---|---|
 | `registered-skills.md` | The skills registered as part of the methodology, and which rules each serves |
-| `authoring-a-skill.md` | How a skill is authored. A script's kept tests: where they stand, how a test is written for the registered runner and says what it holds, what a fixture is, what governs it and where the fixture files and their index stand, how a run is made, where it writes and how its report is read, and when the tests are run. The script checks of a skill's form, of the kept tests and of their folder |
+| `authoring-a-skill.md` | How to name and organize a skill, write its workflow and scripts, and connect its steps and checks to their rules. How to write pytest cases that demonstrate promised behavior, declare fixtures and read run reports. How to grade agent evaluations, compare versions, and turn failures in actual use into regression cases. How to select affected cases during a build and account for required cases and readings at final audit |

@@ -1,4 +1,4 @@
-"""The audit's set of kept tests: which files are the audit's, and what the set's tests share.
+"""The audit's set of tests: which files are the audit's, and what the set's tests share.
 
 A test calls one of the audit's check units with the input the unit's kind takes, written from the test's fixtures:
 a file's path and its text, those with a scope, or a scope alone. A scope is read from a project of fixtures held in

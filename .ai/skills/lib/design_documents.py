@@ -9,7 +9,7 @@ file in scope states, through the same checks, for its self-review at the apply,
 retires, list the files changed outside
 the steps' bound, check the work against the specs' and the code's script checks in spec_checks and code_checks, check
 the workstack, show a design's header and goals, show a validation, list the parts of a design naming one of its
-parts, write citations' links, run the kept tests of each script a set of changed files holds a file of, with the
+parts, write citations' links, run the tests of each script a set of changed files holds a file of, with the
 design script's own comparison of the designs a change reads differently, and show what a
 Refactor and Refine cycle changed. A check's entry is appended only once its report, in the design's folder, holds the
 form the canon gives a check's report and its records cover what the canon has the design script check of them, its
@@ -1789,7 +1789,7 @@ def draft_problems(design, text, root):
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Kinds of Change
 def kind_of(path, skills):
     """-> the kind a design must be of to change a file: canon-specs, application-specs, or None for any other file;
-    skills, the registered skills' directories and lib. The kept tests' folder lies within canon-specs whole, its
+    skills, the registered skills' directories and lib. The tests' folder lies within canon-specs whole, its
     fixture files among it, so a design changing the canon changes a test and the fixture files it reads together. What
     kind of file a path is, for a reading made by kind, is `file_kind`'s to answer."""
     if path in ("specs/AGENTS.md", "specs/main.md", "specs/architecture.md") or path.startswith("specs/methodology/"):
@@ -2083,7 +2083,7 @@ def draft_spans(text):
             spans.append((starts[first], starts[max(block["lines"]) + 1]))
             if block["info"] != layout.MARKDOWN_INFO:
                 continue
-            # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests § Fixture
+            # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture
             fixtures, problems = fixtures_of(block["text"])
             if not fixtures or problems:
                 drafted.update(lineages(block["text"]))
@@ -4491,7 +4491,7 @@ FIXTURE_FILES = "fixture-files"
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Kinds of Change
 def file_kind(path, skills, code):
     """-> the kind of file a path is, for each reading made by kind: a kind of change, for an operative file of it; the
-    fixture files, for a file under the kept tests' fixtures folder; or None for a working file. code, the code roots
+    fixture files, for a file under the tests' fixtures folder; or None for a working file. code, the code roots
     and the paths excluded from them."""
     if is_working_file(path):
         return None
@@ -4578,7 +4578,7 @@ def check_audits(value):
                                                     + names[a]) for a in sorted(owed - accounted)])
 
 
-KEPT_RUN_RULE = "specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests § When the Kept Tests Are Run"
+KEPT_RUN_RULE = "specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run"
 ORDER_RULE = ("specs/methodology/working-files/main.md § Design Log Entry § Script Checks "
               "[Name: post-apply-review-started-after-the-self-review]")
 
@@ -6003,8 +6003,8 @@ def goals_searched_problems(root, design, design_text, entries, among=None, file
 
 
 AUTHORING_HOME = "specs/methodology/skills/authoring-a-skill.md"
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests
-# where the skills' kept tests stand, as the canon's home has them: a set of kept tests a folder named for its script,
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
+# where the skills' tests stand, as the canon's home has them: a set of tests a folder named for its script,
 # whose declaring file, KEPT_DECLARES, says which files are its script's by the names of KEPT_FILES, each a tuple of paths, and which
 # file states its actions, under the name FLAGS; the kept comparison standing in a set; and the files every set is run
 # with, the runner's settings and what each test is handed
@@ -6030,9 +6030,9 @@ INSTRUCTIONS_NAME = "AGENTS.md"
 COMPARED = re.compile(r"^design (\S+)$", re.M)
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
 def kept_scripts(root):
-    """-> [a set of kept tests] for each folder standing under KEPT that holds a KEPT_DECLARES file, read from the files'
+    """-> [a set of tests] for each folder standing under KEPT that holds a KEPT_DECLARES file, read from the files'
     text and never run: {script, the folder's name; folder, its path from the root; files, the files it says are its
     script's, or None; actions_in, the file it says states the script's actions, or None; tests, its files of tests;
     comparison, its kept comparison or None; why, why it cannot be read, or None}."""
@@ -6064,12 +6064,12 @@ def kept_scripts(root):
 
 
 def kept_file_holds(files, path):
-    """Whether a path is among the files a set of kept tests names: one it names, or one beneath a folder it names, a
+    """Whether a path is among the files a set of tests names: one it names, or one beneath a folder it names, a
     path ending in a slash."""
     return any(path == f or (f.endswith("/") and path.startswith(f)) for f in files)
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
 def stated_actions(root, path):
     """-> the flag of each action a script states in the home's form, read from the file's text and never run: the
     first of each row of the tuple named FLAGS at its top level; None where the file holds no such tuple."""
@@ -6185,7 +6185,7 @@ def check_units(root, files, enforced):
 
 
 def coverage_problems(root, one, rows, records):
-    """-> [(rule, message)] of one set of kept tests: its script stating no actions in the home's form, each action it
+    """-> [(rule, message)] of one set of tests: its script stating no actions in the home's form, each action it
     states, each Script Check it carries out and each section its skill's table enforces that a unit of its files
     cites, that no test of the set holds both ways; and each test naming an action, a Script Check or a section its
     script does not hold."""
@@ -6201,7 +6201,7 @@ def coverage_problems(root, one, rows, records):
 
     def what(name):
         return "action" if name in actions else "section" if name in sections else "Script Check"
-    out = [(KEPT_HELD_RULE, "the %s %s of %s is held by no kept test where it %s" % (what(name), name, one["script"], way))
+    out = [(KEPT_HELD_RULE, "the %s %s of %s is held by no test where it %s" % (what(name), name, one["script"], way))
            for name, way in held_both_ways(actions + checks + sections, mine)]
     for r in mine:
         out += [(KEPT_HELD_RULE, "%s names the action %s, which its script does not state" % (r["test"], a)) for a in r["actions"] if a not in actions]
@@ -6217,11 +6217,11 @@ def coverage_problems(root, one, rows, records):
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: no-instructions-name-kept-under-the-tests]
 # @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]
 def tests_folder_problems(root, rows):
-    """-> [(rule, message)] of the kept tests' folder as a whole, read from the files alone: a file kept there under
+    """-> [(rule, message)] of the tests' folder as a whole, read from the files alone: a file kept there under
     the name of an agent instructions file; a line of the tests' code naming the canon in a comment or a docstring
     outside a spec annotation; a file of the fixtures' folder its index does not list, and one it lists
     that does not stand there; a file of the fixtures' folder that is neither the index nor a Markdown file holding
-    fixtures in their form and no other text; and, rows being what the runner gave of each test, a fixture no kept test
+    fixtures in their form and no other text; and, rows being what the runner gave of each test, a fixture no test
     reads and a test naming a fixture that does not stand. rows None, the runner having given nothing, leaves the
     last two unread."""
     from spec_text import FIXTURES_INDEX
@@ -6261,7 +6261,7 @@ def tests_folder_problems(root, rows):
         held[f] = [x["key"] for x in found]
     if rows is not None:
         read_ = {(f, key): r["test"] for r in rows for f, key in r["reads"]}
-        out += [(KEPT_FIXTURE_READ_RULE, "the fixture %s of %s/%s is read by no kept test" % (key, FIXTURES, f))
+        out += [(KEPT_FIXTURE_READ_RULE, "the fixture %s of %s/%s is read by no test" % (key, FIXTURES, f))
                 for f in sorted(held) for key in held[f] if (f, key) not in read_]
         out += [(KEPT_FIXTURE_READ_RULE, "%s names the fixture %s of %s, which does not stand" % (test, key, f))
                 for (f, key), test in sorted(read_.items()) if key not in held.get(f, [])]
@@ -6336,7 +6336,7 @@ def kept_run_folder(root):
 
 
 def run_pytest(root, folder, args, threads=None):
-    """Runs the registered runner over the kept tests, as a process of its own, from the root of the files worked over, told the
+    """Runs the registered runner over the tests, as a process of its own, from the root of the files worked over, told the
     folder it writes within, to compile no module to a file and, where threads is given, the threads the search's
     model works on -> the completed process."""
     from spec_text import KEPT_RUN_NAMED
@@ -6352,7 +6352,7 @@ def model_threads_env(threads):
     return {MODEL_THREADS_NAMED: str(threads)} if threads else {}
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests § A Run
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run
 def run_size(memory, processors, each=None):
     """How many processes of tests a run has at once, and how many threads the search's model works on in each: as
     many processes as keep their memory under half the machine's, each counted at the most a process holding the
@@ -6366,7 +6366,7 @@ def run_size(memory, processors, each=None):
 
 
 def kept_links(root, run):
-    """-> (what the runner gives of each kept test it finds, running none: its file, the actions it names, the way it
+    """-> (what the runner gives of each test it finds, running none: its file, the actions it names, the way it
     holds them, the Script Checks it cites and the fixtures it takes; None), or (None, why the runner could not find
     the tests)."""
     links = run / "links.json"
@@ -6377,13 +6377,13 @@ def kept_links(root, run):
         rows = None
     if found.returncode not in (0, 5) or rows is None:
         said = (found.stdout + found.stderr).decode("utf-8", "replace").replace("\r\n", "\n").strip().split("\n")
-        return None, "the runner could not find the kept tests, exit %d: %s" % (found.returncode, " | ".join(l for l in said[-6:] if l.strip()))
+        return None, "the runner could not find the tests, exit %d: %s" % (found.returncode, " | ".join(l for l in said[-6:] if l.strip()))
     return rows, None
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-tests-pass-at-the-self-review]
 def kept_tests_run(root, changed):
-    """Runs, by the registered runner, the kept tests of each script whose files a set of changed files holds, and
+    """Runs, by the registered runner, the tests of each script whose files a set of changed files holds, and
     each kept comparison whose script's files they hold, with the checks made with a run -> (what the run gave, as
     text; [(rule, message)] for each test that fails, each set that cannot be run and each check that reports; the
     designs a comparison lists as read differently, each a path, or None where none was run).
@@ -6396,7 +6396,7 @@ def kept_tests_run(root, changed):
     report its process wrote, never from what it printed; and the reports are joined into the run's one report, which
     is all the folder holds as the run ends. A comparison's listing is no failure: the builder judges each design it lists. With each
     set run, what its tests hold is checked. The checks of the tests' folder as a whole are made where a set is run or
-    the changed files hold a file under the tests. A changed script no set names is said to hold no kept tests, and
+    the changed files hold a file under the tests. A changed script no set names is said to hold no tests, and
     refuses nothing."""
     import code_checks
     import concurrent.futures
@@ -6447,9 +6447,9 @@ def kept_tests_run(root, changed):
         ran_tests = list(at_once.map(run_file, enumerate(test_files)))
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, processes // 2)) as at_once:
         ran_comparisons = list(at_once.map(run_comparison, comparisons))
-    gave, joined = dict(zip(test_files, ran_tests)), ET.Element("testsuites", {"name": "the kept tests"})
+    gave, joined = dict(zip(test_files, ran_tests)), ET.Element("testsuites", {"name": "the tests"})
     for one, held in called:
-        lines += ["the kept tests of %s, run for %s" % (one["script"], ", ".join(held))]
+        lines += ["the tests of %s, run for %s" % (one["script"], ", ".join(held))]
         if not one["tests"]:
             problems.append((KEPT_TESTS_RULE, "%s holds no file of tests" % one["folder"]))
         for rel in one["tests"]:
@@ -6502,15 +6502,15 @@ def kept_tests_run(root, changed):
     untested = [p for p in changed if p.endswith(SCRIPTS) and file_kind(p, skills, code) not in (None, "code")
                 and kind_of(p, skills) == "canon-specs" and not p.startswith(KEPT_FOLDER + "/")
                 and not any(kept_file_holds(files, p) for files in named)]
-    lines += ["no set of kept tests names %s" % p for p in untested]
+    lines += ["no set of tests names %s" % p for p in untested]
     if not lines:
-        lines = ["no changed file is a file of a script holding kept tests"]
+        lines = ["no changed file is a file of a script holding tests"]
     return "\n".join(lines).rstrip("\n") + "\n", problems, listed
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests § When the Kept Tests Are Run
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run
 def check_kept_tests(value):
-    """--check-kept-tests [FILE ...]: the kept tests of each script whose files the changed files given hold, and each
+    """--check-kept-tests [FILE ...]: the tests of each script whose files the changed files given hold, and each
     kept comparison whose script's files they hold, run by the registered runner, with what the run's report holds of
     each and the checks made with a run; given no file, the files the project holds changed against the last commit,
     the working files aside. Given files, it refuses a working file and a path naming neither a file of the project nor
@@ -6540,11 +6540,11 @@ def check_kept_tests(value):
     return 1 if problems else 0
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests § When the Kept Tests Are Run
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run
 def show_test_coverage(value):
     """--show-test-coverage: for every script of the skills, a registered skill's entry script and each script holding
-    a set of kept tests, each action it states, each Script Check it carries out and each section its skill's table
-    enforces that a unit of its files cites, that no kept test holds where it passes, or none where it reports, a script holding no kept tests among them. It says of a script stating no
+    a set of tests, each action it states, each Script Check it carries out and each section its skill's table
+    enforces that a unit of its files cites, that no test holds where it passes, or none where it reports, a script holding no tests among them. It says of a script stating no
     actions in the home's form that its actions cannot be read. It runs no test; -> 0 whatever it shows, and 2 where
     the runner cannot find the tests."""
     root = repo_root()
@@ -6570,20 +6570,20 @@ def show_test_coverage(value):
         actions = stated_actions(root, actions_in) if actions_in else None
         checks = held_by_script(files, records)
         sections = sorted(p for p in check_units(root, files, table_enforced(root, files)) if p not in records)
-        print("%s: %s, %d test%s" % (script, "a set of kept tests" if kept else "no kept tests", len(mine), "" if len(mine) == 1 else "s"))
+        print("%s: %s, %d test%s" % (script, "a set of tests" if kept else "no tests", len(mine), "" if len(mine) == 1 else "s"))
         if actions is None:
             print("  its actions cannot be read: %s states none in the form of %s" % (actions_in or "no file", KEPT_ACTIONS_NAME))
         for name, way in held_both_ways((actions or []) + checks + sections, mine):
             unheld += 1
             what = "action" if name in (actions or []) else "section" if name in sections else "Script Check"
-            print("  %s %s: held by no kept test where it %s" % (what, name, way))
+            print("  %s %s: held by no test where it %s" % (what, name, way))
     print("%d not held\n" % unheld)
     return 0
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-test-results-read-from-the-report]
 def show_kept_test_times(value):
-    """--show-kept-test-times: each test of the last run of the kept tests with its result and its time, the slowest
+    """--show-kept-test-times: each test of the last run of the tests with its result and its time, the slowest
     first, read from the run's report; -> 0, and 2 where no report in the registered schema stands."""
     from spec_text import KEPT_REPORT, KEPT_RUN
     cases, why = read_kept_report(kept_run_folder(repo_root()) / KEPT_REPORT)
@@ -6920,7 +6920,7 @@ def take_up_report(value):
 def check_settled_report(value):
     """--check-settled-report REPORT: a check's report at its path in a design's folder, once settled, held to every
     check --stamp-settled-report holds it to as it validates the report, a self-review's not yet logged read with the
-    Script Output it would write into it but for the kept tests' run; writes no file and runs no test; -> 1 where it
+    Script Output it would write into it but for the tests' run; writes no file and runs no test; -> 1 where it
     reports, 0 where it reports nothing, 2 for a usage error."""
     root = repo_root()
     found = report_of(value) if Path(value).is_file() else None
@@ -7001,7 +7001,7 @@ def write_report_stamp(path, value):
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
 def stamp_settled_report(value):
     """--stamp-settled-report REPORT: every check of the settled report, the research binding the design read together
-    where its entry is one at which it is read, and, for a self-review over applied work, the kept tests with the
+    where its entry is one at which it is read, and, for a self-review over applied work, the tests with the
     checks made with their run, written into its Script Output; where nothing is reported, the stamp written into the
     Validated field of its Settlement, taking in the text of each file the design's changes hold where the tests were
     run; where anything is, a stamp it held cleared -> 0, or 1 with what was reported, 2 for a usage error."""
@@ -7761,7 +7761,7 @@ FLAGS = (
     ("--take-up-report", "REPORT", take_up_report,
      "take up a review's or a handed-off judgment's report its cold agent handed back, as working-files/main.md § A Check's Report § Who Writes Each Part § The Report's Workflow has it: the hand-back check run again and, where it passes, the report's Hand-back part written, a fingerprint of each part the cold agent wrote; where it reports, nothing is written and the report goes back to its cold agent"),
     ("--check-settled-report", "REPORT", check_settled_report,
-     "check a check's report at its path in a design's folder once it is settled, by every check --stamp-settled-report makes of it as it validates the report: its form, its layout, its values holding places in their form, each finding settled once, each key naming a record, each Search's matches covered, each marked Finding anchored in the design, and its records covering what working-files/main.md § A Check's Report § What the Design Script Checks has the script check of them; of a report a cold agent wrote it reads the builder's parts alone, holding each part that agent wrote to the fingerprint the take-up wrote of it and to nothing the design or the files have come to hold since; writes no file and runs no test, a self-review's report read with the Script Output --stamp-settled-report would write into it but for the kept tests' run; the builder runs it as often as it likes while settling, before it validates the report"),
+     "check a check's report at its path in a design's folder once it is settled, by every check --stamp-settled-report makes of it as it validates the report: its form, its layout, its values holding places in their form, each finding settled once, each key naming a record, each Search's matches covered, each marked Finding anchored in the design, and its records covering what working-files/main.md § A Check's Report § What the Design Script Checks has the script check of them; of a report a cold agent wrote it reads the builder's parts alone, holding each part that agent wrote to the fingerprint the take-up wrote of it and to nothing the design or the files have come to hold since; writes no file and runs no test, a self-review's report read with the Script Output --stamp-settled-report would write into it but for the tests' run; the builder runs it as often as it likes while settling, before it validates the report"),
     ("--stamp-settled-report", "REPORT", stamp_settled_report,
      "validate a check's settled report at its path in a design's folder: every check --check-settled-report makes of it, and, for a self-review over applied work, --check-kept-tests run over the design's changes, its output written into the report's Script Output with the script checks'; where nothing is reported, write the report's stamp into its Settlement's Validated field, taking in, for such a self-review, the text of each file the design's changes hold; where anything is, write no stamp and clear one the report held; takes no report whose entry the log holds; the builder runs it once a check's settling ends, before it appends the entry through --log-entry"),
     ("--show-reach", "DESIGN", show_reach,
@@ -7777,11 +7777,11 @@ FLAGS = (
     ("--check-work", "DESIGN", check_work,
      "run the specs' and the code's script checks over the design's work, the files changed against the last commit, whatever they touch: each finding the scope holds now that it did not hold then, each tree by the checks as they stood in it, matched by its rule, its file and its message, its repeats counted, a matched finding on a line the change added reported too; then, apart, each candidate in the reach the builder zooms out to from what the change wrote, the places citing it found by the search the skills share; with no version control, every finding the scope holds; writes no file; the builder runs it at its self-review, and the post-apply review runs it"),
     ("--check-kept-tests", "[FILE ...]", check_kept_tests,
-     "run, by the registered runner, the kept tests of each script whose files the changed files given hold, a script's files being its code, each file of the canon it reads a form from as it runs, its set of kept tests under tests/spec-of-record/scripts/ and each fixture file its tests read a fixture from, and each kept comparison whose script's files they hold; read each result from the run's report, .ai/tmp/kept-tests/report.xml, naming each test that failed; check with each set run that each action its script states and each Script Check it carries out is held by a test where it passes and by one where it reports; check the kept tests' folder as a whole where a set is run or the changed files hold a file under the tests; given files, decide each before any test runs, refusing a working file and a path naming neither a regular file of the project nor a change against the last commit, a folder and a file outside the project among them, and running no test, and taking a file the change deleted as a changed file; name each script whose kept tests it ran and the changed files it ran them for; given no file, read the files the project holds changed against the last commit, the working files aside; names no design, so a direct edit of such a file runs it before the user approves the edit; fails where a test fails, a set cannot be run or a check reports, and never for what a comparison lists; --stamp-settled-report runs it as it validates the report of a self-review over applied work, over the design's changes"),
+     "run, by the registered runner, the tests of each script whose files the changed files given hold, a script's files being its code, each file of the canon it reads a form from as it runs, its set of tests under tests/spec-of-record/scripts/ and each fixture file its tests read a fixture from, and each kept comparison whose script's files they hold; read each result from the run's report, .ai/tmp/kept-tests/report.xml, naming each test that failed; check with each set run that each action its script states and each Script Check it carries out is held by a test where it passes and by one where it reports; check the tests' folder as a whole where a set is run or the changed files hold a file under the tests; given files, decide each before any test runs, refusing a working file and a path naming neither a regular file of the project nor a change against the last commit, a folder and a file outside the project among them, and running no test, and taking a file the change deleted as a changed file; name each script whose tests it ran and the changed files it ran them for; given no file, read the files the project holds changed against the last commit, the working files aside; names no design, so a direct edit of such a file runs it before the user approves the edit; fails where a test fails, a set cannot be run or a check reports, and never for what a comparison lists; --stamp-settled-report runs it as it validates the report of a self-review over applied work, over the design's changes"),
     ("--show-test-coverage", "", show_test_coverage,
-     "show, for every script of the skills, each action it states and each Script Check it carries out that no kept test holds where it passes, or none where it reports, a script holding no kept tests among them, and say of a script stating no actions in the form the kept tests' rule gives that its actions cannot be read; runs no test and fails nothing for what it shows"),
+     "show, for every script of the skills, each action it states and each Script Check it carries out that no test holds where it passes, or none where it reports, a script holding no tests among them, and say of a script stating no actions in the form the tests' rule gives that its actions cannot be read; runs no test and fails nothing for what it shows"),
     ("--show-kept-test-times", "", show_kept_test_times,
-     "show each test of the last run of the kept tests with its result and its time, the slowest first, read from the run's report; refuses where no report in the registered schema stands"),
+     "show each test of the last run of the tests with its result and its time, the slowest first, read from the run's report; refuses where no report in the registered schema stands"),
     ("--refresh-links", "ROOT", refresh_links,
      "write and refresh the link every citation in a file a person reads on GitHub carries, README.md, the files under docs/ and every spec but specs/AGENTS.md; the apply runs it once the text its steps call for is written; reads the repository holding the current directory unless given a root"),
     ("--check-constructs", "FILE", check_constructs,

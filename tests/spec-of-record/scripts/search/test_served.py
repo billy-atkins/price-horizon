@@ -18,7 +18,7 @@ PASSAGE = "A grey heron stands still in the shallow water, waiting for a fish."
 
 
 def written(work, fixtures, name="served", copies=0):
-    """-> the root of a project holding the heron project, the seven wading birds, a fixture file of its own kept tests
+    """-> the root of a project holding the heron project, the seven wading birds, a fixture file of its own tests
     and the long run of one letter, with `copies` more copies of that run, so a pattern taking long to match each runs
     long while leaving the process free to answer between them."""
     root = project(work / name, fixtures, SERVED)

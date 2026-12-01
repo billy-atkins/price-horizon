@@ -79,4 +79,4 @@ def test_install_model_is_refused_where_the_package_that_downloads_it_is_missing
     monkeypatch.setitem(sys.modules, "fastembed", None)
     assert ask(project(work / "heron", fixtures, HERON), "--install-model") == 1
     printed = capsys.readouterr().out
-    assert "fastembed is missing, and it downloads the model's files" in printed and "python -m pip install fastembed" in printed
+    assert "required fastembed release is missing" in printed and "python -m pip install fastembed==" in printed

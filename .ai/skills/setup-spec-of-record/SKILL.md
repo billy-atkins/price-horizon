@@ -8,9 +8,11 @@ description: Check access to project skills and prepare or repair a Spec of Reco
 ## Workspace prerequisites
 
 - Python 3.10 or later and Git.
-- Node.js and npm for the Mermaid CLI package `@mermaid-js/mermaid-cli`. Install it with `npm install -g @mermaid-js/mermaid-cli`. Its `mmdc` executable must be on PATH and able to launch its local browser. `--check-workspace` verifies both by rendering a PNG.
-- The Python search packages, SQLite capabilities and local model listed by `python -B .ai/skills/search-spec-of-record-scope/scripts/search-spec-of-record-scope.py --check-requirements`. The inventory gives the install or repair command for each missing requirement.
-- pytest from the release series registered in `specs/methodology/external-references.md § External References [Name: pytest]`. The workspace check reports the required version and installation command if the installed version is unsuitable.
+- Node.js and npm for `@mermaid-js/mermaid-cli`, whose `mmdc` executable renders a local PNG.
+- The Python search packages `fastembed`, `sqlite-vec`, `tree-sitter`, `tree-sitter-typescript`, `tree-sitter-c-sharp`, `markdown-it-py` and `uniseg`, plus the SQLite capabilities and local model listed by `python -B .ai/skills/search-spec-of-record-scope/scripts/search-spec-of-record-scope.py --check-requirements`.
+- pytest for required test collection.
+
+Each package's Version in [`specs/methodology/external-references.md § External References`](/specs/methodology/external-references.md#external-references) gives its required major.minor release series. The workspace check reports the installed version and gives a series-constrained install command when repair is needed.
 
 ## Workflow
 
@@ -24,6 +26,8 @@ Verify native access from the registered skills’ source locations in the agent
 
 ### Select the environment
 
+Run interpreter discovery and the workspace check in the environment the user is preparing. When preparing the host machine from a sandbox, use the host shell and interpreter. Confirm any failure observed in the sandbox on the host before proposing a repair.
+
 Work from the checkout the user wants to prepare. Find an installed Python 3 interpreter and check its executable path and version. On Windows the Python launcher can list installed interpreters with `py -0p`. Use Python 3.10 or later. If no suitable interpreter exists, offer to install a supported Python for the user or provide instructions for their operating system. Let them choose. Resume with the selected executable once it is available.
 
 ### Check the workspace
@@ -33,6 +37,14 @@ Run the following with the selected Python to verify `§ Workspace prerequisites
 ```text
 python -B .ai/skills/setup-spec-of-record/scripts/setup-spec-of-record.py --check-workspace
 ```
+
+When preparing the workspace, if the check reports missing model files and the search dependencies passed, install the model from the checkout root with the selected Python:
+
+```text
+python -B .ai/skills/search-spec-of-record-scope/scripts/search-spec-of-record-scope.py --install-model
+```
+
+Rerun `--check-workspace` with the same interpreter to verify an offline search. For a check-only request, report the missing model and its install command. If installation fails, include its diagnostic in the repair options.
 
 ### Offer to install or repair
 

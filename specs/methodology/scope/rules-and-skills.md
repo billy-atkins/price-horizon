@@ -1,6 +1,6 @@
 ## Rules and Skills
 
-The methodology's files state Spec of Record's methodology rules. They do not sequence the work, record what goes wrong while following it, or check whether a result conforms. The skills that [`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills) registers do those things, and a cold agent needs them to follow the methodology in practice. [`specs/AGENTS.md`](/specs/AGENTS.md) states methodology rules too, and sequences the work through the Design, Refactor, Refine process. The methodology's files and [`specs/AGENTS.md`](/specs/AGENTS.md), with the specifications' main file and their overview, make up the core canon ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). The skills, with the code they share and the files of their scripts' kept tests, the fixture files those tests read among them, are the rest of the canon. Where a skill and a methodology rule disagree, the methodology rule governs, and the skill is what needs correcting.
+The methodology's files state Spec of Record's methodology rules. They do not sequence the work, record what goes wrong while following it, or check whether a result conforms. The skills that [`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills) registers do those things, and a cold agent needs them to follow the methodology in practice. [`specs/AGENTS.md`](/specs/AGENTS.md) states methodology rules too, and sequences the work through the Design, Refactor, Refine process. The methodology's files and [`specs/AGENTS.md`](/specs/AGENTS.md), with the specifications' main file and their overview, make up the core canon ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). The skills, with the code they share and the files of their scripts' tests, the fixture files those tests read among them, are the rest of the canon. Where a skill and a methodology rule disagree, the methodology rule governs, and the skill is what needs correcting.
 
 **Where a rule lives.** What a rule governs decides where it lives, never where it stands today. The questions mean these:
 - **A specification rule?** Whether the rule governs what the specifications or the code hold, rather than how the work is done, which an operating rule governs.
@@ -269,7 +269,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Caught By:**
       - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: builder-checks-required]`](/specs/methodology/working-files/main.md#script-checks-1)
 
-  - **Failure:** a direct edit of a script's file approved with no result of its kept tests shown \
+  - **Failure:** a direct edit of a script's file approved with no result of its tests shown \
     **Sections:**
       - [`specs/AGENTS.md § Design, Refactor, Refine`](/specs/AGENTS.md#design-refactor-refine)
 

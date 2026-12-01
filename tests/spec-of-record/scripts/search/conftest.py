@@ -1,4 +1,4 @@
-"""The search's set of kept tests: which files are the search's, and what the set's tests share.
+"""The search's set of tests: which files are the search's, and what the set's tests share.
 
 A test calls a unit of the search, or of the one reading it reads a file by, over a project of fixtures it writes
 within its own folder (`project`), each fixture at the path the test gives it: the project's glossary and its registry
@@ -23,11 +23,11 @@ from pathlib import Path
 import pytest
 
 # The files of the script these tests are of, the search: its code, and each file of the canon it reads a form from
-# as it runs, which are none. A path ending in a slash names each file beneath it.
+# as it runs. A path ending in a slash names each file beneath it.
 SCRIPT_FILES = (".ai/skills/lib/search.py", ".ai/skills/lib/reading.py", ".ai/skills/lib/spec_text.py", ".ai/skills/lib/citation_links.py",
                 ".ai/skills/lib/code_checks.py", ".ai/skills/lib/constructs.py", ".ai/skills/lib/expressions.py",
-                ".ai/skills/search-spec-of-record-scope/scripts/")
-FORM_FILES = ()
+                ".ai/skills/lib/external_references.py", ".ai/skills/search-spec-of-record-scope/scripts/")
+FORM_FILES = ("specs/methodology/external-references.md",)
 ACTIONS_IN = ".ai/skills/lib/search.py"
 
 PROJECT_FILES = Path(__file__).resolve().parents[4]
@@ -220,7 +220,7 @@ def shared(shared_cache, fixtures):
 # searcher processes of the test's own, each calling the search's code directly (`Serving.searcher`).
 
 # where the served project's fixtures stand in it: the heron project, the seven wading birds a search by meaning ranks,
-# a fixture file of the project's own kept tests, and the long run of one letter a pattern takes long to match
+# a fixture file of the project's own tests, and the long run of one letter a pattern takes long to match
 SERVED = dict(HERON, **{"seven-wading-birds": "specs/birds.md", "herons-text-holding-a-sentence-of-the-reeds": spec_text.FIXTURES + "/herons.md",
                         "a-long-run-of-one-letter": "specs/letters.md"})
 READS_SERVED = [pytest.mark.reads("search-heron-project.md", *HERON, "seven-wading-birds", "herons-text-holding-a-sentence-of-the-reeds"),

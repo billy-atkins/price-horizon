@@ -11,7 +11,7 @@ The builder changes a working file as the section holding its form has it, never
 |---|---|
 | `.ai/plans/` | the plans the skills write, a design document among them ([`§ A Design Document`](#a-design-document)) |
 | `.ai/follow-ups.md` | work on the specs, the code or the working files that should be done and is not yet, each as a follow-up ([`§ A Follow-up`](#a-follow-up)) |
-| `.ai/tmp/` | the skills' own output, a design's check reports and an audit run's reports among it, the folder a skill's serving process keeps its files in, and the folder a run of the kept tests writes within |
+| `.ai/tmp/` | the skills' own output, a design's check reports and an audit run's reports among it, the folder a skill's serving process keeps its files in, and the folder a run of the tests writes within |
 
 **A design's folder is `.ai/tmp/<skill-name>/<design>/`.** Every file a design's work leaves under `.ai/tmp/` sits in the design's folder, under the folder of the skill writing the design, so a reader and a script find a design's files by where they sit. A file no design's work writes, such as an audit run's report or a diagram's render, stays where its own skill puts it. A design's folder holds these kinds of file, each where its row has it:
 
@@ -35,7 +35,7 @@ A report not in the form [`§ A Check's Report`](#a-checks-report) gives whose e
 
 **A skill's serving process keeps its files in `.ai/tmp/<skill-name>-process/`.** A skill whose script runs one process serving the project's callers keeps the files that process is found and reached by in that folder: its lock, its address, and what it records of its own state. The folder is apart from the skill's scratch space, so the process holds no file of the scratch space open while it serves nothing, and never blocks the scratch space from being deleted while no work runs. Like the scratch space, it sits under `.ai/tmp/` and is never committed.
 
-**The kept tests' run folder is `.ai/tmp/kept-tests/`.** It is no skill's scratch space. A run of the kept tests ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) writes within it, and [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests § A Run`](/specs/methodology/skills/authoring-a-skill.md#a-run) sets what a run writes there, what clears it and what a run leaves in it.
+**The tests' run folder is `.ai/tmp/kept-tests/`.** It is no skill's scratch space. A run of the tests ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) writes within it, and [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run`](/specs/methodology/skills/authoring-a-skill.md#a-run) sets what a run writes there, what clears it and what a run leaves in it.
 
 **A skill's plans are `.ai/plans/<skill-name>/`.** A skill describing a change before making it writes each plan to a file of its own in that directory. The skill creates the directory if it is not there. Each skill has a directory of its own, so one skill's plans are never mistaken for another's. Each plan has a file of its own, so each plan is read, reviewed and handed to a cold agent whole.
 
@@ -1156,7 +1156,7 @@ The Reading opens with the field Design Version: the version of the design the c
 
 ### A Report's Stamp
 
-A report is validated by the design script's `--stamp-settled-report`, once the builder has settled it. The action makes every check `--check-settled-report` makes of the report. Where the report's entry is one at which the research binding the design is read together, it reads that research ([`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks)). For a self-review over applied work it runs the kept tests and the checks made with their run, as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests § When the Kept Tests Are Run`](/specs/methodology/skills/authoring-a-skill.md#when-the-kept-tests-are-run) has them run, and writes what they gave into the report's Script Output. Where nothing is reported, it writes the report's stamp into the Validated field of its Settlement, in the form [`§ A Stamp`](#a-stamp) gives, a part no cold agent writes, so taking a report up and stamping it leave each part a cold agent wrote as it was handed back. Where anything is reported, it writes no stamp, and it clears a stamp the report held.
+A report is validated by the design script's `--stamp-settled-report`, once the builder has settled it. The action makes every check `--check-settled-report` makes of the report. Where the report's entry is one at which the research binding the design is read together, it reads that research ([`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks)). For a self-review over applied work it runs the tests and the checks made with their run, as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run`](/specs/methodology/skills/authoring-a-skill.md#when-script-tests-run) has them run, and writes what they gave into the report's Script Output. Where nothing is reported, it writes the report's stamp into the Validated field of its Settlement, in the form [`§ A Stamp`](#a-stamp) gives, a part no cold agent writes, so taking a report up and stamping it leave each part a cold agent wrote as it was handed back. Where anything is reported, it writes no stamp, and it clears a stamp the report held.
 
 The stamp covers the report's text with its own field left out. It includes the paths and contents of any further files under [`§ A Stamp`](#a-stamp). A change to the report, the selection of files or their contents requires validation again before append. The design script alone writes the stamp.
 
@@ -1286,7 +1286,7 @@ Of a self-review:
 - among them, a `problem re-evaluation` in a major version's first self-review alone: the one whose entry no `self-review` entry stands before since the `design-reassessment` entry starting that major version ([`§ A Design Document § The Design's Version`](#the-designs-version)), or since the log's start in a design's first. Its Places Checked cover each citation holding a path that the design's Problem holds as the report is validated. A self-review appended to a major version whose first self-review the log already holds owes none;
 - for one following a round's change, its Reads covering each place a Miss of the phase names;
 - its Script Output, written by `--stamp-settled-report`;
-- over applied work, as its report is validated and never as `--check-settled-report` checks it, the kept tests passing of each script one of whose files the design's changes hold, each check made with a run of them reporting nothing, and the design script's comparison run where those changes hold a file of the design script, each run by the design script and its result written into the Script Output ([`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-tests-pass-at-the-self-review]`](/specs/methodology/skills/authoring-a-skill.md#script-checks));
+- over applied work, as its report is validated and never as `--check-settled-report` checks it, the tests passing of each script one of whose files the design's changes hold, each check made with a run of them reporting nothing, and the design script's comparison run where those changes hold a file of the design script, each run by the design script and its result written into the Script Output ([`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: kept-tests-pass-at-the-self-review]`](/specs/methodology/skills/authoring-a-skill.md#script-checks));
 - where that comparison is run, its `differential test` Builder Checks covering in their Places Checked each design the comparison lists.
 
 Of a round's settlement:
@@ -1902,7 +1902,7 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
 
 **Records:**
   - **Name:** report-stamped-only-where-its-checks-pass \
-    **Tests:** a settled report is stamped only where every check of it the design script makes passes, the kept tests of a self-review over applied work run and passing among them, and a report holding a stamp is cleared of it where they no longer pass, as [`§ A Check's Report § A Report's Stamp`](#a-reports-stamp) has a report stamped \
+    **Tests:** a settled report is stamped only where every check of it the design script makes passes, the tests of a self-review over applied work run and passing among them, and a report holding a stamp is cleared of it where they no longer pass, as [`§ A Check's Report § A Report's Stamp`](#a-reports-stamp) has a report stamped \
     **Reads:**
       - `canon-specs`
       - `fixture-files`

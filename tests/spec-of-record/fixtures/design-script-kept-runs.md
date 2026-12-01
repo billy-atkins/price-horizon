@@ -1,6 +1,6 @@
 **Records:**
   - **Fixture:** kept-runner-settings \
-    **Holds:** the settings of a runner of kept tests written for pytest: its tests under scripts in files named test_, each module imported by its path, no cache, the report in the xunit2 form, and four markers declared, action, passes, reports and reads \
+    **Holds:** the settings of a runner of tests written for pytest: its tests under scripts in files named test_, each module imported by its path, no cache, the report in the xunit2 form, and four markers declared, action, passes, reports and reads \
     **Snippet:**
 
       ```ini
@@ -17,11 +17,11 @@
       ```
 
   - **Fixture:** kept-runner-conftest \
-    **Holds:** the conftest.py of a runner of kept tests written for pytest, standing beside its settings: it takes the folder of its run from the variable SPEC_OF_RECORD_KEPT_RUN, or the project's .ai/tmp/kept-tests, and puts the runner's temporary folders there; given --kept-links and a file, it writes into that file, as JSON, a row of each test found, its node id, its file from the project's root, the actions it names, no Script Check, the ways its markers give with the names each holds, and the fixtures its reads markers name; and it hands a test work, a folder of its own in the run's folder, fixtures, the whole text of each fixture file the test names under each key the test names of it, and check, a function asserting that what it is given holds \
+    **Holds:** the conftest.py of a runner of tests written for pytest, standing beside its settings: it takes the folder of its run from the variable SPEC_OF_RECORD_KEPT_RUN, or the project's .ai/tmp/kept-tests, and puts the runner's temporary folders there; given --kept-links and a file, it writes into that file, as JSON, a row of each test found, its node id, its file from the project's root, the actions it names, no Script Check, the ways its markers give with the names each holds, and the fixtures its reads markers name; and it hands a test work, a folder of its own in the run's folder, fixtures, the whole text of each fixture file the test names under each key the test names of it, and check, a function asserting that what it is given holds \
     **Snippet:**
 
       ```python
-      """Hands each kept test of a project its folder, its fixtures and a check, and writes what each test names where
+      """Hands each test of a project its folder, its fixtures and a check, and writes what each test names where
       asked."""
       import json
       import os
@@ -144,7 +144,7 @@
       ```
 
   - **Fixture:** ledger-set-conftest-naming-its-code-as-one-path \
-    **Holds:** the conftest.py of a set of kept tests naming the file of its script's code, `tools/ledger.py`, as one path and not as a tuple of paths, no file a form is read from, and `tools/ledger.py` as the file stating the script's actions \
+    **Holds:** the conftest.py of a set of tests naming the file of its script's code, `tools/ledger.py`, as one path and not as a tuple of paths, no file a form is read from, and `tools/ledger.py` as the file stating the script's actions \
     **Snippet:**
 
       ```python

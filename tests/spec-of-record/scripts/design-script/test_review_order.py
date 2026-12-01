@@ -1,6 +1,6 @@
 """--check-self-review: a post-apply review starts, the first round or a further one, only once the log, after its last
 apply entry, holds a self-review whose report's stamp is current with the applied work as it stands. Most projects are
-a ferry design applied to the guide, with the guide's set of kept tests, committed, then the guide changed and the
+a ferry design applied to the guide, with the guide's set of tests, committed, then the guide changed and the
 self-review's report given; a further round's is a design whose log holds a post-apply round and a pass."""
 import pytest
 
@@ -24,7 +24,7 @@ def reading_the_applied_work(test):
 
 
 def applied(work, fixtures):
-    """-> the root of a project holding the guide's set of kept tests, the guide and the design, committed; then the
+    """-> the root of a project holding the guide's set of tests, the guide and the design, committed; then the
     guide giving the first ferry and the self-review's report given."""
     root = committed(kept_set(work, fixtures, {"island-guide": "docs/guide.md", "ferry-design-applying": DESIGN}, tests="guide-set-tests"))
     project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md", "ferry-self-review-report": SELF})

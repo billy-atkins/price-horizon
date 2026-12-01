@@ -7,7 +7,7 @@ A search of the project's own files is answered by the one process serving the p
 the machine's own address: its one queue holds the searches in the order they arrive and its one queue processor runs
 them one at a time, keeping the model loaded. The SDK (`search_of`, `Served`, `dispose`) starts that process where none
 is up and sends a search again where its process is lost. A search of a copy of the project's files, a worktree among
-them, or of a project a kept test wrote, runs in its asker's own process under that folder's search lock (`Local`).
+them, or of a project a test wrote, runs in its asker's own process under that folder's search lock (`Local`).
 
 Every use first checks everything the search requires and stops where any is missing (`check_requirements`). It
 answers from an index kept in its skill's scratch space, built whole on first use and brought up to date by reading
@@ -65,6 +65,7 @@ from pathlib import Path
 
 import code_checks
 import constructs
+import external_references
 import reading
 import spec_text
 
@@ -232,14 +233,25 @@ def committed_tree(root, commit=None):
 # What the search requires
 
 class Requirement:
-    def __init__(self, name, why, install, present):
-        self.name, self.why, self.install = name, why, install
+    def __init__(self, name, why, install=None, present=None):
+        self.name, self.why, self._install = name, why, install
         self.module = present if isinstance(present, str) else None
-        self.present = _module(present) if self.module else present
+        self.present = self.package_present if self.module else present
 
+    @property
+    def install(self):
+        if self.module:
+            return "python -m pip install " + external_references.pip_requirement(self.name)
+        return self._install
 
-def _module(name):
-    return lambda root: importlib.util.find_spec(name) is not None
+    def package_present(self, root):
+        if importlib.util.find_spec(self.module) is None:
+            return False
+        try:
+            external_references.check_version(self.name)
+        except (ImportError, RuntimeError):
+            return False
+        return True
 
 
 def project_root_of(folder):
@@ -275,12 +287,12 @@ def home():
 
 
 # the most memory a process holding the search's model takes, the model and its working memory with room, which the
-# kept test of scale holds a build of an index under and a run of the kept tests counts each process at
+# test of scale holds a build of an index under and a run of the tests counts each process at
 MODEL_MEMORY = 1 << 30
 
 
 def model_threads():
-    """-> the threads the search's model works on: the number a run of the kept tests hands the process it starts, or,
+    """-> the threads the search's model works on: the number a run of the tests hands the process it starts, or,
     handed none, half the machine's processors, so a search run by hand leaves the rest to whoever is using the
     machine."""
     from spec_text import MODEL_THREADS_NAMED
@@ -340,19 +352,19 @@ REQUIREMENTS = [
     Requirement("a Python whose SQLite loads extensions and has full-text search", "the index is an SQLite database that searches text itself and loads the extension finding the nearest vectors",
                 "install Python from python.org, or another build whose sqlite3 module has enable_load_extension and FTS5", _sqlite_present),
     Requirement("sqlite-vec", "finds the passages whose vectors stand nearest a passage's, inside the index",
-                "python -m pip install sqlite-vec", "sqlite_vec"),
+                present="sqlite_vec"),
     Requirement("fastembed", "runs the model on this machine that turns a passage into the vector a search by meaning ranks by",
-                "python -m pip install fastembed", "fastembed"),
+                present="fastembed"),
     Requirement("tree-sitter", "parses code in the stack's languages into units, so code is searched as code",
-                "python -m pip install tree-sitter", "tree_sitter"),
+                present="tree_sitter"),
     Requirement("tree-sitter-typescript", "the grammar the parser reads TypeScript by",
-                "python -m pip install tree-sitter-typescript", "tree_sitter_typescript"),
+                present="tree_sitter_typescript"),
     Requirement("tree-sitter-c-sharp", "the grammar the parser reads C# by",
-                "python -m pip install tree-sitter-c-sharp", "tree_sitter_c_sharp"),
+                present="tree_sitter_c_sharp"),
     Requirement("markdown-it-py", "reads Markdown as CommonMark and its tables as GitHub Flavored Markdown, so a search by terms finds a phrase's words apart only where prose stands",
-                "python -m pip install markdown-it-py", "markdown_it"),
+                present="markdown_it"),
     Requirement("uniseg", "bounds a sentence as Unicode Standard Annex #29 bounds it, so a phrase's words are found apart only within one sentence",
-                "python -m pip install uniseg", "uniseg"),
+                present="uniseg"),
     Requirement("the model's files", "the model " + MODEL + ", kept on this machine so a search sends no text anywhere and downloads nothing",
                 ENTRY + " --install-model", _model_present),
 ]
@@ -394,8 +406,9 @@ def check_requirements(root):
 
 def install_model(root):
     """Reuse an offline-verified cache, or publish a verified replacement generation."""
-    if not _module("fastembed")(root):
-        raise MissingRequirements(f"{SKILL}: fastembed is missing, and it downloads the model's files.\n  install it with: python -m pip install fastembed")
+    package = next(r for r in REQUIREMENTS if r.name == "fastembed")
+    if not package.present(root):
+        raise MissingRequirements(f"{SKILL}: the required fastembed release is missing, and it downloads the model's files.\n  install it with: {package.install}")
     from fastembed import TextEmbedding
 
     def verify(folder):
@@ -1384,7 +1397,7 @@ def listed(tree, root, kind=spec_text.OPERATIVE):
     """-> [path from the root] of every durable file of a kind a tree holds, the files as they stand or a commit's.
     The operative files are the files of each kind the canon names for the scope, read from the scope's own listing,
     and the stack's code roots less the paths it excludes, no fixture file among them. The fixture files are the
-    files of the kept tests' fixtures folder alone. Each file is told for its kind by where it stands
+    files of the tests' fixtures folder alone. Each file is told for its kind by where it stands
     (`spec_text.durable_kind`), so neither listing holds a file of the other."""
     out = set()
     # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
@@ -2486,7 +2499,7 @@ RUN = 3600          # seconds a search may run before its process is ended outri
 POLL = 5            # the most seconds a poll of a status asks the process to wait for the search to end
 # @canon-spec specs/methodology/working-files/main.md § The Working Files
 PROCESS = ".ai/tmp/" + SKILL + "-process"   # the serving process's own folder among the working files, apart from SCRATCH
-# the bounds a kept test may shorten, which the SDK hands each process it starts
+# the bounds a test may shorten, which the SDK hands each process it starts
 BOUNDS = ("IDLE", "TRIES", "STARTS", "READY", "LIVE", "KEEP", "STAND", "RUN", "POLL")
 # the files of PROCESS: the serving lock, the address with the key and the process it is reached at, and why the last
 # process to fail before it was ready failed; each process's run record stands beside them as run-<its id>.json
@@ -2855,7 +2868,7 @@ def _searched(root, given, call, args=(), kwargs=None, cover=None, scratch=None,
 
 
 class Local(Searcher):
-    """A search of a copy of the project's files, a worktree copy among them, or of a project a kept test wrote: each
+    """A search of a copy of the project's files, a worktree copy among them, or of a project a test wrote: each
     call runs in its asker's own process, holding that folder's search lock while it runs, taken once the search has
     passed its checks of what it requires and of the commit it was given, so searches of one such folder made at once
     wait their turn and none fails on its index."""
@@ -3077,7 +3090,7 @@ class Served(Searcher):
 
 def served_code(root):
     """-> the search's script a serving process over `root` runs: the one the project's files hold, so it serves the
-    code they hold, or this one where they hold none, as a project a kept test wrote does."""
+    code they hold, or this one where they hold none, as a project a test wrote does."""
     held = Path(root) / ".ai" / "skills" / "lib" / "search.py"
     return held.resolve() if held.is_file() else Path(__file__).resolve()
 
@@ -3592,6 +3605,7 @@ def run_show_snapshot_code(asked):
     return 0
 
 
+@stopping
 def run_check_requirements(asked):
     text, count = requirements_report(asked.root)
     print(text)
