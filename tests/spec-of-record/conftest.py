@@ -1,6 +1,6 @@
 """What every test of Spec of Record's scripts is given.
 
-A run writes only within its one folder among the working files, .ai/tmp/kept-tests/ of the project, or, for a run
+A run writes only within its one folder among the working files, .ai/tmp/tests/ of the project, or, for a run
 another run started, the folder that run names for it. The same clean-up runs before and after each test, over the
 test's own folder, and before and after the run, after which the folder holds the run's report alone.
 
@@ -11,7 +11,7 @@ A test is handed:
   run_folder the run's folder
 
 A run runs every test it finds. It takes --action FLAG and --script-check NAME, each choosing the tests naming it, and
---kept-links FILE, writing what each test names, for the design script's checks of coverage.
+--test-links FILE, writing what each test names, for the design script's checks of coverage.
 """
 from contextlib import contextmanager
 import json
@@ -26,7 +26,7 @@ PROJECT_FILES = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_FILES / ".ai" / "skills" / "lib"))
 import spec_text  # noqa: E402  the reading the skills' scripts share: the form of a fixture file, and the one clean-up
 
-RUN = Path(os.environ.get(spec_text.KEPT_RUN_NAMED) or PROJECT_FILES / spec_text.KEPT_RUN).resolve()
+RUN = Path(os.environ.get(spec_text.TEST_RUN_NAMED) or PROJECT_FILES / spec_text.TEST_RUN).resolve()
 FIXTURES = PROJECT_FILES / spec_text.FIXTURES
 WAYS = ("passes", "reports")
 HELD = {}  # a fixture file's name -> {key: snippet}, read once in a run
@@ -35,14 +35,14 @@ HELD = {}  # a fixture file's name -> {key: snippet}, read once in a run
 # folder of a run: a run a test starts names its own
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 os.environ["GIT_CEILING_DIRECTORIES"] = str(RUN.parent)
-os.environ.pop(spec_text.KEPT_RUN_NAMED, None)
+os.environ.pop(spec_text.TEST_RUN_NAMED, None)
 
 
 def pytest_addoption(parser):
     group = parser.getgroup("the tests of Spec of Record")
     group.addoption("--action", action="append", default=[], help="run the tests naming this action of their script alone")
     group.addoption("--script-check", action="append", default=[], help="run the tests naming this Script Check alone")
-    group.addoption("--kept-links", default=None, help="write what each test names to this file: its actions, the way it holds them, its Script Checks and its fixtures")
+    group.addoption("--test-links", default=None, help="write what each test names to this file: its actions, the way it holds them, its Script Checks and its fixtures")
 
 
 @pytest.hookimpl(tryfirst=True)
@@ -59,13 +59,13 @@ def pytest_configure(config):
     spec_text.yield_the_machine()
     spec_text.clear_run(RUN)
     if not config.option.xmlpath:
-        config.option.xmlpath = str(RUN / spec_text.KEPT_REPORT)
+        config.option.xmlpath = str(RUN / spec_text.TEST_REPORT)
     if not config.option.basetemp:
         config.option.basetemp = str(RUN / "runner")
 
 
 def pytest_unconfigure(config):
-    spec_text.clear_run(RUN, keep=(spec_text.KEPT_REPORT,))
+    spec_text.clear_run(RUN, keep=(spec_text.TEST_REPORT,))
 
 
 def names(item, marker):
@@ -96,7 +96,7 @@ def pytest_collection_modifyitems(config, items):
     for item in items:
         chosen = (not actions or actions & set(names(item, "action"))) and (not checks or checks & set(script_checks(item)))
         (kept if chosen else left).append(item)
-    links = config.getoption("--kept-links")
+    links = config.getoption("--test-links")
     if links:
         # every test found, the ones a choice by action or by Script Check leaves out among them: what the tests hold
         # is read of them all

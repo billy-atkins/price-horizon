@@ -4,11 +4,11 @@ a ferry design applied to the guide, with the guide's set of tests, committed, t
 self-review's report given; a further round's is a design whose log holds a post-apply round and a pass."""
 import pytest
 
-from design_script_set import DESIGN, KEPT_SET_READS, NAME, REPORTS, acted, committed, design_documents as dd, kept_set, project
+from design_script_set import DESIGN, TEST_SET_READS, NAME, REPORTS, acted, committed, design_documents as dd, make_test_set, project
 
-APPLIED_READS = list(KEPT_SET_READS) + [pytest.mark.reads("design-script-ferry.md", "island-guide"),
+APPLIED_READS = list(TEST_SET_READS) + [pytest.mark.reads("design-script-ferry.md", "island-guide"),
                                         pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry"),
-                                        pytest.mark.reads("design-script-kept-sets.md", "guide-set-tests"),
+                                        pytest.mark.reads("design-script-test-sets.md", "guide-set-tests"),
                                         pytest.mark.reads("design-script-designs.md", "ferry-design-applying"),
                                         pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")]
 ROUND = "ferry-design-applying-after-a-post-apply-round-and-a-pass"
@@ -26,7 +26,7 @@ def reading_the_applied_work(test):
 def applied(work, fixtures):
     """-> the root of a project holding the guide's set of tests, the guide and the design, committed; then the
     guide giving the first ferry and the self-review's report given."""
-    root = committed(kept_set(work, fixtures, {"island-guide": "docs/guide.md", "ferry-design-applying": DESIGN}, tests="guide-set-tests"))
+    root = committed(make_test_set(work, fixtures, {"island-guide": "docs/guide.md", "ferry-design-applying": DESIGN}, tests="guide-set-tests"))
     project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md", "ferry-self-review-report": SELF})
     return root
 

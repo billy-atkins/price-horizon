@@ -68,7 +68,7 @@ def test_stamp_writes_the_script_output_where_the_form_orders_it(fixtures, work,
     assert "$ --check-cited-headings %s\n" % DESIGN in now
     assert "$ --check-kind %s\n== check-kind %s\n0 problems\n\nexit 0\n" % (DESIGN, NAME) in now
     # a self-review before the apply runs no tests
-    assert now.index("## Builder Checks") < now.index("## Script Output") < now.index("## Settlement") and "check-kept-tests" not in now
+    assert now.index("## Builder Checks") < now.index("## Script Output") < now.index("## Settlement") and "check-tests" not in now
 
 
 @pytest.mark.action("--log-entry")
@@ -347,7 +347,7 @@ def test_no_baseline_checks_the_current_review_evidence(fixtures, work, monkeypa
     root = reviewed(work, fixtures, "applied-ferry-review-owing-the-season-table",
                     design="ferry-design-applying", guide="guide-holding-the-hours-table")
     monkeypatch.setattr(dd, "last_commit", lambda root: None)
-    monkeypatch.setattr(dd, "kept_tests_run", lambda *args: ("", [], None))
+    monkeypatch.setattr(dd, "tests_run", lambda *args: ("", [], None))
     for action in (dd.check_settled_report, dd.stamp_settled_report):
         assert acted(monkeypatch, root, action, SELF) == 1
         assert "no Trace of the Decision Table at " + FERRY in capsys.readouterr().out
@@ -365,7 +365,7 @@ def test_partial_selection_and_verbatim_command_output_survive_append(fixtures, 
                     design="ferry-design-applying", guide="guide-holding-the-hours-table")
     monkeypatch.setattr(dd, "last_commit", lambda root: None)
     output = fixtures["historical-field-in-command-output"]
-    monkeypatch.setattr(dd, "kept_tests_run", lambda *args: (output, [], None))
+    monkeypatch.setattr(dd, "tests_run", lambda *args: (output, [], None))
     appended(root, monkeypatch, capsys)
     stamped = (root / SELF).read_text(encoding="utf-8")
     assert '"complete": false' in stamped and output in stamped

@@ -36,7 +36,7 @@ def test_a_script_check_cited_where_it_is_carried_out_passes(fixtures, at):
     pytest.param({"registry-of-one-skill": REGISTRY, CODE: "tests/spec-of-record/scripts/bake-bread/test_proving.py"},
         marks=[pytest.mark.reads("audit-script-checks-carried-out.md", "bread-code-carrying-out-the-proving-check"),
         pytest.mark.reads("audit-skill-registry.md", "registry-of-one-skill")]),
-], ids=["cited-nowhere", "cited-by-another-skill", "cited-by-a-kept-test"])
+], ids=["cited-nowhere", "cited-by-another-skill", "cited-by-a-test"])
 def test_a_script_check_cited_by_no_code_carrying_it_out_is_reported(fixtures, placed):
     found = spec_checks.script_check_carried_out_findings(scope(fixtures, BAKERY | placed))
     assert [(path, line, message) for _, path, line, message in found] == [

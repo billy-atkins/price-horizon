@@ -100,26 +100,26 @@ sys.modules["design_script_set"] = sys.modules[__name__]
 
 # the tests' group: a project's own runner and its set of tests, written as fixtures, which the design script
 # runs in that project in place of the project's own
-KEPT = "tests/spec-of-record"
-KEPT_RUN = ".ai/tmp/kept-tests"
-GUIDE_SET = KEPT + "/scripts/guide"
+TEST_FOLDER = "tests/spec-of-record"
+TEST_RUN = ".ai/tmp/tests"
+GUIDE_SET = TEST_FOLDER + "/scripts/guide"
 GUIDE_TESTS = GUIDE_SET + "/test_guide.py"
-KEPT_FIXTURES = KEPT + "/fixtures"
-# the fixtures kept_set takes beside the guide's file of tests, which a test names among its own
-KEPT_SET_READS = (pytest.mark.reads("design-script-kept-runs.md", "kept-runner-settings", "kept-runner-conftest"),
-                  pytest.mark.reads("design-script-kept-sets.md", "guide-script", "guide-set-conftest", "fixture-file-of-one-line",
+TEST_FIXTURES = TEST_FOLDER + "/fixtures"
+# the fixtures make_test_set takes beside the guide's file of tests, which a test names among its own
+TEST_SET_READS = (pytest.mark.reads("design-script-test-runs.md", "test-runner-settings", "test-runner-conftest"),
+                  pytest.mark.reads("design-script-test-sets.md", "guide-script", "guide-set-conftest", "fixture-file-of-one-line",
                                     "index-listing-one-file"))
 
 
-def kept_set(work, fixtures, placed=None, tests="guide-set-tests", left_out=()):
+def make_test_set(work, fixtures, placed=None, tests="guide-set-tests", left_out=()):
     """-> the root of a project of fixtures holding a runner of its own and the guide's set of tests: the
     runner's settings and what it hands each test, the guide's script at tools/guide.py, the file its set says which
     files are its script's in, its file of
     tests, the fixture `tests` names, the fixture file one test reads and the fixtures' index, each but the keys
     left_out; and each fixture placed maps to its path, written after them."""
-    held = {"kept-runner-settings": KEPT + "/pytest.ini", "kept-runner-conftest": KEPT + "/conftest.py", "guide-script": "tools/guide.py",
-            "guide-set-conftest": GUIDE_SET + "/conftest.py", tests: GUIDE_TESTS, "fixture-file-of-one-line": KEPT_FIXTURES + "/guide.md",
-            "index-listing-one-file": KEPT_FIXTURES + "/index.md"}
+    held = {"test-runner-settings": TEST_FOLDER + "/pytest.ini", "test-runner-conftest": TEST_FOLDER + "/conftest.py", "guide-script": "tools/guide.py",
+            "guide-set-conftest": GUIDE_SET + "/conftest.py", tests: GUIDE_TESTS, "fixture-file-of-one-line": TEST_FIXTURES + "/guide.md",
+            "index-listing-one-file": TEST_FIXTURES + "/index.md"}
     for key in left_out:
         held.pop(key)
     held.update(placed or {})

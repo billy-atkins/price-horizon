@@ -72,16 +72,16 @@ WORKING_FILES_RULE = "working-files.md § The Working Files"
 SCRIPT_SUFFIXES = {".py", ".ps1", ".sh"}
 # the name the tests' code is listed under where code is listed by the skill holding it: it is a file of the
 # skills and belongs to none of them, so nothing it cites counts as a skill's unit carrying a check out
-KEPT_TESTS_CODE = "tests"
+TESTS_CODE = "tests"
 
 
 # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
-def kept_test_scripts(root):
+def test_scripts(root):
     """-> each file of code kept under the tests' folder that is no fixture file, in its paths' order: the tests'
-    code, the kept comparison and what every test is handed, which the checks of the skills' code reach as they reach
+    code, the test comparison and what every test is handed, which the checks of the skills' code reach as they reach
     the code the skills share."""
     import spec_text
-    base = root / spec_text.KEPT_TESTS
+    base = root / spec_text.TESTS
     return sorted(f for f in base.rglob("*") if f.suffix in SCRIPT_SUFFIXES and "__pycache__" not in f.parts
                   and spec_text.durable_kind(f.relative_to(root).as_posix()) == spec_text.OPERATIVE) if base.is_dir() else []
 # @canon-spec specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed
@@ -1645,7 +1645,7 @@ def style_and_agent_candidates(root):
         base = root / ".ai/skills" / name
         if base.is_dir():
             instructions += sorted(p for p in base.rglob("*") if p.suffix in {".md"} | SCRIPT_SUFFIXES)
-    instructions += kept_test_scripts(root)
+    instructions += test_scripts(root)
     for f in instructions:
         if not f.exists():
             continue
@@ -1769,7 +1769,7 @@ def abbreviation_findings(scope):
         base = root / ".ai/skills" / name
         if base.is_dir():
             files += sorted(p for p in base.rglob("*") if p.suffix in {".md"} | SCRIPT_SUFFIXES)
-    files += kept_test_scripts(root)
+    files += test_scripts(root)
     for f in files:
         rel = f.relative_to(root).as_posix()
         if not f.is_file():
@@ -1841,7 +1841,7 @@ CANON_SPEC_FORM = re.compile(r"^\s*# " + CANON_SPEC_TAG + r" (\S.*?)\s*$")
 
 def canon_spec_annotations(root):
     """Each line of a registered skill's scripts, the code the skills share or the tests' code naming the
-    canon-spec tag -> [(the skill's directory name, or KEPT_TESTS_CODE for the tests' code, the script's path, its
+    canon-spec tag -> [(the skill's directory name, or TESTS_CODE for the tests' code, the script's path, its
     1-based line, the line)], in the files' order and their lines'."""
     out = []
     for name in skill_dirs(root):
@@ -1850,9 +1850,9 @@ def canon_spec_annotations(root):
                 continue
             rel = f.relative_to(root).as_posix()
             out += [(name, rel, i, line) for i, line in enumerate(read(f).split("\n"), 1) if CANON_SPEC.search(line)]
-    for f in kept_test_scripts(root):
+    for f in test_scripts(root):
         rel = f.relative_to(root).as_posix()
-        out += [(KEPT_TESTS_CODE, rel, i, line) for i, line in enumerate(read(f).split("\n"), 1) if CANON_SPEC.search(line)]
+        out += [(TESTS_CODE, rel, i, line) for i, line in enumerate(read(f).split("\n"), 1) if CANON_SPEC.search(line)]
     return out
 
 
@@ -2024,7 +2024,7 @@ def script_check_carried_out_findings(scope):
     cited = {}
     for name, _, _, line in canon_spec_annotations(root):
         m = CANON_SPEC_FORM.match(line)
-        if m and name != KEPT_TESTS_CODE:
+        if m and name != TESTS_CODE:
             cited.setdefault(m.group(1), set()).add(name)
     out = []
     for f in md_files(root):
@@ -2206,7 +2206,7 @@ def candidates(root):
                                     if n in heads else [])
             scan(rel, n, line, patterns)
     scripts = [f for n in skill_dirs(root) if (root / ".ai/skills" / n).is_dir()
-               for f in sorted((root / ".ai/skills" / n).rglob("*")) if f.suffix in SCRIPT_SUFFIXES] + kept_test_scripts(root)
+               for f in sorted((root / ".ai/skills" / n).rglob("*")) if f.suffix in SCRIPT_SUFFIXES] + test_scripts(root)
     for f in scripts:
         rel = f.relative_to(root).as_posix()
         lines = script_lines(f)
@@ -2246,7 +2246,7 @@ def direction_candidates(root):
                 s, e = max(0, m.start() - 60), min(len(line), m.end() + 40)
                 out.append((rel, n, "pointed at by direction", line[s:e].strip()))
     for base in [root / ".ai/skills" / n for n in skill_dirs(root)] + [None]:
-        for f in kept_test_scripts(root) if base is None else sorted(base.rglob("*")) if base.is_dir() else []:
+        for f in test_scripts(root) if base is None else sorted(base.rglob("*")) if base.is_dir() else []:
             if f.suffix in SCRIPT_SUFFIXES:
                 for n, line in script_lines(f):
                     m = DIRECTION.search(line)
