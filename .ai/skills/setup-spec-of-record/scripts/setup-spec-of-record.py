@@ -3,6 +3,7 @@ import importlib
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -14,8 +15,7 @@ ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / ".ai" / "skills" / "lib"))
 
 
-# @canon-spec specs/methodology/external-references.md § External References
-PYTEST_SERIES = "9.2"
+import external_references
 
 
 def command_line(args):
@@ -135,9 +135,24 @@ def check_workspace(root):
     if os.name == "nt":
         check("Windows long paths", lambda: windows_paths(scratch), "Verify workspace access, then rerun in a fresh process.")
 
-    check("Local Mermaid rendering", lambda: local_diagram(root, scratch),
-          "Install @mermaid-js/mermaid-cli with npm install -g @mermaid-js/mermaid-cli. "
-          "If mmdc is installed, check its PATH and browser launch diagnostic.")
+    mermaid = "@mermaid-js/mermaid-cli"
+    try:
+        mermaid_series = external_references.required_version(mermaid)
+        pins = {req.name: external_references.pip_requirement(req.name) for req in search.REQUIREMENTS if req.module}
+        pins["pytest"] = external_references.pip_requirement("pytest")
+    except ValueError as error:
+        print(f"FAILED  Package register: {error}")
+        return 1
+
+    def verify_mermaid():
+        executable = shutil.which("mmdc") or shutil.which("mmdc.cmd")
+        if not executable:
+            raise RuntimeError("mmdc is missing from PATH")
+        version = external_references.check_version(mermaid, run([executable, "--version"], root))
+        return f"{version}, {local_diagram(root, scratch)}"
+
+    check("Local Mermaid rendering", verify_mermaid,
+          f"Install with npm install -g {mermaid}@{mermaid_series}.x and check the browser launch diagnostic.")
     packages_ok = True
     for requirement in search.REQUIREMENTS:
         if requirement.name == "the model's files":
@@ -145,10 +160,11 @@ def check_workspace(root):
         def probe(req=requirement):
             if req.module:
                 importlib.import_module(req.module)
+                return external_references.check_version(req.name)
             elif not req.present(root):
                 raise RuntimeError(req.why)
             return "available"
-        remedy = (command_line([sys.executable, "-m", "pip", "install", requirement.name])
+        remedy = (command_line([sys.executable, "-m", "pip", "install", pins[requirement.name]])
                   if requirement.module else requirement.install)
         if not check(requirement.name, probe, remedy):
             packages_ok = False
@@ -165,16 +181,11 @@ def check_workspace(root):
 
     if packages_ok:
         repair = command_line([sys.executable, "-m", "pip", "install", "--upgrade",
-                               "tree-sitter", "tree-sitter-typescript", "tree-sitter-c-sharp"])
+                               pins["tree-sitter"], pins["tree-sitter-typescript"], pins["tree-sitter-c-sharp"]])
         packages_ok = check("Parser compatibility", verify_parsers, repair)
 
-    def pytest_version():
-        from importlib.metadata import version
-        actual = version("pytest")
-        if not re.fullmatch(re.escape(PYTEST_SERIES) + r"\.\d+", actual):
-            raise RuntimeError(f"found pytest {actual}, require {PYTEST_SERIES}.x")
-        return actual
-    pytest_ok = check("pytest", pytest_version, command_line([sys.executable, "-m", "pip", "install", f"pytest=={PYTEST_SERIES}.*"]))
+    pytest_ok = check("pytest", lambda: external_references.check_version("pytest"),
+                      command_line([sys.executable, "-m", "pip", "install", pins["pytest"]]))
     if packages_ok:
         install = [sys.executable, "-B", root / ".ai/skills/search-spec-of-record-scope/scripts/search-spec-of-record-scope.py",
                    "--install-model"]

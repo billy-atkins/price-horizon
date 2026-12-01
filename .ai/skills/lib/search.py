@@ -65,6 +65,7 @@ from pathlib import Path
 
 import code_checks
 import constructs
+import external_references
 import reading
 import spec_text
 
@@ -232,14 +233,25 @@ def committed_tree(root, commit=None):
 # What the search requires
 
 class Requirement:
-    def __init__(self, name, why, install, present):
-        self.name, self.why, self.install = name, why, install
+    def __init__(self, name, why, install=None, present=None):
+        self.name, self.why, self._install = name, why, install
         self.module = present if isinstance(present, str) else None
-        self.present = _module(present) if self.module else present
+        self.present = self.package_present if self.module else present
 
+    @property
+    def install(self):
+        if self.module:
+            return "python -m pip install " + external_references.pip_requirement(self.name)
+        return self._install
 
-def _module(name):
-    return lambda root: importlib.util.find_spec(name) is not None
+    def package_present(self, root):
+        if importlib.util.find_spec(self.module) is None:
+            return False
+        try:
+            external_references.check_version(self.name)
+        except (ImportError, RuntimeError):
+            return False
+        return True
 
 
 def project_root_of(folder):
@@ -340,19 +352,19 @@ REQUIREMENTS = [
     Requirement("a Python whose SQLite loads extensions and has full-text search", "the index is an SQLite database that searches text itself and loads the extension finding the nearest vectors",
                 "install Python from python.org, or another build whose sqlite3 module has enable_load_extension and FTS5", _sqlite_present),
     Requirement("sqlite-vec", "finds the passages whose vectors stand nearest a passage's, inside the index",
-                "python -m pip install sqlite-vec", "sqlite_vec"),
+                present="sqlite_vec"),
     Requirement("fastembed", "runs the model on this machine that turns a passage into the vector a search by meaning ranks by",
-                "python -m pip install fastembed", "fastembed"),
+                present="fastembed"),
     Requirement("tree-sitter", "parses code in the stack's languages into units, so code is searched as code",
-                "python -m pip install tree-sitter", "tree_sitter"),
+                present="tree_sitter"),
     Requirement("tree-sitter-typescript", "the grammar the parser reads TypeScript by",
-                "python -m pip install tree-sitter-typescript", "tree_sitter_typescript"),
+                present="tree_sitter_typescript"),
     Requirement("tree-sitter-c-sharp", "the grammar the parser reads C# by",
-                "python -m pip install tree-sitter-c-sharp", "tree_sitter_c_sharp"),
+                present="tree_sitter_c_sharp"),
     Requirement("markdown-it-py", "reads Markdown as CommonMark and its tables as GitHub Flavored Markdown, so a search by terms finds a phrase's words apart only where prose stands",
-                "python -m pip install markdown-it-py", "markdown_it"),
+                present="markdown_it"),
     Requirement("uniseg", "bounds a sentence as Unicode Standard Annex #29 bounds it, so a phrase's words are found apart only within one sentence",
-                "python -m pip install uniseg", "uniseg"),
+                present="uniseg"),
     Requirement("the model's files", "the model " + MODEL + ", kept on this machine so a search sends no text anywhere and downloads nothing",
                 ENTRY + " --install-model", _model_present),
 ]
@@ -394,8 +406,9 @@ def check_requirements(root):
 
 def install_model(root):
     """Reuse an offline-verified cache, or publish a verified replacement generation."""
-    if not _module("fastembed")(root):
-        raise MissingRequirements(f"{SKILL}: fastembed is missing, and it downloads the model's files.\n  install it with: python -m pip install fastembed")
+    package = next(r for r in REQUIREMENTS if r.name == "fastembed")
+    if not package.present(root):
+        raise MissingRequirements(f"{SKILL}: the required fastembed release is missing, and it downloads the model's files.\n  install it with: {package.install}")
     from fastembed import TextEmbedding
 
     def verify(folder):
@@ -3592,6 +3605,7 @@ def run_show_snapshot_code(asked):
     return 0
 
 
+@stopping
 def run_check_requirements(asked):
     text, count = requirements_report(asked.root)
     print(text)
