@@ -1,6 +1,6 @@
 ---
 name: setup-spec-of-record
-description: Prepare or repair a Spec of Record workspace for local diagram rendering, offline search and the required tests. Use for first-time workspace setup, missing prerequisites, or Windows long-path setup.
+description: Check access to project skills and prepare or repair a Spec of Record workspace for local diagram rendering, offline search and the required tests. Use for first-time workspace setup, missing prerequisites, or Windows long-path setup.
 ---
 
 # Set up a Spec of Record workspace
@@ -13,6 +13,14 @@ description: Prepare or repair a Spec of Record workspace for local diagram rend
 - pytest from the release series registered in `specs/methodology/external-references.md § External References [Name: pytest]`. The workspace check reports the required version and installation command if the installed version is unsuitable.
 
 ## Workflow
+
+### Check access to the project skills
+
+Check whether the current agent lists the skills in `specs/methodology/skills/registered-skills.md § Registered Skills`. Check the source of each discovered skill against this checkout, resolving any directory link. If native discovery is available and a skill is missing or comes from another checkout, identify the project-local files or links the agent needs. Preserve existing user configuration and report any conflict that needs the user's decision.
+
+Before creating a discovery file or link in a Git checkout, verify that its path is untracked and ignored, as `specs/methodology/scope/agent-agnostic.md § Agent Agnostic` requires. For an untracked path that Git would include, add an exact path entry to the checkout’s local exclude file and verify it with `git check-ignore`. If the required path is already tracked, report the conflict and use the skill instructions directly. Create the discovery files or links once their paths are ready.
+
+Verify native access from the registered skills’ source locations in the agent's skill list. If the agent shows names alone, report that their source is unverified and open this checkout's instructions directly. If discovery requires a restart, tell the user how to resume and verify it in the new session. Where native discovery is unavailable, open the registered instructions directly and explain how to invoke them by path. Report which access you verified and any remaining action alongside the workspace checks.
 
 ### Select the environment
 

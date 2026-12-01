@@ -1,13 +1,14 @@
 ## A Review's Effort
 
-A review's reasoning effort is the level the user chose ([`specs/AGENTS.md § Design, Refactor, Refine § Each Review's Model and Effort`](/specs/AGENTS.md#each-reviews-model-and-effort)). The level is applied in the way the agent in use can apply it. The builder offers only a level the agent in use can apply. Where the agent in use can apply none, the review runs as the agent allows. How a level is applied:
+A review's reasoning effort is the level the user chose ([`specs/AGENTS.md § Design, Refactor, Refine § Each Review's Model and Effort`](/specs/AGENTS.md#each-reviews-model-and-effort)). At launch, use the controls available for the model and effort the user chose. If the agent cannot honor the choice, describe the limitation and available settings before starting.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** How the agent applies a level, definition set up?
+**Conditions:** Can the requested settings be supplied?, Has the user accepted the available settings?
 
-| How the agent applies a level | definition set up? | Applied |
+| Can the requested settings be supplied? | Has the user accepted the available settings? | Launch |
 |---|---|---|
-| "as it starts a reviewer" | - | at the nearest level the agent offers, set as the reviewer starts |
-| "through a reviewer definition" | true | through the definition the agent was set up with for that level ([`specs/methodology/skills/setting-up-an-agent.md § Setting Up an Agent`](/specs/methodology/skills/setting-up-an-agent.md#setting-up-an-agent)) |
-| "through a reviewer definition" | false | as the agent allows, the agent's setting itself up offered to the user for the reviews after it, since a definition written now may load only once the agent restarts (`.ai/skills/configure-spec-of-record/`) |
-| "not at all" | - | as the agent allows |
+| true | - | Start with the requested settings. |
+| false | true | Start with the available settings the user accepted. |
+| false | false | Await the user's decision. |
+
+Record the launch settings as [`specs/methodology/working-files/main.md § Design Log Entry`](/specs/methodology/working-files/main.md#design-log-entry) specifies. Confirm an effective value only where the agent exposes it.
