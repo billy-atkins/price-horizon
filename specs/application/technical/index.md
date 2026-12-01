@@ -5,11 +5,12 @@
 
 | File | Description |
 |---|---|
-| `architecture.md` | A self-contained overview of the self-hosted deployment topology, the shared foundation, the layers, and the services, what else those services run beyond producing an answer, the diagrams of how they compose and the trust boundaries around them, where an answer's evidence comes from and is stored, the records an answer is made of, and how a question moves through them, and the Layer-to-Architecture Mapping, the seam to the product spec |
-| `stack.md` | What PriceHorizon is built with and relies on: each part's language, framework, build and test tools and code roots, and each database, cache, engine, vault and model server, with its purpose |
-| `environments.md` | Where PriceHorizon is built, tested and run, local development, continuous integration and a customer's installation, each with what differs from the stack, and the local tools and tasks an agent uses |
+| `architecture.md` | How the services and shared foundation fit together in a self-hosted installation, the trust boundaries they enforce, how evidence becomes a forecast and a layered answer, what else the services run, and how the product layers map to technical mechanisms |
+| `project-structure.md` | Where the application projects and tests belong, how the projects are packaged and run locally, how their contracts are verified, and which projects and tests cover each product domain |
+| `stack.md` | The languages, frameworks, build and test tools, code roots and shared technologies PriceHorizon uses, its HTTPS requirements, and the criteria and evidence for selecting releases |
+| `environments.md` | How local development, continuous integration and a customer's installation differ in infrastructure, dependencies and data, the local and CI tasks, and the evidence for environment releases and targeted test runs |
 | `data-model.md` | The full Core Data Model: the harmonized quantitative foundation, the vector database schema, reference and master data, pipeline and answer artifacts, and the audit log |
-| `model-registry.md` | The versioned, callable models and weighting rubrics every service calls into, the kinds of language-model call, and which of them a client may let a frontier model provider serve, and its open questions |
+| `model-registry.md` | The versioned models and weighting rubrics, the lead times forecast models support, how simulation intervals are calibrated, what each language-model call sends, which calls a client may route to a frontier provider, how their versions are recorded, and the registry's open questions |
 | `secrets-management.md` | The credential vault: where break-glass and every other credential live, what the vault provides for them, the scoped credential each service draws from it, and the adapter PriceHorizon reaches it through |
 | `glossary-and-grounding.md` | The governed business glossary and the effective-price definition it grounds |
 | `identity-and-access.md` | Federated business unit access and Acme AI's own platform admin access |

@@ -32,6 +32,8 @@ PriceHorizon resolves authenticated claims against current role and scope mappin
 
 [`§ Architecture Overview § Diagrams § Layer Composition`](#layer-composition) renders this composition. [`§ Architecture Overview § Diagrams § Orchestration State Machine`](#orchestration-state-machine) renders the shape of a question's path through it. Both are for a reader who wants the picture before the proof.
 
+The Web UI, Query Service, Materialization Service, Control Plane Service and Model Service run in separate application containers. Query and Materialization use the same Predict library in their own processes. Predict calls the Model Service inside the installation for versioned quantitative inference. Query also calls the Model Service during Simulate to evaluate positioning options with version-pinned share-response, volume and margin models, including when Query reuses a published forecast. Language-model calls use the model-call layer and its configured provider. The local Aspire host starts and connects the components. See [`specs/application/technical/project-structure.md § Project Structure`](/specs/application/technical/project-structure.md#project-structure) and [`specs/application/technical/project-structure.md § Project Structure § Contract Verification`](/specs/application/technical/project-structure.md#contract-verification).
+
 ### What Else These Services Run
 
 Producing an answer is what the layers do, but it is not all these services run.
@@ -83,6 +85,10 @@ flowchart TD
         CFG["Application-managed reference data<br/>and settings"]
     end
 
+    MODEL["Model Service<br/>versioned quantitative inference"]
+    PCN -->|"scheduled inference"| MODEL
+    PCL -->|"live inference"| MODEL
+    LOS -->|"candidate simulation"| MODEL
     DRILL["Drill-down: cross-cutting"]
 
     FOUND --> Materialization
@@ -94,7 +100,7 @@ flowchart TD
     DRILL -.- LOS
 ```
 
-**Caption:** The foundation, the layers, and the services this file describes. Predict computation appears in more than one service because it is one layer run on different cadences. Cadence is the axis on which layers and services differ. \
+**Caption:** The foundation, the layers, and the services this file describes. Predict computation appears in more than one service because it is one layer run on different cadences. Scheduled and live Predict computations use the Model Service. Simulate also uses it when Query evaluates options against a published forecast. \
 **Sources:**
   - [`specs/application/technical/control-plane-service/control-plane.md § Control Plane`](/specs/application/technical/control-plane-service/control-plane.md#control-plane)
   - [`specs/application/technical/data-model.md § Core Data Model § Harmonized quantitative foundation`](/specs/application/technical/data-model.md#harmonized-quantitative-foundation)
@@ -105,6 +111,7 @@ flowchart TD
   - [`specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization`](/specs/application/technical/materialization-service/forecast-materialization.md#forecast-materialization)
   - [`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry)
   - [`specs/application/technical/predict-computation.md § Predict Computation`](/specs/application/technical/predict-computation.md#predict-computation)
+  - [`specs/application/technical/project-structure.md § Project Structure`](/specs/application/technical/project-structure.md#project-structure)
   - [`specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval`](/specs/application/technical/query-service/intent-and-retrieval.md#parallel-evidence-retrieval)
   - [`specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source`](/specs/application/technical/query-service/intent-and-retrieval.md#forecast-source)
   - [`specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer)`](/specs/application/technical/query-service/layered-output-synthesis.md#layered-output-synthesis-producing-the-answer)
@@ -138,6 +145,7 @@ flowchart TD
             QS["Query service"]
             MS["Materialization service"]
             CP["Control plane service"]
+            QUANT["Model Service"]
             SDB[("Structured database")]
             VDB[("Vector database<br/>one namespace per business unit")]
         end
@@ -150,6 +158,8 @@ flowchart TD
     MAP -->|"mapped Platform admin role"| CHECK
     VAULT -.->|"emergency identity during IdP outage"| CHECK
     CHECK --> SUPPORT
+    QS -->|"live prediction and simulation"| QUANT
+    MS -->|"scheduled inference"| QUANT
     VAULT --> QS
     VAULT --> MS
     VAULT --> CP
@@ -168,6 +178,7 @@ flowchart TD
   - [`specs/application/technical/identity-and-access.md § Business unit access, federated`](/specs/application/technical/identity-and-access.md#business-unit-access-federated)
   - [`specs/application/technical/identity-and-access.md § Platform admin access`](/specs/application/technical/identity-and-access.md#platform-admin-access)
   - [`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry)
+  - [`specs/application/technical/project-structure.md § Project Structure`](/specs/application/technical/project-structure.md#project-structure)
   - [`specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling`](/specs/application/technical/query-service/intent-and-retrieval.md#intent-parsing-and-decoupling)
   - [`specs/application/technical/secrets-management.md § Secrets management`](/specs/application/technical/secrets-management.md#secrets-management)
   - [`§ Architecture Overview`](#architecture-overview)
