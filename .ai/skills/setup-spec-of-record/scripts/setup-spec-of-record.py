@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / ".ai" / "skills" / "lib"))
 
 
 # @canon-spec specs/methodology/external-references.md § External References
-PYTEST_SERIES = "9.0"
+PYTEST_SERIES = "9.2"
 
 
 def command_line(args):

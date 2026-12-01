@@ -99,8 +99,8 @@
 
   - **Name:** pytest \
     **Title:** pytest, the pytest-dev team \
-    **Version:** 9.0 \
-    **URL:** `https://docs.pytest.org/en/9.0.x/` \
+    **Version:** 9.2 \
+    **URL:** `https://docs.pytest.org/en/9.2.x/` \
     **Access:** free \
     **Relation:** adopts \
     **Covers:** how a test is found, named, marked, selected, given what it needs and run, what runs before and after a test and a run, where a run writes, and the writing of a run's report
