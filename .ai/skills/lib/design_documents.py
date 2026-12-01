@@ -46,7 +46,7 @@ import constructs
 import layout
 import reading
 import record_types
-from spec_text import REGISTRY, canon_texts, lineages, parse_citation, md_files, read, registry, scope_paths, sections, skill_dirs, spec_texts
+from spec_text import OWNED_CHECK_TABLES, section_at_level, REGISTRY, canon_texts, lineages, parse_citation, md_files, read, registry, scope_paths, sections, skill_dirs, spec_texts
 from spec_text import NO_WINDOW, background_worker, CommitTree, fixtures_of, indexed, strip_fences, tracked
 from spec_text import FIXTURE, FIXTURES, TESTS as TEST_FOLDER, OPERATIVE, durable_kind
 from spec_text import resolve as resolve_citation
@@ -6214,16 +6214,23 @@ ENFORCING_COLUMNS = ("Section", "Enforces")
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
-def table_enforced(root, files):
+def table_enforced(root, files, missing=None):
     """-> the sections the tables of checks enforce of each registered skill whose entry script is among a script's
-    files: each citation in a Section or an Enforces column of a table headed first by Check in the skill's own
-    file."""
+    files: each citation in a Section or an Enforces column of a table headed first by Check in the skill's
+    assigned methodology table or its own file."""
     out = set()
     for skill in skill_dirs(Path(root)):
         if not suite_covers_path(files, ".ai/skills/%s/scripts/%s.py" % (skill, skill)):
             continue
-        own = Path(root) / ".ai/skills" / skill / "SKILL.md"
-        lines = read(own).replace("\r\n", "\n").split("\n") if own.is_file() else []
+        if skill in OWNED_CHECK_TABLES:
+            path, title = OWNED_CHECK_TABLES[skill]
+            source = Path(root) / path
+            body = section_at_level(read(source), title) if source.is_file() else None
+        else:
+            source = Path(root) / ".ai/skills" / skill / "SKILL.md"
+            body = read(source) if source.is_file() else None
+        lines = (body or "").splitlines()
+        has_rows = False
         for i, line in enumerate(lines):
             cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.startswith("| Check |") else []
             columns = [k for k, c in enumerate(cells) if c in ENFORCING_COLUMNS]
@@ -6231,7 +6238,15 @@ def table_enforced(root, files):
                 if not row.startswith("|"):
                     break
                 values = [c.strip() for c in row.strip().strip("|").split("|")]
-                out |= {m.group(1) for k in columns if k < len(values) for m in re.finditer(r"`([^`]+ § [^`]+)`", values[k])}
+                has_rows = True
+                for k in columns:
+                    for citation in re.findall(r"`([^`]+)`", values[k] if k < len(values) else ""):
+                        path, target, selector = parse_citation(citation, source.relative_to(root).as_posix())
+                        if target:
+                            place = f"{path} § {target}"
+                            out.add(f"{place} [{selector}]" if selector else place)
+        if skill in OWNED_CHECK_TABLES and not has_rows and missing is not None:
+            missing.append(f"{source.relative_to(root).as_posix()} has no populated {title} table")
     return out
 
 
@@ -6272,13 +6287,16 @@ def coverage_problems(root, one, rows, records):
                  "named %s at its top level with a row to each action opening with its flag, so its actions cannot be read"
                  % (where, TEST_ACTIONS, one["actions_in"] or "none", TEST_ACTIONS_NAME))]
     checks = held_by_script(one["files"], records)
-    sections = sorted(p for p in check_units(root, one["files"], table_enforced(root, one["files"])) if p not in records)
+    missing = []
+    enforced = table_enforced(root, one["files"], missing)
+    sections = sorted(p for p in check_units(root, one["files"], enforced) if p not in records)
     mine = [r for r in rows if r["file"].startswith(one["folder"] + "/")]
 
     def what(name):
         return "action" if name in actions else "section" if name in sections else "Script Check"
     out = [(TEST_HELD_RULE, "the %s %s of %s is held by no test where it %s" % (what(name), name, one["script"], way))
            for name, way in held_both_ways(actions + checks + sections, mine)]
+    out.extend((TEST_HELD_RULE, message) for message in missing)
     for r in mine:
         out += [(TEST_HELD_RULE, "%s names the action %s, which its script does not state" % (r["test"], a)) for a in r["actions"] if a not in actions]
         out += [(TEST_HELD_RULE, "%s cites the section %s, which no check unit of its script cites" % (r["test"], c) if " § " in c else
@@ -6645,8 +6663,12 @@ def show_test_coverage(value):
     for script, files, actions_in, mine, suite in scripts:
         actions = stated_actions(root, actions_in) if actions_in else None
         checks = held_by_script(files, records)
-        sections = sorted(p for p in check_units(root, files, table_enforced(root, files)) if p not in records)
+        missing = []
+        enforced = table_enforced(root, files, missing)
+        sections = sorted(p for p in check_units(root, files, enforced) if p not in records)
         print("%s: %s, %d test%s" % (script, "a set of tests" if suite else "no tests", len(mine), "" if len(mine) == 1 else "s"))
+        for message in missing:
+            print(f"  {message}")
         if actions is None:
             print("  its actions cannot be read: %s states none in the form of %s" % (actions_in or "no file", TEST_ACTIONS_NAME))
         for name, way in held_both_ways((actions or []) + checks + sections, mine):

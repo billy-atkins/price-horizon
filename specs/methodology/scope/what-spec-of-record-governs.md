@@ -34,7 +34,9 @@ specs/
 │   ├── architecture.md
 │   ├── acceptance-scenarios.md
 │   ├── autopilot.md
+│   ├── audit-script-checks.md
 │   ├── checks.md
+│   ├── code-reading-checks.md
 │   ├── code.md
 │   ├── design-workflow/
 │   ├── examples/

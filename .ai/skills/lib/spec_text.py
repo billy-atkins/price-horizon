@@ -273,6 +273,17 @@ def headings(text):
     return [(h.level, h.title) for h in reading.headings(text)]
 
 
+def section_at_level(text, title, level=2):
+    """Read the named heading at its required level, including its subsections."""
+    lines = text.split("\n")
+    headings = [h for h in reading.headings(text) if h.level <= level]
+    for index, heading in enumerate(headings):
+        if heading.level == level and heading.title == title:
+            end = headings[index + 1].line - 1 if index + 1 < len(headings) else len(lines)
+            return "\n" + "\n".join(lines[heading.line:end]) + ("\n" if end < len(lines) else "")
+    return None
+
+
 def sections(text):
     """-> {lineage: (heading_line, end_line)}, 0-based, over raw lines.
 
@@ -319,6 +330,15 @@ def lineages(text):
 # is outside audit-specs, which audits every kind but code.
 SCOPE_HOME = "scope/what-spec-of-record-governs.md § What Spec of Record Governs"
 
+
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
+READING_CHECKS = "specs/methodology/semantic-check-methods/main.md"
+CODE_READING_CHECKS = "specs/methodology/code-reading-checks.md"
+# Each skill is responsible only for its own methodology table.
+OWNED_CHECK_TABLES = {
+    "audit-specs": ("specs/methodology/audit-script-checks.md", "Audit Script Checks"),
+    "verify-spec-implementation": (CODE_READING_CHECKS, "Code Reading Checks"),
+}
 
 REGISTRY = "specs/methodology/skills/registered-skills.md"
 
@@ -646,6 +666,6 @@ def test_annotations(text):
 
 def check_named(citation):
     """-> the place a citation names for a check: the Name of the check's record it names, a record kept by its Name
-    alone, or the section it cites, the one a skill's table enforces for a check not yet in a record."""
+    alone, or the section it cites, the one its table entry enforces for a check without a record."""
     named = CHECK_NAMED.search(citation)
     return named.group(1).strip() if named else citation.strip()

@@ -27,7 +27,7 @@ from record_types import (
     _indent, construct_keys, declared_types, derive, nested_lines, opens_key, parse_records, part_citation, read_block, read_fact,
     is_form_template, read_for_records, record_citation, row_citation, type_of, value_of)
 from spec_text import (
-    REGISTRY, REGISTRY_RULE, SCOPE_HOME, headings, indexed, lineages, md_files, methodology_files, parse_citation, read, registry, resolve, scope_paths,
+    CODE_READING_CHECKS, READING_CHECKS, section_at_level, REGISTRY, REGISTRY_RULE, SCOPE_HOME, headings, indexed, lineages, md_files, methodology_files, parse_citation, read, registry, resolve, scope_paths,
     sections, skill_dirs, strip_fences)
 
 
@@ -54,12 +54,10 @@ ABBREVIATION_RULE = "glossary/using-an-abbreviation.md § Using an Abbreviation"
 RECORDED_ABBREVIATION = re.compile(r"\(abbreviated ([^)]*)\)")
 # the text a diagram shows its reader: a node's label, an edge's label, a quoted string
 DIAGRAM_LABEL = re.compile(r'\[[^\]]*\]|\([^)]*\)|\{[^}]*\}|"[^"]*"|\|[^|]*\|')
-AUDIT_SKILL = ".ai/skills/audit-specs/SKILL.md"
-CODE_CHECKS = ".ai/skills/verify-spec-implementation/SKILL.md"  # names the check enforcing each section of the canon's rules for code
 COVERAGE_RULE = "scope/rules-and-skills.md § Rules and Skills"
-# The table in the audit skill naming the audit reading each section stating rules:
+# The methodology table naming the audit reading each section stating rules:
 # (section heading, the column naming the sections)
-COVERAGE_TABLES = (("The audits", "Enforces"),)
+COVERAGE_TABLES = (("Specification Reading Checks", "Enforces"),)
 # the records naming each section stating operating rules, and where they stand
 LEDGER = "specs/methodology/scope/rules-and-skills.md"
 SKIPPED_STEP_HOME = LEDGER + " § Rules and Skills § Skipped Step"
@@ -1213,22 +1211,10 @@ def in_place(root, path):
     return root / path
 
 
-def level2_section(text, title):
-    """-> the body of the level-2 section titled `title`, from the end of its heading's line to the next level-2
-    heading, the headings as the one reading gives them, or None."""
-    lines = text.split("\n")
-    twos = [h for h in reading.headings(text) if h.level == 2]
-    for n, h in enumerate(twos):
-        if h.title == title:
-            last = n + 1 == len(twos)
-            return "\n" + "\n".join(lines[h.line:len(lines) if last else twos[n + 1].line - 1]) + ("" if last else "\n")
-    return None
-
-
-def first_table(text, title, column=None):
-    """-> (header cells, rows of cells) of the first table in the level-2 section titled
+def first_table(text, title, column=None, level=2):
+    """-> (header cells, rows of cells) of the first table in the section at the given level titled
     `title` whose header holds `column`, or of its first table where no column is given; or None."""
-    body = level2_section(text, title)
+    body = section_at_level(text, title, level)
     if body is None:
         return None
     cells = lambda l: [c.strip() for c in l.strip().strip("|").split("|")]
@@ -1253,7 +1239,7 @@ def workflow_citations(root):
     for n in registry(root)[0]:
         d = root / ".ai/skills" / n
         for f in [d / "SKILL.md"] + sorted((d / "references").glob("*.md")):
-            body = level2_section(strip_fences(read(f)), "Workflow") if f.exists() else None
+            body = section_at_level(strip_fences(read(f)), "Workflow") if f.exists() else None
             first = re.search(r'^(?:### |\*\*)', body or "", re.M)
             for m in CITATION.finditer(body[first.start():] if first else ""):
                 path, _, target = m.group(1).partition(" § ")
@@ -1265,27 +1251,27 @@ def workflow_citations(root):
 # @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills
 def coverage_findings(scope):
     """Every section of the specs' entry point and of the methodology's files, its overview aside, is
-    named, itself or through a section it sits under, in the column naming the sections in the audit
-    skill's coverage table, or in the Sections of a Skipped Step record beside the
-    record type's declaration, or, for a section of the canon's rules for code, in the verify skill's table of checks;
+    named, itself or through a section it sits under, in the column naming the sections in the methodology's
+    specification reading table, or in the Sections of a Skipped Step record beside the
+    record type's declaration, or, for a section of the canon's rules for code, in the methodology's code reading table;
     or is named by a record section of checks standing directly under it, which names no section under
     that one; and each section stating operating rules is cited, itself or through a section it
     sits under, by a step of a registered skill's Workflow, which is where its step is found. A record
     section of checks holds records and no rule, so none is reported."""
     root = scope.root
-    sk = in_place(root, AUDIT_SKILL)
+    sk = in_place(root, READING_CHECKS)
     if not sk.exists():
-        return [(COVERAGE_RULE, AUDIT_SKILL, 0, "the audit skill is missing, so no rule's check is named")]
+        return [(COVERAGE_RULE, READING_CHECKS, 0, "the specification reading checks are missing, so no rule's check is named")]
     text, named, operating, found = read(sk), set(), set(), []
     for title, column in COVERAGE_TABLES:
-        table = first_table(text, title, column)
+        table = first_table(text, title, column, level=3)
         if table is None:
-            found.append((COVERAGE_RULE, AUDIT_SKILL, 0, f"no {column} column in a table under ## {title}"))
+            found.append((COVERAGE_RULE, READING_CHECKS, 0, f"no {column} column in a table under {title}"))
             continue
         k = table[0].index(column)
         for row in table[1]:
             for m in CITATION.finditer(row[k] if k < len(row) else ""):
-                path, _, target = m.group(1).partition(" § ")
+                path, target = resolve(m.group(1), READING_CHECKS)
                 if target:
                     named.add((path.strip(), target.strip()))
     # each section a Skipped Step's Sections names states operating rules
@@ -1298,25 +1284,25 @@ def coverage_findings(scope):
         for rec in parse_records(ledger, lin, type_of(lin.split(" § ")[-1], LEDGER)["section_fields"])[0]:
             for key, value, _ in rec:
                 for m in CITATION.finditer(str(value) if key == "Sections" else ""):
-                    path, _, target = m.group(1).partition(" § ")
+                    path, target = resolve(m.group(1), LEDGER)
                     if target:
                         named.add((path.strip(), target.strip()))
                         operating.add((path.strip(), target.strip()))
     # a section of the canon's rules for code is named by the check on code
-    checks = in_place(root, CODE_CHECKS)
-    table = first_table(read(checks), "The checks", "Enforces") if checks.exists() else None
+    checks = in_place(root, CODE_READING_CHECKS)
+    table = first_table(read(checks), "Code Reading Checks", "Enforces") if checks.exists() else None
     if table is None:
-        found.append((COVERAGE_RULE, CODE_CHECKS, 0, "no table of the code's checks, so no rule for code is named"))
+        found.append((COVERAGE_RULE, CODE_READING_CHECKS, 0, "no table of the code's checks, so no rule for code is named"))
     for row in table[1] if table else []:
         k = table[0].index("Enforces")
         for m in CITATION.finditer(row[k] if k < len(row) else ""):
-            path, _, target = m.group(1).partition(" § ")
-            if target and path.strip() == "specs/methodology/code.md":
+            path, target = resolve(m.group(1), CODE_READING_CHECKS)
+            if target:
                 named.add((path.strip(), target.strip()))
     cited = workflow_citations(root)
     for path, target in sorted(operating):
         if path in scope.known and not any(p == path and (s == target or target.startswith(s + " § ")) for p, s in cited):
-            found.append((COVERAGE_RULE, AUDIT_SKILL, 0,
+            found.append((COVERAGE_RULE, READING_CHECKS, 0,
                           f"no registered skill's Workflow step cites the section stating operating rules {path} § {target}"))
     for f in [root / SPECS_AGENTS, root / SPECS_MAIN] + methodology_files(root):
         rel = f.relative_to(root).as_posix()
@@ -1488,7 +1474,7 @@ RHYTHM_SENTENCES, RHYTHM_MEAN, RHYTHM_SHORT = 3, 30, 15
 def clear_prose(root):
     """-> the text of the Clear Prose section, or "" where it is missing."""
     f = in_place(root, CLEAR_PROSE_FILE)
-    return (level2_section(read(f), "Clear Prose") or "") if f.exists() else ""
+    return (section_at_level(read(f), "Clear Prose") or "") if f.exists() else ""
 
 
 # @canon-spec specs/methodology/spec-style/clear-prose.md § Clear Prose
@@ -2087,7 +2073,7 @@ def scope_findings(scope):
     if not scope.exists():
         return found
     text = read(scope)
-    rows = re.findall(r'^\|\s*([A-Z][^|]*?)\s*\|[^|]*\|([^|]*)\|', level2_section(text, "What Spec of Record Governs") or "", re.M)
+    rows = re.findall(r'^\|\s*([A-Z][^|]*?)\s*\|[^|]*\|([^|]*)\|', section_at_level(text, "What Spec of Record Governs") or "", re.M)
     rows = [(k, named) for k, named in rows if k != "Kind"]
     kinds = {k for k, _ in rows}
     if kinds != SCOPE_KINDS:
@@ -2164,7 +2150,7 @@ def skill_findings(scope):
             found.append((AUTHORING, rel, 1, "front matter description is longer than 1024 characters"))
         if len(n) > 64:
             found.append((AUTHORING, rel, 1, f"skill name is longer than 64 characters: {n}"))
-        if level2_section(strip_fences(read((d / "SKILL.md"))), "Workflow") is None:
+        if section_at_level(strip_fences(read((d / "SKILL.md"))), "Workflow") is None:
             found.append((AUTHORING, rel, 0, "SKILL.md has no ## Workflow section"))
         if (d / "scripts").is_dir() and not (d / "scripts" / (n + ".py")).exists():
             found.append((AUTHORING, f".ai/skills/{n}/scripts", 0, f"no entry-point script named {n}.py"))
