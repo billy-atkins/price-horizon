@@ -646,7 +646,7 @@
       ```
 
   - **Fixture:** audit-report-finding-nothing \
-    **Holds:** the report of a specs audit of the design ferry-times-in-the-guide, read at version 1.0.1, holding no finding: its Reads the guide, and a Settlement ended by its own settling, naming no earlier report \
+    **Holds:** the report of a specs audit of the design ferry-times-in-the-guide, read at version 1.0.1, holding no finding: its Reads the guide and its audit run's report, and a Settlement ended by its own settling, naming no earlier report \
     **Snippet:**
 
       ```markdown
@@ -660,6 +660,7 @@
       **Design Version:** 1.0.1 \
       **Reads:**
         - `docs/guide.md`
+        - `.ai/tmp/audit-specs/ferry-guide-2026-01-01.md`
 
       ## Settlement
 
@@ -669,7 +670,7 @@
       ```
 
   - **Fixture:** audit-report-holding-a-stale-stamp \
-    **Holds:** the report of a specs audit of the design ferry-times-in-the-guide, read at version 1.0.1, holding no finding: its Reads the guide, and a Settlement whose Validated holds a stamp of a hash taken over no text it holds, ended by its own settling, naming no earlier report \
+    **Holds:** the report of a specs audit of the design ferry-times-in-the-guide, read at version 1.0.1, holding no finding: its Reads the guide and its audit run's report, and a Settlement whose Validated holds a stamp of a hash taken over no text it holds, ended by its own settling, naming no earlier report \
     **Snippet:**
 
       ```markdown
@@ -683,6 +684,7 @@
       **Design Version:** 1.0.1 \
       **Reads:**
         - `docs/guide.md`
+        - `.ai/tmp/audit-specs/ferry-guide-2026-01-01.md`
 
       ## Settlement
 
@@ -693,7 +695,7 @@
       ```
 
   - **Fixture:** audit-report-stamped-ending-otherwise \
-    **Holds:** the report of a specs audit of the design ferry-times-in-the-guide, read at version 1.0.1, holding no finding: its Reads the guide, and a Settlement whose Validated holds a stamp, its Ending a coffee break, naming no earlier report \
+    **Holds:** the report of a specs audit of the design ferry-times-in-the-guide, read at version 1.0.1, holding no finding: its Reads the guide and its audit run's report, and a Settlement whose Validated holds a stamp, its Ending a coffee break, naming no earlier report \
     **Snippet:**
 
       ```markdown
@@ -707,6 +709,7 @@
       **Design Version:** 1.0.1 \
       **Reads:**
         - `docs/guide.md`
+        - `.ai/tmp/audit-specs/ferry-guide-2026-01-01.md`
 
       ## Settlement
 

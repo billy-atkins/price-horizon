@@ -4116,3 +4116,538 @@
           **Cause:** times-by-season \
           **How Settled:** The Objective was revised to give each season's first and last crossing.
       ```
+
+  - **Fixture:** review-taken-up-keeping-a-review-observation \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw and one a review observation of the quay cafe's hours, the reviewer's one Search by meaning, one Cause revising the design's step, a Settlement keeping the flaw on the builder's authority, and a Settlement sifting the review observation kept, its Kept As naming the design's observation cafe-hours-stale \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-last-crossing-in-winter \
+          **Verdict:** implementation flaw \
+          **Decision:** the times the section gives \
+          **Affected Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The step's Objective gives one first and one last crossing, and the ferry keeps other hours in winter. \
+          **Evidence:**
+            - **Description:** The section names one quay and no season. \
+              **Places:**
+                - `docs/guide.md § The Ferry`
+
+          **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
+          **Possible Fix:**
+            - **Kind:** revision \
+              **Delivers:** An Objective giving the first and the last crossing of each season.
+
+        - **Finding:** reviewer-1-quay-cafe-hours \
+          **Verdict:** review observation \
+          **Description:** The guide gives the quay cafe's hours in a section the design does not touch, and they read as last summer's. \
+          **Rationale:** A visitor waiting for the last crossing may find the cafe shut.
+
+      ## Searches
+
+      **Records:**
+        - **Search:** reviewer-1-winter-hours \
+          **For:** every place giving the hours the ferry keeps in winter \
+          **Goals:**
+            - none
+
+          **Kind:** meaning \
+          **Query:** In winter the ferry makes fewer crossings than in summer. \
+          **Ranking Part:** 1 to 20 \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+      ## Hand-back
+
+      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
+      - Findings: 3793e240e7c6ec410364e17a2550b7c20ad52fe1f7d85c54a8a582763559ad37
+      - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
+
+      ## Causes
+
+      **Records:**
+        - **Cause:** times-by-season \
+          **Decision:** the times the section gives \
+          **Misses:**
+            - **Miss:** winter-hours-not-read \
+              **Kind:** place not read \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Reads:**
+                - `docs/guide.md § The Ferry`
+
+          **Proposed Change:**
+            - **Kind:** revision \
+              **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
+              **Places:**
+                - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
+                  **Order:** primary \
+                  **Settles:**
+                    - reviewer-1-last-crossing-in-winter
+
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+
+      **Settling Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Settlements:**
+        - **Settlement:** times-by-season-kept \
+          **Settled Findings:**
+            - reviewer-1-last-crossing-in-winter
+
+          **Verdict:** implementation flaw \
+          **Required By:** the goals \
+          **Justifying Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Assessment:** The guide says when the ferry runs only where it gives each season's hours. \
+          **Order:** primary \
+          **Fix Authority:** the builder's \
+          **Cause:** times-by-season \
+          **How Settled:** The Objective was revised to give each season's first and last crossing.
+
+        - **Settlement:** cafe-hours-sifted \
+          **Settled Findings:**
+            - reviewer-1-quay-cafe-hours
+
+          **Verdict:** review observation \
+          **Required By:** nothing \
+          **Assessment:** The cafe's hours lie outside the design, and a visitor reading them stale is worth the user's knowing. \
+          **Order:** primary \
+          **Sift:** kept \
+          **Kept As:**
+            - cafe-hours-stale
+
+          **How Settled:** Kept in the design's Observations, its triage the user's.
+      ```
+
+  - **Fixture:** settlement-passing-the-observation-over \
+    **Holds:** the Settlement part of a review's report holding a review observation of the quay cafe's hours: the flaw kept on the builder's authority, and the review observation sifted passed over, holding no Kept As and no Fix Authority \
+    **Snippet:**
+
+      ```markdown
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+
+      **Settling Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Settlements:**
+        - **Settlement:** times-by-season-kept \
+          **Settled Findings:**
+            - reviewer-1-last-crossing-in-winter
+
+          **Verdict:** implementation flaw \
+          **Required By:** the goals \
+          **Justifying Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Assessment:** The guide says when the ferry runs only where it gives each season's hours. \
+          **Order:** primary \
+          **Fix Authority:** the builder's \
+          **Cause:** times-by-season \
+          **How Settled:** The Objective was revised to give each season's first and last crossing.
+
+        - **Settlement:** cafe-hours-sifted \
+          **Settled Findings:**
+            - reviewer-1-quay-cafe-hours
+
+          **Verdict:** review observation \
+          **Required By:** nothing \
+          **Assessment:** The cafe posts its own hours at the quay, so the guide's leave no visitor waiting. \
+          **Order:** primary \
+          **Sift:** passed over \
+          **How Settled:** Passed over, written nowhere.
+      ```
+
+  - **Fixture:** settlement-sifting-no-observation \
+    **Holds:** the Settlement part of a review's report holding a review observation of the quay cafe's hours: the flaw kept on the builder's authority, and the review observation settled holding no Sift \
+    **Snippet:**
+
+      ```markdown
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+
+      **Settling Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Settlements:**
+        - **Settlement:** times-by-season-kept \
+          **Settled Findings:**
+            - reviewer-1-last-crossing-in-winter
+
+          **Verdict:** implementation flaw \
+          **Required By:** the goals \
+          **Justifying Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Assessment:** The guide says when the ferry runs only where it gives each season's hours. \
+          **Order:** primary \
+          **Fix Authority:** the builder's \
+          **Cause:** times-by-season \
+          **How Settled:** The Objective was revised to give each season's first and last crossing.
+
+        - **Settlement:** cafe-hours-sifted \
+          **Settled Findings:**
+            - reviewer-1-quay-cafe-hours
+
+          **Verdict:** review observation \
+          **Required By:** nothing \
+          **Assessment:** The cafe's hours lie outside the design. \
+          **Order:** primary \
+          **How Settled:** Left with the report.
+      ```
+
+  - **Fixture:** settlement-sifting-the-observation-on-an-authority \
+    **Holds:** the Settlement part of a review's report holding a review observation of the quay cafe's hours: the flaw kept on the builder's authority, and the review observation sifted passed over, holding a Fix Authority though no Finding it settles bears its writer's mark \
+    **Snippet:**
+
+      ```markdown
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+
+      **Settling Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Settlements:**
+        - **Settlement:** times-by-season-kept \
+          **Settled Findings:**
+            - reviewer-1-last-crossing-in-winter
+
+          **Verdict:** implementation flaw \
+          **Required By:** the goals \
+          **Justifying Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Assessment:** The guide says when the ferry runs only where it gives each season's hours. \
+          **Order:** primary \
+          **Fix Authority:** the builder's \
+          **Cause:** times-by-season \
+          **How Settled:** The Objective was revised to give each season's first and last crossing.
+
+        - **Settlement:** cafe-hours-sifted \
+          **Settled Findings:**
+            - reviewer-1-quay-cafe-hours
+
+          **Verdict:** review observation \
+          **Required By:** nothing \
+          **Assessment:** The cafe posts its own hours at the quay, so the guide's leave no visitor waiting. \
+          **Order:** primary \
+          **Fix Authority:** the builder's \
+          **Sift:** passed over \
+          **How Settled:** Passed over, written nowhere.
+      ```
+
+  - **Fixture:** settlement-keeping-the-observation-as-no-record \
+    **Holds:** the Settlement part of a review's report holding a review observation of the quay cafe's hours: the flaw kept on the builder's authority, and the review observation sifted kept, its Kept As naming cafe-hours-unnoted, a record the design's Observations do not hold \
+    **Snippet:**
+
+      ```markdown
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+
+      **Settling Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Settlements:**
+        - **Settlement:** times-by-season-kept \
+          **Settled Findings:**
+            - reviewer-1-last-crossing-in-winter
+
+          **Verdict:** implementation flaw \
+          **Required By:** the goals \
+          **Justifying Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Assessment:** The guide says when the ferry runs only where it gives each season's hours. \
+          **Order:** primary \
+          **Fix Authority:** the builder's \
+          **Cause:** times-by-season \
+          **How Settled:** The Objective was revised to give each season's first and last crossing.
+
+        - **Settlement:** cafe-hours-sifted \
+          **Settled Findings:**
+            - reviewer-1-quay-cafe-hours
+
+          **Verdict:** review observation \
+          **Required By:** nothing \
+          **Assessment:** The cafe's hours lie outside the design, and a visitor reading them stale is worth the user's knowing. \
+          **Order:** primary \
+          **Sift:** kept \
+          **Kept As:**
+            - cafe-hours-unnoted
+
+          **How Settled:** Kept in the design's Observations, its triage the user's.
+      ```
+
+  - **Fixture:** settlement-departing-to-an-observation-on-the-builders-authority \
+    **Holds:** the Settlement part of a review's report holding a review observation of the quay cafe's hours: the flaw its writer marked an implementation flaw settled as a review observation, its departure reasoned, sifted passed over on the builder's authority, and the review observation sifted passed over \
+    **Snippet:**
+
+      ```markdown
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+
+      **Settling Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Settlements:**
+        - **Settlement:** times-by-season-kept \
+          **Settled Findings:**
+            - reviewer-1-last-crossing-in-winter
+
+          **Verdict:** review observation \
+          **Required By:** nothing \
+          **Assessment:** The guide's section gives the winter hours already, beyond the design's step. \
+          **Order:** primary \
+          **Fix Authority:** the builder's \
+          **Sift:** passed over \
+          **Departure Reason:** The winter hours stand in the section as it is, so the step misses nothing a visitor reads. \
+          **How Settled:** Passed over, written nowhere.
+
+        - **Settlement:** cafe-hours-sifted \
+          **Settled Findings:**
+            - reviewer-1-quay-cafe-hours
+
+          **Verdict:** review observation \
+          **Required By:** nothing \
+          **Assessment:** The cafe posts its own hours at the quay, so the guide's leave no visitor waiting. \
+          **Order:** primary \
+          **Sift:** passed over \
+          **How Settled:** Passed over, written nowhere.
+      ```
+
+  - **Fixture:** observations-keeping-the-cafe-hours \
+    **Holds:** the Observations section of the design ferry-times-in-the-guide: cafe-hours-stale, kept from the review observation reviewer-1-quay-cafe-hours of its first adversarial review, its triage open; and fares-unlisted, noticed outside a check as its plan-change entry stood last, which the user ignored \
+    **Snippet:**
+
+      ```markdown
+      ## Observations
+
+      **Records:**
+        - **Name:** cafe-hours-stale \
+          **Source:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-quay-cafe-hours]` \
+          **Description:** The guide's section on the quay cafe gives last summer's hours, and this design changes only the ferry's. \
+          **Recommended Triage:** handed on \
+          **Recommendation Reason:** It is a change of its own outside the ferry's times, so a follow-up carries it.
+
+        - **Name:** fares-unlisted \
+          **Source:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Log Entries [Entry: plan-change-1]` \
+          **Description:** The guide gives no fare for the crossing. \
+          **Recommended Triage:** ignored \
+          **Recommendation Reason:** The ferry's office posts the fares, and the guide never gave them. \
+          **Triage:** ignored \
+          **User's Words:** "Leave the fares out."
+      ```
+
+  - **Fixture:** observations-out-of-their-form \
+    **Holds:** the Observations section of the design ferry-times-in-the-guide holding four records out of their form: one holding no Recommendation Reason, one handed on with neither its Route nor the user's words, one whose Recommended Triage is no triage, and one whose Source names a Finding no report in the design's folder holds \
+    **Snippet:**
+
+      ```markdown
+      ## Observations
+
+      **Records:**
+        - **Name:** cafe-hours-stale \
+          **Source:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Log Entries [Entry: plan-change-1]` \
+          **Description:** The guide's section on the quay cafe gives last summer's hours. \
+          **Recommended Triage:** handed on
+
+        - **Name:** fares-unlisted \
+          **Source:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Log Entries [Entry: plan-change-1]` \
+          **Description:** The guide gives no fare for the crossing. \
+          **Recommended Triage:** handed on \
+          **Recommendation Reason:** The fares are a change of their own. \
+          **Triage:** handed on
+
+        - **Name:** quay-renamed \
+          **Source:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Log Entries [Entry: plan-change-1]` \
+          **Description:** The guide still calls the quay by its old name. \
+          **Recommended Triage:** fixed at once \
+          **Recommendation Reason:** It is one word.
+
+        - **Name:** gull-warning \
+          **Source:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-gulls]` \
+          **Description:** The guide gives no warning of the gulls on the quay. \
+          **Recommended Triage:** ignored \
+          **Recommendation Reason:** The gulls are no part of a crossing.
+      ```
+
+  - **Fixture:** audit-run-noticing-the-cafe-hours \
+    **Holds:** the report a specs audit run wrote of the guide, its Review Observations part holding one record in a Finding's form: the quay cafe's hours read as stale \
+    **Snippet:**
+
+      ```markdown
+      # Audit Report: docs/guide.md
+
+      ## Findings
+
+      none
+
+      ## Review Observations
+
+      **Records:**
+        - **Finding:** cafe-hours-stale \
+          **Verdict:** review observation \
+          **Description:** The guide gives the quay cafe's hours as last summer's. \
+          **Rationale:** A visitor waiting for the last crossing may find the cafe shut.
+      ```
+
+  - **Fixture:** audit-run-noticing-nothing \
+    **Holds:** the report a specs audit run wrote of the guide, its Review Observations part holding `none` \
+    **Snippet:**
+
+      ```markdown
+      # Audit Report: docs/guide.md
+
+      ## Findings
+
+      none
+
+      ## Review Observations
+
+      none
+      ```
+
+  - **Fixture:** audit-run-writing-its-observations-as-notes \
+    **Holds:** the report a specs audit run wrote of the guide, its observations written as prose under another heading, so it holds no Review Observations part \
+    **Snippet:**
+
+      ```markdown
+      # Audit Report: docs/guide.md
+
+      ## Findings
+
+      none
+
+      ## Other Notes
+
+      The quay cafe's hours read as last summer's.
+      ```
+
+  - **Fixture:** audit-run-writing-its-observations-as-prose \
+    **Holds:** the report a specs audit run wrote of the guide, its Review Observations part holding prose, neither `none` nor records \
+    **Snippet:**
+
+      ```markdown
+      # Audit Report: docs/guide.md
+
+      ## Findings
+
+      none
+
+      ## Review Observations
+
+      The quay cafe's hours read as last summer's.
+      ```
+
+  - **Fixture:** audit-triage-holding-the-runs-observation \
+    **Holds:** the builder's triage of a specs audit of the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the guide and its audit run's report, one Finding holding the run's review observation cafe-hours-stale under its key, and a Settlement sifting it passed over \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** audit-specs-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `docs/guide.md`
+        - `.ai/tmp/audit-specs/ferry-guide-2026-01-01.md`
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** cafe-hours-stale \
+          **Verdict:** review observation \
+          **Description:** The guide gives the quay cafe's hours as last summer's. \
+          **Rationale:** A visitor waiting for the last crossing may find the cafe shut.
+
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+
+      **Settlements:**
+        - **Settlement:** cafe-hours-sifted \
+          **Settled Findings:**
+            - cafe-hours-stale
+
+          **Verdict:** review observation \
+          **Required By:** nothing \
+          **Assessment:** The cafe posts its own hours at the quay, so the guide's leave no visitor waiting. \
+          **Order:** primary \
+          **Sift:** passed over \
+          **How Settled:** Passed over, written nowhere.
+      ```
+
+  - **Fixture:** audit-triage-naming-no-run \
+    **Holds:** the builder's triage of a specs audit of the design ferry-times-in-the-guide, read at version 1.0.1, holding no finding: its Reads the guide alone, naming no report of the audit run it triages \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** audit-specs-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `docs/guide.md`
+
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+      ```

@@ -158,3 +158,17 @@
 ## Out of Scope
 
 - **{what the item leaves out}.** {why it is left out, and where it goes where it is a stage or hands work on} ({the citation of the steer approving it, whose Changes holds `Out of Scope item`}). {what of the design's own words could be read to include it} (`specs/methodology/working-files/main.md § A Design Document`)
+
+## Observations
+
+{kept once the builder keeps its first observation, left out with its heading otherwise (`specs/methodology/working-files/main.md § A Design Document`): this note removed with its braces}
+
+**Records:**
+  - **Name:** {the observation's slug (`specs/methodology/working-files/main.md § Kept Observation`)} \
+    **Source:** {the Finding holding it, or the log's last Entry as the builder noticed it outside a check (`specs/methodology/working-files/main.md § Kept Observation`)} \
+    **Description:** {the observation, in words needing no report to be read (`specs/methodology/working-files/main.md § Kept Observation`)} \
+    **Recommended Triage:** {the triage the builder recommends (`specs/methodology/working-files/main.md § Kept Observation`)} \
+    **Recommendation Reason:** {why (`specs/methodology/working-files/main.md § Kept Observation`)} \
+    **Triage:** {left out while it is open: the latest triage the user gave it (`specs/methodology/working-files/main.md § Kept Observation`)} \
+    **Route:** {kept where its Triage is folded in or handed on: the steer, the design or the follow-up (`specs/methodology/working-files/main.md § Kept Observation`)} \
+    **User's Words:** {kept where its Triage is other than open: the user's words, quoted (`specs/methodology/working-files/main.md § Kept Observation`)}

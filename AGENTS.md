@@ -16,4 +16,4 @@ This project is specified with Spec of Record, whose entry point is `specs/AGENT
 ## Project conventions
 
 - This is a proposal and research project, not a codebase. Do not scaffold application code here unless explicitly asked to build a prototype.
-- This project's instructions are held to `specs/methodology/scope/agent-agnostic.md § Agent Agnostic`. The project's opt-in helpers, `scripts/setup-claude-skills.ps1` and `scripts/setup-claude-skills.sh`, link `.ai/skills/` into the directory Claude Code loads skills from; `README.md` says how to run them.
+- This project's instructions are held to `specs/methodology/scope/agent-agnostic.md § Agent Agnostic`. Start with `setup-spec-of-record` as described in `README.md`.

@@ -80,17 +80,22 @@ TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 UNSTAMPED = ("Validated", "Status")
 # @canon-spec specs/methodology/working-files/main.md § A Design Document
 LOG = "Design Log Entries"
+# @canon-spec specs/methodology/working-files/main.md § A Design Document
+# @canon-spec specs/methodology/working-files/main.md § Kept Observation
+OBSERVATIONS = "Observations"
 # @canon-spec specs/methodology/working-files/main.md § A Stamp
-UNSTAMPED_SECTIONS = (LOG,)  # an entry appended after the stamp leaves it current
+# an entry appended, an observation kept or a triage recorded after the stamp leaves it current
+UNSTAMPED_SECTIONS = (LOG, OBSERVATIONS)
 # @canon-spec specs/methodology/working-files/main.md § A Design Document
 IMPACT = "Impact on the Application Specs"  # a canon design's, and no other design's
 # @canon-spec specs/methodology/working-files/main.md § A Design Document
 RETIRED = "Retired Phrases"
 # @canon-spec specs/methodology/working-files/main.md § A Design Document
-SECTIONS = ("The Problem", "Design Goals", "Name Bindings", "The Design Frame", "Steering Decisions", "Design Plan Steps", RETIRED, IMPACT, LOG, "Out of Scope")
+SECTIONS = ("The Problem", "Design Goals", "Name Bindings", "The Design Frame", "Steering Decisions", "Design Plan Steps", RETIRED, IMPACT, LOG, "Out of Scope", OBSERVATIONS)
 # @canon-spec specs/methodology/working-files/main.md § A Design Document
-# the log is required once its first entry is appended, so a design with none holds no section
-OPTIONAL = ("Name Bindings", "Steering Decisions", RETIRED, LOG)
+# the log is required once its first entry is appended, so a design with none holds no section; the Observations once
+# the builder keeps its first observation
+OPTIONAL = ("Name Bindings", "Steering Decisions", RETIRED, LOG, OBSERVATIONS)
 # @canon-spec specs/methodology/working-files/main.md § A Design Document
 # the goals, required as the frame is, but in a design complete or abandoned
 UNTIL_FINISHED = ("Design Goals",)
@@ -907,6 +912,90 @@ def check_steers(body, logged=()):
     return problems
 
 
+# @canon-spec specs/methodology/working-files/main.md § Kept Observation
+# where the Kept Observation type is declared, its fields read from that declaration and its Triages from the table
+# beneath it
+OBSERVATION_HOME = ("specs/methodology/working-files/main.md", "Kept Observation")
+TRIAGES_HOME = ("specs/methodology/working-files/main.md", "Kept Observation § Triages")
+OBSERVATION_RULE = "specs/methodology/working-files/main.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]"
+# a triage taking a route, and the triage the user has given none
+ROUTED, OPEN_TRIAGE = ("folded in", "handed on"), "open"
+
+
+def triages():
+    """-> the Triages the canon declares beneath the Kept Observation type, the first column of its table."""
+    body, _ = declaration(TRIAGES_HOME)
+    lines = [l.strip() for l in (body or "").split("\n")]
+    head = next((i for i, l in enumerate(lines) if l.startswith("| Triage |")), None)
+    out = []
+    for l in lines[head + 2:] if head is not None else []:
+        if not l.startswith("|"):
+            break
+        out.append(l.strip("|").split("|")[0].strip())
+    return tuple(out)
+
+
+def observation_records(text):
+    """-> [{field: value}] of each record a design's Observations holds, or None where it holds no Records field."""
+    items = records_read(section(text, OBSERVATIONS) or "")
+    return None if items is None else [{f["key"]: str(record_types.value_of(f)).strip() for f in it["fields"] or []}
+                                       for it in items]
+
+
+# @canon-spec specs/methodology/working-files/main.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+def observation_problems(design, text):
+    """-> problems with a design's Observations, where it holds the section: a Records field, each record its type's
+    fields in order, those it requires present, its Name a slug no other record shares, its Triages each one the canon
+    declares, Route held where its Triage is folded in or handed on, User's Words where its Triage is other than open,
+    and its Source a Finding of a report standing in the design's folder, by its report and its key, or an Entry of the
+    design's log."""
+    if section(text, OBSERVATIONS) is None:
+        return []
+    rows, declared = declared_type(OBSERVATION_HOME, OBSERVATIONS)
+    if declared:
+        return [p for _, p in declared]
+    fields = tuple(r[0] for r in rows)
+    required = tuple(r[0] for r in rows if len(r) > 2 and r[2] == "yes")
+    items = records_read(section(text, OBSERVATIONS))
+    if not items:
+        return ["Observations holds no record" if items is not None else "Observations has no Records field"]
+    given, problems, seen = triages(), [], set()
+    root = Path(design).resolve().parents[3]
+    folder = rel_to(report_file(Path(design).resolve(), "x", 1).parents[2], root)
+    logged = {"%s-%d" % (k, n) for k, n, _ in log_entries(text)}
+    for it in items:
+        keys = [f["key"] for f in record_types.record_fields(it)]
+        if keys != [k for k in fields if k in keys] or not set(required) <= set(keys):
+            problems.append(constructs.block_refusal("a kept observation", keys, fields, required))
+            continue
+        values = {f["key"]: str(record_types.value_of(f)).strip() for f in it["fields"]}
+        name, where = values["Name"], "kept observation " + values["Name"]
+        if name in seen:
+            problems.append("two kept observations share the Name " + name)
+        seen.add(name)
+        if kebab(name) != name:
+            problems.append("%s's Name is no slug in kebab-case" % where)
+        triage = values.get("Triage", OPEN_TRIAGE)
+        for key in ("Recommended Triage", "Triage"):
+            if key in values and values[key] not in given:
+                problems.append("%s has a %s that is not one of %s: %s" % (where, key, ", ".join(given), values[key]))
+        require(problems, where, values, "Route", triage in ROUTED, "where its Triage is folded in or handed on")
+        require(problems, where, values, "User's Words", triage != OPEN_TRIAGE, "where its Triage is other than open")
+        source = values["Source"].strip("` ")
+        if source in logged:
+            continue
+        place = place_of(values["Source"])
+        if place and place[0] == rel_to(design, root) and place[1] == LOG and (place[2] or "")[len("Entry: "):] in logged:
+            continue
+        finding = (place[2] or "")[len("Finding: "):] if place and (place[2] or "").startswith("Finding: ") else ""
+        path = root / place[0] if place else None
+        if not (place and place[0].startswith(folder + "/") and place[1] == "Findings" and finding and path.is_file()
+                and finding in {f.get("Finding", "") for f in read_report(read(path))["records"]["Findings"]}):
+            problems.append("%s's Source names neither a Finding of a report standing in the design's folder, by its "
+                            "report and its key, nor an Entry of the design's log: %s" % (where, values["Source"]))
+    return problems
+
+
 
 # @canon-spec specs/methodology/working-files/main.md § Design Goal
 def check_goals(body):
@@ -1574,6 +1663,8 @@ def check_form(design):
     problems += check_steers(body, logged) if body is not None else []
     problems += ["a steer entry names a Steering Decision the design does not hold: " + s
                  for s in sorted(set(logged) - set(steer_changes(text)))]
+    # @canon-spec specs/methodology/working-files/main.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+    problems += observation_problems(design, text)
     goals = section(text, "Design Goals")
     problems += goals_problems(goals, values)
     # @canon-spec specs/methodology/working-files/main.md § Design Goal
@@ -1767,6 +1858,10 @@ def check_stack(folder):
     out_of_form = {name: constructs.block_faults([k for k, _ in fields if k not in FIELDS], FIELDS, owner="its form")
                    for name, fields, _, _ in read}
     checked = {name: validation(text, fields)[0] for name, fields, _, text in read}
+    # @canon-spec specs/methodology/working-files/main.md § Kept Observation
+    # the kept observations of each design whose Triage is open, counted beside it
+    open_kept = {name: sum(1 for r in observation_records(text) or [] if r.get("Triage", OPEN_TRIAGE) == OPEN_TRIAGE)
+                 for name, _, _, text in read}
     status = lambda n: designs[n].get("Status", "")
     names = lambda n, key: named(designs[n].get(key, ""))
     readings = {n: [(d, read_name(designs, d)) for d in names(n, DEPENDS_ON)] if status(n) not in FINISHED else []
@@ -1833,6 +1928,8 @@ def check_stack(folder):
             notes.append("waiting to be freed of " + "; ".join(changed(n)))
         if status(n) in ("in-progress", "approved") and checked[n] != "none":
             notes.append("validated" if checked[n] == "validated" else "validation stale")
+        if open_kept[n]:
+            notes.append("%d open observation%s" % (open_kept[n], "" if open_kept[n] == 1 else "s"))
         return "%s [%s]" % (n, ", ".join(notes))
 
     children, drawn = {}, set()
@@ -3117,6 +3214,11 @@ def log_entry(value):
         return report("log-entry, not logged", [(design.stem, p) for p in refused])
     raw = design.read_bytes().decode("utf-8")
     text = raw.replace("\r\n", "\n")
+    # each kept observation held to its form as each entry is appended, through the apply as before it
+    # @canon-spec specs/methodology/working-files/main.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+    kept = observation_problems(design, text)
+    if kept:
+        return report("log-entry, not logged", [(OBSERVATION_RULE, p) for p in kept])
     count = next_count(text, kind)
     # a check's entry, one holding a Model, names its report, which stands in the design's folder before the entry does
     read_version = None
@@ -3948,8 +4050,64 @@ def layout_problems(rep, root, taken_up=frozenset()):
 def settled_problems(rep, ctx):
     """-> [(rule, message)]: a Finding settled by no Settlement, or by more than one."""
     times = collections.Counter(k for s in rep["settlements"] for k in settled_findings(s))
-    return [(ctx["rule"]("Settlement"), "Finding %s is settled by %d Settlements, not exactly one" % (f.get("Finding", ""), times[f.get("Finding", "")]))
-            for f in rep["records"]["Findings"] if times[f.get("Finding", "")] != 1]
+    out = [(ctx["rule"]("Settlement"), "Finding %s is settled by %d Settlements, not exactly one" % (f.get("Finding", ""), times[f.get("Finding", "")]))
+           for f in rep["records"]["Findings"] if times[f.get("Finding", "")] != 1]
+    return out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: audit-observations-carried]
+def audit_carried_problems(rep, ctx):
+    """-> [(rule, message)]: a triage of an audit leaving out its run's report or a review observation it holds,
+    checked as it is appended, a triage the log holds having been checked so then."""
+    if ctx["kind"] not in AUDITS or ctx.get("logged"):
+        return []
+    return [(ctx["rule"]("Findings"), p) for p in audit_observation_problems(rep, ctx)]
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: audit-observations-carried]
+# the folders an audit run writes its report to, by the kind of the entry triaging it, and the part holding its
+# review observations
+AUDIT_RUNS = {kind: ".ai/tmp/%s/" % kind for kind in AUDITS}
+RUN_OBSERVATIONS = "Review Observations"
+
+
+def audit_observation_problems(rep, ctx):
+    """-> [message]: the builder's triage of an audit naming in its Reads no report of the audit run it triages, one
+    under the folder its run writes to; and, while that report stands, its Review Observations part missing, or holding
+    other than `none` or records each a Finding, its Verdict a review observation, with its Description and Rationale;
+    and each such Finding the triage does not hold as a Finding of its own under its key."""
+    reads = [p for f in rep["blocks"].get("Reading", []) if f["key"] == "Reads"
+             for p in place_list(record_types.value_of(f))]
+    runs = [p[0] for p in reads if p[0].startswith(AUDIT_RUNS[ctx["kind"]])]
+    if not runs:
+        return ["the triage names in its Reads no report of the audit run it triages, one under %s" % AUDIT_RUNS[ctx["kind"]]]
+    held, out = {f.get("Finding", "") for f in rep["records"]["Findings"]}, []
+    root = Path(ctx.get("root") or repo_root())
+    for run in runs:
+        path = root / run
+        if not path.is_file():
+            continue
+        body = section(read(path).replace("\r\n", "\n"), RUN_OBSERVATIONS)
+        if body is None:
+            out.append("%s holds no %s part, which every audit run's report holds, `none` where it noticed none"
+                       % (run, RUN_OBSERVATIONS))
+            continue
+        if body.strip() == "none":
+            continue
+        items = records_read(body)
+        if not items:
+            out.append("%s's %s part holds neither `none` nor records in a Finding's form" % (run, RUN_OBSERVATIONS))
+            continue
+        for it in items:
+            values = {f["key"]: str(record_types.value_of(f)).strip() for f in it["fields"] or []}
+            key = values.get("Finding", "")
+            if not key or values.get("Verdict") != "review observation" or not {"Description", "Rationale"} <= set(values):
+                out.append("%s's %s part holds a record out of a Finding's form, its key, its Verdict review "
+                           "observation, its Description and its Rationale: %s" % (run, RUN_OBSERVATIONS, key or "no key"))
+            elif key not in held:
+                out.append("the triage leaves out review observation %s of %s, which it holds as a Finding of its own "
+                           "under its key" % (key, run))
+    return out
 
 
 def change_places(change):
@@ -4015,7 +4173,9 @@ def justified_problems(rep, ctx):
     """-> [(rule, message)]: a Settlement holding Justifying Goals or Justifying Rules other than its Required By names,
     or naming in its Justifying Goals a goal the design does not hold; one holding its Fix Authority the builder's where
     the report shows the call the user's; one holding a User Decision where its Fix Authority is not the user's, or
-    none where it is; and one approving its fix under its goal whose Required By names no goal."""
+    none where it is; one approving its fix under its goal whose Required By names no goal; and, for a review
+    observation, one holding no Sift, a Fix Authority though no Finding it settles bears its writer's mark, or a kept
+    Sift whose Kept As names no record of the design's Observations whose Source names each Finding it settles."""
     out, rule, cond = [], ctx["rule"]("Settlement"), []
     for s in rep["settlements"]:
         where = "line %d, Settlement %s" % (s["_line"] + 1, s.get("Settlement", ""))
@@ -4031,8 +4191,22 @@ def justified_problems(rep, ctx):
         out += [(rule, "%s's Justifying Goals name %s, which is no design goal's Name at settlement" % (where, g))
                 for g in names_of_text(s.get("Justifying Goals", ""))
                 if not resolve_report_name(plan, "goal", g, settled_at)]
+        # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement § Sifts
+        # a review observation takes the builder's sift and no fix, but where the Settlement departs from a finding its
+        # writer marked, which stays the user's call; a report settled before the sift settles one as a finding
+        observation = s.get("Verdict") == "review observation" and not ctx.get("settled_before_sifts")
+        departs = observation and any(f.get("Verdict") in MARKS for f in findings_of(rep, s))
+        if not ctx.get("settled_before_sifts"):
+            require(cond, where, s, "Sift", observation, "where its Verdict is a review observation")
+            require(cond, where, s, "Kept As", s.get("Sift") == SIFTS[0], "where its Sift is kept")
+            if s.get("Sift") == SIFTS[0]:
+                out += [(rule, p) for p in kept_as_problems(s, rep, ctx, where)]
         # a Fix Authority held only where the finding is kept, a dropped finding having no fix
-        require(cond, where, s, "Fix Authority", s.get("Verdict") != "dropped", "where its Verdict is other than dropped")
+        require(cond, where, s, "Fix Authority", s.get("Verdict") != "dropped" and (not observation or departs),
+                "where its Verdict is other than dropped or a review observation, or is a review observation departing "
+                "from a writer's mark")
+        if observation and not departs:
+            require(cond, where, s, "User Decision", False, "where its Fix Authority is the user's")
         why = users_call(s, rep, ctx["report_rel"], ctx["kind"])
         if why and s.get("Fix Authority") == AUTHORITIES[0]:
             out.append((rule, "%s holds Fix Authority %s, where Whose Fix It Is gives the user the call: %s"
@@ -4044,6 +4218,26 @@ def justified_problems(rep, ctx):
             out.append((rule, "%s holds User Decision %s, where its Required By names no goal to make the fix under"
                         % (where, UNDER_ITS_GOAL)))
     return out + [(rule, c) for c in cond]
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement § Sifts
+SIFTS = ("kept", "passed over")
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: settlements-justified]
+def kept_as_problems(s, rep, ctx, where):
+    """-> [message]: a kept Sift naming in its Kept As no record of the design's Observations, or, for a Finding it
+    settles, no record whose Source names that Finding by the report and its key."""
+    records = {r.get("Name", ""): r for r in observation_records(ctx["design_text"]) or []}
+    named = [n.strip().lstrip("-").strip().strip("`") for n in s.get("Kept As", "").split("\n") if n.strip()]
+    out = ["%s's Kept As names %s, which is no record of the design's Observations" % (where, n)
+           for n in named if n not in records]
+    sources = {place_key(p) for p in (place_of(records[n].get("Source", "")) for n in named if n in records) if p}
+    for key in settled_findings(s):
+        if (ctx["report_rel"], "Findings", "Finding: " + key) not in sources:
+            out.append("%s keeps Finding %s, but its Kept As names no record of the design's Observations whose Source "
+                       "names that Finding" % (where, key))
+    return out
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: departures-reasoned]
@@ -5523,13 +5717,15 @@ def entry_report_problems(root, design, design_text, kind, n, report_text=None, 
     ctx["settled_before_indicators"] = own is not None and not any("Required By" in s for s in rep["settlements"])
     # and one holding no Departure Reason refused for no departure
     ctx["settled_before_departures"] = own is not None and not any(DEPARTURE_REASON in s for s in rep["settlements"])
+    # and one holding no Sift, settled before the sift, its review observations settled as findings
+    ctx["settled_before_sifts"] = own is not None and not any("Sift" in s for s in rep["settlements"])
     problems = form_problems(rep, ctx, report_types(), report_parts())
     if judgments is not None:
         problems.extend((RECORDED_JUDGMENTS_RULE if own is not None else LOG_RULE, msg) for msg in judgments.problems)
     if rep["in_form"]:
         named = named_reports(design, entries, root)
         problems += layout_problems(rep, root, taken_up) + places_problems(rep, report_types(), taken_up)
-        problems += settled_problems(rep, ctx) + key_problems(rep, ctx, named) + search_problems(rep, ctx)
+        problems += settled_problems(rep, ctx) + audit_carried_problems(rep, ctx) + key_problems(rep, ctx, named) + search_problems(rep, ctx)
         problems += reads_assessed_problems(rep, ctx) + anchor_problems(rep, ctx) + cover_problems(rep, ctx)
         if not ctx["settled_before_orders"]:
             problems += order_problems(rep, ctx, named)
@@ -7543,7 +7739,7 @@ FLAGS = (
     ("--check-workstack", "PLANS_DIR", check_workstack,
      "report what is out of sync in the workstack, each name in a Depends On Designs read from the plans folders as they stand: a field of a design's header its form does not take, an approved or applying design naming an unfinished design, and a loop in Depends On Designs or Spawned By; a name of a finished or gone design is no problem of the workstack, and a complete or an abandoned design's names are its history; the builder runs it before each validation; reads the skill's plans folder, and those beside it, unless given another plans folder, and no design standing outside the plans folders"),
     ("--show-workstack", "PLANS_DIR", show_workstack,
-     "draw the workstack and list what to work next, each name in a Depends On Designs read from the plans folders as they stand: a design blocked by each unfinished design it names, a design waiting to be freed of each finished or gone design it names, the blocked designs apart, each design whose Status is no state apart with its Status, never listed to work next, and each finished design, each to archive by --archive-design; writes no file; reads the skill's plans folder, and those beside it, unless given another plans folder, and no design standing outside the plans folders"),
+     "draw the workstack and list what to work next, each name in a Depends On Designs read from the plans folders as they stand: a design blocked by each unfinished design it names, a design waiting to be freed of each finished or gone design it names, the blocked designs apart, each design whose Status is no state apart with its Status, never listed to work next, and each finished design, each to archive by --archive-design; beside each design holding kept observations whose triage is open, how many it holds, and nothing beside one holding none; writes no file; reads the skill's plans folder, and those beside it, unless given another plans folder, and no design standing outside the plans folders"),
     ("--show-design", "DESIGN", show_design,
      "show the header and the goals of a design standing in a plans folder, given by its file or by its name as a Depends On Designs names it, and nothing else of it, so a builder learns what a design it links to decides without opening it; of a design whose header or goals do not hold the form working-files/main.md sets, show each field it can read and name each that is missing or not valid; of a design standing in no plans folder, show nothing and say so; writes no file and brings no design to its form"),
     ("--check-design-names", "DESIGN", check_design_names,
@@ -7559,7 +7755,7 @@ FLAGS = (
     ("--stamp-validation", "DESIGN", stamp_validation,
      "run the validation review on one design document and, if it passes, write its validation stamp, taking in each log entry naming a report the review reads; refuses a design standing in no plans folder or whose Status is no state; the builder runs it at validating on the way to the user's approval"),
     ("--log-entry", "DESIGN KIND [FIELD=VALUE ...]", log_entry,
-     "append an entry to a design document's log, its count among its kind and the UTC time it is appended, refusing a kind, a field or a value out of the Design Log Entry type, a design-reassessment entry holding no Cause, an entry --free-design alone appends, any entry to a design standing in no plans folder, whose Status is no state, or naming a finished or gone design and not yet freed, and an entry that begins or continues work past the frame to a design naming an unfinished design; for a check's entry, refusing it until its report at reports/<kind>/{n}.md in the design's folder holds a stamp --stamp-settled-report wrote, current with the report and the files it takes in, and taking the entry's counts and its version from the report, refusing any count the builder gives; it reads the design's header and log, checks the report no further and runs no test; the builder appends every entry through it"),
+     "append an entry to a design document's log, its count among its kind and the UTC time it is appended, refusing a kind, a field or a value out of the Design Log Entry type, a design-reassessment entry holding no Cause, an entry --free-design alone appends, any entry to a design standing in no plans folder, whose Status is no state, or naming a finished or gone design and not yet freed, an entry that begins or continues work past the frame to a design naming an unfinished design, and any entry while a record of the design's Observations stands out of its form; for a check's entry, refusing it until its report at reports/<kind>/{n}.md in the design's folder holds a stamp --stamp-settled-report wrote, current with the report and the files it takes in, and taking the entry's counts and its version from the report, refusing any count the builder gives; it reads the design's header and log, checks the report no further and runs no test; the builder appends every entry through it"),
     ("--check-handed-back", "REPORT", check_handed_back,
      "check a review's report at its path in a design's folder before its settlement, or a handed-off judgment's before the builder takes it in: the cold agent's part, its title, its Reading, its Findings, its Searches and its Read Assessments, held to the form working-files/main.md § A Check's Report gives it and to its layout, its values holding places in their form, each Search run again, each place it read lying within a Read Assessment's Area and each area it assesses again naming a cause that counts where it holds Read Assessments, and each marked Finding naming the parts of the design it bears on, or the rules it breaks; writes no file; the cold agent runs it before handing the report back, and the builder as settling starts"),
     ("--take-up-report", "REPORT", take_up_report,

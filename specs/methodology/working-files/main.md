@@ -57,7 +57,7 @@ Each design document is a file of its own, one per change taken through the Desi
 | Kind | a `**Kind:**` field | yes | | the kind of change, one of the kinds [`§ A Design Document § The Kinds of Change`](#the-kinds-of-change) gives, which bounds the files the builder edits, the steps' writing and each direct edit, though not a user's edit, which lies wherever the user made it. It sizes the design's reviews ([`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews)). It is settled while the design is shaped and before any file is edited |
 | Spawned By | a `**Spawned By:**` field | yes | | the design document this one was spawned from, or none |
 | Depends On Designs | a `**Depends On Designs:**` field | yes | | the design documents that block this one, separated by semicolons, or none; what blocks a design, and when, is set by [`§ A Design Document § What Blocks What`](#what-blocks-what) |
-| Validated | a `**Validated:**` field | yes | | the stamp the validation review left once the document passed it, per [`§ A Stamp`](#a-stamp), leaving out the Validated and Status fields and the Design Log Entries section but each entry naming a report the validation review reads; also hashing each distinct admitted original report by its repository path and its content with line endings normalized as that section specifies, in path order; or none; a stamp current while the design is approved |
+| Validated | a `**Validated:**` field | yes | | the stamp the validation review left once the document passed it, per [`§ A Stamp`](#a-stamp), leaving out the Validated and Status fields, the Design Log Entries section and the Observations section, but each entry naming a report the validation review reads; also hashing each distinct admitted original report by its repository path and its content with line endings normalized as that section specifies, in path order; or none; a stamp current while the design is approved |
 | The Problem | a `## The Problem` section | yes | | what is wrong, stated on its own, before any fix: only the harm and the evidence that it happened, never what led to it, since each sentence the design does not need is an edge a reviewer can challenge. What it says of the files holds of them as they stand when goals are proposed from it, in each major version, as [`specs/AGENTS.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/AGENTS.md#the-goals-and-the-frame) has the builder read it again |
 | Design Goals | a `## Design Goals` record section ([`§ Design Goal`](#design-goal)) | until the design is complete or abandoned | | the design's goals, or `Not yet stated.` until the user agrees on them, which no design approved or further holds |
 | Name Bindings | a `## Name Bindings` record section | on the first rename, retirement or reuse of a goal or step Objective name | | the identities behind the names used by earlier reports, as [`§ Design Goal § Name Binding`](#name-binding) sets |
@@ -68,6 +68,7 @@ Each design document is a file of its own, one per change taken through the Desi
 | Impact on the Application Specs | a `## Impact on the Application Specs` section | in a canon design | | the application work the canon change hands on, as [`§ A Design Document § A Change Needing Both Kinds`](#a-change-needing-both-kinds) has it handed on, in a list of items. An application area whose effective verdicts include `changes` takes an item opening with a bold lead-in, then the area's place, citing the reports holding the contributing verdicts. An application finding that the post-apply review or the audit hands on at the apply takes an item opening with a bold lead-in, then citing the report holding the finding, and the finding. Each item says what the application work must do there and what it is handed on to, a design or a follow-up, in words that need no report to be taken up, since the design's folder goes as the design finishes. Where no item stands, the section says that none was found and how the research covered the application specs |
 | Design Log Entries | a `## Design Log Entries` record section ([`§ Design Log Entry`](#design-log-entry)) | once the design's first entry is appended | | the design's log: an entry for each check of its work and each event of its workflow, in the order they came |
 | Out of Scope | a `## Out of Scope` section | yes | | only what the design's own words could be read to include but that it leaves out, so a reviewer spends no time on it, and nothing else, however unrelated. Each item is a part kept unchanged on purpose, a change declined, a known problem on the design's path left no worse, or a stage of a goal handed on. Work handed on is a change declined or a stage, the code a design changing the specs leaves out of sync among it. An area whose effective verdicts include `changes` and that the design leaves out is a change declined, named by an item holding its place right after the item's bold lead-in. Where the change leaves such an area false, its item hands the area's update on. Each item gives its reason. It names no other working file. It names where it goes only where it is a stage or hands work on, the work held where the skill's step handing it on sends it. Each item is the user's call as it is written. The builder brings it in plain words with its recommendation, and writes it only once the user approves it. The item cites the steer approving it, whose Changes holds `Out of Scope item`. Work the design waits on is named in its Depends On Designs instead, and the application work a canon design leaves is in its Impact on the Application Specs, an application area among it |
+| Observations | a `## Observations` record section ([`§ Kept Observation`](#kept-observation)) | once the builder keeps its first observation | | each review observation the builder keeps, per [`§ Kept Observation`](#kept-observation), standing last, apart from the plan |
 
 ### Semantic Checks
 
@@ -198,7 +199,7 @@ The builder fixes the problems on the path in dependency order. The user may cho
 
 ### What Blocks What
 
-A design's Depends On Designs is the one record of what blocks what. It names each design that must finish before the design naming it is worked past its frame, spawned or not, as an application design names the canon design whose rule it follows. A spawned design is named in the Depends On Designs of the design it came from where that design cannot finish without it. A spawned design that can be worked before or after the design it came from is not named there. A workstack is worked from the designs nothing blocks, back toward the design it began from.
+A design's Depends On Designs is the one record of what blocks what. It names each design that must finish before the design naming it is worked past its frame, spawned or not, as an application design names the canon design whose rule it follows. A spawned design is named in the Depends On Designs of the design it came from where that design cannot finish without it. A spawned design that can be worked before or after the design it came from is not named there. A workstack is worked from the designs nothing blocks, back toward the design it began from. The design script's `--show-workstack` shows beside each design in a plans folder the count of its kept observations whose Triage is open ([`§ Kept Observation`](#kept-observation)), and nothing beside a design holding none.
 
 **What a name means.** A name in a design's Depends On Designs is read from the plans folders as they stand, each time it is read, and never from an event having reached the design naming it. The working files are plain files. The user may move or delete any design at any time, and nothing done as one design finishes can be counted on to reach every design naming it. A plans folder is a skill's plans directory, as [`§ The Working Files`](#the-working-files) has one, and a design stands in it where its file sits directly in that directory. A design document standing anywhere else, in an `archive/` beneath a plans folder among them, is no design of the workstack: no action of the design script reads it as one, and none writes it. What a name means is decided by its answers to the questions:
 - **Stands in a plans folder?** Whether a design of that name stands in a plans folder as the name is read.
@@ -230,7 +231,7 @@ The design script holds a blocked design to its frame, deciding each entry by wh
 
 #### Freeing a Design
 
-A design is freed by an act made on that design alone, before any other act on it, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-order-of-a-designs-work) has the freeing come first. Two actions of the design script make it. Its `--check-design-names` writes nothing. It reports the design's own Status where that is no state, written as none of the states [`§ A Design Document § The States It Moves Through`](#the-states-it-moves-through) gives or left out, and each of the design's own names that is finished or gone, and which of the two, so a misspelled name is seen before anything is written. A design whose own Status is no state is freed of nothing until its Status is a state, as [`§ A Design Document § The States It Moves Through`](#the-states-it-moves-through) has such a Status settled. Its `--free-design` then frees the design by its state. What the freeing writes is decided by its answers to the questions:
+A design is freed by an act made on that design alone, before any other act on it but recording a kept observation's triage, which is no act of its work ([`§ Kept Observation`](#kept-observation)), as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-order-of-a-designs-work) has the freeing come first. Two actions of the design script make it. Its `--check-design-names` writes nothing. It reports the design's own Status where that is no state, written as none of the states [`§ A Design Document § The States It Moves Through`](#the-states-it-moves-through) gives or left out, and each of the design's own names that is finished or gone, and which of the two, so a misspelled name is seen before anything is written. A design whose own Status is no state is freed of nothing until its Status is a state, as [`§ A Design Document § The States It Moves Through`](#the-states-it-moves-through) has such a Status settled. Its `--free-design` then frees the design by its state. What the freeing writes is decided by its answers to the questions:
 - **The design's Status.** The Status of the design being freed, as it is freed.
 - **Goals agreed?** Whether the user's agreement to the design's goals stands in its log in its current major version, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts [Name: goals agreed?]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#facts) has it.
 
@@ -645,7 +646,7 @@ The builder designs the code from the specs on its own, with the specs as its st
 
 A design's goals ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) are agreed on before its design frame, and changed and weighed, as [`specs/AGENTS.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/AGENTS.md#the-goals-and-the-frame) has them. A goal is named, never numbered, so a record speaks of a goal by its Name however the list changes. A design's goals, the cases of its Scope and the principles of its Approach, its Frame Outcomes, steps and step Objectives each take a Name no other part of the design takes. A field naming any of them holds each by its Name alone, a list, one Name to an item, and the design script resolves each in the version its writer read. A report's references to a goal or step Objective follow [`§ Design Goal § Name Binding`](#name-binding). Prose cites a goal as a record is cited, by its record section and its Name ([`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation)).
 
-A goal states the change the user needs and admits any means that delivers it within the user’s constraints. A tool or method can belong in a goal when replacing it would deprive the user of something they require. For a tool that can lead a reviewer to the correct source lines with either order of range endpoints, reaching those lines is the outcome. When the user needs to choose who installs prerequisites, an installation that eliminates the choice fails the goal. An outcome already achieved in full wherever Spec of Record governs states no change. An outcome achieved only in part, including one that the canon requires but the work does not deliver, still states a change.
+A goal states the change the user needs and admits any means that delivers it within the user’s constraints. A tool or method can belong in a goal when replacing it would deprive the user of something they require, as a directive of theirs states it; an agreement takes up the builder's framing and requires nothing ([`§ Steering Decision § A Steer's Type`](#a-steers-type)). For a tool that can lead a reviewer to the correct source lines with either order of range endpoints, reaching those lines is the outcome. When the user needs to choose who installs prerequisites, an installation that eliminates the choice fails the goal. An outcome already achieved in full wherever Spec of Record governs states no change. An outcome achieved only in part, including one that the canon requires but the work does not deliver, still states a change.
 
 A design's goals sit in its record section of this type, a record type ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)):
 
@@ -873,8 +874,8 @@ A design's log sits in its record section of this type, a record type ([`specs/m
 | Entry | yes | yes | | text | its kind, one of this section's kinds table, a hyphen and its count among its kind from 1, as `adversarial-review-2` |
 | Timestamp | no | yes | | text | the UTC time it was appended, as [`§ A Stamp`](#a-stamp) writes a timestamp |
 | Design Version | no | no | 0.1.0 | text | the version of the design its work read, written as [`§ A Design Document § The Design's Version`](#the-designs-version) has a version written |
-| Model | no | where its kind gives it | | text | the model the check ran on |
-| Effort | no | where its kind gives it | | "light", "medium", "high", "as the agent allows" | the reasoning effort the check ran at, one of the levels [`specs/AGENTS.md § Design, Refactor, Refine § Each Review's Model and Effort`](/specs/AGENTS.md#each-reviews-model-and-effort) names, or `as the agent allows` where the agent could not apply the level chosen, or where, for a builder's own check, no level it ran at is named |
+| Model | no | where its kind gives it | | text | the model supplied at launch, or an indication that the agent managed model selection |
+| Effort | no | where its kind gives it | | "light", "medium", "high", "as the agent allows" | the reasoning effort supplied at launch, one of the levels [`specs/AGENTS.md § Design, Refactor, Refine § Each Review's Model and Effort`](/specs/AGENTS.md#each-reviews-model-and-effort) names, or `as the agent allows` where the agent manages effort internally, or where, for a builder's own check, no level it ran at is named |
 | Design Flaws | no | where its kind gives it | | text | the count of design flaws the check found, a whole number |
 | Implementation Flaws | no | where its kind gives it | | text | the count of implementation flaws the check found, a whole number |
 | Nits | no | where its kind gives it | | text | the count of nits the check found, a whole number |
@@ -937,7 +938,7 @@ A check's entry names its report, in the design's folder as [`§ The Working Fil
 
 ### What a Check Counts
 
-Each count of a check's entry is taken from its report, never given by the builder. Each finding the report holds is counted once, by the verdict of the Settlement settling it ([`§ A Check's Report § Settlement`](#settlement)), in the count [`§ A Check's Report § Verdicts`](#verdicts) gives that verdict, a reviewer's own drop the builder upholds counted in Dropped. The builder marks what its own Design, Refactor, Refine pass, self-review and handed-off judgment found as a review's findings are marked, and appends each entry with the model and effort it ran on.
+Each count of a check's entry is taken from its report, never given by the builder. Each finding the report holds is counted once, by the verdict of the Settlement settling it ([`§ A Check's Report § Settlement`](#settlement)), in the count [`§ A Check's Report § Verdicts`](#verdicts) gives that verdict, a reviewer's own drop the builder upholds counted in Dropped. The builder marks what its own Design, Refactor, Refine pass, self-review and handed-off judgment found as a review's findings are marked, and appends each entry with its Model and Effort as defined in [`§ Design Log Entry`](#design-log-entry).
 
 ### Script Checks
 
@@ -1039,10 +1040,10 @@ Each count of a check's entry is taken from its report, never given by the build
 
 ## A Check's Report
 
-A check's report records what a check of a design found and how its findings were settled, what the builder's own work in the check read, searched, traced and asked, and, for research, how each area the cold agent doing it read bears on the design. So nothing a later step, a later round, a review or a session taking the design up fresh needs lies in one agent's context alone, and the design script checks each record against what it works out from the files. This section is the one home of a report's form. The form reaches every report a design's log entry names. It reaches no audit run's own report, which keeps its own skill's form and folder, and no file a log entry does not name. A report is one of these, the Report its entry's row of [`§ Design Log Entry`](#design-log-entry)'s kinds table gives:
+A check's report records what a check of a design found and how its findings were settled, what the builder's own work in the check read, searched, traced and asked, and, for research, how each area the cold agent doing it read bears on the design. So nothing a later step, a later round, a review or a session taking the design up fresh needs lies in one agent's context alone, and the design script checks each record against what it works out from the files. This section is the one home of a report's form. The form reaches every report a design's log entry names. It reaches no audit run's own report, which keeps its own skill's form and folder, and no file a log entry does not name. Whatever its skill's form, an audit run's report holds its review observations under a `## Review Observations` part, `none` where it noticed none, each as a review's report holds a Finding, its Verdict a review observation. So the builder's triage of the run names that report in its Reads, and holds each of its review observations as a Finding of its own, under the key the run's report gives it. A report is one of these, the Report its entry's row of [`§ Design Log Entry`](#design-log-entry)'s kinds table gives:
 - a review's report, recording a cold reviewer's check of the design;
 - the builder's own report, recording its Design, Refactor, Refine pass, its self-review, or a judgment it handed off to a cold agent;
-- the builder's triage of an audit, holding each audit finding it settles as a finding of its own.
+- the builder's triage of an audit, holding each audit finding it settles, and each review observation the audit run's report holds, as a finding of its own.
 
 These tell whose check a report records and which checks read it, never who writes a part, which [`§ A Check's Report § Who Writes Each Part`](#who-writes-each-part) gives for every kind of report. Each takes its parts from one table and its records from the same record types. A report holds these parts, in this order, each part's Holds citing the rule whose result it holds. A part not required where it holds nothing is left out with its heading, so a round that found nothing passes. A report holds no summary of its counts, since its log entry takes them from it:
 
@@ -1720,7 +1721,7 @@ A place a change the builder makes changes, its records in a Proposed Change's P
 
 ### Settlement
 
-How the builder settled one or more findings sharing a verdict, its records in a report's Settlement's Settlements. Whatever became of a kept finding, its Settlement holds the finding's two indicators ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)), in fields of their own and in the builder's own words. A finding The Test drops has no fix, so its Settlement holds what requires it, as The Test justified it, and the reason it is dropped, and no authority over a fix. Either Settlement holds its findings' order and lineage too, as [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/AGENTS.md#order-and-lineage) gives them. Where they land on an earlier change of the design's current major version, its Lands On cites that change by its report and its key, one place as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written: the Cause whose Proposed Change made it, or the Settlement whose Places record it. Its Lands On is the builder's own word on the lineage. It answers each earlier change a finding it settles names, whether the finding lands on that change, on another or on none. Where it departs from a finding it settles, in its Verdict, its Lies In or its Lands On, or in a change settling less than the finding's Possible Fix reaches, its Departure Reason holds why, as [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/AGENTS.md#order-and-lineage) has a departure weighed. Where its findings' fix is made with no Cause of the report carrying it, as in an audit's triage, a nit fixed after the apply or a self-review's fix, each place the fix changes is a record of its Places:
+How the builder settled one or more findings sharing a verdict, its records in a report's Settlement's Settlements. Whatever became of a kept finding, its Settlement holds the finding's two indicators ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)), in fields of their own and in the builder's own words. A finding The Test drops has no fix, so its Settlement holds what requires it, as The Test justified it, and the reason it is dropped, and no authority over a fix. A review observation takes no fix either: its Settlement holds the builder's sift of it, as [`§ A Check's Report § Settlement § Sifts`](#sifts) has one sifted, and no authority over a fix but where that section gives one. Each Settlement holds its findings' order and lineage too, as [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/AGENTS.md#order-and-lineage) gives them. Where they land on an earlier change of the design's current major version, its Lands On cites that change by its report and its key, one place as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written: the Cause whose Proposed Change made it, or the Settlement whose Places record it. Its Lands On is the builder's own word on the lineage. It answers each earlier change a finding it settles names, whether the finding lands on that change, on another or on none. Where it departs from a finding it settles, in its Verdict, its Lies In or its Lands On, or in a change settling less than the finding's Possible Fix reaches, its Departure Reason holds why, as [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/AGENTS.md#order-and-lineage) has a departure weighed. Where its findings' fix is made with no Cause of the report carrying it, as in an audit's triage, a nit fixed after the apply or a self-review's fix, each place the fix changes is a record of its Places:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Settlements \
@@ -1734,10 +1735,12 @@ How the builder settled one or more findings sharing a verdict, its records in a
 | Required By | no | yes | | [`§ A Check's Report § Settlement § Requirements`](#requirements) | what requires them, as [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/AGENTS.md#the-test) has a finding justified |
 | Justifying Goals | no | where its Required By names the goals | | text | the goals of the design their fix helps deliver, a list, one goal's Name to an item, as [`§ Design Goal`](#design-goal) has a field name a goal. Resolve the builder's names at the version when this settlement entered the log |
 | Justifying Rules | no | where its Required By names the rules | | text | the rules of the canon the design's own text breaks without their fix, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
-| Assessment | no | yes | | text | the builder's assessment of them: how their fix helps deliver each goal it names and how the design's own text breaks each rule it names, or, where nothing requires them, why |
+| Assessment | no | yes | | text | the builder's assessment of them: how their fix helps deliver each goal it names and how the design's own text breaks each rule it names, or, where nothing requires them, why, a review observation's saying why it is kept or passed over |
 | Order | no | yes | | [`§ A Check's Report § Settlement § Orders`](#orders) | their order |
-| Fix Authority | no | where its Verdict is other than dropped | | [`§ A Check's Report § Settlement § Fix Authorities`](#fix-authorities) | whose authority they are fixed or left on: where their fix is made or proposed, whose [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § Whose Fix It Is`](/specs/AGENTS.md#whose-fix-it-is) gives it; where they are left, whose call left them |
+| Fix Authority | no | where its Verdict is other than dropped or a review observation, or is a review observation departing from a writer's mark | | [`§ A Check's Report § Settlement § Fix Authorities`](#fix-authorities) | whose authority they are fixed or left on: where their fix is made or proposed, whose [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § Whose Fix It Is`](/specs/AGENTS.md#whose-fix-it-is) gives it; where they are left, whose call left them |
 | User Decision | no | where its Fix Authority is the user's | | [`§ A Check's Report § Settlement § User Decisions`](#user-decisions) | the decision the user made on them |
+| Sift | no | where its Verdict is a review observation | | [`§ A Check's Report § Settlement § Sifts`](#sifts) | the builder's sift of them |
+| Kept As | no | where its Sift is kept | | text | the records of the design's Observations keeping them, a list, one record's Name to an item ([`§ Kept Observation`](#kept-observation)) |
 | Lies In | no | where its Verdict is a mark and the report lies over applied work | | [`§ A Check's Report § Where a Finding Lies`](#where-a-finding-lies) | the builder's last word on where they lie, as [`specs/AGENTS.md § Design, Refactor, Refine § The Post-Apply Review`](/specs/AGENTS.md#the-post-apply-review) has the builder settle a finding by where it lies |
 | Cause | no | where the report holds Causes and its Verdict is a mark | | text | the cause they lie in |
 | Lands On | no | where they land on an earlier change of the design's current major version, or a finding it settles names one | | text | the earlier change they land on, whatever their order, or `none` where a finding names one they do not land on |
@@ -1784,6 +1787,18 @@ Whose authority a Settlement's findings are fixed or left on, held by a Settleme
 |---|---|
 | the builder's | the builder's own, within the calls [`specs/AGENTS.md § Design, Refactor, Refine § Who Decides`](/specs/AGENTS.md#who-decides) gives it |
 | the user's | the user's decision, on a call that section gives the user |
+
+#### Sifts
+
+The builder's sift of a review observation, held by a Settlement. The sift is the builder's call ([`specs/AGENTS.md § Design, Refactor, Refine § Who Decides`](/specs/AGENTS.md#who-decides)), so a Settlement holding one holds no Fix Authority and no User Decision. The one exception is a Settlement departing from a finding its writer marked. No departure moves a fix to the builder's authority ([`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/AGENTS.md#order-and-lineage)), so such a Settlement's Fix Authority is the user's, with the User Decision it holds, beside its sift. A review observation that may merit a change of its own is a problem the design did not cause, and its route is the user's call ([`specs/AGENTS.md § Design, Refactor, Refine § Who Decides`](/specs/AGENTS.md#who-decides)). So it is kept and never passed over. Its Recommended Triage is the one the route [`§ A Design Document § Spawning a Change of Its Own`](#spawning-a-change-of-its-own) recommends calls for: `folded in` for a route taking it into the design, `handed on` for one handing it to a design or a follow-up, and `ignored` where the route is nothing. The user takes the route as the user triages it:
+
+**Reference Key:** Sift \
+**Required:** Means
+
+| Sift | Means |
+|---|---|
+| kept | the builder judges the user should be made aware of it, and keeps it in the design, as [`§ Kept Observation`](#kept-observation) has one kept |
+| passed over | the builder judges it not worth the user's attention, its Settlement's Assessment saying why |
 
 #### User Decisions
 
@@ -1952,8 +1967,17 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `.ai/skills/design-specs/` `--check-settled-report`
       - `.ai/skills/implement-specs/` `--check-settled-report`
 
+  - **Name:** audit-observations-carried \
+    **Tests:** as its entry is appended, the builder's triage of an audit names in its Reads the report of the audit run it triages, and, while that report stands, holds as a Finding of its own, under its key, each Finding whose Verdict is a review observation in that report; that report holds a `## Review Observations` part that is `none` or records each in a Finding's form, and a triage whose audit run's report lacks the part or holds it out of that form fails \
+    **Reads:**
+      - `working-files`
+
+    **Carried Out By:**
+      - `.ai/skills/design-specs/` `--check-settled-report`
+      - `.ai/skills/implement-specs/` `--check-settled-report`
+
   - **Name:** settlements-justified \
-    **Tests:** each Settlement of a report a check's entry names holds its two indicators as [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) reads them: its Justifying Goals and Justifying Rules as its Required By names them, each goal one the design holds, its Required By naming the goals where its User Decision is `approved under its goal`; and, where its Verdict is other than dropped, its Fix Authority, the user's wherever the report shows the call the user's, with the User Decision it holds, and none where its Verdict is dropped \
+    **Tests:** each Settlement of a report a check's entry names holds its two indicators as [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) reads them: its Justifying Goals and Justifying Rules as its Required By names them, each goal one the design holds, its Required By naming the goals where its User Decision is `approved under its goal`. Where its Verdict is a review observation, it holds its Sift and no Fix Authority, unless a Finding it settles bears its writer's mark: then its Fix Authority is the user's, and it holds the User Decision; a kept Sift names in its Kept As, for each Finding it settles, a record of the design's Observations whose Source names that Finding. Where its Verdict is dropped, it holds no Fix Authority. Otherwise it holds its Fix Authority, the user's wherever the report shows the call the user's, with the User Decision it holds \
     **Reads:**
       - `working-files`
 
@@ -2322,6 +2346,55 @@ A decision about other work is recorded where that work is held, so whoever take
 ### Revisiting a Steer
 
 A design's path is not straight. Working toward an elegant solution takes loops, detours and pivots, and a steer is part of what may need to move. While settling a round ([`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round`](/specs/AGENTS.md#settling-a-round)), the builder may find that a change fixing a cause would go against one or more steers, of either Type. Those are the steers the cause presses on. Where that serves the goals better, the builder revises what an agreement among them decided, on its own call and with no stop for the user. It records the revision in the Settlement or the change making it, citing the agreement. The steer's record stands as it was given. Only the user revises a directive. The builder brings the user a directive the cause presses on, the findings pressing on it and what revising it would change, only where revising the agreements cannot fix the cause. The user decides.
+
+## Kept Observation
+
+A design document keeps each review observation ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) its builder judges the user should be made aware of, so no agent's context, and no report the design's folder takes with it as the design finishes, is the observation's only home. The builder keeps one a check reports as its Settlement's sift keeps it ([`§ A Check's Report § Settlement § Sifts`](#sifts)). One it notices outside any check, which it would report as a review observation were a check making it, it judges as it notices it, and keeps one the user should be made aware of by writing its record then, whatever state the design stands in. One it passes over is written nowhere, as nothing the builder notices and does not write down is. Each kept observation is a record of this type in the design's Observations, written by the builder working the design ([`§ A Design Document § What Blocks What`](#what-blocks-what)). Where a user takes part in the work, the builder tells the user of each observation as it keeps it, and that its triage is the user's whenever the user chooses, or never. The builder then goes on: no triage is asked, and nothing in the design's work waits on one.
+
+A kept observation's record holds the latest triage the user gave it, with the user's words, recorded by the builder working the design as the user gives it. Recording it changes no other part of the design, so it is no act of the design's work, and it waits on no freeing of the design, whatever its Status ([`§ A Design Document § What Blocks What § Freeing a Design`](#freeing-a-design)). A triage changing the design or other work takes the route the canon has for that change. Folding the observation into the design is a steer ([`§ Steering Decision`](#steering-decision)), which waits for the freeing as any steer does. Handing it on hands on a change of its own ([`§ A Design Document § Spawning a Change of Its Own`](#spawning-a-change-of-its-own)). The workstack shows how many of a design's kept observations stand open, as [`§ A Design Document § What Blocks What`](#what-blocks-what) has it.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+**Plural Name:** Observations \
+**Reference Key:** Name
+
+| Field | Unique | Required | Default Value | Values | Holds |
+|---|---|---|---|---|---|
+| Name | yes | yes | | text | the observation's slug, in kebab-case as a design document's Name is ([`§ A Design Document`](#a-design-document)), by which a Settlement's Kept As names it |
+| Source | no | yes | | text | where it came from: the Finding holding it, one place as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has one written, or, for one the builder noticed outside a check, the Entry standing last in the design's log as it noticed it |
+| Description | no | yes | | text | the observation, in words needing no report to be read |
+| Recommended Triage | no | yes | | [`§ Kept Observation § Triages`](#triages) | the triage the builder recommends |
+| Recommendation Reason | no | yes | | text | why the builder recommends it, as [`specs/AGENTS.md § Design, Refactor, Refine § Who Decides`](/specs/AGENTS.md#who-decides) has a recommendation go with its reason |
+| Triage | no | no | open | [`§ Kept Observation § Triages`](#triages) | the latest triage the user gave it |
+| Route | no | where its Triage is folded in or handed on | | text | the Steering Decision folding it in, by its Name, or the design or follow-up it was handed on to |
+| User's Words | no | where its Triage is other than open | | text | the user's words giving its latest triage, quoted |
+
+### Triages
+
+The triages the user gives a kept observation, held by its record:
+
+**Reference Key:** Triage \
+**Required:** Means
+
+| Triage | Means |
+|---|---|
+| open | the user has given no triage, or has left it open; it blocks nothing |
+| ignored | the user leaves it, and nothing is done |
+| folded in | the user takes it into the design, by the steer its Route names |
+| handed on | the user hands it on, to the design or the follow-up its Route names |
+
+### Script Checks
+
+**Records:**
+  - **Name:** kept-observations-in-their-form \
+    **Tests:** each record of a design's Observations stands in this section's record form, its Source naming a Finding of a report standing in the design's folder or an Entry of the design's log, read whenever the design's form is checked and whenever an entry is appended to the design, through its apply as before it, `--log-entry` refusing an entry while a record stands out of that form \
+    **Reads:**
+      - `working-files`
+
+    **Carried Out By:**
+      - `.ai/skills/design-specs/` `--check-design-form`
+      - `.ai/skills/design-specs/` `--log-entry`
+      - `.ai/skills/implement-specs/` `--check-design-form`
+      - `.ai/skills/implement-specs/` `--log-entry`
 
 ## A Stamp
 

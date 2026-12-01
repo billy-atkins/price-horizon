@@ -8,6 +8,8 @@ A materialized view ([`specs/methodology/glossary/glossary.md`](/specs/methodolo
 
 **A directory's own `architecture.md`.** Its sources are the files in its directory and in every directory beneath it, and what [`specs/methodology/spec-placement/index-architecture-detail.md § What an Overview Describes`](/specs/methodology/spec-placement/index-architecture-detail.md#what-an-overview-describes) names beyond it ([`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail)). Everything the file restates of its sources, in its prose, its citations and its mapping tables, is kept in sync with them. So is everything it connects among them.
 
+**A directory's `index.md` row.** Its source is the file or subdirectory the row describes, a subdirectory by its own `index.md`. The row's description is kept in sync with its source as it stands ([`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail)).
+
 **A diagram, wherever it sits.** Its sources are explicit: the sections and records its Sources list names. Each source names the diagram back ([`specs/methodology/modeling-constructs.md § Diagrams`](/specs/methodology/modeling-constructs.md#diagrams)).
 
 ### Product and Technical Counterparts
