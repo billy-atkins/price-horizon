@@ -22,8 +22,10 @@ def prepared(monkeypatch):
     monkeypatch.setattr(setup, "offline_search", lambda root, directory: "verified offline")
     monkeypatch.setattr(setup, "test_collection", lambda root, directory: "120 tests collected")
     monkeypatch.setattr(setup, "windows_paths", lambda directory: "usable")
-    monkeypatch.setattr(importlib.metadata, "version", lambda name: "9.2.0")
-    monkeypatch.setattr(setup, "run", lambda args, root, env=None: "git version 2.test")
+    series = setup.external_references.required_version
+    monkeypatch.setattr(setup.shutil, "which", lambda name: name)
+    monkeypatch.setattr(setup, "run", lambda args, root, env=None:
+                        series("@mermaid-js/mermaid-cli") + ".0" if args[0] == "mmdc" else "git version 2.test")
     return setup
 
 
@@ -104,6 +106,27 @@ def test_path_probe_cleans_temporary_tree(work):
     setup = setup_script()
     assert "reopened" in setup.windows_paths(work)
     assert list(work.iterdir()) == []
+
+
+@pytest.mark.action("--check-workspace")
+@pytest.mark.reports
+def test_canon_change_updates_setup_and_search_repair(prepared, work, monkeypatch, capsys):
+    refs = prepared.external_references
+    original_version = importlib.metadata.version
+    installed = original_version("fastembed")
+    text = refs.REGISTER.read_text(encoding="utf-8")
+    start = text.index("**Name:** fastembed ")
+    source = work / "external-references.md"
+    source.write_text(text[:start] + text[start:].replace(
+        "**Version:** " + refs.required_version("fastembed"), "**Version:** 99.42", 1), encoding="utf-8")
+    monkeypatch.setattr(refs, "REGISTER", source)
+    monkeypatch.setattr(importlib.metadata, "version", lambda name:
+                        installed if name == "fastembed" else original_version(name))
+    assert prepared.main(["--check-workspace"], work) == 1
+    output = capsys.readouterr().out
+    assert "require 99.42.x" in output and "fastembed==99.42.*" in output
+    package = next(req for req in search.REQUIREMENTS if req.name == "fastembed")
+    assert not package.present(work) and "fastembed==99.42.*" in package.install
 
 
 @pytest.mark.action("--check-workspace")

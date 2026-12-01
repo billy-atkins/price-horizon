@@ -23,11 +23,11 @@ from pathlib import Path
 import pytest
 
 # The files of the script these tests are of, the search: its code, and each file of the canon it reads a form from
-# as it runs, which are none. A path ending in a slash names each file beneath it.
+# as it runs. A path ending in a slash names each file beneath it.
 SCRIPT_FILES = (".ai/skills/lib/search.py", ".ai/skills/lib/reading.py", ".ai/skills/lib/spec_text.py", ".ai/skills/lib/citation_links.py",
                 ".ai/skills/lib/code_checks.py", ".ai/skills/lib/constructs.py", ".ai/skills/lib/expressions.py",
-                ".ai/skills/search-spec-of-record-scope/scripts/")
-FORM_FILES = ()
+                ".ai/skills/lib/external_references.py", ".ai/skills/search-spec-of-record-scope/scripts/")
+FORM_FILES = ("specs/methodology/external-references.md",)
 ACTIONS_IN = ".ai/skills/lib/search.py"
 
 PROJECT_FILES = Path(__file__).resolve().parents[4]

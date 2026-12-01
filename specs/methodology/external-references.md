@@ -1,6 +1,70 @@
 ## External References
 
 **Records:**
+  - **Name:** @mermaid-js/mermaid-cli \
+    **Title:** the Mermaid command-line interface \
+    **Version:** 12.0 \
+    **URL:** `https://www.npmjs.com/package/@mermaid-js/mermaid-cli` \
+    **Access:** free \
+    **Relation:** adopts \
+    **Covers:** rendering local diagram previews
+
+  - **Name:** fastembed \
+    **Title:** FastEmbed, Qdrant \
+    **Version:** 0.9 \
+    **URL:** `https://pypi.org/project/fastembed/` \
+    **Access:** free \
+    **Relation:** adopts \
+    **Covers:** generating embeddings for offline search
+
+  - **Name:** markdown-it-py \
+    **Title:** markdown-it-py \
+    **Version:** 4.3 \
+    **URL:** `https://pypi.org/project/markdown-it-py/` \
+    **Access:** free \
+    **Relation:** adopts \
+    **Covers:** parsing Markdown for text search
+
+  - **Name:** sqlite-vec \
+    **Title:** sqlite-vec \
+    **Version:** 0.1 \
+    **URL:** `https://pypi.org/project/sqlite-vec/` \
+    **Access:** free \
+    **Relation:** adopts \
+    **Covers:** nearest-vector queries in SQLite
+
+  - **Name:** tree-sitter \
+    **Title:** the Tree-sitter Python bindings \
+    **Version:** 0.26 \
+    **URL:** `https://pypi.org/project/tree-sitter/` \
+    **Access:** free \
+    **Relation:** adopts \
+    **Covers:** parsing source code for structural search
+
+  - **Name:** tree-sitter-c-sharp \
+    **Title:** the Tree-sitter C# grammar \
+    **Version:** 0.24 \
+    **URL:** `https://pypi.org/project/tree-sitter-c-sharp/` \
+    **Access:** free \
+    **Relation:** adopts \
+    **Covers:** parsing C# source code
+
+  - **Name:** tree-sitter-typescript \
+    **Title:** the Tree-sitter TypeScript and TSX grammars \
+    **Version:** 0.23 \
+    **URL:** `https://pypi.org/project/tree-sitter-typescript/` \
+    **Access:** free \
+    **Relation:** adopts \
+    **Covers:** parsing TypeScript and TSX source code
+
+  - **Name:** uniseg \
+    **Title:** uniseg \
+    **Version:** 0.10 \
+    **URL:** `https://pypi.org/project/uniseg/` \
+    **Access:** free \
+    **Relation:** adopts \
+    **Covers:** finding Unicode sentence boundaries in text search
+
   - **Name:** AGENTS.md \
     **Title:** AGENTS.md, stewarded by the Agentic AI Foundation \
     **Version:** the revision of 2026-09-10, which publishes no version \
