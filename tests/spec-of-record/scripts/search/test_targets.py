@@ -4,7 +4,7 @@ and the working files a search is given the paths of.
 Two small projects under git are written once in the file's folder, and no test changes a file of either. In the one
 about herons, the spec gains the ibis with the second commit and the egret since then, and the stack has come to name
 `src` as its code root in place of `code`. In the one of durable files, a commit holding no fixture file, whose
-operative files hold a spec citing a section and a kept test's code, is followed by one holding two fixture files: a
+operative files hold a spec citing a section and a test's code, is followed by one holding two fixture files: a
 text that shares a sentence with an operative spec and cites the same section, and code defining the name the kept
 test's code defines. The fixture text has since gained the avocet.
 """

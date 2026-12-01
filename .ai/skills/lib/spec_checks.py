@@ -70,14 +70,14 @@ WORKING_FILES = "specs/methodology/working-files/main.md"
 REGISTER = "specs/methodology/external-references.md"
 WORKING_FILES_RULE = "working-files.md § The Working Files"
 SCRIPT_SUFFIXES = {".py", ".ps1", ".sh"}
-# the name the kept tests' code is listed under where code is listed by the skill holding it: it is a file of the
+# the name the tests' code is listed under where code is listed by the skill holding it: it is a file of the
 # skills and belongs to none of them, so nothing it cites counts as a skill's unit carrying a check out
-KEPT_TESTS_CODE = "kept tests"
+KEPT_TESTS_CODE = "tests"
 
 
 # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def kept_test_scripts(root):
-    """-> each file of code kept under the kept tests' folder that is no fixture file, in its paths' order: the tests'
+    """-> each file of code kept under the tests' folder that is no fixture file, in its paths' order: the tests'
     code, the kept comparison and what every test is handed, which the checks of the skills' code reach as they reach
     the code the skills share."""
     import spec_text
@@ -1840,8 +1840,8 @@ CANON_SPEC_FORM = re.compile(r"^\s*# " + CANON_SPEC_TAG + r" (\S.*?)\s*$")
 
 
 def canon_spec_annotations(root):
-    """Each line of a registered skill's scripts, the code the skills share or the kept tests' code naming the
-    canon-spec tag -> [(the skill's directory name, or KEPT_TESTS_CODE for the kept tests' code, the script's path, its
+    """Each line of a registered skill's scripts, the code the skills share or the tests' code naming the
+    canon-spec tag -> [(the skill's directory name, or KEPT_TESTS_CODE for the tests' code, the script's path, its
     1-based line, the line)], in the files' order and their lines'."""
     out = []
     for name in skill_dirs(root):
@@ -2018,7 +2018,7 @@ def form_template_findings(scope):
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]
 def script_check_carried_out_findings(scope):
     """Each Script Check record standing in the specs, a record in a fenced block aside, cited by a canon-spec
-    annotation in the scripts of a skill its Carried Out By names, or in the code the skills share. A kept test's
+    annotation in the scripts of a skill its Carried Out By names, or in the code the skills share. A test's
     annotation says the test holds the check, and never counts as a unit's that carries it out."""
     root = scope.root
     cited = {}

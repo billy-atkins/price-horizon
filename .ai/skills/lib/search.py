@@ -7,7 +7,7 @@ A search of the project's own files is answered by the one process serving the p
 the machine's own address: its one queue holds the searches in the order they arrive and its one queue processor runs
 them one at a time, keeping the model loaded. The SDK (`search_of`, `Served`, `dispose`) starts that process where none
 is up and sends a search again where its process is lost. A search of a copy of the project's files, a worktree among
-them, or of a project a kept test wrote, runs in its asker's own process under that folder's search lock (`Local`).
+them, or of a project a test wrote, runs in its asker's own process under that folder's search lock (`Local`).
 
 Every use first checks everything the search requires and stops where any is missing (`check_requirements`). It
 answers from an index kept in its skill's scratch space, built whole on first use and brought up to date by reading
@@ -287,12 +287,12 @@ def home():
 
 
 # the most memory a process holding the search's model takes, the model and its working memory with room, which the
-# kept test of scale holds a build of an index under and a run of the kept tests counts each process at
+# test of scale holds a build of an index under and a run of the tests counts each process at
 MODEL_MEMORY = 1 << 30
 
 
 def model_threads():
-    """-> the threads the search's model works on: the number a run of the kept tests hands the process it starts, or,
+    """-> the threads the search's model works on: the number a run of the tests hands the process it starts, or,
     handed none, half the machine's processors, so a search run by hand leaves the rest to whoever is using the
     machine."""
     from spec_text import MODEL_THREADS_NAMED
@@ -1397,7 +1397,7 @@ def listed(tree, root, kind=spec_text.OPERATIVE):
     """-> [path from the root] of every durable file of a kind a tree holds, the files as they stand or a commit's.
     The operative files are the files of each kind the canon names for the scope, read from the scope's own listing,
     and the stack's code roots less the paths it excludes, no fixture file among them. The fixture files are the
-    files of the kept tests' fixtures folder alone. Each file is told for its kind by where it stands
+    files of the tests' fixtures folder alone. Each file is told for its kind by where it stands
     (`spec_text.durable_kind`), so neither listing holds a file of the other."""
     out = set()
     # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
@@ -2499,7 +2499,7 @@ RUN = 3600          # seconds a search may run before its process is ended outri
 POLL = 5            # the most seconds a poll of a status asks the process to wait for the search to end
 # @canon-spec specs/methodology/working-files/main.md § The Working Files
 PROCESS = ".ai/tmp/" + SKILL + "-process"   # the serving process's own folder among the working files, apart from SCRATCH
-# the bounds a kept test may shorten, which the SDK hands each process it starts
+# the bounds a test may shorten, which the SDK hands each process it starts
 BOUNDS = ("IDLE", "TRIES", "STARTS", "READY", "LIVE", "KEEP", "STAND", "RUN", "POLL")
 # the files of PROCESS: the serving lock, the address with the key and the process it is reached at, and why the last
 # process to fail before it was ready failed; each process's run record stands beside them as run-<its id>.json
@@ -2868,7 +2868,7 @@ def _searched(root, given, call, args=(), kwargs=None, cover=None, scratch=None,
 
 
 class Local(Searcher):
-    """A search of a copy of the project's files, a worktree copy among them, or of a project a kept test wrote: each
+    """A search of a copy of the project's files, a worktree copy among them, or of a project a test wrote: each
     call runs in its asker's own process, holding that folder's search lock while it runs, taken once the search has
     passed its checks of what it requires and of the commit it was given, so searches of one such folder made at once
     wait their turn and none fails on its index."""
@@ -3090,7 +3090,7 @@ class Served(Searcher):
 
 def served_code(root):
     """-> the search's script a serving process over `root` runs: the one the project's files hold, so it serves the
-    code they hold, or this one where they hold none, as a project a kept test wrote does."""
+    code they hold, or this one where they hold none, as a project a test wrote does."""
     held = Path(root) / ".ai" / "skills" / "lib" / "search.py"
     return held.resolve() if held.is_file() else Path(__file__).resolve()
 

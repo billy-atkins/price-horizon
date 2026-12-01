@@ -1,5 +1,5 @@
 """The audit's check that each Script Check record is cited by a canon-spec annotation in the code of a skill its
-Carried Out By names, or in the code the skills share; a kept test's annotation saying the test holds the check is
+Carried Out By names, or in the code the skills share; a test's annotation saying the test holds the check is
 not one."""
 import pytest
 

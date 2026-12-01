@@ -12,7 +12,7 @@
       ```
 
   - **Fixture:** guide-set-conftest \
-    **Holds:** the conftest.py of a set of kept tests, naming one file of code, `tools/guide.py`, one file a form is read from, `docs/guide.md`, and `tools/guide.py` as the file stating the script's actions \
+    **Holds:** the conftest.py of a set of tests, naming one file of code, `tools/guide.py`, one file a form is read from, `docs/guide.md`, and `tools/guide.py` as the file stating the script's actions \
     **Snippet:**
 
       ```python
@@ -62,7 +62,7 @@
     **Snippet:**
 
       ```markdown
-      # The Kept Tests' Fixtures
+      # The Script Tests' Fixtures
 
       **Reference Key:** File \
       **Required:** Description
@@ -84,7 +84,7 @@
       ```
 
   - **Fixture:** tides-set-conftest \
-    **Holds:** the conftest.py of a set of kept tests, naming one file of code, `tools/tides.py`, no file a form is read from, and `tools/tides.py` as the file stating the script's actions \
+    **Holds:** the conftest.py of a set of tests, naming one file of code, `tools/tides.py`, no file a form is read from, and `tools/tides.py` as the file stating the script's actions \
     **Snippet:**
 
       ```python

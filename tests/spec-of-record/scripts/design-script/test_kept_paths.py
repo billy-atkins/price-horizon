@@ -1,6 +1,6 @@
 """--check-kept-tests given paths: each path decided before any test runs, a working file and a path naming neither a
 file of the project nor a change against the last commit refused with no test run, and a file the change deleted
-taken as a changed file, its script's tests run. Each project holds the guide's set of kept tests, committed."""
+taken as a changed file, its script's tests run. Each project holds the guide's set of tests, committed."""
 import pytest
 
 from design_script_set import KEPT_SET_READS, acted, committed, design_documents as dd, kept_set
@@ -9,8 +9,8 @@ pytestmark = list(KEPT_SET_READS) + [pytest.mark.reads("design-script-kept-sets.
 
 
 def ran_for(output):
-    """-> {a script: the changed files its kept tests were run for} of what a run gave."""
-    return dict(line[len("the kept tests of "):].split(", run for ", 1) for line in output.split("\n") if line.startswith("the kept tests of "))
+    """-> {a script: the changed files its tests were run for} of what a run gave."""
+    return dict(line[len("the tests of "):].split(", run for ", 1) for line in output.split("\n") if line.startswith("the tests of "))
 
 
 @pytest.mark.action("--check-kept-tests")

@@ -13,7 +13,7 @@
       | Agent instructions | how an agent works in the bakery | `AGENTS.md` |
       | Specs | what the bakery bakes | `specs/` |
       | Skills | the bakery's tools | the registry of skills |
-      | Fixture files | the bakery's practice loaves | the kept tests' folder |
+      | Fixture files | the bakery's practice loaves | the tests' folder |
       | Documentation | the bakery's notices | `README.md` and `docs/` |
       | Working files | the bakery's day sheets | the working files' own rules |
       | Code | the bakery's ovens | the stack |
@@ -33,7 +33,7 @@
       | Agent instructions | how an agent works in the bakery | `AGENTS.md` |
       | Specs | what the bakery bakes | `specs/` |
       | Skills | the bakery's tools | the registry of skills |
-      | Fixture files | the bakery's practice loaves | the kept tests' folder |
+      | Fixture files | the bakery's practice loaves | the tests' folder |
       | Documentation | the bakery's notices | `README.md` and `docs/` |
       | Working files | the bakery's day sheets | the working files' own rules |
       ```

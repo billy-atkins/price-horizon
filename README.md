@@ -37,7 +37,13 @@ Product capabilities state, as Gherkin scenarios in Given, When, Then form, how 
 
 Spec of Record evolves the way a self-hosting compiler is built, by compiling its own source. Its rules are written in the constructs it defines. Every change to them is designed, reviewed and audited with the same AI skills and tooling that design and author application specifications. So although PriceHorizon has no code yet, the methodology is in real use. Its own rules and PriceHorizon's specifications are both written and governed through it.
 
-Spec of Record is also tested, as software is. Its skills and their scripts are an application written in specifications and Python, and the scripts that hold kept tests are held by them. A script's kept tests stay in the repository and are run again whenever the script, a form of the methodology it reads, or the tests and what they read changes. They hold each action the script offers and each check it makes, twice: once where the check passes, and once where it reports a fault. Each test says which action and which check it holds, and a script reads that from the tests themselves. So an action or a check that loses a test is reported, and what the tests hold cannot quietly shrink. The [kept test suites](tests/spec-of-record/scripts/) show which scripts have coverage. A script that holds none is not yet held. It joins when it gains its first test. The tests run on pytest and write a JUnit XML report, two standards the methodology registers as it registers DMN and UML. What a test reads is a fixture, a short snippet written for the tests that read it. The fixture files are kept apart from everything else, and a search or an audit reads one only when it asks for them, so a sample is never taken for a rule. No test keeps a copy of the methodology's own files. A test that needs one of the methodology's forms reads the file as it stands, so a change to the form reaches the tests.
+### Testing and coverage
+
+Spec of Record tests its Python tools and evaluates the work agents perform. The script tests use pytest and produce JUnit XML reports. Branch coverage can show which paths ran. Assertions establish which promised results the tests verified.
+
+Agent evaluations (evals) give an agent a task and grade the outcome against criteria that allow different successful approaches. An execution trace helps explain where a failed run went wrong. Repeated trials on comparable tasks help engineers weigh quality, time and cost when comparing versions. Offline evals use curated tasks. Online evals assess actual engineering work, whether someone is evolving the methodology or using it to build an application.
+
+During development, builders run the tests affected by their changes. The final audit runs every check required by its selected scopes and reports failed, skipped or missing results. See [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage`](/specs/methodology/skills/authoring-a-skill.md#test-selection-and-audit-coverage) for the coverage rules.
 
 ## How an engineer and AI agents work together
 
@@ -63,7 +69,7 @@ Review cannot spiral unnoticed. A run of three rounds with a design flaw, or of 
 
 Once the review has converged, the script validates the design document once more and stamps it with a content hash, and the engineer approves the plan, approves it and has it applied, or keeps it in progress. Approving the plan authorizes the agent to write within the files the design names, and to create the files the plan's outcomes need under the folders it names, without asking about each edit or naming each new file in the plan. Wherever a plan stands, the engineer can also approve it before the review converges, which ends the review. A later change to the goals, the frame or a step brings the design back to the engineer to approve again.
 
-**Apply and validation.** The agent writes the approved changes with each file open. If a change reaches a methodology script, a form it reads, or its tests and fixtures, the design script runs the kept tests and reads their report. It stamps and logs the agent’s check only when every test passes and every action and check still has its test.
+**Apply and validation.** The agent writes the approved changes with each file open. If a change reaches a methodology script, a form it reads, or its tests and fixtures, the design script runs the tests and reads their report. It stamps and logs the agent’s check only when every test passes and every action and check still has its test.
 
 **Post-apply review.** A fresh agent checks the written result against the objectives, frame outcomes and goals. It traces the changed mechanisms, checks the surrounding statements for accuracy, and applies the audit readings to the affected areas. It also checks whether each revision works as a whole and whether its structure and wording hold.
 
@@ -89,7 +95,7 @@ Its product specifications reach across the product, from the answer engine to i
 
 ## Finding your way around
 
-The canon is the part of the project that states and applies the methodology's rules. It holds the methodology specifications, the specifications' entry point, main file and overview, and the skills the methodology registers to apply its rules. With the skills come the code they share and the kept tests of their scripts, the fixture files those tests read among them. The application specifications, PriceHorizon's product and technical specifications, are written under the canon, and the canon is written under its own rules, as a self-hosting compiler compiles itself.
+The canon is the part of the project that states and applies the methodology's rules. It holds the methodology specifications, the specifications' entry point, main file and overview, and the skills the methodology registers to apply its rules. With the skills come the code they share and the tests of their scripts, the fixture files those tests read among them. The application specifications, PriceHorizon's product and technical specifications, are written under the canon, and the canon is written under its own rules, as a self-hosting compiler compiles itself.
 
 ```
 AGENTS.md                   the project's instructions for any AI agent
@@ -108,7 +114,7 @@ specs/
     technical/              PriceHorizon: how it is made true
       architecture.md       the technical overview, with diagrams
 .ai/skills/                 the skills that carry the methodology out
-tests/spec-of-record/       the kept tests of the skills' scripts
+tests/spec-of-record/       the tests of the skills' scripts
   scripts/                  the tests' code, a folder for each script
   fixtures/                 the fixture files the tests read, and their index
 docs/                       user documentation, still to come
@@ -143,7 +149,7 @@ Once the workspace is ready, have the agent read [`specs/AGENTS.md`](/specs/AGEN
 python -B -m pytest tests/spec-of-record
 ```
 
-The `-B` keeps Python from writing compiled files beside the tests, and a run started without it stops and says so. A run writes only within `.ai/tmp/kept-tests/`, a folder kept out of version control, and clears it as it starts and as it ends. What it leaves there is `report.xml`, the run's report in the JUnit XML form: each test run, each test that failed with what it reported, and each test's time. Any tool that reads JUnit XML reads it. [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests`](/specs/methodology/skills/authoring-a-skill.md#kept-tests) says how a kept test is written, how to run one test or the tests of one action or one check, and how the design script runs them for a change.
+The `-B` keeps Python from writing compiled files beside the tests, and a run started without it stops and says so. A run writes only within `.ai/tmp/kept-tests/`, a folder kept out of version control, and clears it as it starts and as it ends. What it leaves there is `report.xml`, the run's report in the JUnit XML form: each test run, each test that failed with what it reported, and each test's time. Any tool that reads JUnit XML reads it. [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests`](/specs/methodology/skills/authoring-a-skill.md#script-tests) says how a test is written, how to run one test or the tests of one action or one check, and how the design script runs them for a change.
 
 ## Where it is going
 
@@ -155,7 +161,7 @@ After that comes reverse engineering specifications from existing code, so a tea
 
 ## License
 
-Text is licensed under [CC BY 4.0](LICENSE): the specifications, the methodology, the documentation, and the fixture files under `tests/spec-of-record/fixtures/`, which are text the tests read. Code is licensed under the [MIT License](LICENSE-CODE): the scripts under `.ai/skills/*/scripts/` and `.ai/skills/lib/`, and the code of the kept tests, which is everything under `tests/spec-of-record/` outside its `fixtures/` folder.
+Text is licensed under [CC BY 4.0](LICENSE): the specifications, the methodology, the documentation, and the fixture files under `tests/spec-of-record/fixtures/`, which are text the tests read. Code is licensed under the [MIT License](LICENSE-CODE): the scripts under `.ai/skills/*/scripts/` and `.ai/skills/lib/`, and the code of the tests, which is everything under `tests/spec-of-record/` outside its `fixtures/` folder.
 
 Attribution: "PriceHorizon by Billy Atkins, https://github.com/billy-atkins/price-horizon"
 

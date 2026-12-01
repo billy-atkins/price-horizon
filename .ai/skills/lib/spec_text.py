@@ -361,13 +361,13 @@ def skill_dirs(root):
     return registry(root)[0] + (["lib"] if (root / ".ai/skills/lib").is_dir() else [])
 
 
-KEPT_TESTS = "tests/spec-of-record"  # the folder of the skills' kept tests
-FIXTURES = KEPT_TESTS + "/fixtures"  # the one folder of the kept tests' fixture files
+KEPT_TESTS = "tests/spec-of-record"  # the folder of the skills' tests
+FIXTURES = KEPT_TESTS + "/fixtures"  # the one folder of the tests' fixture files
 OPERATIVE, FIXTURE = "operative", "fixture"  # the two kinds of durable file
 
 
 def durable_kind(path):
-    """-> the kind of durable file a path from the root is: a fixture file where it stands under the kept tests'
+    """-> the kind of durable file a path from the root is: a fixture file where it stands under the tests'
     fixtures folder, whatever it holds, and an operative file anywhere else."""
     return FIXTURE if path == FIXTURES or path.startswith(FIXTURES + "/") else OPERATIVE
 
@@ -389,7 +389,7 @@ own_files.trees = {}
 
 
 def canon_texts():
-    """-> {path: text, citations' links stripped} of each Markdown file of the canon beside the script's own code, the kept tests'
+    """-> {path: text, citations' links stripped} of each Markdown file of the canon beside the script's own code, the tests'
     files aside, read once, for a check taking its setup from the canon apart from the texts it checks."""
     if not canon_texts.held:
         base = own_files()
@@ -404,7 +404,7 @@ canon_texts.held = {}
 def canon_files(root):
     """-> each file of the canon by its path from the root, in the paths' order: the specifications' entry point, main
     file and overview, the methodology's files, each registered skill's files with the code their scripts share, and
-    the kept tests' files, their fixture files among them."""
+    the tests' files, their fixture files among them."""
     out = [p for p in ("specs/AGENTS.md", "specs/index.md", "specs/architecture.md") if (root / p).is_file()]
     for base in ["specs/methodology"] + [".ai/skills/" + n for n in skill_dirs(root)] + [KEPT_TESTS]:
         d = root / base
@@ -415,7 +415,7 @@ def canon_files(root):
 
 def scope_paths(root, kind=OPERATIVE):
     """The places in scope holding durable files of a kind. The operative files: the root's agent instructions, the documentation,
-    specs/, each registered skill, the code they share, and the kept tests' folder, whose fixtures folder a caller walking
+    specs/, each registered skill, the code they share, and the tests' folder, whose fixtures folder a caller walking
     it leaves out by `durable_kind`. The fixture files: the fixtures folder alone."""
     if kind == FIXTURE:
         return [FIXTURES]
@@ -474,7 +474,7 @@ def spec_texts(root):
     return {f.relative_to(root).as_posix(): read(f) for f in md_files(root)}
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests § Fixture
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture
 # the form of a fixture file: its one field opening the fixtures, each fixture's three fields in their order, and the
 # name of the index of the fixtures' folder
 FIXTURE_RECORDS, FIXTURE_FIELDS, FIXTURES_INDEX = "**Records:**", ("Fixture", "Holds", "Snippet"), "index.md"
@@ -537,17 +537,17 @@ def fixtures_of(text):
     return found, problems
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests § A Run
-# where a run of the kept tests writes, among the working files, the report it leaves there, and the name a run
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run
+# where a run of the tests writes, among the working files, the report it leaves there, and the name a run
 # started by another is told its own folder under
 KEPT_RUN, KEPT_REPORT, KEPT_RUN_NAMED = ".ai/tmp/kept-tests", "report.xml", "SPEC_OF_RECORD_KEPT_RUN"
-# the variable a run of the kept tests names to each process it starts the threads the search's model works on
+# the variable a run of the tests names to each process it starts the threads the search's model works on
 MODEL_THREADS_NAMED = "SPEC_OF_RECORD_MODEL_THREADS"
-# the priority a run of the kept tests takes, below that of a person's own work, by each system's own name for it
+# the priority a run of the tests takes, below that of a person's own work, by each system's own name for it
 BELOW_NORMAL_PRIORITY, NICER_BY = 0x00004000, 10
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Kept Tests § A Run
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run
 def machine():
     """-> (the machine's memory, in bytes, and its processors), read as a run starts: the physical memory by
     GlobalMemoryStatusEx on Windows and by os.sysconf elsewhere, and the processors by os.cpu_count."""
@@ -590,7 +590,7 @@ def yield_the_machine():
 
 
 def clear_run(folder, keep=()):
-    """The one clean-up of a run of the kept tests: removes everything a folder holds but the names kept, files git
+    """The one clean-up of a run of the tests: removes everything a folder holds but the names kept, files git
     left read-only among it, and leaves the folder standing. It runs before and after a test, over the test's own
     folder, and before and after a run, over the run's, where the run's report is kept."""
     import os
@@ -624,7 +624,7 @@ CHECK_NAMED = re.compile(r"\[Name: ([^\]]+)\]\s*$")
 
 
 def test_annotations(text):
-    """-> {a test function's name: [the citation of each canon-spec annotation standing over it]} for a kept test
+    """-> {a test function's name: [the citation of each canon-spec annotation standing over it]} for a test
     file's text, an annotation standing over a function where it is among the comment lines directly above the
     function's first line, its decorators' among it."""
     import ast

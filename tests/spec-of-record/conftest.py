@@ -1,4 +1,4 @@
-"""What every kept test of Spec of Record's scripts is given.
+"""What every test of Spec of Record's scripts is given.
 
 A run writes only within its one folder among the working files, .ai/tmp/kept-tests/ of the project, or, for a run
 another run started, the folder that run names for it. The same clean-up runs before and after each test, over the
@@ -39,7 +39,7 @@ os.environ.pop(spec_text.KEPT_RUN_NAMED, None)
 
 
 def pytest_addoption(parser):
-    group = parser.getgroup("the kept tests of Spec of Record")
+    group = parser.getgroup("the tests of Spec of Record")
     group.addoption("--action", action="append", default=[], help="run the tests naming this action of their script alone")
     group.addoption("--script-check", action="append", default=[], help="run the tests naming this Script Check alone")
     group.addoption("--kept-links", default=None, help="write what each test names to this file: its actions, the way it holds them, its Script Checks and its fixtures")
@@ -52,7 +52,7 @@ def pytest_configure(config):
         spec_text.clear_run(compiled)
         compiled.rmdir()
     if not sys.dont_write_bytecode:
-        raise pytest.UsageError("the kept tests are run with python -B, so a run compiles no module beside a file it reads: "
+        raise pytest.UsageError("the tests are run with python -B, so a run compiles no module beside a file it reads: "
                                 "python -B -m pytest tests/spec-of-record")
     # a run leaves the machine to the person using it: this process, and each one a test starts, runs below the
     # priority of a person's own work
