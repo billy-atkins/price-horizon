@@ -4,7 +4,7 @@ This check reads a diagram against the sections it draws from and against the fi
 
 **The citations first.** Where the diagram's Sources, or a citation back to the diagram, is in the wrong form, that is fixed first. Until then there is nothing to compare.
 
-**The render and the sources.** The reader renders the diagram, through `.ai/skills/author-mermaid-diagram/`, and reads every section the diagram's Sources list names. A wrong diagram cannot be seen in its source and is plain once rendered, so tracing the source by hand does not replace the render. Where the reader has a change's diff, a source the change edited is where to look first.
+**The render and the sources.** The reader renders the diagram, through [`.ai/skills/author-mermaid-diagram/`](/.ai/skills/author-mermaid-diagram), and reads every section the diagram's Sources list names. A wrong diagram cannot be seen in its source and is plain once rendered, so tracing the source by hand does not replace the render. Where the reader has a change's diff, a source the change edited is where to look first.
 
 The reader then makes each of these judgments.
 

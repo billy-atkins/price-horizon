@@ -3,7 +3,7 @@ a Refactor and Refine cycle changed in it, its citations' links and its construc
 of fixtures, under version control where the action reads its last commit."""
 import pytest
 
-from design_script_set import DESIGN, NAME, acted, committed, design_documents as dd, held, project
+from design_script_set import DESIGN, NAME, acted, committed, design_documents as dd, git, held, project
 
 GUIDE = {"island-guide": "docs/guide.md"}
 
@@ -192,6 +192,51 @@ def test_link_a_citation_lacks_is_written(fixtures, work, monkeypatch, capsys):
     assert acted(monkeypatch, root, dd.refresh_links, str(root)) == 0
     assert "1 files changed" in capsys.readouterr().out
     assert "[`docs/guide.md § The Ferry`](/docs/guide.md#the-ferry)" in (root / "docs/notes.md").read_text(encoding="utf-8")
+
+
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link
+@pytest.mark.action("--refresh-links")
+@pytest.mark.reports
+@pytest.mark.parametrize("track_host", [False, True])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "notes-citing-the-ferry")
+def test_link_requires_a_tracked_target(fixtures, work, monkeypatch, track_host):
+    root = project(work, fixtures, {**GUIDE, "notes-citing-the-ferry": "docs/notes.md"})
+    git(root, "init", "-q")
+    if track_host:
+        git(root, "add", "docs/notes.md")
+    notes = root / "docs/notes.md"
+    original = notes.read_bytes()
+    assert acted(monkeypatch, root, dd.refresh_links, str(root)) == 0
+    assert notes.read_bytes() == original
+
+    git(root, "add", "docs/guide.md")
+    assert acted(monkeypatch, root, dd.refresh_links, str(root)) == 0
+    assert "[`docs/guide.md § The Ferry`](/docs/guide.md#the-ferry)" in notes.read_text(encoding="utf-8")
+
+
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link
+@pytest.mark.action("--refresh-links")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-pages.md", "notes-citing-the-pilot-skill")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_directory_link_requires_a_tracked_descendant(fixtures, work, monkeypatch):
+    root = committed(project(work, fixtures, {"notes-citing-the-pilot-skill": "docs/notes.md"}))
+    guide = ".ai/skills/pilot/references/guide.md"
+    project(work, fixtures, {"island-guide": guide})
+    document = "specs/methodology/pilotage/main.md"
+    project(work, fixtures, {"island-guide": document})
+    notes = root / "docs/notes.md"
+    original = notes.read_bytes()
+    assert acted(monkeypatch, root, dd.refresh_links, str(root)) == 0
+    assert notes.read_bytes() == original
+
+    git(root, "add", guide, document)
+    assert acted(monkeypatch, root, dd.refresh_links, str(root)) == 0
+    linked = notes.read_text(encoding="utf-8")
+    assert "[`.ai/skills/pilot/`](/.ai/skills/pilot)" in linked
+    assert "[`specs/methodology/`](/specs/methodology)" in linked
+    assert "include `specs/methodology/pilotage/`." in linked
 
 
 @pytest.mark.action("--refresh-links")

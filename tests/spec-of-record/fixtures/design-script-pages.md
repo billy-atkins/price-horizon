@@ -29,6 +29,18 @@
       The ferry's quay is named in `docs/guide.md § The Ferry`.
       ```
 
+  - **Fixture:** notes-citing-the-pilot-skill \
+    **Holds:** directory references to a skill, the methodology collection and a document laid out as a folder \
+    **Snippet:**
+
+      ```markdown
+      # Notes
+
+      Use `.ai/skills/pilot/` to plan the crossing.
+
+      The rules in `specs/methodology/` include `specs/methodology/pilotage/`.
+      ```
+
   - **Fixture:** spring-tides-page \
     **Holds:** a page titled Spring Tides, holding one sentence \
     **Snippet:**

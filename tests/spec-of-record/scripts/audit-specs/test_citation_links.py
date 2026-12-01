@@ -20,6 +20,17 @@ def test_a_citation_carrying_the_link_it_resolves_to_passes(fixtures):
 # @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
+@pytest.mark.reads("design-script-pages.md", "notes-citing-the-pilot-skill")
+def test_a_missing_directory_link_is_reported(fixtures):
+    placed = {"harbor-tides": ".ai/skills/pilot/references/tides.md",
+              "notes-citing-the-pilot-skill": "README.md"}
+    findings = spec_checks.citation_link_findings(scope(fixtures, placed))
+    assert [finding[1:3] for finding in findings] == [("README.md", 3)]
+
+
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
 @pytest.mark.parametrize("key, at, message", [
     pytest.param(key, at, message, marks=pytest.mark.reads("audit-citation-links.md", key))
     for key, at, message in [

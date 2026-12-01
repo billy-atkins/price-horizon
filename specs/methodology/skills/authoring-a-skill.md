@@ -1,6 +1,6 @@
 ## Authoring a Skill
 
-A skill captures a procedure this project has already worked out, so the next agent does not rediscover it by repeating the mistakes that produced it. Each skill lives in its own directory under `.ai/skills/`. A skill that is part of the methodology is registered by the test [`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills) states.
+A skill captures a procedure this project has already worked out, so the next agent does not rediscover it by repeating the mistakes that produced it. Each skill lives in its own directory under [`.ai/skills/`](/.ai/skills). A skill that is part of the methodology is registered by the test [`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills) states.
 
 **Name it verb-target, in kebab-case.** See example [`§ Authoring a Skill § Example of naming a skill for its action`](#example-of-naming-a-skill-for-its-action). See example [`§ Authoring a Skill § Example of naming a skill for its subject alone`](#example-of-naming-a-skill-for-its-subject-alone). The verb states the action, and the target states what it acts on. Its characters are written as [`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion) has kebab-case written. Someone scanning the directory can then tell whether a skill applies without opening it. That directory name is the skill's name everywhere else it appears.
 
@@ -8,7 +8,7 @@ A skill captures a procedure this project has already worked out, so the next ag
 
 **A skill's steps sit under a `## Workflow` heading.** They sit there in the skill's `SKILL.md`, and in each reference adding steps, in the order they run. Each step is a `###` heading or a bold lead-in. The check on a section stating operating rules finds there the step carrying its rules out, by the citation the step carries ([`specs/methodology/scope/rules-and-skills.md § Rules and Skills`](/specs/methodology/scope/rules-and-skills.md#rules-and-skills)). A step carrying a check out names it as [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) has a check named where it runs.
 
-**A skill gives each rule governing its work that it does not keep a point-of-use citation.** The skill does not restate the rule, per [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact). Nor does it leave the rule out, which would send a cold agent to re-derive it. Beside the citation, the skill adds only what the cited section asks of a citing place. Such a rule lives in [`specs/AGENTS.md`](/specs/AGENTS.md) or `specs/methodology/`, as [`specs/methodology/scope/rules-and-skills.md § Rules and Skills`](/specs/methodology/scope/rules-and-skills.md#rules-and-skills) has a rule live, and never in another skill. What two skills share belongs above both, and a skill cites into `.ai/skills/` only its own files. `specs/application/` is different. It is where the work is done, not a body of rules, so a skill works on it rather than citing it for how to work.
+**A skill gives each rule governing its work that it does not keep a point-of-use citation.** The skill does not restate the rule, per [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact). Nor does it leave the rule out, which would send a cold agent to re-derive it. Beside the citation, the skill adds only what the cited section asks of a citing place. Such a rule lives in [`specs/AGENTS.md`](/specs/AGENTS.md) or [`specs/methodology/`](/specs/methodology), as [`specs/methodology/scope/rules-and-skills.md § Rules and Skills`](/specs/methodology/scope/rules-and-skills.md#rules-and-skills) has a rule live, and never in another skill. What two skills share belongs above both, and a skill cites into [`.ai/skills/`](/.ai/skills) only its own files. [`specs/application/`](/specs/application) is different. It is where the work is done, not a body of rules, so a skill works on it rather than citing it for how to work.
 
 **A rule a skill keeps names its check.** A skill keeps only an operating rule no other skill needs, as [`specs/methodology/scope/rules-and-skills.md § Rules and Skills`](/specs/methodology/scope/rules-and-skills.md#rules-and-skills) has a rule live. The skill checks each rule it keeps, and the rule names that check beside it. The check is a script check, named by its script's flag, where the work, an agent's among it, has a pattern or a schema a script can verify. It is a semantic check, named by the Workflow step making it, where the rule takes judgment. The check takes no Check record, as [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) has it, so the script carrying it out cites nothing back.
 
@@ -16,7 +16,7 @@ A skill captures a procedure this project has already worked out, so the next ag
 
 **Tooling goes in a `scripts/` child directory.** The entry-point script carries exactly the skill's own name. See example [`§ Authoring a Skill § Example of naming the entry script`](#example-of-naming-the-entry-script). Helpers sit beside it under their own names. Most skills will only ever have one script, and the convention costs nothing there. It earns itself in the rarer case of several. There, a name matching the skill's own tells an agent listing the directory, or a person browsing it, which file is the way in, without either having to read one. Apply the convention from the start rather than when another script appears, since by then the original is already named something else. An agent runs only a skill's entry script, so whatever a skill does is reached through the skill.
 
-**Code two skills share goes in `.ai/skills/lib/`.** The code is a module of its own, named for what it does in Python's module form ([`specs/methodology/external-references.md § External References [Name: Python]`](/specs/methodology/external-references.md#external-references)), as `design_documents.py`. The skills' entry scripts import it, and no agent runs it directly. Two skills needing the same check share one copy of it rather than two that drift apart.
+**Code two skills share goes in [`.ai/skills/lib/`](/.ai/skills/lib).** The code is a module of its own, named for what it does in Python's module form ([`specs/methodology/external-references.md § External References [Name: Python]`](/specs/methodology/external-references.md#external-references)), as `design_documents.py`. The skills' entry scripts import it, and no agent runs it directly. Two skills needing the same check share one copy of it rather than two that drift apart.
 
 **A script takes where a line stands from the one reading.** One module of the shared code, `.ai/skills/lib/reading.py`, works out where a line of a file stands and what form a citation takes. Where a line stands is the headings it is under, and whether it is in running text, a heading, a table or a fenced block. A script that needs any of this takes it from that module, and keeps no reader of its own. Two readers of the same file drift apart, and two checks then answer differently of one file. The module reads a file as [`specs/methodology/spec-style/markdown.md § Markdown`](/specs/methodology/spec-style/markdown.md#markdown) has it read, and a citation as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) writes one. What a check judges of a file stays the check's own.
 
@@ -65,7 +65,7 @@ A script's tests ([`specs/methodology/glossary/glossary.md`](/specs/methodology/
 
 Compare each promised result with an assertion that would fail for a plausible defect. Branch coverage identifies decisions that execution reached and the paths it missed. A passing assertion establishes only the result it distinguishes.
 
-**The tests stand under `tests/spec-of-record/`.** The registered runner's settings, `pytest.ini`, and what every test is handed, `conftest.py`, stand in the folder itself and nowhere else. The tests' code stands under `scripts/`. The fixture files stand under `fixtures/`. A fixture file is of its own kind, and each other file of the folder is a file of the skills, as [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs) has them. No file kept under the folder carries the name of an agent instructions file, `AGENTS.md` ([`specs/methodology/external-references.md § External References [Name: AGENTS.md]`](/specs/methodology/external-references.md#external-references)), so nothing looking for such a file by its name finds one there.
+**The tests stand under [`tests/spec-of-record/`](/tests/spec-of-record).** The registered runner's settings, `pytest.ini`, and what every test is handed, `conftest.py`, stand in the folder itself and nowhere else. The tests' code stands under `scripts/`. The fixture files stand under `fixtures/`. A fixture file is of its own kind, and each other file of the folder is a file of the skills, as [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs) has them. No file kept under the folder carries the name of an agent instructions file, `AGENTS.md` ([`specs/methodology/external-references.md § External References [Name: AGENTS.md]`](/specs/methodology/external-references.md#external-references)), so nothing looking for such a file by its name finds one there.
 
 **The tests are run by pytest.** pytest ([`specs/methodology/external-references.md § External References [Name: pytest]`](/specs/methodology/external-references.md#external-references)) finds, selects and runs each test, and writes the run's report. A test is written for pytest and uses pytest's own means for each thing pytest gives: finding and naming a test, handing a test what it needs, marking it, and running code before and after it. No set of tests holds a runner of its own.
 
@@ -144,11 +144,11 @@ A fixture ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossar
 | Holds | no | yes | | text | what the snippet holds, as plain fact, calling it neither right nor wrong and naming no test |
 | Snippet | no | yes | | text | what the tests read, Markdown or code or data of another language, in a fenced block naming its language, and only what the tests reading it need |
 
-**The fixture files stand in one folder.** They stand under `tests/spec-of-record/fixtures/` and nowhere else. Each file there is a Markdown file of fixtures or the folder's index. A file of fixtures holds a `**Records:**` list of fixtures and no other text. A fixture's key is lower-case words joined by hyphens, and no two fixtures of one file share a key. Its Snippet's fenced block stands in from the fixture's fields as a record's block does, and a test is handed the block's text with that indent taken off.
+**The fixture files stand in one folder.** They stand under [`tests/spec-of-record/fixtures/`](/tests/spec-of-record/fixtures) and nowhere else. Each file there is a Markdown file of fixtures or the folder's index. A file of fixtures holds a `**Records:**` list of fixtures and no other text. A fixture's key is lower-case words joined by hyphens, and no two fixtures of one file share a key. Its Snippet's fenced block stands in from the fixture's fields as a record's block does, and a test is handed the block's text with that indent taken off.
 
 **A fixture is governed by the tests it serves.** A scenario governs the test that carries it out the same way ([`specs/methodology/acceptance-scenarios.md`](/specs/methodology/acceptance-scenarios.md)). Its Holds says what the snippet holds and calls it neither right nor wrong. The test says how it uses the fixture and what it expects of it, so one fixture may serve one test as text a check passes and another as text a check reports. A snippet states nothing: no reader holds it to be true, and it may break a rule of the canon for a spec on purpose. A fixture holds only what the tests reading it need. No fixture is written into a test's code, and a variant a test needs is a fixture of its own ([`§ Authoring a Skill § Script Tests § A Script Test's Shape`](#a-script-tests-shape)).
 
-**A test reads an existing fixture where one already fits.** An agent writing a test looks for a fixture that fits before it writes one: it reads the folder's index, then the Holds of the fixtures in the file the index points it to, or it searches the fixture files (`.ai/skills/search-spec-of-record-scope/`). No fixture is changed to fit a second test. Where none fits as it stands, the test takes a new one.
+**A test reads an existing fixture where one already fits.** An agent writing a test looks for a fixture that fits before it writes one: it reads the folder's index, then the Holds of the fixtures in the file the index points it to, or it searches the fixture files ([`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope)). No fixture is changed to fit a second test. Where none fits as it stands, the test takes a new one.
 
 **The folder's index lists each fixture file.** `tests/spec-of-record/fixtures/index.md` takes the form [`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail) gives an index: a title, and a table naming each file of the folder with its description. The form is stated here since that section's rule on a directory's index reaches the specs alone. A file's description says what its fixtures hold, fully enough for an agent to tell whether the file may hold a fixture it needs. It names no test, since which tests read a fixture is the tests' to say.
 
@@ -164,7 +164,7 @@ A run by hand takes pytest's own ways of choosing tests, a file, a test or a wor
 
 **A run leaves the machine to the person using it.** Whether started by hand or by the design script, pytest and the commands started on its behalf leave keyboard focus with the person using the machine. A background run opens no visible terminal, including when a test starts another program. The run starts below ordinary priority, which its children inherit so the system serves the person’s work first. The design script's run keeps the processes of tests it runs at once under half the machine's memory and half its processors, read from the machine as the run starts. It counts each process at the most a process holding the search's model takes, not at what a process takes as it starts, since the model is loaded later. It hands each process it starts the number of threads the search's model may work on, that process's share of the half, and the search builds its model on that number, in that process and in a serving process it starts. So a run made while a person works slows itself and not the person.
 
-**Outside a run, a project's searches share one limit.** The searches of the project's own folder run one at a time in the one process serving them, all on one limit, half the machine's processors, however many callers ask at once. A search of a copy of the project's files runs in its caller's own process, on half the machine's processors, as `.ai/skills/search-spec-of-record-scope/` has a copy's search answered.
+**Outside a run, a project's searches share one limit.** The searches of the project's own folder run one at a time in the one process serving them, all on one limit, half the machine's processors, however many callers ask at once. A search of a copy of the project's files runs in its caller's own process, on half the machine's processors, as [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope) has a copy's search answered.
 
 **A run runs every test.** No test is marked to be left out of a run, and no run of the design script leaves one out for the time it takes. A person choosing fewer names them, by pytest's own ways. So a test a change breaks is found by the run that follows the change, whichever test it is.
 
@@ -198,7 +198,7 @@ A run by hand takes pytest's own ways of choosing tests, a file, a test or a wor
 
 **Checks are made with each run.** With a script's tests the action checks what those tests hold: each action the script states, each Script Check it carries out and each check of a skill's table it carries out is held by a test where it passes and by one where it reports, and no test names an action, a Script Check or a section its script does not hold ([`§ Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]`](#script-checks)). An action that checks reports where it finds what it checks for. An action that shows reports where it refuses what it is given, or shows the other of the states it tells apart, as a search shows that it gives no place. So what is held does not come to be unheld. Of a script holding no tests a run reports nothing, and such a script joins as it gains its first test. A changed script that no set of tests names holds none, and the action says so. The design script's `--show-test-coverage` shows the same for every script of the skills when asked, a script holding no tests among them, and fails nothing.
 
-**The tests' folder is checked as a whole.** A change holding any file under `tests/spec-of-record/` runs the checks of the folder, whether or not it runs a test, and so does each run of the tests the design script makes. Each is a Script Check: that no file there carries the name of an agent instructions file ([`§ Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]`](#script-checks)), that the fixtures' index lists its folder ([`§ Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]`](#script-checks)), that each fixture file holds fixtures in their form ([`§ Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]`](#script-checks)), that each fixture is read by a test ([`§ Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-test]`](#script-checks)), and that no comment or docstring of the tests' code names the canon outside a spec annotation ([`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#script-checks)).
+**The tests' folder is checked as a whole.** A change holding any file under [`tests/spec-of-record/`](/tests/spec-of-record) runs the checks of the folder, whether or not it runs a test, and so does each run of the tests the design script makes. Each is a Script Check: that no file there carries the name of an agent instructions file ([`§ Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]`](#script-checks)), that the fixtures' index lists its folder ([`§ Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]`](#script-checks)), that each fixture file holds fixtures in their form ([`§ Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]`](#script-checks)), that each fixture is read by a test ([`§ Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-test]`](#script-checks)), and that no comment or docstring of the tests' code names the canon outside a spec annotation ([`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#script-checks)).
 
 **In a design and outside one.** In a design, `--stamp-settled-report` runs the action over the design's changes as it validates the report of a self-review over applied work, and stamps no such report where a test fails or cannot be run or a check made with the run reports, and appending the report's entry runs none, as [`§ Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]`](#script-checks) has it. Outside a design, a direct edit of one of a script's files runs it before the user approves the edit, as [`specs/AGENTS.md § Design, Refactor, Refine § Direct Edits`](/specs/AGENTS.md#direct-edits) has a direct edit made. A change to a script changes its tests with it: a new action, a new Script Check or a new check of a skill's table takes a test where it passes and one where it reports in the same change.
 
@@ -265,7 +265,7 @@ Each scoped check lists its associated case identities, including an empty list 
       - `canon-specs`
 
     **Carried Out By:**
-      - `.ai/skills/audit-specs/` `--check-scope`
+      - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--check-scope`
 
   - **Name:** tests-pass-at-the-self-review \
     **Tests:** as the report of a self-review over applied work is validated, a pass's among them, the tests pass of each script any of whose files the design's changes hold, a script's files being those [`§ Authoring a Skill § Script Tests § When Script Tests Run`](#when-script-tests-run) names, each check made with a run of the tests reports nothing, the checks of the tests' folder among them where those changes hold a file under the tests, and the comparison has run where those changes hold a file of the design script, each run by the design script itself and its result written into the report's Script Output, as [`§ Authoring a Skill`](#authoring-a-skill) has a script's tests run whenever a design's changes hold one of its files: `--stamp-settled-report` stamps no such report where a test fails or cannot be run or such a check reports, and appending the report's entry runs none \
@@ -276,8 +276,8 @@ Each scoped check lists its associated case identities, including an empty list 
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--stamp-settled-report`
-      - `.ai/skills/implement-specs/` `--stamp-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--stamp-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--stamp-settled-report`
 
   - **Name:** each-script-check-and-action-held-by-a-test \
     **Tests:** each unit carrying out a check, read by the citation its canon-spec annotation holds, a Script Check's record or the section a skill's table enforces, is held where it passes and where it reports by tests citing the same place, in each set whose script carries the check out: each set whose script files hold the entry script of a skill the record's Carried Out By names, or of the skill whose table enforces the section, and no set whose script does not carry it out; each action a script holding tests states is held the same two ways by tests marked with it, a test calling the unit carrying the action out among them; a script holding tests states its actions in the form [`§ Authoring a Skill`](#authoring-a-skill) gives, and no test names a Script Check, a section or an action its script does not hold, a test's citing never counting as a unit's that carries the check out \
@@ -285,8 +285,8 @@ Each scoped check lists its associated case identities, including an empty list 
       - `canon-specs`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-tests`
-      - `.ai/skills/implement-specs/` `--check-tests`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-tests`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-tests`
 
   - **Name:** no-instructions-file-under-the-tests \
     **Tests:** no file kept under the tests' folder carries the name of an agent instructions file, `AGENTS.md`, as [`specs/methodology/external-references.md § External References [Name: AGENTS.md]`](/specs/methodology/external-references.md#external-references) gives it \
@@ -295,8 +295,8 @@ Each scoped check lists its associated case identities, including an empty list 
       - `fixture-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-tests`
-      - `.ai/skills/implement-specs/` `--check-tests`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-tests`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-tests`
 
   - **Name:** fixtures-index-lists-its-folder \
     **Tests:** the index of the tests' fixture files lists each file standing in the fixtures' folder, and each file it lists stands there \
@@ -304,8 +304,8 @@ Each scoped check lists its associated case identities, including an empty list 
       - `fixture-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-tests`
-      - `.ai/skills/implement-specs/` `--check-tests`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-tests`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-tests`
 
   - **Name:** fixture-file-holds-fixtures-in-their-form \
     **Tests:** each file standing in the tests' fixtures folder is the folder's index or a Markdown file holding fixtures and no other text, and each fixture holds its key, what it holds and its snippet in a fenced block naming its language, as the Fixture record type has a fixture \
@@ -313,8 +313,8 @@ Each scoped check lists its associated case identities, including an empty list 
       - `fixture-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-tests`
-      - `.ai/skills/implement-specs/` `--check-tests`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-tests`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-tests`
 
   - **Name:** each-fixture-read-by-a-test \
     **Tests:** each fixture of a script's tests is read by a test of that script, as the registered runner gives which test takes which fixture \
@@ -323,8 +323,8 @@ Each scoped check lists its associated case identities, including an empty list 
       - `fixture-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-tests`
-      - `.ai/skills/implement-specs/` `--check-tests`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-tests`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-tests`
 
   - **Name:** test-results-read-from-the-report \
     **Tests:** each result the design script gives of a run of the tests is read from the run's report, which holds to the registered schema of the report, and a run leaving no report, or one out of that schema, is reported as a kept file that cannot be run \
@@ -333,8 +333,8 @@ Each scoped check lists its associated case identities, including an empty list 
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-tests`
-      - `.ai/skills/implement-specs/` `--check-tests`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-tests`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-tests`
 
 ### Example of naming a skill for its action
 

@@ -15,7 +15,7 @@
 | `markup.md` | What no script decides of how Markdown is written, and how it is read. |
 | `glossary-terms.md` | How each use of a glossary term and each abbreviation is read against the glossary. |
 | `construct-choice-and-form.md` | How a rule's form is judged, a construct or prose, and what the reader asks of each construct that no script decides, a Decision Table's hit policy read against its Why among it. |
-| `placement.md` | How a directory is read for where its files sit and how they are named. |
+| `placement.md` | How to check file placement and names, and trace a capability through its projects, tests and boundaries in the application's project structure. |
 | `finished-style.md` | How the prose is read for what a finished spec reads like, when a listed word or construction is a finding, and how each rule's why is read for a why owed and missing, or one given where the rule's what shows it. |
 | `agent-agnostic.md` | How the instructions are read for anything that assumes one agent. |
 | `skill-form.md` | How each skill is read for its form, how a section’s checks cover its rules, and how each check’s area and citations are judged. How a script test is read against its credited behavior, a fixture against its Holds and the tests whose `reads` markers name it, and a fixture file’s index description against its contents. |

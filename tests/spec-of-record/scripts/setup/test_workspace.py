@@ -110,18 +110,12 @@ def test_path_probe_cleans_temporary_tree(work):
 
 @pytest.mark.action("--check-workspace")
 @pytest.mark.reports
-def test_canon_change_updates_setup_and_search_repair(prepared, work, monkeypatch, capsys):
-    refs = prepared.external_references
-    original_version = importlib.metadata.version
-    installed = original_version("fastembed")
-    text = refs.REGISTER.read_text(encoding="utf-8")
-    start = text.index("**Name:** fastembed ")
+@pytest.mark.reads("setup-package-versions.md", "workspace-package-series")
+def test_canon_change_updates_setup_and_search_repair(prepared, work, fixtures, monkeypatch, capsys):
     source = work / "external-references.md"
-    source.write_text(text[:start] + text[start:].replace(
-        "**Version:** " + refs.required_version("fastembed"), "**Version:** 99.42", 1), encoding="utf-8")
-    monkeypatch.setattr(refs, "REGISTER", source)
-    monkeypatch.setattr(importlib.metadata, "version", lambda name:
-                        installed if name == "fastembed" else original_version(name))
+    source.write_text(fixtures["workspace-package-series"], encoding="utf-8")
+    monkeypatch.setattr(prepared.external_references, "REGISTER", source)
+    monkeypatch.setattr(importlib.metadata, "version", lambda name: "99.41.0")
     assert prepared.main(["--check-workspace"], work) == 1
     output = capsys.readouterr().out
     assert "require 99.42.x" in output and "fastembed==99.42.*" in output

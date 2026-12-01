@@ -43,7 +43,7 @@ An open question about what is specified is recorded in a spec, per [`specs/meth
 
 ## A Design Document
 
-Each design document is a file of its own, one per change taken through the Design, Refactor, Refine process ([`specs/AGENTS.md § Design, Refactor, Refine`](/specs/AGENTS.md#design-refactor-refine)). `.ai/skills/design-specs/` writes each design changing the specs under `.ai/plans/design-specs/`, and `.ai/skills/implement-specs/` writes each design changing code under `.ai/plans/implement-specs/`. Both take this form. A design changing code differs only where [`§ A Design Document § A Design Changing Code`](#a-design-changing-code) sets. A design document is the plan for its change, the plan [`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md) defines: its goals, its frame and its steps are what the user's first approval covers, and the text or code its apply writes is not. Each skill's steps and script hold a design to this form. The script reaches the design document tooling the two skills share. The plan, its frame, its steps' Objectives and its Drafts, holds what the design changes, and cites the canon's home for each rule it relies on and leaves as it is, never stating that rule again, as [`§ A Design Document § Semantic Checks [Name: plan-cites-what-it-keeps]`](#semantic-checks) has it judged before the frame is presented and at review. No audit reads a design ([`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews)). A design opens with a level-one heading, `Design Document`, whose section holds the design's fields ([`specs/methodology/modeling-constructs.md § Fields`](/specs/methodology/modeling-constructs.md#fields)). The design's sections follow as level-two headings. A design holds these parts, in this order:
+Each design document is a file of its own, one per change taken through the Design, Refactor, Refine process ([`specs/AGENTS.md § Design, Refactor, Refine`](/specs/AGENTS.md#design-refactor-refine)). [`.ai/skills/design-specs/`](/.ai/skills/design-specs) writes each design changing the specs under `.ai/plans/design-specs/`, and [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) writes each design changing code under `.ai/plans/implement-specs/`. Both take this form. A design changing code differs only where [`§ A Design Document § A Design Changing Code`](#a-design-changing-code) sets. A design document is the plan for its change, the plan [`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md) defines: its goals, its frame and its steps are what the user's first approval covers, and the text or code its apply writes is not. Each skill's steps and script hold a design to this form. The script reaches the design document tooling the two skills share. The plan, its frame, its steps' Objectives and its Drafts, holds what the design changes, and cites the canon's home for each rule it relies on and leaves as it is, never stating that rule again, as [`§ A Design Document § Semantic Checks [Name: plan-cites-what-it-keeps]`](#semantic-checks) has it judged before the frame is presented and at review. No audit reads a design ([`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews)). A design opens with a level-one heading, `Design Document`, whose section holds the design's fields ([`specs/methodology/modeling-constructs.md § Fields`](/specs/methodology/modeling-constructs.md#fields)). The design's sections follow as level-two headings. A design holds these parts, in this order:
 
 **Reference Key:** Part \
 **Required:** Form, Required, Holds
@@ -80,10 +80,10 @@ Each design document is a file of its own, one per change taken through the Desi
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` Frame the change
-      - `.ai/skills/implement-specs/` Write the design
-      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
-      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Frame the change
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Write the design
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
 
     **Unit:** per design document
 
@@ -93,8 +93,8 @@ Each design document is a file of its own, one per change taken through the Desi
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
-      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
 
     **Unit:** per Out of Scope item
 
@@ -164,7 +164,7 @@ Before each adversarial round and before the user's approval, the validation rev
 | Records | its design goals, its steering decisions, its design plan steps and each other record section, each record holding the fields its type declares, a Type among the values it declares, and each Name used once; each design log entry's count counting its kind from 1 in the order the entries stand, and each Timestamp no earlier than the one before it; its Version the one its log gives ([`§ A Design Document § The Design's Version`](#the-designs-version)), and the Design Version each entry holds one the log held as the entry was appended; and each check's entry standing after a `goals-agreed` entry of its major version ([`§ Design Log Entry § Script Checks [Name: goals-agreed-before-checks]`](#script-checks)) | a record out of its form is one no script can read |
 | References | each Name a field holds, a Frame Outcome's Goals, a step's Depends On Steps, and a step Objective's Goals and Upholds Frame Outcomes, and a case's and a principle's Goals, naming a part the design holds; no Name used twice across its goals, cases, principles, Frame Outcomes, steps and step Objectives; each goal served by a step Objective naming it, and each Frame Outcome upheld by one; no step depending on itself through the steps it depends on, and none standing before a step it depends on | a reference to nothing leads a reader, and the work, nowhere, and a part nothing serves or upholds is a gap in the plan |
 | Lineage | each area holding a `changes` verdict of its own is reached by a step naming it or a place within it. A change a place only inherits, as [`§ A Design Document § Assessed Area`](#assessed-area) has a place inherit it, is reached through the area it inherits from and asks no entry of the place. Each standing place a step names rests on effective change evidence for a goal it serves. A directory a step names as created under holds no text to assess, so it reaches no area and rests on none. Each area's combined Impact, sources and placement agree with the verdicts it holds of its own | a change can be traced to the research that requires it |
-| Drafts | each construct a step's Draft holds, as its block writes it, a citation's link set aside as every script reading a citation sets it aside ([`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#a-citations-link)), by the construct checks ([`§ Design Plan Step § A Draft`](#a-draft)), and each citation of a part a block the design script places holds, by `.ai/skills/audit-specs/`'s script's check that a citation of a part matches exactly one part, as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) has a part named. Every Draft is checked against the specs with all the design's steps applied, each `markdown` block standing where [`§ Design Plan Step § A Draft § Where a Draft Stands`](#where-a-draft-stands) places it. A problem on a line a placed block puts in the files is that block's step's, and any other problem the specs as they stand do not hold is the design's, reported as one the design's Drafts leave. A block that section places nowhere is read apart: its own findings are those it holds as a file of its own beside the specs as they stand, never beside the files as the placed Drafts leave them, with no citation of a part it holds read, and it stands beside the placed Drafts too, so what it changes in another file's findings cancels and is not reported. A Draft's construct is read against its definition's table of fields and tables of columns as the design's Drafts leave them. A rule its definition's prose or Checks state is read as the specs stand until the apply. A block of code is checked by none | a Draft the design script places is held, before a reviewer reads it, to the problems its applied text will hold, in its constructs and in each citation of a part, no more and no fewer, but for a rule a definition's Draft changes in its prose or Checks, which binds only once applied; a Draft it cannot place is held to the problems it holds on its own |
+| Drafts | each construct a step's Draft holds, as its block writes it, a citation's link set aside as every script reading a citation sets it aside ([`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#a-citations-link)), by the construct checks ([`§ Design Plan Step § A Draft`](#a-draft)), and each citation of a part a block the design script places holds, by [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs)'s script's check that a citation of a part matches exactly one part, as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) has a part named. Every Draft is checked against the specs with all the design's steps applied, each `markdown` block standing where [`§ Design Plan Step § A Draft § Where a Draft Stands`](#where-a-draft-stands) places it. A problem on a line a placed block puts in the files is that block's step's, and any other problem the specs as they stand do not hold is the design's, reported as one the design's Drafts leave. A block that section places nowhere is read apart: its own findings are those it holds as a file of its own beside the specs as they stand, never beside the files as the placed Drafts leave them, with no citation of a part it holds read, and it stands beside the placed Drafts too, so what it changes in another file's findings cancels and is not reported. A Draft's construct is read against its definition's table of fields and tables of columns as the design's Drafts leave them. A rule its definition's prose or Checks state is read as the specs stand until the apply. A block of code is checked by none | a Draft the design script places is held, before a reviewer reads it, to the problems its applied text will hold, in its constructs and in each citation of a part, no more and no fewer, but for a rule a definition's Draft changes in its prose or Checks, which binds only once applied; a Draft it cannot place is held to the problems it holds on its own |
 | Research | of a design not yet approved alone, the research reports it reads, read together: each place a Search of them gives where its kind gives every place, and each place a Search of them of the Kind "meaning" holds, covered for each goal the Search serves by an effective verdict in current or admitted research, whichever share supplies it ([`§ A Check's Report § Script Checks [Name: research-covers-its-matches]`](#script-checks-1)); and each goal the design holds named by Searches by terms that together leave no operative file out, which search every file for it, and by Searches by meaning that together leave none out, which search only the files their places show ([`§ A Check's Report § Script Checks [Name: goals-searched-over-every-operative-file]`](#script-checks-1)). Of a design approved, applying or complete, it checks no research against the files | research shared among several cold agents is whole only as a union, so a gap between shares, in what they assessed or in the files their Searches reached, is found before a round reads the frame. Once the plan is approved the frame is frozen, and the files come to hold the apply's own writing, so research taken in from then on is held as the report of the round taking it in is validated, as [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) has it held |
 | Out of Scope | each item of its Out of Scope citing a steer of its Steering Decisions whose Changes holds `Out of Scope item`, read only of the design the review runs on | an item no steer approves is one the user never made the call on |
 
@@ -297,10 +297,10 @@ What each kind bounds a change to:
 
 | Kind | Bounds the change to |
 |---|---|
-| `canon-specs` | [`specs/AGENTS.md`](/specs/AGENTS.md), the main file of `specs/`, [`specs/architecture.md`](/specs/architecture.md), the files under `specs/methodology/`, a registered skill's directory, `.ai/skills/lib/`, and `tests/spec-of-record/` |
-| `application-specs` | the files under `specs/application/` |
+| `canon-specs` | [`specs/AGENTS.md`](/specs/AGENTS.md), the main file of [`specs/`](/specs), [`specs/architecture.md`](/specs/architecture.md), the files under [`specs/methodology/`](/specs/methodology), a registered skill's directory, [`.ai/skills/lib/`](/.ai/skills/lib), and [`tests/spec-of-record/`](/tests/spec-of-record) |
+| `application-specs` | the files under [`specs/application/`](/specs/application) |
 | `code` | the application's code, within the code roots the technical stack names ([`specs/methodology/spec-placement/technical-stack.md § The Technical Stack`](/specs/methodology/spec-placement/technical-stack.md#the-technical-stack)), which the application specs govern ([`specs/methodology/code.md`](/specs/methodology/code.md)); a design changing code's only kind |
-| `documentation` | the documentation, `README.md` and the files under `docs/` |
+| `documentation` | the documentation, `README.md` and the files under [`docs/`](/docs) |
 | `other` | any other file, the project's root `AGENTS.md` and its helper scripts among them, but no working file, which is of no kind ([`§ The Working Files`](#the-working-files)) |
 
 Every standing file holding a place a step's What names, and every directory a step's What names as created under, is of the design's declared kind, or is a file of `documentation` or `other`, or is code whose annotation lines alone the design edits, as [`specs/methodology/code.md § Changing Code`](/specs/methodology/code.md#changing-code) has a design retitling a heading.
@@ -330,10 +330,10 @@ A frame part leaves open every way of delivering the result within the user’s 
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` Frame the change
-      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
-      - `.ai/skills/implement-specs/` Write the design
-      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Frame the change
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Write the design
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
 
     **Unit:** per frame part
 
@@ -480,10 +480,10 @@ A design's Frame Outcomes sit in its frame's record section of this type, after 
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
-      - `.ai/skills/design-specs/` Check what you wrote, then the post-apply review, the audit and the commit
-      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
-      - `.ai/skills/implement-specs/` Check what you wrote, then the post-apply review, the audit and the commit
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Check what you wrote, then the post-apply review, the audit and the commit
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Check what you wrote, then the post-apply review, the audit and the commit
 
     **Unit:** per Frame Outcome
 
@@ -632,7 +632,7 @@ A design changing code starts from applied specs, rather than from a problem in 
 | Kind | `code` |
 | Design Plan Steps | its steps' Objectives state, by their meaning, what the applied code does for the specs it carries out and what its tests check, as [`§ Design Plan Step § Step Objective`](#step-objective) has an Objective state an outcome. The builder writes at the apply the units of governed code, the app-spec annotations each carries ([`specs/methodology/code.md § Citing the Specs From Code`](/specs/methodology/code.md#citing-the-specs-from-code)), the wiring that connects the units ([`specs/methodology/code.md § Governed Code and Wiring Code`](/specs/methodology/code.md#governed-code-and-wiring-code)) and the tests that check the specs ([`specs/methodology/code.md § Tests`](/specs/methodology/code.md#tests)), as a design changing the specs writes its constructs there |
 
-The audit in its apply is the one [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) has a design run, `.ai/skills/verify-spec-implementation/`'s full run for its code, beside a run over the sub-scopes the user settles, where the user settles any.
+The audit in its apply is the one [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) has a design run, [`.ai/skills/verify-spec-implementation/`](/.ai/skills/verify-spec-implementation)'s full run for its code, beside a run over the sub-scopes the user settles, where the user settles any.
 
 #### One Product Module
 
@@ -668,8 +668,8 @@ A design's goals sit in its record section of this type, a record type ([`specs/
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
-      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
 
     **Unit:** per goal
 
@@ -679,8 +679,8 @@ A design's goals sit in its record section of this type, a record type ([`specs/
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
-      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
 
     **Unit:** per goal
 
@@ -755,8 +755,8 @@ A step's Objectives sit in its Objectives field, records of this type ([`specs/m
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
-      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
 
     **Unit:** per step Objective
 
@@ -766,8 +766,8 @@ A step's Objectives sit in its Objectives field, records of this type ([`specs/m
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
-      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
 
     **Unit:** per step Objective
 
@@ -841,8 +841,8 @@ A section of a block standing in a live section's place, as [`§ Design Plan Ste
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
-      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
 
     **Unit:** per design plan step
 
@@ -852,8 +852,8 @@ A section of a block standing in a live section's place, as [`§ Design Plan Ste
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
-      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) Refactor and refine, then the reviews and the approval
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) Design, Refactor, Refine, then the reviews
 
     **Unit:** per design plan step
 
@@ -893,7 +893,7 @@ A design's log sits in its record section of this type, a record type ([`specs/m
 | Running Work | no | no | none | text | each researcher and reviewer still working as the set closed or the step back was reached, and the user's call on it, `stopped` or `continued`, or `cut short` where a run reaching its length cut it short, separated by semicolons: a check named by the Entry it takes, and work stopped before it handed anything back by its kind and its brief |
 | Choice | no | where its kind gives it | | "keep revising", "feedback", "good enough" | the user's choice after passes that did not converge, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has it made |
 | Settled Sub-scopes | no | where its kind gives it | | text | each sub-scope the user settled for the audit, a Sub-scope of the Sub-scopes table of [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews), separated by semicolons |
-| Audit | no | where its kind gives it | | "specs", "code" | the audit the user bypassed: `specs` for `.ai/skills/audit-specs/`, `code` for `.ai/skills/verify-spec-implementation/` |
+| Audit | no | where its kind gives it | | "specs", "code" | the audit the user bypassed: `specs` for [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs), `code` for [`.ai/skills/verify-spec-implementation/`](/.ai/skills/verify-spec-implementation) |
 | Words | no | where its kind gives it | | text | the user's words enabling or disabling the autopilot, quoted |
 | Call | no | where its kind gives it | | text | the call the user answered while the autopilot was enabled, at a stop or on the user's own word, named as exactly as the call itself: its kind, a value of The call in the table of [`specs/methodology/autopilot.md § Autopilot § The Design Workflow's Calls`](/specs/methodology/autopilot.md#the-design-workflows-calls), a colon, and what it was made of, the key of each Finding it settles with the report holding it where the call is a finding's, or the part of the design or the state it was answered at otherwise |
 
@@ -909,8 +909,8 @@ The kinds of entry, each with the fields it gives beside Entry, Timestamp and De
 | `handed-off-judgment` | Model, Effort, Design Flaws, Implementation Flaws, Nits, Dropped | the builder's own report | as the settling of a judgment the builder handed off ends: for research, as the builder takes its Read Assessments in; for one settled with a round, as the round's settling ends ([`§ A Check's Report § A Judgment Settled with a Round`](#a-judgment-settled-with-a-round)) |
 | `adversarial-review` | Model, Effort, Design Flaws, Implementation Flaws, Nits, Dropped, Led To, Settled Judgments | a review's report | as the round's settling ends |
 | `post-apply-review` | Model, Effort, Design Flaws, Implementation Flaws, Nits, Dropped, Led To, Settled Judgments | a review's report | as the round's settling ends |
-| `audit-specs` | Model, Effort, Design Flaws, Implementation Flaws, Nits, Dropped, Led To, Settled Sub-scopes | the builder's triage of an audit | as the settling of an `.ai/skills/audit-specs/` run ends |
-| `verify-spec-implementation` | Model, Effort, Design Flaws, Implementation Flaws, Nits, Dropped, Led To | the builder's triage of an audit | as the settling of a `.ai/skills/verify-spec-implementation/` run ends |
+| `audit-specs` | Model, Effort, Design Flaws, Implementation Flaws, Nits, Dropped, Led To, Settled Sub-scopes | the builder's triage of an audit | as the settling of an [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) run ends |
+| `verify-spec-implementation` | Model, Effort, Design Flaws, Implementation Flaws, Nits, Dropped, Led To | the builder's triage of an audit | as the settling of a [`.ai/skills/verify-spec-implementation/`](/.ai/skills/verify-spec-implementation) run ends |
 | `entered` | Reason | none | as the design enters in-progress |
 | `goals-agreed` | none | none | as the user agrees to the goals of a major version |
 | `plan-change` | none | none | as the builder's revision of the steps at drafting or changing ends, before its Design, Refactor, Refine pass and its self-review |
@@ -956,8 +956,8 @@ Each count of a check's entry is taken from its report, never given by the build
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--log-entry`
-      - `.ai/skills/implement-specs/` `--log-entry`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
 
   - **Name:** goals-agreed-before-checks \
     **Tests:** no check's entry stands before a `goals-agreed` entry of its major version, as [`§ Design Log Entry § When an Entry Is Appended`](#when-an-entry-is-appended) has it: `--log-entry` refuses such an entry as it is appended, and the validation review reads the order over the whole log \
@@ -965,10 +965,10 @@ Each count of a check's entry is taken from its report, never given by the build
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--log-entry`
-      - `.ai/skills/implement-specs/` `--log-entry`
-      - `.ai/skills/design-specs/` `--check-design`
-      - `.ai/skills/implement-specs/` `--check-design`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-design`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-design`
 
   - **Name:** entry-at-the-version-read \
     **Tests:** a check's entry is stamped at the version its report's Reading records, a version the log held by the time the entry is appended, and an entry with no report at the version as it is appended, as [`§ Design Log Entry`](#design-log-entry) has an entry stamped \
@@ -976,10 +976,10 @@ Each count of a check's entry is taken from its report, never given by the build
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--log-entry`
-      - `.ai/skills/implement-specs/` `--log-entry`
-      - `.ai/skills/design-specs/` `--check-design`
-      - `.ai/skills/implement-specs/` `--check-design`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-design`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-design`
 
   - **Name:** sub-scopes-named \
     **Tests:** each sub-scope an entry's Settled Sub-scopes holds, taken one at a time, is a Sub-scope of the Sub-scopes table of [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews): `--log-entry` refuses an entry naming anything else as it is appended, and the design's check reads the whole log \
@@ -987,10 +987,10 @@ Each count of a check's entry is taken from its report, never given by the build
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--log-entry`
-      - `.ai/skills/implement-specs/` `--log-entry`
-      - `.ai/skills/design-specs/` `--check-design`
-      - `.ai/skills/implement-specs/` `--check-design`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-design`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-design`
 
   - **Name:** settled-sub-scopes-keep-what-changed \
     **Tests:** an entry's Settled Sub-scopes hold each sub-scope holding a file the design changed, its changes read as [`§ A Design Document § Applying and Committing`](#applying-and-committing) has them read, as [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit`](/specs/methodology/design-workflow/designs-reviews.md#the-sub-scopes-of-a-designs-audit) has the user settle them: `--log-entry` refuses an entry dropping one as it is appended, and the design's check never reads it, since the changes then stand no longer once the design commits \
@@ -998,8 +998,8 @@ Each count of a check's entry is taken from its report, never given by the build
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--log-entry`
-      - `.ai/skills/implement-specs/` `--log-entry`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
 
   - **Name:** audits-run-or-bypassed \
     **Tests:** before the builder brings the user the commit, or, where the project has no version control, before the design becomes applied, the design's log, after its last `apply` entry, holds for each audit the design must run its entry or an `audit-bypass` entry naming it: the specs audit where the design changed a file of any sub-scope of the Sub-scopes table of [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews), and the code audit where it changed code, its changes read as [`§ A Design Document § Applying and Committing`](#applying-and-committing) has them read: `--check-audits` refuses a design lacking one, naming each audit neither run nor bypassed, and nothing reads the log once the design has committed \
@@ -1007,8 +1007,8 @@ Each count of a check's entry is taken from its report, never given by the build
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-audits`
-      - `.ai/skills/implement-specs/` `--check-audits`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-audits`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-audits`
 
   - **Name:** post-apply-review-started-after-the-self-review \
     **Tests:** before the builder starts a post-apply review's cold agent, the design's log, after its last `apply` entry, holds a `self-review` entry whose report's stamp is current with the applied work as it stands, as [`§ A Check's Report § A Report's Stamp`](#a-reports-stamp) has a self-review's stamp take in the files it read: `--check-self-review` reports a design whose log holds none, or holds one only whose stamp a later change to the work has left behind, the builder's or the user's, as a problem, naming the rule, and writes nothing; no other action reads the order, and the check judges only a review about to start, never one a log already records, and rewrites no log \
@@ -1016,8 +1016,8 @@ Each count of a check's entry is taken from its report, never given by the build
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-self-review`
-      - `.ai/skills/implement-specs/` `--check-self-review`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-self-review`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-self-review`
 
   - **Name:** status-a-state-of-a-design \
     **Tests:** a design's own Status is a state [`§ A Design Document § The States It Moves Through`](#the-states-it-moves-through) lists: the first check run on a design, before any other act on it, reports a Status that is missing or is no state, naming it and the states, beside each name it reports, and writes nothing; and while the Status stands so, every action writing the design document refuses it, naming the Status, and writes nothing, as [`§ A Design Document § What Blocks What § Freeing a Design`](#freeing-a-design) has such a design's Status brought to the user; and the workstack lists each design whose Status stands so apart, naming its Status, and never among the designs ready to work \
@@ -1025,16 +1025,16 @@ Each count of a check's entry is taken from its report, never given by the build
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-design-names`
-      - `.ai/skills/design-specs/` `--free-design`
-      - `.ai/skills/design-specs/` `--log-entry`
-      - `.ai/skills/design-specs/` `--stamp-validation`
-      - `.ai/skills/design-specs/` `--show-workstack`
-      - `.ai/skills/implement-specs/` `--check-design-names`
-      - `.ai/skills/implement-specs/` `--free-design`
-      - `.ai/skills/implement-specs/` `--log-entry`
-      - `.ai/skills/implement-specs/` `--stamp-validation`
-      - `.ai/skills/implement-specs/` `--show-workstack`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-design-names`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--free-design`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--stamp-validation`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--show-workstack`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-design-names`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--free-design`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--stamp-validation`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--show-workstack`
 
   - **Name:** entry-names-a-stamped-report \
     **Tests:** a check's entry is appended only where the report it names holds a stamp current with it, as [`§ A Check's Report § A Report's Stamp`](#a-reports-stamp) has a report stamped, and the appending makes no other check of the report than the refusals the canon keeps with it, the entry's version read from the report's Reading among them, and runs no test \
@@ -1042,8 +1042,8 @@ Each count of a check's entry is taken from its report, never given by the build
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--log-entry`
-      - `.ai/skills/implement-specs/` `--log-entry`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
 
   - **Name:** autopilot-entries-where-the-log-allows \
     **Tests:** each autopilot entry is appended with its fields only where the log allows it, the autopilot enabled from an `autopilot-enabled` entry until the next `autopilot-disabled` or `design-reassessment` entry, as [`§ Design Log Entry`](#design-log-entry)'s kinds table has them appended: `--log-entry` refuses an `autopilot-enabled` entry standing before the `goals-agreed` entry of the design's current major version or while the autopilot is enabled, and an `autopilot-disabled` or `autopilot-user-answer` entry while it is not \
@@ -1051,8 +1051,8 @@ Each count of a check's entry is taken from its report, never given by the build
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--log-entry`
-      - `.ai/skills/implement-specs/` `--log-entry`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
 
 ## A Check's Report
 
@@ -1380,7 +1380,7 @@ A Search written in the form [`§ A Check's Report § Search`](#search) gives is
 | "where the research binding the design is read together" | "every place" | as it was asked, over the files its Target asks of, within the paths it was narrowed to | each place it gives lies in an area the research binding the design assessed |
 | "where the research binding the design is read together" | "a part of a ranking" | not at all | each of its Places lies in an area the research binding the design assessed |
 
-A Search of the Kind "meaning" gives a part of a ranking, and a Search of any other Kind gives every place, as the Completeness of a search's result has each, whose form `.ai/skills/search-spec-of-record-scope/` states. A Search of the Kind "terms" is run asking for exact where its Exact is "yes", and by default where it is "no", so every reading runs it as it was asked. A Search is run no wider than it was asked, whichever reading runs it. The design script keeps nothing of a run between readings, and no reading of a Search writes into a report: it asks the search through the search's code at each reading and is given the answer in memory, with no file written. Where the search keeps answers of the Search's kind, and what was asked, the files and the search's own reading stand as they did, the search gives the answer it kept, as `.ai/skills/search-spec-of-record-scope/` has it in its section on where the search's output goes.
+A Search of the Kind "meaning" gives a part of a ranking, and a Search of any other Kind gives every place, as the Completeness of a search's result has each, whose form [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope) states. A Search of the Kind "terms" is run asking for exact where its Exact is "yes", and by default where it is "no", so every reading runs it as it was asked. A Search is run no wider than it was asked, whichever reading runs it. The design script keeps nothing of a run between readings, and no reading of a Search writes into a report: it asks the search through the search's code at each reading and is given the answer in memory, with no file written. Where the search keeps answers of the Search's kind, and what was asked, the files and the search's own reading stand as they did, the search gives the answer it kept, as [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope) has it in its section on where the search's output goes.
 
 A run reads the files the Search's Target asks of, the Target [`§ A Check's Report § Search`](#search) has a search made in a design's work ask. A Target logged under an earlier name is read as the table of earlier names in [`§ A Check's Report § Search`](#search) gives it. Its Search is then run and held as every Search of that target is, over the files the target reads as they stand at the run, so it reaches each file the scope has gained since it was logged. A Search naming "current-operative-files" or "current-fixture-files" is run over the files the design works from as every reading of the files as they stand is made: as they stand, the design's work in flight among them once it applies, and at the last commit wherever [`§ A Design Document § The States It Moves Through § A Send-back`](#a-send-back) has such a reading take it. A Search naming "committed-operative-files" or "committed-fixture-files" and holding no Commit is run over the last commit as it stands at the run, whatever state the design is in. While a design applies, that commit holds the files before the design's work. One holding a Commit is run over that commit, always. No run of a Search of a commit's files gives a design's own uncommitted writing, whenever it is run: that writing is found by the searches each later check makes afresh. No check refuses a Search for the Target it names, the design script reading nothing that shows a design's own changes are kept, so a Search of the files as they stand made while a design's uncommitted changes are kept is read as any Search of that Target is. The working files a Search names are read as they stand.
 
@@ -1525,14 +1525,14 @@ A search the builder or a reviewer ran for its own check, or a cold agent ran do
 | Search | yes | yes | | text | its key, its reviewer's file's name before it where a reviewer ran it |
 | For | no | yes | | text | the fact whose home it sought, the defect whose every place it found, or what the research it serves sought: a rule's reach, the frame's sweep or what restates a change |
 | Goals | no | yes | | text | a list, each item the Name of a design goal ([`§ Design Goal`](#design-goal)) the search serves, so a change at the goals finds the searches it reaches; or `none` alone, where the Search was made for a check, a finding or a defect naming no goal of the design |
-| Kind | no | yes | | "citers", "cited sections", "lines", "terms", "code structure", "meaning", "pattern" | the kind of search made, a Kind of a search's result, whose form `.ai/skills/search-spec-of-record-scope/` states |
+| Kind | no | yes | | "citers", "cited sections", "lines", "terms", "code structure", "meaning", "pattern" | the kind of search made, a Kind of a search's result, whose form [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope) states |
 | Query | no | yes | | text | what was asked, as it was given the search: a citation, a term, a structure with its name, a passage, or, where the Kind is "pattern", a regular expression |
 | Exact | no | no | "no" | "yes", "no" | of a Search of the Kind "terms", whether the search was asked for exact, as its result states it, so a run of the Search asks the same, each kind of search asking as [`§ A Check's Report § Search § Who Asks for Exact`](#who-asks-for-exact) has it |
 | Target | no | no | "current-operative-files" | "current-operative-files", "committed-operative-files", "current-fixture-files", "committed-fixture-files", "working-files" | the target the search was run with, one target to a Search, which a run of the Search reads; a Search logged under an earlier name of a target holds that name, read as the table of earlier names beside this type gives it and measured against the files that target reads as they then stand |
 | Commit | no | no | none | text | the Commit the search's result holds, which a result holds only where its asker named a commit to the search, by its full name; a run of the Search reads that commit, and the last commit as it stands at the run where a Search of "committed-operative-files" or of "committed-fixture-files" holds none |
 | Narrowed To | no | where the Target is "working-files" | | text | a list, the paths the search was narrowed to, which a search of the working files always names; a Search a tactical fix names holds no path of the operative files or of the fixture files |
 | Ranking Part | no | where the Kind is "meaning" | | text | the part of the ranking read, by the numbers its places hold in the ranking, as `1 to 40`; `none` where the ranking held no place there, the Places then `none` |
-| Snapshot | no | yes | | text | the snapshot code the search's result carried, in the form a search's result writes one, which `.ai/skills/search-spec-of-record-scope/` states, standing for the files of its Target as the search was made, so Searches holding one code were made against the same files |
+| Snapshot | no | yes | | text | the snapshot code the search's result carried, in the form a search's result writes one, which [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope) states, standing for the files of its Target as the search was made, so Searches holding one code were made against the same files |
 | Places | no | yes | | text | the places the search gave, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written, `none` where it gave none; where the Kind is "meaning", no more places than its Ranking Part spans |
 
 The Required column is asked of a Search written in this form. A Search of a report logged before the form stood is read under the field names it was written with, as [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) has a logged report read, so nothing the column requires is asked of it.
@@ -1915,7 +1915,7 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
 | problem re-evaluation | the builder's reading of each place the design's Problem cites against the files as they stand, made before goals are proposed in a major version, as [`specs/AGENTS.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/AGENTS.md#the-goals-and-the-frame) has the Problem read again, with what the files no longer bore out and how the Problem was brought to them | in the first self-review of each major version, its Places Checked covering each place the Problem cites |
 | diagnosis answered | what in the rebuilt design answers a root cause or a flaw of the diagnosis it is rebuilt from, a flaw a later change fixed among them | in the self-review before a rebuilt design's first adversarial round, for each Root Cause and each Flaw of that diagnosis |
 | carried finding | a finding carried from a report over an apply the design was sent back from, checked as taken into the rebuilt goals, frame or steps, as [`§ A Design Document § The States It Moves Through § A Send-back`](#a-send-back) has a send-back carry it | in every self-review after a send-back and before the plan's next approval, for each Finding of such a report, while it binds the design ([`§ A Check's Report § Over Applied Work, and a Phase's Record`](#over-applied-work-and-a-phases-record)), whose Settlement gives Lies In `the plan` or a Carried By, citing it |
-| cycle's changes | the trace of each line a Refactor and Refine cycle's changes show, as `.ai/skills/design-specs/` has a cycle trace them | where a cycle's changes are traced, citing each place `--show-refactor-and-refine-of-existing-specs` lists |
+| cycle's changes | the trace of each line a Refactor and Refine cycle's changes show, as [`.ai/skills/design-specs/`](/.ai/skills/design-specs) has a cycle trace them | where a cycle's changes are traced, citing each place `--show-refactor-and-refine-of-existing-specs` lists |
 
 ### Script Checks
 
@@ -1928,8 +1928,8 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--stamp-settled-report`
-      - `.ai/skills/implement-specs/` `--stamp-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--stamp-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--stamp-settled-report`
 
   - **Name:** cold-parts-kept \
     **Tests:** a report a cold agent wrote holds, as it is handed back, no part the builder or the design script writes; and, once the builder takes it up, a Hand-back holding a fingerprint of each part the cold agent wrote, each such part still matching it, the builder's own Searches after a review's Searches aside, as [`§ A Check's Report § Who Writes Each Part`](#who-writes-each-part) has each hand write only its own parts \
@@ -1937,12 +1937,12 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--take-up-report`
-      - `.ai/skills/design-specs/` `--check-settled-report`
-      - `.ai/skills/design-specs/` `--check-handed-back`
-      - `.ai/skills/implement-specs/` `--take-up-report`
-      - `.ai/skills/implement-specs/` `--check-settled-report`
-      - `.ai/skills/implement-specs/` `--check-handed-back`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--take-up-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-handed-back`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--take-up-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-handed-back`
 
   - **Name:** report-in-its-form \
     **Tests:** each report a check's entry names holds the parts required by its kind, phase and stopping point in their order, with the fields and records their form gives them. Each judgment of a goal or frame part holds the wording, required answers, reason and comparison basis [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) has checked \
@@ -1950,10 +1950,10 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-settled-report`
-      - `.ai/skills/design-specs/` `--check-handed-back`
-      - `.ai/skills/implement-specs/` `--check-settled-report`
-      - `.ai/skills/implement-specs/` `--check-handed-back`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-handed-back`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-handed-back`
 
   - **Name:** findings-anchored-in-the-design \
     **Tests:** each Finding whose Verdict is a mark, in a report a check's entry names, names in its Affected Goals, Affected Frame Outcomes or Affected Step Objectives what it bears on, each Name resolved as [`§ A Check's Report § Finding`](#finding) requires, or cites in its Broken Rules the rules it breaks, as [`§ A Check's Report § Finding`](#finding) has a finding name what it bears on \
@@ -1961,10 +1961,10 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-settled-report`
-      - `.ai/skills/design-specs/` `--check-handed-back`
-      - `.ai/skills/implement-specs/` `--check-settled-report`
-      - `.ai/skills/implement-specs/` `--check-handed-back`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-handed-back`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-handed-back`
 
   - **Name:** report-laid-out \
     **Tests:** each report a check's entry names is laid out as [`specs/methodology/modeling-constructs.md § Fields`](/specs/methodology/modeling-constructs.md#fields) and [`specs/methodology/spec-style/markdown.md § Blank Lines`](/specs/methodology/spec-style/markdown.md#blank-lines) have a block of fields laid out \
@@ -1972,10 +1972,10 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-settled-report`
-      - `.ai/skills/design-specs/` `--check-handed-back`
-      - `.ai/skills/implement-specs/` `--check-settled-report`
-      - `.ai/skills/implement-specs/` `--check-handed-back`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-handed-back`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-handed-back`
 
   - **Name:** findings-settled-once \
     **Tests:** each Finding of a report a check's entry names is settled by exactly one Settlement \
@@ -1983,8 +1983,8 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-settled-report`
-      - `.ai/skills/implement-specs/` `--check-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
 
   - **Name:** audit-observations-carried \
     **Tests:** as its entry is appended, the builder's triage of an audit names in its Reads the report of the audit run it triages, and, while that report stands, holds as a Finding of its own, under its key, each Finding whose Verdict is a review observation in that report; that report holds a `## Review Observations` part that is `none` or records each in a Finding's form, and a triage whose audit run's report lacks the part or holds it out of that form fails \
@@ -1992,8 +1992,8 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-settled-report`
-      - `.ai/skills/implement-specs/` `--check-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
 
   - **Name:** settlements-justified \
     **Tests:** each Settlement of a report a check's entry names holds its two indicators as [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) reads them: its Justifying Goals and Justifying Rules as its Required By names them, each goal one the design holds, its Required By naming the goals where its User Decision is `approved under its goal` and naming none where it is `fix approved`, at whatever order it stands. Where its Verdict is a review observation, it holds its Sift and no Fix Authority, unless it departs from its writer's mark on a Finding it settles: then its Fix Authority is the user's, and it holds the User Decision; a kept Sift names in its Kept As, for each Finding it settles, a record of the design's Observations whose Source names that Finding. Where its Verdict is dropped, it holds no Fix Authority. Otherwise it holds its Fix Authority, the user's wherever the report shows the call the user's, with the User Decision it holds \
@@ -2001,8 +2001,8 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-settled-report`
-      - `.ai/skills/implement-specs/` `--check-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
 
   - **Name:** orders-follow-their-lineage \
     **Tests:** each Settlement and each Changed Place of a report a check's entry names states the order its lineage gives, as [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) works it out, each Settles naming findings its change settles, and each Follows naming a place of its own change \
@@ -2010,8 +2010,8 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-settled-report`
-      - `.ai/skills/implement-specs/` `--check-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
 
   - **Name:** recorded-judgments-name-eligible-reports \
     **Tests:** on recheck of an entered review, its recorded judgment keys have the order given by [`§ Design Log Entry`](#design-log-entry) and each identifies a distinct eligible report under [`§ A Check's Report § A Judgment Settled with a Round`](#a-judgment-settled-with-a-round) \
@@ -2019,8 +2019,8 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-settled-report`
-      - `.ai/skills/implement-specs/` `--check-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
 
   - **Name:** report-keys-name-records \
     **Tests:** each key a report cites names a record a report of the design's current major version holds, each Lands On a Cause or a Settlement, and each Settlement's Carried By names a step the design holds, as [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) has it \
@@ -2028,10 +2028,10 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-settled-report`
-      - `.ai/skills/design-specs/` `--check-handed-back`
-      - `.ai/skills/implement-specs/` `--check-settled-report`
-      - `.ai/skills/implement-specs/` `--check-handed-back`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-handed-back`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-handed-back`
 
   - **Name:** departures-reasoned \
     **Tests:** each Settlement of a report a check's entry names holds its Departure Reason wherever it departs from a finding it settles in Verdict, in Lies In or in Lands On, a verdict its Confirmed By's research confirmed being no departure, and holds a Confirmed By naming a research report wherever it settles a finding its writer marked a design flaw as another verdict on the builder's authority, as [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) finds a departure and a confirmation \
@@ -2039,8 +2039,8 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-settled-report`
-      - `.ai/skills/implement-specs/` `--check-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
 
   - **Name:** searches-cover-their-matches \
     **Tests:** each Search a report holds whose Kind gives every place covers in its Places each place the search it records gives, each place counting as its citation alone, run asking for exact where its Exact is "yes" and as [`§ A Check's Report § What the Design Script Checks § Reading a Search`](#reading-a-search) has it run: the builder's own as its report is checked, and one a cold agent recorded, research's among them, as its report is handed back and as it is taken up, and by no check after the take-up; each Search in a report of research whose Kind gives every place is one the search can run whose term or passage reduces to some word, and one whose citation names a place and whose paths each hold a file; each Search of the Kind "terms" holds, written or read as its default, the Exact the table of [`§ A Check's Report § Search`](#search) gives its kind of search, a Search being a round's tactical fix's where a Proposed Change that is a tactical fix names it or it is the Search of "current-fixture-files" standing beside one so named, research's where it stands in a report of research, and otherwise the builder's, a reviewer's or another cold agent's own; each Search of the Kind "meaning" holds no more Places than its Ranking Part spans, and `none` only where its Ranking Part is `none`; each Search's Snapshot is in the form of a snapshot code; and each Search's Goals name goals the design holds, or hold `none` alone where the Search is a reviewer's, stands in the report of an audit's triage, or is named by a tactical fix each of whose settled Findings names no goal \
@@ -2048,12 +2048,12 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-settled-report`
-      - `.ai/skills/design-specs/` `--check-handed-back`
-      - `.ai/skills/design-specs/` `--take-up-report`
-      - `.ai/skills/implement-specs/` `--check-settled-report`
-      - `.ai/skills/implement-specs/` `--check-handed-back`
-      - `.ai/skills/implement-specs/` `--take-up-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-handed-back`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--take-up-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-handed-back`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--take-up-report`
 
   - **Name:** reads-assessed \
     **Tests:** each directly assigned place outside the design has a verdict for every assigned goal, with each exact Area and goal appearing once and only within its assignment \
@@ -2061,10 +2061,10 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-handed-back`
-      - `.ai/skills/design-specs/` `--take-up-report`
-      - `.ai/skills/implement-specs/` `--check-handed-back`
-      - `.ai/skills/implement-specs/` `--take-up-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-handed-back`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--take-up-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-handed-back`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--take-up-report`
 
   - **Name:** area-reassessments-name-their-cause \
     **Tests:** each replacement for an exact Area and goal cites a qualifying cause that postdates the earlier judgment for that pair \
@@ -2072,10 +2072,10 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-handed-back`
-      - `.ai/skills/design-specs/` `--take-up-report`
-      - `.ai/skills/implement-specs/` `--check-handed-back`
-      - `.ai/skills/implement-specs/` `--take-up-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-handed-back`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--take-up-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-handed-back`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--take-up-report`
 
   - **Name:** research-covers-its-matches \
     **Tests:** for every goal a Search serves, its matches outside the design are covered by effective verdicts in the admitted or current research, across all shares \
@@ -2083,10 +2083,10 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-settled-report`
-      - `.ai/skills/design-specs/` `--check-design`
-      - `.ai/skills/implement-specs/` `--check-settled-report`
-      - `.ai/skills/implement-specs/` `--check-design`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-design`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-design`
 
   - **Name:** goals-searched-over-every-operative-file \
     **Tests:** among the research binding a design, read together where [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) has it read, each goal the design holds is named in the Goals of Searches of the Kind "terms" whose Target is "current-operative-files", or "committed-operative-files" with no Commit, and whose Narrowed To together leave no operative file out, so that every operative file is searched for the goal, and in the Goals of Searches of the Kind "meaning" of those Targets whose Narrowed To together leave no operative file out, so that each is ranked over every operative file, a Search of the Kind "meaning" counting as searching only the files its Places hold, as [`specs/AGENTS.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/AGENTS.md#the-goals-and-the-frame) has each goal searched, the operative files being those the last commit holds, or those standing where the project is under no version control, a Target logged under an earlier name read as the table of earlier names gives it, no Search run, and a Search logged before a Search held a Kind counting for nothing \
@@ -2094,10 +2094,10 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-settled-report`
-      - `.ai/skills/design-specs/` `--check-design`
-      - `.ai/skills/implement-specs/` `--check-settled-report`
-      - `.ai/skills/implement-specs/` `--check-design`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-design`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-design`
 
   - **Name:** traces-name-their-paths \
     **Tests:** a self-review's report holds a Trace of each mechanism and path established for that review, as [`§ A Check's Report § What the Design Script Checks § Trace Obligations at Review Time`](#trace-obligations-at-review-time) has it \
@@ -2105,8 +2105,8 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-settled-report`
-      - `.ai/skills/implement-specs/` `--check-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
 
   - **Name:** builder-checks-required \
     **Tests:** a self-review's report holds each Builder Check required of it, covering each item it is required for, as [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) has it \
@@ -2114,8 +2114,8 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-settled-report`
-      - `.ai/skills/implement-specs/` `--check-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
 
   - **Name:** reads-cover-the-misses \
     **Tests:** a self-review's report following a round's change covers in its Reads each place a Miss of the phase names, as [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) has it \
@@ -2123,8 +2123,8 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-settled-report`
-      - `.ai/skills/implement-specs/` `--check-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
 
   - **Name:** earlier-reports-listed \
     **Tests:** a round's settlement lists in its Earlier Reports each report of the phase's record before the round, as [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) has it \
@@ -2132,8 +2132,8 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-settled-report`
-      - `.ai/skills/implement-specs/` `--check-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
 
   - **Name:** settling-reads-cover-the-evidence \
     **Tests:** a round's settlement covers each place the Evidence of a Finding whose Verdict is a mark names, by its Settling Reads or by the Area of a Read Assessment in the report of a handed-off judgment the design's log names, as [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) has it \
@@ -2141,8 +2141,8 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-settled-report`
-      - `.ai/skills/implement-specs/` `--check-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
 
   - **Name:** tactical-fixes-cover-their-searches \
     **Tests:** a Proposed Change that is a tactical fix names a Search whose Kind gives every place, whose Target is "current-operative-files" with no Narrowed To in a report over applied work, a Search of "current-fixture-files" standing beside it where a step's What names a fixture file or a directory holding one, and "working-files" with the design document among its Narrowed To in any other, and covers in its Places each place those Searches found, as [`§ A Check's Report § What the Design Script Checks § Reading a Search`](#reading-a-search) has it \
@@ -2150,8 +2150,8 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-settled-report`
-      - `.ai/skills/implement-specs/` `--check-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
 
   - **Name:** places-in-their-form \
     **Tests:** each value holding places in a report a check's entry names is in the form [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) gives it \
@@ -2159,10 +2159,10 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-settled-report`
-      - `.ai/skills/design-specs/` `--check-handed-back`
-      - `.ai/skills/implement-specs/` `--check-settled-report`
-      - `.ai/skills/implement-specs/` `--check-handed-back`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-handed-back`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-handed-back`
 
 ## A Diagnosis
 
@@ -2217,12 +2217,12 @@ A root cause a design reassessment found reading its flaws together, its records
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--log-entry`
-      - `.ai/skills/implement-specs/` `--log-entry`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
 
 ## Retired Phrase
 
-A design retiring wording records it, so the builder's tools, not a rereading, find every place the wording stands. The design script's `--show-reach` lists each place the wording stands at drafting, in whatever form it takes, a plural and an identifier among them, found as `.ai/skills/search-spec-of-record-scope/` finds a term asked for exact, as [`§ A Check's Report § Search § Who Asks for Exact`](#who-asks-for-exact) has `--show-reach` ask. Its `--check-retired-wording` reports any left within the steps' bound ([`§ A Design Document § Applying and Committing`](#applying-and-committing)), a file created under a directory a step's What names among it, found the same way. Both read the operative files, and each fixture file within the design's steps' bound. A fixture file within no design's steps' bound is read for no design's wording. A fixture keeping the wording on purpose is named in the phrase's Stays Right. The showing reads those files as they stand and, while a design's uncommitted changes are kept, as the last commit held them ([`§ A Design Document § The States It Moves Through § A Send-back`](#a-send-back)). The check reads them as they stand. Neither reads a file within the steps' bound outside Spec of Record's scope, which the builder reads itself. Both are run as [`specs/AGENTS.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review`](/specs/AGENTS.md#the-self-review) has it. A phrase the user turned down while steering is recorded as one too.
+A design retiring wording records it, so the builder's tools, not a rereading, find every place the wording stands. The design script's `--show-reach` lists each place the wording stands at drafting, in whatever form it takes, a plural and an identifier among them, found as [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope) finds a term asked for exact, as [`§ A Check's Report § Search § Who Asks for Exact`](#who-asks-for-exact) has `--show-reach` ask. Its `--check-retired-wording` reports any left within the steps' bound ([`§ A Design Document § Applying and Committing`](#applying-and-committing)), a file created under a directory a step's What names among it, found the same way. Both read the operative files, and each fixture file within the design's steps' bound. A fixture file within no design's steps' bound is read for no design's wording. A fixture keeping the wording on purpose is named in the phrase's Stays Right. The showing reads those files as they stand and, while a design's uncommitted changes are kept, as the last commit held them ([`§ A Design Document § The States It Moves Through § A Send-back`](#a-send-back)). The check reads them as they stand. Neither reads a file within the steps' bound outside Spec of Record's scope, which the builder reads itself. Both are run as [`specs/AGENTS.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review`](/specs/AGENTS.md#the-self-review) has it. A phrase the user turned down while steering is recorded as one too.
 
 A design's retired wording sits in its record section of this type, a record type ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)):
 
@@ -2410,10 +2410,10 @@ The triages the user gives a kept observation, held by its record:
       - `working-files`
 
     **Carried Out By:**
-      - `.ai/skills/design-specs/` `--check-design-form`
-      - `.ai/skills/design-specs/` `--log-entry`
-      - `.ai/skills/implement-specs/` `--check-design-form`
-      - `.ai/skills/implement-specs/` `--log-entry`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-design-form`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-design-form`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
 
 ## A Stamp
 

@@ -2,7 +2,7 @@
 
 A rule's what is what it decides: its cases, and the outcome each case takes. Its why is the facts it rests on.
 
-Worked examples of a rule's why are collected in `specs/methodology/examples/rule/why/`.
+Worked examples of a rule's why are collected in [`specs/methodology/examples/rule/why/`](/specs/methodology/examples/rule/why).
 
 **What carries the why.** A rule's names, its terms and the way its cases are laid out usually show why it holds. Where the what shows the why, no why is written. A why the reader already knows is noise, and the next edit has to keep it true. Good code works the same way: its names and its structure carry what it does, and a comment says why only where they cannot. See example [`§ A Rule's What and Why § Example of a payment condition that explains itself`](#example-of-a-payment-condition-that-explains-itself).
 
