@@ -26,32 +26,15 @@ A polymorphic reference stores a target type and a target ID. When the type sele
 | Column | Type | Source | Write Rule |
 |---|---|---|---|
 | created_at | Required timestamptz | database write instant | Set at insertion and preserve. |
-| created_by_id | Required bigint user foreign key | authenticated writer | Set at insertion and preserve. |
-| created_on_behalf_of_id | Nullable bigint user foreign key | account represented in authorized execution context | Set at insertion and preserve. A direct write leaves it null. |
+| created_by_issuer | Required text | writer's issuer | Set at insertion and preserve. |
+| created_by_subject | Required text | writer's subject | Set at insertion and preserve. |
 | updated_at | Required timestamptz | database write instant | Initialize to created_at. Replace on a material update. |
-| updated_by_id | Required bigint user foreign key | authenticated writer | Initialize to created_by_id. Replace on a material update. |
-| updated_on_behalf_of_id | Nullable bigint user foreign key | represented account | Initialize from the creation stamp. Replace on a material update, clearing it for a direct write. |
+| updated_by_issuer | Required text | writer's issuer | Initialize to created_by_issuer. Replace on a material update. |
+| updated_by_subject | Required text | writer's subject | Initialize to created_by_subject. Replace on a material update. |
 
-Write the update triple atomically with the business change. An identical retry preserves the complete stamp. Restrict deletion of referenced accounts and resolve user attribution through a durable local user key. The writer supplies its actor explicitly. Creating as user 44 on behalf of 23 writes (44, 23) to both pairs. A subsequent direct update by 23 writes (23, null) to the update pair. Append-only rows carry creation provenance. Required audit events retain the actors for each action, including intervening writes.
+Take the writer's issuer and subject from [`specs/application/technical/identity-and-access.md § Writer identity`](/specs/application/technical/identity-and-access.md#writer-identity).
 
-### Bootstrap the System account
-
-The initial migration establishes the writer identity for enum seeds.
-
-**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
-**Inputs:**
-  - enum seed rows
-
-**Output:** none \
-**Runs When:**
-  - the initial migration initializes the user and enum tables.
-
-| Step | Action |
-|---|---|
-| 1 | Declare the user identity sequence with `START WITH 2`. |
-| 2 | Insert the non-interactive System account at ID 1 using `OVERRIDING SYSTEM VALUE`, setting both actor IDs to 1 and both represented-user IDs to null. |
-| 3 | Seed the enum rows with System as the writer. |
-| 4 | End |
+Write the update timestamp and both writer values atomically with the business change. An identical retry preserves the complete stamp. Append-only rows carry creation provenance. Required audit events retain the actors for each action, including intervening writes.
 
 ## Column defaults and time
 

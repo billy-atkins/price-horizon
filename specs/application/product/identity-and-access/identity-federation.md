@@ -9,7 +9,9 @@ Access follows the customer's own identity system rather than a separate one Pri
 
 The provider authenticates the person and supplies their claims. PriceHorizon uses the Identity admin's current mappings to determine which roles and business units those claims grant. A person who works across units receives the combined grants. Federated Acme AI support also requires installation support permission, as [`specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md#deployment-topology) describes.
 
-[`specs/application/product/architecture.md § Diagrams § Using and Administering`](/specs/application/product/architecture.md#using-and-administering) renders this.
+SAML onboarding verifies that PriceHorizon can identify the writer across sign-ins. An attributed change requires the trusted provider to supply that identity.
+
+[`specs/application/product/architecture.md § Diagrams § Using and Administering`](/specs/application/product/architecture.md#using-and-administering) shows federated sign-in and access.
 
 ### Test Scenarios
 
@@ -19,6 +21,22 @@ Scenario: Access follows the customer's own identity provider, adding no new log
   When the installation federates with it
   Then a Query user signs in through that same identity provider
   And no separate PriceHorizon login is created for them
+
+Scenario Outline: SAML onboarding checks the writer's identity across sign-ins.
+  Given the first verified sign-in for a Control plane admin supplies the pairwise identifier "alpha@example.org"
+  When the same admin signs in again and the same issuer supplies "<second_identifier>"
+  Then the onboarding writer attribution check <result>
+
+  Examples:
+    | second_identifier | result |
+    | alpha@example.org | passes |
+    | bravo@example.org | fails  |
+
+Scenario: A SAML assertion with only a transient NameID and email cannot authorize an attributed write.
+  Given the trusted provider's assertion supplies a group mapped to Control plane admin for the review item's business unit but omits the pairwise identifier
+  And the assertion supplies a transient NameID and an email address
+  When the Control plane admin attempts to change the review item
+  Then the change is rejected and the review item keeps its previous audit stamp
 
 Scenario: Two mapped groups grant access across business units.
   Given the provider asserts two groups mapped to Query user access in North America Snacks and Europe Beverages
