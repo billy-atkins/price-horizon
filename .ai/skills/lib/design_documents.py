@@ -203,7 +203,7 @@ def steer_type():
     return tuple(row[0] for row in rows), tuple(row[0] for row in rows if len(row) > 2 and row[2] == "yes"), values, problems
 
 
-# @canon-spec specs/AGENTS.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts
 # @canon-spec specs/methodology/working-files/main.md § Steering Decision
 # the field a Steering Decision holds where a `steer` entry names it, and its values naming the goals or a part of the
 # frame, a steer changing one of them material
@@ -2865,7 +2865,7 @@ def check_design(value):
     return 2 if design is None else report("check-design " + design.stem, design_problems(design))
 
 
-# @canon-spec specs/AGENTS.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts
 def plan_parts(text):
     """-> the design's parts in the order the canon gives a change to them, as [(label, kind, Name, [0-based
     lines])]: its goals; its frame, each case of its
@@ -4540,7 +4540,7 @@ def departure_problems(rep, ctx):
     for s in rep["settlements"]:
         where = "line %d, Settlement %s" % (s["_line"] + 1, s.get("Settlement", ""))
         found, confirmed = findings_of(rep, s), CONFIRMED_BY in s
-        # @canon-spec specs/AGENTS.md § Design, Refactor, Refine § Converging, or Not § A Design Flaw
+        # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § A Design Flaw
         # a writer's design flaw settled as a verdict other than a design flaw or set aside, which research distilled
         # from its issue confirms
         reported = [f for f in found if f.get("Verdict") == MARKS[0] and s.get("Verdict") not in (MARKS[0], "set aside")]
@@ -8511,7 +8511,7 @@ def around_and_up(text, line):
     return lines, names
 
 
-# @canon-spec specs/AGENTS.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
 def citing_places(root):
     """-> [(the file a citation stands in, its 1-based line, the file it cites, the heading path it cites or "")] for
     each citation the operative files as they stand hold, found by the search the skills share, its search for every
@@ -8698,7 +8698,7 @@ FLAGS = (
     ("--archive-design", "DESIGN", archive_design,
      "archive a finished design, complete or abandoned: move its design document to the archive/ beneath its plans folder and delete its folder under .ai/tmp/ whole, refusing a design not yet finished, one standing in no plans folder and one whose name an archived design already holds"),
     ("--show-dependents", "DESIGN NAME", show_dependents,
-     "list each part of a design naming or citing one of its goals, cases, principles, Frame Outcomes, steps or step Objectives by its Name, in the order specs/AGENTS.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts gives a change; writes no file and decides nothing; the builder runs it as a steer, a settlement or a pass changes a part"),
+     "list each part of a design naming or citing one of its goals, cases, principles, Frame Outcomes, steps or step Objectives by its Name, in the order specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts gives a change; writes no file and decides nothing; the builder runs it as a steer, a settlement or a pass changes a part"),
     ("--show-validation", "DESIGN", show_validation,
      "print a design document's stamped hash, its hash now, and whether it is validated, stale or never stamped"),
     ("--stamp-validation", "DESIGN", stamp_validation,

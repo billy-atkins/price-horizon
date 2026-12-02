@@ -292,6 +292,19 @@ def test_skill_form_reads_the_section_that_owns_a_check(work, fixtures):
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.reads("audit-indexes.md", "index-including-the-bread-workflow")
+@pytest.mark.reads("audit-canon-spec-annotations.md", "bread-workflow-check-roles")
+@pytest.mark.parametrize("full_run", [False, True])
+def test_skill_form_includes_each_role_at_the_workflow_home(work, fixtures, full_run):
+    import search
+    home = "specs/methodology/design-workflow/design-refactor-refine.md"
+    root = project(work, fixtures, {"index-including-the-bread-workflow": "specs/index.md", "bread-workflow-check-roles": home})
+    section = home + " § Bread Workflow § Check Roles"
+    assert search.skill_form_units(root, set(), {home}, full_run) == {
+        home, section, section + " [Check: shaping]", section + " [Check: proving]"}
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.reports
 @pytest.mark.parametrize("design", [

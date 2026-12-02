@@ -1,4 +1,19 @@
 **Records:**
+  - **Fixture:** index-including-the-bread-workflow \
+    **Holds:** an index naming the bread workflow at the methodology location used by the check-role reader \
+    **Snippet:**
+
+      ```markdown
+      # Bread Specifications
+
+      **Reference Key:** File \
+      **Required:** Description
+
+      | File | Description |
+      |---|---|
+      | `methodology/design-workflow/design-refactor-refine.md` | The bread workflow and its check roles |
+      ```
+
   - **Fixture:** index-of-a-harbor-guide \
     **Holds:** an index of the specifications titled The Harbor Guide, a table of two rows naming a file `moorings.md` and a folder `fees/` \
     **Snippet:**

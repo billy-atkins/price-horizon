@@ -1444,7 +1444,8 @@ def skill_form_units(root, sources, files, full_run):
     """The registered skills, their governing declarations, and the sections that own check records."""
     governed = {p for p in sources if p.startswith((".ai/skills/", spec_text.TESTS + "/"))}
     homes = {"specs/methodology/skills/registered-skills.md", "specs/methodology/skills/authoring-a-skill.md",
-             "specs/methodology/design-workflow/order-of-a-designs-work.md", "specs/AGENTS.md"}
+             "specs/methodology/design-workflow/order-of-a-designs-work.md",
+             "specs/methodology/design-workflow/design-refactor-refine.md", "specs/AGENTS.md"}
     governed.update(p for p in homes if (full_run or p in files) and (root / p).is_file())
     # The method reads the workflow states and roles alongside the check records they name.
     candidates = {p.relative_to(root).as_posix() for p in spec_text.md_files(root)} if full_run else files
