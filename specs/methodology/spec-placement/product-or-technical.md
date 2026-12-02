@@ -43,7 +43,7 @@ The two drawings also divide the building differently. An architect organizes by
 **Records:**
   - **Name:** placing-an-encryption-commitment \
     **Purpose:** Example to follow \
-    **Expected Behavior:** Put the buyer’s guarantee in the product spec and the mechanism in the technical spec.
+    **Expected Behavior:** Put the buyer's guarantee in the product spec and the mechanism in the technical spec.
 
 #### Specimen
 

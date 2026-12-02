@@ -20,7 +20,7 @@ A section is named by its full lineage of heading titles, one segment per level 
 
 A part of an instance of a construct implementing Keyed Construct ([`specs/methodology/modeling-constructs.md § Constructs § Keyed Construct`](/specs/methodology/modeling-constructs.md#keyed-construct)) is a record, a row of a Basic Table or a part of a construct. Such a part is named by the citation of the section holding its parts: a construct's section, a Basic Table's or a record section. A space follows, then the part's key values in square brackets inside the same span, like a query parameter selecting one part from the section. Each pair is written `Key: value`, in the order the Reference Key gives them, and the pairs are separated by a semicolon and a space. See example [`§ Writing a Citation § Example of selecting records by simple and composite keys`](#example-of-selecting-records-by-simple-and-composite-keys). Name a table part by the path its table name and key make, as [`specs/methodology/modeling-constructs.md § Constructs § Keyed Construct`](/specs/methodology/modeling-constructs.md#keyed-construct) has a key written as a path. A value a citation names holds no semicolon ([`specs/methodology/modeling-constructs.md § Constructs § Keyed Construct`](/specs/methodology/modeling-constructs.md#keyed-construct)), so the pairs are split at `; `. Each value is compared with the part's value after trimming the space around it. It must match exactly, as a title does, markup and all. A citation naming a value that holds a backtick opens and closes its span with one more backtick than the longest run in the value, so the value stands in the span verbatim. GitHub Flavored Markdown writes a code span holding backticks the same way. See example [`§ Writing a Citation § Example of qualifying a key by its nested table`](#example-of-qualifying-a-key-by-its-nested-table).
 
-A dotted path maps onto JSONPath’s notation for selecting a member ([`specs/methodology/external-references.md § External References [Name: JSONPath]`](/specs/methodology/external-references.md#external-references)). Its departures are recorded in this mapping.
+A dotted path maps onto JSONPath's notation for selecting a member ([`specs/methodology/external-references.md § External References [Name: JSONPath]`](/specs/methodology/external-references.md#external-references)). Its departures are recorded in this mapping.
 
 **Table Name:** JSONPath Elements \
 **Reference Key:** JSONPath \
@@ -82,7 +82,7 @@ In a language with block comments only, each annotation is a block comment of it
 
 **Why it is a citation.** An annotation makes the link one spec makes to another, so it is held to the same guarantee. It names a file, and a heading, that exist. A heading retitled updates every annotation naming it in the same edit, per [`specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading`](/specs/methodology/sourcing-and-citation/titling-a-heading.md#titling-a-heading). The annotation is kept in the code it describes, so it moves with that code through every refactor. A map kept in a file of its own would drift.
 
-**A comment, not a language's own annotation.** A spec annotation is a comment. It is not a Java annotation, a C# attribute or a decorator, so it compiles the same in every language and needs no tool to know it.
+**A comment, not a language's own annotation.** A comment compiles the same in every language and needs no tool to know it, and so does a spec annotation.
 
 #### Script Checks
 

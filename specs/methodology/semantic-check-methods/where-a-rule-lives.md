@@ -39,7 +39,7 @@ This check looks for a rule in the wrong file and for a rule stated in two place
 
 #### Specimen
 
-The paragraph repeats the table’s rule while adding another fact.
+The paragraph repeats the table's rule while adding another fact.
 
 ### Example of reporting an overview for summarizing its own tree
 

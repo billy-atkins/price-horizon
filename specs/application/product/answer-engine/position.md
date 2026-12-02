@@ -21,7 +21,7 @@ After simulation, neighboring options may be grouped only when every pair has bo
 
 [`specs/application/product/architecture.md § Diagrams § The Answer`](/specs/application/product/architecture.md#the-answer), [`specs/application/product/architecture.md § Diagrams § From Evidence to Answer`](/specs/application/product/architecture.md#from-evidence-to-answer) and [`specs/application/product/architecture.md § Diagrams § When an Answer Falls Short`](/specs/application/product/architecture.md#when-an-answer-falls-short) render this.
 
-At 9 against a competitor forecast of 10, the gap is 1 in local currency and the index is 90. At 11 against 10, the gap is also 1 and the index is 110. A product or geographic match under review leaves the dependent comparison unavailable until resolution. A zero competitor target leaves the index unavailable. A missing percentage base leaves the dependent strategies unavailable. Independently supported information such as today’s Hold price remains accessible.
+At 9 against a competitor forecast of 10, the gap is 1 in local currency and the index is 90. At 11 against 10, the gap is also 1 and the index is 110. A product or geographic match under review leaves the dependent comparison unavailable until resolution. A zero competitor target leaves the index unavailable. A missing percentage base leaves the dependent strategies unavailable. Independently supported information such as today's Hold price remains accessible.
 
 ### Test Scenarios
 
@@ -110,7 +110,7 @@ Scenario: The requested geography supplies the positioned comparison.
   Then the option shows the metro gap of 1 in its local currency and identifies its metro forecast
 
 Scenario: Failure to group completed outcomes preserves each result.
-  Given a Query user’s simulation completed for all three tactical options and grouping retries were exhausted
+  Given a Query user's simulation completed for all three tactical options and grouping retries were exhausted
   When the Query user opens the delivered answer
   Then it shows Hold, Match and Close the Gap separately in that order with their completed projections
   And it identifies grouping as unavailable
@@ -183,7 +183,7 @@ Each option follows one of the defined strategies:
 | Hold | Stay at today's price, regardless of what the competitor does |
 | Match | Move by the same percentage the competitor is expected to move, so the relative price index holds steady at today's level |
 | Close the Gap | Split the difference: half the percentage change between Hold and Match |
-| Diverge | Lean further into whatever position Brand A already holds against the competitor. Diverge's price is Match's, moved one more move of the competitor’s percentage size, measured on Brand A’s starting price, in the direction Brand A's price already sits from the competitor's. At parity, Diverge's price is Match's. Where that move would take Diverge's price below zero, Diverge's price is zero |
+| Diverge | Lean further into whatever position Brand A already holds against the competitor. Diverge's price is Match's, moved one more move of the competitor's percentage size, measured on Brand A's starting price, in the direction Brand A's price already sits from the competitor's. At parity, Diverge's price is Match's. Where that move would take Diverge's price below zero, Diverge's price is zero |
 
 A business unit may show its own labels for these options, each still standing for the same strategy ([`specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings`](/specs/application/product/tenant-administration/business-unit-settings.md#business-unit-settings)).
 
@@ -219,7 +219,7 @@ Scenario: Diverge leans further into Brand A's existing position.
   And its relative price index rises above today's
 
 Scenario: Deepening a strategic discount reaches the zero price floor.
-  Given a Query user is evaluating a strategic discount, Brand A starts at 8 and its competitor at 10, and the competitor’s forecast price is 2 in the same local currency per unit
+  Given a Query user is evaluating a strategic discount, Brand A starts at 8 and its competitor at 10, and the competitor's forecast price is 2 in the same local currency per unit
   When they open Diverge, whose uncapped price is −4.80 against a Match price of 1.60
   Then Diverge shows a price of 0, an absolute gap of 2 and a relative price index of 0
 ```

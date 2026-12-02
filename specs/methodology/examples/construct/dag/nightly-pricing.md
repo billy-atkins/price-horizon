@@ -155,7 +155,7 @@ The run's report of what it loaded for the business date.
 
   - **Name:** margins \
     **Type:** list<context<sku: string, margin values: list<number>, flagged?: boolean>> \
-    **Means:** each sku’s margin values, empty when the matching cost is missing or ambiguous and otherwise holding one numeric margin. A missing margin or a margin below the floor is flagged
+    **Means:** each sku's margin values, empty when the matching cost is missing or ambiguous and otherwise holding one numeric margin. A missing margin or a margin below the floor is flagged
 
   - **Name:** loaded \
     **Type:** number \

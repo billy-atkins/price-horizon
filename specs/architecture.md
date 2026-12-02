@@ -20,7 +20,12 @@ At the top of [`specs/`](/specs) sits [`specs/AGENTS.md`](/specs/AGENTS.md), Spe
 - the constitutional principles, above every other rule of Spec of Record;
 - the kinds a change can be, and the skills every change and every check is sent to, each forking on whether the canon or the application specs are touched, and the skills designing, writing and checking code;
 - where to find a rule mid-step;
-- the rules reaching every author: how work is designed, reviewed and approved, who makes each check, how each check's findings are settled, a review's rounds at their causes, and whose call each fix is, and how what a change reaches is kept in sync with it.
+- the rules reaching every author:
+  - how work is designed, reviewed and approved;
+  - who makes each check;
+  - how each check's findings are settled, and a review's round at its causes;
+  - whose call each fix is;
+  - how what a change reaches is kept in sync with it.
 
 The entry point is agent instructions, and stands apart from the main file of [`specs/`](/specs), a spec holding what the core canon's specs share, held only where it has content to hold.
 

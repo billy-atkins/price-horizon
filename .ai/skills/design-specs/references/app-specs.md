@@ -33,7 +33,7 @@ Before adding a sentence, check which conventions currently apply because of whe
 **Records:**
   - **Name:** copying-a-cross-cutting-guarantee-into-a-capability \
     **Purpose:** Issue to recognize \
-    **Expected Behavior:** Cover the capability’s own promise with a scenario. \
+    **Expected Behavior:** Cover the capability's own promise with a scenario. \
     **Warning Sign:** The exemption requires the guarantee to appear only in the cross-cutting file. \
     **Consequence:** The capability now makes an untested promise.
 

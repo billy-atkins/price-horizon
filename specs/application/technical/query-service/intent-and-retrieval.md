@@ -14,7 +14,7 @@ Each request resolves the units in which the current mappings grant the authenti
 
 #### Business unit
 
-The Decision Table uses the queryable units identified through [`specs/application/technical/identity-and-access.md § Business unit access, federated`](/specs/application/technical/identity-and-access.md#business-unit-access-federated). Count each such unit once. Match the question’s entities against only those glossaries. Accept a session unit only if it still belongs to that set. With no queryable unit, deny the question. An unsettled unit requires clarification before retrieval.
+The Decision Table uses the queryable units identified through [`specs/application/technical/identity-and-access.md § Business unit access, federated`](/specs/application/technical/identity-and-access.md#business-unit-access-federated). Count each such unit once. Match the question's entities against only those glossaries. Accept a session unit only if it still belongs to that set. With no queryable unit, deny the question. An unsettled unit requires clarification before retrieval.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Business units granted, Resolves against one glossary?, Session business unit granted? \
@@ -51,12 +51,12 @@ A question request carries the session's business unit and kind of decision, whe
 
 ### Parallel evidence retrieval
 
-Capture the resolved unit’s current publication after authorization and intent resolution. Use the [`§ Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source`](#forecast-source) decision to select the market and forecast. A missing scheduled row or failed read follows the existing retrieval retry and failure path. A unit awaiting its first publication receives the specific reason, with no forecast or delivery created.
+Capture the resolved unit's current publication after authorization and intent resolution. Use the [`§ Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source`](#forecast-source) decision to select the market and forecast. A missing scheduled row or failed read follows the existing retrieval retry and failure path. A unit awaiting its first publication receives the specific reason, with no forecast or delivery created.
 
-For a live lookup, match unit, competitor, brand, geography, horizon, metric, resolved period and basis, publication ID, data vintage, complete forecast model map, application and business-unit configuration versions. Pin the question’s applicable settings and application version on entry. Look up committed forecasts by this unique key. The model call trace records only invoked versions. On either path retrieve Brand A’s current price and margin targets. Positioning uses the selected forecast and the current positioning settings. Show the forecast’s origin and target window from its immutable record on each delivery.
+For a live lookup, match unit, competitor, brand, geography, horizon, metric, resolved period and basis, publication ID, data vintage, complete forecast model map, application and business-unit configuration versions. Pin the question's applicable settings and application version on entry. Look up committed forecasts by this unique key. The model call trace records only invoked versions. On either path retrieve Brand A's current price and margin targets. Positioning uses the selected forecast and the current positioning settings. Show the forecast's origin and target window from its immutable record on each delivery.
 
 For an eligible live request that has no exact committed match, retrieve the forecast inputs in parallel:
-- retrieve the competitor’s observed list prices, trade-promotion depths, rebates and surcharges per unit from the pinned snapshot
+- retrieve the competitor's observed list prices, trade-promotion depths, rebates and surcharges per unit from the pinned snapshot
 - read the rebate and surcharge terms for that competitor, brand and geography effective in the target period, as known at the same data vintage. For each adjustment whose future term is specified, supply its applicable per-unit term and source. For each adjustment whose future term is unspecified, supply its latest observed per-unit amount and observation date
 - retrieve the signals eligible for this forecast. Both the scheduled cell and the live question use the resolved business-unit namespace, applicable geography and time window. A Competitor signal must match the competitor code and cover the resolved brand through its recorded brand set or explicit portfolio-wide scope. A Business Unit signal must match the unit, market and product scope. An unresolved scope cannot match. Apply this rule before event routing on both paths
 
@@ -114,11 +114,11 @@ Resolve each authorized request against its captured publication. A drill-down u
 
   - **Name:** resolves against one glossary? \
     **Type:** boolean \
-    **Means:** whether exactly one queryable unit’s glossary resolves the brand or competitor
+    **Means:** whether exactly one queryable unit's glossary resolves the brand or competitor
 
   - **Name:** session business unit granted? \
     **Type:** boolean \
-    **Means:** whether the request’s session unit still belongs to the set of queryable units
+    **Means:** whether the request's session unit still belongs to the set of queryable units
 
   - **Name:** business unit \
     **Type:** string \
@@ -172,7 +172,7 @@ Resolve each authorized request against its captured publication. A drill-down u
 
   - **Name:** requested market grounded? \
     **Type:** boolean \
-    **Means:** whether the requested market itself belongs to the captured publication’s reconciled geography grid
+    **Means:** whether the requested market itself belongs to the captured publication's reconciled geography grid
 
   - **Name:** grounded ancestor? \
     **Type:** boolean \
@@ -180,7 +180,7 @@ Resolve each authorized request against its captured publication. A drill-down u
 
   - **Name:** scheduled horizon? \
     **Type:** boolean \
-    **Means:** whether the requested lead time belongs to the captured publication’s schedule, regardless of whether its cell can be read
+    **Means:** whether the requested lead time belongs to the captured publication's schedule, regardless of whether its cell can be read
 
   - **Name:** one observation window? \
     **Type:** boolean \
@@ -192,7 +192,7 @@ Resolve each authorized request against its captured publication. A drill-down u
 
   - **Name:** lead time supported? \
     **Type:** boolean \
-    **Means:** whether the requested lead time belongs to every required version’s declared set after normalization within the same duration family
+    **Means:** whether the requested lead time belongs to every required version's declared set after normalization within the same duration family
 
   - **Name:** exact live match? \
     **Type:** boolean \

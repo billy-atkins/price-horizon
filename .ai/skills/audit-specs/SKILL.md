@@ -11,12 +11,12 @@ A script decides whether a citation resolves, whether a front matter list is sor
 
 The audits are the substance. The script is a pre-pass.
 
-    python .ai/skills/audit-specs/scripts/audit-specs.py --check-scope                 # from the project root
-    python .ai/skills/audit-specs/scripts/audit-specs.py --check-scope --root <path>   # an explicit root
-    python .ai/skills/audit-specs/scripts/audit-specs.py --check-scope --sub-scope core-canon documentation  # only the findings in those sub-scopes' files
-    python .ai/skills/audit-specs/scripts/audit-specs.py --list-candidates             # places for the reading audits that use them
-    python .ai/skills/audit-specs/scripts/audit-specs.py --list-candidates --detail    # every Clear Prose candidate, not only their count for each file
-    python .ai/skills/audit-specs/scripts/audit-specs.py --check-layout .ai/follow-ups.md  # the checks of a block of fields and of a blank line, for the Working-file form audit
+    python -B .ai/skills/audit-specs/scripts/audit-specs.py --check-scope                 # from the project root
+    python -B .ai/skills/audit-specs/scripts/audit-specs.py --check-scope --root <path>   # an explicit root
+    python -B .ai/skills/audit-specs/scripts/audit-specs.py --check-scope --sub-scope core-canon documentation  # only the findings in those sub-scopes' files
+    python -B .ai/skills/audit-specs/scripts/audit-specs.py --list-candidates             # places for the reading audits that use them
+    python -B .ai/skills/audit-specs/scripts/audit-specs.py --list-candidates --detail    # every Clear Prose candidate, not only their count for each file
+    python -B .ai/skills/audit-specs/scripts/audit-specs.py --check-layout .ai/follow-ups.md  # the checks of a block of fields and of a blank line, for the Working-file form audit
 
 Run the script first. It identifies mechanical findings quickly so the reading pass can focus on what needs judgment.
 

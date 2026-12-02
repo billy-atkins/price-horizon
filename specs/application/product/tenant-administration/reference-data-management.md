@@ -38,11 +38,11 @@ Scenario: Retiring a competitor removes them from future forecasts.
   Then Northern Rival is no longer included in future forecasts
 
 Scenario: Recording a rebrand preserves the competitor's pricing history.
-  Given West’s Control plane admin manages two brands of Northern Rival and East tracks the same competitor
-  When West’s Control plane admin renames Northern Rival to Northern Group
-  Then new West answers show Northern Group for both brands and retain the competitor’s pricing history
+  Given West's Control plane admin manages two brands of Northern Rival and East tracks the same competitor
+  When West's Control plane admin renames Northern Rival to Northern Group
+  Then new West answers show Northern Group for both brands and retain the competitor's pricing history
   And East keeps its previous label and configuration version
-  And the rename appears in West’s audit history and earlier deliveries keep their original wording
+  And the rename appears in West's audit history and earlier deliveries keep their original wording
 
 Scenario: Self-service configuration stops at facts, not the forecasting mechanism itself.
   Given a Control plane admin has full self-service access to their own business unit's configuration
@@ -69,7 +69,7 @@ Scenario: A creator can register a business unit without gaining access.
   Then the creator can query West and still lacks administrative access there
 
 Scenario: A failed refresh leaves a retirement pending for the business unit.
-  Given the unit’s Control plane admin requests retirement of a competitor in its current publication
+  Given the unit's Control plane admin requests retirement of a competitor in its current publication
   When the first refresh fails before it can publish a complete replacement
   Then new requests still select the competitor from the preceding publication
   When the next complete publication excluding the competitor becomes current

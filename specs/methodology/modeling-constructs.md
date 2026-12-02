@@ -446,7 +446,7 @@ The forms the checks read are these:
 - `not(…)` around any of these;
 - `-`, for a condition the row does not test.
 
-Apart from `null`, a condition column's tests and its Input Values use the same kind of value. For a fixed table of two or more rows, a condition column holding `-` in every row is redundant. A non-wildcard test repeated in every row belongs to the caller when the table takes one row’s outcome and gives no Default Output. Where the table gives a Default Output, an input failing that test receives the default. Where the table takes every matching row, the same input matches no row. In either case the common test affects the result. A configured instance takes its columns from its data ([`§ When to Use Which § A Configured Instance`](#a-configured-instance)).
+Apart from `null`, a condition column's tests and its Input Values use the same kind of value. For a fixed table of two or more rows, a condition column holding `-` in every row is redundant. A non-wildcard test repeated in every row belongs to the caller when the table takes one row's outcome and gives no Default Output. Where the table gives a Default Output, an input failing that test receives the default. Where the table takes every matching row, the same input matches no row. In either case the common test affects the result. A configured instance takes its columns from its data ([`§ When to Use Which § A Configured Instance`](#a-configured-instance)).
 
 An outcome decided when any one of several conditions holds is written as a row for each. Under Unique, the rows are written so no case matches two. For an outcome decided when condition A is a or condition B is b, one row tests A for `a`, with `-` for B, and another tests A by `not(a)` and B for `b`.
 
@@ -919,14 +919,14 @@ A State Machine's state whose work is the run of another State Machine, started 
 Its table of exits:
 
 **Construct:** `§ Constructs § Decision Table` \
-**Conditions:** Its machine's terminal states, Where it stands
+**Conditions:** Its machine's terminal states, In a join's From?
 
-| Its machine's terminal states | Where it stands | Left by |
+| Its machine's terminal states | In a join's From? | Left by |
 |---|---|---|
 | "none" | - | its triggers alone, its machine never ending |
-| "one" | "outside a join's From" | one transition with no trigger and no guard |
-| "more than one" | "outside a join's From" | one transition with no trigger for each, guarded `exit = "{terminal state}"`, naming the terminal state reached, so together they are an exclusive choice covering every end |
-| "one", "more than one" | "in a join's From" | the join alone, taken once every branch's work is done |
+| "one" | false | one transition with no trigger and no guard |
+| "more than one" | false | one transition with no trigger for each, guarded `exit = "{terminal state}"`, naming the terminal state reached, so together they are an exclusive choice covering every end |
+| "one", "more than one" | true | the join alone, taken once every branch's work is done |
 
 ### Algorithm
 
@@ -1234,7 +1234,7 @@ The mapping from UML to the Constraint:
 | precondition and postcondition | 13.2.3.1 | differs: a rule `before` or `after` the Behavior that the Algorithm, the DAG or the transition's effect is. An operation a section's own text states takes them too, where UML holds them of a Behavior alone | the standard's gap | the canon's operations are its Algorithms, DAGs and effects, and an operation a section states in its own text, so the rules about an operation attach to it there |
 | Activity's preconditions and postconditions | 15.2.3.6 | the same: an Activity holds them as a Behavior does | | |
 | derived Property | 9.5.3 | the same: a derived value, its derivation specified by the Constraint whose rule is `{fact} = {expression}` | | |
-| run-to-completion | 14.2.3.9.1 | differs: kept. The canon adds rollback on failure for an occurrence, a run of an Algorithm or of a DAG, or a transition taken, subject to the governing construct’s stated exceptions | the standard's gap | a Constraint evaluated between operations needs a defined boundary for the writes visible after failure |
+| run-to-completion | 14.2.3.9.1 | differs: kept. The canon adds rollback on failure for an occurrence, a run of an Algorithm or of a DAG, or a transition taken, subject to the governing construct's stated exceptions | the standard's gap | a Constraint evaluated between operations needs a defined boundary for the writes visible after failure |
 | unsatisfied Constraint | 7.6.3 | differs: the canon adds Enforced By, where UML holds that an unsatisfied Constraint makes the model's realization invalid and says nothing of what keeps one satisfied | the standard's gap | a rule nothing keeps is a suggestion ([`specs/methodology/scope/rules-and-skills.md § Rules and Skills`](/specs/methodology/scope/rules-and-skills.md#rules-and-skills)), so the canon names the parts keeping it, which a check reads |
 
 ### Record Form

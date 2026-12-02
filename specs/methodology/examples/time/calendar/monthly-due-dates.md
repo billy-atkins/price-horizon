@@ -11,7 +11,7 @@
 
 #### Worked Example
 
-A loan's monthly due dates by three rules, written whole as a file would hold it. Each rule is exact, and which one a loan follows is the lender's to say. Chained, each date is a month after the one before, so a day a short month lacks is pinned there and the series stays on the pinned day. Anchored, each date is the first date and a month's multiple, so each is pinned against the first date alone. Under the month-end rule, the first due date stands and later installments fall on their month’s last day:
+A loan's monthly due dates by three rules, written whole as a file would hold it. Each rule is exact, and which one a loan follows is the lender's to say. Chained, each date is a month after the one before, so a day a short month lacks is pinned there and the series stays on the pinned day. Anchored, each date is the first date and a month's multiple, so each is pinned against the first date alone. Under the month-end rule, the first due date stands and later installments fall on their month's last day:
 
 ```markdown
 ## Due Dates

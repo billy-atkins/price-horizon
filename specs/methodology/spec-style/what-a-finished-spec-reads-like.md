@@ -23,7 +23,7 @@ Content that only makes sense to someone present for the discussion that produce
     **Purpose:** Issue to recognize \
     **Expected Behavior:** The spec states its principle directly. \
     **Warning Sign:** The opening comments on the act of writing. \
-    **Consequence:** Readers must pass through the author’s commentary to reach the rule.
+    **Consequence:** Readers must pass through the author's commentary to reach the rule.
 
 #### Specimen
 
@@ -105,7 +105,7 @@ A DAG shows the dependencies of an acyclic process. Comparing it with a State Ma
   - **Name:** unsupported-rejection \
     **Purpose:** Issue to recognize \
     **Expected Behavior:** A comparison addresses an alternative the document gives its reader reason to consider. \
-    **Warning Sign:** The rejection is the reader’s first encounter with that alternative. \
+    **Warning Sign:** The rejection is the reader's first encounter with that alternative. \
     **Consequence:** The comparison relies on a discussion the reader did not see.
 
 #### Specimen

@@ -16,7 +16,7 @@ A margin-protecting option and a share-protecting option should look visibly dif
 
 [`specs/application/product/architecture.md § Diagrams § The Answer`](/specs/application/product/architecture.md#the-answer) and [`specs/application/product/architecture.md § Diagrams § From Evidence to Answer`](/specs/application/product/architecture.md#from-evidence-to-answer) render this.
 
-Share is Brand A’s share of category volume in the market and period asked about. Category growth compares total projected category units with observed units for the comparable prior-year period in that market. If that historical reference or a usable volume share is missing, the category-growth field opens to the reason. All outcomes in a question share the confidence assessment of the simulation models used and the same ceiling from Predict. Prices, projected results and the inputs explaining each candidate stay distinct.
+Share is Brand A's share of category volume in the market and period asked about. Category growth compares total projected category units with observed units for the comparable prior-year period in that market. If that historical reference or a usable volume share is missing, the category-growth field opens to the reason. All outcomes in a question share the confidence assessment of the simulation models used and the same ceiling from Predict. Prices, projected results and the inputs explaining each candidate stay distinct.
 
 ### Test Scenarios
 
@@ -80,7 +80,7 @@ Scenario: Changing the volume display unit preserves confidence.
 
 Scenario: A downstream score is capped by the forecast.
   Given an uncapped simulation score of 0.8 and a parent forecast score of 0.6
-  When the Query user opens either candidate’s confidence
+  When the Query user opens either candidate's confidence
   Then the displayed score is 0.6 and the explanation names the forecast ceiling
 
 Scenario: Missing calibration leaves the projections visible.

@@ -148,7 +148,7 @@ When does a member lose the right to take anything out?
 
 #### Specimen
 
-Asked "Someone with unpaid charges above five pounds may not take anything out until they settle up.", the search returns the library’s rule "A member owing more than five pounds borrows nothing until the debt is cleared." among its first forty places.
+Asked "Someone with unpaid charges above five pounds may not take anything out until they settle up.", the search returns the library's rule "A member owing more than five pounds borrows nothing until the debt is cleared." among its first forty places.
 
 ### Example of finding a phrase across intervening words
 
@@ -204,7 +204,7 @@ The search keeps an index of the operative files and an index of the fixture fil
 
 Neither index holds a file of the other's kind. So a search of the operative files reads, counts and ranks within the operative files alone, and a search of the fixture files within the fixture files alone. The first use of an index, over a project's files or a copy of them, builds it whole and says how long it took. Each later run reads only the files that changed. Bringing an index up to date reads each changed file's text and computes no vector. A search by meaning computes the vectors its ranking lacks before it ranks, which takes minutes for the operative files the first time, and keeps them in the index for every later search, ranking as it would have ranked had they been computed before. So a search by terms, by a heading, by a citation or by a structure computes none. An index keeps each target's files apart, and holds one commit's files at a time.
 
-The project root holds the shared offline model in this skill’s scratch space. Existing workspaces use the `model/` cache. On installation or repair, `--install-model` reuses a cache that can embed a passage offline. Otherwise it downloads a fresh generation, verifies it offline, and switches the active cache only after verification succeeds. Copies of the project’s files use the same cache.
+The project root holds the shared offline model in this skill's scratch space. Existing workspaces use the `model/` cache. On installation or repair, `--install-model` reuses a cache that can embed a passage offline. Otherwise it downloads a fresh generation, verifies it offline, and switches the active cache only after verification succeeds. Copies of the project's files use the same cache.
 
 The search writes no result of its own and keeps none. A search asked through its code gives its answer to its caller in memory. A search run from the command line writes its whole answer to the file its caller names with `--output`, replacing that file in one operation, so no reader opens a result half written, and a writing that fails leaves the file as it stood. The file is its caller's: it lasts as long as the work that asked for it, and the search never reads, moves or deletes it. A result's key holds the kind of search, a hash of what was asked, a hash of its content, and as many of the words asked as fit within 150 characters. Each part of a ranking is a result of its own, and a search by terms asked for exact is a result apart from the same search asked by default.
 

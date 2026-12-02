@@ -590,7 +590,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/AGENTS.md § Design, Refactor, Refine`](/specs/AGENTS.md#design-refactor-refine)
 
     **Rule:** [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § What a Review Reads`](/specs/AGENTS.md#what-a-review-reads) \
-    **Leaves:** the entry’s counts include a settled review observation \
+    **Leaves:** the entry's counts include a settled review observation \
     **Caught By:**
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`

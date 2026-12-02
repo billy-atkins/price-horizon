@@ -7,7 +7,7 @@
 **Records:**
   - **Name:** refund-route \
     **Purpose:** Example to follow \
-    **Expected Behavior:** Explain the omitted loyalty tier and the default route in the table’s Why field.
+    **Expected Behavior:** Explain the omitted loyalty tier and the default route in the table's Why field.
 
 #### Specimen
 

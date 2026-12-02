@@ -7,7 +7,7 @@ technical-specs:
 
 Access follows the customer's own identity system rather than a separate one PriceHorizon maintains. The installation federates with the customer's identity provider using OIDC or SAML, whichever the customer already runs. So integration adds no new login system for the customer's users to learn, and no new identity infrastructure for the customer's team to stand up.
 
-The provider authenticates the person and supplies their claims. PriceHorizon uses the Identity admin’s current mappings to determine which roles and business units those claims grant. A person who works across units receives the combined grants. Federated Acme AI support also requires installation support permission, as [`specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md#deployment-topology) describes.
+The provider authenticates the person and supplies their claims. PriceHorizon uses the Identity admin's current mappings to determine which roles and business units those claims grant. A person who works across units receives the combined grants. Federated Acme AI support also requires installation support permission, as [`specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md#deployment-topology) describes.
 
 [`specs/application/product/architecture.md § Diagrams § Using and Administering`](/specs/application/product/architecture.md#using-and-administering) renders this.
 

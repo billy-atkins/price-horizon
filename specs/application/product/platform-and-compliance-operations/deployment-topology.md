@@ -54,7 +54,7 @@ Scenario: Withdrawing support access during an identity-provider outage ends exi
 Scenario: A unit can change its alias without changing the shared term.
   Given North America Snacks and Europe Beverages have distinct aliases for the same governed term and maintain their own thresholds
   When a Control plane admin changes the North America Snacks alias and its materiality threshold
-  Then the shared term, Europe Beverages’ alias and Europe Beverages’ threshold retain their original values
+  Then the shared term, Europe Beverages' alias and Europe Beverages' threshold retain their original values
 
 Scenario: A credential lives in an isolated vault regardless of whose it is.
   Given Acme AI provisions its own break-glass credential for a client's installation, and that same client's Control plane admin separately provides credentials connecting ScanTrack, a new data source

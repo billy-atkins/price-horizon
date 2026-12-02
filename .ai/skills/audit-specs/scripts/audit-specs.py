@@ -16,6 +16,7 @@ import argparse
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True  # no cache beside the shared code, untracked in the project
 # the shared code, found from the script's own place, so the script runs the same from any working directory and
 # under an interpreter that leaves the script's directory off the import path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))

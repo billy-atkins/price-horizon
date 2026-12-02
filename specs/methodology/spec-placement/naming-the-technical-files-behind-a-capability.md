@@ -33,7 +33,7 @@ This is a label, not a citation. It names files, never headings, and is never wr
 **Records:**
   - **Name:** listing-the-technical-files-for-a-capability \
     **Purpose:** Example to follow \
-    **Expected Behavior:** Place the sorted project-relative paths in the product file’s front matter.
+    **Expected Behavior:** Place the sorted project-relative paths in the product file's front matter.
 
 #### Specimen
 

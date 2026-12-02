@@ -12,11 +12,11 @@ technical-specs:
 A Control plane admin can see, at any time, who has done what within the admin's own business unit:
 - Acme AI's access
 - every configuration change made to the business unit's settings, and who made it
-- the unit’s questions and their outcomes, including the options, simulations and exact wording of each committed answer
+- the unit's questions and their outcomes, including the options, simulations and exact wording of each committed answer
 
 Opening a retained question shows its recorded outcome. If the service committed an answer, the detail shows its original wording, option labels and order, figures, evidence links and receipt status. A client disconnect can leave that delivery unconfirmed. A question that failed before a forecast completed has no delivery to display.
 
-Every Control plane admin can see each installation-wide external routing change made by the client’s infrastructure team. The audit entry identifies the call kinds, providers and dated versions authorized before and after the change, including a change of provider or version for an existing call kind ([`specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology § Frontier Models`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md#frontier-models)).
+Every Control plane admin can see each installation-wide external routing change made by the client's infrastructure team. The audit entry identifies the call kinds, providers and dated versions authorized before and after the change, including a change of provider or version for an existing call kind ([`specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology § Frontier Models`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md#frontier-models)).
 
 An Identity admin sees, across the installation, every change to who is granted which business unit and role, and who made it. The Identity admin also sees every question refused because its asker holds the Query user role in no business unit. A change to access to a business unit is also among the changes that business unit's Control plane admin sees. A change to who holds the Platform admin role is seen by every Control plane admin.
 
@@ -24,11 +24,11 @@ This record never shows the underlying protected content beneath any of that. A 
 
 The record covers every access Acme AI takes through PriceHorizon's own systems. That includes Acme AI's engineers reading the application log in the observability viewer shipped alongside PriceHorizon, where a client runs no observability system of its own. A business unit may instead grant Acme AI a scoped credential into the business unit's own external observability platform, to triage a specific issue using application log detail forwarded there. That access happens entirely outside PriceHorizon and does not appear here. The same residency choice that keeps that data off Acme AI's infrastructure in the first place also puts the record of that access outside what this audit log can promise to cover. Scoping that grant to what the issue needs, rather than to a standing account, is the business unit's responsibility to hold. It is the same discipline the business unit would apply to its own workforce's access to its own tools.
 
-Reviewing this record at scale means finding one entry, not reading every one. A Control plane admin narrows the record by who took the action, what kind of action it was, and a specific window of time. Competitor and geography filters select the unit’s retained question deliveries by the competitor on the forecast and the geography originally requested. A delivery with unknown requested geography cannot match a specific geography. A filter matching nothing states so plainly, rather than looking broken or stuck loading. A day-by-day count of matching entries across the selected window surfaces a pattern, such as an unusual cluster of activity, before anyone has had to read a single row to notice it. Opening any entry shows its full detail without losing the current filter.
+Reviewing this record at scale means finding one entry, not reading every one. A Control plane admin narrows the record by who took the action, what kind of action it was, and a specific window of time. Competitor and geography filters select the unit's retained question deliveries by the competitor on the forecast and the geography originally requested. A delivery with unknown requested geography cannot match a specific geography. A filter matching nothing states so plainly, rather than looking broken or stuck loading. A day-by-day count of matching entries across the selected window surfaces a pattern, such as an unusual cluster of activity, before anyone has had to read a single row to notice it. Opening any entry shows its full detail without losing the current filter.
 
 The filtered set, exactly the entries matching, can be exported to hand to a security or compliance reviewer of the client's own. That reviewer needs no PriceHorizon access to receive it. The export never carries the exact narrative wording or the positioning-and-simulation figures a Query user saw. Only the fact of what happened and a reference to the forecast behind it travel with the export. The wording and figures stay viewable in the product, never inside a file that leaves it.
 
-A Control plane admin can read the installation’s current retention period. An authorized Platform admin raises the period to meet the client’s contractual requirement. From the moment the raise takes effect, it protects every still-retained entry within the longer period and its delivered answer. Previously removed history stays unavailable.
+A Control plane admin can read the installation's current retention period. An authorized Platform admin raises the period to meet the client's contractual requirement. From the moment the raise takes effect, it protects every still-retained entry within the longer period and its delivered answer. Previously removed history stays unavailable.
 
 ### Test Scenarios
 
@@ -112,7 +112,7 @@ Scenario: A longer retention period protects an answer still present when the ch
   Given two 18-month-old North America Snacks questions each have a delivered answer under one-year retention
   And the first question and its answer have been removed while the second pair is still present
   When an authorized Platform admin raises retention to two years during the purge
-  Then the unit’s Control plane admin sees the two-year setting and can open the second question and its original answer after the purge retries
+  Then the unit's Control plane admin sees the two-year setting and can open the second question and its original answer after the purge retries
   And the first question and its answer remain unavailable
   And the retention setting is read-only for the Control plane admin
 
@@ -128,7 +128,7 @@ Scenario: Acme AI's scoped access to a client's own external observability platf
 
 Scenario: An administrator in another business unit sees a provider-only routing change.
   Given forecast explanation rendering is the only external call kind in the installation and uses provider A at version 2026-09-01
-  When the client’s infrastructure team switches rendering to provider B at the same dated version
-  Then the Control plane admin for Europe Beverages sees the change recorded as the client infrastructure team’s
+  When the client's infrastructure team switches rendering to provider B at the same dated version
+  Then the Control plane admin for Europe Beverages sees the change recorded as the client infrastructure team's
   And the entry shows rendering at provider A before the change and provider B after it, both at 2026-09-01
 ```

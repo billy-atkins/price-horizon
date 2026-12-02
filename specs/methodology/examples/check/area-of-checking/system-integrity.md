@@ -43,4 +43,4 @@ def scratch_findings(root):
         yield path, 0, "scratch file is tracked"
 ```
 
-The rule guards what version control holds, so its check falls in system integrity, as [`specs/methodology/checks.md § The Areas of Checking`](/specs/methodology/checks.md#the-areas-of-checking) has the area. The check is linked by the rule it keeps, and stands under it. It reads Git’s effective ignore rules and the paths currently tracked in the index. A scratch file already in the index is a finding even if the ignore rule matches it. The unit carrying it out cites its record.
+The rule guards what version control holds, so its check falls in system integrity, as [`specs/methodology/checks.md § The Areas of Checking`](/specs/methodology/checks.md#the-areas-of-checking) has the area. The check is linked by the rule it keeps, and stands under it. It reads Git's effective ignore rules and the paths currently tracked in the index. A scratch file already in the index is a finding even if the ignore rule matches it. The unit carrying it out cites its record.
