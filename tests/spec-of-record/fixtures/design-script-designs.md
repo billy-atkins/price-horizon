@@ -2986,7 +2986,7 @@
       ```
 
   - **Fixture:** ferry-design-drafting-a-constraints-keeper \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its goals and frame as the design of the ferry's times holds them, and two steps: one whose Draft drafts the Constraint's definition, its heading `### Constraint`, a table of fields adding a field Keeper and a Column | Holds table adding a column `Keeper`; and one whose Draft holds a Constraint whose Keeper field and Keeper column follow that Draft \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its goals and frame as the design of the ferry's times holds them, and two steps: one whose Draft drafts the Constraint's definition whole, its Place `specs/methodology/modeling-constructs.md § Constructs § Constraint`, a table of fields adding a field Keeper and a Column | Holds table adding a column `Keeper`; and one whose Drafts create the guide's sections Crossing Rules, holding a Constraint whose Keeper field and Keeper column follow that Draft, and Facts \
     **Snippet:**
 
       ```markdown
@@ -3055,31 +3055,42 @@
 
       **Records:**
         - **Name:** constraints-keepers \
-          **What:** `docs/guide.md § The Ferry` \
+          **What:** `specs/methodology/modeling-constructs.md § Constructs § Constraint` \
           **Why:** A rule of the crossings has no one keeping it. \
           **Depends On Steps:** none \
-          **Draft:**
+          **Drafts:**
+            - **Place:** `specs/methodology/modeling-constructs.md § Constructs § Constraint` \
+              **Snippet:**
 
-            ```markdown
-            ### Constraint
+                ```markdown
+                ### Constraint
 
-            What holds of every ferry crossing, as the guide states it.
+                What holds of every ferry crossing, as the guide states it.
 
-            | Field | Required | Default Value | Values | Holds |
-            |---|---|---|---|---|
-            | Reads | no | none | text | the facts it reads from elsewhere |
-            | Keeper | no | none | text | who keeps the rule |
+                **Extends:** `§ Constructs § Tabular Construct` \
+                **Implements:**
+                  - `§ Constructs § Declared Construct`
+                  - `§ Constructs § Configured Construct`
+                  - `§ Constructs § Keyed Construct`
 
-            Its table takes these columns:
+                **Reference Key:** Name \
+                **Locator:** a rule, a row of its table matched by its Name column, its keys kept in one place, so a citation writes its key alone, `[Name: …]`
 
-            | Column | Holds |
-            |---|---|
-            | `Name` | the rule's name |
-            | `Constraint` | the rule |
-            | `Applies To` | when it holds |
-            | `Enforced By` | what makes it hold |
-            | `Keeper` | who keeps it |
-            ```
+                | Field | Required | Default Value | Values | Holds |
+                |---|---|---|---|---|
+                | Reads | no | none | text | the facts it reads from elsewhere |
+                | Keeper | no | none | text | who keeps the rule |
+
+                Its table takes these columns:
+
+                | Column | Holds |
+                |---|---|
+                | `Name` | the rule's name |
+                | `Constraint` | the rule |
+                | `Applies To` | when it holds |
+                | `Enforced By` | what makes it hold |
+                | `Keeper` | who keeps it |
+                ```
 
           **Objectives:**
             - **Name:** each-rule-kept \
@@ -3092,32 +3103,39 @@
               **State:** Each rule of the crossings names who keeps it.
 
         - **Name:** crossing-rules-kept \
-          **What:** `docs/guide.md § The Ferry` \
+          **What:** `docs/guide.md` \
           **Why:** The crossings hold rules the guide never states. \
           **Depends On Steps:**
             - constraints-keepers
 
-          **Draft:**
+          **Drafts:**
+            - **Place:** `docs/guide.md § Crossing Rules` \
+              **Snippet:**
 
-            ```markdown
-            ## Crossing Rules
+                ```markdown
+                ## Crossing Rules
 
-            What holds of every ferry crossing.
+                What holds of every ferry crossing.
 
-            **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Constraint` \
-            **Keeper:** the harbour master
+                **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Constraint` \
+                **Keeper:** the harbour master
 
-            | Constraint | Applies To | Enforced By | Keeper |
-            |---|---|---|---|
-            | every c in crossings satisfies c.seats > 0 | always | nothing: the timetable is set by hand, and the harbour master reads it each spring | the harbour master |
+                | Constraint | Applies To | Enforced By | Keeper |
+                |---|---|---|---|
+                | every c in crossings satisfies c.seats > 0 | always | nothing: the timetable is set by hand, and the harbour master reads it each spring | the harbour master |
+                ```
 
-            ## Facts
+            - **Place:** `docs/guide.md § Facts` \
+              **Snippet:**
 
-            **Records:**
-              - **Name:** crossings \
-                **Type:** list<context<seats: number>> \
-                **Means:** the day's crossings, each with the seats it offers
-            ```
+                ```markdown
+                ## Facts
+
+                **Records:**
+                  - **Name:** crossings \
+                    **Type:** list<context<seats: number>> \
+                    **Means:** the day's crossings, each with the seats it offers
+                ```
 
           **Objectives:**
             - **Name:** crossing-rules-stated \
@@ -3219,31 +3237,42 @@
 
       **Records:**
         - **Name:** constraints-keepers \
-          **What:** `docs/guide.md § The Ferry` \
+          **What:** `specs/methodology/modeling-constructs.md § Constructs § Constraint` \
           **Why:** A rule of the crossings has no one keeping it. \
           **Depends On Steps:** none \
-          **Draft:**
+          **Drafts:**
+            - **Place:** `specs/methodology/modeling-constructs.md § Constructs § Constraint` \
+              **Snippet:**
 
-            ```markdown
-            ### Constraint
+                ```markdown
+                ### Constraint
 
-            What holds of every ferry crossing, as the guide states it.
+                What holds of every ferry crossing, as the guide states it.
 
-            | Field | Required | Default Value | Values | Holds |
-            |---|---|---|---|---|
-            | Reads | no | none | text | the facts it reads from elsewhere |
-            | Keeper | no | none | text | who keeps the rule |
+                **Extends:** `§ Constructs § Tabular Construct` \
+                **Implements:**
+                  - `§ Constructs § Declared Construct`
+                  - `§ Constructs § Configured Construct`
+                  - `§ Constructs § Keyed Construct`
 
-            Its table takes these columns:
+                **Reference Key:** Name \
+                **Locator:** a rule, a row of its table matched by its Name column, its keys kept in one place, so a citation writes its key alone, `[Name: …]`
 
-            | Column | Holds |
-            |---|---|
-            | `Name` | the rule's name |
-            | `Constraint` | the rule |
-            | `Applies To` | when it holds |
-            | `Enforced By` | what makes it hold |
-            | `Keeper` | who keeps it |
-            ```
+                | Field | Required | Default Value | Values | Holds |
+                |---|---|---|---|---|
+                | Reads | no | none | text | the facts it reads from elsewhere |
+                | Keeper | no | none | text | who keeps the rule |
+
+                Its table takes these columns:
+
+                | Column | Holds |
+                |---|---|
+                | `Name` | the rule's name |
+                | `Constraint` | the rule |
+                | `Applies To` | when it holds |
+                | `Enforced By` | what makes it hold |
+                | `Keeper` | who keeps it |
+                ```
 
           **Objectives:**
             - **Name:** each-rule-kept \
@@ -3256,32 +3285,39 @@
               **State:** Each rule of the crossings names who keeps it.
 
         - **Name:** crossing-rules-kept \
-          **What:** `docs/guide.md § The Ferry` \
+          **What:** `docs/guide.md` \
           **Why:** The crossings hold rules the guide never states. \
           **Depends On Steps:**
             - constraints-keepers
 
-          **Draft:**
+          **Drafts:**
+            - **Place:** `docs/guide.md § Crossing Rules` \
+              **Snippet:**
 
-            ```markdown
-            ## Crossing Rules
+                ```markdown
+                ## Crossing Rules
 
-            What holds of every ferry crossing.
+                What holds of every ferry crossing.
 
-            **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Constraint` \
-            **Warden:** the harbour master
+                **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Constraint` \
+                **Warden:** the harbour master
 
-            | Constraint | Applies To | Enforced By | Warden |
-            |---|---|---|---|
-            | every c in crossings satisfies c.seats > 0 | always | nothing: the timetable is set by hand, and the harbour master reads it each spring | the harbour master |
+                | Constraint | Applies To | Enforced By | Warden |
+                |---|---|---|---|
+                | every c in crossings satisfies c.seats > 0 | always | nothing: the timetable is set by hand, and the harbour master reads it each spring | the harbour master |
+                ```
 
-            ## Facts
+            - **Place:** `docs/guide.md § Facts` \
+              **Snippet:**
 
-            **Records:**
-              - **Name:** crossings \
-                **Type:** list<context<seats: number>> \
-                **Means:** the day's crossings, each with the seats it offers
-            ```
+                ```markdown
+                ## Facts
+
+                **Records:**
+                  - **Name:** crossings \
+                    **Type:** list<context<seats: number>> \
+                    **Means:** the day's crossings, each with the seats it offers
+                ```
 
           **Objectives:**
             - **Name:** crossing-rules-stated \
@@ -3314,7 +3350,7 @@
       ```
 
   - **Fixture:** ferry-design-drafting-the-tides \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/guide.md` and `docs/tides/`, its goals and frame as the design of the ferry's times holds them, and two steps: one whose indented Draft creates a heading Crossing Times under The Ferry in the guide and a heading Tide Tables at the top of a block, and one whose Draft cites `docs/guide.md § The Ferry § Crossing Times` and `docs/tides/tables.md § Tide Tables`, a file the project does not hold \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/guide.md` and `docs/tides/`, its goals and frame as the design of the ferry's times holds them, and two steps: one whose Drafts create a section Crossing Times beneath The Ferry in the guide and the file `docs/tides/tables.md`, its section Tide Tables, and one whose Draft creates a section Planning a Crossing beneath The Ferry citing `docs/guide.md § The Ferry § Crossing Times` and `docs/tides/tables.md § Tide Tables`, a file the project does not hold \
     **Snippet:**
 
       ```markdown
@@ -3386,23 +3422,24 @@
           **What:** `docs/guide.md § The Ferry`; `docs/tides/` \
           **Why:** The guide gives no crossing times and no tides. \
           **Depends On Steps:** none \
-          **Draft:**
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Ferry § Crossing Times` \
+              **Snippet:**
 
-            ```markdown
-            ## The Ferry
+                ```markdown
+                ### Crossing Times
 
-            The ferry leaves from the north quay.
+                The first crossing leaves at seven, and the last at six.
+                ```
 
-            ### Crossing Times
+            - **Place:** `docs/tides/tables.md` \
+              **Snippet:**
 
-            The first crossing leaves at seven, and the last at six.
-            ```
+                ```markdown
+                ## Tide Tables
 
-            ```markdown
-            ## Tide Tables
-
-            High water at the north quay comes twice a day.
-            ```
+                High water at the north quay comes twice a day.
+                ```
 
           **Objectives:**
             - **Name:** times-and-tides-given \
@@ -3420,13 +3457,15 @@
           **Depends On Steps:**
             - times-and-tides-drafted
 
-          **Draft:**
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Ferry § Planning a Crossing` \
+              **Snippet:**
 
-            ```markdown
-            ## Planning a Crossing
+                ```markdown
+                ### Planning a Crossing
 
-            A visitor reads `docs/guide.md § The Ferry § Crossing Times` for when the ferry leaves, and `docs/tides/tables.md § Tide Tables` for high water.
-            ```
+                A visitor reads `docs/guide.md § The Ferry § Crossing Times` for when the ferry leaves, and `docs/tides/tables.md § Tide Tables` for high water.
+                ```
 
           **Objectives:**
             - **Name:** crossing-planned-from-both \
@@ -3531,23 +3570,24 @@
           **What:** `docs/guide.md § The Ferry`; `docs/tides/` \
           **Why:** The guide gives no crossing times and no tides. \
           **Depends On Steps:** none \
-          **Draft:**
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Ferry § Crossing Times` \
+              **Snippet:**
 
-            ```markdown
-            ## The Ferry
+                ```markdown
+                ### Crossing Times
 
-            The ferry leaves from the north quay.
+                The first crossing leaves at seven, and the last at six.
+                ```
 
-            ### Crossing Times
+            - **Place:** `docs/tides/tables.md` \
+              **Snippet:**
 
-            The first crossing leaves at seven, and the last at six.
-            ```
+                ```markdown
+                ## Tide Tables
 
-            ```markdown
-            ## Tide Tables
-
-            High water at the north quay comes twice a day.
-            ```
+                High water at the north quay comes twice a day.
+                ```
 
           **Objectives:**
             - **Name:** times-and-tides-given \
@@ -3565,13 +3605,15 @@
           **Depends On Steps:**
             - times-and-tides-drafted
 
-          **Draft:**
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Ferry § Planning a Crossing` \
+              **Snippet:**
 
-            ```markdown
-            ## Planning a Crossing
+                ```markdown
+                ### Planning a Crossing
 
-            A visitor reads `docs/guide.md § The Ferry § Crossing Times` for when the ferry leaves, and `docs/tides/tables.md § Tide Tables` for high water. Low water is given in `docs/tides/tables.md § Low Water`.
-            ```
+                A visitor reads `docs/guide.md § The Ferry § Crossing Times` for when the ferry leaves, and `docs/tides/tables.md § Tide Tables` for high water. Low water is given in `docs/tides/tables.md § Low Water`.
+                ```
 
           **Objectives:**
             - **Name:** crossing-planned-from-both \
@@ -3623,27 +3665,29 @@
           **What:** `tests/spec-of-record/fixtures/guide.md` \
           **Why:** The ferry case needs an input. \
           **Depends On Steps:** none \
-          **Draft:**
+          **Drafts:**
+            - **Place:** `tests/spec-of-record/fixtures/guide.md` \
+              **Snippet:**
 
-            ````markdown
-            **Records:**
-              - **Fixture:** island-stops \
-                **Holds:** a guide to a harbor \
-                **Snippet:**
+                ````markdown
+                **Records:**
+                  - **Fixture:** island-stops \
+                    **Holds:** a guide to a harbor \
+                    **Snippet:**
 
-                  ~~~~markdown
-                  # Invented Harbor
+                      ~~~~markdown
+                      # Invented Harbor
 
-                  See `docs/guide.md § Invented Harbor`.
-                  ~~~~
-            ````
+                      See `docs/guide.md § Invented Harbor`.
+                      ~~~~
+                ````
 
           **Objectives:**
             - **Name:** ferry-case-visible
       `````
 
   - **Fixture:** design-drafting-fixture-outer-citations \
-    **Holds:** a design excerpt citing Invented Harbor in its prose and fixture description, Low Water in an ordinary draft, and Invented Harbor inside its fixture Snippet \
+    **Holds:** a design excerpt citing Invented Harbor in its prose and fixture description, Low Water in an ordinary Draft of The Ferry, and Invented Harbor inside its fixture Snippet \
     **Snippet:**
 
       `````markdown
@@ -3659,27 +3703,34 @@
 
       **Records:**
         - **Name:** write-the-input \
-          **What:** `tests/spec-of-record/fixtures/guide.md` \
+          **What:** `tests/spec-of-record/fixtures/guide.md`; `docs/guide.md § The Ferry` \
           **Why:** The ferry case needs an input. \
           **Depends On Steps:** none \
-          **Draft:**
+          **Drafts:**
+            - **Place:** `tests/spec-of-record/fixtures/guide.md` \
+              **Snippet:**
 
-            ````markdown
-            **Records:**
-              - **Fixture:** island-stops \
-                **Holds:** a guide citing `docs/guide.md § Invented Harbor` \
-                **Snippet:**
+                ````markdown
+                **Records:**
+                  - **Fixture:** island-stops \
+                    **Holds:** a guide citing `docs/guide.md § Invented Harbor` \
+                    **Snippet:**
 
-                  ~~~~markdown
-                  # Invented Harbor
+                      ~~~~markdown
+                      # Invented Harbor
 
-                  See `docs/guide.md § Invented Harbor`.
-                  ~~~~
-            ````
+                      See `docs/guide.md § Invented Harbor`.
+                      ~~~~
+                ````
 
-            ```markdown
-            `docs/guide.md § Low Water`
-            ```
+            - **Place:** `docs/guide.md § The Ferry` \
+              **Snippet:**
+
+                ```markdown
+                ## The Ferry
+
+                `docs/guide.md § Low Water`
+                ```
 
           **Objectives:**
             - **Name:** ferry-case-visible
@@ -3705,20 +3756,22 @@
           **What:** `tests/spec-of-record/fixtures/guide.md` \
           **Why:** The ferry case needs an input. \
           **Depends On Steps:** none \
-          **Draft:**
+          **Drafts:**
+            - **Place:** `tests/spec-of-record/fixtures/guide.md` \
+              **Snippet:**
 
-            ````markdown
-            **Records:**
-              - **Fixture:** island-stops \
-                **Holds:** a guide to a harbor \
-                **Source:**
+                ````markdown
+                **Records:**
+                  - **Fixture:** island-stops \
+                    **Holds:** a guide to a harbor \
+                    **Source:**
 
-                  ~~~~markdown
-                  # Invented Harbor
+                      ~~~~markdown
+                      # Invented Harbor
 
-                  See `docs/guide.md § Invented Harbor`.
-                  ~~~~
-            ````
+                      See `docs/guide.md § Invented Harbor`.
+                      ~~~~
+                ````
 
           **Objectives:**
             - **Name:** ferry-case-visible
@@ -3744,19 +3797,21 @@
           **What:** `tests/spec-of-record/fixtures/guide.md` \
           **Why:** The ferry case needs an input. \
           **Depends On Steps:** none \
-          **Draft:**
+          **Drafts:**
+            - **Place:** `tests/spec-of-record/fixtures/guide.md` \
+              **Snippet:**
 
-            ````markdown
-            **Records:**
-              - **Fixture:** island-stops \
-                **Holds:** a guide to a harbor \
-                **Snippet:**
+                ````markdown
+                **Records:**
+                  - **Fixture:** island-stops \
+                    **Holds:** a guide to a harbor \
+                    **Snippet:**
 
-                  ~~~~markdown
-                  # Invented Harbor
+                      ~~~~markdown
+                      # Invented Harbor
 
-                  See `docs/guide.md § Invented Harbor`.
-            ````
+                      See `docs/guide.md § Invented Harbor`.
+                ````
 
           **Objectives:**
             - **Name:** ferry-case-visible
@@ -3782,27 +3837,29 @@
           **What:** `tests/spec-of-record/fixtures/guide.md` \
           **Why:** The ferry case needs an input. \
           **Depends On Steps:** none \
-          **Draft:**
+          **Drafts:**
+            - **Place:** `tests/spec-of-record/fixtures/guide.md` \
+              **Snippet:**
 
-            ````markdown
-            **Records:**
-              - **Fixture:** island-stops \
-                **Holds:** a guide citing `docs/guide.md § Invented Harbor` \
-                **Snippet:**
+                ````markdown
+                **Records:**
+                  - **Fixture:** island-stops \
+                    **Holds:** a guide citing `docs/guide.md § Invented Harbor` \
+                    **Snippet:**
 
-                  ~~~~markdown
-                  # Invented Harbor
+                      ~~~~markdown
+                      # Invented Harbor
 
-                  See `docs/guide.md § Invented Harbor`.
-                  ~~~~
-            ````
+                      See `docs/guide.md § Invented Harbor`.
+                      ~~~~
+                ````
 
           **Objectives:**
             - **Name:** ferry-case-visible
       `````
 
   - **Fixture:** design-drafting-fixture-before-an-ordinary-reference \
-    **Holds:** a design excerpt citing The Ferry and drafting a fixture record with an invented heading and citation inside its Snippet, followed by an ordinary Draft citing that same heading \
+    **Holds:** a design excerpt citing The Ferry and drafting a fixture record with an invented heading and citation inside its Snippet, followed by an ordinary Draft of The Ferry citing that same heading \
     **Snippet:**
 
       `````markdown
@@ -3818,27 +3875,34 @@
 
       **Records:**
         - **Name:** write-the-input \
-          **What:** `tests/spec-of-record/fixtures/guide.md` \
+          **What:** `tests/spec-of-record/fixtures/guide.md`; `docs/guide.md § The Ferry` \
           **Why:** The ferry case needs an input. \
           **Depends On Steps:** none \
-          **Draft:**
+          **Drafts:**
+            - **Place:** `tests/spec-of-record/fixtures/guide.md` \
+              **Snippet:**
 
-            ````markdown
-            **Records:**
-              - **Fixture:** island-stops \
-                **Holds:** a guide to a harbor \
-                **Snippet:**
+                ````markdown
+                **Records:**
+                  - **Fixture:** island-stops \
+                    **Holds:** a guide to a harbor \
+                    **Snippet:**
 
-                  ~~~~markdown
-                  # Invented Harbor
+                      ~~~~markdown
+                      # Invented Harbor
 
-                  See `docs/guide.md § Invented Harbor`.
-                  ~~~~
-            ````
+                      See `docs/guide.md § Invented Harbor`.
+                      ~~~~
+                ````
 
-            ```markdown
-            See `docs/guide.md § Invented Harbor`.
-            ```
+            - **Place:** `docs/guide.md § The Ferry` \
+              **Snippet:**
+
+                ```markdown
+                ## The Ferry
+
+                See `docs/guide.md § Invented Harbor`.
+                ```
 
           **Objectives:**
             - **Name:** ferry-case-visible
@@ -3864,20 +3928,22 @@
           **What:** `tests/spec-of-record/fixtures/guide.md` \
           **Why:** The ferry case needs an input. \
           **Depends On Steps:** none \
-          **Draft:**
+          **Drafts:**
+            - **Place:** `tests/spec-of-record/fixtures/guide.md` \
+              **Snippet:**
 
-            ````markdown
-            **Records:**
-              - **Fixture:** island-stops \
-                **Holds:** a guide to a harbor \
-                **Snippet:**
+                ````markdown
+                **Records:**
+                  - **Fixture:** island-stops \
+                    **Holds:** a guide to a harbor \
+                    **Snippet:**
 
-                  ~~~~
-                  # Invented Harbor
+                      ~~~~
+                      # Invented Harbor
 
-                  See `docs/guide.md § Invented Harbor`.
-                  ~~~~
-            ````
+                      See `docs/guide.md § Invented Harbor`.
+                      ~~~~
+                ````
 
           **Objectives:**
             - **Name:** ferry-case-visible
@@ -4487,21 +4553,23 @@
           **What:** `docs/guide.md § The Ferry` \
           **Why:** The section names the ferry and gives no time. \
           **Depends On Steps:** none \
-          **Draft:**
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Ferry` \
+              **Snippet:**
 
-            ```markdown
-            ## The Ferry
+                ```markdown
+                ## The Ferry
 
-            The ferry leaves from the north quay.
+                The ferry leaves from the north quay.
 
-            **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-            **Conditions:** Season
+                **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+                **Conditions:** Season
 
-            | Season | The ferry |
-            |---|---|
-            | "winter" | [`specs/methodology/modeling-constructs.md § Constructs § Decision Table`](/specs/methodology/modeling-constructs.md#decision-table) gives the form of its two winter crossings |
-            | not("winter") | runs each hour |
-            ```
+                | Season | The ferry |
+                |---|---|
+                | "winter" | [`specs/methodology/modeling-constructs.md § Constructs § Decision Table`](/specs/methodology/modeling-constructs.md#decision-table) gives the form of its two winter crossings |
+                | not("winter") | runs each hour |
+                ```
 
           **Objectives:**
             - **Name:** section-gives-the-first-and-last-crossing \
@@ -4606,29 +4674,31 @@
           **What:** `docs/guide.md § The Ferry` \
           **Why:** The section names the ferry and gives no time. \
           **Depends On Steps:** none \
-          **Draft:**
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Ferry` \
+              **Snippet:**
 
-            ```markdown
-            ## The Ferry
+                ```markdown
+                ## The Ferry
 
-            The ferry leaves from the north quay.
+                The ferry leaves from the north quay.
 
-            **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-            **Order:** any \
-            **Hit Policy:** Collect \
-            **Conditions:** Season, Day \
-            **Input Values:**
-              - Season: "summer", "winter"
-              - Day: "a weekday", "a weekend day"
+                **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+                **Order:** any \
+                **Hit Policy:** Collect \
+                **Conditions:** Season, Day \
+                **Input Values:**
+                  - Season: "summer", "winter"
+                  - Day: "a weekday", "a weekend day"
 
-            **Why:** A day takes every crossing its season runs and every crossing its day runs, so a summer weekend day takes the morning, the evening and the late crossing together, where one row could give it only one.
+                **Why:** A day takes every crossing its season runs and every crossing its day runs, so a summer weekend day takes the morning, the evening and the late crossing together, where one row could give it only one.
 
-            | Season | Day | The ferry crosses |
-            |---|---|---|
-            | - | - | in the morning |
-            | "summer" | - | in the evening |
-            | - | "a weekend day" | late at night |
-            ```
+                | Season | Day | The ferry crosses |
+                |---|---|---|
+                | - | - | in the morning |
+                | "summer" | - | in the evening |
+                | - | "a weekend day" | late at night |
+                ```
 
           **Objectives:**
             - **Name:** section-gives-the-first-and-last-crossing \
@@ -4733,27 +4803,29 @@
           **What:** `docs/guide.md § The Ferry` \
           **Why:** The section names the ferry and gives no time. \
           **Depends On Steps:** none \
-          **Draft:**
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Ferry` \
+              **Snippet:**
 
-            ```markdown
-            ## The Ferry
+                ```markdown
+                ## The Ferry
 
-            The ferry leaves from the north quay.
+                The ferry leaves from the north quay.
 
-            **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-            **Order:** any \
-            **Hit Policy:** Collect \
-            **Conditions:** Season, Day \
-            **Input Values:**
-              - Season: "summer", "winter"
-              - Day: "a weekday", "a weekend day"
+                **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+                **Order:** any \
+                **Hit Policy:** Collect \
+                **Conditions:** Season, Day \
+                **Input Values:**
+                  - Season: "summer", "winter"
+                  - Day: "a weekday", "a weekend day"
 
-            | Season | Day | The ferry crosses |
-            |---|---|---|
-            | - | - | in the morning |
-            | "summer" | - | in the evening |
-            | - | "a weekend day" | late at night |
-            ```
+                | Season | Day | The ferry crosses |
+                |---|---|---|
+                | - | - | in the morning |
+                | "summer" | - | in the evening |
+                | - | "a weekend day" | late at night |
+                ```
 
           **Objectives:**
             - **Name:** section-gives-the-first-and-last-crossing \
@@ -4786,7 +4858,7 @@
       ```
 
   - **Fixture:** ferry-design-drafting-the-fares \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/fares.md`, its goals as the design of the ferry's times holds them and its Assessed Areas the sections of `docs/fares.md` its steps change, and two steps: one whose Draft holds the Fare Stamp Algorithm whole, its Runs When citing `docs/crossing.md § Ferry Crossing`, the Fares Decision Table whole with its Name column and a child's fare of 1, and a Facts section holding the record fare floor alone; and one, depending on the first, whose Draft creates the section Fare Floor, a Constraint that fare is at least fare floor, declaring neither fact \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/fares.md`, its goals as the design of the ferry's times holds them and its Assessed Areas the sections of `docs/fares.md` its steps change, and two steps: one whose three Drafts hold the sections Fare Stamp, Fares and Facts whole, the Fare Stamp Algorithm's Runs When citing `docs/crossing.md § Ferry Crossing`, the Fares Decision Table with its Name column and a child's fare of 1, and the Facts section with the record fare floor added; and one, depending on the first, whose Draft creates the section Fare Floor beneath Fares, a Constraint that fare is at least fare floor, declaring neither fact \
     **Snippet:**
 
       ````markdown
@@ -4870,49 +4942,71 @@
           **What:** `docs/fares.md § Fare Stamp`; `docs/fares.md § Fares`; `docs/fares.md § Facts` \
           **Why:** The fares never say the quay the stamp is taken at, nor the least a fare may be. \
           **Depends On Steps:** none \
-          **Draft:**
+          **Drafts:**
+            - **Place:** `docs/fares.md § Fare Stamp` \
+              **Snippet:**
 
-            ```markdown
-            ## Fare Stamp
+                ```markdown
+                ## Fare Stamp
 
-            The moment a crossing's fares are taken, recorded as the ferry casts off from the north quay.
+                The moment a crossing's fares are taken, recorded as the ferry casts off from the north quay.
 
-            **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
-            **Inputs:** none \
-            **Output:**
-              - sold at
+                **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+                **Inputs:** none \
+                **Output:**
+                  - sold at
 
-            **Runs When:** `docs/crossing.md § Ferry Crossing`
+                **Runs When:** `docs/crossing.md § Ferry Crossing`
 
-            | Step | Action |
-            |---|---|
-            | 1 | Set sold at to now() |
-            | 2 | End |
-            ```
+                | Step | Action |
+                |---|---|
+                | 1 | Set sold at to now() |
+                | 2 | End |
+                ```
 
-            ```markdown
-            ## Fares
+            - **Place:** `docs/fares.md § Fares` \
+              **Snippet:**
 
-            What a passenger pays to cross, by their age.
+                ```markdown
+                ## Fares
 
-            **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-            **Conditions:** age band \
-            **Computed:** fare
+                What a passenger pays to cross, by their age.
 
-            | Name | age band | fare |
-            |---|---|---|
-            | Adult Fare | "adult" | 4 |
-            | Child Fare | "child" | 1 |
-            ```
+                **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+                **Conditions:** age band \
+                **Computed:** fare
 
-            ```markdown
-            ## Facts
+                | Name | age band | fare |
+                |---|---|---|
+                | Adult Fare | "adult" | 4 |
+                | Child Fare | "child" | 1 |
+                ```
 
-            **Records:**
-              - **Name:** fare floor \
-                **Type:** number \
-                **Means:** the least any passenger pays to cross
-            ```
+            - **Place:** `docs/fares.md § Facts` \
+              **Snippet:**
+
+                ```markdown
+                ## Facts
+
+                **Records:**
+                  - **Name:** sold at \
+                    **Type:** date and time \
+                    **May Be Absent:** Yes \
+                    **Means:** when the crossing's fares were taken
+
+                  - **Name:** age band \
+                    **Type:** string \
+                    **Values:** "adult", "child" \
+                    **Means:** whether the passenger crosses as an adult or a child
+
+                  - **Name:** fare \
+                    **Type:** number \
+                    **Means:** what the passenger pays to cross
+
+                  - **Name:** fare floor \
+                    **Type:** number \
+                    **Means:** the least any passenger pays to cross
+                ```
 
           **Objectives:**
             - **Name:** fares-restated-whole \
@@ -4930,19 +5024,21 @@
           **Depends On Steps:**
             - fares-restated
 
-          **Draft:**
+          **Drafts:**
+            - **Place:** `docs/fares.md § Fares § Fare Floor` \
+              **Snippet:**
 
-            ```markdown
-            ## Fare Floor
+                ```markdown
+                ### Fare Floor
 
-            What every fare holds to.
+                What every fare holds to.
 
-            **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Constraint`
+                **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Constraint`
 
-            | Constraint | Applies To | Enforced By |
-            |---|---|---|
-            | fare >= fare floor | always | nothing: the fares are set by hand, and the harbour master reads them each spring |
-            ```
+                | Constraint | Applies To | Enforced By |
+                |---|---|---|
+                | fare >= fare floor | always | nothing: the fares are set by hand, and the harbour master reads them each spring |
+                ```
 
           **Objectives:**
             - **Name:** every-fare-above-the-floor \
@@ -5047,25 +5143,27 @@
           **What:** `docs/fares.md § Fare Stamp` \
           **Why:** The stamp never says the quay it is taken at. \
           **Depends On Steps:** none \
-          **Draft:**
+          **Drafts:**
+            - **Place:** `docs/fares.md § Fare Stamp` \
+              **Snippet:**
 
-            ```markdown
-            ## Fare Stamp
+                ```markdown
+                ## Fare Stamp
 
-            The moment a crossing's fares are taken, recorded as the ferry casts off from the north quay.
+                The moment a crossing's fares are taken, recorded as the ferry casts off from the north quay.
 
-            **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
-            **Inputs:** none \
-            **Output:**
-              - sold at
+                **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+                **Inputs:** none \
+                **Output:**
+                  - sold at
 
-            **Runs When:** as the ferry casts off
+                **Runs When:** as the ferry casts off
 
-            | Step | Action |
-            |---|---|
-            | 1 | Set sold at to now() |
-            | 2 | End |
-            ```
+                | Step | Action |
+                |---|---|
+                | 1 | Set sold at to now() |
+                | 2 | End |
+                ```
 
           **Objectives:**
             - **Name:** fare-stamp-placed \
@@ -5170,13 +5268,15 @@
           **What:** `docs/fares.md § Fare Stamp` \
           **Why:** The stamp is kept in the ferry's log, not worked out. \
           **Depends On Steps:** none \
-          **Draft:**
+          **Drafts:**
+            - **Place:** `docs/fares.md § Fare Stamp` \
+              **Snippet:**
 
-            ```markdown
-            ## Fare Stamp
+                ```markdown
+                ## Fare Stamp
 
-            The moment a crossing's fares are taken is written in the ferry's log.
-            ```
+                The moment a crossing's fares are taken is written in the ferry's log.
+                ```
 
           **Objectives:**
             - **Name:** fare-stamp-in-the-log \
@@ -5281,22 +5381,24 @@
           **What:** `docs/fares.md § Fares` \
           **Why:** A fare is found by the passenger's age, not by a name. \
           **Depends On Steps:** none \
-          **Draft:**
+          **Drafts:**
+            - **Place:** `docs/fares.md § Fares` \
+              **Snippet:**
 
-            ```markdown
-            ## Fares
+                ```markdown
+                ## Fares
 
-            What a passenger pays to cross, by their age.
+                What a passenger pays to cross, by their age.
 
-            **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-            **Conditions:** age band \
-            **Computed:** fare
+                **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+                **Conditions:** age band \
+                **Computed:** fare
 
-            | age band | fare |
-            |---|---|
-            | "adult" | 4 |
-            | "child" | 2 |
-            ```
+                | age band | fare |
+                |---|---|
+                | "adult" | 4 |
+                | "child" | 2 |
+                ```
 
           **Objectives:**
             - **Name:** fares-found-by-age \
@@ -5307,6 +5409,2223 @@
                 - crossing-planned-from-the-guide
 
               **State:** Each fare is found by the passenger's age alone.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** ferry-design-drafting-two-sections-sharing-a-title \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its first step creating a section Hours beneath The Ferry and another beneath The Lighthouse, and its second rewriting both \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Kind:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** hours-given \
+          **What:** `docs/guide.md` \
+          **Why:** Neither the ferry nor the lighthouse gives its hours. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Ferry § Hours` \
+              **Snippet:**
+
+                ```markdown
+                ### Hours
+
+                The ferry crosses from seven to six.
+                ```
+
+            - **Place:** `docs/guide.md § The Lighthouse § Hours` \
+              **Snippet:**
+
+                ```markdown
+                ### Hours
+
+                The lamp is lit from dusk to dawn.
+                ```
+
+          **Objectives:**
+            - **Name:** hours-given-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The ferry and the lighthouse each give their hours.
+
+        - **Name:** hours-restated \
+          **What:** `docs/guide.md` \
+          **Why:** The hours leave out the season. \
+          **Depends On Steps:**
+            - hours-given
+
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Ferry § Hours` \
+              **Snippet:**
+
+                ```markdown
+                ### Hours
+
+                In summer the ferry crosses from seven to six.
+                ```
+
+            - **Place:** `docs/guide.md § The Lighthouse § Hours` \
+              **Snippet:**
+
+                ```markdown
+                ### Hours
+
+                In summer the lamp is lit from nine to five.
+                ```
+
+          **Objectives:**
+            - **Name:** hours-restated-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The ferry and the lighthouse each give their summer hours.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** ferry-design-retitling-the-ferry \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step retitling The Ferry The Ferry Crossing \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Kind:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-retitled \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and not the crossing. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Ferry` \
+              **Snippet:**
+
+                ```markdown
+                ## The Ferry Crossing
+
+                The ferry leaves from the north quay at seven.
+                ```
+
+          **Objectives:**
+            - **Name:** ferry-retitled-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the crossing gives its first time.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** ferry-design-retitling-the-ferry-and-drafting-its-subsection \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step retitling The Ferry The Ferry Crossing and then creating a subsection Last Crossing beneath it, by its Place as the files stand \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Kind:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-retitled \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and not the crossing. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Ferry` \
+              **Snippet:**
+
+                ```markdown
+                ## The Ferry Crossing
+
+                The ferry leaves from the north quay at seven.
+                ```
+
+            - **Place:** `docs/guide.md § The Ferry § Last Crossing` \
+              **Snippet:**
+
+                ```markdown
+                ### Last Crossing
+
+                The last crossing leaves at six.
+                ```
+
+          **Objectives:**
+            - **Name:** ferry-retitled-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the crossing gives its first time and its last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** ferry-design-drafting-the-ferrys-subsection-and-retitling-it \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step creating a subsection Last Crossing beneath The Ferry, by its Place as the files stand, and then retitling The Ferry The Ferry Crossing \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Kind:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-retitled \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and not the crossing. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Ferry § Last Crossing` \
+              **Snippet:**
+
+                ```markdown
+                ### Last Crossing
+
+                The last crossing leaves at six.
+                ```
+
+            - **Place:** `docs/guide.md § The Ferry` \
+              **Snippet:**
+
+                ```markdown
+                ## The Ferry Crossing
+
+                The ferry leaves from the north quay at seven.
+                ```
+
+          **Objectives:**
+            - **Name:** ferry-retitled-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the crossing gives its first time and its last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** ferry-design-creating-a-section \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step creating a section The Harbour after the guide's last \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Kind:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** harbour-described \
+          **What:** `docs/guide.md` \
+          **Why:** The guide never names the harbour. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Harbour` \
+              **Snippet:**
+
+                ```markdown
+                ## The Harbour
+
+                The harbour shelters the ferry from the westerly gales.
+                ```
+
+          **Objectives:**
+            - **Name:** harbour-described-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The guide names the harbour.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** ferry-design-creating-a-file-and-a-section-beneath-a-section-it-creates \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step creating a section Moorings beneath a section The Harbour it also creates, the subsection's Draft first, and a file of the tides under `docs/tides/` \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Kind:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** harbour-and-tides \
+          **What:** `docs/guide.md`; `docs/tides/` \
+          **Why:** The guide never names the harbour or the tides. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Harbour § Moorings` \
+              **Snippet:**
+
+                ```markdown
+                ### Moorings
+
+                A visiting boat moors at the south wall.
+                ```
+
+            - **Place:** `docs/guide.md § The Harbour` \
+              **Snippet:**
+
+                ```markdown
+                ## The Harbour
+
+                The harbour shelters the ferry from the westerly gales.
+                ```
+
+            - **Place:** `docs/tides/tables.md` \
+              **Snippet:**
+
+                ```markdown
+                # Tides
+
+                ## Tide Tables
+
+                High water at the north quay comes twice a day.
+                ```
+
+          **Objectives:**
+            - **Name:** harbour-and-tides-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The guide names the harbour and its moorings, and the tides stand in a file of their own.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** ferry-design-drafting-a-section-whose-parent-stands-nowhere \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step creating a section Moorings beneath The Harbour, which neither the guide nor a Draft of its step holds \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Kind:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** moorings-described \
+          **What:** `docs/guide.md` \
+          **Why:** The guide never says where a boat moors. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Harbour § Moorings` \
+              **Snippet:**
+
+                ```markdown
+                ### Moorings
+
+                A visiting boat moors at the south wall.
+                ```
+
+          **Objectives:**
+            - **Name:** moorings-described-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The guide says where a visiting boat moors.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** ferry-design-drafting-outside-its-what \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step's What naming The Ferry and its Draft standing for The Lighthouse \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Kind:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** lighthouse-restated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The lighthouse never says when its lamp is lit. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Lighthouse` \
+              **Snippet:**
+
+                ```markdown
+                ## The Lighthouse
+
+                The lamp is lit at dusk.
+                ```
+
+          **Objectives:**
+            - **Name:** lighthouse-restated-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The guide says when the lamp is lit.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** ferry-design-drafting-a-standing-file-under-its-what \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step's What naming `docs/` as created under and its Draft standing for The Ferry of the guide, a file standing there \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Kind:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-restated \
+          **What:** `docs/` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Ferry` \
+              **Snippet:**
+
+                ```markdown
+                ## The Ferry
+
+                The ferry leaves from the north quay at seven.
+                ```
+
+          **Objectives:**
+            - **Name:** ferry-restated-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives its first time.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** ferry-design-drafting-a-section-of-a-file-an-earlier-step-creates \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its first step creating a file of the tides under `docs/tides/`, and its second rewriting that file's section Tide Tables \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Kind:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** tides-given \
+          **What:** `docs/tides/` \
+          **Why:** The guide gives no tides. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `docs/tides/tables.md` \
+              **Snippet:**
+
+                ```markdown
+                # Tides
+
+                ## Tide Tables
+
+                High water at the north quay comes twice a day.
+                ```
+
+          **Objectives:**
+            - **Name:** tides-given-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The tides stand in a file of their own.
+
+        - **Name:** tides-restated \
+          **What:** `docs/tides/` \
+          **Why:** The tides never say how high the water comes. \
+          **Depends On Steps:**
+            - tides-given
+
+          **Drafts:**
+            - **Place:** `docs/tides/tables.md § Tide Tables` \
+              **Snippet:**
+
+                ```markdown
+                ## Tide Tables
+
+                High water at the north quay comes twice a day, to the third step.
+                ```
+
+          **Objectives:**
+            - **Name:** tides-restated-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The tides say how high the water comes.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** ferry-design-drafting-a-snippet-holding-a-subsection \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step's Draft standing for The Ferry and holding a subsection Hours beneath it \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Kind:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-restated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Ferry` \
+              **Snippet:**
+
+                ```markdown
+                ## The Ferry
+
+                The ferry leaves from the north quay.
+
+                ### Hours
+
+                The ferry crosses from seven to six.
+                ```
+
+          **Objectives:**
+            - **Name:** ferry-restated-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives its hours.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** ferry-design-redrafting-the-lighthouse \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its first step adding a Basic Table of when the lamp is lit to The Lighthouse, and its second rewriting the section's opening, adding a column to the table, rewording a row's key and moving a sentence after the table \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Kind:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** lamp-hours-given \
+          **What:** `docs/guide.md § The Lighthouse` \
+          **Why:** The lighthouse never says when its lamp is lit. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Lighthouse` \
+              **Snippet:**
+
+                ```markdown
+                ## The Lighthouse
+
+                The lighthouse stands at the western point, and its keeper trims the lamp at dusk.
+
+                **Reference Key:** Season
+
+                | Season | Lit At |
+                |---|---|
+                | winter | four |
+                | summer | nine |
+                ```
+
+          **Objectives:**
+            - **Name:** lamp-hours-given-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The guide says when the lamp is lit in each season.
+
+        - **Name:** lamp-hours-restated \
+          **What:** `docs/guide.md § The Lighthouse` \
+          **Why:** The lamp hours leave out when it is dimmed. \
+          **Depends On Steps:**
+            - lamp-hours-given
+
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Lighthouse` \
+              **Snippet:**
+
+                ```markdown
+                ## The Lighthouse
+
+                The lighthouse at the western point is kept lit through the dark hours.
+
+                **Reference Key:** Season
+
+                | Season | Lit At | Dimmed At |
+                |---|---|---|
+                | deep winter | four | eight |
+                | summer | nine | five |
+
+                Its keeper trims the lamp at dusk.
+                ```
+
+          **Objectives:**
+            - **Name:** lamp-hours-restated-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The guide says when the lamp is lit and dimmed in each season.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** ferry-design-citing-a-heading-a-later-step-creates \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its first step's Draft of The Ferry citing The Lighthouse § Keeper's Hours, which its second step creates \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Kind:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-restated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section never says when the keeper can be found. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Ferry` \
+              **Snippet:**
+
+                ```markdown
+                ## The Ferry
+
+                The ferry leaves from the north quay, as `docs/guide.md § The Lighthouse § Keeper's Hours` gives.
+                ```
+
+          **Objectives:**
+            - **Name:** ferry-restated-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry says where the keeper's hours stand.
+
+        - **Name:** keepers-hours-given \
+          **What:** `docs/guide.md § The Lighthouse` \
+          **Why:** The lighthouse never gives its keeper's hours. \
+          **Depends On Steps:**
+            - ferry-restated
+
+          **Drafts:**
+            - **Place:** `docs/guide.md § The Lighthouse § Keeper's Hours` \
+              **Snippet:**
+
+                ```markdown
+                ### Keeper's Hours
+
+                The keeper is at the lighthouse from noon.
+                ```
+
+          **Objectives:**
+            - **Name:** keepers-hours-given-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The lighthouse gives its keeper's hours.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** ferry-design-drafting-the-facts-leaving-out-a-fact-the-fares-name \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its frame as the design drafting the fares holds it, its first step drafting Fares, its Decision Table testing age against majority, and Facts declaring age and majority, and its second drafting Facts holding part of what it held, majority left out, and Fares, its opening reworded and its table testing against majority still \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The fares never say what a child pays." \
+      **Kind:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The fares tell a passenger what a crossing costs, and `docs/fares.md § Fares` gives a child's fare without the least any fare may be.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the fares whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/fares.md § Fare Stamp` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+        - **Area:** `docs/fares.md § Fares` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+        - **Area:** `docs/fares.md § Facts` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** fares-by-age \
+          **What:** `docs/fares.md § Fares`; `docs/fares.md § Facts` \
+          **Why:** A fare is found by an age band, not by the passenger's age. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `docs/fares.md § Fares` \
+              **Snippet:**
+
+                ```markdown
+                ## Fares
+
+                What a passenger pays to cross, by their age.
+
+                **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+                **Conditions:** age \
+                **Computed:** fare
+
+                | Name | age | fare |
+                |---|---|---|
+                | Adult Fare | >= majority | 4 |
+                | Child Fare | < majority | 2 |
+                ```
+
+            - **Place:** `docs/fares.md § Facts` \
+              **Snippet:**
+
+                ```markdown
+                ## Facts
+
+                **Records:**
+                  - **Name:** sold at \
+                    **Type:** date and time \
+                    **May Be Absent:** Yes \
+                    **Means:** when the crossing's fares were taken
+
+                  - **Name:** age \
+                    **Type:** number \
+                    **Means:** the passenger's age in years
+
+                  - **Name:** majority \
+                    **Type:** number \
+                    **Means:** the age from which a passenger pays the adult fare
+
+                  - **Name:** fare \
+                    **Type:** number \
+                    **Means:** what the passenger pays to cross
+                ```
+
+          **Objectives:**
+            - **Name:** fares-by-age-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** Each fare is found by the passenger's age.
+
+        - **Name:** facts-trimmed \
+          **What:** `docs/fares.md § Fares`; `docs/fares.md § Facts` \
+          **Why:** The fares never say the age is counted in years. \
+          **Depends On Steps:**
+            - fares-by-age
+
+          **Drafts:**
+            - **Place:** `docs/fares.md § Fares` \
+              **Snippet:**
+
+                ```markdown
+                ## Fares
+
+                What a passenger pays to cross, by their age in years.
+
+                **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+                **Conditions:** age \
+                **Computed:** fare
+
+                | Name | age | fare |
+                |---|---|---|
+                | Adult Fare | >= majority | 4 |
+                | Child Fare | < majority | 2 |
+                ```
+
+            - **Place:** `docs/fares.md § Facts` \
+              **Snippet:**
+
+                ```markdown
+                ## Facts
+
+                **Records:**
+                  - **Name:** sold at \
+                    **Type:** date and time \
+                    **May Be Absent:** Yes \
+                    **Means:** when the crossing's fares were taken
+
+                  - **Name:** age \
+                    **Type:** number \
+                    **Means:** the passenger's age in years
+
+                  - **Name:** fare \
+                    **Type:** number \
+                    **Means:** what the passenger pays to cross
+                ```
+
+          **Objectives:**
+            - **Name:** facts-trimmed-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The fares say the age is counted in years.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** ferry-design-citing-a-fare-the-fares-do-not-name \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its frame as the design drafting the fares holds it, its one step drafting Children of the crossing, citing `docs/fares.md § Fares [Name: Infant Fare]`, a row the fares do not name \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The fares never say what a child pays." \
+      **Kind:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The fares tell a passenger what a crossing costs, and `docs/fares.md § Fares` gives a child's fare without the least any fare may be.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the fares whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/fares.md § Fare Stamp` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+        - **Area:** `docs/fares.md § Fares` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+        - **Area:** `docs/fares.md § Facts` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** infants-fared \
+          **What:** `docs/crossing.md § Children` \
+          **Why:** The crossing never says what an infant pays. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `docs/crossing.md § Children` \
+              **Snippet:**
+
+                ```markdown
+                ## Children
+
+                An infant crosses at the fare `docs/fares.md § Fares [Name: Infant Fare]` gives.
+                ```
+
+          **Objectives:**
+            - **Name:** infants-fared-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The crossing says what an infant pays.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** code-design-drafting-its-means \
+    **Holds:** the design code-design as code-design-drafted holds it, its one step carrying a Draft of `src/ferry.py` holding only the function it writes, annotated as citing `docs/guide.md § The Ferry` \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** code-design \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Kind:** code \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `src/ferry.py` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/implement-specs/code-design/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `src/ferry.py` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `src/ferry.py` \
+              **Snippet:**
+
+                ```python
+                # @app-spec docs/guide.md § The Ferry
+                def first_crossing():
+                    return "07:00"
+                ```
+
+          **Objectives:**
+            - **Name:** ferry-times-stated-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The code gives the time of the first crossing.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** code-design-drafting-an-annotation-citing-no-section \
+    **Holds:** the design code-design as code-design-drafted holds it, its one step carrying a Draft of `src/ferry.py` whose annotation cites `docs/guide.md § The Harbour`, which the guide does not hold \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** code-design \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Kind:** code \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `src/ferry.py` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/implement-specs/code-design/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `src/ferry.py` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `src/ferry.py` \
+              **Snippet:**
+
+                ```python
+                # @app-spec docs/guide.md § The Harbour
+                def first_crossing():
+                    return "07:00"
+                ```
+
+          **Objectives:**
+            - **Name:** ferry-times-stated-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The code gives the time of the first crossing.
 
       ## Design Log Entries
 
