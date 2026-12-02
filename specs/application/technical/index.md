@@ -7,7 +7,7 @@
 |---|---|
 | `architecture.md` | How the services and shared foundation fit together in a self-hosted installation, the trust boundaries they enforce, how evidence becomes a forecast and a layered answer, what else the services run, and how the product layers map to technical mechanisms |
 | `project-structure.md` | Where the application projects and tests belong, how the projects are packaged and run locally, how their contracts are verified, and which projects and tests cover each product domain |
-| `rest-api-style-guide.md` | The HTTP contract for Query, Control Plane and the internal Model Service, including requests and retries, credentials and error responses, filtering, sorting and pagination, partial representations, and compatibility across versions |
+| `rest-api-style-guide.md` | The shared contract for all PriceHorizon REST APIs, covering requests and retries, credentials and error responses, filtering, sorting and pagination, partial representations, and compatibility across versions |
 | `stack.md` | The languages, frameworks, build and test tools, code roots and shared technologies PriceHorizon uses, its HTTPS requirements, and the criteria and evidence for selecting releases |
 | `environments.md` | Infrastructure, dependencies and data for local development, continuous integration and customer installations. Covers local and CI tasks, quantitative inference fixtures for local integration tests, model-backed golden questions, and evidence for environment releases and targeted test runs |
 | `data-model.md` | The full Core Data Model: the harmonized quantitative foundation, the vector database schema, reference and master data, pipeline and answer artifacts, and the audit log |
