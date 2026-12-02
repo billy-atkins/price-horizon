@@ -3635,6 +3635,9 @@ UNDER_ITS_GOAL, FIX_APPROVED = "approved under its goal", "fix approved"
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § What the Design Script Checks
 # the fields a Settlement holds with its two indicators, none of which a report settled before them holds
 INDICATORS = ("Required By", "Fix Authority", "User Decision")
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Kinds of Fix
+# the kinds of fix that change the design plan, each revising whole the decision it changes
+FIXES_OF_THE_PLAN = ("design fix", "step fix")
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement § User Decisions
 # the decisions under which a Settlement's findings take no fix whose places it must record: no fix is made, or, under
 # the approval carrying them after the apply, a tactical fix made in place where one is made at all
@@ -4203,7 +4206,7 @@ def form_problems(rep, ctx, types, parts):
         for fix in f.get("Possible Fix") or []:
             if isinstance(fix, dict):
                 require(cond, where + "'s Possible Fix", fix, "Fix", fix.get("Kind") == "tactical fix", "where its Kind is tactical fix")
-                require(cond, where + "'s Possible Fix", fix, "Delivers", fix.get("Kind") == "revision", "where its Kind is revision")
+                require(cond, where + "'s Possible Fix", fix, "Delivers", fix.get("Kind") in FIXES_OF_THE_PLAN, "where its Kind is design fix or step fix")
     out += [(rule("Findings"), c) for c in cond]
     members = impact_members()[0]
     plan = read_plan(ctx["design_text"])
@@ -4250,7 +4253,7 @@ def form_problems(rep, ctx, types, parts):
         where = "line %d, Cause %s" % (c["_line"] + 1, c.get("Cause", ""))
         naming = [s for s in settlements if cause_key(s.get("Cause", ""), ctx["report_rel"]) == c.get("Cause")]
         flaw = any(s.get("Verdict") in FLAWS for s in naming)
-        unwritten = kind == REVIEWS[1] and any(s.get("Lies In") in ("the plan", "handed on") for s in naming)
+        unwritten = kind == REVIEWS[1] and any(s.get("Lies In") in ("the design plan", "handed on") for s in naming)
         require(cond, where, c, "Outcome", "Continues" in c, "where Continues is held")
         # Earlier rounds did not record membership. Their own Settlements can establish that Misses
         # is required, but cannot establish that no judgment justified a Misses already present.
@@ -4259,7 +4262,7 @@ def form_problems(rep, ctx, types, parts):
         # a Cause settling only nits may hold the change that fixes them
         if flaw or "Proposed Change" not in c:
             require(cond, where, c, "Proposed Change", flaw and not unwritten,
-                    "where it settles a flaw, no Settlement naming it giving Lies In the plan or handed on in a post-apply round")
+                    "where it settles a flaw, no Settlement naming it giving Lies In the design plan or handed on in a post-apply round")
         for miss in c.get("Misses") or []:
             if isinstance(miss, dict):
                 asked, at = miss.get("Kind") == "question not asked", where + "'s Miss " + miss.get("Miss", "")
@@ -4271,7 +4274,7 @@ def form_problems(rep, ctx, types, parts):
             if isinstance(change, dict):
                 for k in ("Search", "Reason"):
                     require(cond, where + "'s Proposed Change", change, k, change.get("Kind") == "tactical fix", "where its Kind is tactical fix")
-                require(cond, where + "'s Proposed Change", change, "Decision Rewritten", change.get("Kind") == "revision", "where its Kind is revision")
+                require(cond, where + "'s Proposed Change", change, "Decision Rewritten", change.get("Kind") in FIXES_OF_THE_PLAN, "where its Kind is design fix or step fix")
     out += [(rule("Causes"), c) for c in cond]
     cond = []
     for s in rep["settlements"]:
@@ -4287,7 +4290,7 @@ def form_problems(rep, ctx, types, parts):
         # a nit's fix, or a design flaw's the user triaged, may
         if not before:
             fixed = s.get("Verdict") == FLAWS[1] and "Causes" not in held and kind not in REVIEWS + (JUDGMENT,) \
-                and s.get("Lies In") not in ("the plan", "handed on") and "Carried By" not in s \
+                and s.get("Lies In") not in ("the design plan", "handed on") and "Carried By" not in s \
                 and s.get("User Decision") not in UNFIXED
             if fixed or "Places" not in s or "Cause" in s:
                 require(cond, where, s, "Places", fixed, "where its findings' fix is made and no Cause of the report carries it")
@@ -4428,9 +4431,9 @@ def users_call(s, rep, report_rel, kind):
         if rec.get("Verdict") in (MARKS[0], "review observation", "set aside", "not caused"):
             return "%s Verdict is %s" % (who, rec["Verdict"])
     # a finding lying handed on is settled as Changes After Approval settles an audit's finding, the user's call
-    placed = next((rec["Lies In"] for rec in [s] + found if rec.get("Lies In") in ("the plan", "handed on")), None)
+    placed = next((rec["Lies In"] for rec in [s] + found if rec.get("Lies In") in ("the design plan", "handed on")), None)
     if placed:
-        return "its findings lie %s, by its own Lies In or a Finding's" % ("in the plan" if placed == "the plan" else placed)
+        return "its findings lie %s, by its own Lies In or a Finding's" % ("in the design plan" if placed == "the design plan" else placed)
     if s.get("Order") == ORDERS[2] or any(p.get("Order") == ORDERS[2] for p in change):
         return "its findings are tertiary, or a change settling them reaches a tertiary place"
     if change and s.get("Required By") == "nothing":
@@ -5561,7 +5564,7 @@ def required_checks(ctx, reads=None):
     self-review, as the canon's kinds of Builder Check give it: the construct choice over applied work alone,
     and, for a pass proving the fixes, given its Reads, a differential test of each script they cover;
     after a send-back and before the plan's next approval, a carried finding for each Finding a binding report over the
-    apply gives Lies In the plan or a Carried By; and, of the first self-review of a major version, the one no
+    apply gives Lies In the design plan or a Carried By; and, of the first self-review of a major version, the one no
     `self-review` entry stands before since that major version's start, a problem re-evaluation for each place the
     design's Problem cites, so a self-review of a major version whose first the log already holds owes none."""
     entries, out = ctx["entries"], [(k, []) for k in EVERY_SELF_REVIEW]
@@ -5574,7 +5577,7 @@ def required_checks(ctx, reads=None):
         carried = [(rel_to(report_file(ctx["design_path"], k, n), ctx["root"]), "Findings", "Finding: " + f)
                    for k, n in carried_reports(entries, ctx["design_path"])
                    for s in load_report(ctx["design_path"], k, n)["settlements"]
-                   if (s.get("Lies In") == "the plan" or s.get("Carried By", "").strip() not in ("", "none"))
+                   if (s.get("Lies In") == "the design plan" or s.get("Carried By", "").strip() not in ("", "none"))
                    and s.get("Verdict") in MARKS for f in settled_findings(s)]
         out += [(CARRIED, carried)] if carried else []
     out += [(CONSTRUCT_CHOICE, [])] if ctx.get("design_kind") in SPEC_KINDS and ctx["applied"] else []
