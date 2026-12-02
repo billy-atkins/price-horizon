@@ -70,7 +70,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -215,7 +215,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
       ```
 
@@ -290,7 +290,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
       ```
 
@@ -337,7 +337,7 @@
 
           **Rationale:** The Objective prescribes a means and leaves the intended change untested. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective stating the crossing times the visitor can learn from the guide.
       ```
 
@@ -666,7 +666,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
       ```
 
@@ -741,7 +741,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
       ```
 
@@ -879,7 +879,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
       ```
 
@@ -1058,7 +1058,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
       ```
 
@@ -1133,7 +1133,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -1223,7 +1223,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -1298,7 +1298,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -1403,7 +1403,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
       ```
 
@@ -1478,7 +1478,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -1571,7 +1571,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -1661,7 +1661,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -1751,7 +1751,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -1782,7 +1782,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -1887,7 +1887,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -1974,7 +1974,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -2064,7 +2064,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -2154,7 +2154,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
           **Lands On:** times-by-season
@@ -2246,7 +2246,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -2336,7 +2336,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -2426,7 +2426,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -2516,7 +2516,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -2605,7 +2605,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -3346,7 +3346,7 @@
 
           **Rationale:** The visitor can find the correct time in either location. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** A principle that leaves the location of the timetable open.
       ```
 
@@ -3421,7 +3421,7 @@
 
           **Rationale:** The visitor can find the correct time in either location. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** A principle that leaves the location of the timetable open.
       ```
 
@@ -3496,7 +3496,7 @@
 
           **Rationale:** A visitor can choose a crossing in the guide’s trip planner as well. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An outcome that admits either presentation.
       ```
 
@@ -3571,7 +3571,7 @@
 
           **Rationale:** A visitor can choose a crossing in the guide’s trip planner as well. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An outcome that admits either presentation.
       ```
 
@@ -3646,6 +3646,6 @@
 
           **Rationale:** A visitor can choose a crossing in the guide’s trip planner as well. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An outcome that admits either presentation.
       ```

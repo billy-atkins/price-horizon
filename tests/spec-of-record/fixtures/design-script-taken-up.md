@@ -247,7 +247,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -269,7 +269,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -285,7 +285,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -364,7 +364,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -386,7 +386,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: 79886c1ac5cda6b5ca4db7a89402132051b348b93cfce9521b7e3afcd87976ec
+      - Findings: 9fcbe9e52c7a8cbba8a38766029747c31b92ec3d298a4f7773e52f3e66ef5709
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -402,7 +402,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -478,7 +478,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -500,7 +500,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -516,7 +516,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -700,7 +700,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -722,7 +722,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Settlement

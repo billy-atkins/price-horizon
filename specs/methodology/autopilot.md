@@ -20,24 +20,30 @@ Where the design's work reaches its commit's waiting state ([`specs/methodology/
 
 ### The Design Workflow's Calls
 
-Each call [`specs/AGENTS.md § Design, Refactor, Refine § Who Decides`](/specs/AGENTS.md#who-decides) gives the user in a design's work stands here once, beside the action the autopilot takes for it while the autopilot is enabled on the design. A call whose action is none stops the work for the user, as [`§ Autopilot § What the Autopilot Leaves to the User`](#what-the-autopilot-leaves-to-the-user) has it. The rule holding each call settles the call as it always does: the autopilot gives the answer the action names, where the user would otherwise give it. The call is a call Who Decides gives the user, as it lists it. A finding is read as the most specific call naming it. A design flaw, a finding the builder cannot settle within the goals and the frame, a directive a round's change presses on and a post-apply review's finding lying in the plan are each read as themselves. A finding the design did not cause is read as the route of a problem the design did not cause. Every other finding whose fix is the user's is read as a fix the user's, a post-apply review's finding and an audit's finding settled as [`specs/methodology/working-files/main.md § A Design Document § Changes After Approval`](/specs/methodology/working-files/main.md#changes-after-approval) settles them among them.
+Each call [`specs/AGENTS.md § Design, Refactor, Refine § Who Decides`](/specs/AGENTS.md#who-decides) gives the user in a design's work stands here once, beside the action the autopilot takes for it while the autopilot is enabled on the design. A call whose action is none stops the work for the user, as [`§ Autopilot § What the Autopilot Leaves to the User`](#what-the-autopilot-leaves-to-the-user) has it. The rule holding each call settles the call as it always does: the autopilot gives the answer the action names, where the user would otherwise give it. The call is a call Who Decides gives the user, as it lists it. A finding is read as the most specific call naming it. Each of these findings is read as itself:
+- a design flaw;
+- a finding the builder cannot settle within the goals and the frame;
+- a directive a round's change presses on;
+- a post-apply review's finding lying in the design plan.
+
+A finding the design did not cause is read as the route of a problem the design did not cause. Every other finding whose fix is the user's is read as a fix the user's. Among them are a post-apply review's finding and an audit's finding, settled as [`specs/methodology/working-files/main.md § A Design Document § Changes After Approval`](/specs/methodology/working-files/main.md#changes-after-approval) settles them.
 
 The table's other conditions are asked only of a fix:
 - **What requires its fix.** A goal where its Settlement's Required By names the goals and its Justifying Goals name a goal the design holds, a rule where its Required By names the rules of the canon alone, so the design's own text breaks a rule without the fix, and nothing otherwise.
 - **After the apply?** Whether the design's apply has begun.
-- **Its fix changes the plan?** Answered as [`specs/AGENTS.md § Design, Refactor, Refine § The Post-Apply Review § Placing a Finding`](/specs/AGENTS.md#placing-a-finding) answers it, and false before the apply.
+- **Its fix changes the design plan?** False before the apply. After the apply, true where the fix is a design fix or a step fix, as [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § What a Fix Changes`](/specs/methodology/design-workflow/flaws-and-fixes.md#what-a-fix-changes) tells one.
 - **Tertiary?** Asked as [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § Whose Fix It Is`](/specs/AGENTS.md#whose-fix-it-is) asks it.
 - **Every goal delivered without it?** Whether every goal the design holds is still delivered with the line removed at its root, or with the steps revised so the work needs no such fix.
 
 A fix made in place after the apply is made as [`specs/methodology/working-files/main.md § A Design Document § Changes After Approval § A Tactical Fix After the Apply`](/specs/methodology/working-files/main.md#a-tactical-fix-after-the-apply) has one made, and approved with what next approves the work: the applied result's approval or, for an audit's fix, the user's approval of the settled audit at the commit. A fix a rule requires the autopilot judges wrong for none. Before the apply, such a fix is the user's only where another call of the user's reaches it or the builder departs from its writer, as [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § Whose Fix It Is`](/specs/AGENTS.md#whose-fix-it-is) gives it, and it is made in the round's change, as the builder makes the design's own breach, the plan's approval carrying it.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** The call, What requires its fix, After the apply?, Its fix changes the plan?, Tertiary?, Every goal delivered without it? \
+**Conditions:** The call, What requires its fix, After the apply?, Its fix changes the design plan?, Tertiary?, Every goal delivered without it? \
 **Input Values:**
   - What requires its fix: "a goal", "a rule", "nothing"
-  - The call: "a design flaw", "a kept observation's triage", "a fix the user's", "a finding the builder cannot settle within the goals and the frame", "a directive a round's change presses on", "a post-apply review's finding lying in the plan", "the route of a problem the design did not cause", "the goals and the frame", "an Out of Scope item", "a direct edit", "a new branch", "the model and effort of a review", "a construct's close call", "the plan's approval", "the applied result's approval", "a harmless nit after the apply", "the choice after passes that did not converge", "the step back", "the close of a set of steers", "the audit's sub-scopes", "another audit or the commit", "an audit's bypass"
+  - The call: "a design flaw", "a kept observation's triage", "a fix the user's", "a finding the builder cannot settle within the goals and the frame", "a directive a round's change presses on", "a post-apply review's finding lying in the design plan", "the route of a problem the design did not cause", "the goals and the frame", "an Out of Scope item", "a direct edit", "a new branch", "the model and effort of a review", "a construct's close call", "the plan's approval", "the applied result's approval", "a harmless nit after the apply", "the choice after passes that did not converge", "the step back", "the close of a set of steers", "the audit's sub-scopes", "another audit or the commit", "an audit's bypass"
 
-| The call | What requires its fix | After the apply? | Its fix changes the plan? | Tertiary? | Every goal delivered without it? | The Autopilot's Action |
+| The call | What requires its fix | After the apply? | Its fix changes the design plan? | Tertiary? | Every goal delivered without it? | The Autopilot's Action |
 |---|---|---|---|---|---|---|
 | "a fix the user's" | "a goal" | false | - | - | - | approves it under that goal, its User Decision `approved under its goal` |
 | "a fix the user's" | "a goal" | true | false | false | - | has it made in place, its User Decision `carried by the approval` |
@@ -52,7 +58,7 @@ A fix made in place after the apply is made as [`specs/methodology/working-files
 | "a fix the user's" | "nothing" | true | false | - | true | revises it away: the applied work is revised in place so it needs no such fix, its User Decision `carried by the approval` |
 | "a fix the user's" | "nothing" | true | true | - | true | sends the design back, its rework revising the steps so the work needs no such fix, its User Decision `sent back` |
 | "a fix the user's" | "nothing" | - | - | - | false | none |
-| "a post-apply review's finding lying in the plan" | - | - | - | - | - | sends the design back, its rework revising the steps |
+| "a post-apply review's finding lying in the design plan" | - | - | - | - | - | sends the design back, its rework revising the steps |
 | "the route of a problem the design did not cause" | - | - | - | - | - | keeps it as an observation, its Recommended Triage the route the builder recommends |
 | "a kept observation's triage" | - | - | - | - | - | asks none: the observation waits for the user's review at the end |
 | "the model and effort of a review" | - | - | - | - | - | the builder's own model, at medium |

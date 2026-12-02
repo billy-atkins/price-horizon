@@ -41,7 +41,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -63,7 +63,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -79,7 +79,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -155,7 +155,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -177,7 +177,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -193,7 +193,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -384,7 +384,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -406,7 +406,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Settlement
@@ -476,7 +476,7 @@
 
           **Rationale:** A visitor in winter is left on the quay. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -514,7 +514,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -590,14 +590,14 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Hand-back
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -613,7 +613,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -689,7 +689,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -711,7 +711,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -727,7 +727,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -818,7 +818,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -840,7 +840,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -856,7 +856,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -932,7 +932,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -954,7 +954,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -970,7 +970,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -1047,7 +1047,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -1069,7 +1069,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -1085,7 +1085,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -1161,7 +1161,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -1183,7 +1183,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -1199,7 +1199,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -1275,7 +1275,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -1297,7 +1297,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -1313,7 +1313,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -1389,7 +1389,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -1411,7 +1411,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -1427,7 +1427,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -1503,7 +1503,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -1525,7 +1525,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -1541,7 +1541,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -1617,7 +1617,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -1639,7 +1639,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -1655,7 +1655,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -1731,7 +1731,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -1753,7 +1753,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -1769,7 +1769,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -1845,7 +1845,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -1867,7 +1867,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -1883,7 +1883,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -1959,7 +1959,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -1981,7 +1981,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Settlement
@@ -2051,7 +2051,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -2073,7 +2073,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -2089,7 +2089,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -2164,7 +2164,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -2186,7 +2186,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -2195,7 +2195,7 @@
         - **Cause:** times-by-season \
           **Decision:** the times the section gives \
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -2271,7 +2271,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -2293,7 +2293,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -2309,7 +2309,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
                   **Order:** primary \
@@ -2384,7 +2384,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -2418,7 +2418,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -2511,7 +2511,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -2545,7 +2545,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -2638,7 +2638,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
           **Lands On:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Causes [Cause: times-by-season]`
@@ -2662,7 +2662,7 @@
 
       - Title: b029c728a2c79129051116cc17b29052d3a7fca766c1d99923cba2af931ea448
       - Reading: 7c5eede6bc1b565fcafc36abc47c93ace5979e65fbc402ea95bbc235c6a36b3d
-      - Findings: ed7a092c080348e5750e248d037dd3bdce008bd024dfb6444b7d0199d7b6f6c6
+      - Findings: 9880d224de4c1dc3d45b33b78cdb203273abdee2379a7609b171a21065e4a1f2
       - Searches: 485198e8bf97f28b126fb36588c2efe78f6674ece38343fea15f6bdc121b254c, 14 lines
 
       ## Causes
@@ -2678,7 +2678,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -2755,7 +2755,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
           **Lands On:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Causes [Cause: times-by-season]`
@@ -2779,7 +2779,7 @@
 
       - Title: b029c728a2c79129051116cc17b29052d3a7fca766c1d99923cba2af931ea448
       - Reading: dc12480570b1cac2e9ef315b189f996f3b6c29f225304d565ce805d96db4769d
-      - Findings: ed7a092c080348e5750e248d037dd3bdce008bd024dfb6444b7d0199d7b6f6c6
+      - Findings: 9880d224de4c1dc3d45b33b78cdb203273abdee2379a7609b171a21065e4a1f2
       - Searches: 485198e8bf97f28b126fb36588c2efe78f6674ece38343fea15f6bdc121b254c, 14 lines
 
       ## Causes
@@ -2795,7 +2795,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -2872,7 +2872,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
           **Lands On:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Causes [Cause: times-by-season]`
@@ -2896,7 +2896,7 @@
 
       - Title: b029c728a2c79129051116cc17b29052d3a7fca766c1d99923cba2af931ea448
       - Reading: 7c5eede6bc1b565fcafc36abc47c93ace5979e65fbc402ea95bbc235c6a36b3d
-      - Findings: ed7a092c080348e5750e248d037dd3bdce008bd024dfb6444b7d0199d7b6f6c6
+      - Findings: 9880d224de4c1dc3d45b33b78cdb203273abdee2379a7609b171a21065e4a1f2
       - Searches: 485198e8bf97f28b126fb36588c2efe78f6674ece38343fea15f6bdc121b254c, 14 lines
 
       ## Causes
@@ -2912,7 +2912,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -3044,7 +3044,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -3066,7 +3066,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -3082,7 +3082,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -3158,7 +3158,7 @@
 
           **Rationale:** A visitor in winter is left on the quay. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -3195,7 +3195,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -3271,7 +3271,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -3293,7 +3293,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -3309,7 +3309,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -3746,7 +3746,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -3768,7 +3768,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -3784,7 +3784,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -3870,7 +3870,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -3930,7 +3930,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -3952,7 +3952,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -3968,7 +3968,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -4046,7 +4046,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -4068,7 +4068,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -4084,7 +4084,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -4159,7 +4159,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -4181,7 +4181,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -4197,7 +4197,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -4274,7 +4274,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -4296,7 +4296,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -4312,7 +4312,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -4386,7 +4386,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -4408,7 +4408,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -4424,7 +4424,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -4501,7 +4501,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -4523,7 +4523,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: bd356f4e9f78c521a78d7024f264887d915b884521e09f5c00a95ed789fdf93a
+      - Findings: b3ba4b39d2ddbab7a434aa50af4006266fddc9b8656df3e6c2872e354ca9a38c
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -4539,7 +4539,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -4616,7 +4616,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -4638,7 +4638,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: bd356f4e9f78c521a78d7024f264887d915b884521e09f5c00a95ed789fdf93a
+      - Findings: b3ba4b39d2ddbab7a434aa50af4006266fddc9b8656df3e6c2872e354ca9a38c
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -4654,7 +4654,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -4731,7 +4731,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
         - **Finding:** reviewer-1-quay-cafe-hours \
@@ -4758,7 +4758,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: 3793e240e7c6ec410364e17a2550b7c20ad52fe1f7d85c54a8a582763559ad37
+      - Findings: 4756913d97ce2d9a986a7143067140db5fa17d74787a4572f2a5b723b54d4cdd
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -4774,7 +4774,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \

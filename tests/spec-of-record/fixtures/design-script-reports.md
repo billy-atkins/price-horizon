@@ -83,7 +83,7 @@
 
           **Rationale:** The Objective prescribes a means and leaves the intended change untested. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective stating the crossing times the visitor can learn from the guide.
 
       ## Builder Checks
@@ -457,7 +457,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -488,7 +488,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \

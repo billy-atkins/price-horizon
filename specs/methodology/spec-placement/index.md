@@ -12,7 +12,7 @@
 | `kebab-case-conversion.md` | The one conversion writing a name in kebab-case wherever the canon asks one |
 | `naming-a-capability-domain.md` | How a capability domain is named, where new product content goes, and the traps before a new product file |
 | `naming-the-technical-files-behind-a-capability.md` | How a product file names the technical files that build it |
-| `product-module.md` | What a product module holds, what a change to its code reads, how the engineer establishes the repository's project structure, and how to recognize a gap before designing a module's code |
+| `product-module.md` | What a product module is and holds, what a change to its code reads, what leaves a gap in the specs, the project structure the technical specs hold and how the engineer establishes it, and when a gap must be raised before a module's code is designed |
 | `technical-stack.md` | What the technical stack holds |
 | `environments.md` | What the environments hold, each by its kind |
 | `open-question.md` | Where and in what form an open question is recorded, a spec of a system that exists stating the system as built |

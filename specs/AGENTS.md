@@ -28,9 +28,9 @@ A rule may be a constitutional principle only where it meets every requirement t
 
 Every change to a file in scope, the specs, the skills and the code alike, is a revision, and never a patch. A patch is a change wedged into what stood: a clause, an exception, a condition on one path or a case added beside text left as it was, so the result reads as amended rather than written. A revision rewrites a whole unit, as if writing it afresh. The unit is the natural division of the text that holds what the change alters: a sentence, a paragraph, a rule, a section, a record or a method in code. A revision reaches past its unit only to each other unit stating what that unit states. Falling short of the unit is a patch. Running past it rewrites units that are separate for a reason. A set of units is revised as one only where the set is the unit. So a kept history, a design's steers, its log and a check's report among them, has one record as its unit. A change to it revises one record at a time, in the order its records were made. A record is still being made until its writer hands it on.
 
-Every fix is a revision at its unit, whatever its kind or its size, a tactical fix, a design fix and a nit's fix (`specs/methodology/glossary/glossary.md`) among them. The principle changes nothing else its home says of each kind of fix. A fix deciding a case revises the whole rule or section that should decide it and every case like it. It never names the case. A case the specs decide is decided in the specs. The code is revised from them, as `specs/methodology/code.md § Changing Code` has governed code change only as its specs change. Every change the builder offers the user as an option is a revision. So no steer gives a patch authority. The principle does not reach an option that makes no change, such as leaving text standing or abandoning a design.
+Every fix is a revision at its unit, whatever its kind or its size. So a design fix, a step fix, a tactical fix and a nit's fix (`specs/methodology/glossary/glossary.md`) are each a revision. The principle changes nothing else that `specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes` says of each kind of fix. A fix deciding a case revises the whole rule or section that should decide it and every case like it. It never names the case. A case the specs decide is decided in the specs. The code is revised from them, as `specs/methodology/code.md § Changing Code` has governed code change only as its specs change. Every change the builder offers the user as an option is a revision. So no steer gives a patch authority. The principle does not reach an option that makes no change, such as leaving text standing or abandoning a design.
 
-The pull this principle resists is the wish to touch as little of what stood as the fix allows. Holding to it keeps the work correct, finished rather than redone, and ready for the next cold agent to carry on. A patch looks finished and is not. A fix naming its case leaves every case it does not list open, for a later round or a later bug to find. The next agent has only the text. A revision costs one research pass and one drafting, once, where a run of patches costs a round each.
+The pull this principle resists is the wish to touch as little of what stood as the fix allows. Holding to it keeps the work correct, finished rather than redone, and ready for the next cold agent to carry on. A patch looks finished and is not. A fix naming its case leaves each case it does not list undecided. Each such case is a flaw for a later round or a later bug to find. The next agent has only the text. A revision costs one research pass and one drafting, once, where a run of patches costs a round each.
 
 Before writing a change, at the moment the pull is strongest, ask whether a cold reader would believe the unit it changes written in one sitting, every case like the one in hand decided by it without being named, and every unit separate from it left as it stood. A change failing that test is a patch. It is revised.
 
@@ -173,6 +173,7 @@ Running the procedure, rather than recalling the rules, puts each rule in mind a
 | Recording a proposed change, its goals, the cases of its Scope, the principles of its Approach, its Frame Outcomes and Assessed Areas, its steps and their Objectives, its log, a check's report and the Read Assessments of its research, the wording it retires, a steer given it, or work to take up later | `specs/methodology/working-files/main.md § A Design Document`, `specs/methodology/working-files/main.md § Design Goal`, `specs/methodology/working-files/main.md § A Design Document § Frame Part`, `specs/methodology/working-files/main.md § A Design Document § Scope Case`, `specs/methodology/working-files/main.md § A Design Document § Approach Principle`, `specs/methodology/working-files/main.md § A Design Document § Frame Outcome`, `specs/methodology/working-files/main.md § A Design Document § Assessed Area`, `specs/methodology/working-files/main.md § Design Plan Step`, `specs/methodology/working-files/main.md § Design Plan Step § Step Objective`, `specs/methodology/working-files/main.md § Design Log Entry`, `specs/methodology/working-files/main.md § A Check's Report`, `specs/methodology/working-files/main.md § A Check's Report § Read Assessment`, `specs/methodology/working-files/main.md § Retired Phrase`, `specs/methodology/working-files/main.md § Steering Decision`, `specs/methodology/working-files/main.md § A Follow-up` |
 | Refactoring and refining specs that have landed, the canon's or the application's | `specs/methodology/glossary/glossary.md`, `§ Design, Refactor, Refine`, then `.ai/skills/design-specs/` |
 | Taking a design through its work and its apply, in their order, sizing its reviews by its kind, reading its audit's default sub-scopes, starting a review or research with its brief, or applying a review's reasoning effort | `specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`, `specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`, `specs/methodology/design-workflow/reviews-brief.md § A Review's Brief`, `specs/methodology/design-workflow/reviews-brief.md § A Research Brief`, `specs/methodology/design-workflow/reviews-effort.md § A Review's Effort` |
+| Sorting a finding a check keeps: what is wrong with it, the kind of its fix, and where it lies after the apply | `specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes` |
 | Answering a call of the user's while the autopilot is enabled on a design, or enabling or disabling it | `specs/methodology/autopilot.md § Autopilot § Enabling and Disabling`, `specs/methodology/autopilot.md § Autopilot § What the Autopilot Leaves to the User`, `specs/methodology/autopilot.md § Autopilot § What the User Is Shown at the End`, `specs/methodology/autopilot.md § Autopilot § The Design Workflow's Calls` |
 | Setting up access to the project skills and preparing the workspace for local rendering, offline search and the required tests | `.ai/skills/setup-spec-of-record/` |
 | Registering or authoring a skill | `specs/methodology/skills/registered-skills.md § Registered Skills`, `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill` |
@@ -205,7 +206,7 @@ The builder and the user agree in discussion on at least one design goal for the
 
 The builder writes each goal it proposes in the form `specs/methodology/working-files/main.md § Design Goal` gives a goal, as it drafts the goals. Before it proposes each goal, it weighs another way to reach the requested result. That is a duty of the drafting, not a check. After the user agrees to the goals and before the plan's approval, the builder's self-review and the adversarial review check each goal's form, by the semantic checks standing under that section. The post-apply review checks none. It judges no goal or frame decision for whether it was the right one, as `§ Design, Refactor, Refine § The Post-Apply Review` has it. `§ Design, Refactor, Refine § Converging, or Not § A Design Flaw` settles a goal failing its form.
 
-Before presenting a frame, including a revision, the builder checks the support for its principles (`specs/methodology/working-files/main.md § A Design Document § Semantic Checks [Name: plan-cites-what-it-keeps]`). It weighs each named part against a different valid means (`specs/methodology/working-files/main.md § A Design Document § Frame Part § Semantic Checks [Name: frame-part-leaves-valid-means-open]`). When the user answers a framing question, the builder records the user's answer as a steer (`specs/methodology/working-files/main.md § Steering Decision`). The builder drafts only once the user agrees to the goals and the frame as they then stand. Nothing is drafted from an adjustment alone. A frame the user never saw lets the builder solve a problem the user does not have. A design naming an unfinished design is worked no further than that agreement. It waits there, as `specs/methodology/working-files/main.md § A Design Document § What Blocks What` has a blocked design wait.
+Before presenting a frame, including a revision, the builder checks the support for its principles (`specs/methodology/working-files/main.md § A Design Document § Semantic Checks [Name: plan-cites-what-it-keeps]`). It weighs each named part against a different valid means (`specs/methodology/working-files/main.md § A Design Document § Frame Part § Semantic Checks [Name: frame-part-leaves-the-means-to-the-steps]`). When the user answers a framing question, the builder records the user's answer as a steer (`specs/methodology/working-files/main.md § Steering Decision`). The builder drafts only once the user agrees to the goals and the frame as they then stand. Nothing is drafted from an adjustment alone. A frame the user never saw lets the builder solve a problem the user does not have. A design naming an unfinished design is worked no further than that agreement. It waits there, as `specs/methodology/working-files/main.md § A Design Document § What Blocks What` has a blocked design wait.
 
 The frame's parts hold what `specs/methodology/working-files/main.md § A Design Document` gives them. Each case of its Scope, each principle of its Approach and each Frame Outcome names the goals it rests on in its record, as `specs/methodology/working-files/main.md § A Design Document § Frame Part` has it. So a change to a goal finds what to re-evaluate.
 
@@ -400,7 +401,7 @@ It judges the plan's structure first, by `specs/methodology/working-files/main.m
 
 Past the structure, it confirms or denies that the design's steps bring its goals, in the context of its frame, to fruition. It confirms or denies too that their Objectives let the implemented design be validated as accomplished, each Objective a state of the applied work that a reviewer can confirm or find unmet. It reads each step's Draft verbatim against the step's Objectives and the frame, for whether the means it works out reaches the outcomes they state. It marks a finding on a Draft as it marks every finding (`specs/methodology/working-files/main.md § Design Plan Step § A Draft`). It reports a logic construct a Draft holds in part, naming the construct and what of it the Draft leaves out, by `specs/methodology/working-files/main.md § Design Plan Step § A Draft § Semantic Checks [Name: construct-drafted-whole]`. Of any other construct, a Draft holding only the parts its step adds or changes is no finding. The goals are its yardstick and the frame their context. It reads the steers as `specs/methodology/working-files/main.md § Steering Decision § A Steer's Type` has the reviews read them. Its criteria are the plan's steps against the design goals and the design frame, and the canon's rules over the design's own composition, as `§ Design, Refactor, Refine § Settling a Round § The Test` holds every review to them. It looks hardest where the design decides. Defects concentrate there. It takes the design through the Design, Refactor, Refine process again, looking for Rube Goldberg machines and Potemkin villages (`specs/methodology/glossary/glossary.md`). It holds the change each step plans, and each round's change where it can read what that change replaced, to `§ Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: change-revised-whole]` and `§ Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: case-decided-whole]`. It holds the plan as it stands to `§ Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: unit-reads-as-written]`. It judges each goal's form, by `specs/methodology/working-files/main.md § Design Goal § Semantic Checks [Name: goal-states-an-outcome]` and `specs/methodology/working-files/main.md § Design Goal § Semantic Checks [Name: goal-states-a-change]`, recording each judgment as `specs/methodology/working-files/main.md § A Check's Report § Goal Judgment` requires. It challenges whether the goals reach what the problem needs. It judges each goal as the design's Out of Scope bounds it. So a goal with a stage handed on is judged delivered as far as the design's stage. A finding arguing that a goal misses it or reaches past it, or that the frame misses a place, is sorted as `§ Design, Refactor, Refine § Settling a Round § The Test` sorts it.
 
-It judges every Scope case, Approach principle and Frame Outcome by `specs/methodology/working-files/main.md § A Design Document § Frame Part § Semantic Checks [Name: frame-part-leaves-valid-means-open]`. It records each result under `specs/methodology/working-files/main.md § A Check's Report § Frame Judgment`. The judgment is grounded in the wording as read and the commitments the user made. It tests a restriction introduced to settle a finding on the same terms as one present from the start. It judges the links to goals, the Frame Outcomes against the steps and these other parts against `specs/methodology/working-files/main.md § A Design Document`:
+It judges every Scope case, Approach principle and Frame Outcome by `specs/methodology/working-files/main.md § A Design Document § Frame Part § Semantic Checks [Name: frame-part-leaves-the-means-to-the-steps]`. It records each result under `specs/methodology/working-files/main.md § A Check's Report § Frame Judgment`. The judgment is grounded in the wording as read and the commitments the user made. It tests a restriction introduced to settle a finding on the same terms as one present from the start. It judges the links to goals, the Frame Outcomes against the steps and these other parts against `specs/methodology/working-files/main.md § A Design Document`:
 - the Out of Scope, for naming no other working file;
 - each item of the Out of Scope, for meeting its bar, by `specs/methodology/working-files/main.md § A Design Document § Semantic Checks [Name: out-of-scope-item-bounded]`;
 - in a canon design, the Impact on the Application Specs, for each item handing its work on, or, holding no item, for saying how the research covered the application specs.
@@ -420,14 +421,14 @@ The builder confirms each finding's quoted evidence before acting on it, as `§ 
 
 #### A Passage the Change Leaves False
 
-A passage outside the steps' bound that the change leaves false is the work's breach. Inside the frame, that breach lies in the plan, as `specs/methodology/working-files/main.md § A Design Document § Applying and Committing` bounds the apply. Outside the frame, it takes the route `§ Design, Refactor, Refine § Settling a Round § The Test` gives a place outside the frame. Whether a passage the change leaves false is the adversarial review's finding is decided by its answers to the questions:
+A passage outside the steps' bound that the change leaves false is the work's breach. Inside the frame, before the apply, the breach's fix is a step fix, as `specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § What a Fix Changes` tells one. The fix brings the passage into the steps' bound, which `specs/methodology/working-files/main.md § A Design Document § Applying and Committing` sets as the bound of the apply. Outside the frame, the passage takes the route that `§ Design, Refactor, Refine § Settling a Round § The Test` gives a place outside the frame. Whether such a passage is the adversarial review's finding is decided by its answers to the questions:
 - **Within the steps' bound?** Whether the passage lies within the steps' bound (`specs/methodology/working-files/main.md § A Design Document § Applying and Committing`).
-- **Holds a decision the steps do not make?** Whether the passage holds a decision the steps do not make.
+- **Holds a decision the design plan does not make?** Whether the passage holds a decision that no part of the design plan makes. The parts are a goal, a case, a principle, a Frame Outcome and a step's Objective. A means the steps leave to the apply is no such decision, as `specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § What a Fix Changes` has it. A decision serving a result that a goal or a case states, when no part makes that decision, is one.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Within the steps' bound?, Holds a decision the steps do not make?
+**Conditions:** Within the steps' bound?, Holds a decision the design plan does not make?
 
-| Within the steps' bound? | Holds a decision the steps do not make? | Its Finding |
+| Within the steps' bound? | Holds a decision the design plan does not make? | Its Finding |
 |---|---|---|
 | true | true | true |
 | true | false | false |
@@ -498,30 +499,17 @@ It judges, in order:
 - whether its structure and wording hold, as `§ Design, Refactor, Refine § Refactor` and `§ Design, Refactor, Refine § Refine` judge a draft;
 - each check `§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over` scopes to the work, each reading made as that section has it made, over the scope it gives each.
 
-Each judgment asks what the applied work delivers, not whether its text agrees with the plan's words. A decision of the plan whose outcome fails is a finding even where the applied text carries out its step as written, placed as `§ Design, Refactor, Refine § The Post-Apply Review § Placing a Finding` places it. The review judges no goal or frame decision for whether it was the right one. Every round makes every judgment, none stopping at a failed outcome.
+Each judgment asks what the applied work delivers, not whether its text agrees with the design plan's words. A decision of the design plan whose outcome fails is a finding, even where the applied text carries out its step as written. The finding is placed as `§ Design, Refactor, Refine § The Post-Apply Review § Placing a Finding` places it. The review judges no goal or frame decision for whether it was the right one. Every round makes every judgment. No judgment stops at a failed outcome.
 
 Its criteria are the applied changes against each step's Objectives, the Frame Outcomes, the design goals, the design frame and the specs, and the canon's rules over the design's own composition, as `§ Design, Refactor, Refine § Settling a Round § The Test` holds every review to them. It runs the script checks by the `--check-work` of the skill writing the design, the construct checks among them. It counts what the applied work adds or changes, each construct and each prose passage stating part of a rule (`specs/methodology/glossary/glossary.md`), in the files `specs/methodology/modeling-constructs.md § Purpose` sets the constructs for, by the count `specs/methodology/modeling-constructs.md § When to Use Which` sets. It reports as a finding each passage written in a form other than the one the count gives it. It reads a change that a `direct-edit` entry logs as the builder's writing. It reads a change in a `user-edit` entry's places as `§ Design, Refactor, Refine § Who Checks What and Why § Whose a Finding Is` has it read.
 
 It marks each finding as the adversarial review marks its own, quoting its evidence and naming what it bears on as `specs/methodology/working-files/main.md § A Check's Report § Finding` has a finding name it. It places each finding as `§ Design, Refactor, Refine § The Post-Apply Review § Placing a Finding` has it. It weighs each finding as the adversarial review weighs its own. It reports anything else it would want different as a review observation, as the adversarial review does. It writes its report, and checks its part, as the adversarial review does, by the script checks among those `§ Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the post-apply review]` runs.
 
-The builder settles each round as `§ Design, Refactor, Refine § Settling a Round` has it, each finding lying where `§ Design, Refactor, Refine § The Post-Apply Review § Placing a Finding` places it. A finding lying in the plan goes to the user, whose triage sends the design back. A finding outside the steps' bound, and one on text whose migration the frame hands on, is settled as `specs/methodology/working-files/main.md § A Design Document § Changes After Approval` has it. What follows the round's settling is `specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`'s: its fixes, the passes proving them, the user's review of the applied result and where the work goes.
+The builder settles each round as `§ Design, Refactor, Refine § Settling a Round` has it. Each finding lies where `§ Design, Refactor, Refine § The Post-Apply Review § Placing a Finding` places it. A finding lying in the design plan goes to the user, and the user's triage sends the design back. A finding outside the steps' bound is settled as `specs/methodology/working-files/main.md § A Design Document § Changes After Approval` has it. So is a finding on text whose migration the frame hands on. What follows the round's settling is `specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`'s: its fixes, the passes proving them, the user's review of the applied result and where the work goes.
 
 #### Placing a Finding
 
-A finding over applied work lies in the plan or in the writing, or is handed on, as `specs/methodology/working-files/main.md § A Check's Report § Where a Finding Lies` names where it lies. Its questions mean these:
-- **In a file the design's Kind lets it change?** Answered as `specs/methodology/working-files/main.md § A Design Document § Changes After Approval` answers it.
-- **Handed on by the frame?** Answered as `specs/methodology/working-files/main.md § A Design Document § Changes After Approval` answers it.
-- **Its fix changes the plan?** True for a design fix (`specs/methodology/glossary/glossary.md`), and for any fix that would change the goals, the frame, the places a step's What names or an outcome an Objective states, or that would decide an outcome the plan left open. False for every other fix. A fix deciding only a means the plan leaves to the apply, such as the text, its names or its constructs, is one of them. So a tactical fix (`specs/methodology/glossary/glossary.md`) answers false. No fix answers both.
-
-**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** In a file the design's Kind lets it change?, Handed on by the frame?, Its fix changes the plan?
-
-| In a file the design's Kind lets it change? | Handed on by the frame? | Its fix changes the plan? | Lies In |
-|---|---|---|---|
-| false | - | - | handed on |
-| true | true | - | handed on |
-| true | false | true | the plan |
-| true | false | false | the writing |
+A finding over applied work lies in the design plan or in the applied work, or is handed on. `specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § Where a Finding Lies After the Apply` places the finding by the kind of its fix. `specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § What a Fix Changes` tells that kind. `specs/methodology/working-files/main.md § A Check's Report § Where a Finding Lies` names the values a finding's place takes.
 
 ### An Audit
 
@@ -604,7 +592,7 @@ A finding that the work breaks a wording rule is a nit, each as `specs/methodolo
 
 Whether a nit is harmful is the builder's judgment, made alike before the apply and after it, whichever check found the nit, as `§ Design, Refactor, Refine § Who Decides` has the call made. Where the builder judges a nit harmful, it marks it an implementation flaw. A nit is harmful where leaving it would harm the applied files or what is built from them. Only a nit it judges harmful is so marked. A harmless nit is like lint on a moving blanket protecting an item in transit. The lint will not harm the item. Lint on the sterile cloth that holds a surgeon's scalpels is different, because it is not healthy for the patient. A harmless nit counts in no run. It sends the work through no further cycle.
 
-The check's report records each nit left as a Settlement whose Verdict is nit, as `specs/methodology/working-files/main.md § A Check's Report § Settlement` declares it. A nit fixed after the apply is a tactical fix, as `specs/methodology/working-files/main.md § A Design Document § Changes After Approval` marks one. In every check, the builder first judges each nit, as this section has it judged. A check's nits are then settled by its answers to the questions:
+The check's report records each nit left as a Settlement whose Verdict is nit, as `specs/methodology/working-files/main.md § A Check's Report § Settlement` declares it. A nit fixed after the apply takes the kind of fix that `specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § What a Fix Changes` tells it. In every check, the builder first judges each nit, as this section has it judged. A check's nits are then settled by its answers to the questions:
 - **A flaw in the check?** Whether the check found a design flaw or an implementation flaw, a nit the builder judged harmful among them.
 - **After the apply?** True where the check runs over the applied work, and false where it is an adversarial round.
 - **Makes its own change?** Whether the round makes a change of its own, as the ending its report states. It makes none where a set of steers ends it, or where the plan's approval, a design reassessment or a run's length decides what follows it.
@@ -632,7 +620,7 @@ The builder counts each run apart. It counts a round's design flaws by the user'
 | the run of design flaws | adversarial rounds in a row that each found a design flaw | `design flaw run length` | the design is not converging, its goals or frame wrong past what its rounds can mend |
 | the run of implementation flaws | adversarial rounds in a row that each found an implementation flaw | `implementation flaw run length` | the design's steps are not converging |
 | the run of send-backs | applies in a row that each ended with the design sent back, whichever part of the design the send-back's findings reach | `send-back run length` | the plan is not converging on what can be applied |
-| the run of passes | passes of the builder's self-review in a row over a check's fixes after the apply that each found a flaw or a harmful nit | `pass run length` | the fixes are not converging, and the plan rather than the writing may be wrong |
+| the run of passes | passes of the builder's self-review in a row over a check's fixes after the apply that each found a flaw or a harmful nit | `pass run length` | the fixes are not converging, and the design plan rather than the applied work may be wrong |
 
 ##### A Run at Its Length
 
@@ -716,7 +704,7 @@ A call the canon gives the user stays the user's, and is settled as its home set
 - the fix of a finding that `§ Design, Refactor, Refine § Settling a Round § Whose Fix It Is` gives the user, before the apply and after it, a tertiary finding's fix and an unjustified finding's among them;
 - a finding the builder cannot settle within the goals and the frame, as `§ Design, Refactor, Refine § Settling a Round § The Round at Its Causes` has it brought;
 - a directive a round's change presses on, as `specs/methodology/working-files/main.md § Steering Decision § Revisiting a Steer` has it decided;
-- a post-apply review's finding lying in the plan, as `§ Design, Refactor, Refine § The Post-Apply Review § Placing a Finding` places one;
+- a post-apply review's finding lying in the design plan, as `§ Design, Refactor, Refine § The Post-Apply Review § Placing a Finding` places one;
 - how each finding `specs/methodology/working-files/main.md § A Design Document § Changes After Approval` settles as it settles an audit's finding is settled: a post-apply review's finding outside the steps' bound or handed on, and a self-review's finding left unfixed;
 - how each audit finding `§ Design, Refactor, Refine § Settling a Round § The Test` keeps is settled, as `specs/methodology/working-files/main.md § A Design Document § Changes After Approval` has it;
 - the design goals and the design frame, agreed to as they stand after each adjustment, as `§ Design, Refactor, Refine § The Goals and the Frame` has them, each answer a steer;
@@ -923,7 +911,7 @@ A Check Role is one check a design or its work goes through: who makes it, where
       - `specs/methodology/working-files/main.md § Design Plan Step § Step Objective § Semantic Checks [Name: objective-states-an-outcome]`
       - `specs/methodology/working-files/main.md § A Design Document § Frame Outcome § Semantic Checks [Name: outcome-upheld]`
       - `specs/methodology/working-files/main.md § Design Goal § Semantic Checks [Name: goal-states-an-outcome]`
-      - `specs/methodology/working-files/main.md § A Design Document § Frame Part § Semantic Checks [Name: frame-part-leaves-valid-means-open]`
+      - `specs/methodology/working-files/main.md § A Design Document § Frame Part § Semantic Checks [Name: frame-part-leaves-the-means-to-the-steps]`
       - `specs/methodology/working-files/main.md § Design Goal § Semantic Checks [Name: goal-states-a-change]`
       - `specs/methodology/working-files/main.md § A Design Document § Semantic Checks [Name: out-of-scope-item-bounded]`
       - `specs/methodology/working-files/main.md § A Design Document § Semantic Checks [Name: plan-cites-what-it-keeps]`
@@ -995,7 +983,7 @@ A Check Role is one check a design or its work goes through: who makes it, where
       - `specs/methodology/working-files/main.md § Design Plan Step § Step Objective § Semantic Checks [Name: objective-states-an-outcome]`
       - `specs/methodology/working-files/main.md § A Design Document § Frame Outcome § Semantic Checks [Name: outcome-upheld]`
       - `specs/methodology/working-files/main.md § Design Goal § Semantic Checks [Name: goal-states-an-outcome]`
-      - `specs/methodology/working-files/main.md § A Design Document § Frame Part § Semantic Checks [Name: frame-part-leaves-valid-means-open]`
+      - `specs/methodology/working-files/main.md § A Design Document § Frame Part § Semantic Checks [Name: frame-part-leaves-the-means-to-the-steps]`
       - `specs/methodology/working-files/main.md § Design Goal § Semantic Checks [Name: goal-states-a-change]`
       - `specs/methodology/working-files/main.md § A Design Document § Semantic Checks [Name: out-of-scope-item-bounded]`
       - `specs/methodology/working-files/main.md § A Design Document § Semantic Checks [Name: plan-cites-what-it-keeps]`
@@ -1105,7 +1093,7 @@ The adversarial review and the post-apply review each weigh their findings befor
 
 In the collecting pass, the reviewer collects every issue it finds. It marks each finding. It sets each review observation apart as `§ Design, Refactor, Refine § Who Checks What and Why § What a Review Reads` has it.
 
-In the weighing pass, the reviewer weighs each finding by `§ Design, Refactor, Refine § Settling a Round § The Test`. A finding it keeps is reported with its rationale and a possible fix. The rationale shows what goes wrong in the work if the finding is left. A finding landing on an earlier change of the design's current major version names that change in its Lands On, as the builder's lineage traces it, whatever check made it: a round's change, a triage's fix, a nit's fix or a pass's (`specs/methodology/working-files/main.md § A Check's Report § Finding`). Where the finding's fix is a tactical fix (`specs/methodology/glossary/glossary.md`), the possible fix is that tactical fix. Otherwise the possible fix names the decision the finding touches and what that decision's revision must deliver. The reviewer leaves the revision to the builder, which makes it at the round's causes, as `§ Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Propose` has it. A finding it drops is reported as dropped, with the reason the reviewer changed its mind. A review observation is reported with the reviewer's reason for judging the work wrong. It is reported with no fix.
+In the weighing pass, the reviewer weighs each finding by `§ Design, Refactor, Refine § Settling a Round § The Test`. A finding it keeps is reported with its rationale and a possible fix. The rationale shows what goes wrong in the work if the finding is left. A finding landing on an earlier change of the design's current major version names that change in its Lands On, as the builder's lineage traces it, whatever check made it: a round's change, a triage's fix, a nit's fix or a pass's (`specs/methodology/working-files/main.md § A Check's Report § Finding`). The possible fix takes the kind that `specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § What a Fix Changes` tells the finding's fix. Where that kind is a tactical fix, the possible fix is that tactical fix. Where it is a design fix or a step fix, the possible fix names the decision the finding touches and what the decision's revision must deliver. The reviewer leaves that revision to the builder. The builder makes it at the round's causes, as `§ Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Propose` has it. A finding it drops is reported as dropped, with the reason the reviewer changed its mind. A review observation is reported with the reviewer's reason for judging the work wrong. It is reported with no fix.
 
 Between its passes, the reviewer reads the earlier reports, as `§ Design, Refactor, Refine § Reading the Earlier Reports` has them read. A finding judged wrong in an earlier round among them, dropped by its writer and the builder or set aside by the user, is raised again only with an argument that round's settlement did not weigh.
 
@@ -1124,8 +1112,8 @@ The test sorts each item a review reports, and each finding of an audit or of th
   - `leaves it true as it was`, where the item bears on a kept item the change leaves as it was and true, an argument that the kept item belongs in the design among them, whether or not a goal's words reach it;
   - `none`, where it bears on no kept item, or on one the change leaves false, which is sorted as any place the change leaves wrong.
 - **Anchored in.** Where the item is anchored:
-  - `the plan`, where it bears on a stated goal, Frame Outcome or step Objective inside the frame;
-  - `the work's breach`, where it shows the design's own composition breaking the canon. Before the apply, that is text the design writes or its steps would leave wrong. After it, that is a breach `§ Design, Refactor, Refine § Who Checks What and Why § Whose a Finding Is` makes the work's, wherever its text lies, a place outside the frame taking the route this section gives one;
+  - `the design plan`, where it bears on a decision the design plan makes inside the frame. Such a decision is one the goals, the frame or the steps make, as `specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes` has the design plan decide;
+  - `the work's breach`, where it shows the design's own composition breaking the canon. Before the apply, that is text the design writes or its steps would leave wrong. After it, that is a breach `§ Design, Refactor, Refine § Who Checks What and Why § Whose a Finding Is` makes the work's, wherever its text lies. The breach is placed by the kind of its fix, as `specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § Where a Finding Lies After the Apply` places a finding. A breach at a place outside the frame is placed the same way, as `§ Design, Refactor, Refine § Settling a Round § The Test § A Place Outside the Frame` routes one;
   - `neither`, where it bears on neither.
 - **Justified?** Whether a goal of the design can be named that the item's fix helps deliver, a goal the item shows wrong among them, or a rule of the canon that the design's own text breaks without the fix, and how the fix does so said specifically, however the item is framed.
 - **Goals or frame shown wrong?** Whether it shows the goals or the frame wrong, a goal missing what the problem needs or reaching past it among them, as `§ Design, Refactor, Refine § Converging, or Not § A Design Flaw` has a design flaw.
@@ -1141,7 +1129,7 @@ The test sorts each item a review reports, and each finding of an audit or of th
 **Conditions:** An audit's finding not caused?, Against a kept item, Anchored in, Justified?, Goals or frame shown wrong?, Bloat?, May merit a change of its own?, Shows a harm? \
 **Input Values:**
   - Against a kept item: "alters or worsens it", "leaves it true as it was", "none"
-  - Anchored in: "the plan", "the work's breach", "neither"
+  - Anchored in: "the design plan", "the work's breach", "neither"
 
 | An audit's finding not caused? | Against a kept item | Anchored in | Justified? | Goals or frame shown wrong? | Bloat? | May merit a change of its own? | Shows a harm? | The Item |
 |---|---|---|---|---|---|---|---|---|
@@ -1151,14 +1139,14 @@ The test sorts each item a review reports, and each finding of an audit or of th
 | false | "none" | "the work's breach" | true | - | - | - | - | a review finding |
 | false | "none" | "the work's breach" | false | - | - | - | - | dropped |
 | false | "none" | "neither" | - | - | - | - | - | a review observation |
-| false | "none" | "the plan" | true | true | - | - | - | a design flaw |
-| false | "none" | "the plan" | false | - | true | true | - | a review observation |
-| false | "none" | "the plan" | false | - | true | false | - | dropped |
-| false | "none" | "the plan" | false | - | false | - | - | dropped |
-| false | "none" | "the plan" | true | false | true | true | - | a review observation |
-| false | "none" | "the plan" | true | false | true | false | - | dropped |
-| false | "none" | "the plan" | true | false | false | - | true | a review finding |
-| false | "none" | "the plan" | true | false | false | - | false | dropped |
+| false | "none" | "the design plan" | true | true | - | - | - | a design flaw |
+| false | "none" | "the design plan" | false | - | true | true | - | a review observation |
+| false | "none" | "the design plan" | false | - | true | false | - | dropped |
+| false | "none" | "the design plan" | false | - | false | - | - | dropped |
+| false | "none" | "the design plan" | true | false | true | true | - | a review observation |
+| false | "none" | "the design plan" | true | false | true | false | - | dropped |
+| false | "none" | "the design plan" | true | false | false | - | true | a review finding |
+| false | "none" | "the design plan" | true | false | false | - | false | dropped |
 
 ##### What Becomes of an Item
 
@@ -1181,6 +1169,7 @@ A review finding and a design flaw are each needed. The builder never drops a co
 ##### A Place Outside the Frame
 
 One rule routes a place outside the frame, whether the builder's research or a review's finding brings it. The builder brings each flaw in the frame to the user, as a design flaw. A review observation the builder keeps here has its recommended triage follow the route `specs/methodology/working-files/main.md § A Design Document § Spawning a Change of Its Own` recommends. Its route is the user's, as the user triages it. An argument that the frame take in a place that is nothing to the design is a review observation, sifted as any other. Its questions mean these:
+- **After the apply?** Whether the place is brought after the apply, by a check over the applied work.
 - **Left wrong by the change?** Whether the change leaves the place wrong.
 - **Where the design hands work on?** Whether the place lies where the design already hands its work on, as `specs/methodology/working-files/main.md § A Check's Report § Where a Finding Lies` has a finding handed on.
 - **A case a goal's words reach?** Whether the place holds a case the change leaves right that a stated goal's own words reach.
@@ -1188,23 +1177,24 @@ One rule routes a place outside the frame, whether the builder's research or a r
 - **May merit a change of its own?** Whether the builder judges that what the item raised about the place asks for may merit a change of its own.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Left wrong by the change?, Where the design hands work on?, A case a goal's words reach?, Kept by the Out of Scope?, May merit a change of its own?
+**Conditions:** After the apply?, Left wrong by the change?, Where the design hands work on?, A case a goal's words reach?, Kept by the Out of Scope?, May merit a change of its own?
 
-| Left wrong by the change? | Where the design hands work on? | A case a goal's words reach? | Kept by the Out of Scope? | May merit a change of its own? | The Place |
-|---|---|---|---|---|---|
-| true | true | - | - | - | handed on where the design already hands its work on |
-| true | false | - | - | - | a flaw in the frame |
-| false | - | true | false | - | a flaw in the frame |
-| false | - | true | true | true | a review observation the builder keeps |
-| false | - | true | true | false | nothing to the design |
-| false | - | false | - | true | a review observation the builder keeps |
-| false | - | false | - | false | nothing to the design |
+| After the apply? | Left wrong by the change? | Where the design hands work on? | A case a goal's words reach? | Kept by the Out of Scope? | May merit a change of its own? | The Place |
+|---|---|---|---|---|---|---|
+| true | true | - | - | - | - | placed by the kind of its fix, as `specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § Where a Finding Lies After the Apply` places a finding |
+| false | true | true | - | - | - | handed on where the design already hands its work on |
+| false | true | false | - | - | - | a flaw in the frame |
+| - | false | - | true | false | - | a flaw in the frame |
+| - | false | - | true | true | true | a review observation the builder keeps |
+| - | false | - | true | true | false | nothing to the design |
+| - | false | - | false | - | true | a review observation the builder keeps |
+| - | false | - | false | - | false | nothing to the design |
 
 #### Order and Lineage
 
 Each finding a check holds, and each place changed by a change the builder makes, has an order, primary, secondary or tertiary, and a lineage, what it descends from. A finding's lineage is the earlier change of the design's current major version it lands on, if it lands on one. A changed place's lineage is the finding it settles, or the place of its own change it follows, as `specs/methodology/working-files/main.md § A Check's Report § Proposed Change § Changed Place` has it. So a line of fixes is read from the reports and never restated from memory. The builder assigns each as it settles the check, whatever check wrote the finding, before it makes or proposes any change. It records a finding's order and lineage in its Settlement (`specs/methodology/working-files/main.md § A Check's Report § Settlement`). It records a place's in its Changed Place (`specs/methodology/working-files/main.md § A Check's Report § Proposed Change § Changed Place`).
 
-Where the builder departs from a finding's writer, in its verdict, in where it lies or in its lineage, the finding's order and its fix's authority are worked out from the stricter reading. The stricter reading is the one whose lineage lies deeper, whose placing is in the plan, or that gives the user the call. So a departure never makes an order shallower. Nor does it move a fix to the builder's own authority. The Settlement records the builder's reason for each departure. It records too the builder's reason for a change settling less than the finding's possible fix reaches. A verdict the builder confirms for a finding its writer marks a design flaw, by the research `§ Design, Refactor, Refine § Converging, or Not § A Design Flaw` has confirm it, is no departure from its writer. The finding's order and its fix's authority are read from the confirmed verdict, so a finding confirmed an implementation flaw or dropped is settled on the authority that verdict gives.
+Where the builder departs from a finding's writer, in its verdict, in where it lies or in its lineage, the finding's order and its fix's authority are worked out from the stricter reading. The stricter reading is the one whose lineage lies deeper, whose placing is in the design plan, or that gives the user the call. So a departure never makes an order shallower. Nor does it move a fix to the builder's own authority. The Settlement records the builder's reason for each departure. It records too the builder's reason for a change settling less than the finding's possible fix reaches. A verdict the builder confirms for a finding its writer marks a design flaw, by the research `§ Design, Refactor, Refine § Converging, or Not § A Design Flaw` has confirm it, is no departure from its writer. The finding's order and its fix's authority are read from the confirmed verdict, so a finding confirmed an implementation flaw or dropped is settled on the authority that verdict gives.
 
 At a tertiary finding, or at a change reaching a tertiary place, the builder stops before it makes or proposes any change there. `§ Design, Refactor, Refine § Settling a Round § Whose Fix It Is` gives the user its fix. It brings the user the call, as `§ Design, Refactor, Refine § Who Decides` has it brought, with the options `specs/methodology/working-files/main.md § A Check's Report § Settlement § User Decisions` marks as a Tertiary Option. Where a goal the design holds requires the fix, its Settlement's Required By names the goals with that goal among its Justifying Goals. It then recommends the user's approval of the fix under that goal, weighing it against cutting the line at its secondary and removing it at its root. That approval changes nothing the user agreed. Where no goal the design holds requires the fix, it weighs cutting the line at its secondary, removing it at its root and handing the line on, and recommends one of them. No option it brings changes the goals to take the line in. The stop keeps a design from scope creep (`specs/methodology/glossary/glossary.md`). A place stating or reading the changed decision is never tertiary, so no tertiary call stops a change short of a unit `§ Constitutional Principles § Revise, Never Patch` has it reach.
 
@@ -1242,17 +1232,17 @@ Each place a change changes is ordered by what it changes. So is a place a settl
 #### Whose Fix It Is
 
 Whose call a kept finding's fix is, before the apply and after it, an audit's finding and a pass's among them, is decided by what requires the finding, its order and what its fix changes. Its outcome is one of `specs/methodology/working-files/main.md § A Check's Report § Settlement § Fix Authorities`. A finding `§ Design, Refactor, Refine § Settling a Round § The Test` drops has no fix, so no call is decided for it. Nor is one decided for a review observation, which takes the builder's sift and no fix. A departure from a writer's mark is the exception, which `specs/methodology/working-files/main.md § A Check's Report § Settlement § Sifts` gives the user. A fix the table gives the user is made only on the user's decision, however its finding is framed. Where a finding is left unfixed, its Settlement records whose call left it, as `specs/methodology/working-files/main.md § A Check's Report § Settlement` has it. Every finding the user judges wrong, before the plan's approval as after it, is set aside, with the user's authority and decision. It counts in no count. No run reads it, as none reads a dropped finding. A finding the user keeps keeps its writer's verdict. Its questions mean these:
-- **Another call the user's?** Whether a call `§ Design, Refactor, Refine § Who Decides` gives the user, other than this table's, reaches the finding, a confirmed design flaw, a finding lying in the plan and the settling of an audit's finding among them.
+- **Another call the user's?** Whether a call that `§ Design, Refactor, Refine § Who Decides` gives the user, other than this table's, reaches the finding. Such calls include a confirmed design flaw, a finding lying in the design plan and the settling of an audit's finding.
 - **Justified?** Asked as `§ Design, Refactor, Refine § Settling a Round § The Test` asks it.
 - **Tertiary?** Whether the finding is tertiary, or a change settling it reaches a tertiary place, as `§ Design, Refactor, Refine § Settling a Round § Order and Lineage` orders each.
-- **Its fix changes the plan?** False before the apply. The rounds before it revise the plan as the builder's work. After the apply, answered as `§ Design, Refactor, Refine § The Post-Apply Review § Placing a Finding` answers it.
+- **Its fix changes the design plan?** False before the apply. The rounds before the apply revise the design plan as the builder's work. After the apply, true where the finding's fix is a design fix or a step fix, as `specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § What a Fix Changes` tells one.
 
 Where the builder departs from a finding's writer, each question is answered from the reading `§ Design, Refactor, Refine § Settling a Round § Order and Lineage` gives a departure. A finding its writer marks a design flaw has each question answered from the verdict the builder confirms for it, which that section reads as no departure.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Another call the user's?, Justified?, Tertiary?, Its fix changes the plan?
+**Conditions:** Another call the user's?, Justified?, Tertiary?, Its fix changes the design plan?
 
-| Another call the user's? | Justified? | Tertiary? | Its fix changes the plan? | Fix Authority |
+| Another call the user's? | Justified? | Tertiary? | Its fix changes the design plan? | Fix Authority |
 |---|---|---|---|---|
 | true | - | - | - | the user's |
 | false | false | - | - | the user's |
@@ -1284,20 +1274,22 @@ The builder weighs the steers that the causes press on, as `specs/methodology/wo
 
 ##### Propose
 
-The builder states the round's causes, each flaw's miss beside its cause, and the one change it proposes at them, with each finding's settlement under it. As it states them, it shows the user each Miss of the round with the question or the place it names. It shows the number of Misses the phase holds too. Where the goals or the frame let findings in, their revision comes first. The settlement of a cause fixed by a tactical fix gives the reason its fix is a tactical one. A revision of a cause's decision is made by Design, Refactor, Refine from that decision's problem, as `§ Design, Refactor, Refine § Design` starts a draft. The revision is written whole, as `§ Design, Refactor, Refine § Measure Twice, Cut Once § A Rule Written Whole` has a rule written. Each cause is settled by its answers to the questions:
+The builder states the round's causes, each flaw's miss beside its cause, and the one change it proposes at them, with each finding's settlement under it. As it states them, it shows the user each Miss of the round with the question or the place it names. It shows the number of Misses the phase holds too. Where the goals or the frame let findings in, their revision comes first. The settlement of a cause fixed by a tactical fix gives the reason the fix is a tactical one. A design fix or a step fix of a cause is made by Design, Refactor, Refine. The fix starts from the problem of the decision it changes, as `§ Design, Refactor, Refine § Design` starts a draft. It is written whole, as `§ Design, Refactor, Refine § Measure Twice, Cut Once § A Rule Written Whole` has a rule written. Each cause is settled by its answers to the questions:
 - **Only nits?** Whether the cause holds only nits.
-- **A post-apply cause in the plan?** Whether the round is a post-apply round and the cause lies in the plan, as `§ Design, Refactor, Refine § The Post-Apply Review § Placing a Finding` places a finding.
-- **A tactical fix?** Whether the cause's fix is a tactical fix (`specs/methodology/glossary/glossary.md`).
+- **A post-apply cause outside the applied work?** Whether the round is a post-apply round and the cause lies in the design plan or is handed on, as `specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § Where a Finding Lies After the Apply` places a finding.
+- **Kind of Fix.** The kind of the cause's fix, as `specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § What a Fix Changes` gives it.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Only nits?, A post-apply cause in the plan?, A tactical fix?
+**Conditions:** Only nits?, A post-apply cause outside the applied work?, Kind of Fix \
+**Input Values:**
+  - Kind of Fix: "design fix", "step fix", "tactical fix"
 
-| Only nits? | A post-apply cause in the plan? | A tactical fix? | Settled |
+| Only nits? | A post-apply cause outside the applied work? | Kind of Fix | Settled |
 |---|---|---|---|
 | true | - | - | as `§ Design, Refactor, Refine § Converging, or Not § A Nit` has nits settled |
-| false | true | - | by the user |
-| false | false | true | by that fix, at every place its defect stands |
-| false | false | false | by the revision of the decision it lies in |
+| false | true | - | as `§ Design, Refactor, Refine § The Post-Apply Review` settles a finding where it lies |
+| false | false | "tactical fix" | by that fix, at every place its defect stands |
+| false | false | "design fix", "step fix" | by that fix, revising whole the decision it changes |
 
 A round goes to the user when it holds a call that `§ Design, Refactor, Refine § Who Decides` gives the user, a design flaw, a directive the round's change presses on or a tertiary finding's fix among them.
 
