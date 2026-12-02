@@ -15,7 +15,8 @@ from pathlib import Path
 SCRIPT_FILES = (".ai/skills/audit-specs/scripts/", ".ai/skills/lib/")
 FORM_FILES = (".ai/skills/audit-specs/SKILL.md", ".ai/skills/search-spec-of-record-scope/SKILL.md", "specs/AGENTS.md",
               "specs/methodology/acceptance-scenarios.md", "specs/methodology/checks.md",
-              "specs/methodology/design-workflow/designs-reviews.md", "specs/methodology/design-workflow/order-of-a-designs-work.md",
+              "specs/methodology/design-workflow/design-refactor-refine.md", "specs/methodology/design-workflow/designs-reviews.md",
+              "specs/methodology/design-workflow/order-of-a-designs-work.md",
               "specs/methodology/design-workflow/reviews-effort.md", "specs/methodology/expressions.md",
               "specs/methodology/modeling-constructs.md", "specs/methodology/scope/rules-and-skills.md",
               "specs/methodology/skills/authoring-a-skill.md", "specs/methodology/sourcing-and-citation/external-reference.md",
