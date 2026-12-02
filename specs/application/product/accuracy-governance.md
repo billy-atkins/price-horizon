@@ -5,9 +5,12 @@ technical-specs:
   - specs/application/technical/materialization-service/forecast-materialization.md
   - specs/application/technical/predict-computation.md
   - specs/application/technical/query-service/evidence-and-accuracy-reporting.md
+  - specs/application/technical/rest-api-style-guide.md
 ---
 
 ## Tracking Forecast Accuracy
+
+An administrator reading a report over several pages sees the forecasts in the order and state they had when the report opened. New records appear on a fresh report. If access changes or the original records can no longer be retained, continuation stops. Opening the report again uses current access and retained records.
 
 Each forecast shows the dates it predicts and where its evidence came from. A forecast is pending until its observation period ends and complete comparable prices arrive. If its original comparison terms cannot be recovered, the report explains why it cannot be evaluated. Each scored forecast contributes once to the pattern of model accuracy, however many people received it.
 
@@ -122,4 +125,23 @@ Scenario: Receipt status follows the selected delivery.
   Then its receipt is unconfirmed
   When the client acknowledges that delivery and the Control plane admin opens it again
   Then the second delivery shows confirmed receipt
+
+Scenario: A later forecast appears on a fresh report.
+  Given a Control plane admin has opened the first page of a report ordered by forecast date
+  And another forecast for the same unit would now appear on that page
+  When the admin reads the remaining pages with the same access while the records are retained
+  Then each forecast from the original report appears once in its original order
+  And the new forecast first appears when the admin opens a fresh report
+
+Scenario: A change in access stops an open report.
+  Given a Platform admin has opened an accuracy report under the installation's support permission
+  When the client withdraws that permission before the admin requests another page
+  Then the admin receives no further report rows
+  And opening a fresh report also requires current permission
+
+Scenario: An expired report cannot serve a retained copy of a removed record.
+  Given an authorized Control plane admin has opened a report for the unit
+  When retention removes a record needed for the original report before the admin continues
+  Then the open report stops and returns no further rows
+  And a fresh report includes only records still retained for the admin's permitted unit
 ```

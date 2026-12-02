@@ -4,9 +4,12 @@ technical-specs:
   - specs/application/technical/data-model.md
   - specs/application/technical/engineering-and-production-considerations.md
   - specs/application/technical/model-registry.md
+  - specs/application/technical/rest-api-style-guide.md
 ---
 
 ## Versioned Upgrades
+
+An integration using a supported interface version can continue sending its accepted requests and relying on its published response behavior through compatible upgrades. When a change breaks either promise, the integration owner can migrate to a new major interface version. The existing integration keeps working on the old version while that version is supported.
 
 An upgrade is a discrete, chosen event rather than a silent change underneath a customer. The installation's versioning makes it one. Versioning also makes the repeatable-answer guarantee in [`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes) durable over time, not only within a single session. A customer can identify exactly which version produced a given answer. The customer can also know that the answer would reproduce again if nothing has changed since. The application and its underlying models are upgraded independently of each other. A customer can then take one without the other changing underneath them.
 
@@ -77,4 +80,11 @@ Scenario: A Platform admin can see current version information at any time.
   Then they see application version 4.3 and each model's own current version
   And the view offers no action to change the application or model pins
   And after attempting to edit them through this view and reopening it, the admin sees the same versions
+
+Scenario: An integration can migrate before adopting a newly required filter.
+  Given a client's integration requests its records without an optional filter
+  And a newly released major interface version requires that filter
+  When the installation runs an upgrade supporting both interface versions
+  Then the original request still succeeds on the old version
+  And the integration owner can use the migration instructions to supply the filter on the new version
 ```
