@@ -32,6 +32,7 @@ The two drawings also divide the building differently. An architect organizes by
 | "State Machine for an entity's or a system's status", "Decision Table" | the construct itself | the same construct |
 | Record Form of entries written repeatedly | the construct itself | the same construct |
 | "Record Form of a closed set", "Basic Table of a closed set" | the closed set: its type and its records, or its Basic Table | the data storing it, its database design and any enum naming its members, citing the set |
+| Basic Table sampling an open set | the sample, said to be one, so a reader takes its rows as instances and never as the whole set | the data holding the open set and how it grows, citing the sample |
 | Algorithm | no rendering, since a business reader has no use for step-by-step computation | the Algorithm |
 
 **A promise that cannot be built.** Writing the technical spec tests a product promise against what is possible. A promise no mechanism can make true is amended in the product spec, as the user decides ([`specs/methodology/spec-placement/personas.md § Personas`](/specs/methodology/spec-placement/personas.md#personas)), rather than left standing.
