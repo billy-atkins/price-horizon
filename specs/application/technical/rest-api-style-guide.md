@@ -1,0 +1,151 @@
+## REST API Style Guide
+
+Every PriceHorizon service that exposes a REST API follows this guide for both client-facing and internal endpoints.
+
+### Requests and retries
+
+Publish an OpenAPI 3.1 contract for each REST API. Include its internal operations. Each route declares its method, path, credential audience, required permission, request and response schema, query capabilities and failure codes. Use the PriceHorizon domain name for each resource, relationship, and business field exposed to callers. Take the term from the governing capability or its [`specs/application/technical/data-model.md § Core Data Model`](/specs/application/technical/data-model.md#core-data-model). Preserve meaningful qualifiers across routes, query parameters and representations. Use plural, lowercase, hyphenated collection names and lower camel case for members and query names. For example, Delivered Answer becomes `/delivered-answers`, and the Business Unit filter accepts its stable code as `businessUnit=BU-A`. Resource identifiers occupy their own path segments. Use `application/json` for resource representations. Define dates and units per field. Paths in the examples illustrate the contract.
+
+GET reads without changing business state. POST submits an operation or creates a subordinate resource. PUT replaces an addressed resource. PATCH applies the partial update defined by the operation. DELETE removes the addressed resource. Offer only methods the resource supports. Document the success disposition for each operation.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Success disposition
+
+| Success disposition | Response |
+|---|---|
+| Representation available | 200 with the result |
+| Resource created | 201 with Location |
+| Work accepted | 202 with a status resource |
+| Completed without a representation | 204 with an empty body |
+
+#### Retry decision
+
+An interruption can leave the outcome unknown. Treat a retryable response as transient only when the operation contract identifies it. For operations that promise duplicate handling by operation identifier, the caller supplies `Idempotency-Key` once per logical operation. Every retry uses the same key, authenticated identity and original operation contents. The operation documents its key scope and retention window. Within that window, the service checks current authority before returning a recorded result. Concurrent identical requests share one business effect. Reusing the key with different operation contents returns 409. A repeated delivery acknowledgement returns its recorded confirmation. Forecast reuse alone gives a question submission no duplicate-handling guarantee. Apply the retry budget and honor `Retry-After` when present.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Transient failure?, Idempotent operation?, Duplicate handling guaranteed?
+
+| Transient failure? | Idempotent operation? | Duplicate handling guaranteed? | Client action |
+|---|---|---|---|
+| false | - | - | Stop |
+| true | true | - | Retry within budget |
+| true | false | true | Replay the original request within budget |
+| true | false | false | Check the outcome before resubmitting |
+
+### Credentials and errors
+
+Protected routes accept OAuth bearer access tokens in the `Authorization` header over HTTPS. The interactive client obtains its API access token through authorization code with PKCE. The API verifies the access token intended for it. Internal calls use a credential issued for the calling workload and intended service audience. Each receiving service validates the credential, including issuer, audience, expiry and permissions. A workload credential authenticates a service and confers only its granted operations. Where a service acts for a user, its operation also enforces current user and unit authority. For role mapping, support permission and emergency access, see [`specs/application/technical/identity-and-access.md`](/specs/application/technical/identity-and-access.md). A continuation, field selection or include never grants access to a record or attribute.
+
+Return failures as RFC 9457 `application/problem+json`. Give each problem an absolute, stable type URI shared across producers. The `code` is its final identifier and remains stable across versions. Return type, title, status, detail, code and requestId. The status equals the HTTP status. A client branches on code or type. When validation can identify an invalid body member or query parameter, the problem includes an `errors` array of objects. Each has a string `code` and a `source` object containing exactly one string member: `pointer` for a JSON Pointer relative to the request body, or `parameter` for the decoded query parameter name. For example, `{"code":"out-of-range","source":{"parameter":"limit"}}` identifies an invalid page size. Clients ignore unknown extension members. The receiving service assigns a fresh opaque `requestId` to every HTTP request it receives, including a replay. It records that ID in request logs and returns it in the `X-Request-ID` response header. On failure the problem body carries the same value. Never echo credentials, raw claims or protected model inputs into diagnostics or telemetry.
+
+#### Credential and grant checks
+
+For a protected operation, authenticate before checking its grant and looking up visible resources. An authenticated caller whose grant has been withdrawn receives a denial even when the request carries an expired cursor. For a valid credential with insufficient OAuth scope, include a Bearer challenge with `error="insufficient_scope"`.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Credential, Operation permitted?
+
+| Credential | Operation permitted? | Response |
+|---|---|---|
+| Absent | - | 401 with a bare Bearer challenge |
+| Invalid | - | 401 with a Bearer invalid_token challenge |
+| Valid | false | 403 |
+| Valid | true | Continue to request evaluation |
+
+#### Request evaluation
+
+Once authorized, validate request syntax and query options before resolving records in the visible scope. For a continuation, resolve the cursor before evaluating the business operation.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Evaluation result
+
+| Evaluation result | Response |
+|---|---|
+| Malformed request or unsupported query | 400 |
+| Forbidden field or relationship used by the query or representation | 403 |
+| Resource absent from visible scope | 404 |
+| Conflict with current resource state | 409 |
+| Valid request cannot be processed | 422 |
+| Dependency temporarily unavailable | 503 |
+| Unexpected server failure | 500 with safe detail |
+| Completed request | Return the documented success disposition |
+
+For example, a valid local inference request with no fixture returns HTTP 422 and `application/problem+json`. The response body carries the diagnostic identifiers.
+
+```json
+{
+    "type":  "https://api.pricehorizon.example/problems/missing-inference-fixture",
+    "title":  "Inference fixture missing",
+    "status":  422,
+    "detail":  "No fixture matches this request.",
+    "code":  "missing-inference-fixture",
+    "requestId":  "req-17",
+    "model":  "volume",
+    "version":  "v1",
+    "inputKey":  "fixture-input-8"
+}
+```
+
+The input key is a safe identifier of the unmatched inputs that lets the developer locate the mismatch. Real model failures retain their own failure types.
+
+### Collections
+
+Each collection declares its supported filters as named OpenAPI query parameters. Use lower camel case for query parameter names. A filter names the business criterion, such as `businessUnit`. Its schema defines the accepted values and comparison. Each collection documents a first request using its defaults and a filtered request with representative values. A range uses separately named bounds with documented inclusivity. Distinct filters combine with AND. Reject unknown parameters, repeated scalar parameters, invalid values and unsupported combinations with 400. Before evaluating a query, authorize every field and relationship named by its filters or sort keys, even if the fieldset omits it. Return 403 when a documented operand is forbidden, without evaluating it or disclosing matching rows, counts or order. Apply allowed filters only inside the caller's row scope. List sort keys in precedence order, separated by commas. A bare key sorts ascending and a leading minus sorts descending. For example, `sort=businessUnit` orders report rows by business unit code. Each collection specifies a default order and ends every effective order with a unique stable tie-breaker.
+
+Use `limit` for page size. The first request omits `cursor`. To continue, follow the URL supplied by the service, including its opaque `cursor`. Default to 50 records and accept integers from 1 through 100. Return collection items in the `data` array. Return a complete, same-origin continuation URL in `links.next` when another page is available and null when traversal is complete. An authorized search with no matches returns 200 with `{"data":[],"links":{"next":null}}`. Clients can stop on a null link even when they cannot infer completion from the page size. Bind the opaque, tamper-resistant cursor to the principal, authorized scope, normalized query, projection, page size, order, tie-breaker and snapshot. Cursor bindings use the effective query for the original collection request, including defaults and excluding the continuation token itself. The report preserves the reading experience in [`specs/application/product/accuracy-governance.md § Tracking Forecast Accuracy`](/specs/application/product/accuracy-governance.md#tracking-forecast-accuracy). Authenticate and check the operation grant on every page. A cursor is valid for a request only if its integrity, principal and query bindings match. Check current scope before retrieving the snapshot. A snapshot is available only while its data may be retained. If an original request has lost its operation grant, the credential and grant checks resolve the request before the continuation decision.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Cursor valid for request?, Same effective scope?, Snapshot available?
+
+| Cursor valid for request? | Same effective scope? | Snapshot available? | Continuation result |
+|---|---|---|---|
+| false | - | - | 400 |
+| true | false | - | 409 with code `collection-scope-changed`. Restart from the first page |
+| true | true | false | 410. Restart from the first page |
+| true | true | true | 200 with the next page from the snapshot |
+
+For example, a Control plane admin requests Query's accuracy report with `GET /accuracy-reports?businessUnit=BU-A&limit=25`. The service first limits records to the authorized unit and applies the permitted filter and stable ordering at the report snapshot. Following `links.next` returns the next rows from that snapshot. For a Platform admin whose support permission was withdrawn after page one, the next privileged request returns 403 without report data, provided its access token remains valid.
+
+### Partial representations
+
+A plain GET returns the documented default representation. Use `include` to add relationships by their published paths relative to the root. A nested include names each relationship in sequence, separated by dots, and includes the ancestors needed to reach it. Use `fields` to select optional values by their fully qualified paths. Both parameters accept comma-separated entries. Without `fields`, the root and included relationships use their documented default projections. With `fields`, only the selected optional values and their required context are returned within that shape. Each field path starts with the singular lower camel case name of the root entity, follows the published relationship names from that root in order, and ends with the field name. Use a dot between segments. A collection uses its item entity as the root. Each operation lists its supported paths and the explicit includes they require. A selection preserves the normal response shape. A bare field name, an unknown field path or a missing required include produces a 400 validation problem identifying `fields`. An unknown relationship path produces a 400 validation problem identifying `include`. Check permissions on every relationship in the path and on the field. Reject unknown names and unsupported combinations with 400. Return 403 for a caller who lacks permission to request a documented field or relationship. Restrict included records to those visible to the caller, throughout the requested relationships. Do not expose a forbidden value, its related record, or its existence through an include. Projecting a response cannot change the computation, provenance, committed business result or rules governing receipt of a complete delivery.
+
+#### Field selection
+
+The default projection or the supplied fieldset selects each optional field. A field is required when it carries mandatory identity, answer context, a product disclosure or a documented companion of a selected field. Apply field permissions before returning any part of the representation. Within an authorized projection, retain the specified reason for each unavailable metric. A partial business result uses the ordinary successful representation. HTTP 206 is reserved for range requests.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Selected?, Required?, Permitted?, Available?
+
+| Selected? | Required? | Permitted? | Available? | Result |
+|---|---|---|---|---|
+| false | false | - | - | Omit the field |
+| true | - | false | - | Deny the request |
+| false | true | false | - | Deny the request |
+| true | - | true | true | Return the value |
+| false | true | true | true | Return the value |
+| true | - | true | false | Return null with its specified reason |
+| false | true | true | false | Return null with its specified reason |
+
+For example, `GET /delivered-answers/A-17?include=positioningCandidates.simulatedOutcome` includes each positioning candidate and its available simulated outcome using their default projections. `GET /delivered-answers/A-17?include=positioningCandidates.simulatedOutcome&fields=deliveredAnswer.positioningCandidates.simulatedOutcome.volume` requests only the optional volume metric, under each candidate whose simulation produced an outcome. When simulation did not complete, the candidate retains its null `simulatedOutcome`. When an outcome exists but its selected volume is unavailable, the outcome carries the reason. A returned simulated outcome can contain `{"volume":null,"unavailableReasons":{"volume":"missing-model-input"}}`. An unselected optional margin field is absent. The answer still carries its business unit, decision context and required explanation of the unavailable value.
+
+### Compatibility
+
+For the integration guarantee, see [`specs/application/product/platform-and-compliance-operations/versioned-upgrades.md § Versioned Upgrades`](/specs/application/product/platform-and-compliance-operations/versioned-upgrades.md#versioned-upgrades). Compare each candidate OpenAPI contract with the last published version and run existing consumer examples against the candidate producer. Read the schemas and the promised behavior, including authorization, default projections, default ordering and retries. Clients tolerate unknown optional response members.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Previously valid requests still accepted?, Published response and behavior guarantees preserved?
+
+| Previously valid requests still accepted? | Published response and behavior guarantees preserved? | Release decision |
+|---|---|---|
+| false | - | Introduce a new major contract with a migration path |
+| true | false | Introduce a new major contract with a migration path |
+| true | true | Compatible in the current major version |
+
+Adding an optional response description preserves an existing consumer that ignores unknown members. Requiring a previously optional request filter rejects an old request. Renaming a published field or changing its meaning, type or default order breaks a response guarantee. During migration, run the original request against the supported old version and check that it still succeeds.
+
+### Standards and conventions
+
+HTTP methods, statuses and retry semantics follow [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110). Error representations follow [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457). Bearer challenges and access-token handling follow [RFC 6750](https://www.rfc-editor.org/rfc/rfc6750) and [OAuth Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700).
+
+The published interface uses [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.1.html). Opaque page tokens and fresh authorization on continuation follow [Google AIP-158](https://google.aip.dev/158). PriceHorizon defines its named filters, field selections, page limits, snapshot guarantees and required answer context.

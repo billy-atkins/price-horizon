@@ -52,7 +52,7 @@ Further mechanisms keep the design honest rather than serve a request. A golden-
 
 The product states guarantees: a repeatable answer, every number traced to a versioned source, qualitative context weighed in rather than appended afterward, and an answer that shows how it was built. Beneath them all sits a guardrail: flag uncertainty rather than guess. The guarantees and the guardrail are not another layer. Each is assembled from mechanisms this file names, and one file gathers how each is built ([`specs/application/technical/guarantees-mechanics.md § How the Guarantees Are Achieved Mechanically`](/specs/application/technical/guarantees-mechanics.md#how-the-guarantees-are-achieved-mechanically)).
 
-One REST API serves both the answer surface and the control plane, with one authentication model and one set of client libraries for both. The service boundary separates the two, not the API surface ([`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations`](/specs/application/technical/engineering-and-production-considerations.md#engineering-and-production-considerations)).
+Query and Control Plane expose one REST API with a shared authentication model and client libraries. The Model Service accepts HTTP calls inside the installation. The services follow [`specs/application/technical/rest-api-style-guide.md § REST API Style Guide`](/specs/application/technical/rest-api-style-guide.md#rest-api-style-guide).
 
 ### Diagrams
 
