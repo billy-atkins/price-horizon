@@ -16,6 +16,12 @@ The developer starts the Web UI, Query Service, Materialization Service, Control
 
 **What data it holds.** Synthetic data only, never a customer's.
 
+The local AppHost's Model Service serves quantitative inference from the checked-in `model-serving/fixtures/local-inference.json`. The JSON file contains 50 synthetic request-and-response pairs with distinct request keys. Each pair contains the ordinary versioned inference request and its response. Service readiness requires the collection to pass [`§ Environments § Local § Local fixture readiness`](#local-fixture-readiness).
+
+For a valid request, the key consists of the model identity, pinned version and complete model inputs. Compare parsed JSON values recursively. Object member order and whitespace have no effect. Array order, field presence, value type and value matter. Repeating a matching call returns the paired response through the ordinary inference contract. A valid unmatched call returns a missing-fixture error that identifies its model, version and input key. The caller receives an inference failure. Fixtures represent model outputs, without substituting for Predict calculations or Query simulation.
+
+Local fixture responses provide integration evidence. The full and targeted golden-question tasks retain their model-backed execution requirement. When those models are unavailable, the task reports the missing prerequisite and cannot record a passing model-backed evaluation.
+
 **Reference Key:** Tool \
 **Required:** Version, Purpose, Windows, macOS, Linux
 
@@ -52,6 +58,21 @@ Activate fnm for the shell, run `fnm install <node>` and `fnm use <node>`, then 
 | Acceptance test, targeted | `dotnet test acceptance-tests --filter "Category=<tag>"` | With the same local images and browsers prepared, runs only the scenarios carrying the tag, the name of the product file holding them |
 | Images | `dotnet publish backend/PriceHorizon.Query -t:PublishContainer -p:ContainerRepository=pricehorizon/query`, `dotnet publish backend/PriceHorizon.Materialization -t:PublishContainer -p:ContainerRepository=pricehorizon/materialization`, `dotnet publish backend/PriceHorizon.ControlPlane -t:PublishContainer -p:ContainerRepository=pricehorizon/control-plane`, `docker build -t pricehorizon/web web`, `docker build -t pricehorizon/model-service model-serving` | Build the local application images for the AppHost. |
 | Run | `dotnet run --project backend/PriceHorizon.AppHost` | After the Images task on this Docker engine, starts the application images and their dependencies with the traces and logs dashboard |
+
+#### Local fixture readiness
+
+The service checks the fixture collection before declaring readiness. A diagnostic identifies the failed check.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** File readable?, Pairs well formed?, Required size?, Request keys distinct?
+
+| File readable? | Pairs well formed? | Required size? | Request keys distinct? | Fixture check passes? | Diagnostic |
+|---|---|---|---|---|---|
+| false | - | - | - | false | Missing or unreadable file |
+| true | false | - | - | false | Malformed collection or pair |
+| true | true | false | - | false | Incorrect collection size |
+| true | true | true | false | false | Duplicate request key |
+| true | true | true | true | true | None |
 
 #### Environment release evidence
 
