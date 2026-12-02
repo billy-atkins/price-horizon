@@ -126,11 +126,13 @@
     **What:** {where the step changes and creates: each place it changes, and each directory it creates under (`specs/methodology/working-files/main.md § Design Plan Step`)} \
     **Why:** {why the step is needed (`specs/methodology/working-files/main.md § Design Plan Step`)} \
     **Depends On Steps:** {none, or a list of steps' Names, one to an item (`specs/methodology/working-files/main.md § Design Plan Step`)} \
-    **Draft:** {this field only where the step owes a Draft, as `specs/methodology/working-files/main.md § Design Plan Step § A Draft § When a Draft Earns Its Place` has one owed, its fenced blocks beneath the key (`specs/methodology/working-files/main.md § Design Plan Step § A Draft`)}
+    **Drafts:** {this field only where the step owes a Draft, as `specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place` has one owed, a Draft for each place it drafts (`specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft`)}
+      - **Place:** {the one place the Draft stands for, by its full path, within its step's What, citing the files as `specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft` has a Place cite them} \
+        **Snippet:**
 
-      ```{markdown, or the code's language}
-      {the means its builder works out (`specs/methodology/working-files/main.md § Design Plan Step § A Draft`)}
-      ```
+          ```{markdown, or the code's language}
+          {in a Draft of text, the place's text whole as the step would leave it; in a Draft of code, the means the step writes in that file (`specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft`)}
+          ```
 
     **Objectives:**
       - **Name:** {a slug (`specs/methodology/working-files/main.md § Design Plan Step § Step Objective`)} \

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """The design document tooling the skills writing design documents share: the validation review, which holds a
-design document to its form, its references within, the lineage from research to its steps and each construct a
-step's Draft holds, through the construct checks of the constructs module, before the apply, drawing only on the document, the
+design document to its form, its references within, the lineage from research to its steps and each step's Drafts,
+each Place against its step's What, each Draft of text by the construct checks of the constructs module and the
+citations it makes, and each Draft of code by its spec annotations, before the apply, drawing only on the document, the
 reports of the handed-off judgments its log names that read_entries gives, the canon's declarations of its form and,
-for a Draft's constructs, the specs as they stand, and stamps a design that passes; and the builder's tools, which
+for a Draft, the specs as they stand, and stamps a design that passes; and the builder's tools, which
 append a design's log entries, check a design's own names and free it of each finished or gone design it names, check the headings a proposal cites, the places its steps' What names against its Kind and the constructs a
 file in scope states, through the same checks, for its self-review at the apply, show and check the wording a design
 retires, list the files changed outside
@@ -138,6 +139,8 @@ CASE_HOME = ("specs/methodology/working-files/main.md", "A Design Document § Sc
 PRINCIPLE_HOME = ("specs/methodology/working-files/main.md", "A Design Document § Approach Principle")
 # @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Step Objective
 OBJECTIVE_HOME = ("specs/methodology/working-files/main.md", "Design Plan Step § Step Objective")
+# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft
+DRAFT_HOME = ("specs/methodology/working-files/main.md", "Design Plan Step § Design Plan Step Draft")
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Read Assessment
 ASSESSMENT_HOME = ("specs/methodology/working-files/main.md", "A Check's Report § Read Assessment")
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Read Assessment § Read Assessment Impacts
@@ -501,11 +504,12 @@ def retired_type():
     return tuple(row[0] for row in rows), tuple(row[0] for row in rows if len(row) > 2 and row[2] == "yes"), problems
 
 
-# the record types of a design's frame, of its steps and of a step's Objectives, and of a report's Read Assessments, each
+# the record types of a design's frame, of its steps, of a step's Objectives and its Drafts, and of a report's Read Assessments, each
 # by its home, its Plural Name and its Reference Key, read from its declaration as the others are
 PLAN_TYPES = {AREAS: (AREA_HOME, "Area"), OUTCOMES: (OUTCOME_HOME, "Name"), "Scope Cases": (CASE_HOME, "Name"),
               "Approach Principles": (PRINCIPLE_HOME, "Name"), "Design Plan Steps": (STEP_HOME, "Name"),
-              "Step Objectives": (OBJECTIVE_HOME, "Name"), "Read Assessments": (ASSESSMENT_HOME, "Area")}
+              "Step Objectives": (OBJECTIVE_HOME, "Name"), "Design Plan Step Drafts": (DRAFT_HOME, "Place"),
+              "Read Assessments": (ASSESSMENT_HOME, "Area")}
 
 
 def plan_type(plural):
@@ -1050,12 +1054,11 @@ def typed(it, fields, required):
 
 def read_steps(text):
     """-> the design's steps as its Design Plan Steps section holds them, read through the one reader, each {"name",
-    "fields" {key: field}, "line", "lines", "item", "objectives", "draft"}, its lines 0-based in the design's text and its
+    "fields" {key: field}, "line", "lines", "item", "objectives", "drafts"}, its lines 0-based in the design's text and its
     Objectives' lines apart, each Objective {"name", "fields", "line", "lines", "state", "item"}, its lines any block
     nested beneath its State among them, as a construct nests within a field, which objective_constructs
-    reports, and "state" the State's line followed by that block's, and "draft" the fenced blocks its Draft holds, each as
-    record_types._read_fenced gives it, its lines in the design's text; or None where the section holds no Records
-    field."""
+    reports, and "state" the State's line followed by that block's, and "drafts" the records its Drafts field holds,
+    each as step_drafts gives it; or None where the section holds no Records field."""
     lines = text.split("\n")
     twos = level_two(text)
     start = next((n for title, n in twos if title == "Design Plan Steps"), None)
@@ -1078,12 +1081,32 @@ def read_steps(text):
                                "fields": values_of(ob), "line": at + ob["line"], "lines": own, "item": ob,
                                "state": [at + state["line"]] + under if state is not None else own})
         held = {n for ob in objectives for n in ob["lines"]}
-        draft = (values["Draft"]["blocks"] if "Draft" in values else None) or []
         steps.append({"name": str(record_types.value_of(it["fields"][0])).strip() if it["fields"] else "",
                       "fields": values, "line": at + it["line"], "item": it, "objectives": objectives,
                       "lines": [at + n for n in it["lines"] if at + n not in held],
-                      "draft": [dict(b, line=at + b["line"], lines=[at + n for n in b["lines"]]) for b in draft]})
+                      "drafts": step_drafts(values, at)})
     return steps
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft
+def step_drafts(values, at):
+    """-> each record a step's Drafts field holds, read through the one reader, {"place", "path", "lineage", "info",
+    "text", "line", "lines", "place_line"}: its Place's one citation, the file it names and the section's lineage, or
+    None where it names a file; its Snippet's fenced block as record_types._read_fenced gives it, "info" and "text" None
+    where it holds none; its lines, the Snippet's fence line "line" among them, and its Place's, 0-based in the
+    design's text."""
+    out = []
+    for it in (values["Drafts"]["items"] if "Drafts" in values else None) or []:
+        fv = values_of(it) if it["fields"] else {}
+        cited = str(record_types.value_of(fv["Place"])).strip().strip("`").strip() if "Place" in fv else ""
+        path, _, lineage = cited.partition(" § ")
+        blocks = (fv["Snippet"]["blocks"] if "Snippet" in fv else None) or []
+        b = blocks[0] if blocks else None
+        out.append({"place": cited, "path": path.strip().lstrip("/"), "lineage": lineage.strip() or None,
+                    "info": b["info"] if b else None, "text": b["text"] if b else None,
+                    "line": at + (b["line"] if b else it["line"]), "lines": [at + n for n in b["lines"]] if b else [],
+                    "place_line": at + (fv["Place"]["line"] if "Place" in fv else it["line"])})
+    return out
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Step Objective
@@ -1098,11 +1121,12 @@ def objective_constructs(objective, text):
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Plan Step
-# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § A Draft
+# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft
 def check_steps(body, text=None):
     """-> problems with a Design Plan Steps section: `Not yet drafted.`, or a Records field and each record its type's
-    fields in order, each it requires among them, Objectives a list of Step Objective records and the last field, a
-    Draft, where one stands, fenced blocks alone, Depends On Steps `none` or a list of Names, its Name a slug, no two
+    fields in order, each it requires among them, Objectives a list of Step Objective records and the last field, its
+    Drafts, where they stand, a list of Design Plan Step Draft records, each Place one citation used once among its
+    step's and each Snippet one fenced block beneath its key, Depends On Steps `none` or a list of Names, its Name a slug, no two
     sharing a Name, each Objective its type's fields in order, its Goals and its Upholds Frame Outcomes each a list of
     Names, its Name a slug, and no construct and no table in it; and each step a step cites one the section holds.
     check_form holds the Names to the parts the design holds, and a Draft's constructs to their forms."""
@@ -1138,10 +1162,8 @@ def check_steps(body, text=None):
         last = it["fields"][-1]
         if last["inline"] or not last["items"]:
             problems.append("design plan step %s's %s is not a list" % (name, fields[-1]))
-        # a Draft's value its fenced blocks, as a field holds fenced blocks
-        draft = step["fields"].get("Draft")
-        if draft is not None and (draft["value"] or draft["items"] is not None or not draft["blocks"]):
-            problems.append("design plan step %s's Draft is not fenced blocks beneath its key" % name)
+        if "Drafts" in step["fields"]:
+            problems += draft_record_problems(name, step["fields"]["Drafts"])
         if "Depends On Steps" in step["fields"] and names_of(step["fields"]["Depends On Steps"]) is None:
             problems.append("design plan step %s's Depends On Steps is neither none nor a list of steps' Names, one to an item" % name)
         if text is None:
@@ -1171,6 +1193,36 @@ def check_steps(body, text=None):
     for step in sorted({c.strip() for c in re.findall(r"`§ Design Plan Steps \[Name: ([^\]]+)\]`", body)} - seen - {"…"}):
         problems.append("a citation of a step the design does not hold: " + step)
     return problems
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft
+def draft_record_problems(name, field):
+    """-> problems with a step's Drafts field: a list of Design Plan Step Draft records, each its type's fields in
+    order, each it requires among them, its Place one citation used once among its step's Drafts, and its Snippet one
+    fenced block beneath its key, as a field holds fenced blocks."""
+    if field["inline"] or field["value"] or not field["items"]:
+        return ["design plan step %s's Drafts is not a list of Design Plan Step Draft records" % name]
+    fields, required, declared = plan_type("Design Plan Step Drafts")
+    if not fields:
+        return [p for _, p in declared] or ["the Design Plan Step Draft type declares no fields"]
+    out, seen = [], set()
+    for it in field["items"]:
+        keys = [f["key"] for f in record_types.record_fields(it)] if it["fields"] else []
+        if it["fields"] is None or not typed(it, fields, required):
+            out.append(constructs.block_refusal("design plan step %s's Draft" % name, keys, fields, required))
+            continue
+        fv = values_of(it)
+        place = str(record_types.value_of(fv["Place"])).strip()
+        if not re.fullmatch(r"`[^`]+`", place):
+            out.append("design plan step %s's Draft's Place is not one citation: %s" % (name, place))
+        if place in seen:
+            out.append("two Drafts of design plan step %s share the Place %s" % (name, place))
+        seen.add(place)
+        snippet = fv.get("Snippet")
+        if snippet is not None and (snippet["value"] or snippet["items"] is not None or len(snippet["blocks"] or []) != 1):
+            out.append("design plan step %s's Draft %s holds in its Snippet other than one fenced block beneath its key"
+                       % (name, place))
+    return out
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § Approach Principle
@@ -1685,7 +1737,7 @@ def check_form(design):
     problems += [msg for _, _, _, msg in table_problems]
     problems += ["line %d: %s" % (line, msg) for _, line, msg in layout.findings(text, table) + record_types.block_findings(text)]
     # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
-    # each construct a step's Draft holds, by the construct checks
+    # each step's Drafts: each Place against its step's What, and each Draft read where it stands
     # the project the design stands in, whose specs a Draft is checked among
     base = Path(design).resolve().parents[3]
     problems += draft_problems(design, text, base if (base / ".ai/plans").is_dir() else repo_root())
@@ -1693,96 +1745,271 @@ def check_form(design):
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
-def drafted_definitions(blocks):
-    """-> {definition: {"fields": its table of fields, "columns": its Column | Holds tables} as a Draft leaves them}:
-    each `markdown` block a step's Draft holds that drafts a construct's definition, the root Construct's among them,
-    read as one by its heading, the definition's own heading at its own level, `### Decision Table`, and by the
-    table of fields and the Column | Holds tables beneath it, as the root construct gives a table of fields and the
-    tabular construct a table's columns; each drafted table whole, as a Draft holds each part it
-    changes whole, so it takes the place of the script's copy of that table and a table it does not draft stands as
-    the specs hold it; a block drafting an instance, headed by what it is named for, drafts none."""
+def drafted_definitions(drafts):
+    """-> {definition: {"fields": its table of fields, "columns": its Column | Holds tables} as the Drafts leave them}:
+    each Draft of text whose Place cites a construct's definition's section, the root Construct's among them, its
+    Snippet read for the table of fields and the Column | Holds tables it holds, as the root construct gives a table of
+    fields and the tabular construct a table's columns; each drafted table whole, as a Draft holds its section's own
+    text whole, so it takes the place of the script's copy of that table and a table it holds none of stands as the
+    specs hold it."""
     drafted = {}
-    for b in blocks:
-        name = next((l for l in b["text"].split("\n") if l.startswith("#")), "").lstrip("#").strip()
-        if drafts_a_definition(b):
-            fields = constructs.field_table_of(b["text"])
-            columns = constructs.column_tables_of(b["text"])
+    for d in drafts:
+        if drafts_a_definition(d):
+            fields = constructs.field_table_of(d["text"])
+            columns = constructs.column_tables_of(d["text"])
             if fields or columns:
-                drafted["Constructs § " + name] = {"fields": fields, "columns": columns}
+                drafted[d["lineage"]] = {"fields": fields, "columns": columns}
     return drafted
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § A Draft
-def drafts_a_definition(block):
-    """Whether a `markdown` block drafts a construct's definition, as drafted_definitions reads one: its first heading
-    the definition's own, at its own level, naming a definition the script holds a table of fields for."""
-    head = next((l for l in block["text"].split("\n") if l.startswith("#")), "")
-    return head.startswith("### ") and "Constructs § " + head.lstrip("#").strip() in constructs.FIELD_TABLES
+# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft
+def drafts_a_definition(draft):
+    """Whether a Draft stands for a construct's definition: its Place cites a section of the constructs' file the
+    script holds a table of fields for."""
+    return draft["path"] == constructs.HOME and draft["lineage"] in constructs.FIELD_TABLES
 
 
-def drafted_files(text, root):
-    """-> {heading's lineage: {path}}: each heading a citation in a step's Draft names in a file not yet in the project, the
-    file lying under a directory a step's What names, as check_citations reads such a heading as one a Draft creates."""
-    spans, _, _ = draft_spans(text)
-    named, out = step_places(text), {}
-    for at, path, target in cross_file_citations(text):
-        if not any(a <= at < b for a, b in spans):
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+def draft_place_problems(step, what, drafts, root):
+    """-> {id(draft): problem} for each Draft of a step whose Place lies within no place its step's What names: within
+    one is that place or a section beneath it, or, under a directory the What names, a file not yet standing at that
+    path or a section of such a file. Such a Draft stands nowhere and is checked no further, its spec annotations among
+    it."""
+    named, dirs = named_places(what), [d for d in what_paths(what) if d.endswith("/")]
+
+    def within(path, lineage):
+        if any(p.lstrip("/") == path and (lin is None or lineage == lin or (lineage or "").startswith(lin + " § "))
+               for p, lin, _ in named):
+            return True
+        return not (Path(root) / path).is_file() and any(d == "./" or path.startswith(d) for d in dirs)
+
+    return {id(d): "design plan step %s's Draft, line %d: its Place %s lies within no place its "
+                   "step's What names" % (step, d["place_line"] + 1, d["place"])
+            for d in drafts if not within(d["path"], d["lineage"])}
+
+
+HEADING_LINE = re.compile(r"^#{1,6}\s")
+
+
+def snippet_lines(text):
+    """-> (a Snippet's lines, its blank lines before and after taken off, the count of blank lines taken off before)."""
+    lines = text.split("\n")
+    lead = 0
+    while lead < len(lines) and not lines[lead].strip():
+        lead += 1
+    end = len(lines)
+    while end > lead and not lines[end - 1].strip():
+        end -= 1
+    return lines[lead:end], lead
+
+
+def own_text_alone(lines):
+    """Whether a Snippet standing for a section holds its own text alone: one heading, its first line, and no other."""
+    from spec_text import strip_fences
+    heads = [n for n, l in enumerate(strip_fences("\n".join(lines)).split("\n")) if HEADING_LINE.match(l)]
+    return heads == [0]
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
+def stand_step(files, drafts):
+    """-> (files with a step's Drafts of text standing in them, {id(draft): (path, first, last, lead) 0-based in those
+    files, or a reason it stands nowhere}): each Draft's place found in `files`, the files as the earlier steps' Drafts
+    leave them, before any Draft of its own step stands, so no order among a step's Drafts changes where one stands, as
+    the annotated section's table stands it. A file drafted whole takes its Snippet whole, or is added at that path. A
+    section the files hold has its own text, its heading to the next heading, take the Snippet's place whole; one they
+    do not hold stands after the last section beneath its parent, a parent its step creates standing before the
+    sections beneath it, the sections creating one place standing in their records' order; a Snippet holding a heading
+    beyond its first, or a section whose parent neither the files hold nor another Draft of its step stands for, stands
+    nowhere."""
+    from spec_text import sections
+    files, where = dict(files), {}
+    for d in drafts:
+        if d["lineage"] is None:
+            lines, lead = snippet_lines(d["text"])
+            files[d["path"]] = "\n".join(lines) + "\n"
+            where[id(d)] = (d["path"], 0, len(lines) - 1, lead)
+    secs = {p: sections(files[p]) for p in {d["path"] for d in drafts} if p in files}
+    placed = {(d["path"], d["lineage"]): d for d in drafts if d["lineage"] is not None}
+    edits, children = {}, {}
+    for d in drafts:
+        if d["lineage"] is None:
             continue
-        found, _ = citation_file(path, root, target, None, ())
-        if found is None and within_steps(path, named, {path}):
-            out.setdefault(target, set()).add(path.lstrip("/"))
+        lines, lead = snippet_lines(d["text"])
+        if not own_text_alone(lines):
+            where[id(d)] = "its Snippet holds more than the own text of the section its Place cites"
+            continue
+        held = secs.get(d["path"], {})
+        if d["lineage"] in held:
+            h, end = held[d["lineage"]]
+            edits.setdefault(d["path"], []).append((h, end, 1, d, lines, lead))
+            continue
+        parent = d["lineage"].rsplit(" § ", 1)[0] if " § " in d["lineage"] else None
+        if (d["path"], parent) in placed and parent is not None and parent not in held:
+            children.setdefault((d["path"], parent), []).append((d, lines, lead))
+            continue
+        if d["path"] not in files or (parent is not None and parent not in held):
+            where[id(d)] = "its Place's parent neither stands in the files nor is drafted by its step"
+            continue
+        body = files[d["path"]].split("\n")
+        at = len(body) - (1 if body and body[-1] == "" else 0)
+        if parent is not None:
+            at = max(e for lin, (_, e) in held.items() if lin == parent or lin.startswith(parent + " § "))
+        edits.setdefault(d["path"], []).append((at, at, 0, d, lines, lead))
+
+    def descend(path, d, lines, lead, out):
+        out.append((d, lines, lead))
+        for c in children.pop((path, d["lineage"]), []):
+            descend(path, *c, out)
+
+    for path, eds in edits.items():
+        body = files[path].split("\n")
+        out = []
+        pos = 0
+        for start, end, kind, d, lines, lead in sorted(eds, key=lambda e: (e[0], e[2])):
+            out += body[pos:start]
+            run = []
+            descend(path, d, lines, lead, run)
+            for k, (dd, ls, ld) in enumerate(run):
+                if out and out[-1].strip() and (kind == 0 or k):
+                    out.append("")
+                where[id(dd)] = (path, len(out), len(out) + len(ls) - 1, ld)
+                out += ls
+            if end < len(body) and body[end].strip():
+                out.append("")
+            pos = end
+        out += body[pos:]
+        files[path] = "\n".join(out)
+    for (path, _), left in children.items():
+        for d, _, _ in left:
+            where[id(d)] = "its Place's parent neither stands in the files nor is drafted by its step"
+    return files, where
+
+
+def stood_steps(text, root, source=None):
+    """-> [(step, the files before its Drafts, the files after them, its Drafts within its bound, each of text with
+    where it stands as stand_step gives it, {id(draft): problem} of its Drafts outside its bound as
+    draft_place_problems gives it)] in the steps' order: the files as the specs
+    stand, read from `source` where given, each step's Drafts of text standing in them as the earlier steps' leave
+    them, a citation's link set aside in each Snippet as spec_texts sets it aside; a file a Draft stands for that the
+    specs' texts hold none of read from the project where it stands there, else from the canon beside the script, as
+    held_text reads it."""
+    from spec_text import spec_texts
+    steps = read_steps(text) or []
+    if not any(s["drafts"] for s in steps):
+        return []
+    files = dict(spec_texts(source if source is not None else root))
+    out = []
+    for s in steps:
+        what = str(record_types.value_of(s["fields"]["What"])) if "What" in s["fields"] else ""
+        drafts = [d for d in s["drafts"] if d["info"] is not None]
+        outside = draft_place_problems(s["name"], what, drafts, root)
+        inside = [d for d in drafts if id(d) not in outside]
+        texts = [dict(d, text=citation_links.strip(d["text"])) for d in inside if d["info"] == layout.MARKDOWN_INFO]
+        for d in texts:
+            if d["path"] not in files:
+                body = read(Path(root) / d["path"]) if (Path(root) / d["path"]).is_file() else held_text(d["path"], files)
+                if body is not None:
+                    files[d["path"]] = body
+        before = files
+        files, where = stand_step(files, texts) if texts else (files, {})
+        out.append((s, before, files, [(d, where.get(id(d))) for d in texts] + [(d, None) for d in inside if d["info"] != layout.MARKDOWN_INFO], outside))
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § A Draft
-def draft_problems(design, text, root):
-    """-> problems with the constructs each step's Draft holds, every Draft read against the specs with all the
-    design's steps applied (constructs.drafted_texts), a citation's link set aside as spec_texts sets it aside in the
-    specs' texts, so a link never decides whether a Draft is refused. A problem on a line a placed block puts in the
-    files is that block's step's; any other problem the files as the placed Drafts leave them hold and the specs as
-    they stand do not is the design's, counted by its file, rule and message. A block drafting a definition, and one
-    drafted_texts cannot place unambiguously, is read apart as a file of its own by its block's path, beside the specs
-    as they stand, its own findings taken from that run alone, a citation of a part it holds read by none, and it
-    stands beside the placed Drafts too, so what it changes in another file's findings cancels. The audit-specs
-    script's check that a citation of a part matches exactly one part is read with the construct checks. Each construct is read against its
-    definition's table of fields and tables of columns as the design's Drafts leave them (drafted_definitions); a
-    block of code is checked by none. The checks run only where a Draft holds a `markdown` block."""
-    blocks = [(s["name"], dict(b, text=citation_links.strip(b["text"])),
-               named_places(str(record_types.value_of(s["fields"]["What"]))) if "What" in s["fields"] else [])
-              for s in read_steps(text) or [] for b in s["draft"] if b["info"] == layout.MARKDOWN_INFO]
-    if not blocks:
-        return []
-    try:
-        rel = Path(design).resolve().relative_to(Path(root).resolve()).as_posix()
-    except ValueError:
-        rel = Path(design).name
-    specs = dict(spec_texts(root))
-    definitions = drafted_definitions([b for _, b, _ in blocks])
-    after_of, origin, unplaced = constructs.drafted_texts(
-        specs, [(s, b, w) for s, b, w in blocks if not drafts_a_definition(b)], drafted_files(text, root))
-    unplaced = {id(b) for _, b in unplaced}
-    apart, held = {}, {}
-    for step, b, _ in blocks:
-        if drafts_a_definition(b) or id(b) in unplaced:
-            path = record_types.block_path(rel, b["line"])
-            apart[path], held[path] = b["text"], (step, b["line"])
-    before, _, _ = constructs.run_checks({**specs, **apart}, definitions=definitions, citations=True, apart=apart)
-    after, _, _ = constructs.run_checks({**after_of, **apart}, definitions=definitions, citations=True, apart=apart)
-    order = lambda f: (str(f[1]), f[2] or 0)
-    # a block read apart takes its own findings from the run beside the specs as they stand, as it was read before
-    problems = ["design plan step %s's Draft, line %d: %s: %s" % (held[path][0], held[path][1] + 1 + line, rule, msg)
-                for rule, path, line, msg in sorted(before, key=order) if path in held]
-    stood = collections.Counter((path, rule, msg) for rule, path, _, msg in before if path not in held)
-    for rule, path, line, msg in sorted(after, key=order):
-        if path in held:
+def held_text(path, files):
+    """-> the text of a file as the Drafts leave it: the files' where they hold it, else the canon's beside the script,
+    as the construct checks read the canon, else None."""
+    from spec_text import canon_texts
+    return files[path] if path in files else canon_texts().get(path)
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft
+def heading_findings(files, spans):
+    """-> a finding (rule, path, 1-based line, message) for each citation of a heading a Snippet in spans makes that
+    the files, as the Drafts leave them, do not hold, a citation naming no file reading the file its Snippet stands in,
+    as check_citations resolves one, a record's or a part's selector set aside."""
+    out = []
+    for _, (path, first, last, _) in spans:
+        lines = files[path].split("\n")
+        for n in range(first, last + 1):
+            for _, held in reading.spans(lines[n]):
+                c = reading.parse_citation(held)
+                if c is None or not c.lineage:
+                    continue
+                cited = (c.file or path).lstrip("/")
+                body = held_text(cited, files)
+                if body is None:
+                    out.append((DRAFT_RULE, path, n + 1, "a citation naming a file no file holds as its step leaves "
+                                "them: " + held))
+                elif c.path not in lineages(body):
+                    out.append((DRAFT_RULE, path, n + 1, "a citation naming a heading %s does not hold as its step "
+                                "leaves it: %s" % (cited, held)))
+    return out
+
+
+DRAFT_RULE = "working-files/main.md § Design Plan Step § Design Plan Step Draft"
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+def annotation_findings(code, files):
+    """-> (0-based line, message) for each spec annotation in a Draft of code whose file, or whose section, the files
+    as the Drafts leave them do not hold, a record's or a part's selector set aside, as code_checks reads an app-spec
+    annotation and spec_checks a canon-spec one."""
+    out = []
+    for n, line in enumerate(code.split("\n")):
+        m = reading.ANNOTATION.match(line)
+        if not m:
             continue
-        if (path, line) in origin:
-            step, at = origin[(path, line)]
-            problems.append("design plan step %s's Draft, line %d: %s: %s" % (step, at, rule, msg))
-        elif stood[(path, rule, msg)]:
-            stood[(path, rule, msg)] -= 1
-        else:
-            problems.append("the design's Drafts leave %s, line %s: %s: %s" % (path, line, rule, msg))
+        path, _, target = (x.strip() for x in m.group(2).partition(" § "))
+        target = re.sub(r"\s*\[[^\]]*\]$", "", target)
+        body = held_text(path, files)
+        if body is None:
+            out.append((n, "names no file that exists: " + path))
+        elif target and target not in lineages(body):
+            out.append((n, "names no section that exists: " + m.group(2)))
+    return out
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
+def draft_problems(design, text, root):
+    """-> problems with what each step's Drafts hold, the steps read in their order (stood_steps). A Draft whose Place
+    lies within no place its step's What names (draft_place_problems) is reported once and checked
+    no further, its spec annotations among it. Each Draft of text stands in its place in the files as the specs stand
+    and as the Drafts of the steps before it leave them, its Snippet taking that place whole, a citation's link set
+    aside (stand_step); one standing nowhere is reported. Over those files run the construct checks, each construct
+    read against its definition's tables as the Drafts leave them (drafted_definitions), the audit-specs script's check
+    that a citation of a part matches exactly one part, and a reading of each citation of a heading a Snippet makes
+    (heading_findings); a problem on a Snippet's own lines is its step's, and no other is read. Each spec annotation a
+    Draft of code makes is read in the same files (annotation_findings); nothing else of a Draft of code is checked."""
+    from spec_text import spec_texts
+    stood = stood_steps(text, root)
+    if not stood:
+        return []
+    checked = set(spec_texts(root))
+    problems, definitions = [], {}
+    for s, _, files, drafts, outside in stood:
+        name = s["name"]
+        problems += list(outside.values())
+        texts = [(d, w) for d, w in drafts if d["info"] == layout.MARKDOWN_INFO]
+        problems += ["design plan step %s's Draft, line %d: it stands nowhere: %s" % (name, d["line"] + 1, w)
+                     for d, w in texts if isinstance(w, str)]
+        spans = [(d, w) for d, w in texts if isinstance(w, tuple)]
+        # a new operative Markdown file a Draft creates is checked as the files it joins are
+        checked |= {w[0] for _, w in spans if w[0].endswith(".md") and durable_kind(w[0]) == OPERATIVE
+                    and not is_working_file(w[0])}
+        definitions.update(drafted_definitions([d for d, _ in spans]))
+        if spans:
+            found, _, _ = constructs.run_checks({p: files[p] for p in checked if p in files}, definitions=definitions,
+                                                citations=True)
+            found += heading_findings(files, spans)
+            for rule, path, line, msg in sorted(found, key=lambda f: (str(f[1]), f[2] or 0)):
+                for d, (at, first, last, lead) in spans:
+                    if at == path and line is not None and first + 1 <= line <= last + 1:
+                        problems.append("design plan step %s's Draft, line %d: %s: %s" % (
+                            name, d["line"] + 2 + lead + line - 1 - first, rule, msg))
+        problems += ["design plan step %s's Draft, line %d: %s" % (name, d["line"] + 2 + n, msg)
+                     for d, _ in drafts if d["info"] != layout.MARKDOWN_INFO
+                     for n, msg in annotation_findings(d["text"], files)]
     return problems
 
 
@@ -2034,76 +2261,75 @@ def resolve(path, root, target=""):
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § The States It Moves Through § A Send-back
 def check_citations(proposal, root, kept=(), extra=""):
     """-> [(ok, path, target, note)] for each cross-file citation, in order, of the proposal and of extra, the file it
-    names found and read by citation_file."""
+    names found and read by citation_file, or, for a citation a step's Draft makes, as draft_readings reads it."""
     text = read(Path(proposal)).replace("\r\n", "\n") + "\n" + extra
     head = CommitTree(root) if kept else None
     seen, results = set(), []
-    # @canon-spec specs/methodology/working-files/main.md § Design Plan Step § A Draft
-    # a Draft's construct cites sections as the files will stand once the design's steps apply, a heading another of
-    # its Drafts creates among them
-    spans, drafted, snippet_bodies = draft_spans(text) if is_design(Path(proposal)) else ([], set(), [])
-    named = step_places(text)
+    readings = draft_readings(text, root, head) if is_design(Path(proposal)) else []
     # a record citation's [...] selector names a record; only its section resolves here. A citation is read once for
-    # each kind of place it stands in, a Draft's or another part's, so a citation a Draft makes is read as a Draft's
-    # wherever another part of the design cites the same heading
+    # each place it stands in, a Draft's Place or its Snippet, or another part of the design
     for at, path, target in cross_file_citations(text):
-        if any(start <= at < end for start, end in snippet_bodies):
+        within = next((rd for rd in readings if rd["start"] <= at < rd["end"]), None)
+        if within is not None and any(a <= at < b for a, b in within["skip"]):
             continue
-        in_draft = any(a <= at < b for a, b in spans)
-        if (path, target, in_draft) in seen:
+        key = (path, target, id(within) if within is not None else None)
+        if key in seen:
             continue
-        seen.add((path, target, in_draft))
+        seen.add(key)
+        if within is not None:
+            p = path.lstrip("/")
+            if (p, target) == within["own"]:
+                results.append((True, path, target, "the place its step's Draft creates"))
+                continue
+            if p in within["files"]:
+                found = lineages(within["files"][p])
+                if target not in found:
+                    results.append((False, path, target, citation_miss(target, found)))
+                    continue
+                stands, _ = citation_file(path, root, target, head, kept)
+                results.append((True, path, target, "" if stands is not None and target in lineages(read(stands)) else
+                                "a heading the design's Drafts create" if stands is not None else
+                                "a heading in a file the design's Drafts create"))
+                continue
         target_file, note = citation_file(path, root, target, head, kept)
         if target_file is None:
-            # a file no commit or tree holds, which a Draft creates where the file lies under a directory a step's
-            # What names and a Draft holds the heading at the top of its block; a path naming the wrong new file
-            # is reported once the apply writes the files, by the citation checks over the files as they stand
-            ok = in_draft and within_steps(path, named, {path}) and target in drafted
-            results.append((ok, path, target, "a heading in a file the design's Drafts create" if ok else note))
+            results.append((False, path, target, note))
             continue
         found = lineages(read(target_file))
-        if target not in found and in_draft and drafted_heading(target, found, drafted):
-            results.append((True, path, target, "a heading the design's Drafts create"))
-            continue
         results.append((True, path, target, "") if target in found else
                        (False, path, target, citation_miss(target, found)))
     return results
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
-def draft_spans(text):
-    """Return draft block offsets, proposed headings, and the offsets of fixture snippet bodies."""
+# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
+def draft_readings(text, root, head=None):
+    """-> a reading for each place a step's Draft cites from, {"start", "end", "files", "own", "skip"}, its offsets in
+    the design's text: its Place, read in the files as the steps before it leave them, "own" the place its Draft
+    creates where it stands and those files hold none, so the Place of a place the step creates resolves; and its
+    Snippet, read in the
+    files as its own step and the steps before it leave them, a fixture's Snippet a Draft of the fixture files holds
+    skipped, its contents no citations to resolve; the files those stood_steps gives."""
     starts = [0] + [i + 1 for i, c in enumerate(text) if c == "\n"] + [len(text) + 1]
-    spans, drafted, snippet_bodies = [], set(), []
-    for step in read_steps(text) or []:
-        for block in step["draft"]:
-            if not block["lines"]:
+    out = []
+    for s, before, after, drafts, outside in stood_steps(text, root, head):
+        for d, where in drafts + [(d, None) for d in s["drafts"] if id(d) in outside]:
+            made = isinstance(where, tuple) and (d["path"] not in before or (
+                d["lineage"] is not None and d["lineage"] not in lineages(before[d["path"]])))
+            out.append({"start": starts[d["place_line"]], "end": starts[d["place_line"] + 1], "files": before,
+                        "own": (d["path"], d["lineage"]) if made else None, "skip": []})
+            if not d["lines"]:
                 continue
-            first = min(block["lines"])
-            spans.append((starts[first], starts[max(block["lines"]) + 1]))
-            if block["info"] != layout.MARKDOWN_INFO:
-                continue
-            # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture
-            fixtures, problems = fixtures_of(block["text"])
-            if not fixtures or problems:
-                drafted.update(lineages(block["text"]))
-                continue
-            # The block's opening fence precedes the first line given to the fixture reader.
-            for fixture in fixtures:
-                begin, end = fixture["body_lines"]
-                snippet_bodies.append((starts[first + 1 + begin], starts[first + 1 + end]))
-    return spans, drafted, snippet_bodies
-
-
-def drafted_heading(target, found, drafted):
-    """Whether a section a Draft cites is one a Draft creates: its lineage ends with a heading's lineage a Draft holds,
-    and what stands above it is a section the file holds as it stands, or none."""
-    for lineage in drafted:
-        if target == lineage:
-            return True
-        if target.endswith(" § " + lineage) and target[:-len(" § " + lineage)] in found:
-            return True
-    return False
+            first = min(d["lines"])
+            skip = []
+            if d["info"] == layout.MARKDOWN_INFO:
+                # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture
+                fixtures, problems = fixtures_of(d["text"])
+                if fixtures and not problems:
+                    # the Snippet's opening fence precedes the first line given to the fixture reader
+                    skip = [(starts[first + 1 + f["body_lines"][0]], starts[first + 1 + f["body_lines"][1]]) for f in fixtures]
+            out.append({"start": starts[first], "end": starts[max(d["lines"]) + 1], "files": after, "own": None,
+                        "skip": skip})
+    return out
 
 
 def citation_file(path, root, target, head, kept):
@@ -7833,7 +8059,7 @@ FLAGS = (
     ("--check-kind", "DESIGN", check_kind_of_steps,
      "confirm every file and directory a design document's steps' What names is of the kind its Kind field declares, and that none is a working file"),
     ("--check-design", "DESIGN", check_design,
-     "run the validation review on one design document, writing no stamp: its form, its records, the references within it, the lineage from research to its steps and, by the construct checks, each construct a step's Draft holds, drawing only on the document, the reports of the handed-off judgments of its current major version its log names, as working-files/main.md § A Design Document § The Record's Checks bounds them, the canon's declarations of its form and, for a Draft's constructs, the specs as they stand; the builder runs it at validating before each adversarial round"),
+     "run the validation review on one design document, writing no stamp: its form, its records, the references within it, the lineage from research to its steps and each step's Drafts, each Place against its step's What, each Draft of text by the construct checks and the citations it makes, and each Draft of code by its spec annotations, drawing only on the document, the reports of the handed-off judgments of its current major version its log names, as working-files/main.md § A Design Document § The Record's Checks bounds them, the canon's declarations of its form and, for a Draft, the specs as they stand; the builder runs it at validating before each adversarial round"),
     ("--check-workstack", "PLANS_DIR", check_workstack,
      "report what is out of sync in the workstack, each name in a Depends On Designs read from the plans folders as they stand: a field of a design's header its form does not take, an approved or applying design naming an unfinished design, and a loop in Depends On Designs or Spawned By; a name of a finished or gone design is no problem of the workstack, and a complete or an abandoned design's names are its history; the builder runs it before each validation; reads the skill's plans folder, and those beside it, unless given another plans folder, and no design standing outside the plans folders"),
     ("--show-workstack", "PLANS_DIR", show_workstack,

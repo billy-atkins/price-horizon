@@ -1,7 +1,8 @@
 """One design document checked and shown: its form, the headings it cites, the places its steps' What names against
 its Kind, the validation review and its stamp, and the parts of a design naming a part, each action called in a
-project of fixtures; a design's Drafts read as the files will stand, a construct against its definition as the Drafts
-leave it and a citation against the headings the Drafts create."""
+project of fixtures; each step's Drafts read in their places in the files as the steps before it leave them, a
+construct against its definition as the Drafts leave it and a citation against the headings its own step's and the
+earlier steps' Drafts leave."""
 import pytest
 
 from design_script_set import DESIGN, NAME, REPORTS, acted, design_documents as dd, held, project
@@ -362,7 +363,7 @@ def test_cited_heading_another_draft_creates_passes(fixtures, work, monkeypatch,
     assert acted(monkeypatch, a_design(work, fixtures, "ferry-design-drafting-the-tides"), dd.check_cited_headings, DESIGN) == 0
     out = capsys.readouterr().out
     assert "a heading the design's Drafts create" in out and "a heading in a file the design's Drafts create" in out
-    assert "3 citations, 0 broken" in out
+    assert "5 citations, 0 broken" in out
 
 
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafting-the-tides-citing-low-water")
@@ -373,7 +374,7 @@ def test_cited_heading_no_draft_creates_is_reported(fixtures, work, monkeypatch,
     root = a_design(work, fixtures, "ferry-design-drafting-the-tides-citing-low-water")
     assert acted(monkeypatch, root, dd.check_cited_headings, DESIGN) == 1
     out = capsys.readouterr().out
-    assert "BROKEN" in out and "§ Low Water" in out and "4 citations, 1 broken" in out
+    assert "BROKEN" in out and "§ Low Water" in out and "6 citations, 1 broken" in out
 
 
 @pytest.mark.action("--check-cited-headings")
@@ -440,14 +441,13 @@ def test_form_reports_a_drafts_runs_when_leaving_out_a_runner_in_another_file(fi
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
 @pytest.mark.action("--check-design-form")
-@pytest.mark.reports
-def test_form_reports_a_problem_a_draft_leaves_in_another_file(fixtures, work, monkeypatch, capsys):
+@pytest.mark.passes
+def test_form_passes_a_draft_breaking_another_file(fixtures, work, monkeypatch, capsys):
+    # the Draft leaves an Effect cell of docs/crossing.md citing no Algorithm, a problem on no Snippet's lines, which
+    # no check reads before the apply
     root = a_design(work, fixtures, "ferry-design-drafting-the-fare-stamp-into-the-log", **FARES)
-    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 1
-    out = capsys.readouterr().out
-    assert "the design's Drafts leave docs/crossing.md" in out
-    assert "an Effect cell citing no Algorithm or Decision Table: `docs/fares.md § Fare Stamp`" in out
-    assert "1 problem" in out
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 0
+    assert "== check-design-form %s\n0 problems" % NAME in capsys.readouterr().out
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
@@ -455,11 +455,129 @@ def test_form_reports_a_problem_a_draft_leaves_in_another_file(fixtures, work, m
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
 @pytest.mark.action("--check-design-form")
-@pytest.mark.reports
-def test_form_reports_a_part_citation_a_draft_leaves_finding_no_part(fixtures, work, monkeypatch, capsys):
+@pytest.mark.passes
+def test_form_passes_a_draft_leaving_another_files_part_citation_matching_no_part(fixtures, work, monkeypatch, capsys):
+    # the Draft drops the Name docs/crossing.md cites the child's fare by, a problem on no Snippet's lines
     root = a_design(work, fixtures, "ferry-design-dropping-the-child-fares-name", **FARES)
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 0
+    assert "== check-design-form %s\n0 problems" % NAME in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.passes
+@pytest.mark.parametrize("key", [
+    design_case("ferry-design-drafting-two-sections-sharing-a-title"),
+    design_case("ferry-design-retitling-the-ferry"),
+    design_case("ferry-design-retitling-the-ferry-and-drafting-its-subsection"),
+    design_case("ferry-design-drafting-the-ferrys-subsection-and-retitling-it"),
+    design_case("ferry-design-creating-a-section"),
+    design_case("ferry-design-creating-a-file-and-a-section-beneath-a-section-it-creates"),
+    design_case("ferry-design-drafting-a-section-of-a-file-an-earlier-step-creates"),
+    design_case("ferry-design-redrafting-the-lighthouse"),
+])
+def test_form_passes_drafts_standing_in_their_places(fixtures, work, monkeypatch, capsys, key):
+    # each Draft found in the files as the earlier steps' Drafts leave them, whatever the order of its step's Drafts,
+    # its Snippet taking its place whole
+    assert acted(monkeypatch, a_design(work, fixtures, key), dd.check_design_form, DESIGN) == 0
+    assert "== check-design-form %s\n0 problems" % NAME in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
+@pytest.mark.parametrize("key, problem", [
+    design_case("ferry-design-drafting-a-section-whose-parent-stands-nowhere",
+                "design plan step moorings-described's Draft, line 73: it stands nowhere: its Place's parent neither stands in "
+                "the files nor is drafted by its step"),
+    design_case("ferry-design-drafting-a-snippet-holding-a-subsection",
+                "design plan step ferry-restated's Draft, line 73: it stands nowhere: its Snippet holds more than the own text "
+                "of the section its Place cites"),
+    design_case("ferry-design-drafting-outside-its-what",
+                "design plan step lighthouse-restated's Draft, line 70: its Place docs/guide.md § The Lighthouse lies within "
+                "no place its step's What names"),
+    design_case("ferry-design-drafting-a-standing-file-under-its-what",
+                "design plan step ferry-restated's Draft, line 70: its Place docs/guide.md § The Ferry lies within no "
+                "place its step's What names"),
+    design_case("ferry-design-citing-a-heading-a-later-step-creates",
+                "design plan step ferry-restated's Draft, line 76: working-files/main.md § Design Plan Step § Design Plan Step "
+                "Draft: a citation naming a heading docs/guide.md does not hold as its step leaves it: docs/guide.md § The "
+                "Lighthouse § Keeper's Hours"),
+])
+def test_form_reports_a_draft_standing_nowhere_or_citing_what_its_step_leaves_out(fixtures, work, monkeypatch, capsys, key, problem):
+    assert acted(monkeypatch, a_design(work, fixtures, key), dd.check_design_form, DESIGN) == 1
+    out = capsys.readouterr().out
+    assert problem in out and "1 problem" in out
+
+
+@pytest.mark.reads("design-script-designs.md", "ferry-design-citing-a-heading-a-later-step-creates")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--check-cited-headings")
+@pytest.mark.reports
+def test_cited_heading_only_a_later_step_creates_is_reported(fixtures, work, monkeypatch, capsys):
+    # the first step's Snippet reads the files as its own step and the steps before it leave them, so a heading the
+    # second step creates resolves nowhere there, while the second step's own Place resolves to the place it creates
+    root = a_design(work, fixtures, "ferry-design-citing-a-heading-a-later-step-creates")
+    assert acted(monkeypatch, root, dd.check_cited_headings, DESIGN) == 1
+    out = capsys.readouterr().out
+    assert "BROKEN    docs/guide.md  § The Lighthouse § Keeper's Hours" in out
+    assert "the place its step's Draft creates" in out and "5 citations, 1 broken" in out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafting-the-facts-leaving-out-a-fact-the-fares-name")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
+def test_form_reports_a_problem_on_a_snippets_lines_a_draft_holding_part_of_a_section_leaves(fixtures, work, monkeypatch, capsys):
+    # the second step's Draft of Facts leaves out majority, so the table its Draft of Fares holds names a fact no
+    # section declares, on that Snippet's own lines
+    root = a_design(work, fixtures, "ferry-design-drafting-the-facts-leaving-out-a-fact-the-fares-name", **FARES)
     assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 1
     out = capsys.readouterr().out
-    assert "the design's Drafts leave docs/crossing.md" in out
-    assert "a part citation matches no part" in out and "[Name: Child Fare]" in out
+    assert "design plan step facts-trimmed's Draft, line 156" in out and "design plan step facts-trimmed's Draft, line 157" in out
+    assert "a name no fact declares: majority" in out and "2 problems" in out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-designs.md", "ferry-design-citing-a-fare-the-fares-do-not-name")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
+def test_form_reports_a_drafts_part_citation_matching_no_part(fixtures, work, monkeypatch, capsys):
+    root = a_design(work, fixtures, "ferry-design-citing-a-fare-the-fares-do-not-name", **FARES)
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 1
+    out = capsys.readouterr().out
+    assert "design plan step infants-fared's Draft, line 88" in out
+    assert "a part citation matches no part" in out and "[Name: Infant Fare]" in out and "1 problem" in out
+
+
+CODE_DESIGN = ".ai/plans/implement-specs/code-design.md"
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-designs.md", "code-design-drafting-its-means")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.passes
+def test_form_passes_a_draft_of_code_holding_only_its_means(fixtures, work, monkeypatch, capsys):
+    root = a_design(work, fixtures, "code-design-drafting-its-means", at=CODE_DESIGN)
+    assert acted(monkeypatch, root, dd.check_design_form, CODE_DESIGN) == 0
+    assert "== check-design-form code-design\n0 problems" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-designs.md", "code-design-drafting-an-annotation-citing-no-section")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
+def test_form_reports_a_draft_of_codes_annotation_citing_no_section(fixtures, work, monkeypatch, capsys):
+    root = a_design(work, fixtures, "code-design-drafting-an-annotation-citing-no-section", at=CODE_DESIGN)
+    assert acted(monkeypatch, root, dd.check_design_form, CODE_DESIGN) == 1
+    out = capsys.readouterr().out
+    assert "design plan step ferry-times-stated's Draft, line 74: names no section that exists: docs/guide.md § The Harbour" in out
     assert "1 problem" in out
