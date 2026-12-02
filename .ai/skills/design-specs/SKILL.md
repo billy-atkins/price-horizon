@@ -153,6 +153,8 @@ At the apply, read each file fresh before working on it, as `specs/AGENTS.md § 
 
 ### Check what you wrote, then the post-apply review, the audit and the commit
 
+Make the applied self-review’s inventory and evidence records under `specs/methodology/working-files/check-evidence.md § Check Evidence`.
+
 At each testing checkpoint, select and run the affected script tests and offline agent evals as `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage` directs. When writing or changing an agent evaluation, use `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Agent Evaluations` for its task, trials and grading evidence.
 
 Work the apply in the order `specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply` gives. What this skill adds at its states, each named where it acts, in the order they run:

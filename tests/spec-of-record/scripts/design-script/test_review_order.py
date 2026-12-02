@@ -4,13 +4,13 @@ a ferry design applied to the guide, with the guide's set of tests, committed, t
 self-review's report given; a further round's is a design whose log holds a post-apply round and a pass."""
 import pytest
 
-from design_script_set import DESIGN, TEST_SET_READS, NAME, REPORTS, acted, committed, design_documents as dd, make_test_set, project
+from design_script_set import DESIGN, TEST_SET_READS, NAME, REPORTS, acted, applied_evidence, committed, design_documents as dd, make_test_set, project
 
 APPLIED_READS = list(TEST_SET_READS) + [pytest.mark.reads("design-script-ferry.md", "island-guide"),
                                         pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry"),
                                         pytest.mark.reads("design-script-test-sets.md", "guide-set-tests"),
                                         pytest.mark.reads("design-script-designs.md", "ferry-design-applying"),
-                                        pytest.mark.reads("design-script-reports.md", "ferry-self-review-report")]
+                                        pytest.mark.reads("audit-case-evidence.md", "ferry-guide-review", "ferry-guide-assignment")]
 ROUND = "ferry-design-applying-after-a-post-apply-round-and-a-pass"
 SELF_REVIEW = [DESIGN, "self-review", "Model=a model", "Effort=as the agent allows"]
 SELF, PASS = REPORTS + "/self-review/1.md", REPORTS + "/self-review/2.md"
@@ -27,7 +27,8 @@ def applied(work, fixtures):
     """-> the root of a project holding the guide's set of tests, the guide and the design, committed; then the
     guide giving the first ferry and the self-review's report given."""
     root = committed(make_test_set(work, fixtures, {"island-guide": "docs/guide.md", "ferry-design-applying": DESIGN}, tests="guide-set-tests"))
-    project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md", "ferry-self-review-report": SELF})
+    project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md", "ferry-guide-review": SELF})
+    applied_evidence(root, SELF, fixtures["ferry-guide-assignment"])
     return root
 
 

@@ -37,6 +37,8 @@ A run covers kinds of file, as [`specs/methodology/checks.md § Check`](/specs/m
 
 ### The Sub-scopes a Design Settles
 
+The settled sub-scopes determine the inventory for the audit under [`specs/methodology/working-files/check-evidence.md § Check Evidence`](/specs/methodology/working-files/check-evidence.md#check-evidence).
+
 Every design settles the sub-scopes of its audit at the apply. The settling gives its required sub-scopes and its default, as [`§ A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit`](#the-sub-scopes-of-a-designs-audit) has them. The user keeps the default, drops any sub-scope but a required one, or adds any sub-scope. The builder brings the user the choice in this form, as [`specs/AGENTS.md § Design, Refactor, Refine § Who Decides`](/specs/AGENTS.md#who-decides) has a recommendation brought:
 - **Changed.** Each sub-scope holding a file the design changed, with the count of its files that changed, never the files themselves.
 - **Required sub-scopes.** The required sub-scopes, which the user cannot drop.

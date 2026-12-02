@@ -41,14 +41,29 @@ def test_verified_workspace_reports_observed_git_version_and_interpreter(prepare
 
 @pytest.mark.action("--check-workspace")
 @pytest.mark.reports
-def test_missing_git_and_old_pytest_identify_remedies_without_installation(prepared, work, capsys, monkeypatch):
-    def unavailable(*args):
-        raise PermissionError("launch denied")
-    monkeypatch.setattr(prepared, "run", unavailable)
-    monkeypatch.setattr(importlib.metadata, "version", lambda name: "8.4.0")
+@pytest.mark.parametrize("git_missing, pytest_old", [(True, False), (False, True), (True, True)])
+def test_missing_prerequisite_blocks_collection_and_reports_remedy(prepared, work, capsys, monkeypatch, git_missing, pytest_old):
+    probe = prepared.run
+
+    def versions_only(command, root, env=None):
+        assert command in (["git", "--version"], ["mmdc", "--version"]), command
+        if git_missing and command[0] == "git":
+            raise PermissionError("launch denied")
+        return probe(command, root, env)
+
+    def unexpected_collection(*args):
+        pytest.fail("setup attempted collection with a missing prerequisite")
+
+    monkeypatch.setattr(prepared, "run", versions_only)
+    monkeypatch.setattr(prepared, "test_collection", unexpected_collection)
+    if pytest_old:
+        monkeypatch.setattr(importlib.metadata, "version", lambda name: "8.4.0")
     assert prepared.main(["--check-workspace"], work) == 1
     report = capsys.readouterr().out
-    assert "launch denied" in report and "correct PATH" in report and "found pytest 8.4.0" in report
+    if git_missing:
+        assert "launch denied" in report and "correct PATH" in report
+    if pytest_old:
+        assert "found pytest 8.4.0" in report
     assert "BLOCKED Required test collection" in report and "Workspace ready." not in report
 
 
@@ -111,7 +126,7 @@ def test_path_probe_cleans_temporary_tree(work):
 @pytest.mark.action("--check-workspace")
 @pytest.mark.reports
 @pytest.mark.reads("setup-package-versions.md", "workspace-package-series")
-def test_canon_change_updates_setup_and_search_repair(prepared, work, fixtures, monkeypatch, capsys):
+def test_canon_change_updates_setup_repair(prepared, work, fixtures, monkeypatch, capsys):
     source = work / "external-references.md"
     source.write_text(fixtures["workspace-package-series"], encoding="utf-8")
     monkeypatch.setattr(prepared.external_references, "REGISTER", source)
@@ -119,6 +134,14 @@ def test_canon_change_updates_setup_and_search_repair(prepared, work, fixtures, 
     assert prepared.main(["--check-workspace"], work) == 1
     output = capsys.readouterr().out
     assert "require 99.42.x" in output and "fastembed==99.42.*" in output
+
+
+@pytest.mark.reads("setup-package-versions.md", "workspace-package-series")
+def test_canon_change_updates_search_repair(prepared, work, fixtures, monkeypatch):
+    source = work / "external-references.md"
+    source.write_text(fixtures["workspace-package-series"], encoding="utf-8")
+    monkeypatch.setattr(prepared.external_references, "REGISTER", source)
+    monkeypatch.setattr(importlib.metadata, "version", lambda name: "99.41.0")
     package = next(req for req in search.REQUIREMENTS if req.name == "fastembed")
     assert not package.present(work) and "fastembed==99.42.*" in package.install
 

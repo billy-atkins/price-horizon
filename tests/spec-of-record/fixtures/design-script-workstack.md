@@ -1710,10 +1710,6 @@
       **Depends On Designs:** second \
       **Validated:** none
 
-      ## The Problem
-
-      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
-
       ## Design Goals
 
       **Records:**
@@ -1808,10 +1804,6 @@
       **Spawned By:** none \
       **Depends On Designs:** first \
       **Validated:** none
-
-      ## The Problem
-
-      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
       ## Design Goals
 
@@ -1908,10 +1900,6 @@
       **Depends On Designs:** none \
       **Validated:** none
 
-      ## The Problem
-
-      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
-
       ## Design Goals
 
       **Records:**
@@ -2006,10 +1994,6 @@
       **Spawned By:** first \
       **Depends On Designs:** none \
       **Validated:** none
-
-      ## The Problem
-
-      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
 
       ## Design Goals
 

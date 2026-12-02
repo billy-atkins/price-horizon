@@ -13,13 +13,21 @@ def ran_for(output):
     return dict(line[len("the tests of "):].split(", run for ", 1) for line in output.split("\n") if line.startswith("the tests of "))
 
 
+@pytest.fixture
+def forbid_test_run(monkeypatch):
+    def unexpected_run(*args, **kwargs):
+        pytest.fail("test execution started for a refused path")
+
+    monkeypatch.setattr(dd, "tests_run", unexpected_run)
+
+
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.parametrize("given, why", [
     (".ai/plans/design-specs/ferry-times-in-the-guide.md", "it is a working file, which holds no script's file"),
     ("tools/guid.py", "it names neither a file of the project nor a change against the last commit"),
 ])
-def test_path_it_cannot_test_is_refused_and_no_test_run(fixtures, work, monkeypatch, capsys, given, why):
+def test_path_it_cannot_test_is_refused_and_no_test_run(fixtures, work, monkeypatch, capsys, given, why, forbid_test_run):
     root = committed(make_test_set(work, fixtures))
     assert acted(monkeypatch, root, dd.check_tests, ["tools/guide.py", given]) == 1
     out = capsys.readouterr().out
@@ -30,7 +38,7 @@ def test_path_it_cannot_test_is_refused_and_no_test_run(fixtures, work, monkeypa
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.parametrize("outside", [False, True])
-def test_folder_or_file_outside_the_project_is_refused_and_no_test_run(fixtures, work, monkeypatch, capsys, outside):
+def test_folder_or_file_outside_the_project_is_refused_and_no_test_run(fixtures, work, monkeypatch, capsys, outside, forbid_test_run):
     root = committed(make_test_set(work, fixtures))
     given = "tools"
     if outside:

@@ -114,3 +114,61 @@
 
       **Caption:** The dues a boat pays each night.
       ```
+
+  - **Fixture:** quay-height \
+    **Holds:** a numeric fact giving the quay height \
+    **Snippet:**
+
+      ```markdown
+      ## Facts
+
+      **Records:**
+        - **Name:** height \
+          **Type:** number \
+          **Means:** the height of the quay in meters
+      ```
+
+  - **Fixture:** quay-height-without-type \
+    **Holds:** a numeric fact giving the quay height, with the Type field omitted \
+    **Snippet:**
+
+      ```markdown
+      ## Facts
+
+      **Records:**
+        - **Name:** height \
+          **Means:** the height of the quay in meters
+      ```
+
+  - **Fixture:** harbor-chart-standard \
+    **Holds:** a reference for publishing quay heights under version 1.0 of HarborChart \
+    **Snippet:**
+
+      ```markdown
+      ## External References
+
+      **Records:**
+        - **Name:** HarborChart \
+          **Title:** Harbor Chart Format \
+          **Version:** 1.0 \
+          **URL:** `https://example.org/harbor-chart/1.0` \
+          **Access:** free \
+          **Relation:** adopts \
+          **Covers:** publishing quay heights
+      ```
+
+  - **Fixture:** harbor-chart-standard-without-title \
+    **Holds:** a reference for publishing quay heights under version 1.0 of HarborChart, with the Title field omitted \
+    **Snippet:**
+
+      ```markdown
+      ## External References
+
+      **Records:**
+        - **Name:** HarborChart \
+          **Version:** 1.0 \
+          **URL:** `https://example.org/harbor-chart/1.0` \
+          **Access:** free \
+          **Relation:** adopts \
+          **Covers:** publishing quay heights
+      ```

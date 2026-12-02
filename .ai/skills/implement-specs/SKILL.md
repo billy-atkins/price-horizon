@@ -101,6 +101,8 @@ Write them in American English, per `specs/methodology/code.md § Changing Code`
 
 ### Check what you wrote, then the post-apply review, the audit and the commit
 
+Make the applied self-review’s inventory and evidence records under `specs/methodology/working-files/check-evidence.md § Check Evidence`.
+
 At each testing checkpoint, select and run the affected script tests and offline agent evals as `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage` directs. When writing or changing an agent evaluation, use `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Agent Evaluations` for its task, trials and grading evidence.
 
 Over applied work a tactical fix's Search is of a kind giving every place, names `current-operative-files` and is narrowed to no path, so its run reads every operative file, as `specs/methodology/working-files/main.md § A Check's Report § What the Design Script Checks § Reading a Search` has it. No search reads a file within the steps' bound outside Spec of Record's scope: read such a file yourself for a fix's defect.

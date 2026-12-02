@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True  # no cache beside the shared code, untracked in the project
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
+from design_documents import prepare_audit_assignment  # noqa: E402
 from code_checks import check_annotations, list_candidates  # noqa: E402
 
 
@@ -28,18 +29,31 @@ def report(heading, found):
     return 1 if found else 0
 
 
+FLAGS = (
+    ('--check-annotations', None,
+     'report each annotation in the code roots that does not follow the rule: malformed, naming nothing that exists, citing no product or technical spec, or out of order; and each code root the stack names that does not exist'),
+    ('--list-candidates', None,
+     'list the spec sections no annotation cites and the files citing none, places for the reading to look; never findings'),
+    ('--prepare-assignment', 'REPORT',
+     'write the independent code audit assignment beside REPORT'),
+)
+
+
 def main(argv):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")  # help and findings may hold a character the console's code page lacks
     parser = argparse.ArgumentParser(prog=Path(argv[0]).name, description=__doc__.rsplit("\n\n", 1)[0] + "\n", formatter_class=argparse.RawDescriptionHelpFormatter, allow_abbrev=False)
-    parser.add_argument("--check-annotations", action="store_true", help="report each annotation in the code roots that does not follow the rule: malformed, naming nothing that exists, citing no product or technical spec, or out of order; and each code root the stack names that does not exist")
-    parser.add_argument("--list-candidates", action="store_true", help="list the spec sections no annotation cites and the files citing none, places for the reading to look; never findings")
+    for flag, metavar, description in FLAGS:
+        if metavar:
+            parser.add_argument(flag, metavar=metavar, help=description)
+        else:
+            parser.add_argument(flag, action="store_true", help=description)
     args = parser.parse_args(argv[1:])
     root = Path.cwd()
-    if not (args.check_annotations or args.list_candidates):
+    if not (args.check_annotations or args.list_candidates or args.prepare_assignment):
         parser.print_usage(sys.stderr)
         return 2
-    status = 0
+    status = prepare_audit_assignment(root, ["code"], args.prepare_assignment) if args.prepare_assignment else 0
     if args.check_annotations:
         status = max(status, report("check-annotations", check_annotations(root)))
     if args.list_candidates:

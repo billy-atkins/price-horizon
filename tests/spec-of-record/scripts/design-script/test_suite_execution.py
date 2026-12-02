@@ -74,16 +74,14 @@ def test_failing_test_is_named_with_what_it_reported_from_the_report(fixtures, w
 
 
 @pytest.mark.action("--check-tests")
-@pytest.mark.passes
-@pytest.mark.reports
 @pytest.mark.parametrize("changes, code, said", [
-    ({}, 0, "== check-tests, over 0 changed files\n"),
+    pytest.param({}, 0, "== check-tests, over 0 changed files\n", marks=pytest.mark.passes),
     pytest.param({"walkers-notes": ".ai/tmp/notes.md"}, 0, "== check-tests, over 0 changed files\n",
-        marks=pytest.mark.reads("design-script-pages.md", "walkers-notes")),
+        marks=[pytest.mark.passes, pytest.mark.reads("design-script-pages.md", "walkers-notes")]),
     pytest.param({"island-guide": "docs/guide.md"}, 1, "the tests of guide, run for docs/guide.md\n",
-        marks=pytest.mark.reads("design-script-ferry.md", "island-guide")),
+        marks=[pytest.mark.reports, pytest.mark.reads("design-script-ferry.md", "island-guide")]),
     pytest.param({"island-guide": "docs/guide.md", "guide-set-tests": GUIDE_TESTS}, 0,
-        "the tests of guide, run for docs/guide.md, %s\n" % GUIDE_TESTS, marks=[pytest.mark.reads("design-script-ferry.md",
+        "the tests of guide, run for docs/guide.md, %s\n" % GUIDE_TESTS, marks=[pytest.mark.passes, pytest.mark.reads("design-script-ferry.md",
         "island-guide"), pytest.mark.reads("design-script-test-sets.md", "guide-set-tests")]),
 ])
 @pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing", "test-runner-conftest", "test-runner-settings")
@@ -232,7 +230,9 @@ def test_set_naming_its_code_as_one_path_cannot_be_read(fixtures, work):
 @pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
 @pytest.mark.reads("design-script-test-sets.md", "comparison-listing-one-design", "fixture-file-of-one-line", "guide-script",
     "guide-set-conftest", "guide-set-tests", "index-listing-one-file")
-def test_runner_gives_what_each_test_names_and_runs_none(fixtures, work):
+def test_runner_gives_what_each_test_names_and_runs_none(fixtures, work, monkeypatch):
+    monkeypatch.setenv("PYTEST_ADDOPTS", "--ignore=" + GUIDE_TESTS)
+    monkeypatch.setenv("PYTEST_PLUGINS", "unavailable_optional_plugin")
     root = make_test_set(work, fixtures, {"comparison-listing-one-design": COMPARISON})
     rows, why = dd.collect_test_links(root, root / TEST_RUN)
     assert why is None and rows == [
@@ -241,6 +241,31 @@ def test_runner_gives_what_each_test_names_and_runs_none(fixtures, work):
         {"test": "scripts/guide/test_guide.py::test_no_pier_is_named", "file": GUIDE_TESTS, "actions": ["--show-guide"], "script_checks": [],
          "ways": {"reports": []}, "reads": []}]
     assert not list((root / TEST_RUN).rglob("report.xml"))
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
+@pytest.mark.parametrize("changed, case, missing_reader", [
+    pytest.param(GUIDE_TESTS, "reader-only", True, marks=[
+        pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "reader-only-assignment", "reader-only-review")]),
+    pytest.param(TEST_FIXTURES + "/guide.md", "fixture-only", True, marks=[
+        pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "fixture-only-assignment", "fixture-only-review")]),
+    pytest.param(TEST_FIXTURES + "/guide.md", "fixture-with-reader", False, marks=[
+        pytest.mark.passes, pytest.mark.reads("audit-case-evidence.md", "fixture-with-reader-assignment", "fixture-with-reader-review")]),
+    pytest.param(TEST_FIXTURES + "/index.md", "index-only", False, marks=[
+        pytest.mark.passes, pytest.mark.reads("audit-case-evidence.md", "index-only-assignment", "index-only-review")]),
+])
+@pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
+@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest",
+                   "guide-set-tests", "index-listing-one-file")
+def test_applied_review_compares_a_fixture_with_its_collected_reader(fixtures, work, changed, case, missing_reader):
+    root = make_test_set(work, fixtures)
+    report = work / "review.md"
+    revision = dd.evidence_revision(root, [changed])
+    report.with_suffix(".assignment.json").write_text(fixtures[case + "-assignment"].replace("REVISION", revision), encoding="utf-8")
+    text = fixtures[case + "-review"].replace("REVISION", revision)
+    link = "tests/spec-of-record/fixtures/guide.md [Fixture: quay-line] -> scripts.guide.test_guide::test_the_quay_is_named"
+    assert dd.assigned_evidence(root, report, text, [changed]) == (
+        ["Skill form: inventory missing " + link] if missing_reader else [])
 
 
 @pytest.mark.action("--check-tests")
@@ -284,10 +309,8 @@ def test_report_not_standing_no_xml_or_out_of_the_schema_is_not_read(fixtures, w
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: test-results-read-from-the-report]
 @pytest.mark.action("--check-tests")
-@pytest.mark.passes
-@pytest.mark.reports
 @pytest.mark.parametrize("report, problems", [
-    pytest.param(report, problems, marks=pytest.mark.reads("design-script-test-runs.md", report))
+    pytest.param(report, problems, marks=[pytest.mark.passes if not problems else pytest.mark.reports, pytest.mark.reads("design-script-test-runs.md", report)])
     for report, problems in [
         ("test-report-of-two-tests", []),
         ("test-report-holding-an-undeclared-attribute", ["testcase holds the attribute ferry, which the schema does not declare of it"]),
@@ -295,7 +318,7 @@ def test_report_not_standing_no_xml_or_out_of_the_schema_is_not_read(fixtures, w
         ("test-report-of-a-test-lacking-its-name", ["testcase lacks the attribute name"]),
     ]
 ])
-def test_report_is_held_to_the_registered_schema(fixtures, report, problems):
+def test_junit_testcase_requires_its_name_and_accepts_only_declared_attributes_and_children(fixtures, report, problems):
     assert dd.junit_problems(ET.fromstring(fixtures[report].split("?>", 1)[1])) == problems
 
 
@@ -345,3 +368,22 @@ def test_run_stands_below_the_priority_of_a_persons_own_work_and_so_does_each_pr
     assert spec_text.yield_the_machine() is True
     started = subprocess.run([sys.executable, "-c", OWN_PRIORITY], capture_output=True, text=True, **spec_text.background_worker())
     assert started.stdout.strip() == "below", started.stdout + started.stderr
+
+
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: test-results-read-from-the-report]
+@pytest.mark.action("--check-tests")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
+@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "guide-set-tests",
+                   "index-listing-one-file", "test-skipped-for-a-closed-quay")
+def test_a_selected_case_skipped_by_pytest_leaves_its_named_result_open(fixtures, work):
+    import xml.etree.ElementTree as ET
+    path = GUIDE_SET + "/test_boarding.py"
+    root = make_test_set(work, fixtures, {"test-skipped-for-a-closed-quay": path})
+    output, problems, _ = dd.tests_run(root, ["docs/guide.md"])
+    assert len(problems) == 1 and problems[0][0] == dd.TESTS_RULE
+    assert path + " holds a selected test that was skipped:" in problems[0][1]
+    assert "SKIPPED " in output and "test_the_ferry_boards" in problems[0][1]
+    report = ET.parse(dd.test_run_folder(root) / "report.xml").getroot()
+    assert dd.junit_problems(report) == []
+    assert report.find(f"testsuite[@name='{path}']").get("skipped") == "1"

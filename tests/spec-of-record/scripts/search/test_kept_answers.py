@@ -113,9 +113,10 @@ def test_a_search_asked_through_its_code_writes_no_file(fixtures, opened, work):
     assert not list((work / "index").rglob("*.md"))
 
 
-@pytest.mark.action("--show-term-uses", "--show-pattern-matches")
+@pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
-@pytest.mark.parametrize("ask", [lambda s: s.terms("egret"), lambda s: s.terms("reeds"), lambda s: s.terms("heron", ["specs"]), lambda s: s.pattern("heron")],
+@pytest.mark.parametrize("ask", [lambda s: s.terms("egret"), lambda s: s.terms("reeds"), lambda s: s.terms("heron", ["specs"]),
+                                pytest.param(lambda s: s.pattern("heron"), marks=pytest.mark.action("--show-pattern-matches"))],
                          ids=["other-words", "other-words-again", "narrowed-to-other-paths", "of-another-kind"])
 @pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
     "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "stack-naming-one-code-root")
@@ -219,10 +220,11 @@ def test_the_code_of_the_search_s_own_reading_is_built_again_the_same_from_its_s
     assert search.own_reading() == held and search.SNAPSHOT.fullmatch(held)
 
 
-@pytest.mark.action("--show-similar-passages", "--show-code-structure")
 @pytest.mark.passes
-@pytest.mark.parametrize("ask", [lambda s: s.meaning("The heron stands in the reeds."), lambda s: s.code_structure("constructs", "Heron")],
-                         ids=["by-meaning", "for-constructions"])
+@pytest.mark.parametrize("ask", [
+    pytest.param(lambda s: s.meaning("The heron stands in the reeds."), id="by-meaning", marks=pytest.mark.action("--show-similar-passages")),
+    pytest.param(lambda s: s.code_structure("constructs", "Heron"), id="for-constructions", marks=pytest.mark.action("--show-code-structure")),
+])
 @pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
     "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "stack-naming-one-code-root")
 def test_no_answer_is_kept_of_a_search_by_meaning_or_of_one_for_constructions(fixtures, opened, work, ask):

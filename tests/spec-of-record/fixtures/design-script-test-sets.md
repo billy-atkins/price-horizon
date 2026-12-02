@@ -167,7 +167,6 @@
     **Snippet:**
 
       ```python
-      """Reads the hours of the tides from the table kept beside the harbor."""
       import re
 
       # @canon-spec specs/methodology/tides.md § Tides § High Water
@@ -235,4 +234,17 @@
 
       if __name__ == "__main__":
           print(console())
+      ```
+
+  - **Fixture:** test-skipped-for-a-closed-quay \
+    **Holds:** a ferry test skipped while its quay is closed \
+    **Snippet:**
+
+      ```python
+      import pytest
+
+
+      @pytest.mark.skip(reason="The quay is closed.")
+      def test_the_ferry_boards():
+          assert True
       ```

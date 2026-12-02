@@ -81,7 +81,7 @@ def test_a_pair_of_passages_is_ranked_as_its_judgment_expects(library, fixtures,
 
 
 @pytest.mark.action("--show-similar-passages")
-@pytest.mark.reports
+@pytest.mark.passes
 @pytest.mark.parametrize("asked, key, words", [
     ("Wet umbrellas stay in the stand in the porch and are not taken among the shelves.", "library-opening", "Umbrellas drip in the porch stand"),
     ("Placing a hold is free of charge.", "library-holds", "A hold costs nothing."),

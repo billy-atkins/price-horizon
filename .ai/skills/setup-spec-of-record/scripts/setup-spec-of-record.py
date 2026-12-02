@@ -66,11 +66,7 @@ def test_collection(root, scratch):
     import spec_text
     args = [sys.executable, "-B", "-m", "pytest", "--collect-only", "-q", "tests/spec-of-record"]
     with tempfile.TemporaryDirectory(dir=scratch) as name:
-        env = dict(os.environ, **{spec_text.TEST_RUN_NAMED: name})
-        env.pop("PYTEST_ADDOPTS", None)
-        env.pop("PYTEST_PLUGINS", None)
-        env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
-        output = run(args, root, env)
+        output = run(args, root, spec_text.pytest_environment(name))
     count = re.search(r"\b([1-9][0-9]*) tests? collected\b", output)
     if not count:
         raise RuntimeError("pytest did not report a positive test count: " + output[-400:])

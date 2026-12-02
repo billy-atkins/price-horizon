@@ -3695,73 +3695,8 @@ LEADS = (("State", "Description"), ("From", "To"), ("Task", "Work"), ("Step", "A
 
 
 def construct_candidates(files, sections, strip_fences):
-    """-> [(path, line, pattern, context)] for the Construct choice and form audit: a State
-    Machine an exclusive choice's guard of which compares a fact with another or is in another of FEEL's forms, a
-    Decision Table a cell of which tests against
-    a fact, a Decision Table whose cells do not settle that every case is matched, a table shaped as a construct's
-    with no declaration, an Algorithm's step that may fold a comparison, an Enforced By that may
-    say nothing enforces its rule, and a Decision Table condition whose kinds only its table names. `files` holds
-    (path, body) pairs."""
-    out = []
-    for r, body in files:
-        live = strip_fences(body)
-        declared = set()
-        secs = sections(body)
-        facts = checked_facts(fact_records(live, secs))
-        for line, name, fields, tables, lineage in declarations(live, secs):
-            declared |= {t["line"] for t in tables}
-            if name == "State Machine" and len(tables) == 2 and _choice_against_a_fact(tables[1]):
-                out.append((r, line, "an exclusive choice testing against a fact or in another of FEEL's forms",
-                            f"§ {lineage}: whether two of its guards can hold at once is read"))
-            if dict((k, v) for _, k, v in fields).get("Extends", "none") != "none":
-                out.append((r, line, "a construct extending another",
-                            f"§ {lineage}: whether its tables hold only what its base lacks, and the two read as one are what its construct's section checks for, is read"))
-            if name == "Decision Table" and tables and _against_a_fact(fields, tables[0]):
-                out.append((r, line, "cells testing against a fact or in another of FEEL's forms",
-                            f"§ {lineage}: which rows a case reaches, and whether every case matches one, is read"))
-            elif name == "Decision Table" and tables and not _settled(fields, tables[0], facts):
-                out.append((r, line, "coverage the cells do not settle",
-                            f"§ {lineage}: whether every case matches a row is read"))
-            if name == "Decision Table" and tables:
-                for h in _kinds_named_only_here(fields, tables[0], facts):
-                    out.append((r, line, "a condition whose kinds only its table names",
-                                f"§ {lineage}: whether the values of {h} hold every kind of case is read, or it is written as the questions defining its kinds"))
-            # wording a script cannot judge, listed for the reading audit to read: a step that is no comparison
-            # holding a comparison's words, its separator aside, which the Algorithm's check reports
-            # an Algorithm's or a DAG's Runs When in words beside its citations: an occurrence the reading audit reads
-            if name in ("Algorithm", "DAG") and tables:
-                runs_when = dict((k, v) for _, k, v in fields).get("Runs When", "")
-                if re.sub(r'\band\b', "", CITATION.sub("", runs_when)).strip(" ,;."):
-                    out.append((r, line, f"{'an Algorithm' if name == 'Algorithm' else 'a DAG'} run on an occurrence in words",
-                                f"§ {lineage}: whether something runs it on that occurrence, and for a job's run what a missed and a late run do, is read"))
-            if name == "Algorithm" and tables:
-                mode = dict((k, v) for _, k, v in fields).get("Rounding Mode")
-                if mode and mode not in ROUNDING_MODES and mode not in facts:
-                    out.append((r, line, "a Rounding Mode naming a fact known by name alone",
-                                f"§ {lineage}: whether {mode}'s Values hold only the modes, the file holding no record of it, is read"))
-                for ln, row in tables[0]["rows"]:
-                    loop = _for_each(_form_of(row[1]).strip().rstrip("."))
-                    if loop and loop["order"] in (ANY_ORDER, LEFT_OPEN):
-                        out.append((r, ln, f"a loop {loop['order']}", f"§ {lineage}: whether its order changes what it gives, and a Constraint recording it where it does, is read"))
-                    text = _form_of(row[1])
-                    if not text.startswith(COMPARISON_OPENING) and SEPARATOR_MARK not in text \
-                            and COMPARISON_WORDS.search(text) and not text.startswith(("Set ", "Run ", "For each ")):
-                        out.append((r, ln, "a comparison a step may fold", f"§ {lineage}: {row[1][:100]}"))
-        lines = live.split("\n")
-        for i, l in enumerate(lines):
-            if l.startswith("|") and (i == 0 or not lines[i - 1].startswith("|")) and i + 1 not in declared:
-                header = tuple(_cells(l))
-                rows = []
-                for nxt in lines[i + 2:]:
-                    if not nxt.startswith("|"):
-                        break
-                    rows.append(_cells(nxt))
-                # a construct's form shows its tables with placeholder rows, and declares none
-                template = any("..." in row for row in rows)
-                lead = tuple(_keyed(list(header[1:] if header[:1] == ("Name",) else header)))
-                if not template and any(lead[:len(k)] == k for k in LEADS):
-                    out.append((r, i + 1, "a construct's table with no declaration", l.strip()[:120]))
-    return out
+    import search
+    return search.construct_candidates(files, sections, strip_fences)
 
 
 def _choice_against_a_fact(transitions):

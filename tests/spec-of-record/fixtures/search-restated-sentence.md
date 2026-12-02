@@ -6,8 +6,6 @@
       ```markdown
       # Stocktake
 
-      A rule, and beneath it many short statements on the same subject, so a search by meaning for the rule has more than twenty places that share its words. `stock-notes.md` restates the rule in one sentence of a long passage on other subjects.
-
       ## The Rule
 
       A count once entered is never overwritten: a miscount is put right by entering a second count that reverses the first.

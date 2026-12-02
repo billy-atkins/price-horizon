@@ -25,6 +25,7 @@ FORM_FILES = (".ai/skills/audit-specs/SKILL.md", ".ai/skills/search-spec-of-reco
               "specs/methodology/spec-placement/naming-a-capability-domain.md", "specs/methodology/spec-placement/open-question.md",
               "specs/methodology/spec-placement/product-or-technical.md", "specs/methodology/spec-placement/where-a-file-goes.md",
               "specs/methodology/spec-style/clear-prose.md", "specs/methodology/spec-style/markdown.md",
+              "specs/methodology/semantic-check-methods/main.md", "specs/methodology/working-files/check-evidence.md",
               "specs/methodology/working-files/main.md")
 ACTIONS_IN = ".ai/skills/audit-specs/scripts/audit-specs.py"
 

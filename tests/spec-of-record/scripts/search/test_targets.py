@@ -22,7 +22,8 @@ PASSAGE = "specs/reeds.md § Herons"
 OF_A_COMMIT = pytest.mark.reads("search-commits.md", "heron-spec-with-the-ibis", "heron-spec-with-the-ibis-and-the-egret", "stack-naming-the-code-root-src")
 REEDS = pytest.mark.reads("search-heron-project.md", "reeds-spec", "heron-test", "herons-text-holding-a-sentence-of-the-reeds")
 AVOCET = pytest.mark.reads("search-commits.md", "herons-text-with-the-avocet", "marsh-spec-citing-the-target")
-LISTING_KINDS = ("--show-term-uses", "--show-pattern-matches", "--show-citers", "--show-cited-sections", "--show-code-structure")
+LISTING_ACTIONS = {"terms": "--show-term-uses", "pattern": "--show-pattern-matches", "citers": "--show-citers",
+                   "cited-sections": "--show-cited-sections", "code-structure": "--show-code-structure"}
 KINDS = {"terms": lambda s: s.terms("heron"), "pattern": lambda s: s.pattern("heron"), "citers": lambda s: s.citers(SECTION),
          "cited-sections": lambda s: s.cited_sections(), "code-structure": lambda s: s.code_structure("defines", "heron_test"),
          "meaning-of-words": lambda s: s.meaning(SAID), "meaning-of-a-passage": lambda s: s.meaning(PASSAGE)}
@@ -81,17 +82,16 @@ def files_of(result):
 # The targets of the operative files and of the working files, over the project about herons
 
 @pytest.mark.action("--show-term-uses")
-@pytest.mark.passes
 @READS_HERON[0]
 @OF_A_COMMIT
 @pytest.mark.parametrize("given, word, paths", [
-    ({}, "heron", ["specs/target.md", "src/other.py"]),
-    ({}, "egret", ["specs/target.md", "src/other.py"]),
-    ({"target": COMMITTED}, "heron", ["code/sample.py", "specs/target.md"]),
-    ({"target": COMMITTED}, "egret", []),
-    ({"target": COMMITTED}, "ibis", ["specs/target.md"]),
-    ({"target": COMMITTED, "commit": "first"}, "heron", ["code/sample.py", "specs/target.md"]),
-    ({"target": COMMITTED, "commit": "first"}, "ibis", []),
+    pytest.param({}, "heron", ["specs/target.md", "src/other.py"], marks=pytest.mark.passes),
+    pytest.param({}, "egret", ["specs/target.md", "src/other.py"], marks=pytest.mark.passes),
+    pytest.param({"target": COMMITTED}, "heron", ["code/sample.py", "specs/target.md"], marks=pytest.mark.passes),
+    pytest.param({"target": COMMITTED}, "egret", [], marks=pytest.mark.reports),
+    pytest.param({"target": COMMITTED}, "ibis", ["specs/target.md"], marks=pytest.mark.passes),
+    pytest.param({"target": COMMITTED, "commit": "first"}, "heron", ["code/sample.py", "specs/target.md"], marks=pytest.mark.passes),
+    pytest.param({"target": COMMITTED, "commit": "first"}, "ibis", [], marks=pytest.mark.reports),
 ], ids=["as-they-stand", "as-they-stand-a-line-not-committed", "committed", "committed-a-line-written-since", "committed-the-last-commit-s-line",
         "a-commit-named", "a-commit-named-a-line-it-does-not-hold"])
 def test_a_search_answers_over_the_operative_files_of_its_target_the_code_by_the_stack_its_target_holds(herons, opened, work, given, word, paths):
@@ -126,8 +126,6 @@ def test_the_lines_a_citation_names_are_those_of_the_files_of_its_target(herons,
     assert [(p.first, p.last) for p in opened(herons["root"], scratch=work / "index", **given).lines(SECTION).places] == [lines]
 
 
-@pytest.mark.action("--show-term-uses")
-@pytest.mark.reports
 @READS_HERON[0]
 @OF_A_COMMIT
 @pytest.mark.parametrize("given, said", [({}, "is given none"), ({"paths": ["specs"]}, "is no working file")], ids=["no-path", "a-path-that-is-no-working-file"])
@@ -167,8 +165,6 @@ def test_the_cited_sections_of_the_working_files_hold_their_citing_places_alone(
     assert [str(p) for p in r.places] == [f"`.ai/plans/design-specs/a-design.md § The Problem` line 5 cites `{SECTION}`"]
 
 
-@pytest.mark.action("--show-term-uses")
-@pytest.mark.passes
 @READS_HERON[0]
 @OF_A_COMMIT
 def test_a_search_of_the_working_files_given_more_paths_reads_the_files_added_alone(herons, opened, work):
@@ -209,10 +205,12 @@ def test_a_search_of_a_commit_reads_again_only_the_file_it_holds_otherwise_than_
 
 
 @pytest.mark.action("--show-term-uses")
-@pytest.mark.passes
 @READS_HERON[0]
 @OF_A_COMMIT
-@pytest.mark.parametrize("named, places", [(True, 0), (False, 1)], ids=["the-first-commit-named", "none-named"])
+@pytest.mark.parametrize("named, places", [
+    pytest.param(True, 0, id="the-first-commit-named", marks=pytest.mark.reports),
+    pytest.param(False, 1, id="none-named", marks=pytest.mark.passes),
+])
 def test_the_entry_script_s_main_takes_the_target_and_the_commit(herons, capsys, named, places):
     argv = ["--show-term-uses", "ibis", "--target", COMMITTED] + (["--commit", herons["first"]] if named else [])
     assert ask(herons["root"], *argv) == 0
@@ -261,13 +259,12 @@ def test_the_listing_of_the_operative_files_reads_the_project_s_own_registry_of_
     assert (placed in search.operative_files(root)) == listed
 
 
-@pytest.mark.action(*LISTING_KINDS)
 @pytest.mark.passes
 @READS_HERON[0]
 @REEDS
 @AVOCET
 @pytest.mark.parametrize("target", [search.CURRENT_OPERATIVE, COMMITTED])
-@pytest.mark.parametrize("kind", list(OPERATIVE_FINDS))
+@pytest.mark.parametrize("kind", [pytest.param(kind, marks=pytest.mark.action(LISTING_ACTIONS[kind])) for kind in OPERATIVE_FINDS])
 def test_a_search_of_the_operative_files_finds_its_places_in_the_operative_files_alone_whatever_its_kind(shared, durable, target, kind):
     # a fixture file holds a place each of these searches would find: the word, the citation and the name defined
     assert files_of(KINDS[kind](searched(shared, durable, target))) == OPERATIVE_FINDS[kind]
@@ -300,7 +297,7 @@ def test_a_ranking_of_the_fixture_files_by_a_passage_of_an_operative_file_names_
 
 
 @pytest.mark.action("--show-term-uses")
-@pytest.mark.passes
+@pytest.mark.reports
 @READS_HERON[0]
 @REEDS
 @AVOCET
@@ -320,8 +317,6 @@ def test_a_citation_of_a_fixture_file_s_section_names_no_place_among_the_operati
     assert not r.places and r.names_nothing == [search.NO_PLACE]
 
 
-@pytest.mark.action("--show-term-uses")
-@pytest.mark.passes
 @READS_HERON[0]
 @REEDS
 def test_a_search_of_the_operative_files_reads_no_fixture_file_added(fixtures, opened, work):
@@ -344,35 +339,31 @@ def test_a_ranking_by_meaning_of_the_operative_files_is_unchanged_by_a_fixture_f
     assert len(ranked) > 1 and [str(p) for p in opened(root, scratch=work / "index").meaning(SAID).places] == ranked
 
 
-@pytest.mark.action(*LISTING_KINDS)
 @pytest.mark.passes
 @READS_HERON[0]
 @REEDS
 @AVOCET
 @pytest.mark.parametrize("target", [search.CURRENT_FIXTURE, search.COMMITTED_FIXTURE])
-@pytest.mark.parametrize("kind", list(FIXTURE_FINDS))
+@pytest.mark.parametrize("kind", [pytest.param(kind, marks=pytest.mark.action(LISTING_ACTIONS[kind])) for kind in FIXTURE_FINDS])
 def test_a_search_of_the_fixture_files_finds_its_places_in_the_fixture_files_alone_whatever_its_kind(shared, durable, target, kind):
     # an operative file holds a place each of these searches would find: the word, the citation and the name defined
     assert files_of(KINDS[kind](searched(shared, durable, target))) == FIXTURE_FINDS[kind]
 
 
 @pytest.mark.action("--show-term-uses")
-@pytest.mark.passes
 @READS_HERON[0]
 @REEDS
 @AVOCET
 @pytest.mark.parametrize("target, word, paths", [
-    (search.CURRENT_FIXTURE, "avocet", [FIXTURE]),
-    (search.COMMITTED_FIXTURE, "avocet", []),
-    (search.COMMITTED_FIXTURE, "spoonbill", [FIXTURE]),
-    (search.COMMITTED_FIXTURE, "heron", [FIXTURE, FIXTURE_CODE]),
+    pytest.param(search.CURRENT_FIXTURE, "avocet", [FIXTURE], marks=pytest.mark.passes),
+    pytest.param(search.COMMITTED_FIXTURE, "avocet", [], marks=pytest.mark.reports),
+    pytest.param(search.COMMITTED_FIXTURE, "spoonbill", [FIXTURE], marks=pytest.mark.passes),
+    pytest.param(search.COMMITTED_FIXTURE, "heron", [FIXTURE, FIXTURE_CODE], marks=pytest.mark.passes),
 ], ids=["as-they-stand-a-line-not-committed", "committed-a-line-written-since", "committed-a-line-of-the-commit", "committed-a-word-operative-files-hold-too"])
 def test_a_search_of_the_fixture_files_answers_over_the_fixture_files_of_its_target(shared, durable, target, word, paths):
     assert paths_of(searched(shared, durable, target).terms(word)) == paths
 
 
-@pytest.mark.action("--show-term-uses")
-@pytest.mark.passes
 @READS_HERON[0]
 @REEDS
 @AVOCET
@@ -392,7 +383,7 @@ def test_a_result_of_the_fixture_files_names_its_target_and_the_last_commit_it_r
 
 
 @pytest.mark.action("--show-term-uses")
-@pytest.mark.passes
+@pytest.mark.reports
 @READS_HERON[0]
 @REEDS
 @AVOCET
@@ -401,8 +392,6 @@ def test_a_search_of_the_fixture_files_naming_a_commit_that_held_none_gives_no_p
     assert not r.places and r.commit == durable["before"]
 
 
-@pytest.mark.action("--show-term-uses")
-@pytest.mark.reports
 @READS_HERON[0]
 @REEDS
 @AVOCET

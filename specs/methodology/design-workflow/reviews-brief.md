@@ -13,8 +13,6 @@ Report: {report file}
 3. Write the report from specs/methodology/working-files/check-report/review-report-form-template.md, writing only the parts specs/methodology/working-files/main.md § A Check's Report § Who Writes Each Part gives the reviewer, and check them as that section has them checked before handing the report back.
 ```
 
-An audit takes no brief. Whoever starts one, the user or the builder in a design's apply, starts it as [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: an audit]`](/specs/AGENTS.md#check-roles) has it made.
-
 ## A Research Brief
 
 All research a design hands off starts with this brief, each cold agent of a share given it with its own share, as [`specs/AGENTS.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research`](/specs/AGENTS.md#research) has research shared. Like the review's brief, it holds no part of the research's task, which that section holds, and no part of its report's form, which the research report's form template holds. The builder fills its blanks from the design and adds nothing else. Beside its blanks it names what each kind of search is for and when each target is asked, each as the home it names has it, so the cold agent reads the Searches it is given. Its reading step is the adversarial reviewer's in the review's brief, the design document read whole. The brief sits in a fenced block, so no link is written into it:

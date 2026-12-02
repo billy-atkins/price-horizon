@@ -9,7 +9,7 @@
 
 **Design Version:** {the design's version as its header gave it when the check began, this field left out at 0.1.0 ([`specs/methodology/working-files/main.md § A Check's Report § The Reading and the Settlement`](/specs/methodology/working-files/main.md#the-reading-and-the-settlement))} \
 **Reads:**
-  - {a place the check read, the report of the audit run it triages among them, or `none` alone where it read nothing ([`specs/methodology/working-files/main.md § A Check's Report § The Reading and the Settlement`](/specs/methodology/working-files/main.md#the-reading-and-the-settlement))}
+  - {the report of the audit run being triaged or another place the builder read while settling it ([`specs/methodology/working-files/main.md § A Check's Report § The Reading and the Settlement`](/specs/methodology/working-files/main.md#the-reading-and-the-settlement))}
 
 ## Findings
 

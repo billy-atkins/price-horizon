@@ -258,13 +258,11 @@ def test_diagnosis_numbered_other_than_its_count_among_the_diagnoses_is_reported
 
 # @canon-spec specs/methodology/working-files/main.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
 @pytest.mark.action("--log-entry")
-@pytest.mark.passes
-@pytest.mark.reports
 @pytest.mark.parametrize("diagnosis, problems", [
-    pytest.param("ferry-diagnosis", [], marks=pytest.mark.reads("design-script-ferry.md", "ferry-diagnosis")),
+    pytest.param("ferry-diagnosis", [], marks=[pytest.mark.passes, pytest.mark.reads("design-script-ferry.md", "ferry-diagnosis")]),
     pytest.param("ferry-diagnosis-its-flaw-citing-another-finding",
      ["%s: it leaves out adversarial-review/1.md [Finding: reviewer-1-last-crossing-in-winter], a finding of its flaw set (%s)" % (DIAGNOSIS,
-         dd.DIAGNOSIS_RULE)], marks=pytest.mark.reads("design-script-log.md", "ferry-diagnosis-its-flaw-citing-another-finding")),
+         dd.DIAGNOSIS_RULE)], marks=[pytest.mark.reports, pytest.mark.reads("design-script-log.md", "ferry-diagnosis-its-flaw-citing-another-finding")]),
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-log.md", "ferry-design-drafted-its-review-logged")

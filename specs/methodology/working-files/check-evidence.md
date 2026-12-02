@@ -1,0 +1,71 @@
+## Check Evidence
+
+A record accounts for one required judgment for the revision and scope named by the report. The inventory supplies the required judgments before results are reconciled. The applied self-review carries the common records in a Check Evidence Records section. Checking and stamping the report both reconcile those records against the change-scoped obligations. A pre-apply review has its own existing evidence requirements. The builder keeps its own checks under Builder Checks. A common evidence record can be referenced from that report without duplicating the judgment.
+
+Before the reading, its coordinator records the revision, scope and required judgments in the report's Check Inventory. Each judgment identifies its governing method, the places due and each required comparison. The completed records refer to the same identifiers. An assignment across several readers keeps one inventory. The coordinator reconciles every return against it, including comparisons spanning assignments. A conflicting return or an open judgment requires further reading.
+
+For an applied self-review, the builder prepares the assignment from the changed files and the comparisons their reading methods require. For an audit, the audit script derives the initial assignment from the selected scope, source relationships and declared cases. Its coordinator adds any comparisons the reading methods require beyond those identified by the script.
+
+Before either reading starts, save its assignment beside the report. Replace the report’s final extension with `.assignment.json`. The file holds the same revision, scope and judgments as the planned inventory. Give scope membership its own judgment named `Scope membership`. Keep the assignment with the report so the checker can identify an omitted unit even when all readers omitted it from their returns.
+
+Encode the assignment and the report’s inventory under [`§ Check Evidence § Check Inventory`](#check-inventory). The audit report records completed cases under [`§ Check Evidence § Case Results`](#case-results). Keep each referenced result file beside the report through acceptance.
+
+The evidence record lists unit identifiers in Required Evidence and Examined as JSON arrays. When the method identifies no applicable units, record empty arrays and explain the scope and source used to establish that result. Any unit independently identified for that method remains due.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+**Plural Name:** Check Evidence Records \
+**Reference Key:** Judgment
+
+| Field | Unique | Required | Default Value | Values | Holds |
+|---|---|---|---|---|---|
+| Judgment | yes | yes | | text | the applicable check and unit, including any relationship across units the method requires |
+| Required By | no | yes | | text | the rule and scope that make this judgment due |
+| Required Evidence | no | yes | | text | the individual places and comparisons due for this judgment, identified from the applicable method and scope |
+| Examined | no | yes | | text | the required places actually examined and comparisons actually made, identified on the same basis, or none |
+| Result | no | yes | | "satisfied", "finding", "open" | the disposition of the required judgment |
+| Basis | no | yes | | text | the evidence supporting the judgment, or what still needs examination or decision |
+
+### Check Inventory
+
+The report’s `## Check Inventory` holds a fenced JSON object. Encode the field names in lowercase.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+**Plural Name:** Check Inventories \
+**Reference Key:** Revision, Scope
+
+| Field | Unique | Required | Default Value | Values | Holds |
+|---|---|---|---|---|---|
+| Revision | no | yes | | text | hexadecimal SHA-256 digest of the operative and fixture files in path order, including the follow-up file when the reading covers it. Each UTF-8 path and its content are preceded by their respective eight-byte big-endian lengths. UTF-8 text without a null byte uses LF endings |
+| Scope | no | yes | | text | JSON array of the selected sub-scopes or applied self-review paths, sorted by name. A specification audit started without sub-scopes includes `working-files`. A pass proving fixes takes its paths from its Reads |
+| Judgments | no | yes | | text | JSON object mapping each prescribed reading’s table name to the distinct units and comparisons it requires. Additional judgments use distinct keys |
+| Cases | no | in an audit’s independent assignment only | | text | JSON object mapping each judgment to its case identities under [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage § Audit Coverage Reconciliation`](/specs/methodology/skills/authoring-a-skill.md#audit-coverage-reconciliation) |
+
+### Case Results
+
+The audit report’s `## Case Results` holds a fenced JSON object. Its `revision` is the inventory’s revision. Its `cases` object holds one entry per case identity. Each identity is the object key. Its value holds the remaining fields in lowercase.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+**Plural Name:** Audit Case Results \
+**Reference Key:** Identity
+
+| Field | Unique | Required | Default Value | Values | Holds |
+|---|---|---|---|---|---|
+| Identity | yes | yes | | text | the runner’s `classname::name` for a script case or the declared identity for an offline eval |
+| Status | no | yes | | "passed", "failed" | completed outcome on the audited revision |
+| Evidence | no | yes | | text | filename of the case’s runner result or graded trial beside the report |
+
+For script results, set pytest’s `junit_suite_name` to the audited revision and use [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run`](/specs/methodology/skills/authoring-a-skill.md#a-run) for the JUnit XML results. For offline evals, use the JSON grades under [`§ Check Evidence § Graded Trial`](#graded-trial).
+
+### Graded Trial
+
+The trial file identifies its `revision`. Its `cases` object holds each grade under its identity, with the remaining fields in lowercase.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+**Plural Name:** Graded Trials \
+**Reference Key:** Identity
+
+| Field | Unique | Required | Default Value | Values | Holds |
+|---|---|---|---|---|---|
+| Identity | yes | yes | | text | stable identity from the offline eval declaration |
+| Status | no | yes | | "passed", "failed" | grade on the audited revision |
+| Basis | no | yes | | text | the observed evidence supporting the grade under the case’s criteria |

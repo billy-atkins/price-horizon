@@ -41,7 +41,7 @@ def test_a_rule_restated_in_one_sentence_of_a_longer_passage_is_ranked_by_that_s
 
 
 @pytest.mark.action("--show-similar-passages")
-@pytest.mark.reports
+@pytest.mark.passes
 @RESTATED
 def test_with_no_sentence_ranked_the_passage_restating_a_rule_stands_outside_the_first_twenty(fixtures, opened, work, monkeypatch):
     # the same search with no sentence ranked, the passages alone, shows the case is one the sentences decide

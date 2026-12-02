@@ -287,8 +287,6 @@ def test_taken_up_report_passes_whatever_the_files_hold_since_the_take_up(fixtur
     assert "- **Entry:** adversarial-review-1" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-every-operative-file]
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: research-covers-its-matches]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -402,21 +400,23 @@ def test_design_whose_research_searches_both_ways_is_stamped_validated(fixtures,
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-every-operative-file]
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: research-covers-its-matches]
 @pytest.mark.action("--check-design")
-@pytest.mark.reports
 @pytest.mark.parametrize("report, notes, said, rule", [
     # the Search by terms, run over the files as they stand, gives the notes naming the quay
     pytest.param("research-taken-up-searching-both-ways", "walkers-notes",
      "Search ferry-times-by-terms of %s gives `docs/notes.md`, which no binding research report's Read Assessment's Area covers" % RESEARCH,
-         "research-covers-its-matches", marks=[pytest.mark.reads("design-script-pages.md", "walkers-notes"),
+         "research-covers-its-matches", marks=[pytest.mark.reports("--check-design", "research-covers-its-matches"),
+         pytest.mark.reads("design-script-pages.md", "walkers-notes"),
          pytest.mark.reads("design-script-searched.md", "research-taken-up-searching-both-ways")]),
     pytest.param("research-searching-both-ways-narrowed-to-the-guide", "notes-citing-nothing",
      "the Searches by terms naming the goal %s were narrowed to paths that together leave out" % GOAL,
-         "goals-searched-over-every-operative-file", marks=[pytest.mark.reads("design-script-pages.md", "notes-citing-nothing"),
+         "goals-searched-over-every-operative-file", marks=[pytest.mark.reports("--check-design", "goals-searched-over-every-operative-file"),
+         pytest.mark.reads("design-script-pages.md", "notes-citing-nothing"),
          pytest.mark.reads("design-script-searched.md", "research-searching-both-ways-narrowed-to-the-guide")]),
     # the goal's Search by meaning was not asked over every operative file, so the notes were never ranked
     pytest.param("research-searching-both-ways-its-meaning-narrowed-to-the-guide", "notes-citing-nothing",
      "the Searches by meaning naming the goal %s were narrowed to paths that together leave out" % GOAL,
-         "goals-searched-over-every-operative-file", marks=[pytest.mark.reads("design-script-pages.md", "notes-citing-nothing"),
+         "goals-searched-over-every-operative-file", marks=[pytest.mark.reports("--check-design", "goals-searched-over-every-operative-file"),
+         pytest.mark.reads("design-script-pages.md", "notes-citing-nothing"),
          pytest.mark.reads("design-script-searched.md", "research-searching-both-ways-its-meaning-narrowed-to-the-guide")]),
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -487,12 +487,11 @@ def test_tactical_fix_changing_each_place_its_search_of_the_design_found_passes(
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: searches-cover-their-matches]
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
 @pytest.mark.action("--check-settled-report")
-@pytest.mark.reports
 @pytest.mark.parametrize("report, said", [
-    pytest.param(report, said, marks=pytest.mark.reads("design-script-searched.md", report))
-    for report, said in [
-        ("review-taken-up-its-tactical-fix-changing-the-step-alone", "Cause times-by-season's tactical fix leaves out `%s § Design Plan Steps [Name: section-gives-the-first-and-last-crossing]`, a place its Search found" % DESIGN),
-        ("review-taken-up-its-tactical-fix-naming-a-search-of-the-design-placing-none", "Search first-crossing-named gives `%s § Design Plan Steps [Name: section-gives-the-first-and-last-crossing]`, which its Places do not cover" % DESIGN),
+    pytest.param(report, said, marks=[pytest.mark.reports("--check-settled-report", rule), pytest.mark.reads("design-script-searched.md", report)])
+    for report, said, rule in [
+        ("review-taken-up-its-tactical-fix-changing-the-step-alone", "Cause times-by-season's tactical fix leaves out `%s § Design Plan Steps [Name: section-gives-the-first-and-last-crossing]`, a place its Search found" % DESIGN, "tactical-fixes-cover-their-searches"),
+        ("review-taken-up-its-tactical-fix-naming-a-search-of-the-design-placing-none", "Search first-crossing-named gives `%s § Design Plan Steps [Name: section-gives-the-first-and-last-crossing]`, which its Places do not cover" % DESIGN, "searches-cover-their-matches"),
     ]
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -555,7 +554,7 @@ def test_tactical_fix_over_applied_work_leaving_the_fixture_files_out_is_reporte
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: cold-parts-kept]
-@pytest.mark.action("--check-settled-report", "--log-entry")
+@pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -566,6 +565,17 @@ def test_builder_adds_the_searches_part_to_a_review_whose_reviewer_made_none(fix
     assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 0
     out = capsys.readouterr().out
     assert "== check-settled-report %s\n0 problems" % REVIEW in out and "cold agent" not in out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: cold-parts-kept]
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "walkers-notes")
+@pytest.mark.reads("design-script-searched.md", "review-taken-up-making-no-search-its-builder-adding-a-search-of-the-design")
+def test_round_entry_accepts_the_builders_search_added_after_handback(fixtures, work, monkeypatch, capsys):
+    root = tactical(work, fixtures, "review-taken-up-making-no-search-its-builder-adding-a-search-of-the-design")
     assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
     assert acted(monkeypatch, root, dd.log_entry, REVIEWED) == 0
     assert "- **Entry:** adversarial-review-1" in capsys.readouterr().out

@@ -401,7 +401,7 @@
       ```
 
   - **Fixture:** starter-with-name \
-    **Holds:** a standalone starter teaching file eliciting the finding "missing Name" \
+    **Holds:** a feeding example introduced by its purpose and expected behavior \
     **Snippet:**
 
       ```markdown
@@ -425,7 +425,7 @@
       ```
 
   - **Fixture:** starter-with-purpose \
-    **Holds:** a standalone starter teaching file eliciting the finding "missing Purpose" \
+    **Holds:** a feeding example introduced by its name and expected behavior \
     **Snippet:**
 
       ```markdown
@@ -449,7 +449,7 @@
       ```
 
   - **Fixture:** starter-with-warning \
-    **Holds:** a standalone starter teaching file eliciting the finding "missing Warning Sign" \
+    **Holds:** a feeding example and a water-only example whose introduction lists its name, purpose, expected behavior and consequence \
     **Snippet:**
 
       ```markdown
@@ -488,7 +488,7 @@
       ```
 
   - **Fixture:** starter-with-fence-first \
-    **Holds:** a standalone starter teaching file eliciting the finding "expected one Example Introductions section first" \
+    **Holds:** a fenced introduction heading before the feeding example's introduction \
     **Snippet:**
 
       ~~~markdown
@@ -517,7 +517,7 @@
       ~~~
 
   - **Fixture:** starter-with-no-heading \
-    **Holds:** a standalone starter teaching file eliciting the finding "no dedicated example section" \
+    **Holds:** a Starter section containing one sentence about a loaf rising \
     **Snippet:**
 
       ```markdown
@@ -529,7 +529,7 @@
       ```
 
   - **Fixture:** starter-with-file-heading \
-    **Holds:** a standalone starter teaching file eliciting the finding "expected a containing topic" \
+    **Holds:** a feeding example directly under the Bread heading \
     **Snippet:**
 
       ```markdown
@@ -552,7 +552,7 @@
       ```
 
   - **Fixture:** starter-with-two-records \
-    **Holds:** a standalone starter teaching file eliciting the finding "expected exactly one introduction record" \
+    **Holds:** a feeding example whose introduction names two records \
     **Snippet:**
 
       ```markdown

@@ -4,7 +4,7 @@ import tempfile
 
 import pytest
 
-from audit_set import messages, scope, spec_checks
+from audit_set import scope, spec_checks
 
 WORKING_FILES = "specs/methodology/working-files/main.md"
 
@@ -40,4 +40,5 @@ def test_each_working_file_ignored_passes(fixtures, ignore):
 ])
 def test_a_working_file_left_unignored_is_reported(fixtures, table, ignore, message):
     placed = {table: WORKING_FILES, ignore: ".gitignore"}
-    assert messages(spec_checks.ignored_findings(scope(fixtures, placed))) == [message]
+    findings = spec_checks.ignored_findings(scope(fixtures, placed))
+    assert [(rule, detail) for rule, _, _, detail in findings] == [(WORKING_FILES + " § The Working Files", message)]
