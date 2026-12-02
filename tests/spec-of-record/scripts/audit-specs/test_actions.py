@@ -76,7 +76,11 @@ def test_checking_a_project_reports_each_finding_under_its_rule(fixtures, work, 
     "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
     "project-spec-style-index", "project-specs-index", "project-verify-skill", "project-working-files", "project-working-files-index")
 def test_listing_candidates_in_a_project_holding_none_lists_no_place(fixtures, work, capsys):
-    assert run(entry_script().list_candidates, harbor(work, fixtures), detail=True) == 0
+    root = harbor(work, fixtures)
+    project_skill = root / ".ai/skills/port-operations/SKILL.md"
+    project_skill.parent.mkdir()
+    project_skill.write_bytes((root / ".ai/skills/audit-specs/SKILL.md").read_bytes())
+    assert run(entry_script().list_candidates, root, detail=True) == 0
     assert [line for line in capsys.readouterr().out.split("\n") if line.startswith("  ")] == []
 
 
@@ -109,6 +113,20 @@ def test_listing_candidates_lists_a_count_and_a_direction_where_they_stand(fixtu
     numbers = out.split("Candidates for the Ordinals and counts audit: numbers")[1].split("\nCandidates")[0]
     direction = out.split("text pointed at by direction")[1].split("\nCandidates")[0]
     assert "specs/moorings.md:3" in numbers and "specs/moorings.md:3" in direction
+
+
+@pytest.mark.action("--list-candidates")
+@pytest.mark.reports
+def test_candidate_command_reports_the_passage_supplied_by_search(work, monkeypatch, capsys):
+    import search
+
+    def found(root):
+        assert root == work
+        return [("Markup candidates", [("specs/harbor.md", 17, "markup", "Harbor schedule")], False)]
+
+    monkeypatch.setattr(search, "candidate_groups", found)
+    assert run(entry_script().list_candidates, work, detail=True) == 0
+    assert "specs/harbor.md:17  [markup]\n    Harbor schedule" in capsys.readouterr().out
 
 
 @pytest.mark.action("--check-layout")
@@ -181,12 +199,52 @@ def test_the_entry_script_takes_a_flag_reaches_its_action_and_exits_as_it_says(f
     assert done.returncode == 1 and "heading carries an ordinal: 1. Swinging Moorings" in done.stdout
 
 
-@pytest.mark.action("--check-scope")
-@pytest.mark.reports
 @pytest.mark.parametrize("given, said", [
     ([], "usage: audit-specs.py"),
-    (["--check-scope", "--root", "elsewhere"], "holds no specs/ directory"),
+    pytest.param(["--check-scope", "--root", "elsewhere"], "holds no specs/ directory",
+                 marks=[pytest.mark.action("--check-scope"), pytest.mark.reports]),
 ])
 def test_the_entry_script_refuses_a_run_it_cannot_make(work, given, said):
     done = subprocess.run([sys.executable, "-B", str(ENTRY)] + given, capture_output=True, text=True, encoding="utf-8", cwd=work, **spec_text.background_worker())
     assert done.returncode == 2 and said in done.stderr
+
+
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-reports.md", "ferry-eval-case")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-reading-catalog")
+def test_preparing_the_assignment_collects_declared_cases(work, fixtures):
+    import json
+
+    root = project(work, fixtures, {"ferry-eval-case": "tests/spec-of-record/evals/ferry-time.json",
+                                    "ferry-reading-catalog": "specs/methodology/semantic-check-methods/main.md"})
+    report = root / "results/report.md"
+    assert entry_script().prepare_assignment(argparse.Namespace(sub_scope=["documentation"]), root, every_path, report) == 0
+    assignment = json.loads(report.with_suffix(".assignment.json").read_text(encoding="utf-8"))
+    assert assignment["scope"] == ["documentation"]
+    assert assignment["cases"]["schedule"] == ["ferry-time"]
+    assert not report.exists()
+
+
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.reports
+def test_preparing_an_assignment_preserves_the_original(work):
+    report = work / "audit.md"
+    assignment = report.with_suffix(".assignment.json")
+    assignment.write_text("original assignment", encoding="utf-8")
+    assert entry_script().prepare_assignment(argparse.Namespace(sub_scope=["skills"]), work, every_path, report) == 1
+    assert assignment.read_text(encoding="utf-8") == "original assignment"
+
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.reports
+@pytest.mark.reads("audit-case-evidence.md", "ferry-reading-catalog")
+@pytest.mark.reads("design-script-test-sets.md", "guide-set-tests")
+def test_script_cases_cannot_disappear_with_the_pytest_settings(work, fixtures, capsys):
+    root = project(work, fixtures, {
+        "ferry-reading-catalog": "specs/methodology/semantic-check-methods/main.md",
+        "guide-set-tests": "tests/spec-of-record/scripts/guide/test_guide.py",
+    })
+    report = root / "results/audit.md"
+    assert entry_script().prepare_assignment(argparse.Namespace(sub_scope=["skills"]), root, every_path, report) == 1
+    assert "cannot collect script tests without tests/spec-of-record/pytest.ini" in capsys.readouterr().out
+    assert not report.with_suffix(".assignment.json").exists()

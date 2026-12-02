@@ -25,16 +25,16 @@ def test_blocks_of_fields_in_form_pass(fixtures):
 # @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
 # @canon-spec specs/methodology/spec-style/markdown.md § Markdown
 @pytest.mark.action("--check-scope")
-@pytest.mark.reports
+@pytest.mark.reports("--check-scope", 'specs/methodology/modeling-constructs.md § Fields', 'specs/methodology/spec-style/markdown.md § Markdown')
 @pytest.mark.parametrize("key, found", [
-    pytest.param(key, found, marks=pytest.mark.reads("audit-block-fields.md", key))
-    for key, found in [
-        ("block-field-line-without-backslash", [(3, FOLLOWED)]),
-        ("block-field-line-with-two-spaces-before-backslash", [(3, FOLLOWED)]),
-        ("block-field-last-line-with-backslash", [(4, LAST)]),
-        ("block-field-list-indented-four-spaces", [(5, LIST), (6, LIST)]),
-        ("block-field-nested-line-without-backslash", [(5, FOLLOWED)]),
-        ("block-field-in-markdown-block-without-backslash", [(6, FOLLOWED)]),
+    pytest.param(key, found, marks=[*checks, pytest.mark.reads("audit-block-fields.md", key)])
+    for key, found, checks in [
+        ("block-field-line-without-backslash", [(3, FOLLOWED)], ()),
+        ("block-field-line-with-two-spaces-before-backslash", [(3, FOLLOWED)], ()),
+        ("block-field-last-line-with-backslash", [(4, LAST)], ()),
+        ("block-field-list-indented-four-spaces", [(5, LIST), (6, LIST)], ()),
+        ("block-field-nested-line-without-backslash", [(5, FOLLOWED)], (pytest.mark.reports('specs/methodology/modeling-constructs.md § Fields § A Nested Construct'),)),
+        ("block-field-in-markdown-block-without-backslash", [(6, FOLLOWED)], ()),
     ]
 ])
 def test_a_block_of_fields_out_of_its_form_is_reported(fixtures, key, found):

@@ -49,7 +49,7 @@ def projects(shared, fixtures):
 def answered(opened, root, scratch, **given):
     """-> the places a search of a target gives for a word and for the citers of a section."""
     s = opened(root, scratch=scratch, **given)
-    return [str(p) for p in s.terms("heron").places] + [str(p) for p in s.citers(SECTION).places]
+    return ([str(p) for p in s.terms("heron").places], [str(p) for p in s.citers(SECTION).places])
 
 
 @pytest.fixture
@@ -67,14 +67,17 @@ def test_the_case_a_project_is_in_is_told_from_its_files(projects, name, case):
 
 
 @pytest.mark.action("--show-term-uses", "--show-citers")
-@pytest.mark.passes
-@pytest.mark.parametrize("target, count", [("current", 3), ("working", 4), ("committed", 3)])
-def test_with_git_at_hand_each_target_answers_over_the_project_under_git(under_git, target, count):
-    assert len(under_git[target]) == count
+@pytest.mark.passes("--show-term-uses")
+@pytest.mark.parametrize("target, counts", [
+    pytest.param("current", (3, 0), marks=pytest.mark.reports("--show-citers")),
+    pytest.param("working", (2, 2), marks=pytest.mark.passes("--show-citers")),
+    pytest.param("committed", (3, 0), marks=pytest.mark.reports("--show-citers")),
+])
+def test_with_git_at_hand_each_target_answers_over_the_project_under_git(under_git, target, counts):
+    terms, citers = under_git[target]
+    assert (len(terms), len(citers)) == counts
 
 
-@pytest.mark.action("--show-term-uses", "--show-citers")
-@pytest.mark.reports
 @pytest.mark.parametrize("name, hidden, said, unsaid", [
     pytest.param("unreadable", False, ["git answered with a failure", "`git rev-parse --verify HEAD^{commit}`", "git answered: fatal:"], None,
         marks=pytest.mark.reads("search-heron-project.md", "head-git-cannot-read")),
@@ -97,8 +100,9 @@ def test_a_search_of_the_committed_files_stops_saying_which_case_it_is_in_and_wr
 
 
 @pytest.mark.action("--show-term-uses", "--show-citers")
-@pytest.mark.passes
-@pytest.mark.parametrize("target", ["current", "working"])
+@pytest.mark.passes("--show-term-uses")
+@pytest.mark.parametrize("target", [pytest.param("current", marks=pytest.mark.reports("--show-citers")),
+                                  pytest.param("working", marks=pytest.mark.passes("--show-citers"))])
 @pytest.mark.parametrize("name, hidden", [pytest.param("unreadable", False, marks=pytest.mark.reads("search-heron-project.md",
     "head-git-cannot-read")), ("under-none", False), ("under-git", True), pytest.param("spoiled", False,
     marks=pytest.mark.reads("search-commits.md", "spoiled-git-object"))],

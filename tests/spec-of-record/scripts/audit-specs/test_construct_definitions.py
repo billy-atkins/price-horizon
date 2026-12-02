@@ -233,12 +233,13 @@ def test_a_decision_tables_why_annotation_before_another_is_reported(fixtures):
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
 @pytest.mark.action("--check-scope")
-@pytest.mark.passes
+@pytest.mark.passes("--check-scope", "specs/methodology/" + TABULAR)
 @pytest.mark.parametrize("key, path", [
-    pytest.param(key, path, marks=pytest.mark.reads("audit-constructs-definitions.md", key))
-    for key, path in [
-        ("allotment-rules-with-a-why-column", ALLOTMENTS),
-        ("bed-season-with-a-why-column-transitions", BEDS),
+    pytest.param(key, path, marks=[pytest.mark.passes("specs/methodology/" + construct),
+                 pytest.mark.reads("audit-constructs-definitions.md", key)])
+    for key, path, construct in [
+        ("allotment-rules-with-a-why-column", ALLOTMENTS, CONSTRAINT),
+        ("bed-season-with-a-why-column-transitions", BEDS, STATE_MACHINE),
     ]
 ])
 def test_a_why_column_closing_a_constraints_or_a_transitions_table_a_cell_blank_passes(fixtures, key, path):
@@ -260,9 +261,9 @@ def test_a_constraint_closing_with_a_why_column_has_its_rules_read(fixtures):
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
 @pytest.mark.action("--check-scope")
-@pytest.mark.reports
 @pytest.mark.parametrize("key, path, finding", [
-    pytest.param(key, path, finding, marks=pytest.mark.reads("audit-constructs-definitions.md", key))
+    pytest.param(key, path, finding, marks=[pytest.mark.reports("--check-scope", "specs/methodology/" + finding[0]),
+                 pytest.mark.reads("audit-constructs-definitions.md", key)])
     for key, path, finding in [
         ("allotment-rules-with-a-why-column-before-another", ALLOTMENTS, (TABULAR, 26, "a Constraint's table gives Why, a column its form does not take")),
         ("bed-season-with-why-columns", BEDS, (STATE_MACHINE, 26, "a Trigger Classes table gives Why, a column its form does not take")),

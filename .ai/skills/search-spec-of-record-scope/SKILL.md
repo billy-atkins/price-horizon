@@ -13,6 +13,8 @@ The search's code is `.ai/skills/lib/search.py`, shared code. One process serves
 
 ## Workflow
 
+The Python search library also supplies the candidates used by the reading methods. `candidate_groups` returns grouped specification candidates for the supplied tree. `list_candidates` returns implementation candidates for that tree. `construct_candidates` searches the texts supplied by the construct reader, including a proposed revision. The audit commands format these results for their selected scope.
+
 **Choose the kind of search.** The kinds of search, each an action of the script:
 
 **Reference Key:** Kind \

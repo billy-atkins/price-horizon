@@ -1414,6 +1414,567 @@ def listed(tree, root, kind=spec_text.OPERATIVE):
     return sorted(rel for rel in out if spec_text.durable_kind(rel) == kind)
 
 
+# Candidate searches for the reading methods, over the supplied revision.
+
+def candidate_tree(root):
+    """Read one operative search target for the candidate queries, retaining the caller's revision."""
+    return spec_text.FileTree({path: (root / path).read_bytes() for path in listed(root, root)})
+
+
+# @canon-spec specs/methodology/semantic-check-methods/where-a-rule-lives.md § Where a Rule Lives
+def rule_comparison_units(root, sources, changed=None):
+    """Each passage can state a rule whose other home is outside the reader's assigned file."""
+    units = set(sources)
+    for path in sorted(sources):
+        source = root / path
+        if not source.is_file():
+            continue
+        lines = reading.lines(spec_text.read(source))
+        prose = [(line.number, line.text.strip() if line.stands_in in (reading.TEXT, reading.TABLE) else "")
+                 for line in lines]
+        for passage in paragraphs(prose):
+            first, last = passage[0][0], passage[-1][0]
+            if changed is None or path not in changed or any(first <= n <= last for n in changed[path]):
+                units.add(f"{path}:{first}-{last} -> rule statements across the scope and their governing homes")
+    return units
+
+
+# @canon-spec specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Reading Units
+def skill_form_units(root, sources, files, full_run):
+    """The registered skills, their governing declarations, and the sections that own check records."""
+    governed = {p for p in sources if p.startswith((".ai/skills/", spec_text.TESTS + "/"))}
+    homes = {"specs/methodology/skills/registered-skills.md", "specs/methodology/skills/authoring-a-skill.md",
+             "specs/methodology/design-workflow/order-of-a-designs-work.md", "specs/AGENTS.md"}
+    governed.update(p for p in homes if (full_run or p in files) and (root / p).is_file())
+    # The method reads the workflow states and roles alongside the check records they name.
+    candidates = {p.relative_to(root).as_posix() for p in spec_text.md_files(root)} if full_run else files
+    for path in candidates:
+        if not path.endswith(".md") or not (root / path).is_file():
+            continue
+        text = spec_text.read(root / path)
+        for title in spec_text.sections(text):
+            owner, _, name = title.rpartition(" § ")
+            if name in ("Script Checks", "Semantic Checks"):
+                governed.add(path + (" § " + owner if owner else ""))
+            elif path in homes and name in ("Check Roles", "The Order of a Design's Work"):
+                governed.add(path + " § " + title)
+        if path in homes and ("**Table Name:** States" in text or "## Check Roles" in text):
+            rows = markdown_lines(text)
+            for title, key, _, _ in markdown_parts([r[0] for r in rows], [r[1] for r in rows], markdown_headings(rows)):
+                if key.startswith("States.State: ") or (title.endswith("Check Roles") and key.startswith("Check: ")):
+                    governed.add(path + " § " + title + " [" + key + "]")
+    return governed
+
+
+# @canon-spec specs/methodology/semantic-check-methods/counterpart-currency.md § Counterpart Currency
+def counterpart_reading_units(root, sources):
+    """Follow declared product pairings and citations back from the technical side, including unpaired files."""
+    product, technical = code_checks.SPECS
+    selected = {p for p in sources if p.startswith((product, technical)) and p.endswith(".md")}
+    units = set(selected)
+    for base in (product, technical):
+        candidates = set(spec_text.indexed(root, base.rstrip("/")))
+        candidates.update(root / path for path in selected if path.startswith(base) and (root / path).is_file())
+        for file in candidates:
+            path = file.relative_to(root).as_posix()
+            rows = markdown_lines(spec_text.read(file))
+            for _, _, form, fenced, _, dest, _, _ in markdown_citations(rows, markdown_headings(rows)):
+                if not dest or fenced:
+                    continue
+                if (base == product and form == "label" and dest.startswith(technical)) or (base == technical and dest.startswith(product)):
+                    if path in selected or dest in selected:
+                        units.add(path + " -> " + dest)
+    return units
+
+
+# @canon-spec specs/methodology/semantic-check-methods/code-against-its-specs.md § The Code Against Its Specs
+# @canon-spec specs/methodology/semantic-check-methods/technical-overview-against-the-code.md § The Technical Overview Against the Code
+def code_reading_units(root, sources, full_run):
+    """Associate each annotation and overview with the code to examine, retaining files without annotations."""
+    marks = set()
+    for path in sources:
+        for line, body in code_checks.annotations(root / path):
+            match = code_checks.FORM.match(body)
+            if match:
+                marks.add(f"{path}:{line} -> {match[1]}")
+    governed = sources | marks
+    if full_run:
+        for path, _, reason in list_candidates(root):
+            if reason.startswith("a section no annotation cites: "):
+                governed.add(path + " " + reason.removeprefix("a section no annotation cites: "))
+    overview = "specs/application/technical/architecture.md"
+    overview_units = {overview + " -> " + path for path in sources} if (root / overview).is_file() else set()
+    return {"Annotations": sources | marks, "Governed code and wiring": governed,
+            "Tests": sources | marks, "The technical overview's account of the code": overview_units}
+
+
+# @canon-spec specs/methodology/semantic-check-methods/placement.md § Placement
+def placement_reading_units(root, sources):
+    """Compare affected spec directories with their index and each governed file they contain."""
+    paths = {p.relative_to(root).as_posix() for p in spec_text.md_files(root)
+             if p.relative_to(root).as_posix().startswith("specs/")}
+    directories = {Path(path).parent for path in sources if path.startswith("specs/")}
+    return {f"{directory.as_posix()}/ -> {path}" for path in paths
+            if (directory := Path(path).parent) in directories}
+
+
+# @canon-spec specs/methodology/semantic-check-methods/directory-summary-currency.md § Directory Summary Currency
+def summary_reading_units(root, sources):
+    """Each index row with its immediate source, and each affected overview with the files it describes."""
+    import record_types
+    spec_files = {p.relative_to(root).as_posix() for p in spec_text.md_files(root)
+                  if p.relative_to(root).as_posix().startswith("specs/")}
+    units = set()
+    for path in sorted(spec_files):
+        folder = Path(path).parent
+        if path.endswith("/architecture.md"):
+            if path == "specs/methodology/architecture.md":
+                for skill in spec_text.skill_dirs(root):
+                    directory = root / ".ai/skills" / skill
+                    if directory.is_dir():
+                        for source in under(directory, root):
+                            if spec_text.durable_kind(source) == spec_text.OPERATIVE and (source in sources or path in sources):
+                                units.add(path + " -> " + source)
+            for source in spec_files:
+                if source != path and Path(source).is_relative_to(folder) and (source in sources or path in sources):
+                    units.add(path + " -> " + source)
+        if not path.endswith("/index.md"):
+            continue
+        for tables in record_types.basic_tables(spec_text.read(root / path)).values():
+            for table in tables:
+                for _, cells in table["rows"]:
+                    label = re.fullmatch(r"`([^`]+)`", cells[0].strip())
+                    if not label:
+                        continue
+                    name = label[1]
+                    source = (folder / name / "index.md" if name.endswith("/") else folder / name).as_posix()
+                    if path in sources or source in sources:
+                        units.add(path + " -> " + source)
+    return units
+
+
+# @canon-spec specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency
+def diagram_reading_units(root, sources):
+    """A real diagram with its host and each source citation, excluding fenced examples in fixtures."""
+    import record_types
+    units = set()
+    for file in spec_text.md_files(root):
+        path = file.relative_to(root).as_posix()
+        if not path.startswith("specs/") and not path.startswith(".ai/skills/"):
+            continue
+        text = spec_text.read(file)
+        blocks = [block for block in reading.blocks(text) if block.word == "mermaid"]
+        if not blocks:
+            continue
+        sections = spec_text.sections(text)
+        lines = text.splitlines()
+        for block in blocks:
+            owner = max(((start, end, title) for title, (start, end) in sections.items()
+                         if start < block.opens - 1 < end), default=None)
+            if not owner:
+                if path in sources:
+                    units.add(f"{path}:{block.opens}")
+                continue
+            start, end, title = owner
+            diagram = path + " § " + title
+            captions = next((idx for idx in range(block.closes, min(end, len(lines)))
+                             if lines[idx].startswith("**Caption:**")), None) if block.closed else None
+            fields = record_types.read_block(lines, captions, 0, min(end, len(lines)))[0] if captions is not None else []
+            source_field = next((f for f in fields if f["key"] == "Sources"), None)
+            citations = re.findall(r"`([^`]+)`", str(record_types.value_of(source_field))) if source_field else []
+            if path in sources or any(c.split(" § ")[0] in sources for c in citations):
+                units.add(diagram)
+                for citation in citations:
+                    destination = path + " " + citation if citation.startswith("§") else citation
+                    units.add(diagram + " -> " + destination)
+    return units
+
+
+def construct_candidates(files, sections, strip_fences):
+    """-> [(path, line, pattern, context)] for the Construct choice and form audit: a State
+    Machine an exclusive choice's guard of which compares a fact with another or is in another of FEEL's forms, a
+    Decision Table a cell of which tests against
+    a fact, a Decision Table whose cells do not settle that every case is matched, a table shaped as a construct's
+    with no declaration, an Algorithm's step that may fold a comparison, an Enforced By that may
+    say nothing enforces its rule, and a Decision Table condition whose kinds only its table names. `files` holds
+    (path, body) pairs."""
+    from constructs import (
+        ANY_ORDER, CITATION, COMPARISON_OPENING, COMPARISON_WORDS, LEADS, LEFT_OPEN, ROUNDING_MODES,
+        SEPARATOR_MARK, _against_a_fact, _cells, _choice_against_a_fact, _for_each, _form_of, _keyed,
+        _kinds_named_only_here, _settled, checked_facts, declarations, fact_records
+    )
+    out = []
+    for r, body in files:
+        live = strip_fences(body)
+        declared = set()
+        secs = sections(body)
+        facts = checked_facts(fact_records(live, secs))
+        for line, name, fields, tables, lineage in declarations(live, secs):
+            declared |= {t["line"] for t in tables}
+            if name == "State Machine" and len(tables) == 2 and _choice_against_a_fact(tables[1]):
+                out.append((r, line, "an exclusive choice testing against a fact or in another of FEEL's forms",
+                            f"§ {lineage}: whether two of its guards can hold at once is read"))
+            if dict((k, v) for _, k, v in fields).get("Extends", "none") != "none":
+                out.append((r, line, "a construct extending another",
+                            f"§ {lineage}: whether its tables hold only what its base lacks, and the two read as one are what its construct's section checks for, is read"))
+            if name == "Decision Table" and tables and _against_a_fact(fields, tables[0]):
+                out.append((r, line, "cells testing against a fact or in another of FEEL's forms",
+                            f"§ {lineage}: which rows a case reaches, and whether every case matches one, is read"))
+            elif name == "Decision Table" and tables and not _settled(fields, tables[0], facts):
+                out.append((r, line, "coverage the cells do not settle",
+                            f"§ {lineage}: whether every case matches a row is read"))
+            if name == "Decision Table" and tables:
+                for h in _kinds_named_only_here(fields, tables[0], facts):
+                    out.append((r, line, "a condition whose kinds only its table names",
+                                f"§ {lineage}: whether the values of {h} hold every kind of case is read, or it is written as the questions defining its kinds"))
+            # wording a script cannot judge, listed for the reading audit to read: a step that is no comparison
+            # holding a comparison's words, its separator aside, which the Algorithm's check reports
+            # an Algorithm's or a DAG's Runs When in words beside its citations: an occurrence the reading audit reads
+            if name in ("Algorithm", "DAG") and tables:
+                runs_when = dict((k, v) for _, k, v in fields).get("Runs When", "")
+                if re.sub(r'\band\b', "", CITATION.sub("", runs_when)).strip(" ,;."):
+                    out.append((r, line, f"{'an Algorithm' if name == 'Algorithm' else 'a DAG'} run on an occurrence in words",
+                                f"§ {lineage}: whether something runs it on that occurrence, and for a job's run what a missed and a late run do, is read"))
+            if name == "Algorithm" and tables:
+                mode = dict((k, v) for _, k, v in fields).get("Rounding Mode")
+                if mode and mode not in ROUNDING_MODES and mode not in facts:
+                    out.append((r, line, "a Rounding Mode naming a fact known by name alone",
+                                f"§ {lineage}: whether {mode}'s Values hold only the modes, the file holding no record of it, is read"))
+                for ln, row in tables[0]["rows"]:
+                    loop = _for_each(_form_of(row[1]).strip().rstrip("."))
+                    if loop and loop["order"] in (ANY_ORDER, LEFT_OPEN):
+                        out.append((r, ln, f"a loop {loop['order']}", f"§ {lineage}: whether its order changes what it gives, and a Constraint recording it where it does, is read"))
+                    text = _form_of(row[1])
+                    if not text.startswith(COMPARISON_OPENING) and SEPARATOR_MARK not in text \
+                            and COMPARISON_WORDS.search(text) and not text.startswith(("Set ", "Run ", "For each ")):
+                        out.append((r, ln, "a comparison a step may fold", f"§ {lineage}: {row[1][:100]}"))
+        lines = live.split("\n")
+        for i, l in enumerate(lines):
+            if l.startswith("|") and (i == 0 or not lines[i - 1].startswith("|")) and i + 1 not in declared:
+                header = tuple(_cells(l))
+                rows = []
+                for nxt in lines[i + 2:]:
+                    if not nxt.startswith("|"):
+                        break
+                    rows.append(_cells(nxt))
+                # a construct's form shows its tables with placeholder rows, and declares none
+                template = any("..." in row for row in rows)
+                lead = tuple(_keyed(list(header[1:] if header[:1] == ("Name",) else header)))
+                if not template and any(lead[:len(k)] == k for k in LEADS):
+                    out.append((r, i + 1, "a construct's table with no declaration", l.strip()[:120]))
+    return out
+
+
+def list_candidates(root):
+    from code_checks import FORM, SPECS, STACK, annotations, code_files, code_roots, indexed, lineages
+    root = candidate_tree(root)
+    stack = code_roots(root)
+    if stack is None:
+        return [("stack.md", 0, "no stack file naming a code root: " + STACK)]
+    cited, out = set(), []
+    for f, rel in code_files(root, *stack):
+        marks = [FORM.match(line) for _, line in annotations(f)]
+        marks = [m.group(1) for m in marks if m]
+        if not marks:
+            out.append((rel, 0, "a file citing no spec: wiring, or governed code missing its annotations"))
+        cited.update(marks)
+    whole = {c for c in cited if " § " not in c}
+    for base in SPECS:
+        for spec in sorted(indexed(root, base.rstrip("/"))):
+            rel = spec.relative_to(root).as_posix()
+            if spec.name == "index.md" or rel in whole:
+                continue
+            own = [c.split(" § ", 1)[1] for c in cited if c.startswith(rel + " § ")]
+            for lin in sorted(lineages(spec.read_text(encoding="utf-8"))):
+                # a section is covered by its own citation, or by one of the section it sits under
+                # or of one beneath it; a Test Scenarios section, which a test cites, only by its own
+                if lin in own:
+                    continue
+                if not lin.endswith("Test Scenarios") and any(lin.startswith(c + " § ") or c.startswith(lin + " § ") for c in own):
+                    continue
+                out.append((rel, 0, "a section no annotation cites: § " + lin))
+    return out
+
+
+def citation_candidates(root):
+    """-> (path, line, kind, context) for each sentence carrying more than one citation, and each
+    citation inside its clause, in every Markdown file in scope, the skills among them, where
+    the rule of writing a citation reaches."""
+    from spec_checks import CITATION_SPAN, inside_clause, md_files, prose_sentences, read
+    out = []
+    for f in md_files(root):
+        rel = f.relative_to(root).as_posix()
+        for n, s, _ in prose_sentences(read(f)):
+            if len(CITATION_SPAN.findall(s)) > 1:
+                out.append((rel, n, "more than one citation in a sentence", s.strip()))
+            if any(inside_clause(s[:m.start()], s[m.end():]) for m in CITATION_SPAN.finditer(s)):
+                out.append((rel, n, "a citation inside its clause", s.strip()))
+    return out
+
+
+def voice_candidates(root):
+    """-> list of (path, line, kind, context) for each word and construction Clear Prose has a
+    reader test in a sentence of prose, tables and headings aside, each paragraph whose rhythm or
+    semicolons a reader tests, each sentence carrying more than one citation, and each citation inside
+    its clause. Places to read, never findings."""
+    from spec_checks import (
+        CLEAR_PROSE_FILE, LONG_ONLY, LONG_SENTENCE_WORDS, RHYTHM_MEAN, RHYTHM_SENTENCES, RHYTHM_SHORT,
+        SENTENCE_PATTERNS, code_masked, paragraphs, prose_sentences, read, voice_files, voice_terms,
+        words_of
+    )
+    out, terms = [], voice_terms(root)
+    if terms is None:
+        out.append((CLEAR_PROSE_FILE, 0, "missing table", "no Clear Prose tables of words to read the prose against"))
+    for f in voice_files(root):
+        rel, text = f.relative_to(root).as_posix(), read(f)
+        for n, s, masked in prose_sentences(text):
+            long = len(words_of(code_masked(s))) > LONG_SENTENCE_WORDS
+            for m in terms.finditer(masked) if terms else ():
+                out.append((rel, n, f"a word kept only for its value: {m.group(1).lower()}", s.strip()))
+            for kind, pattern in SENTENCE_PATTERNS:
+                if (long or kind not in LONG_ONLY) and pattern.search(masked):
+                    out.append((rel, n, kind, s.strip()))
+        for n, lengths, semicolons in paragraphs(text):
+            if len(lengths) >= RHYTHM_SENTENCES:
+                shape = f"{len(lengths)} sentences, {round(sum(lengths) / len(lengths))} words on average, the shortest {min(lengths)}"
+                if sum(lengths) / len(lengths) > RHYTHM_MEAN:
+                    out.append((rel, n, "a paragraph whose sentences average long", shape))
+                elif min(lengths) >= RHYTHM_SHORT:
+                    out.append((rel, n, "a paragraph with no short sentence", shape))
+            if semicolons > 1:
+                out.append((rel, n, "more than one semicolon in a paragraph", f"{semicolons} semicolons"))
+    return out + citation_candidates(root)
+
+
+def style_and_agent_candidates(root):
+    """-> list of (path, line, kind, context), for the Finished style and Agent agnostic audits.
+    Places to read, never findings."""
+    from spec_checks import (
+        FINISHED_STYLE_FILE, SCRIPT_SUFFIXES, SPECS_AGENTS, SPECS_ARCHITECTURE, SPECS_MAIN,
+        STYLE_RULE_DIR, VENDOR_NAMES, application_paths, long_sentences, md_files, read, skill_dirs,
+        strip_fences, style_phrases, test_scripts
+    )
+    out, style = [], style_phrases(root)
+    if style is None:
+        out.append((FINISHED_STYLE_FILE, 0, "missing table", "no table of a finished spec's phrases to read the specs against"))
+    for f in md_files(root) if style else []:
+        rel = f.relative_to(root).as_posix()
+        if not rel.startswith("specs/") or rel == SPECS_AGENTS or rel.startswith(STYLE_RULE_DIR):
+            continue
+        for n, line in enumerate(strip_fences(read(f)).split("\n"), 1):
+            m = style.search(line)
+            if m:
+                a, b = max(0, m.start() - 60), min(len(line), m.end() + 60)
+                out.append((rel, n, "a phrase that may be drafting residue", line[a:b].strip()))
+    instructions = [root / "AGENTS.md", root / SPECS_AGENTS]
+    for name in skill_dirs(root):
+        base = root / ".ai/skills" / name
+        if base.is_dir():
+            instructions += sorted(p for p in base.rglob("*") if p.suffix in {".md"} | SCRIPT_SUFFIXES)
+    instructions += test_scripts(root)
+    for f in instructions:
+        if not f.exists():
+            continue
+        rel = f.relative_to(root).as_posix()
+        for n, line in enumerate(read(f).split("\n"), 1):
+            m = VENDOR_NAMES.search(line)
+            if m and not line.startswith("VENDOR_NAMES"):
+                a, b = max(0, m.start() - 60), min(len(line), m.end() + 60)
+                out.append((rel, n, "a line naming a vendor, model or tool", line[a:b].strip()))
+    for f in md_files(root):
+        rel = f.relative_to(root).as_posix()
+        if rel.startswith(".ai/skills/"):
+            continue
+        for n, s in long_sentences(read(f)):
+            out.append((rel, n, "a long sentence of chained clauses, which may need a second read", s.strip()))
+        if rel in (SPECS_AGENTS, SPECS_MAIN, SPECS_ARCHITECTURE) or rel.startswith("specs/methodology/"):
+            for n, path in application_paths(read(f)):
+                out.append((rel, n, "a path into the application specs, which may be an example from inside the house", path))
+    return out
+
+
+def glossary_candidates(root):
+    """-> list of (path, line, kind, context), for the Glossary terms audit: a line outside the
+    glossary where a term or one of its other names seems to be defined. Places to read."""
+    from spec_checks import GLOSSARY, glossary_terms, md_files, read, strip_fences
+    got, out = glossary_terms(root), []
+    if got is None:
+        return out
+    names = set()
+    for _, term, _, others, _, _, _ in got[1]:
+        names.update([term] + others)
+    alt = "|".join(sorted((r'\s+'.join(map(re.escape, x.split())) for x in names), key=len, reverse=True))
+    name = rf"(?:{alt})s?"
+    # A definition equates the term with a kind, "A field is a key-value pair", or glosses it
+    # in apposition, "Spec of Record, the methodology"; "is written" or "is missing" states a rule
+    # about the term instead, and a term after an article or a comma is an item in a list.
+    defining = re.compile(
+        rf"(?:(?:^|[.!?:]\s+|\|\s*)|\b(?:a|an|the)\s+){name}\b(?:\s*\([^)]*\)|\s*{constructs.CODE_SPAN.pattern})?"
+        rf"\s+(?:(?:is|are)\s+(?:a|an|the|one|what|where|how)\b|means\b|names\s+\w)"
+        rf"|(?<!\ba\s)(?<!\ban\s)(?<!\bthe\s)(?<!,\s)\b{name},\s+(?:a|an|the)\b", re.I)
+    for f in md_files(root):
+        rel = f.relative_to(root).as_posix()
+        if rel == GLOSSARY:
+            continue
+        for n, line in enumerate(strip_fences(read(f)).split("\n"), 1):
+            m = defining.search(line)
+            if m:
+                a, b = max(0, m.start() - 40), min(len(line), m.end() + 60)
+                out.append((rel, n, "a glossary term that may be defined here", line[a:b].strip()))
+    return out
+
+
+def candidates(root):
+    """-> list of (path, line, pattern, context), for the Ordinals and counts audit."""
+    from spec_checks import (
+        CANDIDATE, NUMBERED_COMMENT, SCRIPT_SUFFIXES, _NUM, md_files, read, reading, script_lines,
+        skill_dirs, strip_fences, test_scripts
+    )
+    out = []
+
+    def scan(rel, n, line, patterns):
+        for name, rx in patterns:
+            m = rx.search(line)
+            if m:
+                s, e = max(0, m.start() - 60), min(len(line), m.end() + 60)
+                out.append((rel, n, name, line[s:e].strip()))
+
+    for f in md_files(root):
+        rel = f.relative_to(root).as_posix()
+        text = read(f)
+        md = strip_fences(text).split("\n")
+        heads = {h.line for h in reading.headings(text)}
+        for n, line in enumerate(md, 1):
+            if n < len(md) and md[n].strip() and n not in heads:
+                # a count wrapped onto the next line: add that line's opening words
+                line = line + " " + " ".join(md[n].split()[:3])
+            patterns = CANDIDATE + ([("count in a heading", re.compile(rf"\b{_NUM}\b|\d", re.I))]
+                                    if n in heads else [])
+            scan(rel, n, line, patterns)
+    scripts = [f for n in skill_dirs(root) if (root / ".ai/skills" / n).is_dir()
+               for f in sorted((root / ".ai/skills" / n).rglob("*")) if f.suffix in SCRIPT_SUFFIXES] + test_scripts(root)
+    for f in scripts:
+        rel = f.relative_to(root).as_posix()
+        lines = script_lines(f)
+        for k, (n, line) in enumerate(lines):
+            # a count wrapped onto the next line, "three" then "config.yaml files"
+            nxt = " " + lines[k + 1][1].strip() if k + 1 < len(lines) else ""
+            scan(rel, n, line + nxt, CANDIDATE + [("numbered comment", NUMBERED_COMMENT)])
+    return out
+
+
+def direction_candidates(root):
+    """-> list of (path, line, pattern, context): candidate lines pointing at other text by direction,
+    for the Ordinals and counts audit."""
+    from spec_checks import (
+        DIRECTION, SCRIPT_SUFFIXES, md_files, read, script_lines, skill_dirs, strip_fences,
+        test_scripts
+    )
+    out = []
+    for f in md_files(root):
+        rel = f.relative_to(root).as_posix()
+        for n, line in enumerate(strip_fences(read(f)).split("\n"), 1):
+            m = DIRECTION.search(line)
+            if m:
+                s, e = max(0, m.start() - 60), min(len(line), m.end() + 40)
+                out.append((rel, n, "pointed at by direction", line[s:e].strip()))
+    for base in [root / ".ai/skills" / n for n in skill_dirs(root)] + [None]:
+        for f in test_scripts(root) if base is None else sorted(base.rglob("*")) if base.is_dir() else []:
+            if f.suffix in SCRIPT_SUFFIXES:
+                for n, line in script_lines(f):
+                    m = DIRECTION.search(line)
+                    if m:
+                        s, e = max(0, m.start() - 60), min(len(line), m.end() + 40)
+                        out.append((f.relative_to(root).as_posix(), n, "pointed at by direction", line[s:e].strip()))
+    return out
+
+
+def skill_candidates(root):
+    """Places to read in registered skills and their shared code: external imports, long sentences
+    and application-specific paths. A project's other skills are outside this reading."""
+    from spec_checks import SCRIPT_SUFFIXES, application_paths, long_sentences, read, registry
+    out, names = [], set(registry(root)[0])
+    base = root / ".ai/skills"
+    stdlib = set(getattr(sys, "stdlib_module_names", ()))
+    if not stdlib:
+        out.append(("(this Python)", 0, "imports not checked", "sys.stdlib_module_names needs Python 3.10 or later"))
+    # a skill's script may import its own helpers beside it and the code the skills share
+    lib = {p.stem for p in (base / "lib").glob("*.py")} if (base / "lib").is_dir() else set()
+    for n in sorted(names) + (["lib"] if lib else []):
+        for py in sorted((base / n).rglob("*.py")):
+            for k, line in enumerate(read(py).split("\n"), 1):
+                m = re.match(r'^\s*(?:import\s+([A-Za-z_]\w*)|from\s+([A-Za-z_]\w*)[\w.]*\s+import\b)', line)
+                mod = m and (m.group(1) or m.group(2))
+                if mod and stdlib and mod not in stdlib and mod not in lib and not (py.parent / f"{mod}.py").exists():
+                    out.append((py.relative_to(root).as_posix(), k, "import from outside the standard library", line.strip()))
+    for n in sorted(names) + (["lib"] if lib else []):
+        for f in sorted((base / n).rglob("*.md")):
+            for k, s in long_sentences(read(f)):
+                out.append((f.relative_to(root).as_posix(), k, "a long sentence of chained clauses, which may need a second read", s.strip()))
+            for k, path in application_paths(read(f)):
+                out.append((f.relative_to(root).as_posix(), k, "a path into the application specs, which may be an example from inside the house", path))
+        for f in sorted(p for p in (base / n).rglob("*") if p.suffix in SCRIPT_SUFFIXES):
+            for k, path in application_paths(read(f)):
+                out.append((f.relative_to(root).as_posix(), k, "a path into the application specs, which may be an example from inside the house", path))
+    return out
+
+
+def literal_candidates(root):
+    """-> list of (path, line, kind, context), for the Markup audit.
+
+    A backtick span naming no heading, field key, path, citation, identifier or markup
+    the project holds may be a name; an italic span of more than a few words may be stress
+    that needs structure instead. Places to read, never findings.
+    """
+    from spec_checks import FIELD_KEYS, headings, md_files, read, reading, strip_fences
+    known, out, fenced = set(FIELD_KEYS), [], []
+    for f in md_files(root):
+        text = read(f)
+        known.update(title for _, title in headings(text))
+        # a span written verbatim in a fenced example, a Gherkin keyword or a Mermaid
+        # directive, is literal text the project itself shows
+        fenced += [b.content + "\n" for b in reading.blocks(text) if b.closed]
+    fenced_words = set(" ".join(fenced).split())
+    fenced_text = "\n".join(fenced)
+    literal = re.compile(r'[§/._*\[\]:=()<>#;~]|^-|^[a-z0-9-]+$')
+    for f in md_files(root):
+        rel = f.relative_to(root).as_posix()
+        for n, line in enumerate(strip_fences(read(f)).split("\n"), 1):
+            for m in constructs.CODE_SPAN.finditer(line):
+                span = m["text"]
+                if span in known or literal.search(span) or span in fenced_words or span in fenced_text:
+                    continue
+                out.append((rel, n, "backtick span that may be a name", span))
+            prose = constructs.CODE_SPAN.sub("", line)
+            for m in re.finditer(r'(?<![*\w])\*(?!\*)([^*]+?)\*(?!\*)', prose):
+                if len(m.group(1).split()) > 6:
+                    out.append((rel, n, "italic span longer than a short phrase", m.group(1)[:80]))
+    return out
+
+
+def candidate_groups(root):
+    """-> [(heading, [(path, line, name, context)], counted)]: each reading audit's candidates, in the order they are
+    listed; counted marks the group of Clear Prose's reader tests, listed as a count for each file unless asked in
+    detail."""
+    from spec_checks import md_files, read
+    root = candidate_tree(root)
+    text_of = {f.relative_to(root).as_posix(): read(f) for f in md_files(root)}
+    return [
+        ("Candidates for the Ordinals and counts audit: numbers, places to read, not findings", candidates(root), False),
+        ("Candidates for the Markup audit: places to read, not findings", literal_candidates(root), False),
+        ("Candidates for the Glossary terms audit: places to read, not findings", glossary_candidates(root), False),
+        ("Candidates for the Finished style and Agent agnostic audits: places to read, not findings",
+         style_and_agent_candidates(root), False),
+        ("Candidates for the Finished style audit's reading of Clear Prose and of where a citation sits: places to "
+         "read, not findings", voice_candidates(root), True),
+        ("Candidates for the Skill form audit: places to read, not findings", skill_candidates(root), False),
+        ("Candidates for the Ordinals and counts audit: text pointed at by direction, places to read, not findings",
+         direction_candidates(root), False),
+        ("Candidates for the Construct choice and form audit: places to read, not findings",
+         constructs.run_checks(text_of)[2], False),
+    ]
+
+
 def operative_files(root, committed=False):
     """-> [path from the root] of every operative file, as the files stand or, committed, as the last commit holds
     them, listed with no search run and no index opened: nothing the search requires is asked for, but git for the

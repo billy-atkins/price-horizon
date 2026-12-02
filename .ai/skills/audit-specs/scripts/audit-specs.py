@@ -105,7 +105,14 @@ def list_candidates(args, root, keep, _):
     return 0
 
 
+def prepare_assignment(args, root, keep, report):
+    """Create the assignment for the selected audit sub-scopes beside its report."""
+    return design_documents.prepare_audit_assignment(root, args.sub_scope or (*SUB_SCOPES, "working-files"), report)
+
+
 FLAGS = (
+    ("--prepare-assignment", "REPORT", prepare_assignment,
+     "write the independent assignment beside REPORT for the selected sub-scopes"),
     ("--check-scope", None, check_scope,
      "check the files Spec of Record governs against every rule the files alone decide, each finding named for "
      "the rule it breaks; exits 1 on any finding"),
@@ -124,7 +131,9 @@ def main(argv):
         pass
     parser = argparse.ArgumentParser(prog="audit-specs.py", description=__doc__.split("\n\n")[0], allow_abbrev=False)
     for flag, metavar, _, help_text in FLAGS:
-        if metavar:
+        if flag == "--prepare-assignment":
+            parser.add_argument(flag, metavar=metavar, help=help_text)
+        elif metavar:
             parser.add_argument(flag, nargs="+", metavar=metavar, help=help_text)
         else:
             parser.add_argument(flag, action="store_true", help=help_text)
@@ -132,9 +141,8 @@ def main(argv):
                         help="with --list-candidates, list every word and construction Clear Prose has a reader test, "
                              "rather than their count for each file")
     parser.add_argument("--sub-scope", nargs="+", choices=SUB_SCOPES,
-                        help="with --check-scope or --list-candidates, report only the findings, warnings or "
-                             "candidates in the files of the sub-scopes given, the checks still run over the whole of "
-                             "Spec of Record's scope; every one unless given")
+                        help="select the sub-scopes for an audit assignment, findings, warnings or candidates; "
+                             "default: every sub-scope. The mechanical checks examine the full scope.")
     parser.add_argument("--root", metavar="DIR", default=".",
                         help="the project root the scope is read from; the current directory unless given")
     args = parser.parse_args(argv[1:])

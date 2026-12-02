@@ -39,13 +39,12 @@ def refused(work, fixtures, monkeypatch, capsys, action, heading, report, design
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-laid-out]
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: searches-cover-their-matches]
 @pytest.mark.action("--check-handed-back")
-@pytest.mark.passes
+@pytest.mark.passes("--check-handed-back", "places-in-their-form", "report-in-its-form", "report-keys-name-records",
+                    "report-laid-out", "searches-cover-their-matches")
 @pytest.mark.parametrize("report, at", [
-    pytest.param(report, at, marks=pytest.mark.reads("design-script-handed-back.md", report))
-    for report, at in [
-        ("review-handed-back", REVIEW),
-        ("research-handed-back", RESEARCH),
-    ]
+    pytest.param("review-handed-back", REVIEW, marks=[pytest.mark.passes("findings-anchored-in-the-design"),
+                 pytest.mark.reads("design-script-handed-back.md", "review-handed-back")]),
+    pytest.param("research-handed-back", RESEARCH, marks=pytest.mark.reads("design-script-handed-back.md", "research-handed-back")),
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 def test_cold_part_in_its_form_passes(fixtures, work, monkeypatch, capsys, report, at):

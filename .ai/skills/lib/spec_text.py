@@ -18,6 +18,15 @@ import reading
 NO_WINDOW = {"creationflags": 0x08000000} if os.name == "nt" else {}
 
 
+def pytest_environment(run):
+    """Run the project's pytest configuration independently of the caller's test selection and plugins."""
+    env = dict(os.environ, **{TEST_RUN_NAMED: str(run)})
+    env.pop("PYTEST_ADDOPTS", None)
+    env.pop("PYTEST_PLUGINS", None)
+    env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
+    return env
+
+
 def background_worker():
     """Give a Windows worker a hidden console that its own console children can inherit."""
     if os.name != "nt":
@@ -644,23 +653,30 @@ CHECK_NAMED = re.compile(r"\[Name: ([^\]]+)\]\s*$")
 
 
 def test_annotations(text):
-    """-> {a test function's name: [the citation of each canon-spec annotation standing over it]} for a test
-    file's text, an annotation standing over a function where it is among the comment lines directly above the
-    function's first line, its decorators' among it."""
+    """Map each function's Python qualified name to the canon annotations immediately above it."""
     import ast
-    lines, out = text.replace("\r\n", "\n").split("\n"), {}
-    for node in ast.walk(ast.parse(text)):
-        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            continue
-        at = min([node.lineno] + [d.lineno for d in node.decorator_list]) - 2
-        cited = []
-        while at >= 0 and lines[at].lstrip().startswith("#"):
-            named = ANNOTATION.match(lines[at])
-            if named:
-                cited.insert(0, named.group(1))
-            at -= 1
-        if cited:
-            out[node.name] = cited
+    lines = text.splitlines()
+    out = {}
+
+    def collect(node, prefix):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            name = prefix + node.name
+            at = min([node.lineno] + [d.lineno for d in node.decorator_list]) - 2
+            cited = []
+            while at >= 0 and lines[at].lstrip().startswith("#"):
+                named = ANNOTATION.match(lines[at])
+                if named:
+                    cited.append(named.group(1))
+                at -= 1
+            if cited:
+                out[name] = list(reversed(cited))
+            prefix = name + ".<locals>."
+        elif isinstance(node, ast.ClassDef):
+            prefix += node.name + "."
+        for child in ast.iter_child_nodes(node):
+            collect(child, prefix)
+
+    collect(ast.parse(text), "")
     return out
 
 

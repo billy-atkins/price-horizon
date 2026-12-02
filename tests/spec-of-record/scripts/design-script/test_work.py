@@ -36,3 +36,22 @@ def test_finding_the_work_added_is_reported(fixtures, work, monkeypatch, capsys,
     assert acted(monkeypatch, root, dd.check_work, design, plans=".ai/plans/" + skill) == 1
     out = capsys.readouterr().out
     assert "  docs/notes.md:3\n    a citation's link missing" in out and "1 finding new against the last commit, over 1 changed file" in out
+
+
+@pytest.mark.action("--check-work")
+@pytest.mark.passes
+@pytest.mark.reads("audit-whole-project.md", "project-moorings-counting-boats")
+def test_candidate_locations_follow_the_revision_selected_for_each_tree(fixtures, work, monkeypatch, capsys):
+    root, design = worked(work, fixtures, "design-specs", {"project-moorings-counting-boats": "docs/guide.md"})
+    assert acted(monkeypatch, root, dd.check_work, design) == 0
+    out = capsys.readouterr().out
+    assert "Candidates for the Ordinals and counts audit" in out
+    assert "docs/guide.md:3" in out
+    before = dd.checks_over(root, dd.last_commit(root))
+    after = dd.checks_over(root, None)
+    def counts(data):
+        return [(path, line) for group, rows in data["candidates"] if group.startswith("Candidates for the Ordinals and counts audit: numbers")
+                for path, line, _, _ in rows]
+
+    assert ("docs/guide.md", 3) not in counts(before)
+    assert ("docs/guide.md", 3) in counts(after)

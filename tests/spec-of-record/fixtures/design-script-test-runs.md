@@ -188,7 +188,7 @@
       ```
 
   - **Fixture:** guide-script-stating-two-actions \
-    **Holds:** a Python script stating two actions, `--show-guide` and `--check-guide`, in a tuple named FLAGS at its top level, and printing two words \
+    **Holds:** a Python script stating two actions, `--show-guide` and `--check-guide`, in a tuple named FLAGS at its top level \
     **Snippet:**
 
       ```python
@@ -197,7 +197,6 @@
           ("--show-guide", "", None, "show the guide"),
           ("--check-guide", "", None, "check the guide"),
       )
-      print("the guide")
       ```
 
   - **Fixture:** guide-script-stating-its-actions-under-another-name \
@@ -280,7 +279,7 @@
       ```
 
   - **Fixture:** ferry-self-review-report-judging-the-other-design \
-    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, four Builder Checks, of steers against the user's messages, of linked work, of the problem's re-evaluation and a differential test whose Places Checked name the design other-design, and a Settlement naming no earlier report \
+    **Holds:** the guide self-review judging the other design in its differential check \
     **Snippet:**
 
       ```markdown
@@ -295,6 +294,22 @@
       **Reads:**
         - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
         - `docs/guide.md`
+
+      ## Check Inventory
+
+      ~~~json
+      {"scope": ["docs/guide.md"], "revision": "REVISION", "judgments": {"Scope membership": ["docs/guide.md"]}}
+      ~~~
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** the files changed in the project \
+          **Required Evidence:** ["docs/guide.md"] \
+          **Examined:** ["docs/guide.md"] \
+          **Result:** satisfied \
+          **Basis:** The changed files are the guide.
 
       ## Builder Checks
 
@@ -334,7 +349,7 @@
       ```
 
   - **Fixture:** ferry-self-review-report-judging-its-own-design \
-    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, four Builder Checks, of steers against the user's messages, of linked work, of the problem's re-evaluation and a differential test whose Places Checked name the design ferry-times-in-the-guide itself, and a Settlement naming no earlier report \
+    **Holds:** the guide self-review judging its own design in its differential check \
     **Snippet:**
 
       ```markdown
@@ -349,6 +364,22 @@
       **Reads:**
         - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
         - `docs/guide.md`
+
+      ## Check Inventory
+
+      ~~~json
+      {"scope": ["docs/guide.md"], "revision": "REVISION", "judgments": {"Scope membership": ["docs/guide.md"]}}
+      ~~~
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** the files changed in the project \
+          **Required Evidence:** ["docs/guide.md"] \
+          **Examined:** ["docs/guide.md"] \
+          **Result:** satisfied \
+          **Basis:** The changed files are the guide.
 
       ## Builder Checks
 

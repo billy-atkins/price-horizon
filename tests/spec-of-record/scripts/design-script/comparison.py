@@ -136,7 +136,7 @@ def add_worktree(path):
     """A worktree at the last commit, detached, at a place cleared of any an earlier run left there."""
     remove_worktree(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    made = git("worktree", "add", "--detach", str(path), "HEAD")
+    made = git("-c", "core.longpaths=true", "worktree", "add", "--detach", str(path.relative_to(PROJECT)), "HEAD")
     if made.returncode:
         raise RuntimeError("a worktree at the last commit could not be made at %s: %s" % (path, made.stderr.strip()))
 

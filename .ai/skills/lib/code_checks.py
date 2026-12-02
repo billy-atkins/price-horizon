@@ -126,32 +126,8 @@ def check_annotations(root):
 
 
 def list_candidates(root):
-    stack = code_roots(root)
-    if stack is None:
-        return [("stack.md", 0, "no stack file naming a code root: " + STACK)]
-    cited, out = set(), []
-    for f, rel in code_files(root, *stack):
-        marks = [FORM.match(line) for _, line in annotations(f)]
-        marks = [m.group(1) for m in marks if m]
-        if not marks:
-            out.append((rel, 0, "a file citing no spec: wiring, or governed code missing its annotations"))
-        cited.update(marks)
-    whole = {c for c in cited if " § " not in c}
-    for base in SPECS:
-        for spec in sorted(indexed(root, base.rstrip("/"))):
-            rel = spec.relative_to(root).as_posix()
-            if spec.name == "index.md" or rel in whole:
-                continue
-            own = [c.split(" § ", 1)[1] for c in cited if c.startswith(rel + " § ")]
-            for lin in sorted(lineages(spec.read_text(encoding="utf-8"))):
-                # a section is covered by its own citation, or by one of the section it sits under
-                # or of one beneath it; a Test Scenarios section, which a test cites, only by its own
-                if lin in own:
-                    continue
-                if not lin.endswith("Test Scenarios") and any(lin.startswith(c + " § ") or c.startswith(lin + " § ") for c in own):
-                    continue
-                out.append((rel, 0, "a section no annotation cites: § " + lin))
-    return out
+    import search
+    return search.list_candidates(root)
 
 
 def canon_names(canon):

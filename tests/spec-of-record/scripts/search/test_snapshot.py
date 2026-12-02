@@ -44,7 +44,6 @@ def test_every_result_carries_a_snapshot_code_of_sixteen_hexadecimal_digits(fixt
 
 
 @pytest.mark.action("--show-term-uses", "--show-citers")
-@pytest.mark.passes
 def test_one_code_stands_for_the_whole_target_whatever_a_search_was_narrowed_to_and_whatever_its_kind(fixtures, opened, work):
     s = opened(heron(work, fixtures), scratch=work / "index")
     narrow = s.terms("heron", ["specs"])
@@ -176,6 +175,7 @@ def test_show_snapshot_code_refuses_the_committed_files_of_a_project_under_no_ve
     assert not (root / search.SCRATCH).exists()
 
 
+@pytest.mark.action("--show-snapshot-code")
 @pytest.mark.reads("design-script-ferry.md", "island-guide", "island-guide-with-south-pier")
 def test_admission_snapshot_reads_content_even_with_unchanged_metadata(fixtures, work):
     root = heron(work, fixtures)

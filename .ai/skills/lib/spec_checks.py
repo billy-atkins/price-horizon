@@ -66,7 +66,7 @@ DIAGRAMS_RULE = "modeling-constructs.md § Diagrams"
 IMAGE = re.compile(r"!\[[^\]]*\][(\[]|<img\b", re.I)
 WORKING_FILES = "specs/methodology/working-files/main.md"
 REGISTER = "specs/methodology/external-references.md"
-WORKING_FILES_RULE = "working-files.md § The Working Files"
+WORKING_FILES_RULE = WORKING_FILES + " § The Working Files"
 SCRIPT_SUFFIXES = {".py", ".ps1", ".sh"}
 # the name the tests' code is listed under where code is listed by the skill holding it: it is a file of the
 # skills and belongs to none of them, so nothing it cites counts as a skill's unit carrying a check out
@@ -1526,21 +1526,6 @@ def voice_files(root):
     return [f for f in md_files(root) if not f.relative_to(root).as_posix().startswith(".ai/")]
 
 
-def citation_candidates(root):
-    """-> (path, line, kind, context) for each sentence carrying more than one citation, and each
-    citation inside its clause, in every Markdown file in scope, the skills among them, where
-    the rule of writing a citation reaches."""
-    out = []
-    for f in md_files(root):
-        rel = f.relative_to(root).as_posix()
-        for n, s, _ in prose_sentences(read(f)):
-            if len(CITATION_SPAN.findall(s)) > 1:
-                out.append((rel, n, "more than one citation in a sentence", s.strip()))
-            if any(inside_clause(s[:m.start()], s[m.end():]) for m in CITATION_SPAN.finditer(s)):
-                out.append((rel, n, "a citation inside its clause", s.strip()))
-    return out
-
-
 def inside_clause(before, after):
     """-> whether a citation sits inside its clause: it neither closes the clause, nor stands in
     parentheses or a quotation, nor opens its sentence, a lead-in or a list marker before it, nor
@@ -1556,35 +1541,6 @@ def inside_clause(before, after):
 def code_masked(s):
     """-> a sentence with its inline code masked, so code counts as one word."""
     return constructs.CODE_SPAN.sub(lambda m: "X" * len(m.group(0)), s)
-
-
-def voice_candidates(root):
-    """-> list of (path, line, kind, context) for each word and construction Clear Prose has a
-    reader test in a sentence of prose, tables and headings aside, each paragraph whose rhythm or
-    semicolons a reader tests, each sentence carrying more than one citation, and each citation inside
-    its clause. Places to read, never findings."""
-    out, terms = [], voice_terms(root)
-    if terms is None:
-        out.append((CLEAR_PROSE_FILE, 0, "missing table", "no Clear Prose tables of words to read the prose against"))
-    for f in voice_files(root):
-        rel, text = f.relative_to(root).as_posix(), read(f)
-        for n, s, masked in prose_sentences(text):
-            long = len(words_of(code_masked(s))) > LONG_SENTENCE_WORDS
-            for m in terms.finditer(masked) if terms else ():
-                out.append((rel, n, f"a word kept only for its value: {m.group(1).lower()}", s.strip()))
-            for kind, pattern in SENTENCE_PATTERNS:
-                if (long or kind not in LONG_ONLY) and pattern.search(masked):
-                    out.append((rel, n, kind, s.strip()))
-        for n, lengths, semicolons in paragraphs(text):
-            if len(lengths) >= RHYTHM_SENTENCES:
-                shape = f"{len(lengths)} sentences, {round(sum(lengths) / len(lengths))} words on average, the shortest {min(lengths)}"
-                if sum(lengths) / len(lengths) > RHYTHM_MEAN:
-                    out.append((rel, n, "a paragraph whose sentences average long", shape))
-                elif min(lengths) >= RHYTHM_SHORT:
-                    out.append((rel, n, "a paragraph with no short sentence", shape))
-            if semicolons > 1:
-                out.append((rel, n, "more than one semicolon in a paragraph", f"{semicolons} semicolons"))
-    return out + citation_candidates(root)
 
 
 def paragraphs(text):
@@ -1611,48 +1567,6 @@ def paragraphs(text):
 
 
 VENDOR_NAMES = re.compile(r"\b(Claude|Anthropic|OpenAI|Codex|GPT|Copilot|Cursor|Gemini)\b|CLAUDE\.md|\.claude/|\.cursor/")
-
-
-def style_and_agent_candidates(root):
-    """-> list of (path, line, kind, context), for the Finished style and Agent agnostic audits.
-    Places to read, never findings."""
-    out, style = [], style_phrases(root)
-    if style is None:
-        out.append((FINISHED_STYLE_FILE, 0, "missing table", "no table of a finished spec's phrases to read the specs against"))
-    for f in md_files(root) if style else []:
-        rel = f.relative_to(root).as_posix()
-        if not rel.startswith("specs/") or rel == SPECS_AGENTS or rel.startswith(STYLE_RULE_DIR):
-            continue
-        for n, line in enumerate(strip_fences(read(f)).split("\n"), 1):
-            m = style.search(line)
-            if m:
-                a, b = max(0, m.start() - 60), min(len(line), m.end() + 60)
-                out.append((rel, n, "a phrase that may be drafting residue", line[a:b].strip()))
-    instructions = [root / "AGENTS.md", root / SPECS_AGENTS]
-    for name in skill_dirs(root):
-        base = root / ".ai/skills" / name
-        if base.is_dir():
-            instructions += sorted(p for p in base.rglob("*") if p.suffix in {".md"} | SCRIPT_SUFFIXES)
-    instructions += test_scripts(root)
-    for f in instructions:
-        if not f.exists():
-            continue
-        rel = f.relative_to(root).as_posix()
-        for n, line in enumerate(read(f).split("\n"), 1):
-            m = VENDOR_NAMES.search(line)
-            if m and not line.startswith("VENDOR_NAMES"):
-                a, b = max(0, m.start() - 60), min(len(line), m.end() + 60)
-                out.append((rel, n, "a line naming a vendor, model or tool", line[a:b].strip()))
-    for f in md_files(root):
-        rel = f.relative_to(root).as_posix()
-        if rel.startswith(".ai/skills/"):
-            continue
-        for n, s in long_sentences(read(f)):
-            out.append((rel, n, "a long sentence of chained clauses, which may need a second read", s.strip()))
-        if rel in (SPECS_AGENTS, SPECS_MAIN, SPECS_ARCHITECTURE) or rel.startswith("specs/methodology/"):
-            for n, path in application_paths(read(f)):
-                out.append((rel, n, "a path into the application specs, which may be an example from inside the house", path))
-    return out
 
 
 # A definition's other full names are its trailing sentence, "Also called X." or "Also called
@@ -1785,36 +1699,6 @@ def abbreviation_findings(scope):
                 found.append((ABBREVIATION_RULE, rel, n,
                               "an abbreviation inside the house, for people only; spell out its term: " + m.group(0)))
     return found
-
-
-def glossary_candidates(root):
-    """-> list of (path, line, kind, context), for the Glossary terms audit: a line outside the
-    glossary where a term or one of its other names seems to be defined. Places to read."""
-    got, out = glossary_terms(root), []
-    if got is None:
-        return out
-    names = set()
-    for _, term, _, others, _, _, _ in got[1]:
-        names.update([term] + others)
-    alt = "|".join(sorted((r'\s+'.join(map(re.escape, x.split())) for x in names), key=len, reverse=True))
-    name = rf"(?:{alt})s?"
-    # A definition equates the term with a kind, "A field is a key-value pair", or glosses it
-    # in apposition, "Spec of Record, the methodology"; "is written" or "is missing" states a rule
-    # about the term instead, and a term after an article or a comma is an item in a list.
-    defining = re.compile(
-        rf"(?:(?:^|[.!?:]\s+|\|\s*)|\b(?:a|an|the)\s+){name}\b(?:\s*\([^)]*\)|\s*{constructs.CODE_SPAN.pattern})?"
-        rf"\s+(?:(?:is|are)\s+(?:a|an|the|one|what|where|how)\b|means\b|names\s+\w)"
-        rf"|(?<!\ba\s)(?<!\ban\s)(?<!\bthe\s)(?<!,\s)\b{name},\s+(?:a|an|the)\b", re.I)
-    for f in md_files(root):
-        rel = f.relative_to(root).as_posix()
-        if rel == GLOSSARY:
-            continue
-        for n, line in enumerate(strip_fences(read(f)).split("\n"), 1):
-            m = defining.search(line)
-            if m:
-                a, b = max(0, m.start() - 40), min(len(line), m.end() + 60)
-                out.append((rel, n, "a glossary term that may be defined here", line[a:b].strip()))
-    return out
 
 
 # the rule of citing from code: a comment line naming the tag, and the form it takes in a script, a comment of its
@@ -2170,41 +2054,6 @@ def script_lines(path):
     return out
 
 
-def candidates(root):
-    """-> list of (path, line, pattern, context), for the Ordinals and counts audit."""
-    out = []
-
-    def scan(rel, n, line, patterns):
-        for name, rx in patterns:
-            m = rx.search(line)
-            if m:
-                s, e = max(0, m.start() - 60), min(len(line), m.end() + 60)
-                out.append((rel, n, name, line[s:e].strip()))
-
-    for f in md_files(root):
-        rel = f.relative_to(root).as_posix()
-        text = read(f)
-        md = strip_fences(text).split("\n")
-        heads = {h.line for h in reading.headings(text)}
-        for n, line in enumerate(md, 1):
-            if n < len(md) and md[n].strip() and n not in heads:
-                # a count wrapped onto the next line: add that line's opening words
-                line = line + " " + " ".join(md[n].split()[:3])
-            patterns = CANDIDATE + ([("count in a heading", re.compile(rf"\b{_NUM}\b|\d", re.I))]
-                                    if n in heads else [])
-            scan(rel, n, line, patterns)
-    scripts = [f for n in skill_dirs(root) if (root / ".ai/skills" / n).is_dir()
-               for f in sorted((root / ".ai/skills" / n).rglob("*")) if f.suffix in SCRIPT_SUFFIXES] + test_scripts(root)
-    for f in scripts:
-        rel = f.relative_to(root).as_posix()
-        lines = script_lines(f)
-        for k, (n, line) in enumerate(lines):
-            # a count wrapped onto the next line, "three" then "config.yaml files"
-            nxt = " " + lines[k + 1][1].strip() if k + 1 < len(lines) else ""
-            scan(rel, n, line + nxt, CANDIDATE + [("numbered comment", NUMBERED_COMMENT)])
-    return out
-
-
 # other text pointed at by direction rather than cited. A word placing something in a hierarchy or a layout, one
 # level below a heading, is none of this, so these are places to read, never findings.
 DIRECTION = re.compile(
@@ -2220,28 +2069,6 @@ DIRECTION = re.compile(
     r"|`\s+(?:above|below)\b|\((?:above|below)\)"
     r"|\b(?:next|previous|preceding|following|later|earlier)\s+(?:[\w-]+\s+)?(?:step|section|table|paragraph|list|heading|row|audit|algorithm|tree|lifecycle|constraint|dag|machine|form)s?\b",
     re.I)
-
-
-def direction_candidates(root):
-    """-> list of (path, line, pattern, context): candidate lines pointing at other text by direction,
-    for the Ordinals and counts audit."""
-    out = []
-    for f in md_files(root):
-        rel = f.relative_to(root).as_posix()
-        for n, line in enumerate(strip_fences(read(f)).split("\n"), 1):
-            m = DIRECTION.search(line)
-            if m:
-                s, e = max(0, m.start() - 60), min(len(line), m.end() + 40)
-                out.append((rel, n, "pointed at by direction", line[s:e].strip()))
-    for base in [root / ".ai/skills" / n for n in skill_dirs(root)] + [None]:
-        for f in test_scripts(root) if base is None else sorted(base.rglob("*")) if base.is_dir() else []:
-            if f.suffix in SCRIPT_SUFFIXES:
-                for n, line in script_lines(f):
-                    m = DIRECTION.search(line)
-                    if m:
-                        s, e = max(0, m.start() - 60), min(len(line), m.end() + 40)
-                        out.append((f.relative_to(root).as_posix(), n, "pointed at by direction", line[s:e].strip()))
-    return out
 
 
 def _span_fits(match):
@@ -2260,94 +2087,9 @@ def _span_fits(match):
     return bool(runs) and delimiter == max(runs) + 1
 
 
-def skill_candidates(root):
-    """An unregistered skill whose own file cites the methodology's rules, which may belong to the
-    methodology or may simply follow Authoring a Skill; and a registered skill's script importing
-    from outside the standard library, which the rule allows where the standard library
-    cannot serve; and a skill's long sentence of chained clauses, and a path into the application
-    specs in a skill, for the Skill form audit's reading of Clear Prose. Places to read, never findings."""
-    out, names = [], set(registry(root)[0])
-    base = root / ".ai/skills"
-    if base.is_dir():
-        for d in sorted(p for p in base.iterdir() if p.is_dir()):
-            sk = d / "SKILL.md"
-            if d.name not in names and sk.exists() and re.search(r'specs/(?:methodology/|AGENTS\.md)', read(sk)):
-                out.append((f".ai/skills/{d.name}/SKILL.md", 0, "unregistered skill citing the methodology's rules", d.name))
-    stdlib = set(getattr(sys, "stdlib_module_names", ()))
-    if not stdlib:
-        out.append(("(this Python)", 0, "imports not checked", "sys.stdlib_module_names needs Python 3.10 or later"))
-    # a skill's script may import its own helpers beside it and the code the skills share
-    lib = {p.stem for p in (base / "lib").glob("*.py")} if (base / "lib").is_dir() else set()
-    for n in sorted(names) + (["lib"] if lib else []):
-        for py in sorted((base / n).rglob("*.py")):
-            for k, line in enumerate(read(py).split("\n"), 1):
-                m = re.match(r'^\s*(?:import\s+([A-Za-z_]\w*)|from\s+([A-Za-z_]\w*)[\w.]*\s+import\b)', line)
-                mod = m and (m.group(1) or m.group(2))
-                if mod and stdlib and mod not in stdlib and mod not in lib and not (py.parent / f"{mod}.py").exists():
-                    out.append((py.relative_to(root).as_posix(), k, "import from outside the standard library", line.strip()))
-    for n in sorted(names) + (["lib"] if lib else []):
-        for f in sorted((base / n).rglob("*.md")):
-            for k, s in long_sentences(read(f)):
-                out.append((f.relative_to(root).as_posix(), k, "a long sentence of chained clauses, which may need a second read", s.strip()))
-            for k, path in application_paths(read(f)):
-                out.append((f.relative_to(root).as_posix(), k, "a path into the application specs, which may be an example from inside the house", path))
-        for f in sorted(p for p in (base / n).rglob("*") if p.suffix in SCRIPT_SUFFIXES):
-            for k, path in application_paths(read(f)):
-                out.append((f.relative_to(root).as_posix(), k, "a path into the application specs, which may be an example from inside the house", path))
-    return out
-
-
-def literal_candidates(root):
-    """-> list of (path, line, kind, context), for the Markup audit.
-
-    A backtick span naming no heading, field key, path, citation, identifier or markup
-    the project holds may be a name; an italic span of more than a few words may be stress
-    that needs structure instead. Places to read, never findings.
-    """
-    known, out, fenced = set(FIELD_KEYS), [], []
-    for f in md_files(root):
-        text = read(f)
-        known.update(title for _, title in headings(text))
-        # a span written verbatim in a fenced example, a Gherkin keyword or a Mermaid
-        # directive, is literal text the project itself shows
-        fenced += [b.content + "\n" for b in reading.blocks(text) if b.closed]
-    fenced_words = set(" ".join(fenced).split())
-    fenced_text = "\n".join(fenced)
-    literal = re.compile(r'[§/._*\[\]:=()<>#;~]|^-|^[a-z0-9-]+$')
-    for f in md_files(root):
-        rel = f.relative_to(root).as_posix()
-        for n, line in enumerate(strip_fences(read(f)).split("\n"), 1):
-            for m in constructs.CODE_SPAN.finditer(line):
-                span = m["text"]
-                if span in known or literal.search(span) or span in fenced_words or span in fenced_text:
-                    continue
-                out.append((rel, n, "backtick span that may be a name", span))
-            prose = constructs.CODE_SPAN.sub("", line)
-            for m in re.finditer(r'(?<![*\w])\*(?!\*)([^*]+?)\*(?!\*)', prose):
-                if len(m.group(1).split()) > 6:
-                    out.append((rel, n, "italic span longer than a short phrase", m.group(1)[:80]))
-    return out
-
-
 def candidate_groups(root):
-    """-> [(heading, [(path, line, name, context)], counted)]: each reading audit's candidates, in the order they are
-    listed; counted marks the group of Clear Prose's reader tests, listed as a count for each file unless asked in
-    detail."""
-    text_of = {f.relative_to(root).as_posix(): read(f) for f in md_files(root)}
-    return [
-        ("Candidates for the Ordinals and counts audit: numbers, places to read, not findings", candidates(root), False),
-        ("Candidates for the Markup audit: places to read, not findings", literal_candidates(root), False),
-        ("Candidates for the Glossary terms audit: places to read, not findings", glossary_candidates(root), False),
-        ("Candidates for the Finished style and Agent agnostic audits: places to read, not findings",
-         style_and_agent_candidates(root), False),
-        ("Candidates for the Finished style audit's reading of Clear Prose and of where a citation sits: places to "
-         "read, not findings", voice_candidates(root), True),
-        ("Candidates for the Skill form audit: places to read, not findings", skill_candidates(root), False),
-        ("Candidates for the Ordinals and counts audit: text pointed at by direction, places to read, not findings",
-         direction_candidates(root), False),
-        ("Candidates for the Construct choice and form audit: places to read, not findings",
-         constructs.run_checks(text_of)[2], False),
-    ]
+    import search
+    return search.candidate_groups(root)
 
 
 ONE_FILE_CHECKS = (block_field_findings, literal_text_findings, bold_span_findings, italic_opening_findings,

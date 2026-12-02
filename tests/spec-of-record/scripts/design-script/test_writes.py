@@ -84,10 +84,20 @@ def test_design_naming_one_that_finishes_reads_it_from_the_files_as_they_stand(f
 
 
 @pytest.mark.parametrize("action, value", [
-    (dd.check_cited_headings, DESIGN), (dd.check_design_form, DESIGN), (dd.check_kind_of_steps, DESIGN), (dd.check_design, DESIGN),
-    (dd.check_workstack, PLANS), (dd.show_workstack, PLANS), (dd.show_design, DESIGN), (dd.check_design_names, DESIGN),
-    (dd.show_dependents, (DESIGN, "guide-says-when-the-ferry-runs")), (dd.show_validation, DESIGN), (dd.check_handed_back, REVIEW),
-    (dd.check_audits, DESIGN), (dd.check_changed_files, DESIGN), (dd.check_constructs, "docs/guide.md"),
+    pytest.param(dd.check_cited_headings, DESIGN, marks=pytest.mark.action("--check-cited-headings")),
+    pytest.param(dd.check_design_form, DESIGN, marks=pytest.mark.action("--check-design-form")),
+    pytest.param(dd.check_kind_of_steps, DESIGN, marks=pytest.mark.action("--check-kind")),
+    pytest.param(dd.check_design, DESIGN, marks=pytest.mark.action("--check-design")),
+    pytest.param(dd.check_workstack, PLANS, marks=pytest.mark.action("--check-workstack")),
+    pytest.param(dd.show_workstack, PLANS, marks=pytest.mark.action("--show-workstack")),
+    pytest.param(dd.show_design, DESIGN, marks=pytest.mark.action("--show-design")),
+    pytest.param(dd.check_design_names, DESIGN, marks=pytest.mark.action("--check-design-names")),
+    pytest.param(dd.show_dependents, (DESIGN, "guide-says-when-the-ferry-runs"), marks=pytest.mark.action("--show-dependents")),
+    pytest.param(dd.show_validation, DESIGN, marks=pytest.mark.action("--show-validation")),
+    pytest.param(dd.check_handed_back, REVIEW, marks=pytest.mark.action("--check-handed-back")),
+    pytest.param(dd.check_audits, DESIGN, marks=pytest.mark.action("--check-audits")),
+    pytest.param(dd.check_changed_files, DESIGN, marks=pytest.mark.action("--check-changed-files")),
+    pytest.param(dd.check_constructs, "docs/guide.md", marks=pytest.mark.action("--check-constructs")),
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")

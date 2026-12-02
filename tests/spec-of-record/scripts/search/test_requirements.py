@@ -6,6 +6,7 @@ to stay off the network, so it finds them and fetches nothing; the model's files
 once on a machine, outside every run's folder, and are no run's output. A package is taken away from the search by
 naming it as no module in the process the test runs in, or, for the entry script, by a fixture the process loads."""
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -18,16 +19,33 @@ def held_files(folder):
     return sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file()) if folder.is_dir() else []
 
 
-@pytest.mark.action("--show-citers", "--show-lines", "--show-term-uses", "--show-pattern-matches", "--show-similar-passages", "--show-code-structure")
+@pytest.mark.parametrize("flag, query", [
+    pytest.param(flag, query, marks=pytest.mark.action(flag))
+    for flag, query in [
+        ("--show-citers", ["specs/AGENTS.md"]), ("--show-lines", ["specs/AGENTS.md"]),
+        ("--show-term-uses", ["heron"]), ("--show-pattern-matches", ["heron"]),
+        ("--show-similar-passages", ["a bird in flight"]), ("--show-code-structure", ["calls", "heron"]),
+    ]
+])
 @pytest.mark.reports
-def test_with_a_requirement_absent_a_search_stops_before_it_reads_or_writes(fixtures, work, monkeypatch):
-    # every kind of search opens the search first, which checks what it requires
+def test_with_a_requirement_absent_a_search_stops_before_it_reads_or_writes(fixtures, work, monkeypatch, capsys, flag, query):
     root = project(work / "heron", fixtures, HERON)
-    monkeypatch.setattr(search, "REQUIREMENTS", search.REQUIREMENTS + [search.Requirement("a package that is absent", "a test takes it away", "python -m pip install it", lambda root: False)])
-    with pytest.raises(search.MissingRequirements) as stopped:
-        search.Search(root, scratch=work / "index", quiet=True)
-    assert "a package that is absent: a test takes it away" in str(stopped.value) and "to install it: python -m pip install it" in str(stopped.value)
-    assert not (work / "index").exists()
+    original_open = Path.open
+
+    def refuse_source_read(path, *args, **kwargs):
+        if path.is_relative_to(root):
+            pytest.fail(f"opened project source before checking prerequisites: {path}")
+        return original_open(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", refuse_source_read)
+    monkeypatch.setattr(search, "REQUIREMENTS", search.REQUIREMENTS + [
+        search.Requirement("a package that is absent", "a test takes it away", "python -m pip install it", lambda root: False)])
+    output = work / "result.md"
+    assert ask(root, flag, *query, "--output", output) == 1
+    stdout, stderr = capsys.readouterr()
+    assert "a package that is absent: a test takes it away" in stdout + stderr
+    assert "to install it: python -m pip install it" in stdout + stderr
+    assert not output.exists() and not (root / search.SCRATCH).exists()
 
 
 @pytest.mark.action("--check-requirements")

@@ -253,7 +253,7 @@ def test_code_structure_lists_the_units_holding_a_structure_in_each_language(cor
 
 
 @pytest.mark.action("--show-code-structure")
-@pytest.mark.passes
+@pytest.mark.reports
 @pytest.mark.parametrize("structure", ["calls", "constructs", "references"])
 @pytest.mark.parametrize("name", ["Fake", "calls_in_a_string", "calls_in_a_comment", "callsInAString", "callsInAComment", "CallsInAString", "CallsInAComment"])
 def test_code_structure_never_matches_a_name_in_a_comment_or_a_string(corpus, structure, name):
@@ -277,7 +277,6 @@ def test_a_result_s_file_holds_its_own_key_says_its_places_are_to_read_and_wheth
 
 
 @pytest.mark.action("--show-term-uses")
-@pytest.mark.passes
 def test_a_result_s_key_is_short_and_plain_however_long_the_question(corpus):
     long = corpus.terms("append entry " + "and a very long question holding a section sign § brackets [ ] and slashes / \\ " * 6)
     assert len(long.name) <= search.MAX_NAME and set(long.name) <= set("abcdefghijklmnopqrstuvwxyz0123456789-")

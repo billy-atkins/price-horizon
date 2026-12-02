@@ -43,6 +43,7 @@ def asked_at_once(served, root):
             "fixture meaning": served.searcher(root, "meaning", PASSAGE, target=search.CURRENT_FIXTURE)}
 
 
+@pytest.mark.action("--show-term-uses", "--show-citers", "--show-similar-passages")
 def test_searches_made_at_once_over_both_indexes_and_more_than_one_target_each_answer_as_alone(fixtures, work, served):
     alone = asked_alone(work, fixtures)
     root = written(work, fixtures)
@@ -51,6 +52,7 @@ def test_searches_made_at_once_over_both_indexes_and_more_than_one_target_each_a
     assert len({said["served"]["process"] for said in answers.values()}) == 1
 
 
+@pytest.mark.action("--show-pattern-matches")
 def test_a_search_served_raising_an_error_raises_it_in_its_asker_as_alone(fixtures, work, served):
     root = written(work, fixtures)
     with pytest.raises(re.error) as alone:
@@ -81,12 +83,14 @@ def test_searches_of_both_indexes_made_at_once_never_run_together_and_each_on_th
     assert {said["threads"] for said in answers} == {search.model_threads()}
 
 
+@pytest.mark.action("--show-similar-passages")
 def test_a_second_search_by_meaning_served_by_one_process_loads_no_model(fixtures, work, served):
     root = written(work, fixtures)
     first, second = served(root).meaning(PASSAGE), served(root).meaning("A stork walks slowly through the reeds.")
     assert first.served["process"] == second.served["process"] and first.served["loads"] == second.served["loads"] == 1
 
 
+@pytest.mark.action("--show-term-uses")
 def test_a_search_needing_no_vector_loads_no_model(fixtures, work, served):
     root = written(work, fixtures)
     assert served(root).terms("heron").served["loads"] == 0 and live(root)["loads"] == 0

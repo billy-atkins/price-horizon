@@ -14,9 +14,9 @@ A run runs every test it finds. It takes --action FLAG and --script-check NAME, 
 --test-links FILE, writing what each test names, for the design script's checks of coverage.
 """
 from contextlib import contextmanager
+import hashlib
 import json
 import os
-import re
 import sys
 from pathlib import Path
 
@@ -79,11 +79,17 @@ def read_fixtures(item):
 
 def script_checks(item):
     """-> the Name of each Script Check a test's canon-spec annotations cite."""
+    import inspect
+    function = inspect.unwrap(getattr(item, "obj", None))
     path = Path(str(item.path))
+    name = getattr(item, "originalname", None) or item.name
+    if inspect.isfunction(function) or inspect.ismethod(function):
+        path = Path(inspect.getsourcefile(function) or path)
+        name = function.__qualname__
     held = item.session.stash.setdefault(ANNOTATIONS, {})
     if path not in held:
         held[path] = spec_text.test_annotations(path.read_text(encoding="utf-8"))
-    cited = held[path].get(getattr(item, "originalname", None) or item.name, [])
+    cited = held[path].get(name, [])
     return [n for n in (spec_text.check_named(c) for c in cited) if n]
 
 
@@ -125,7 +131,7 @@ def run_folder():
 @pytest.fixture(autouse=True)
 def work(request):
     """The test's own folder within the run's folder: cleared before the test starts and after it ends."""
-    folder = RUN / "work" / re.sub(r"[^A-Za-z0-9]+", "-", request.node.nodeid)[-80:].strip("-")
+    folder = RUN / "work" / hashlib.sha256(request.node.nodeid.encode("utf-8")).hexdigest()[:16]
     spec_text.clear_run(folder)
     yield folder
     spec_text.clear_run(folder)

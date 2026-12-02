@@ -30,6 +30,7 @@ FORM_FILES = (".ai/skills/audit-specs/SKILL.md", ".ai/skills/search-spec-of-reco
               "specs/methodology/spec-placement/naming-a-capability-domain.md", "specs/methodology/spec-placement/open-question.md",
               "specs/methodology/spec-placement/product-or-technical.md", "specs/methodology/spec-placement/where-a-file-goes.md",
               "specs/methodology/spec-style/clear-prose.md", "specs/methodology/spec-style/markdown.md",
+              "specs/methodology/semantic-check-methods/main.md", "specs/methodology/working-files/check-evidence.md",
               "specs/methodology/working-files/main.md")
 ACTIONS_IN = ".ai/skills/lib/design_documents.py"
 
@@ -56,6 +57,14 @@ def project(work, fixtures, placed):
         (root / path).write_text(fixtures[key], encoding="utf-8", newline="\n")
     root.mkdir(parents=True, exist_ok=True)
     return root
+
+
+def applied_evidence(root, review, assignment):
+    """Place the assignment beside its project report, substituting the run's revision in both."""
+    path = root / review
+    revision = design_documents.evidence_revision(root)
+    path.write_text(path.read_text(encoding="utf-8").replace("REVISION", revision), encoding="utf-8")
+    path.with_suffix(".assignment.json").write_text(assignment.replace("REVISION", revision), encoding="utf-8")
 
 
 def acted(monkeypatch, root, action, value, plans=None):

@@ -168,8 +168,8 @@ A design's apply begins only as [`specs/methodology/working-files/main.md § A D
 | user reviewing | sent back | when blocked? | none |
 | awaiting the commit | auditing | none | not(audits accounted?) |
 | awaiting the commit | auditing | the user chooses another audit | none |
-| awaiting the commit | committing | the user approves the settled audit, or the audits bypassed | version control? |
-| awaiting the commit | applied | the user approves the settled audit, or the audits bypassed | not(version control?) |
+| awaiting the commit | committing | the user approves the settled audit, or the audits bypassed | audits accounted? and version control? |
+| awaiting the commit | applied | the user approves the settled audit, or the audits bypassed | audits accounted? and not(version control?) |
 | awaiting the commit | proving the fixes | the user gives feedback on the applied result | none |
 | awaiting the commit | sent back | a set of steers closes | none |
 | awaiting the commit | sent back | when blocked? | none |
@@ -270,7 +270,7 @@ A design's apply begins only as [`specs/methodology/working-files/main.md § A D
 
   - **Name:** audits accounted? \
     **Type:** boolean \
-    **Means:** whether the design's log, after its last `apply` entry, records the run or the user's bypass of each audit the design must run, as [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]`](/specs/methodology/working-files/main.md#script-checks) has it read; set by awaiting the commit as it is entered, before the user is brought the commit
+    **Means:** whether each audit owed since the last apply has complete evidence for its audited revision or an explicit user bypass for that audit, as [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]`](/specs/methodology/working-files/main.md#script-checks) has it read; set by awaiting the commit as it is entered, before the user is brought the commit
 
   - **Name:** held feedback \
     **Type:** list<string> \

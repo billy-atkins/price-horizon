@@ -3,7 +3,7 @@ the builder's parts to their form and the cold agent's to their fingerprints, an
 counts from the stamped report, each called over a project of fixtures."""
 import pytest
 
-from design_script_set import DESIGN, REPORTS, acted, design_documents as dd, held, project
+from design_script_set import DESIGN, NAME, REPORTS, acted, design_documents as dd, held, project
 
 REVIEW, SECOND, RESEARCH = REPORTS + "/adversarial-review/1.md", REPORTS + "/adversarial-review/2.md", REPORTS + "/handed-off-judgment/1.md"
 ENTRY = [DESIGN, "adversarial-review", "Model=a model", "Effort=medium", "Led To=validating"]
@@ -73,16 +73,17 @@ def test_entry_of_a_round_takes_its_counts_from_its_report(fixtures, work, monke
     assert "- **Entry:** adversarial-review-1" in out and "**Design Version:** 1.0.1 \\\n    **Model:** a model \\\n    **Effort:** medium \\\n    " + counts in out
 
 
-@pytest.mark.action("--check-settled-report", "--check-design-form")
 @pytest.mark.passes
+@pytest.mark.parametrize("check, target, heading", [
+    pytest.param(dd.check_settled_report, REVIEW, "== check-settled-report " + REVIEW, marks=pytest.mark.action("--check-settled-report")),
+    pytest.param(dd.check_design_form, DESIGN, "== check-design-form " + NAME, marks=pytest.mark.action("--check-design-form")),
+])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-settled.md", "ferry-design-drafted-after-its-first-round", "review-taken-up-and-stamped")
-def test_report_and_design_hold_their_forms_once_the_rounds_entry_stands(fixtures, work, monkeypatch, capsys):
+def test_form_once_the_rounds_entry_stands(fixtures, work, monkeypatch, capsys, check, target, heading):
     root = settled(work, fixtures, "review-taken-up-and-stamped", design="ferry-design-drafted-after-its-first-round")
-    assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 0
-    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 0
-    out = capsys.readouterr().out
-    assert "== check-settled-report %s\n0 problems" % REVIEW in out and "== check-design-form ferry-times-in-the-guide\n0 problems" in out
+    assert acted(monkeypatch, root, check, target) == 0
+    assert heading + "\n0 problems" in capsys.readouterr().out
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
@@ -354,12 +355,11 @@ def test_second_round_naming_the_first_and_landing_deeper_passes(fixtures, work,
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: earlier-reports-listed]
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: orders-follow-their-lineage]
 @pytest.mark.action("--check-settled-report")
-@pytest.mark.reports
 @pytest.mark.parametrize("report, said", [
-    pytest.param(report, said, marks=pytest.mark.reads("design-script-settled.md", report))
-    for report, said in [
-        ("second-review-taken-up-listing-no-earlier-report", "its Earlier Reports leave out `%s`, a report of the phase's record" % REVIEW),
-        ("second-review-taken-up-stating-primary", "states Order primary, where its lineage gives secondary: it lands on `%s § Causes [Cause: times-by-season]`, whose order is primary" % REVIEW),
+    pytest.param(report, said, marks=[pytest.mark.reports("--check-settled-report", rule), pytest.mark.reads("design-script-settled.md", report)])
+    for report, said, rule in [
+        ("second-review-taken-up-listing-no-earlier-report", "its Earlier Reports leave out `%s`, a report of the phase's record" % REVIEW, "earlier-reports-listed"),
+        ("second-review-taken-up-stating-primary", "states Order primary, where its lineage gives secondary: it lands on `%s § Causes [Cause: times-by-season]`, whose order is primary" % REVIEW, "orders-follow-their-lineage"),
     ]
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -373,7 +373,7 @@ def test_second_round_leaving_the_first_out_or_stating_its_order_is_reported(fix
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report", "--log-entry")
+@pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
 @pytest.mark.parametrize("membership, kind, design, report, owned, older", [
     pytest.param("older", "adversarial-review", "ferry-design-drafted", "review-taken-up-and-settled", "winter-judgment-adversarial-cause",
@@ -386,20 +386,24 @@ def test_second_round_leaving_the_first_out_or_stating_its_order_is_reported(fix
                      pytest.mark.reads("design-script-settled.md", "post-apply-round-before-independent-judgment", "winter-judgment-no-cause")]),
     pytest.param("none", "adversarial-review", "ferry-design-drafted", "review-taken-up-and-settled", "winter-judgment-adversarial-cause",
      "adversarial-round-before-independent-judgment",
-                 marks=[pytest.mark.reads("design-script-designs.md", "ferry-design-drafted"), pytest.mark.reads("design-script-settled.md",
+                 marks=[pytest.mark.action("--stamp-settled-report", "--log-entry"),
+                        pytest.mark.reads("design-script-designs.md", "ferry-design-drafted"), pytest.mark.reads("design-script-settled.md",
                      "review-taken-up-and-settled", "winter-judgment-later-no-cause")]),
     pytest.param("none", "post-apply-review", "ferry-design-applying-to-the-guide-and-the-notes", "post-apply-review-taken-up-searching-the-operative-files-alone",
      "winter-judgment-post-apply-cause", "post-apply-round-before-independent-judgment",
-                 marks=[pytest.mark.reads("design-script-searched.md", "ferry-design-applying-to-the-guide-and-the-notes",
+                 marks=[pytest.mark.action("--stamp-settled-report", "--log-entry"),
+                        pytest.mark.reads("design-script-searched.md", "ferry-design-applying-to-the-guide-and-the-notes",
                      "post-apply-review-taken-up-searching-the-operative-files-alone"), pytest.mark.reads("design-script-settled.md",
                      "winter-judgment-later-no-cause")]),
     pytest.param("owned", "adversarial-review", "ferry-design-drafted", "review-taken-up-and-settled", "winter-judgment-adversarial-cause",
      "adversarial-round-before-independent-judgment",
-                 marks=[pytest.mark.reads("design-script-designs.md", "ferry-design-drafted"), pytest.mark.reads("design-script-settled.md",
+                 marks=[pytest.mark.action("--stamp-settled-report", "--log-entry"),
+                        pytest.mark.reads("design-script-designs.md", "ferry-design-drafted"), pytest.mark.reads("design-script-settled.md",
                      "review-taken-up-and-settled", "winter-judgment-adversarial-cause", "winter-judgment-later-no-cause")]),
     pytest.param("owned", "post-apply-review", "ferry-design-applying-to-the-guide-and-the-notes", "post-apply-review-taken-up-searching-the-operative-files-alone",
      "winter-judgment-post-apply-cause", "post-apply-round-before-independent-judgment",
-                 marks=[pytest.mark.reads("design-script-searched.md", "ferry-design-applying-to-the-guide-and-the-notes",
+                 marks=[pytest.mark.action("--stamp-settled-report", "--log-entry"),
+                        pytest.mark.reads("design-script-searched.md", "ferry-design-applying-to-the-guide-and-the-notes",
                      "post-apply-review-taken-up-searching-the-operative-files-alone"), pytest.mark.reads("design-script-settled.md",
                      "winter-judgment-later-no-cause", "winter-judgment-post-apply-cause")]),
 ])
@@ -465,9 +469,11 @@ def test_judgment_alone_makes_its_round_owe_causes(fixtures, work, monkeypatch, 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]
 @pytest.mark.action("--log-entry")
-@pytest.mark.reports
-@pytest.mark.parametrize("change", ["appears", "disappears", pytest.param("contents", marks=pytest.mark.reads("design-script-settled.md",
-    "winter-judgment-no-cause")), "caller"])
+@pytest.mark.reports("--log-entry")
+@pytest.mark.parametrize("change", [
+    pytest.param("appears", marks=pytest.mark.reports("entry-names-a-stamped-report")),
+    pytest.param("disappears", marks=pytest.mark.reports("entry-names-a-stamped-report")), pytest.param("contents", marks=[pytest.mark.reports("entry-names-a-stamped-report"),
+                        pytest.mark.reads("design-script-settled.md", "winter-judgment-no-cause")]), "caller"])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-settled.md", "review-taken-up-and-settled", "winter-judgment-adversarial-cause")
@@ -514,7 +520,10 @@ def test_recorded_judgment_reference_diagnostics(fixtures, work, value, earlier,
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
-@pytest.mark.parametrize("recorded", [False, True], ids=["pending", "recorded"])
+@pytest.mark.parametrize("recorded", [
+    pytest.param(False, id="pending", marks=pytest.mark.passes),
+    pytest.param(True, id="recorded", marks=pytest.mark.reports),
+])
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 def test_research_settles_on_its_own(fixtures, work, recorded):
     root = project(work, fixtures, {"ferry-research-report": RESEARCH})
@@ -525,11 +534,9 @@ def test_research_settles_on_its_own(fixtures, work, recorded):
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-settled-report")
-@pytest.mark.passes
-@pytest.mark.reports
-@pytest.mark.parametrize("logged", [pytest.param(True, marks=pytest.mark.reads("design-script-settled.md",
-    "ferry-design-drafted-after-its-first-round")), pytest.param(False, marks=pytest.mark.reads("design-script-designs.md",
-    "ferry-design-drafted"))])
+@pytest.mark.parametrize("logged", [pytest.param(True, marks=[pytest.mark.passes, pytest.mark.reads("design-script-settled.md",
+    "ferry-design-drafted-after-its-first-round")]), pytest.param(False, marks=[pytest.mark.reports, pytest.mark.reads("design-script-designs.md",
+    "ferry-design-drafted")])])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-settled.md", "review-holding-misses-for-the-judgments-cause")
 def test_misses_that_only_an_unrecorded_judgment_explains(fixtures, work, monkeypatch, capsys, logged):
@@ -671,7 +678,6 @@ def test_review_observation_sifted_in_its_form_passes(fixtures, work, monkeypatc
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: settlements-justified]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.parametrize("settlement, said", [

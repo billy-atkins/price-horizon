@@ -24,8 +24,6 @@ def test_implementation_skills_entry_script_reads_its_own_plans_folder(fixtures,
     assert code == 0 and "  code-design [in-progress]" in out and "implement-specs/code-design" not in out
 
 
-@pytest.mark.action("--check-design-form")
-@pytest.mark.reports
 @pytest.mark.parametrize("given, said", [([], "usage: design-specs.py"), (["--check-no-such-thing"], "unrecognized arguments")])
 def test_entry_script_refuses_a_run_it_cannot_make(work, given, said):
     work.mkdir(parents=True, exist_ok=True)

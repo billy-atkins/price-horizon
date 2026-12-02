@@ -162,13 +162,12 @@ def test_checks_entry_once_the_goals_are_agreed_is_appended(fixtures, work, monk
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
-@pytest.mark.reports
 @pytest.mark.parametrize("action, heading", [
-    pytest.param(dd.check_design_form, "== check-design-form " + NAME, marks=pytest.mark.action("--check-design-form")),
-    pytest.param(dd.check_design, "== check-design " + NAME, marks=pytest.mark.action("--check-design")),
+    pytest.param(dd.check_design_form, "== check-design-form " + NAME, marks=[pytest.mark.action("--check-design-form"), pytest.mark.reports("--check-design-form")]),
+    pytest.param(dd.check_design, "== check-design " + NAME, marks=[pytest.mark.action("--check-design"), pytest.mark.reports("--check-design")]),
 ])
 @pytest.mark.parametrize("design, said, rule", [
-    pytest.param(design, said, rule, marks=pytest.mark.reads("design-script-researched.md", design))
+    pytest.param(design, said, rule, marks=[pytest.mark.reports(rule), pytest.mark.reads("design-script-researched.md", design)])
     for design, said, rule in [
         ("ferry-design-researched-before-its-goals-agreed", "log entry handed-off-judgment-1 is a check's entry with no goals-agreed entry before it in its major version", "goals-agreed-before-checks"),
         ("ferry-design-logging-research-at-a-version-never-held", "log entry handed-off-judgment-1's Design Version is 1.4.0, a version its log never held before it", "entry-at-the-version-read"),
@@ -223,14 +222,12 @@ def test_header_version_other_than_its_log_gives_is_reported(fixtures, work, mon
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
-@pytest.mark.passes
-@pytest.mark.reports
 @pytest.mark.parametrize("action, heading", [
     pytest.param(dd.check_design_form, "== check-design-form " + NAME, marks=pytest.mark.action("--check-design-form")),
     pytest.param(dd.check_design, "== check-design " + NAME, marks=pytest.mark.action("--check-design")),
 ])
 @pytest.mark.parametrize("design, code, said", [
-    pytest.param(design, code, said, marks=pytest.mark.reads("design-script-researched.md", design))
+    pytest.param(design, code, said, marks=[pytest.mark.passes if code == 0 else pytest.mark.reports, pytest.mark.reads("design-script-researched.md", design)])
     for design, code, said in [
         ("ferry-design-applying-audited-in-its-sub-scopes", 0, "0 problems"),
         ("ferry-design-applying-audited-in-the-attic", 1, "an audit-specs entry's Settled Sub-scopes names the-attic, not one of core-canon, skills, application-specs, documentation, other"),
@@ -254,10 +251,9 @@ def audited(work, fixtures, monkeypatch):
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
 @pytest.mark.action("--log-entry")
-@pytest.mark.reports
 @pytest.mark.parametrize("settled, said", [
-    ("the-attic", "Settled Sub-scopes names the-attic, not one of"),
-    ("core-canon", "the audit-specs entry's Settled Sub-scopes drop documentation, each holding a file the design changed"),
+    pytest.param("the-attic", "Settled Sub-scopes names the-attic, not one of", marks=pytest.mark.reports("--log-entry", "sub-scopes-named")),
+    pytest.param("core-canon", "the audit-specs entry's Settled Sub-scopes drop documentation, each holding a file the design changed", marks=pytest.mark.reports("--log-entry", "settled-sub-scopes-keep-what-changed")),
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -384,13 +380,13 @@ def test_take_up_both_verdicts_can_be_retried(fixtures, work, monkeypatch):
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-assessed]
 @pytest.mark.action("--check-handed-back")
-@pytest.mark.reports
 @pytest.mark.parametrize("key,message", [
-    pytest.param(key, message, marks=pytest.mark.reads("design-script-handed-back.md", key))
-    for key, message in [
-        ("ferry-assessment-broader-than-assignment", "unassigned verdict"),
-        ("initial-ferry-claiming-focused", "first sweep"),
-        ("first-ferry-verdict-with-cause", "first verdict cannot name"),
+    pytest.param(key, message, marks=[pytest.mark.reports("--check-handed-back", rule),
+                 pytest.mark.reads("design-script-handed-back.md", key)])
+    for key, message, rule in [
+        ("ferry-assessment-broader-than-assignment", "unassigned verdict", "reads-assessed"),
+        ("initial-ferry-claiming-focused", "first sweep", "reads-assessed"),
+        ("first-ferry-verdict-with-cause", "first verdict cannot name", "area-reassessments-name-their-cause"),
     ]
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")

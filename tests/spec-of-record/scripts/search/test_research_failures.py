@@ -94,7 +94,7 @@ def test_a_term_asked_for_exact_and_by_default_are_two_answers_each_kept_apart(w
 
 
 @pytest.mark.action("--show-term-uses")
-@pytest.mark.reports
+@pytest.mark.passes
 @WORDS
 def test_a_term_is_not_found_where_its_words_stand_in_two_sentences(words, fixtures):
     at = line_holding(fixtures["run-again-together-and-apart"], "have run. Again")
@@ -102,7 +102,7 @@ def test_a_term_is_not_found_where_its_words_stand_in_two_sentences(words, fixtu
 
 
 @pytest.mark.action("--show-term-uses")
-@pytest.mark.reports
+@pytest.mark.passes
 @WORDS
 def test_a_term_is_not_found_where_its_words_stand_in_two_rows_two_cells_or_two_fields(words):
     assert marked(words.terms("run again").places, "specs/checks.md") == set()
@@ -120,7 +120,6 @@ def test_a_term_is_found_apart_within_one_cell_one_field_and_one_wrapped_paragra
 
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
-@pytest.mark.reports
 @WORDS
 def test_a_fence_holding_markdown_is_read_as_markdown_and_a_heading_and_another_fence_hold_no_prose(words, fixtures):
     at = line_holding(fixtures["run-again-apart-in-fences-and-a-heading"], "The checker runs each Search again")
@@ -140,7 +139,6 @@ def test_a_fence_of_code_is_read_as_that_code_its_comments_prose(words, fixtures
 
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
-@pytest.mark.reports
 @WORDS
 def test_code_holds_prose_in_its_comments_and_docstrings_alone(words, fixtures):
     # the words together in code are found whatever comment stands beside them, on the next line or on their own
@@ -152,7 +150,7 @@ def test_code_holds_prose_in_its_comments_and_docstrings_alone(words, fixtures):
 
 
 @pytest.mark.action("--show-term-uses")
-@pytest.mark.reports
+@pytest.mark.passes
 @WORDS
 def test_an_identifier_is_not_found_where_the_words_it_splits_into_stand_apart(words, fixtures):
     # the index splits TypeScript into type and script, and only words a searcher writes apart may stand apart

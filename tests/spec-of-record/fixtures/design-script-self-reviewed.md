@@ -116,7 +116,7 @@
       ```
 
   - **Fixture:** applied-ferry-review-tracing-the-season-table \
-    **Holds:** the applied ferry review tracing winter and the default season for its identified decision table \
+    **Holds:** the applied ferry review tracing winter and the default season and examining the changed guide \
     **Snippet:**
 
       ```markdown
@@ -143,6 +143,29 @@
 
             - **Path:** not("winter") \
               **Result:** The ferry runs hourly in other seasons.
+
+      ## Check Inventory
+
+      ~~~json
+      {"scope": ["docs/guide.md"], "revision": "REVISION", "judgments": {"schedule": ["docs/guide.md \u00a7 The Ferry"], "Scope membership": ["docs/guide.md"]}}
+      ~~~
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** workflow scope \
+          **Required Evidence:** ["docs/guide.md"] \
+          **Examined:** ["docs/guide.md"] \
+          **Result:** satisfied \
+          **Basis:** The selected guide is present.
+
+        - **Judgment:** schedule \
+          **Required By:** documentation reading \
+          **Required Evidence:** ["docs/guide.md § The Ferry"] \
+          **Examined:** ["docs/guide.md § The Ferry"] \
+          **Result:** satisfied \
+          **Basis:** Both timetables give the same crossing time.
 
       ## Builder Checks
 

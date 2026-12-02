@@ -238,8 +238,9 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/AGENTS.md § Design, Refactor, Refine`](/specs/AGENTS.md#design-refactor-refine)
 
     **Rule:** [`specs/AGENTS.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review`](/specs/AGENTS.md#the-self-review) \
-    **Leaves:** nothing the script reads, a review then finding what the self-review would have caught \
+    **Leaves:** a missing unit in the applied self-review’s Check Evidence or a later review finding what the self-review claimed to have examined \
     **Caught By:**
+      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]`](/specs/methodology/working-files/main.md#script-checks-1)
       - the user
 
   - **Failure:** a round's change proven by rereading it alone \
@@ -1262,12 +1263,21 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Caught By:**
       - the user
 
-  - **Failure:** a review started with more than the standard brief, a brief of a skill's own among it, or an audit with any brief \
+  - **Failure:** a review started with more than the standard brief, a brief of a skill's own among it \
     **Sections:**
       - [`specs/AGENTS.md § Design, Refactor, Refine`](/specs/AGENTS.md#design-refactor-refine)
       - [`specs/methodology/design-workflow/reviews-brief.md § A Review's Brief`](/specs/methodology/design-workflow/reviews-brief.md#a-reviews-brief)
 
     **Rule:** [`specs/methodology/design-workflow/reviews-brief.md § A Review's Brief`](/specs/methodology/design-workflow/reviews-brief.md#a-reviews-brief) \
+    **Leaves:** nothing the script reads \
+    **Caught By:**
+      - the user
+
+  - **Failure:** an auditor is launched with instructions beyond the audit skill and its settled scope \
+    **Sections:**
+      - [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: an audit]`](/specs/AGENTS.md#check-roles)
+
+    **Rule:** [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: an audit]`](/specs/AGENTS.md#check-roles) \
     **Leaves:** nothing the script reads \
     **Caught By:**
       - the user
@@ -1312,11 +1322,13 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
   - **Failure:** an audit in an apply run over other sub-scopes than the user settled \
     **Sections:**
       - [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews)
+      - [`specs/methodology/working-files/check-evidence.md § Check Evidence`](/specs/methodology/working-files/check-evidence.md#check-evidence)
+      - [`specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment`](/specs/methodology/design-workflow/audit-assignment.md#an-audit-assignment)
 
     **Rule:** [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) \
-    **Leaves:** nothing the script reads \
+    **Leaves:** the settled sub-scopes and the audit's revision-specific coverage evidence \
     **Caught By:**
-      - the user
+      - [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]`](/specs/methodology/working-files/main.md#script-checks)
 
   - **Failure:** a citation naming a heading that does not exist \
     **Sections:**

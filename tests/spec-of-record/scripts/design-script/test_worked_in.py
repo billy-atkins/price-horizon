@@ -115,13 +115,180 @@ def test_steps_changing_standing_files_in_one_folder_read_each_within_and_anothe
     pytest.param(design, marks=pytest.mark.reads("design-script-designs.md", design))
     for design in [
         "ferry-design-applying-its-audit-bypassed",
-        "ferry-design-applying-its-audit-run",
     ]
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_audit_run_or_bypassed_since_the_apply_passes(fixtures, work, monkeypatch, capsys, design):
     assert acted(monkeypatch, project(work, fixtures, {**GUIDE, design: DESIGN}), dd.check_audits, DESIGN) == 0
     assert "== check-audits %s\n0 problems" % NAME in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-audit-run")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-coverage-triage", "ferry-eval-case")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-reading-catalog")
+@pytest.mark.parametrize("case, expected, report, assignment, trial", [
+    pytest.param(case, expected, report, assignment, trial, id=case,
+                 marks=[outcome, pytest.mark.reads("audit-case-evidence.md", *[key for key in (report, assignment, trial) if key]),
+                        *([pytest.mark.reads("search-heron-project.md", "heron-spec")] if case == "stale" else [])])
+    for case, expected, outcome, report, assignment, trial in [
+        ("complete-cr", "0 problems", pytest.mark.passes,
+         "ferry-report-complete", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("complete", "0 problems", pytest.mark.passes,
+         "ferry-report-complete", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("missing-catalog", "no populated Specification Reading Checks table", pytest.mark.reports,
+         "ferry-report-complete", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("partial", "Examined missing guide", pytest.mark.reports,
+         "ferry-report-partial", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("omit-both", "inventory missing compare schedules", pytest.mark.reports,
+         "ferry-report-omit-both", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("added-unit", "schedule: unassigned unit pier", pytest.mark.reports,
+         "ferry-report-added-unit", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("repeated-unit", "repeated inventory unit: schedule", pytest.mark.reports,
+         "ferry-report-repeated-unit", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("foreign-eval", "Scope membership: unrelated eval case: ferry-time", pytest.mark.reports,
+         "ferry-report-complete", "ferry-assignment-foreign-eval", "ferry-trial-complete"),
+        ("undeclared-case", "undeclared audit case: another-ferry", pytest.mark.reports,
+         "ferry-report-complete", "ferry-assignment-undeclared-case", "ferry-trial-complete"),
+        ("failed-unreported", "schedule: failed cases require a finding: ferry-time", pytest.mark.reports,
+         "ferry-report-failed-unreported", "ferry-assignment-complete", "ferry-trial-failed-unreported"),
+        ("failed-reported", "0 problems", pytest.mark.passes,
+         "ferry-report-failed-reported", "ferry-assignment-complete", "ferry-trial-failed-unreported"),
+        ("blank-grade", "execution evidence disagrees or is missing", pytest.mark.reports,
+         "ferry-report-complete", "ferry-assignment-complete", "ferry-trial-blank-grade"),
+        ("duplicate-case-key", "missing or stale Case Results", pytest.mark.reports,
+         "ferry-report-duplicate-case-key", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("omit-eval", "schedule: missing declared eval case: ferry-time", pytest.mark.reports,
+         "ferry-report-omit-eval", "ferry-assignment-omit-eval", "ferry-trial-complete"),
+        ("skipped", "missing completed case: ferry-time", pytest.mark.reports,
+         "ferry-report-skipped", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("missing-receipt", "execution evidence disagrees or is missing: ferry-time", pytest.mark.reports,
+         "ferry-report-complete", "ferry-assignment-complete", None),
+        ("missing-results", "missing or stale Case Results", pytest.mark.reports,
+         "ferry-report-missing-results", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("comparison", "Examined missing compare schedules", pytest.mark.reports,
+         "ferry-report-comparison", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("stale", "another scope or revision", pytest.mark.reports,
+         "ferry-report-complete", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("missing", "missing audit run", pytest.mark.reports,
+         None, "ferry-assignment-complete", "ferry-trial-complete"),
+    ]
+])
+def test_audit_reconciles_the_report_against_its_inventory(fixtures, work, monkeypatch, capsys, case, expected, report, assignment, trial):
+    root = project(work, fixtures, {**GUIDE, "ferry-design-applying-its-audit-run": DESIGN,
+                   "ferry-reading-catalog": dd.READING_UNITS_HOME,
+                   "ferry-coverage-triage": ".ai/tmp/design-specs/" + NAME + "/reports/audit-specs/1.md",
+                   "ferry-eval-case": "tests/spec-of-record/evals/ferry-time.json"})
+    folder = root / ".ai/tmp/audit-specs"
+    folder.mkdir(parents=True)
+    if case == "missing-catalog":
+        (root / dd.READING_UNITS_HOME).unlink()
+    revision = dd.evidence_revision(root)
+    for key, name in [(report, "ferry.md"), (assignment, "ferry.assignment.json"), (trial, "ferry.trial.json")]:
+        if key:
+            (folder / name).write_text(fixtures[key].replace("REVISION", revision), encoding="utf-8")
+    guide = root / "docs/guide.md"
+    if case in ("complete", "complete-cr"):
+        ending = b"\r" if case == "complete-cr" else b"\r\n"
+        guide.write_bytes(guide.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", ending))
+    if case == "stale":
+        guide.write_text(fixtures["heron-spec"], encoding="utf-8")
+    assert acted(monkeypatch, root, dd.check_audits, DESIGN) == (0 if case in ("complete", "complete-cr", "failed-reported") else 1)
+    assert expected in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.reads("design-script-test-runs.md", "test-report-of-two-tests")
+@pytest.mark.parametrize("revision, expected", [
+    pytest.param("pytest", [], marks=[pytest.mark.passes, pytest.mark.reads("audit-case-evidence.md", "quay-assignment-pytest", "quay-results-pytest-xml")]),
+    pytest.param("next", ["execution evidence disagrees or is missing"], marks=[pytest.mark.reports, pytest.mark.reads(
+        "audit-case-evidence.md", "quay-assignment-next", "quay-results-next-xml")]),
+])
+def test_audit_reads_the_result_from_the_runner_on_the_audited_revision(fixtures, work, revision, expected):
+    import json
+    case = "scripts.guide.test_guide::test_the_quay_is_named"
+    (work / "run.xml").write_text(fixtures["test-report-of-two-tests"], encoding="utf-8")
+    manifest = json.loads(fixtures["quay-assignment-" + revision])
+    report = fixtures["quay-results-" + revision + "-xml"]
+    gaps = dd.case_evidence_gaps(work / "audit.md", report, manifest)
+    assert gaps == [reason + ": " + case for reason in expected]
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.parametrize("assigned, expected", [
+    pytest.param({"arrival": ["ferry"], "departure": ["ferry"]}, [], marks=pytest.mark.passes),
+    pytest.param({"arrival": ["ferry"], "fares": ["ferry"]},
+     ["departure: missing script case: ferry", "fares: unrelated script case: ferry"], marks=pytest.mark.reports),
+])
+def test_each_check_receives_the_script_case_that_exercises_it(assigned, expected):
+    assert dd.script_assignment_gaps({"ferry": {"arrival", "departure"}}, assigned) == expected
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.reports
+@pytest.mark.reads("audit-case-evidence.md", "quay-passing-grade", "quay-assignment-pytest", "quay-results-pytest-json")
+def test_a_collected_script_case_requires_the_pytest_result(work, fixtures):
+    import json
+    case = "scripts.guide.test_guide::test_the_quay_is_named"
+    (work / "run.json").write_text(fixtures["quay-passing-grade"], encoding="utf-8")
+    assigned = json.loads(fixtures["quay-assignment-pytest"])
+    assert dd.case_evidence_gaps(work / "audit.md", fixtures["quay-results-pytest-json"], assigned, {case}) == [
+        "missing JUnit result for collected script case: " + case]
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.reads("design-script-test-runs.md", "test-report-of-two-tests")
+@pytest.mark.reads("audit-case-evidence.md", "quay-assignment-pytest", "quay-results-pytest-xml")
+def test_declared_eval_requires_its_grade_even_when_a_runner_case_has_the_same_name(work, fixtures):
+    import json
+    case = "scripts.guide.test_guide::test_the_quay_is_named"
+    (work / "run.xml").write_text(fixtures["test-report-of-two-tests"], encoding="utf-8")
+    assigned = json.loads(fixtures["quay-assignment-pytest"])
+    assert dd.case_evidence_gaps(work / "audit.md", fixtures["quay-results-pytest-xml"], assigned, eval_cases={case}) == [
+        "missing graded trial for declared eval case: " + case]
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.reads("audit-case-evidence.md", "ferry-empty-schedule-reading")
+def test_empty_reading_needs_independent_evidence_that_the_method_has_no_units(work, fixtures):
+    report = fixtures["ferry-empty-schedule-reading"].replace("REVISION", dd.evidence_revision(work))
+    assert dd.evidence_gaps(work, report, {"documentation"}, {"schedule": set()}, {"schedule"}) == []
+    assert "schedule: inventory missing guide" in dd.evidence_gaps(work, report, {"documentation"}, {"schedule": {"guide"}})
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.reads("audit-indexes.md", "index-of-a-harbor-guide", "index-of-the-harbor-fees", "harbor-moorings", "harbor-nightly-fees")
+def test_a_changed_source_owes_its_index_comparison(work, fixtures):
+    import search
+    root = project(work, fixtures, {"index-of-a-harbor-guide": "specs/index.md",
+                                    "index-of-the-harbor-fees": "specs/fees/index.md",
+                                    "harbor-moorings": "specs/moorings.md", "harbor-nightly-fees": "specs/fees/nightly.md"})
+    assert search.summary_reading_units(root, {"specs/moorings.md"}) == {"specs/index.md -> specs/moorings.md"}
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.reads("audit-indexes.md", "index-of-a-harbor-guide", "index-of-the-harbor-fees")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-route-diagram")
+def test_diagram_currency_follows_a_changed_source_back_to_the_diagram(work, fixtures):
+    import search
+    root = project(work, fixtures, {"index-of-a-harbor-guide": "specs/index.md",
+                                    "index-of-the-harbor-fees": "specs/fees/index.md",
+                                    "ferry-route-diagram": "specs/moorings.md", "island-guide": "specs/fees/nightly.md"})
+    assert search.diagram_reading_units(root, {"specs/fees/nightly.md"}) == {
+        "specs/moorings.md § Crossing", "specs/moorings.md § Crossing -> specs/fees/nightly.md § The Ferry"}
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.reads("audit-indexes.md", "index-of-a-harbor-guide")
+@pytest.mark.reads("audit-canon-spec-annotations.md", "loaves-spec-of-a-script-check")
+def test_skill_form_reads_the_section_that_owns_a_check(work, fixtures):
+    import search
+    root = project(work, fixtures, {"index-of-a-harbor-guide": "specs/index.md",
+                                    "loaves-spec-of-a-script-check": "specs/moorings.md"})
+    assert search.skill_form_units(root, set(), set(), True) == {"specs/moorings.md § Proving"}
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
@@ -138,6 +305,27 @@ def test_audit_run_or_bypassed_since_the_apply_passes(fixtures, work, monkeypatc
 def test_audit_owed_since_the_last_apply_is_reported(fixtures, work, monkeypatch, capsys, design):
     assert acted(monkeypatch, project(work, fixtures, {**GUIDE, design: DESIGN}), dd.check_audits, DESIGN) == 1
     assert "neither run nor bypassed since the last apply entry: the specs audit" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-audit-bypassed")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("search-commits.md", "stack-naming-the-code-root-src")
+def test_specs_bypass_leaves_the_code_audit_due(fixtures, work, monkeypatch, capsys):
+    root = project(work, fixtures, {"ferry-design-applying-its-audit-bypassed": DESIGN,
+                   "island-guide": "docs/guide.md", "stack-naming-the-code-root-src": "specs/application/technical/stack.md"})
+    committed(root)
+    source = root / "src/ferry.py"
+    source.parent.mkdir()
+    source.write_text("def arrival():\n    return 9\n", encoding="utf-8")
+    with (root / "docs/guide.md").open("a", encoding="utf-8") as guide:
+        guide.write("\nThe ferry arrives at nine.\n")
+    assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 1
+    output = capsys.readouterr().out
+    assert "neither run nor bypassed since the last apply entry: the code audit" in output
+    assert "the specs audit" not in output
 
 
 @pytest.mark.action("--show-refactor-and-refine-of-existing-specs")
@@ -293,3 +481,105 @@ def test_design_document_is_refused_by_the_construct_checks(fixtures, work, monk
     root = project(work, fixtures, {**GUIDE, "ferry-design-drafted": DESIGN})
     assert acted(monkeypatch, root, dd.check_constructs, DESIGN) == 2
     assert "no file in scope; a design's Drafts are checked by --check-design" in capsys.readouterr().err
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.reads("audit-indexes.md", "index-of-a-harbor-guide", "index-of-the-harbor-fees", "harbor-nightly-fees")
+def test_placement_reads_the_index_beside_the_affected_file(work, fixtures):
+    import search
+    root = project(work, fixtures, {"index-of-a-harbor-guide": "specs/index.md",
+                                    "index-of-the-harbor-fees": "specs/fees/index.md",
+                                    "harbor-nightly-fees": "specs/fees/nightly.md"})
+    assert search.placement_reading_units(root, {"specs/fees/nightly.md"}) == {
+        "specs/fees/ -> specs/fees/index.md", "specs/fees/ -> specs/fees/nightly.md"}
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.reads("search-corpus-code.md", "ledger-python")
+def test_code_assignment_preserves_each_annotation_target(work, fixtures):
+    import search
+    path = "src/ledger.py"
+    root = project(work, fixtures, {"ledger-python": path})
+    units = search.code_reading_units(root, {path}, full_run=False)
+    targets = {unit.split(" -> ")[1] for unit in units["Annotations"] if " -> " in unit}
+    assert targets == {"specs/target.md § Target", "specs/target.md § Target § Child"}
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.reads("audit-technical-specs.md", "moorings-naming-two-technical-files", "berth-ledger", "chain-survey")
+def test_counterpart_assignment_includes_an_unpaired_technical_file(work, fixtures):
+    import search
+    product = "specs/application/product/moorings.md"
+    tech = "specs/application/technical/"
+    root = project(work, fixtures, {"moorings-naming-two-technical-files": product,
+                                    "berth-ledger": tech + "berth-ledger.md", "chain-survey": tech + "unpaired.md"})
+    pairs = search.counterpart_reading_units(root, {product, tech + "unpaired.md"})
+    assert tech + "unpaired.md" in pairs
+    assert product + " -> " + tech + "berth-ledger.md" in pairs
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.reads("audit-case-evidence.md", "crossing-classes-with-the-same-method-name")
+def test_collected_methods_with_the_same_name_keep_their_own_checks(work, fixtures, request):
+    import importlib.util
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    source = work / "crossings.py"
+    source.write_text(fixtures["crossing-classes-with-the-same-method-name"], encoding="utf-8")
+    spec = importlib.util.spec_from_file_location("crossings", source)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    hooks = request.config.pluginmanager.get_plugin(str(Path(__file__).resolve().parents[2] / "conftest.py"))
+    session = SimpleNamespace(stash={})
+    for owner, expected in [(module.TestArrival, "arrival-time"), (module.TestDeparture, "departure-time")]:
+        item = SimpleNamespace(obj=owner.test_time, path=source, name="test_time", originalname="test_time", session=session)
+        assert hooks.script_checks(item) == [expected]
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.reads("search-heron-project.md", "follow-ups-naming-a-heron")
+def test_revision_includes_the_follow_up_file_when_that_reading_is_due(work, fixtures):
+    before = dd.evidence_revision(work, ["working-files"])
+    path = work / ".ai/follow-ups.md"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(fixtures["follow-ups-naming-a-heron"], encoding="utf-8")
+    assert dd.evidence_revision(work, ["working-files"]) != before
+    assert dd.evidence_revision(work, ["skills"]) == before
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+def test_unsupported_pytest_cannot_assign_runner_identities(work, monkeypatch):
+    import importlib.metadata
+    monkeypatch.setattr(importlib.metadata, "version", lambda name: "8.4.0")
+    cases, comparisons, issue = dd.collected_script_cases(work, work / "audit.md")
+    assert not cases and not comparisons
+    assert "cannot establish runner identities: found pytest 8.4.0" in issue
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.passes
+@pytest.mark.reads("audit-case-evidence.md", "ferry-case-reporting-one-of-two-cited-checks")
+def test_assignment_credits_the_check_and_action_demonstrated_by_the_individual_parameter(fixtures, work, monkeypatch):
+    import json
+    rows = json.loads(fixtures["ferry-case-reporting-one-of-two-cited-checks"])
+    monkeypatch.setattr(dd, "collect_test_links", lambda root, run: (rows, None))
+    cases, _, issue = dd.collected_script_cases(work, work / "audit.md")
+    assert issue is None
+    assert cases == {"scripts.ferry.test_times::test_time[arrival]": {
+        "arrival-time", "tests/spec-of-record/scripts/ferry/test_times.py --check-time"}}
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.reads("search-restated-sentence.md", "stocktake-rule-and-counts", "warehouse-notes")
+def test_rule_comparisons_remain_due_across_separately_assigned_files(work, fixtures):
+    import search
+    files = {"stocktake-rule-and-counts": "stocktake.md", "warehouse-notes": "notes.md"}
+    for key, path in files.items():
+        (work / path).write_text(fixtures[key], encoding="utf-8")
+    required = search.rule_comparison_units(work, set(files.values()))
+    omitted = required - set(files.values())
+    for key, path in files.items():
+        phrase = "A count once entered" if key == "stocktake-rule-and-counts" else "Whatever figure has gone"
+        line = next(n for n, text in enumerate(fixtures[key].splitlines(), 1) if phrase in text)
+        assert any(unit.startswith(f"{path}:{line}-{line} -> rule statements across the scope") for unit in omitted)

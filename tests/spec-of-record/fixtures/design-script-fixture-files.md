@@ -139,8 +139,6 @@
 
           **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
 
-      The sweep read the guide whole.
-
       ### Assessed Areas
 
       **Records:**

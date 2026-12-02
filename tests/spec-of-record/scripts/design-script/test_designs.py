@@ -256,6 +256,7 @@ def test_design_failing_validation_is_not_stamped(fixtures, work, monkeypatch, c
     assert "== stamp-validation, not stamped" in out and said in out and held(root) == before
 
 
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: settlements-justified]
 @pytest.mark.reads("design-script-designs.md", "ferry-design-with-renamed-timetable")
 @pytest.mark.reads("design-script-taken-up.md", "review-taken-up-settling-another-finding")
 def test_settlement_uses_its_own_log_position(fixtures):

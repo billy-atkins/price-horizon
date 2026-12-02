@@ -209,6 +209,8 @@ An agent evaluation (eval) measures how well an agent performs a task. A trial i
 
 **Define the task.** Give each case a stable identity, the governing check or task requirement, the input and starting state, and the allowed actions. Keep reference evidence and grading criteria separately identifiable so the agent receives only the material it would receive in use. Preserve the version of the cases and graders used for a comparison.
 
+**Make the case discoverable.** Keep each curated offline case in `tests/spec-of-record/evals/<case-id>.json`. The filename supplies its stable identity. The `scope` array names the audit sub-scopes that require the case, or `code` for a code audit. The `checks` array names each governing judgment. Keep the task and grading criteria in the declaration or identify their versioned sources there. An audit collects these declarations on the audited revision before reconciling the assignment and grades.
+
 **Run a trial.** Give the agent its ordinary instructions and tools in the stated environment. Record the case identity, configuration, observable task outcome and grading evidence. Start repeated trials in equivalent conditions. A workspace change needs evidence from the resulting state. Accept a different sequence of actions when it satisfies the task constraints.
 
 **Grade the outcome.** Use a deterministic check for observable facts. For a judgment, describe the acceptable conclusions and supporting evidence in a rubric. Grade the decision and its grounds separately. Include a known violation and a valid alternative. A missed violation and an unwarranted finding identify different weaknesses. Calibrate a judgment-based grader against human-reviewed examples. When a trial reveals an ambiguous input or an incorrect grading key, resolve the disagreement against the source, record the grader error and rerun the corrected case before using its score to compare agents.
@@ -233,7 +235,9 @@ When an actual run exposes a failure, preserve the smallest replayable input, st
 
 #### Audit Coverage Reconciliation
 
-Each scoped check lists its associated case identities, including an empty list when it has none. Each obligation identifies a case or reading unit and the checks requiring it. Each result carries its identity and status on the audited revision. A skip, an interruption, failed collection or an unavailable grader leaves the affected obligation without a completed result.
+Use the reading results from [`specs/methodology/working-files/check-evidence.md § Check Evidence`](/specs/methodology/working-files/check-evidence.md#check-evidence) when reconciling test cases and prescribed readings. A passing case leaves the relationship between two passages for the reader to judge.
+
+Each scoped check lists its associated case identities, including an empty list when it has none. Each obligation identifies a case or reading unit and the checks requiring it. Each result carries its identity and status on the audited revision. For a reading, use the judgment and unit together as its identity. Each unit listed in Examined takes its status from the record’s Result. A finding is reported once against its judgment. A skip, an interruption, failed collection or an unavailable grader leaves the affected obligation without a completed result.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
 **Inputs:**
@@ -250,12 +254,12 @@ Each scoped check lists its associated case identities, including an empty list 
 
 | Step | Action |
 |---|---|
-| 1 | Set completed to results[status = "passed" or status = "failed"] |
-| 2 | Set failures to completed[status = "failed"] |
+| 1 | Set completed to results[status = "passed" or status = "failed" or status = "satisfied" or status = "finding"] |
+| 2 | Set failures to completed[status = "failed" or status = "finding"] |
 | 3 | Set gaps to obligations[not(list contains(completed.identity, identity))] |
 | 4 | Set checks without cases to scoped checks[count(case identities) = 0] |
 | 5 | Report failures and gaps against their associated checks. |
-| 6 | Report missing case evidence for each check in checks without cases alongside its prescribed reading results. End |
+| 6 | Report the absence of test cases for each check in checks without cases alongside its prescribed reading results. End |
 
 ### Script Checks
 

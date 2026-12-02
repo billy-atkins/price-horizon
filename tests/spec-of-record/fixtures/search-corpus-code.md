@@ -105,3 +105,13 @@
       ledger:
         retries: 3
       ```
+
+  - **Fixture:** bird-citing-product-target \
+    **Holds:** an application function citing the Target section of the bird product spec \
+    **Snippet:**
+
+      ```python
+      # @app-spec specs/application/product/bird.md § Target
+      def bird():
+          return "heron"
+      ```
