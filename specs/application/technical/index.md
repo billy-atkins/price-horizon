@@ -11,6 +11,7 @@
 | `stack.md` | The languages, frameworks, build and test tools, code roots and shared technologies PriceHorizon uses, its HTTPS requirements, and the criteria and evidence for selecting releases |
 | `environments.md` | Infrastructure, dependencies and data for local development, continuous integration and customer installations. Covers local and CI tasks, quantitative inference fixtures for local integration tests, model-backed golden questions, and evidence for environment releases and targeted test runs |
 | `data-model.md` | The full Core Data Model: the harmonized quantitative foundation, the vector database schema, reference and master data, pipeline and answer artifacts, and the audit log |
+| `database-table-style-guide.md` | PostgreSQL table conventions for keys, relationships, audit attribution, defaults and indexes. |
 | `model-registry.md` | The versioned models and weighting rubrics, the lead times forecast models support, how simulation intervals are calibrated, what each language-model call sends, which calls a client may route to a frontier provider, how their versions are recorded, and the registry's open questions |
 | `secrets-management.md` | The credential vault: where break-glass and every other credential live, what the vault provides for them, the scoped credential each service draws from it, and the adapter PriceHorizon reaches it through |
 | `glossary-and-grounding.md` | The governed business glossary and the effective-price definition it grounds |
