@@ -1,6 +1,6 @@
 ## Governed Code and Wiring Code
 
-Governed code does what a product or technical spec states, or, as a test, checks that it is done ([`§ Tests`](#tests)). It names that spec with app-spec annotations ([`§ Citing the Specs From Code`](#citing-the-specs-from-code)). Wiring code is the routing, configuration, dependency registration and glue that no spec states. It carries no annotation.
+Wiring code carries no annotation. A unit naming no spec is wiring only where it carries out no rule a spec states, as routing, configuration, dependency registration and glue do. A unit naming no spec that carries one out is governed code missing its annotations ([`§ Citing the Specs From Code`](#citing-the-specs-from-code)).
 
 A file in a format with no comments is never governed code:
 - a contract a spec states, such as an API contract designed first, is itself a spec and lives with the technical specs;

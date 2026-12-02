@@ -32,7 +32,7 @@ For each tracked competitor brand and grounded market, a business unit publishes
 | true | true | true | false | true | A forecast calculated for this request |
 | true | true | true | false | false | Forecast unavailable, with the reason the calculation failed |
 
-Below the grid, the nearest grounded parent’s available forecast supplies a regional reference or a supported estimate. An untracked brand or a unit awaiting publication receives the reason. Positioning, simulation and the plain-language account are produced when the question is asked.
+Below the grid, the nearest grounded parent's available forecast supplies a regional reference or a supported estimate. An untracked brand or a unit awaiting publication receives the reason. Positioning, simulation and the plain-language account are produced when the question is asked.
 
 The confidence band is a range around the forecast. Its width comes from the uncertainty each of the underlying list-price and promotional-depth models carries. The confidence score is a separate reading of the evidence behind the forecast. It weighs how credible the weakest source is. Better sources never average away one poorly sourced fact. It also weighs how current the data is, and whether the evidence agrees with itself. If no qualitative signal contributes, snapshot freshness alone sets the score. The explanation identifies source credibility and agreement as inapplicable.
 
@@ -48,7 +48,7 @@ The two can diverge. A forecast can sit inside a narrow band and still carry a l
 | Geographic visualization | A map from country to state or province to major metro, matching how the competitor's own pricing data is reported, showing how the top-line figure breaks down by region |
 | Decomposition graph | The baseline and a chart of the underlying drivers (the competitor's own demand sensitivity, input cost, competitor strategy, consumer spending trends, and tax), with how much each contributes to the forecast |
 
-Predict shows the current and forecast effective price per unit in the local currency of the forecast geography. A Query user viewing another market sees that market’s currency.
+Predict shows the current and forecast effective price per unit in the local currency of the forecast geography. A Query user viewing another market sees that market's currency.
 
 A Query user can open each driver in the decomposition graph, and each qualitative fact the narrative names, to see the evidence behind it without leaving the analysis. Most show the qualitative document behind them: its source type, what it states, how credible that kind of source is, and when it took effect. Demand sensitivity has no document behind it. It is estimated, not reported. Opening it shows the model that produced the estimate and when that model was last validated. Competitor strategy shows both the document and the model that turned it into a magnitude, when a qualifying competitor plan contributes. A zero contribution opens to its cause. If no qualifying signal reached a signal-driven driver, the view says so. If effects cancel, the view shows each signed effect and its source. A measured or modeled zero retains its evidence. It never shows an empty or broken view. Here the sourcing guarantee ([`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes)) becomes visible to a Query user instead of only being asserted. The answer's own lineage ([`specs/application/product/logging-and-traceability.md § Logging and Traceability § Answer Lineage`](/specs/application/product/logging-and-traceability.md#answer-lineage)) refers to this same evidence view.
 
@@ -77,9 +77,9 @@ The governed event types form a closed set. Every event type is declared here ex
 
 ```gherkin
 Scenario: A sized competitor plan outside the governed event types awaits review.
-  Given the unit’s Control plane admin has a competitor filing that announces a distribution contract change with a stated price effect of USD 0.20 per unit
+  Given the unit's Control plane admin has a competitor filing that announces a distribution contract change with a stated price effect of USD 0.20 per unit
   And the evidence identifies the competitor, geography and effective date, but the plan fits none of the accepted competitor-plan event types
-  When a Control plane admin opens the unit’s review queue
+  When a Control plane admin opens the unit's review queue
   Then the event is awaiting review and contributes nothing to the forecast
 
 Scenario: A resolvable question returns a confidence-scored forecast.
@@ -134,7 +134,7 @@ Scenario: A supported nine-month forecast is built on a miss.
   When the forecast calculation succeeds
   Then the answer includes the Texas forecast, confidence score, decomposition graph and evidence behind each driver
 
-Scenario: The requested lead time exceeds a required model’s support.
+Scenario: The requested lead time exceeds a required model's support.
   Given a Query user asks for tracked Competitor Brand in grounded Texas at eighteen months with one target period
   And the list-price model supports eighteen months and the promotional-depth model declares only six and nine months
   When the user opens the answer
@@ -159,23 +159,23 @@ Scenario: The confidence score opens to the reasons behind it, naming the weakes
   And each of those reasons can be opened to the evidence behind it without leaving the analysis
 
 Scenario: A stated range is used at its midpoint and shown as the range.
-  Given a Query user’s evidence includes a Texas filing raising the snacks tax by 1 to 2 percentage points within six months and a documented taxable base of USD 20 per unit
+  Given a Query user's evidence includes a Texas filing raising the snacks tax by 1 to 2 percentage points within six months and a documented taxable base of USD 20 per unit
   When a Query user opens the tax driver behind a Predict answer for Competitor Brand's effective price in Texas in 6 months
   Then it shows the range the filing states
   And the driver evidence shows a midpoint increase of 1.5 percentage points and an effect of +USD 0.30 per unit before weighting
 
 Scenario: A tax change with no stated size is held out of the forecast.
-  Given a Query user’s unit has a filing that says the Texas sales tax on snacks will rise within six months and gives no rate
+  Given a Query user's unit has a filing that says the Texas sales tax on snacks will rise within six months and gives no rate
   When a Query user asks where Competitor Brand's effective price will be in Texas in 6 months
   Then the tax driver shows no contribution from the filing
-  When the unit’s Control plane admin opens the review queue
+  When the unit's Control plane admin opens the review queue
   Then the filing is awaiting a usable rate
 
 Scenario: A stated tax rate without a usable conversion stays in review.
-  Given a Query user’s unit has a filing that gives the applicable in-horizon Texas tax rate while the taxable base per unit is unavailable
+  Given a Query user's unit has a filing that gives the applicable in-horizon Texas tax rate while the taxable base per unit is unavailable
   When a Query user opens the forecast rationale
   Then the forecast shows no contribution from the filing
-  When the unit’s Control plane admin opens the review item
+  When the unit's Control plane admin opens the review item
   Then the item identifies the missing taxable base per unit
 
 Scenario: Evidence that disagrees holds the confidence score down, and is shown rather than averaged away.
@@ -196,7 +196,7 @@ Scenario: A contributing source changes confidence for scheduled forecasts.
   And each is produced by a separate scheduled run and read from its published cell with effective freshness 0.80
   And the first has no qualitative contribution while the second has one eligible agreeing licensed source with credibility 0.60 and agreement 1.00
   And the rubric weights credibility, freshness and agreement at 0.50, 0.30 and 0.20
-  When the Query user opens each forecast’s confidence explanation
+  When the Query user opens each forecast's confidence explanation
   Then the first scores 0.80 and marks source credibility and agreement inapplicable
   And the second scores 0.74 and shows the licensed source, all three component scores and their weights
 
@@ -206,7 +206,7 @@ Scenario: A contributing source changes confidence for live forecasts.
   And each is produced by a separate supported live request that misses its exact forecast key with effective freshness 0.80
   And the first has no qualitative contribution while the second has one eligible agreeing licensed source with credibility 0.60 and agreement 1.00
   And the rubric weights credibility, freshness and agreement at 0.50, 0.30 and 0.20
-  When the Query user opens each forecast’s confidence explanation
+  When the Query user opens each forecast's confidence explanation
   Then the first scores 0.80 and marks source credibility and agreement inapplicable
   And the second scores 0.74 and shows the licensed source, all three component scores and their weights
 

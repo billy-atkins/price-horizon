@@ -103,7 +103,7 @@ Direct effects enter the correction in resolved currency per unit. Retain the so
 
 Store the pinned component observations, terms and model versions with the baseline. Before summing a driver's corrections, retain each signal reference, model version when used, signed effect and effective weight. These records explain a zero total from offsetting effects.
 
-Each conflict records the signal’s individually weighted, six-decimal effect used to test its direction and size against the baseline. For each driver, aggregate the original signed effects before weighting and rounding to six decimals. Thus independently rounded signal amounts can sum to a different value from the recorded driver contribution. The baseline move plus the driver contributions reconciles to the published forecast move. The pinned rubric identifies the weights used.
+Each conflict records the signal's individually weighted, six-decimal effect used to test its direction and size against the baseline. For each driver, aggregate the original signed effects before weighting and rounding to six decimals. Thus independently rounded signal amounts can sum to a different value from the recorded driver contribution. The baseline move plus the driver contributions reconciles to the published forecast move. The pinned rubric identifies the weights used.
 
 Elasticity's magnitude always comes from the named model alone. No document ever backs it. Competitor plans is different. The competitor price-response model estimates how this competitor has historically reacted to comparable triggers, trained and validated against [`specs/application/technical/materialization-service/forecast-materialization.md § Realized outcome check`](/specs/application/technical/materialization-service/forecast-materialization.md#realized-outcome-check) rather than asserted. Its recalibration is [`specs/application/technical/materialization-service/forecast-materialization.md § Open Questions [Name: Recalibration]`](/specs/application/technical/materialization-service/forecast-materialization.md#open-questions)'s subject. The model translates a Driver Signal's trigger into a magnitude. Without a signal to translate, it estimates no magnitude. Whenever competitor plans contributes anything, the signal and the model back it together. When no signal exists for competitor plans in this query, neither backs it, and it contributes zero. For a given driver, driver_evidence ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Rationale Record`](/specs/application/technical/data-model.md#rationale-record)) records a signal, a model, both together, or neither. The evidence a Query user sees for a driver ([`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do`](/specs/application/product/answer-engine/predict.md#predict-what-will-the-competitor-do)) is therefore the same source the computation used, never a description assembled after the fact.
 
@@ -165,7 +165,7 @@ Show the warning with the forecast figures even when the narrative is unavailabl
 
 #### Historical warning assessment
 
-A Query user reopening a forecast receives the assessment its original evidence supports. Recovery uses the final score and the threshold from that forecast’s own rubric version. This is the historical assessment shown to the user under [`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes).
+A Query user reopening a forecast receives the assessment its original evidence supports. Recovery uses the final score and the threshold from that forecast's own rubric version. This is the historical assessment shown to the user under [`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes).
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Assessment retained?, Original score and threshold recoverable?
@@ -360,7 +360,7 @@ A Constraint on the packaging Algorithm's output:
 
   - **Name:** confidence scoring weighting rubric \
     **Type:** context<source credibility: number, data freshness: number, triangulation agreement: number, flagged conflict ceiling: number, warning threshold: number> \
-    **Means:** the versioned rubric that weights the confidence components and supplies the flagged-conflict ceiling and a warning threshold on the final score’s scale
+    **Means:** the versioned rubric that weights the confidence components and supplies the flagged-conflict ceiling and a warning threshold on the final score's scale
 
   - **Name:** source credibility \
     **Type:** function<list<context<signal reference: string, source_citation: string, entity type: string, entity code: string, reported unit: string, currency factors: list<number>, driver_category: string, event_type: string, direction: string, reported magnitudes: list<number>, effective_date: date, source_type: string, extraction_model_version: string, credibility_tier: string>>> -> number \

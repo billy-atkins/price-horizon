@@ -86,7 +86,7 @@ Scenario: Checking a forecast against what happened tracks model drift, not the 
 Scenario: A Platform admin reviews evidence and accuracy in bulk across every business unit an installation hosts.
   Given a Platform admin has a September forecast for North America Snacks that used a Texas tax filing and a September forecast for Europe Beverages that used a German input-cost bulletin
   And the Texas price move is inside its forecast band while the German forecast still lacks complete comparable prices
-  When the admin opens the installation’s September forecast report
+  When the admin opens the installation's September forecast report
   Then the North America Snacks row shows the Texas filing and the verdict Right
   And the Europe Beverages row shows the German bulletin and a pending comparison because the prices are incomplete
 
@@ -98,14 +98,14 @@ Scenario: A Control plane admin's escalation gives a Platform admin the same bus
 Scenario: A Control plane admin reviews forecast evidence and accuracy in bulk for their own business unit.
   Given the Control plane admin for North America Snacks has forecasts and driver signals to review, including forecasts whose horizons have passed
   When a Control plane admin reviews North America Snacks in bulk
-  Then the Control plane admin sees the unit’s driver signals and forecasts, with each recorded verdict or reason a verdict is unavailable
+  Then the Control plane admin sees the unit's driver signals and forecasts, with each recorded verdict or reason a verdict is unavailable
   And this view is not limited to a single forecast
 Scenario: A Control plane admin follows up on one delivery of a reused forecast.
   Given the Control plane admin for North America Snacks can see deliveries of the same scheduled forecast to its Query users Maya and Luis
   And another forecast has no deliveries during the fully retained interval
-  When their Control plane admin opens Luis’s delivery in the report
+  When their Control plane admin opens Luis's delivery in the report
   Then the report shows two forecasts with delivery counts of two and zero
-  And the admin can identify Luis’s question and raise that prediction with Luis
+  And the admin can identify Luis's question and raise that prediction with Luis
   And the detail contains only activity for North America Snacks
 
 Scenario: A zero starting price can yield a known error without a verdict.

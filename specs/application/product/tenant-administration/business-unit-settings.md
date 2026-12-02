@@ -56,7 +56,7 @@ Scenario: An accepted threshold edit reaches the next answer and can be traced t
   And Hold differs from both by more than 2 points of share
   When its Control plane admin Dana raises the threshold to 2 points within the permitted bounds at 14:00 UTC
   Then the next answer groups Close the Gap and Match together
-  And the unit’s audit detail shows Dana changed its simulated-share threshold from 1 point to 2 points at 14:00 UTC
+  And the unit's audit detail shows Dana changed its simulated-share threshold from 1 point to 2 points at 14:00 UTC
 
 Scenario: A threshold cannot be set outside the bounds Acme AI provides.
   Given Acme AI's default bounds allow North America Snacks' materiality threshold for simulated share to be no more than 2 points

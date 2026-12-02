@@ -65,7 +65,7 @@ The source calls one path the default. The summary says it is how the thing work
     **Purpose:** Issue to recognize \
     **Expected Behavior:** The summary preserves the range of behaviors its source admits. \
     **Warning Sign:** The count presents a partial list as exhaustive. \
-    **Consequence:** The third behavior disappears from the reader’s understanding.
+    **Consequence:** The third behavior disappears from the reader's understanding.
 
 ##### Specimen
 

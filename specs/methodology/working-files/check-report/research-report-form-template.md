@@ -90,7 +90,7 @@
         **Impact:**
           - {`none` alone, or `applies`, `changes`, or both ([`specs/methodology/working-files/main.md § A Check's Report § Read Assessment § Goal Verdict`](/specs/methodology/working-files/main.md#goal-verdict))}
 
-        **Reason:** {quote the evidence and explain how it establishes this goal’s Impact ([`specs/methodology/working-files/main.md § A Check's Report § Read Assessment § Goal Verdict`](/specs/methodology/working-files/main.md#goal-verdict))} \
+        **Reason:** {quote the evidence and explain how it establishes this goal's Impact ([`specs/methodology/working-files/main.md § A Check's Report § Read Assessment § Goal Verdict`](/specs/methodology/working-files/main.md#goal-verdict))} \
         **Assessed Again For:** {on replacement, cite the qualifying steer entry or Finding for this exact Area and goal ([`specs/methodology/working-files/main.md § A Check's Report § Read Assessment § Goal Verdict`](/specs/methodology/working-files/main.md#goal-verdict))}
 
 ## Hand-back

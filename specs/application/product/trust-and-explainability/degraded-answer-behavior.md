@@ -41,5 +41,5 @@ Scenario: Narrative failure leaves the completed figures and their evidence avai
   Given Predict, Position and Simulate have completed for a North America Snacks Query user
   When narrative generation exhausts its retries
   Then the user sees the labeled forecast, confidence, options and simulated outcomes and can open the evidence behind their figures
-  And the unit’s Control plane admin reopening that delivery sees the same fallback text and figures
+  And the unit's Control plane admin reopening that delivery sees the same fallback text and figures
 ```

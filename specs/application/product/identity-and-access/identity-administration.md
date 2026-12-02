@@ -7,7 +7,7 @@ technical-specs:
 
 ## Identity Administration
 
-The Identity admin grants, corrects or withdraws access by mapping the customer’s identity claims to PriceHorizon business units and roles. On each question PriceHorizon combines the grants from all current mappings for the person’s asserted claims. An unmapped claim supplies no grant.
+The Identity admin grants, corrects or withdraws access by mapping the customer's identity claims to PriceHorizon business units and roles. On each question PriceHorizon combines the grants from all current mappings for the person's asserted claims. An unmapped claim supplies no grant.
 
 [`specs/application/product/architecture.md § Diagrams § Using and Administering`](/specs/application/product/architecture.md#using-and-administering) renders this.
 
@@ -20,7 +20,7 @@ Scenario: Adding a claim mapping grants the business unit and role it names.
   Then they are granted Query user access scoped to North America Snacks
 
 Scenario: Correcting a mapping changes access on the next question.
-  Given a person’s only asserted group grants Query user access to North America Snacks
+  Given a person's only asserted group grants Query user access to North America Snacks
   When the Identity admin corrects its mapping to Europe Beverages and the person next asks a question with the same claim
   Then they can query Europe Beverages and have no access to North America Snacks
 

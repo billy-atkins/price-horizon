@@ -1,6 +1,6 @@
 **Records:**
-  - **Fixture:** scope-table-of-seven-kinds \
-    **Holds:** a file on what a bakery's methodology governs, its section What Spec of Record Governs holding a table of seven kinds, Agent instructions, Specs, Skills, Fixture files, Documentation, Working files and Code, whose Named By column names `AGENTS.md`, `specs/`, `README.md` and `docs/` in backticks and the other kinds in plain words \
+  - **Fixture:** scope-table-of-every-kind \
+    **Holds:** a file on what a bakery's methodology governs, its section What Spec of Record Governs holding a table of each kind, Agent instructions, Specs, Skills, Fixture files, Documentation, Working files and Code, whose Named By column names `AGENTS.md`, `specs/`, `README.md` and `docs/` in backticks and the other kinds in plain words \
     **Snippet:**
 
       ```markdown
@@ -19,8 +19,8 @@
       | Code | the bakery's ovens | the stack |
       ```
 
-  - **Fixture:** scope-table-of-six-kinds \
-    **Holds:** a file on what a bakery's methodology governs, its section What Spec of Record Governs holding a table of six kinds, Agent instructions, Specs, Skills, Fixture files, Documentation and Working files, whose Named By column names `AGENTS.md`, `specs/`, `README.md` and `docs/` in backticks and the other kinds in plain words \
+  - **Fixture:** scope-table-without-code \
+    **Holds:** a file on what a bakery's methodology governs, its section What Spec of Record Governs holding a table of every kind but Code, Agent instructions, Specs, Skills, Fixture files, Documentation and Working files, whose Named By column names `AGENTS.md`, `specs/`, `README.md` and `docs/` in backticks and the other kinds in plain words \
     **Snippet:**
 
       ```markdown

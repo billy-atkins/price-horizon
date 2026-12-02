@@ -1,6 +1,6 @@
 ## Layered Output Synthesis (producing the answer)
 
-This layer turns Predict’s evidence into the scorecard, narrative, map and driver breakdown. [`specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution`](/specs/application/technical/predict-computation.md#driver-attribution) supplies the forecast move, its range and the driver contributions. [`specs/application/technical/predict-computation.md § Predict Computation § Confidence and rationale package`](/specs/application/technical/predict-computation.md#confidence-and-rationale-package) supplies the confidence score and structured rationale. Position and Simulate use these forecast records in their own calculations.
+This layer turns Predict's evidence into the scorecard, narrative, map and driver breakdown. [`specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution`](/specs/application/technical/predict-computation.md#driver-attribution) supplies the forecast move, its range and the driver contributions. [`specs/application/technical/predict-computation.md § Predict Computation § Confidence and rationale package`](/specs/application/technical/predict-computation.md#confidence-and-rationale-package) supplies the confidence score and structured rationale. Position and Simulate use these forecast records in their own calculations.
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Layer Composition`](/specs/application/technical/architecture.md#layer-composition) renders this.
 
@@ -22,7 +22,7 @@ The positioning engine takes the Predict output (the competitor's forecast move,
 
 #### Archetypes
 
-Use the competitor’s percentage change from origin to target. Match preserves Brand A’s starting index. Diverge moves one further increment of the same size, measured on Brand A’s starting price, in the direction of its existing premium or discount. At parity its price coincides with Match. A zero move yields the current price for every eligible strategy.
+Use the competitor's percentage change from origin to target. Match preserves Brand A's starting index. Diverge moves one further increment of the same size, measured on Brand A's starting price, in the direction of its existing premium or discount. At parity its price coincides with Match. A zero move yields the current price for every eligible strategy.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** strategy name \
@@ -35,7 +35,7 @@ Use the competitor’s percentage change from origin to target. Match preserves 
 | "Close the Gap" | if own price = null or own price < 0 or match resolved? != true or competitor start = null or competitor start <= 0 or competitor target = null or competitor target < 0 then null else (own price + own price * competitor target / competitor start) / 2 |
 | "Diverge" | if own price = null or own price < 0 or match resolved? != true or competitor start = null or competitor start <= 0 or competitor target = null or competitor target < 0 then null else max([0, own price * competitor target / competitor start + (if own price > competitor start then 1 else if own price < competitor start then -1 else 0) * own price * abs(competitor target - competitor start) / competitor start]) |
 
-Prices are calculated before display rounding. The engine requires a resolved match and a positive competitor starting price before it evaluates a percentage-based strategy. Brand A’s current price and the target price must be present and nonnegative. When the target is zero, Match and Close the Gap remain price calculations. A zero target allows a currency gap but leaves the relative index unavailable. A missing input, an invalid price or an unresolved match suppresses each dependent value and identifies the reason. An independently available Hold price remains visible. A match still in review follows [`specs/application/technical/materialization-service/reconciliation.md § Open Questions [Name: Flagged Matches]`](/specs/application/technical/materialization-service/reconciliation.md#open-questions). No unavailable comparison is used to merge two options. Candidate metrics use the resulting effective price and the selected competitor forecast for the same geography, currency and horizon.
+Prices are calculated before display rounding. The engine requires a resolved match and a positive competitor starting price before it evaluates a percentage-based strategy. Brand A's current price and the target price must be present and nonnegative. When the target is zero, Match and Close the Gap remain price calculations. A zero target allows a currency gap but leaves the relative index unavailable. A missing input, an invalid price or an unresolved match suppresses each dependent value and identifies the reason. An independently available Hold price remains visible. A match still in review follows [`specs/application/technical/materialization-service/reconciliation.md § Open Questions [Name: Flagged Matches]`](/specs/application/technical/materialization-service/reconciliation.md#open-questions). No unavailable comparison is used to merge two options. Candidate metrics use the resulting effective price and the selected competitor forecast for the same geography, currency and horizon.
 
 #### Archetype seeds
 
@@ -54,7 +54,7 @@ The decision type the Question Intent carries ([`specs/application/technical/dat
 
 ### Option Consolidation
 
-Apply the business unit’s pinned materiality settings after every eligible candidate has its outcome. Seed order resolves equal gaps. Place unavailable gaps last. In the field vector, express share as percentage points. The model’s volume-share fraction of 0.2 is 20 points. Convert compared quantities to the same unit. Use absolute point differences for share and relative price index. Use the configured relative tolerance times the larger absolute value for a relative field. A pair at the threshold qualifies. For every configured measure, both members must supply a value. A missing value keeps the candidates separate even if every other difference is zero. The provisional defaults are in [`§ Open Questions [Name: Default Materiality Thresholds]`](#open-questions).
+Apply the business unit's pinned materiality settings after every eligible candidate has its outcome. Seed order resolves equal gaps. Place unavailable gaps last. In the field vector, express share as percentage points. The model's volume-share fraction of 0.2 is 20 points. Convert compared quantities to the same unit. Use absolute point differences for share and relative price index. Use the configured relative tolerance times the larger absolute value for a relative field. A pair at the threshold qualifies. For every configured measure, both members must supply a value. A missing value keeps the candidates separate even if every other difference is zero. The provisional defaults are in [`§ Open Questions [Name: Default Materiality Thresholds]`](#open-questions).
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
 **Inputs:**
@@ -91,7 +91,7 @@ A completed strategic or tactical presentation retains at least two options even
 
 ### Simulation engine
 
-For each eligible candidate, pin the forecast, category, market, period, business-unit settings, model versions and input snapshot. Run the registered share-response, volume and margin models for that candidate with its resulting price and the market and cost inputs declared by the pinned model versions. Save each call’s inputs, unit, version and result under that candidate’s identity. The share used here is volume share. Convert a percentage output to a fraction and convert physical volumes to a common per-unit basis before doing arithmetic. Margin is the registered margin model’s margin result with its declared unit. Report that unit alongside its value.
+For each eligible candidate, pin the forecast, category, market, period, business-unit settings, model versions and input snapshot. Run the registered share-response, volume and margin models for that candidate with its resulting price and the market and cost inputs declared by the pinned model versions. Save each call's inputs, unit, version and result under that candidate's identity. The share used here is volume share. Convert a percentage output to a fraction and convert physical volumes to a common per-unit basis before doing arithmetic. Margin is the registered margin model's margin result with its declared unit. Report that unit alongside its value.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
 **Inputs:**
@@ -115,11 +115,11 @@ For each eligible candidate, pin the forecast, category, market, period, busines
 | 3 | Set projected revenue to if candidate price = null or unit volume = null or unit volume < 0 then null else candidate price * unit volume |
 | 4 | End |
 
-Use actual historical total category volume from the pinned snapshot for the comparable prior-year period. The projection and its reference must have the same category coverage, geography, unit and seasonal duration. If that comparison is unavailable, record the missing input on category growth. Zero projected brand units and a positive volume share are incompatible. Mark implied category units and growth unavailable with that reason. A valid zero volume still yields zero revenue at a known price. An unavailable dependency affects only the outputs that require it. A delivery whose simulation stage fails as a whole follows the Question run’s existing failure path. Calls for different candidates may run in parallel. Their identities and evidence stay attached to the correct outcomes.
+Use actual historical total category volume from the pinned snapshot for the comparable prior-year period. The projection and its reference must have the same category coverage, geography, unit and seasonal duration. If that comparison is unavailable, record the missing input on category growth. Zero projected brand units and a positive volume share are incompatible. Mark implied category units and growth unavailable with that reason. A valid zero volume still yields zero revenue at a known price. An unavailable dependency affects only the outputs that require it. A delivery whose simulation stage fails as a whole follows the Question run's existing failure path. Calls for different candidates may run in parallel. Their identities and evidence stay attached to the correct outcomes.
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Layer Composition`](/specs/application/technical/architecture.md#layer-composition) and [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § The Answer`](/specs/application/technical/architecture.md#the-answer) render this.
 
-Each model call identifies the question’s business unit, brand, category, geography, forecast version and target period; the candidate ID and per-unit price; the competitor forecast effective price; and the versioned demand, promotion and cost inputs required by that model’s registry entry. Share returns Brand A’s fraction of category units, volume returns Brand A units, and margin returns margin on the declared basis. Snapshot and call references travel with each result. A grouped answer exposes these same member records.
+Each model call identifies the question's business unit, brand, category, geography, forecast version and target period; the candidate ID and per-unit price; the competitor forecast effective price; and the versioned demand, promotion and cost inputs required by that model's registry entry. Share returns Brand A's fraction of category units, volume returns Brand A units, and margin returns margin on the declared basis. Snapshot and call references travel with each result. A grouped answer exposes these same member records.
 
 ### Confidence and rationale package, extended
 
@@ -164,7 +164,7 @@ This Rationale Record carries none of the Predict computation's own fields ([`sp
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § The Answer`](/specs/application/technical/architecture.md#the-answer) renders this.
 
-Each invoked model version supplies a positive calibration reference width from a fixed validation population at the same coverage probability as its declared interval. Both widths use the same output unit and aggregation period. Divide the interval width by that model’s reference width before scoring. Changing the representation from units to thousands scales both widths together. The calibration version, reference width, unit, interval endpoints, coverage and scoring-rubric version are evidence for the answer. A missing or invalid width, interval, coverage match, validation date or calibration for an invoked model makes the shared score unavailable with the model and reason recorded. The scoring procedure also records an unavailable result for an empty model set or a missing parent score. A failed input remains visible in the explanation. All candidates retain their individual model-call traces.
+Each invoked model version supplies a positive calibration reference width from a fixed validation population at the same coverage probability as its declared interval. Both widths use the same output unit and aggregation period. Divide the interval width by that model's reference width before scoring. Changing the representation from units to thousands scales both widths together. The calibration version, reference width, unit, interval endpoints, coverage and scoring-rubric version are evidence for the answer. A missing or invalid width, interval, coverage match, validation date or calibration for an invoked model makes the shared score unavailable with the model and reason recorded. The scoring procedure also records an unavailable result for an empty model set or a missing parent score. A failed input remains visible in the explanation. All candidates retain their individual model-call traces.
 
 #### A Simulated Outcome's ceiling
 
@@ -181,7 +181,7 @@ A Constraint on the Algorithm's output:
 
 ### Narrative rendering
 
-Render the delivered stage records on demand. Predict supplies its forecast and rationale. Position supplies the delivered groups and their candidate prices, comparisons, trade-offs and inherited forecast evidence. Simulate supplies each member’s outcomes, call inputs and outputs, derived arithmetic and shared confidence evidence. A forecast-wide claim identifies the forecast or forecast rationale and field. A candidate claim identifies its delivery-scoped candidate and field. A group claim identifies its displayed group and the contributing members and fields. A derived value leads back to its inputs and versions. Restrict the renderer to this projection of the delivered records. If a value is unavailable, state its recorded reason. In a partial answer, describe only delivered stages and identify the missing ones, as [`specs/application/product/trust-and-explainability/degraded-answer-behavior.md § Degraded Answer Behavior`](/specs/application/product/trust-and-explainability/degraded-answer-behavior.md#degraded-answer-behavior) requires.
+Render the delivered stage records on demand. Predict supplies its forecast and rationale. Position supplies the delivered groups and their candidate prices, comparisons, trade-offs and inherited forecast evidence. Simulate supplies each member's outcomes, call inputs and outputs, derived arithmetic and shared confidence evidence. A forecast-wide claim identifies the forecast or forecast rationale and field. A candidate claim identifies its delivery-scoped candidate and field. A group claim identifies its displayed group and the contributing members and fields. A derived value leads back to its inputs and versions. Restrict the renderer to this projection of the delivered records. If a value is unavailable, state its recorded reason. In a partial answer, describe only delivered stages and identify the missing ones, as [`specs/application/product/trust-and-explainability/degraded-answer-behavior.md § Degraded Answer Behavior`](/specs/application/product/trust-and-explainability/degraded-answer-behavior.md#degraded-answer-behavior) requires.
 
 Save the exact rendered wording, displayed order, membership and delivered labels on the Delivered Answer. Reopening a past answer reads these records. A fresh answer may regenerate the prose from its own pinned figures.
 
@@ -234,7 +234,7 @@ Label a local estimate and show the basis for judging it. An estimate has no sep
 
   - **Name:** model confidence score \
     **Type:** function<number> -> number \
-    **Means:** the pinned rubric’s common score for a dimensionless interval width, using the same versioned scoring bands for every model
+    **Means:** the pinned rubric's common score for a dimensionless interval width, using the same versioned scoring bands for every model
 
   - **Name:** model confidence scores \
     **Type:** list<number> \
@@ -243,11 +243,11 @@ Label a local estimate and show the basis for judging it. An estimate has no sep
 
   - **Name:** scoring date \
     **Type:** date \
-    **Means:** UTC calendar date of computed_at on the forecast’s pinned Data Vintage, retained on the simulation confidence evidence and used again at replay
+    **Means:** UTC calendar date of computed_at on the forecast's pinned Data Vintage, retained on the simulation confidence evidence and used again at replay
 
   - **Name:** model freshness score \
     **Type:** function<date, date> -> number \
-    **Means:** the pinned rubric’s score for elapsed calendar days from the validation date to the scoring date, each in UTC
+    **Means:** the pinned rubric's score for elapsed calendar days from the validation date to the scoring date, each in UTC
 
   - **Name:** model freshness scores \
     **Type:** list<number> \
@@ -305,11 +305,11 @@ Label a local estimate and show the basis for judging it. An estimate has no sep
 
   - **Name:** own price \
     **Type:** number \
-    **Means:** Brand A’s effective price per unit at the forecast origin in the selected geography
+    **Means:** Brand A's effective price per unit at the forecast origin in the selected geography
 
   - **Name:** competitor start \
     **Type:** number \
-    **Means:** the competitor’s effective price at that same origin in the same currency and per-unit basis
+    **Means:** the competitor's effective price at that same origin in the same currency and per-unit basis
 
   - **Name:** competitor target \
     **Type:** number \
@@ -317,7 +317,7 @@ Label a local estimate and show the basis for judging it. An estimate has no sep
 
   - **Name:** candidate price \
     **Type:** number \
-    **Means:** the candidate’s full-precision effective price per unit. It is unavailable if a required input is unavailable
+    **Means:** the candidate's full-precision effective price per unit. It is unavailable if a required input is unavailable
 
   - **Name:** unit volume \
     **Type:** number \

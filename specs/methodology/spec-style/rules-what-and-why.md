@@ -32,7 +32,7 @@ Worked examples of a rule's why are collected in [`specs/methodology/examples/ru
 
 #### Specimen
 
-“A claim is paid only once its receipt is attached.”
+"A claim is paid only once its receipt is attached."
 
 ### Example of giving a reason without the deciding fact
 
@@ -47,7 +47,7 @@ Worked examples of a rule's why are collected in [`specs/methodology/examples/ru
 
 #### Specimen
 
-“Keep the receipt for seven years because it is required.”
+"Keep the receipt for seven years because it is required."
 
 ### Example of combining a retention case with its reason
 
@@ -62,4 +62,4 @@ Worked examples of a rule's why are collected in [`specs/methodology/examples/ru
 
 #### Specimen
 
-“A receipt is kept for seven years, the longest the tax authority may audit a return.”
+"A receipt is kept for seven years, the longest the tax authority may audit a return."

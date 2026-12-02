@@ -15,7 +15,7 @@ description: Author or edit a Mermaid diagram. Use when adding a diagram to a do
 
 **Give it its caption and its sources, and cite it from each source.** Per `specs/methodology/modeling-constructs.md § Diagrams`. Add the citation back in the same change. `.ai/skills/audit-specs/scripts/audit-specs.py` checks both.
 
-**Render it and look at it.** Rendering is required. Hand-tracing Mermaid grammar catches parse errors and nothing else. A layout defect survives hand-tracing and shows on the first render. Run this skill's `scripts/author-mermaid-diagram.py` from the project root, then open each exact PNG path it reports. For design work, pass the active design’s scratch directory, as `specs/methodology/working-files/main.md § The Working Files` places script output there.
+**Render it and look at it.** Rendering is required. Hand-tracing Mermaid grammar catches parse errors and nothing else. A layout defect survives hand-tracing and shows on the first render. Run this skill's `scripts/author-mermaid-diagram.py` from the project root, then open each exact PNG path it reports. For design work, pass the active design's scratch directory, as `specs/methodology/working-files/main.md § The Working Files` places script output there.
 
     python <skill-dir>/scripts/author-mermaid-diagram.py --render-diagrams path/to/file.md --output-directory .ai/tmp/<owning-skill>/<design>/scratch/
     python <skill-dir>/scripts/author-mermaid-diagram.py --list-diagrams path/to/file.md              # list selectable block numbers

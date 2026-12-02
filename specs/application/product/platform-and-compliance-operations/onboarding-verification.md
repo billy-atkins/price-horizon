@@ -19,7 +19,7 @@ Scenario: Publication verifies forecast production and authenticated receipt ver
   Then the forecast verifies production and the fully retained interval has no committed answers or receipts
   When a Query user asks for that forecast and the service commits the answer
   Then the report shows one prepared answer and zero confirmed receipts
-  When the intended user’s authenticated client receives the answer and acknowledges that unit, question and delivery
+  When the intended user's authenticated client receives the answer and acknowledges that unit, question and delivery
   Then the first matching receipt verifies use while the forecast still awaits comparable actual prices
 
 Scenario: A gap in retention limits the onboarding evidence.

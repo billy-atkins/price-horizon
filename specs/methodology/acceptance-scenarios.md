@@ -26,15 +26,15 @@ A capability's own section is the only source for its scenarios. Another file's 
 
 ### Scenarios a Capability Owes
 
-The scenarios a capability's own section owes:
+The scenarios a capability's own section owes, one for each claim the section states:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Write one scenario for
+**Conditions:** A guardrail?
 
-| Write one scenario for | Proving |
+| A guardrail? | The scenario proves |
 |---|---|
-| Each promise the section states the capability delivers | that one concrete case reaches the promised outcome |
-| Each guardrail the same section states | that the guardrail actually triggers in place of the promise |
+| false | that one concrete case reaches the outcome the claim promises |
+| true | that the guardrail triggers in place of the promise |
 
 A guardrail is a stated boundary, exception or fallback, or a stated "instead of" clause. A promise is any other claim the section states, such as "the output includes X" or "the system does Y."
 
