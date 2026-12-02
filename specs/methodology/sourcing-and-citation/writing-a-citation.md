@@ -60,8 +60,9 @@ Whether a wording is a direction:
 | containment, naming what a section or file containing the text holds | no | "this section's life cycle", "this Workflow's steps" | text moved within what it names stays within it |
 | a word whose subject is where something sits | no | a heading one level below another, a node drawn above the flow | it sends the reader to no text |
 | a sentence introducing the block directly under it: a table, a list, a code block or a construct | no | | its place joins the two |
+| a word within such a sentence pointing at the block | yes | "the following Algorithm", "these parts" | the sentence's place already joins it to the block, so the word only points |
 
-A sentence introducing the block under it says what the block is for, never where it is. Wordings such as "the following Algorithm" and "these parts" are dropped. Nothing goes between such a sentence and its block, since the reader would hear one thing introduced and see another. Text that must introduce something further away is not such a sentence. The content it introduces is given a section of its own and cited.
+A sentence introducing the block under it says what the block is for, never where it is, so it holds no word pointing at the block. Nothing goes between such a sentence and its block, since the reader would hear one thing introduced and see another. Text that must introduce something further away is not such a sentence. The content it introduces is given a section of its own and cited.
 
 ### Citing From Code
 
