@@ -1,0 +1,94 @@
+## Flaws and Fixes
+
+A finding a check keeps is sorted by these questions:
+- what is wrong;
+- what its fix changes;
+- after the apply, where the finding lies.
+
+The questions are answered in that order, and each answer reads the one before. Each question has its own set of answers. The glossary ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) defines each answer. This file says how to tell which answer fits a finding.
+
+A fix changes the design plan or the applied work. Each part of the design plan decides something:
+- a goal decides the outcome the user needs;
+- a case decides what the change governs;
+- a principle decides the approach the change takes;
+- a Frame Outcome decides what the change achieves;
+- a step decides the places its What names and the states its Objectives hold.
+
+The applied work holds each means the steps leave to the apply: the text, its names and its constructs.
+
+### What Is Wrong
+
+A kept finding is a design flaw, an implementation flaw or a nit. [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/AGENTS.md#the-test) sorts the finding. Where its fault lies tells a design flaw from an implementation flaw. [`specs/AGENTS.md § Design, Refactor, Refine § Converging, or Not § A Design Flaw`](/specs/AGENTS.md#a-design-flaw) confirms a design flaw by where its fault lies. A nit is told as [`specs/AGENTS.md § Design, Refactor, Refine § Converging, or Not § A Nit`](/specs/AGENTS.md#a-nit) tells one.
+
+A finding naming no flaw takes no fix this file sorts. Such findings are:
+- a finding dropped;
+- a finding set aside;
+- a review observation;
+- an audit's finding the design did not cause.
+
+### What a Fix Changes
+
+A fix is a design fix, a step fix or a tactical fix, by what it changes in the design plan. The questions mean this:
+- **Changes what the goals or the frame decide?** Whether the fix changes an outcome a goal states, or changes a case, a principle or a Frame Outcome. A fix needing a decision the goals or the frame rule out or do not reach changes them too.
+- **Changes what a step decides?** Whether the fix changes, adds or removes a place a step's What names or a state a step's Objective holds, as the goals and the frame allow.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Changes what the goals or the frame decide?, Changes what a step decides?
+
+| Changes what the goals or the frame decide? | Changes what a step decides? | Kind of Fix |
+|---|---|---|
+| true | - | design fix |
+| false | true | step fix |
+| false | false | tactical fix |
+
+A fix that only writes what the design plan already decides changes no step. Such a fix writes what a goal, a case, a principle, a Frame Outcome or an Objective decides. It decides nothing more than a means the steps leave to the apply. It changes no step even where no Objective states the decision, since the design plan has made it.
+
+A fix that serves a result a goal or a case states, but needs a decision no part of the design plan makes, adds a state to a step. A case the Scope names and the steps miss takes such a fix.
+
+A change can leave a passage false outside the steps' bound. How the passage is fixed depends on when it is found. Before the apply, a passage inside the frame is brought into the bound, and the fix adds a place to a step's What. A passage outside the frame takes the route [`specs/AGENTS.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/AGENTS.md#the-test) gives a place outside the frame. After the apply, the fix adds no place to a step's What, as long as it only writes what a part of the design plan already decides. This holds whether the passage lies inside the frame or outside it. The fix joins the apply's changes, though the bound does not name the passage.
+
+Renaming a file or folder the apply created beneath a directory a step's What names changes no step, as long as the new name is still the subject area's term for what the file or folder holds. No Objective names a file or folder a design creates.
+
+A fix that rewords wording, or renames a name, that a step's Objective quotes as the user chose it changes what that step decides. The quoted wording is a state the Objective holds.
+
+The fixes pair with the flaws. A design flaw takes a design fix. The design's steps are revised from the changed goals or frame only where the change reaches them. An implementation flaw takes a step fix where its fault is in what a step decides. It takes a tactical fix where its fault is in the applied work, or in text that decides nothing. An implementation flaw whose fix must change what the goals or the frame decide is a design flaw, and its verdict is confirmed as one.
+
+Every fix, whatever its kind, is a revision at its unit, as [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch`](/specs/AGENTS.md#revise-never-patch) has it. A tactical fix is made at every place its defect stands.
+
+### Where a Finding Lies After the Apply
+
+After the apply, a finding over applied work lies in the design plan or in the applied work, or is handed on. The questions mean this:
+- **In a file the design's Kind lets it change?** Answered as [`specs/methodology/working-files/main.md § A Design Document § Changes After Approval`](/specs/methodology/working-files/main.md#changes-after-approval) answers it.
+- **Handed on by the frame?** Answered as that section answers it.
+- **Kind of Fix.** The kind of the finding's fix, as [`§ Flaws and Fixes § What a Fix Changes`](#what-a-fix-changes) gives it.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** In a file the design's Kind lets it change?, Handed on by the frame?, Kind of Fix \
+**Input Values:**
+  - Kind of Fix: "design fix", "step fix", "tactical fix"
+
+| In a file the design's Kind lets it change? | Handed on by the frame? | Kind of Fix | Lies In |
+|---|---|---|---|
+| false | - | - | handed on |
+| true | true | - | handed on |
+| true | false | "design fix", "step fix" | the design plan |
+| true | false | "tactical fix" | the applied work |
+
+A finding lying in the design plan sends the design back, as [`specs/methodology/working-files/main.md § A Design Document § The States It Moves Through § A Send-back`](/specs/methodology/working-files/main.md#a-send-back) has a send-back. The reviews the send-back reopens read its change.
+
+A finding lying in the applied work is fixed in place, inside the steps' bound or outside it, as [`specs/methodology/working-files/main.md § A Design Document § Changes After Approval § A Tactical Fix After the Apply`](/specs/methodology/working-files/main.md#a-tactical-fix-after-the-apply) has it. The builder's passes prove the fix, as that section has its fixes proved. See example [`§ Flaws and Fixes § Where a Finding Lies After the Apply § Example of placing a finding the frame already decides`](#example-of-placing-a-finding-the-frame-already-decides).
+
+A finding handed on is settled as [`specs/methodology/working-files/main.md § A Design Document § Changes After Approval`](/specs/methodology/working-files/main.md#changes-after-approval) settles it.
+
+#### Example of placing a finding the frame already decides
+
+##### Example Introductions
+
+**Records:**
+  - **Name:** placing-a-finding-the-frame-already-decides \
+    **Purpose:** Example to follow \
+    **Expected Behavior:** Place a finding in the applied work and fix it in place, where its fix meets an outcome the frame states and no Objective states.
+
+##### Specimen
+
+A design's Frame Outcome states that every route a timetable names opens with its first departure. No step's Objective states it. The applied guide opens one route with its second departure, and the post-apply review reports it. The goals and the frame hold, and the fault is in the applied work. So the finding is an implementation flaw. Its fix changes nothing the goals or the frame decide. It changes no step either: the Frame Outcome already decides the first departure, so the fix adds no Objective. It is a tactical fix, and the finding lies in the applied work. The builder fixes the guide in place. The design is not sent back.

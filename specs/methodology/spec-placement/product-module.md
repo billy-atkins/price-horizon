@@ -22,7 +22,7 @@ The technical specs hold the engineer's chosen structure for the governed reposi
 
 For each capability, the reader can find the project or projects responsible for it and the tests that check it. Describe the boundaries that matter to implementation: which parts build together, which run together or start independently, and which ship together. Identify the contract where work passes between projects. For a dependency owned outside the repository, identify the contract the application relies on. Cite the specs that define those contracts. A single project can need only a short account of its location, responsibilities and tests.
 
-Before designing a module's code, use the project structure to locate the work. The disposition depends on whether the structure spec exists and whether the requested work requires a technical decision the applied specs leave open. For a gap, identify the specs examined, the missing decision and the work that depends on it.
+Before designing a module's code, use the project structure to locate the work. The disposition depends on whether the structure spec exists and whether the requested work requires a technical decision the applied specs do not make. For a gap, identify the specs examined, the missing decision and the work that depends on it.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Structure spec exists?, Required technical decision missing?

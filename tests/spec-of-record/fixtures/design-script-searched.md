@@ -709,7 +709,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -799,7 +799,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -859,7 +859,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -881,7 +881,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: 9f87836b4d90bf0d3f2efbfd5925c61e9cf2588b2805f225810474583110dc61, 14 lines
 
       ## Causes
@@ -897,7 +897,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -973,7 +973,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -995,7 +995,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: 9f87836b4d90bf0d3f2efbfd5925c61e9cf2588b2805f225810474583110dc61, 14 lines
 
       ## Causes
@@ -1011,7 +1011,7 @@
                 - `docs/guide.md § The Ferry`
 
           **Proposed Change:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
               **Places:**
                 - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
@@ -1470,7 +1470,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -1508,7 +1508,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -1601,7 +1601,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -1639,7 +1639,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -1732,7 +1732,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -1770,7 +1770,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -1863,7 +1863,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -1889,7 +1889,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
 
       ## Causes
 
@@ -2164,7 +2164,7 @@
       ```
 
   - **Fixture:** post-apply-review-taken-up-searching-the-operative-files-alone \
-    **Holds:** a post-apply review's report on the design ferry-times-in-the-guide taken up, its finding and the finding's Settlement each lying in the writing, settled by a tactical fix naming ferry-times-by-terms, a Search by terms for north quay of the operative files giving the guide's section The Ferry and docs/notes.md, no Search of the fixture files beside it, the fix changing those two places \
+    **Holds:** a post-apply review's report on the design ferry-times-in-the-guide taken up, its finding and the finding's Settlement each lying in the applied work, settled by a tactical fix naming ferry-times-by-terms, a Search by terms for north quay of the operative files giving the guide's section The Ferry and docs/notes.md, no Search of the fixture files beside it, the fix changing those two places \
     **Snippet:**
 
       ```markdown
@@ -2205,10 +2205,10 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
-          **Lies In:** the writing
+          **Lies In:** the applied work
 
       ## Searches
 
@@ -2242,7 +2242,7 @@
 
       - Title: ca91fe73369d04df2a5030b9c2c36bfff06b023de176ece50845786cc2f67ea2
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: 9fe6f51b15e67999f6f9d9cd1291a7942f49f48421d4a31e5ca1cea5ed822199
+      - Findings: 54fbd6e1410036805178e8b035c3f8486f98e73ae39bacf2db5f7915812a82c6
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -2294,13 +2294,13 @@
           **Assessment:** The guide says when the ferry runs only where it gives each season's hours. \
           **Order:** primary \
           **Fix Authority:** the builder's \
-          **Lies In:** the writing \
+          **Lies In:** the applied work \
           **Cause:** times-by-season \
           **How Settled:** The Objective was revised to give each season's first and last crossing.
       ```
 
   - **Fixture:** post-apply-review-taken-up-searching-the-fixture-files-beside-changing-the-operative-places \
-    **Holds:** a post-apply review's report on the design ferry-times-in-the-guide taken up, its finding and the finding's Settlement each lying in the writing, settled by a tactical fix naming ferry-times-by-terms, a Search by terms for north quay of the operative files giving the guide's section The Ferry and docs/notes.md, beside it ferry-times-by-terms-in-the-fixtures, the same asked of the current fixture files and giving the fixture files guide.md and harbor.md, the fix changing the two operative places alone \
+    **Holds:** a post-apply review's report on the design ferry-times-in-the-guide taken up, its finding and the finding's Settlement each lying in the applied work, settled by a tactical fix naming ferry-times-by-terms, a Search by terms for north quay of the operative files giving the guide's section The Ferry and docs/notes.md, beside it ferry-times-by-terms-in-the-fixtures, the same asked of the current fixture files and giving the fixture files guide.md and harbor.md, the fix changing the two operative places alone \
     **Snippet:**
 
       ```markdown
@@ -2341,10 +2341,10 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
-          **Lies In:** the writing
+          **Lies In:** the applied work
 
       ## Searches
 
@@ -2392,7 +2392,7 @@
 
       - Title: ca91fe73369d04df2a5030b9c2c36bfff06b023de176ece50845786cc2f67ea2
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: 9fe6f51b15e67999f6f9d9cd1291a7942f49f48421d4a31e5ca1cea5ed822199
+      - Findings: 54fbd6e1410036805178e8b035c3f8486f98e73ae39bacf2db5f7915812a82c6
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -2444,13 +2444,13 @@
           **Assessment:** The guide says when the ferry runs only where it gives each season's hours. \
           **Order:** primary \
           **Fix Authority:** the builder's \
-          **Lies In:** the writing \
+          **Lies In:** the applied work \
           **Cause:** times-by-season \
           **How Settled:** The Objective was revised to give each season's first and last crossing.
       ```
 
   - **Fixture:** post-apply-review-taken-up-searching-the-fixture-files-beside-changing-every-place \
-    **Holds:** a post-apply review's report on the design ferry-times-in-the-guide taken up, its finding and the finding's Settlement each lying in the writing, settled by a tactical fix naming ferry-times-by-terms, a Search by terms for north quay of the operative files giving the guide's section The Ferry and docs/notes.md, beside it ferry-times-by-terms-in-the-fixtures, the same asked of the current fixture files and giving the fixture files guide.md and harbor.md, the fix changing each of the four places \
+    **Holds:** a post-apply review's report on the design ferry-times-in-the-guide taken up, its finding and the finding's Settlement each lying in the applied work, settled by a tactical fix naming ferry-times-by-terms, a Search by terms for north quay of the operative files giving the guide's section The Ferry and docs/notes.md, beside it ferry-times-by-terms-in-the-fixtures, the same asked of the current fixture files and giving the fixture files guide.md and harbor.md, the fix changing each of the four places \
     **Snippet:**
 
       ```markdown
@@ -2491,10 +2491,10 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
-          **Lies In:** the writing
+          **Lies In:** the applied work
 
       ## Searches
 
@@ -2542,7 +2542,7 @@
 
       - Title: ca91fe73369d04df2a5030b9c2c36bfff06b023de176ece50845786cc2f67ea2
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: 9fe6f51b15e67999f6f9d9cd1291a7942f49f48421d4a31e5ca1cea5ed822199
+      - Findings: 54fbd6e1410036805178e8b035c3f8486f98e73ae39bacf2db5f7915812a82c6
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
@@ -2604,7 +2604,7 @@
           **Assessment:** The guide says when the ferry runs only where it gives each season's hours. \
           **Order:** primary \
           **Fix Authority:** the builder's \
-          **Lies In:** the writing \
+          **Lies In:** the applied work \
           **Cause:** times-by-season \
           **How Settled:** The Objective was revised to give each season's first and last crossing.
       ```
@@ -2712,7 +2712,7 @@
 
           **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
           **Possible Fix:**
-            - **Kind:** revision \
+            - **Kind:** step fix \
               **Delivers:** An Objective giving the first and the last crossing of each season.
 
       ## Searches
@@ -2749,7 +2749,7 @@
 
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
-      - Findings: d6abcb124a030a819207797c7e369642db26ccd7497be747687ca1a138e62475
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
       - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes

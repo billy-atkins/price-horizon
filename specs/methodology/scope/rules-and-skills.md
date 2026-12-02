@@ -978,6 +978,27 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Caught By:**
       - the user
 
+  - **Failure:** a fix given a kind its change does not bear out \
+    **Sections:**
+      - [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes`](/specs/methodology/design-workflow/flaws-and-fixes.md#flaws-and-fixes)
+
+    **Rule:** [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § What a Fix Changes`](/specs/methodology/design-workflow/flaws-and-fixes.md#what-a-fix-changes) \
+    **Leaves:** a Possible Fix's or a Proposed Change's Kind that the fix's change does not bear out. No field the script compares tells the two apart \
+    **Caught By:**
+      - [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/AGENTS.md#check-roles)
+      - [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the post-apply review]`](/specs/AGENTS.md#check-roles)
+      - the user
+
+  - **Failure:** a finding over applied work settled where it does not lie \
+    **Sections:**
+      - [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes`](/specs/methodology/design-workflow/flaws-and-fixes.md#flaws-and-fixes)
+
+    **Rule:** [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § Where a Finding Lies After the Apply`](/specs/methodology/design-workflow/flaws-and-fixes.md#where-a-finding-lies-after-the-apply) \
+    **Leaves:** a Finding's and a Settlement's Lies In naming a place the finding does not lie in. No field the script compares tells the two apart \
+    **Caught By:**
+      - [`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the post-apply review]`](/specs/AGENTS.md#check-roles)
+      - the user
+
   - **Failure:** a steer recorded out of its form \
     **Sections:**
       - [`specs/methodology/working-files/main.md § Steering Decision`](/specs/methodology/working-files/main.md#steering-decision)

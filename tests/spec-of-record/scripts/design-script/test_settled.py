@@ -301,7 +301,7 @@ def test_settling_reads_leaving_out_the_evidence_are_reported(fixtures, work, mo
         ("review-taken-up-holding-no-causes", "it holds no Causes part, which its form requires of it"),
         ("review-taken-up-its-settlement-stating-no-ending", "its Settlement holds no Ending, which its form requires where the report owes the statement of how its check ended"),
         ("review-taken-up-its-cause-holding-no-misses", "Cause times-by-season holds no Misses, which its form requires where it settles a design flaw or an implementation flaw"),
-        ("review-taken-up-its-revision-rewriting-no-decision", "Cause times-by-season's Proposed Change holds no Decision Rewritten, which its form requires where its Kind is revision"),
+        ("review-taken-up-its-revision-rewriting-no-decision", "Cause times-by-season's Proposed Change holds no Decision Rewritten, which its form requires where its Kind is design fix or step fix"),
     ]
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")

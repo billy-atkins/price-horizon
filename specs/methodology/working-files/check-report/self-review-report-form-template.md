@@ -69,9 +69,9 @@
     **Possible Fix:**
       - **Kind:** {kept where its Verdict is a mark: its form ([`specs/methodology/working-files/main.md § A Check's Report § Possible Fix`](/specs/methodology/working-files/main.md#possible-fix))} \
         **Fix:** {kept where its Kind is tactical fix: the tactical fix ([`specs/methodology/working-files/main.md § A Check's Report § Possible Fix`](/specs/methodology/working-files/main.md#possible-fix))} \
-        **Delivers:** {kept where its Kind is revision: what the revision of its Finding's Decision must deliver ([`specs/methodology/working-files/main.md § A Check's Report § Possible Fix`](/specs/methodology/working-files/main.md#possible-fix))}
+        **Delivers:** {kept where its Kind is design fix or step fix: what the fix of its Finding's Decision must deliver ([`specs/methodology/working-files/main.md § A Check's Report § Possible Fix`](/specs/methodology/working-files/main.md#possible-fix))}
 
-    **Lies In:** {kept where its Verdict is a mark and the report lies over applied work: where it lies, as the section Placing a Finding places a finding ([`specs/methodology/working-files/main.md § A Check's Report § Finding`](/specs/methodology/working-files/main.md#finding))} \
+    **Lies In:** {kept where its Verdict is a mark and the report lies over applied work: where it lies, as the section Where a Finding Lies After the Apply places a finding ([`specs/methodology/working-files/main.md § A Check's Report § Finding`](/specs/methodology/working-files/main.md#finding))} \
     **Lands On:** {left out where it is none: the earlier change of the design's current major version it lands on, as its writer traces it, cited as the section Settlement has a Lands On cite one ([`specs/methodology/working-files/main.md § A Check's Report § Finding`](/specs/methodology/working-files/main.md#finding))}
 
 ## Searches
@@ -156,10 +156,10 @@
         **Answer:** {kept where its Kind is question not asked: the answer the work gave the question, asked before the round's change was proposed ([`specs/methodology/working-files/main.md § A Check's Report § Miss`](/specs/methodology/working-files/main.md#miss))}
 
     **Proposed Change:**
-      - **Kind:** {kept where it settles a flaw, no Settlement naming it giving Lies In the plan or handed on in a post-apply round: the change's kind ([`specs/methodology/working-files/main.md § A Check's Report § Proposed Change`](/specs/methodology/working-files/main.md#proposed-change))} \
+      - **Kind:** {kept where it settles a flaw, no Settlement naming it giving Lies In the design plan or handed on in a post-apply round: the change's kind ([`specs/methodology/working-files/main.md § A Check's Report § Proposed Change`](/specs/methodology/working-files/main.md#proposed-change))} \
         **Search:** {kept where its Kind is tactical fix: the search that found every place its defect stands ([`specs/methodology/working-files/main.md § A Check's Report § Proposed Change`](/specs/methodology/working-files/main.md#proposed-change))} \
         **Reason:** {kept where its Kind is tactical fix: why its fix is a tactical one ([`specs/methodology/working-files/main.md § A Check's Report § Proposed Change`](/specs/methodology/working-files/main.md#proposed-change))} \
-        **Decision Rewritten:** {kept where its Kind is revision: the decision it rewrites whole ([`specs/methodology/working-files/main.md § A Check's Report § Proposed Change`](/specs/methodology/working-files/main.md#proposed-change))} \
+        **Decision Rewritten:** {kept where its Kind is design fix or step fix: the decision it rewrites whole ([`specs/methodology/working-files/main.md § A Check's Report § Proposed Change`](/specs/methodology/working-files/main.md#proposed-change))} \
         **Places:**
           - **Place:** {the place changed, one place as the section A Value Holding Places has a value holding places written ([`specs/methodology/working-files/main.md § A Check's Report § Proposed Change § Changed Place`](/specs/methodology/working-files/main.md#changed-place))} \
             **Order:** {its order ([`specs/methodology/working-files/main.md § A Check's Report § Proposed Change § Changed Place`](/specs/methodology/working-files/main.md#changed-place))} \
@@ -197,7 +197,7 @@
     **Kept As:**
       - {kept where its Sift is kept: a record of the design's Observations keeping them, one record's Name to an item ([`specs/methodology/working-files/main.md § A Check's Report § Settlement`](/specs/methodology/working-files/main.md#settlement))}
 
-    **Lies In:** {kept where its Verdict is a mark and the report lies over applied work: the builder's last word on where they lie, as the section The Post-Apply Review has the builder settle a finding by where it lies ([`specs/methodology/working-files/main.md § A Check's Report § Settlement`](/specs/methodology/working-files/main.md#settlement))} \
+    **Lies In:** {kept where its Verdict is a mark and the report lies over applied work: the builder's last word on where they lie, as the section Where a Finding Lies After the Apply places a finding ([`specs/methodology/working-files/main.md § A Check's Report § Settlement`](/specs/methodology/working-files/main.md#settlement))} \
     **Cause:** {kept where the report holds Causes and its Verdict is a mark: the cause they lie in ([`specs/methodology/working-files/main.md § A Check's Report § Settlement`](/specs/methodology/working-files/main.md#settlement))} \
     **Lands On:** {kept where they land on an earlier change of the design's current major version, or a finding it settles names one: the earlier change they land on, whatever their order, or `none` where a finding names one they do not land on ([`specs/methodology/working-files/main.md § A Check's Report § Settlement`](/specs/methodology/working-files/main.md#settlement))} \
     **Departure Reason:** {kept where it departs from a finding it settles, other than by a verdict its Confirmed By's research confirmed: why the builder departs from the finding's writer ([`specs/methodology/working-files/main.md § A Check's Report § Settlement`](/specs/methodology/working-files/main.md#settlement))} \
@@ -211,4 +211,4 @@
 
         **Follows:** {kept where its Order is secondary or tertiary: the place of the same change it follows, one place as the section A Value Holding Places has a value holding places written: a secondary place's the primary place it aligns with, and a tertiary place's the secondary place whose change made it needed ([`specs/methodology/working-files/main.md § A Check's Report § Proposed Change § Changed Place`](/specs/methodology/working-files/main.md#changed-place))}
 
-    **How Settled:** {what became of them, whatever moved the work on: the fix made, or proposed and left unmade; the plan's outcome carrying them; the text the rework replaced; the user's choice, the user's answer to each call the builder brought among it; or that the design did not cause them ([`specs/methodology/working-files/main.md § A Check's Report § Settlement`](/specs/methodology/working-files/main.md#settlement))}
+    **How Settled:** {what became of them, whatever moved the work on: the fix made, or proposed and left unmade; the design plan's outcome carrying them; the text the rework replaced; the user's choice, the user's answer to each call the builder brought among it; or that the design did not cause them ([`specs/methodology/working-files/main.md § A Check's Report § Settlement`](/specs/methodology/working-files/main.md#settlement))}
