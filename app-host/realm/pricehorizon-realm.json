@@ -2,6 +2,19 @@
   "realm": "pricehorizon",
   "enabled": true,
   "sslRequired": "none",
+  "groups": [{ "name": "local-forecast-readers" }],
+  "users": [
+    {
+      "username": "local-query-person",
+      "firstName": "Local",
+      "lastName": "Reader",
+      "email": "reader@example.invalid",
+      "emailVerified": true,
+      "enabled": true,
+      "groups": ["/local-forecast-readers"],
+      "credentials": [{ "type": "password", "value": "${LOCAL_QUERY_PERSON_PASSWORD}", "temporary": false }]
+    }
+  ],
   "clientScopes": [
     {
       "name": "inference.invoke",
@@ -12,6 +25,31 @@
     }
   ],
   "clients": [
+    {
+      "clientId": "local-query-contract",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${LOCAL_QUERY_TEST_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "protocolMappers": [
+        {
+          "name": "query-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": { "included.custom.audience": "pricehorizon-query-service", "access.token.claim": "true" }
+        },
+        {
+          "name": "query-groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": { "claim.name": "groups", "full.path": "false", "access.token.claim": "true", "userinfo.token.claim": "true" }
+        }
+      ]
+    },
     {
       "clientId": "local-model-caller",
       "protocol": "openid-connect",
