@@ -12,11 +12,29 @@ These structures live in separate stores, not one. The Driver Signal lives in th
 
 Business Unit, Geography, and Competitor are reference tables, not per-instance records. Each carries separate identifiers that do different jobs. A sequential integer id serves foreign keys and join performance within the structured database, the normal relational pattern. A stable code serves wherever these entities cross into the vector database, or must be legible to a person or an agent reading them directly. A geography's code is ISO 3166 where it applies. A competitor's code is its public ticker symbol where it has one. A business unit's code is an assigned short code. Structured-database tables reference these entities by integer id. The vector database has no join mechanism and no relationship to those integers. It references them by code, the one identifier both stores can use without translation.
 
-A code contains only uppercase letters, digits, and hyphens. It holds no whitespace and nothing that would need URL encoding. That lets it go straight into a path segment, a query parameter, an API response, or a log line without transformation. Codes are validated and normalized to uppercase at entry. A code locks at its first use by ingested data, as [`specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path`](/specs/application/technical/control-plane-service/control-plane.md#configuration-change-path) governs. First use means the first reference to the entity the code names, from a structured-database foreign key or a vector-store Driver Signal. The code locks because the vector database has no cheap way to cascade a code change across every chunk that already carries the code. In the structured database, only the reference table's row would need to change.
+A shared domain reference code contains only uppercase letters, digits, and hyphens. It holds no whitespace and nothing that would need URL encoding. That lets it go straight into a path segment, a query parameter, an API response, or a log line without transformation. These shared domain reference codes are validated and normalized to uppercase at entry. A code locks at its first use by ingested data, as [`specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path`](/specs/application/technical/control-plane-service/control-plane.md#configuration-change-path) governs. First use means the first reference to the entity the code names, from a structured-database foreign key or a vector-store Driver Signal. The code locks because the vector database has no cheap way to cascade a code change across every chunk that already carries the code. In the structured database, only the reference table's row would need to change.
 
 The structured database is a star schema. The Effective Price Forecast is the fact, and Business Unit, Geography, and Competitor are dimensions. This section's surrogate-id-plus-code pattern is what a dimension table is for. Geography stays a star rather than snowflaking into separate Country, State, and Metro tables. A self-referencing parent within the one table supports the country-to-state-to-metro rollup the drill-down needs. It avoids the extra joins a fully normalized hierarchy would add to every query. For an analytical workload, minimizing joins matters more than the storage a snowflake schema would save. The Rationale Record does not flatten into the fact row. Its variable-length fields belong in related tables hung off the fact by foreign key. Horizon is a plain fact attribute, not a dimension. It has only a few fixed values. The data snapshot a forecast was computed against is a small dimension of its own. A Data Vintage table records when each data snapshot was taken and which source data refresh it holds. Many facts share one vintage, and repeating that metadata on every row would be pure redundancy.
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Layer Composition`](/specs/application/technical/architecture.md#layer-composition), [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Trust Boundaries`](/specs/application/technical/architecture.md#trust-boundaries), [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § From Evidence to Answer`](/specs/application/technical/architecture.md#from-evidence-to-answer) and [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § The Answer`](/specs/application/technical/architecture.md#the-answer) render this.
+
+### Relational storage conventions
+
+The [`specs/application/technical/database-table-style-guide.md`](/specs/application/technical/database-table-style-guide.md) governs the SQL representation of the structured records in the Core Data Model. The aggregate boundaries determine where its stamps belong. Mutable master data, crosswalks, configuration and review items carry creation and latest-update attribution. Immutable revisions, scored outcomes and audit events retain creation provenance. A stored component shares its owning record's attribution unless its contract gives it an independent write. A forecast's origin and target dates describe calendar days. A source occurrence, computation, receipt or activation keeps its own time and source.
+
+Row writer attribution follows [`specs/application/technical/database-table-style-guide.md § Audit stamps`](/specs/application/technical/database-table-style-guide.md#audit-stamps). Domain event attribution, including a deployment principal, a mapped role or a fixed system identity, follows [`§ Core Data Model § Audit Log § Audit Log Entry § Audit attribution`](#audit-attribution).
+
+The forecast owns its retained rationale; a delivery owns its candidates, their retained copies of the forecast rationale and their optional simulated outcomes, and its answer provenance. Candidate identifiers are unique within the owning delivery and remain meaningful across retries of that delivery. An absent simulated outcome records unavailability; it never defaults its metrics to zero. The receipt is the mutable part of an otherwise retained delivery. Question Intent is request-local. Driver Signal uses the vector-store contract.
+
+The product match and geography crosswalk use source identities in their reconciliation scope. A source product identifier need not be a local product foreign key. A missing counterpart and an unknown matcher version retain the distinct meanings of their fields. Glossary aliases reference an existing governed term and business unit. A unit and spelling resolve to at most one term under the glossary's matching rules. Claim mapping retains separate uniqueness for unit and installation grants.
+
+Materialization owns the retained publication, queued or missed run state and pending outcome-check disposition under [`specs/application/technical/materialization-service/forecast-materialization.md`](/specs/application/technical/materialization-service/forecast-materialization.md). The control plane owns logging expiry and the routing checkpoint under [`specs/application/technical/control-plane-service/control-plane.md`](/specs/application/technical/control-plane-service/control-plane.md). Connector bindings retain opaque references under [`specs/application/technical/secrets-management.md`](/specs/application/technical/secrets-management.md). Release activation and audit retention follow [`specs/application/technical/engineering-and-production-considerations.md`](/specs/application/technical/engineering-and-production-considerations.md). These contracts establish what must survive a restart. Their physical layouts remain open. The issuer and subject used for row attribution come from [`specs/application/technical/identity-and-access.md § Writer identity`](/specs/application/technical/identity-and-access.md#writer-identity).
+
+#### Relationship and query verification
+
+Exercise the parent lookup and deletion path for each fixed-target relationship. Reject a missing required parent, a cross-unit link where the relation is scoped, and a deletion that would invalidate retained evidence. Check existing indexes and their leading columns before proposing additional coverage for either path. For a unit's pinned competitor-label lookup, evaluate the equality filters on unit and competitor and the effective version ordering. For a scored outcome, exercise two writers for the same forecast and verify both observe a single immutable result. For a delivery, verify its public resource ID resolves to the same row after the first accepted receipt and an identical retry.
+
+For the competitor-label lookup, compare the existing index with one that includes the returned label. Evaluate both using the same unit, competitor and version bindings under [`specs/application/technical/database-table-style-guide.md § Uniqueness and performance indexes`](/specs/application/technical/database-table-style-guide.md#uniqueness-and-performance-indexes).
 
 ### Vector Database Schema
 
@@ -65,7 +83,7 @@ A reference table, not a per-instance record, with one row per business unit the
 
 | Field | Description |
 |---|---|
-| id | Sequential integer primary key, used for foreign keys from other structured-database tables |
+| id | Generated integer primary key for local joins |
 | code | A short code assigned at registration and locked at first use under the foundation's code rule. Renaming a unit preserves its locked code. A retired code cannot be reused. It is the natural key in the vector database and anywhere legibility matters |
 | name | Display name |
 
@@ -80,7 +98,7 @@ A reference table, with one row per geography the harmonized foundation or the m
 
 | Field | Description |
 |---|---|
-| id | Sequential integer primary key |
+| id | Generated integer primary key |
 | code | ISO 3166-1 for a country. ISO 3166-2 for a state or province. An assigned code for the metro level. No public standard applies at that level |
 | name | Display name |
 | currency | ISO 4217 currency code. A geography with a value here resolves to that value. A geography with no value here resolves to its nearest ancestor's. A country-level row, one with no parent_geography_id, always has a non-null currency, enforced when the row is created ([`specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path`](/specs/application/technical/control-plane-service/control-plane.md#configuration-change-path)). The walk up the hierarchy then always terminates. In the ordinary case, a whole country shares one currency, set once at the country row and inherited by everything beneath it. The rare country that uses more than one currency across its regions overrides it at whichever level needs one. [`specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics`](/specs/application/technical/query-service/layered-output-synthesis.md#drill-down-mechanics) states how a below-grid drill-down allocation's currency is set |
@@ -95,13 +113,13 @@ A reference table, with one row per competitor in scope for any business unit.
 
 | Field | Description |
 |---|---|
-| id | Sequential integer primary key |
+| id | Generated integer primary key |
 | code | A public ticker symbol where the competitor has one. An assigned code where it has none |
 | name | Shared canonical name and display fallback for units without a local label |
 
 #### Business unit competitor label
 
-There is at most one effective label for each unit and competitor at a given unit configuration version. Resolve the version pinned by the request. This label supplies the unit's competitor name after the rename described in [`specs/application/product/tenant-administration/reference-data-management.md § Reference Data Management`](/specs/application/product/tenant-administration/reference-data-management.md#reference-data-management).
+The versioned association has a composite key of business unit, competitor and effective configuration version. Both references use the integer keys of their respective parents. There is at most one effective label for each unit and competitor at a given unit configuration version. Resolve the version pinned by the request. This label supplies the unit's competitor name after the rename described in [`specs/application/product/tenant-administration/reference-data-management.md § Reference Data Management`](/specs/application/product/tenant-administration/reference-data-management.md#reference-data-management).
 
 **Reference Key:** Field \
 **Required:** Description
@@ -122,7 +140,7 @@ The governed reference set identifies the brands each business unit tracks. A me
 | Field | Description |
 |---|---|
 | business_unit_id / revision | The unit and revision owning this set. Effective intervals for successive revisions in one unit are disjoint, with an inclusive UTC start and exclusive end |
-| competitor_id / brand_code | The competitor reference and stable brand code, unique together within the revision. Removing the pair from a later revision preserves earlier membership |
+| competitor_id / brand_code | The unit, revision, competitor reference and stable brand code form the composite membership key. Removing the pair from a later revision preserves earlier membership |
 
 #### Entity Alias
 
@@ -135,11 +153,13 @@ Source names and codes can resolve to an existing Competitor, Business Unit or G
 |---|---|
 | alias_text | The name or code as it appears in a specific source, not yet resolved |
 | entity_type | Competitor, Business Unit or Geography, the reference table that contains the target row |
-| entity_id | Foreign key to the matching row in that reference table |
+| entity_id | Required integer target key interpreted with entity_type. The writer validates the row in the selected table within the authorized scope. A single database foreign key cannot select a table by entity_type |
 | source_channel | The ingestion channel or source type that uses this alias, where known |
 | business_unit_id | Required for a Geography correction. Identifies the unit whose future input may resolve through this alias. Competitor and Business Unit aliases retain their existing scope. |
 
 The geographic lookup key consists of the authorized business unit, source channel and incoming alias text. An unspecified channel matches only an unspecified channel. Canonical codes retain precedence. An alias lookup requires the captured unit and matches its complete key. A lookup in one unit cannot use another unit's mapping. [`§ Core Data Model § Reference and Master Data § Geography correction registration`](#geography-correction-registration) defines registration.
+
+Target retirement preserves the referenced row. Serialize alias creation and target deletion so that a referenced target cannot be physically removed while any alias still resolves to it. A Geography correction requires an existing business unit through its separate integer foreign key. Concurrent registrations enforce the geographic lookup key even when source_channel is null.
 
 Adding an alias leaves the reference row, its code, indexed signals, materialized cells and retained deliveries intact. A rebrand preserves the competitor's history under the same identity. The display name can change independently. The source spelling in alias_text can contain spaces, punctuation or mixed case. The canonical code follows [`§ Core Data Model § Harmonized quantitative foundation`](#harmonized-quantitative-foundation).
 
@@ -161,15 +181,18 @@ Register a corrected code against an existing geography under the administrator'
 
 #### Glossary Term
 
-Declared as a governed table ([`specs/application/technical/glossary-and-grounding.md § Guaranteed grounding`](/specs/application/technical/glossary-and-grounding.md#guaranteed-grounding)), the same discipline [`§ Core Data Model § Pipeline and Answer Artifacts § Signal Routing Rule`](#signal-routing-rule) applies to a different bounded set. It has that table's shape too: its bounded name is the natural key, in place of a surrogate id. It is not per-business-unit data. It holds one entry per term the governed glossary defines.
+Declared as a governed table ([`specs/application/technical/glossary-and-grounding.md § Guaranteed grounding`](/specs/application/technical/glossary-and-grounding.md#guaranteed-grounding)), the same discipline [`§ Core Data Model § Pipeline and Answer Artifacts § Signal Routing Rule`](#signal-routing-rule) applies to a different bounded set. It is not per-business-unit data. It holds one entry per term the governed glossary defines.
 
 **Reference Key:** Field \
 **Required:** Description
 
 | Field | Description |
 |---|---|
-| term | The bounded name: effective price, price gap, relative price index, category growth, and the rest of the governed vocabulary |
+| id | Generated integer reference-table primary key |
+| term | Unique governed lookup name: effective price, price gap, relative price index, category growth, and the rest of the governed vocabulary |
 | resolves_to | The schema field or model endpoint this term maps to |
+
+The governed vocabulary has no contract for a numeric application enum.
 
 Adding a term here is an application release. It changes the governed vocabulary itself. A business unit's alternate phrasing for a term already declared here belongs in [`§ Core Data Model § Reference and Master Data § Glossary Alias`](#glossary-alias) instead, never in a new row of this table.
 
@@ -183,7 +206,7 @@ A many-to-one crosswalk: several aliases can resolve to one Glossary Term. It fo
 | Field | Description |
 |---|---|
 | alias_text | The phrasing as it appears in a business unit's usage, not yet resolved |
-| term | The Glossary Term this alias resolves to, matched by the term's bounded name |
+| term_id | Required integer foreign key to Glossary Term. Resolve a governed name to the local key when loading an alias across environments. |
 | business_unit_id | Foreign key to Business Unit. An alias is scoped to the business unit that registered it, unlike the governed term itself |
 
 #### Data Vintage
@@ -195,13 +218,13 @@ A dimension, with one row per data snapshot the pipeline has ever computed again
 
 | Field | Description |
 |---|---|
-| id | Sequential integer primary key |
+| id | Generated bigint primary key |
 | computed_at | When this data snapshot was taken |
 | source_data_snapshot | The identifier of the underlying competitor data refresh this vintage was computed against |
 
 #### IdP Claim Mapping
 
-Each unique combination of IdP claim value, role and scope has one mapping. A unit grant names an existing unit. Installation grants name their individual permission, including authorization for a client Control plane admin to register a business unit. An installation creation grant confers no unit role.
+For a grant with a business unit, require a unique (claim value, role, business unit) and a null installation permission. For a grant with null business unit, require a unique (claim value, role, installation permission), treating two absent permissions as equal. Two distinct authorized installation permissions can coexist. An absent permission conveys no permission by default. The installation creation grant confers no unit role.
 
 **Reference Key:** Field \
 **Required:** Description
@@ -230,7 +253,8 @@ Declared as a governed table, not per-instance data, with one entry per bounded 
 
 | Field | Description |
 |---|---|
-| event_type | The bounded name of an event type declared in the [`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Event Type Taxonomy`](/specs/application/product/answer-engine/predict.md#event-type-taxonomy) |
+| id | Generated integer reference-table primary key |
+| event_type | Unique governed lookup key. The bounded name of an event type declared in the [`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Event Type Taxonomy`](/specs/application/product/answer-engine/predict.md#event-type-taxonomy) |
 | driver_category | The category declared for this event type in the product taxonomy |
 | routes_to | The single consumer assigned to this event type in the product taxonomy |
 
@@ -329,8 +353,9 @@ Produced by reconciliation ([`specs/application/technical/materialization-servic
 |---|---|
 | competitor_product_id | The competitor's own product identifier, as reported in syndicated data |
 | brand_a_product_id | Brand A's corresponding internal product identifier. Nullable when no counterpart exists, the whitespace case |
-| match_confidence | How confident the match is. A low-confidence match is flagged for review rather than forced through |
-| match_method | Structured attribute matching or semantic matching, whichever produced the match |
+| match_confidence | Null for a whitespace result. Otherwise records how confident the match is. A low-confidence match is flagged for review rather than forced through |
+| match_method | Structured attribute matching or semantic matching when a counterpart was found. Null for a whitespace result |
+| status | Disposition returned by the product-matching algorithm in [`specs/application/technical/materialization-service/reconciliation.md`](/specs/application/technical/materialization-service/reconciliation.md). A whitespace result retains its source product and has no matched counterpart |
 | matcher_version | Registry version returned by the semantic matcher for this result. Structured and whitespace results have no semantic version. A legacy semantic result without version evidence reports unknown. |
 
 **Table Name:** Geography Crosswalk \
@@ -339,8 +364,12 @@ Produced by reconciliation ([`specs/application/technical/materialization-servic
 
 | Field | Description |
 |---|---|
-| source_region_code | The competitor data provider's own regional code |
-| geography_id | Foreign key to the Geography reference table entry the source region normalizes to. This normalization sets the materialized grid's geography ceiling |
+| business_unit_id | Required integer foreign key to the unit whose source observations use this mapping |
+| source_channel | Provider supplying the regional code within this unit |
+| source_region_code | The provider's regional code within that source |
+| geography_id | Required integer foreign key to the Geography reference table entry the source region normalizes to. This normalization sets the materialized grid's geography ceiling |
+
+Within the authorized business unit, resolve the provider and incoming code under [`§ Core Data Model § Reference and Master Data § Geography correction registration`](#geography-correction-registration). A repeated mapping to the same geography is idempotent. A conflicting target follows the existing registration decision.
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § From Evidence to Answer`](/specs/application/technical/architecture.md#from-evidence-to-answer) renders this.
 
@@ -351,7 +380,7 @@ Produced by reconciliation ([`specs/application/technical/materialization-servic
 
 | Field | Description |
 |---|---|
-| id / publication_id | Immutable forecast identifier and the manifest that supplied its membership, vintage and model pins |
+| id / publication_id | Generated bigint forecast key and its publication reference. These identify the immutable forecast and the manifest that supplied its membership, vintage and model pins |
 | competitor_id / business_unit_id | Foreign keys to the Competitor and Business Unit reference tables. Both belong to the exact lookup key |
 | brand_code | For a live forecast, the brand Question Intent resolved. For a batch forecast, the scheduled cell's brand. Include this code in the stored key, lookup, and repeatability trace. It keeps two grid cells differing only by brand distinct |
 | geography_id | Foreign key to the grounded geography whose prices this forecast models. An estimate allocated to a finer geography references the forecast for the grounded parent |
@@ -383,12 +412,12 @@ The query service commits one Delivered Answer for a question whose response inc
 
 | Field | Description |
 |---|---|
-| id | Sequential integer primary key |
-| resource_id | Immutable external identifier for this answer, exposed as `resourceId` under the [`specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Requests and retries`](/specs/application/technical/rest-api-style-guide.md#requests-and-retries) identity convention |
-| effective_price_forecast_id | Foreign key to the Effective Price Forecast ([`§ Core Data Model § Pipeline and Answer Artifacts § Effective Price Forecast`](#effective-price-forecast)) this answer was built on. Always populated. A Delivered Answer exists only once Predict has completed |
+| id | Generated bigint primary key |
+| resource_id | Required unique immutable UUIDv4 for this answer, exposed as `resourceId` under the [`specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Requests and retries`](/specs/application/technical/rest-api-style-guide.md#requests-and-retries) identity convention |
+| effective_price_forecast_id | Bigint foreign key to the Effective Price Forecast ([`§ Core Data Model § Pipeline and Answer Artifacts § Effective Price Forecast`](#effective-price-forecast)) this answer was built on. Always populated. A Delivered Answer exists only once Predict has completed |
 | positioning_candidates | The set of Positioning Candidates ([`§ Core Data Model § Pipeline and Answer Artifacts § Positioning Candidate`](#positioning-candidate)) generated, each already carrying its own Rationale Record per the Positioning Candidate definition. A candidate's `simulated_outcome` field is null when the outcome was [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run [States.State: simulate_failed]`](/specs/application/technical/engineering-and-production-considerations.md#question-run). This whole field is empty when the outcome was [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run [States.State: position_failed]`](/specs/application/technical/engineering-and-production-considerations.md#question-run) |
 | decision_type | The kind of decision this answer was given for, the session's or the question's. It is shown with the answer, and it is the one the answer's candidates were seeded by |
-| client_received_at | First accepted authenticated receipt for this delivery. Null until confirmed. The committed delivery alone establishes no receipt |
+| client_received_at | First accepted authenticated receipt for this delivery. Nullable timestamptz. Only the first accepted receipt changes the delivery stamp. Repeating a receipt preserves both timestamps |
 | requested_geography_id / allocation_basis | Requested geography, grounded parent, and the basis for each local quantity or ratio. Preserve numerator, denominator, sources and units for estimated rates, and identify values shown solely as parent references. Mark an unknown legacy scope unavailable |
 | submitted_question | The text the Query user submitted for this delivery. The retained question_asked audit entry supplies the actor and authorizes access to this text through its Delivered Answer. Purge the text with that answer. For an older delivery without this field, show that the original wording is unavailable |
 | rendered_narrative | The complete natural-language text delivered, across whichever stages were reached. [`specs/application/product/trust-and-explainability/degraded-answer-behavior.md § Degraded Answer Behavior`](/specs/application/product/trust-and-explainability/degraded-answer-behavior.md#degraded-answer-behavior) covers a partial answer's labeling text as part of this. Captured directly. The repeatability guarantee ([`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes)) explicitly allows this wording to vary between runs, unlike everything else on this row |
@@ -407,14 +436,14 @@ Each of a Delivered Answer's Answer Provenance fields can differ from the refere
 
 #### Realized Outcome
 
-An immutable scored comparison produced by [`specs/application/technical/materialization-service/forecast-materialization.md § Realized outcome check`](/specs/application/technical/materialization-service/forecast-materialization.md#realized-outcome-check). Pending and unevaluable comparisons use the separately retained check disposition. Its optional signed error records a known difference even when no verdict can be assigned. Where an older disposition has no recorded error, that value is unknown. [`specs/application/product/accuracy-governance.md § Tracking Forecast Accuracy`](/specs/application/product/accuracy-governance.md#tracking-forecast-accuracy) displays the verdict for a scored comparison. It displays the reason when a forecast cannot be evaluated.
+The immutable scored comparison is produced by [`specs/application/technical/materialization-service/forecast-materialization.md § Realized outcome check`](/specs/application/technical/materialization-service/forecast-materialization.md#realized-outcome-check). Pending and unevaluable comparisons use the separately retained check disposition. Its optional signed error records a known difference even when no verdict can be assigned. Where an older disposition has no recorded error, that value is unknown. [`specs/application/product/accuracy-governance.md § Tracking Forecast Accuracy`](/specs/application/product/accuracy-governance.md#tracking-forecast-accuracy) displays the verdict for a scored comparison. It displays the reason when a forecast cannot be evaluated.
 
 **Reference Key:** Field \
 **Required:** Description
 
 | Field | Description |
 |---|---|
-| effective_price_forecast_id | Unique foreign key to the forecast. Concurrent insertions return the stored winner |
+| effective_price_forecast_id | Required unique bigint foreign key to the forecast. Concurrent insertions return the stored winner |
 | window_start / window_end / source_references | Compared interval and the observations used from the selected actuals vintage |
 | actual_effective_price / realized_move | Observed price on the forecast's measurement basis and its difference from the original starting price |
 | forecast_error | The forecast's move less the realized move, both measured from the forecast's starting_effective_price, in the same resolved currency as the forecast it evaluates. It is not an absolute value. An over-forecast and an under-forecast can then be told apart |
@@ -439,7 +468,7 @@ Attached to every answer, per the repeatability guarantee in [`specs/application
 
 #### Review Queue Item
 
-A durable review item identifies a low-confidence product match, an unresolved source geography ([`§ Core Data Model § Pipeline and Answer Artifacts § Product and Geography Match`](#product-and-geography-match)) or an ambiguous or incomplete document extraction ([`specs/application/technical/materialization-service/driver-signal-extraction.md § Vector and semantic mapping, with structured extraction`](/specs/application/technical/materialization-service/driver-signal-extraction.md#vector-and-semantic-mapping-with-structured-extraction)). These are the cases [`specs/application/product/tenant-administration/review-queues.md`](/specs/application/product/tenant-administration/review-queues.md) commits to the client reviewing. For unresolved geographies, [`specs/application/technical/materialization-service/reconciliation.md § Product and Geography Reconciliation § Source geography review`](/specs/application/technical/materialization-service/reconciliation.md#source-geography-review) defines the evidence key, the permitted resolution, and the effect on future computations. A low-confidence answer is not another such case. It is the output of one query at one moment, not a record with anything to correct. The confidence guarantee itself ([`specs/application/technical/guarantees-mechanics.md § How the Guarantees Are Achieved Mechanically`](/specs/application/technical/guarantees-mechanics.md#how-the-guarantees-are-achieved-mechanically)) handles it, and it is surfaced to the user directly, not queued for review.
+A review item is a mutable entity with a generated bigint primary key. Only a permitted transition changes its state and update stamp. A durable review item identifies a low-confidence product match, an unresolved source geography ([`§ Core Data Model § Pipeline and Answer Artifacts § Product and Geography Match`](#product-and-geography-match)) or an ambiguous or incomplete document extraction ([`specs/application/technical/materialization-service/driver-signal-extraction.md § Vector and semantic mapping, with structured extraction`](/specs/application/technical/materialization-service/driver-signal-extraction.md#vector-and-semantic-mapping-with-structured-extraction)). These are the cases [`specs/application/product/tenant-administration/review-queues.md`](/specs/application/product/tenant-administration/review-queues.md) commits to the client reviewing. For unresolved geographies, [`specs/application/technical/materialization-service/reconciliation.md § Product and Geography Reconciliation § Source geography review`](/specs/application/technical/materialization-service/reconciliation.md#source-geography-review) defines the evidence key, the permitted resolution, and the effect on future computations. A low-confidence answer is not another such case. It is the output of one query at one moment, not a record with anything to correct. The confidence guarantee itself ([`specs/application/technical/guarantees-mechanics.md § How the Guarantees Are Achieved Mechanically`](/specs/application/technical/guarantees-mechanics.md#how-the-guarantees-are-achieved-mechanically)) handles it, and it is surfaced to the user directly, not queued for review.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
 **Table Name:** States
@@ -481,8 +510,8 @@ All are governed the same way, per [`specs/application/technical/engineering-and
 
 | Field | Description |
 |---|---|
-| id | Sequential integer primary key |
-| actor | The identity selected by [`§ Core Data Model § Audit Log § Audit Log Entry § Audit attribution`](#audit-attribution). |
+| id | Generated bigint primary key |
+| actor | Event actor, independent of the row writer. The identity selected by [`§ Core Data Model § Audit Log § Audit Log Entry § Audit attribution`](#audit-attribution). |
 | actor_role | The responsible role paired with actor by [`§ Core Data Model § Audit Log § Audit Log Entry § Audit attribution`](#audit-attribution). |
 | purge_cutoff | The UTC cutoff applied by this retention_purge run ([`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance § Audit log purge`](/specs/application/technical/engineering-and-production-considerations.md#audit-log-purge)). Reports read the greatest applied cutoff and retained activity at one consistent snapshot |
 | action_type | A closed, governed set, not an extensible category: onboarding, upgrade, diagnostic support session, diagnostic log access, pinned_versions_viewed, question_asked, configuration_changed, retention_purge, frontier_models_changed, nothing else. pinned_versions_viewed is a Platform admin's read of the installation's pinned versions ([`specs/application/technical/control-plane-service/control-plane.md § Control Plane`](/specs/application/technical/control-plane-service/control-plane.md#control-plane)). frontier_models_changed is an installation's record of a change to effective call kinds, providers or dated versions, or its first provider-qualified baseline after migration ([`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry)). An installation that never names one never records it. Every capability any of these roles has is already enumerated elsewhere in this system. [`specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path`](/specs/application/technical/control-plane-service/control-plane.md#configuration-change-path) covers every self-service and governed configuration surface, and [`specs/application/product/roles.md § Roles`](/specs/application/product/roles.md#roles) covers what each role can do. So no action outside this set would ever need auditing. Adding one is a real change to this schema, decided deliberately, never a runtime category left open for a future action to fall into on its own |

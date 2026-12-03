@@ -6,6 +6,23 @@ Intent parsing, described in [`specs/application/technical/query-service/intent-
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Layer Composition`](/specs/application/technical/architecture.md#layer-composition) and [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Trust Boundaries`](/specs/application/technical/architecture.md#trust-boundaries) render this.
 
+## Writer identity
+
+Take both values from the trusted context for the write. Configure the identity namespaces accepted by an installation so that a pair identifies at most one writer across its access paths.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Writer context
+
+| Writer context | Issuer | Subject |
+|---|---|---|
+| Person signed in through OIDC | ID token `iss` | ID token `sub` |
+| Person signed in through SAML | Validated assertion's issuer entity ID | Full scoped value of `urn:oasis:names:tc:SAML:attribute:pairwise-id` in that assertion |
+| Authenticated workload | Authority that authenticated the workload | Stable identifier of the authenticated principal |
+| Emergency support session | Authority that verified the emergency credential | Stable identifier of the emergency principal |
+| Installation-owned automation with no distinct authenticated caller, including initial enum seeding in that context | Installation's reserved issuer namespace | Fixed system subject |
+
+To verify attribution across sign-ins under [`specs/application/product/identity-and-access/identity-federation.md § Identity Federation`](/specs/application/product/identity-and-access/identity-federation.md#identity-federation), SAML onboarding compares two independently validated sign-ins by the same person. Both must yield the same issuer and full scoped subject. The trusted provider releases one valid pairwise identifier for PriceHorizon under the [OASIS SAML Subject Identifier Attributes Profile](https://docs.oasis-open.org/security/saml-subject-id-attr/v1.0/cs01/saml-subject-id-attr-v1.0-cs01.html). A missing, malformed or ambiguous identifier fails onboarding verification and prevents an attributed write.
+
 ## Platform admin access
 
 [`specs/application/product/roles.md § Roles`](/specs/application/product/roles.md#roles) defines this role's scope: Acme AI's own staff, never the client's business configuration. The role federates only through the client's own IdP, never through an identity service Acme AI runs. Reaching outbound to such a service would work against the residency and governed-access principles this design is built on. It would also be unavailable to any client whose network posture forbids it. Each customer's data stays inside their own environment by construction ([`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance`](/specs/application/technical/engineering-and-production-considerations.md#security-and-governance)). That same self-hosted topology puts network posture in the customer's hands, not Acme AI's. Both of this role's access paths then stay inside the customer's environment.
