@@ -16,7 +16,7 @@ The developer starts the Web UI, Query Service, Materialization Service, Control
 
 **What data it holds.** Synthetic data only, never a customer's.
 
-The local AppHost's Model Service serves quantitative inference from the checked-in `model-serving/fixtures/local-inference.json`. The JSON file contains 50 synthetic request-and-response pairs with distinct request keys. Each pair contains the ordinary versioned inference request and its response. Service readiness requires the collection to pass [`§ Environments § Local § Local fixture readiness`](#local-fixture-readiness).
+The local AppHost's Model Service serves quantitative inference from the checked-in `backend/model-service/fixtures/local-inference.json`. The JSON file contains 50 synthetic request-and-response pairs with distinct request keys. Each pair contains the ordinary versioned inference request and its response. Service readiness requires the collection to pass [`§ Environments § Local § Local fixture readiness`](#local-fixture-readiness).
 
 For a valid request, the key consists of the model identity, pinned version and complete model inputs. Compare parsed JSON values recursively. Object member order and whitespace have no effect. Array order, field presence, value type and value matter. Repeating a matching call returns the paired response through the ordinary inference contract. A valid unmatched call returns a missing-fixture error that identifies its model, version and input key. The caller receives an inference failure. Fixtures represent model outputs, without substituting for Predict calculations or Query simulation.
 
@@ -38,7 +38,7 @@ Choose the asset for the host OS and CPU from the named release. Substitute the 
 
 Before selecting a Docker Desktop build for developer use, obtain each supported Windows installer and macOS DMG from the [Docker Desktop release notes](https://docs.docker.com/desktop/release-notes/). Verify each against Docker's published SHA-256 checksum and retain the installer and checksum by release, OS and CPU in the project's internal artifact store for the life of the pin. A fresh host retrieves the matching artifact and verifies its digest before installation. Reassess the selection if a verified artifact is unavailable.
 
-Activate fnm for the shell, run `fnm install <node>` and `fnm use <node>`, then install the selected npm with `npm install --global npm@<npm>`. Verify `node --version` and `npm --version`. Run `uv python install <python>` and select that interpreter in the model-serving project. The web test script invokes Vitest. The .NET projects select the pinned SDK and VSTest runner. The pinned Playwright package's installer selects its matching browser revisions.
+Activate fnm for the shell, run `fnm install <node>` and `fnm use <node>`, then install the selected npm with `npm install --global npm@<npm>`. Verify `node --version` and `npm --version`. Run `uv python install <python>` and select that interpreter in the Model Service project. The web test script invokes Vitest. The .NET projects select the pinned SDK and VSTest runner. The pinned Playwright package's installer selects its matching browser revisions.
 
 **Table Name:** Local Tasks \
 **Reference Key:** Task \
@@ -46,18 +46,18 @@ Activate fnm for the shell, run `fnm install <node>` and `fnm use <node>`, then 
 
 | Task | Command | Does |
 |---|---|---|
-| Restore | `dotnet restore backend`, `dotnet restore acceptance-tests`, `npm ci --prefix web`, `uv --directory model-serving sync --locked` | Installs every part's dependencies |
+| Restore | `dotnet restore backend`, `dotnet restore acceptance-tests`, `npm ci --prefix web`, `uv --directory backend/model-service sync --locked` | Installs every part's dependencies |
 | Build | `dotnet build backend`, `dotnet build acceptance-tests`, `npm run build --prefix web` | Builds the backend, the acceptance tests and the web UI |
-| Lint | `dotnet format backend --verify-no-changes`, `dotnet format acceptance-tests --verify-no-changes`, `npm run lint --prefix web`, `uv --directory model-serving run ruff check` | Checks every part's format and lint rules |
-| Test | `dotnet test backend --filter "Category!=golden-question"`, `npm test --prefix web -- --run`, `uv --directory model-serving run pytest` | Runs every part's own tests, the golden questions apart |
-| Test, targeted | `dotnet test backend --filter "(Category!=golden-question)&(<filter>)"`, `npm test --prefix web -- --run <pattern>`, `uv --directory model-serving run pytest -k "<expression>"` | Selects ordinary backend tests with a VSTest expression, Vitest tests in run mode with a file pattern, and Python tests with a pytest expression |
+| Lint | `dotnet format backend --verify-no-changes`, `dotnet format acceptance-tests --verify-no-changes`, `npm run lint --prefix web`, `uv --directory backend/model-service run ruff check` | Checks every part's format and lint rules |
+| Test | `dotnet test backend --filter "Category!=golden-question"`, `npm test --prefix web -- --run`, `uv --directory backend/model-service run pytest` | Runs every part's own tests, the golden questions apart |
+| Test, targeted | `dotnet test backend --filter "(Category!=golden-question)&(<filter>)"`, `npm test --prefix web -- --run <pattern>`, `uv --directory backend/model-service run pytest -k "<expression>"` | Selects ordinary backend tests with a VSTest expression, Vitest tests in run mode with a file pattern, and Python tests with a pytest expression |
 | Golden questions | `dotnet test backend --filter "Category=golden-question"` | Runs the golden-question suite ([`specs/application/technical/evaluation-and-monitoring.md § Evaluation and monitoring`](/specs/application/technical/evaluation-and-monitoring.md#evaluation-and-monitoring)) against the models the system serves |
 | Golden questions, targeted | `dotnet test backend --filter "(Category=golden-question)&(FullyQualifiedName~<name>)"` | Runs golden tests whose fully qualified name contains the argument |
 | Browsers | `pwsh artifacts/bin/PriceHorizon.AcceptanceTests/debug/playwright.ps1 install --with-deps` | Installs the browsers the acceptance tests drive, once the acceptance tests are built |
 | Acceptance test | `dotnet test acceptance-tests` | After Images on this Docker engine and browser installation, runs every scenario against the containers started by AppHost |
 | Acceptance test, targeted | `dotnet test acceptance-tests --filter "Category=<tag>"` | With the same local images and browsers prepared, runs only the scenarios carrying the tag, the name of the product file holding them |
-| Images | `dotnet publish backend/PriceHorizon.Query -t:PublishContainer -p:ContainerRepository=pricehorizon/query`, `dotnet publish backend/PriceHorizon.Materialization -t:PublishContainer -p:ContainerRepository=pricehorizon/materialization`, `dotnet publish backend/PriceHorizon.ControlPlane -t:PublishContainer -p:ContainerRepository=pricehorizon/control-plane`, `docker build -t pricehorizon/web web`, `docker build -t pricehorizon/model-service model-serving` | Build the local application images for the AppHost. |
-| Run | `dotnet run --project backend/PriceHorizon.AppHost` | After the Images task on this Docker engine, starts the application images and their dependencies with the traces and logs dashboard |
+| Images | `dotnet publish backend/PriceHorizon.Query -t:PublishContainer -p:ContainerRepository=pricehorizon/query`, `dotnet publish backend/PriceHorizon.Materialization -t:PublishContainer -p:ContainerRepository=pricehorizon/materialization`, `dotnet publish backend/PriceHorizon.ControlPlane -t:PublishContainer -p:ContainerRepository=pricehorizon/control-plane`, `docker build -t pricehorizon/web web`, `docker build -t pricehorizon/model-service backend/model-service` | Build the local application images for the AppHost. |
+| Run | `dotnet run --project app-host` | After the Images task on this Docker engine, starts the application images and their dependencies with the traces and logs dashboard |
 
 #### Local fixture readiness
 
@@ -116,7 +116,7 @@ The supplier checks for environment-specific components are dated 26 November 20
 | Acceptance tests | [`§ Environments § Local [Local Tasks.Task: Images]`](#local), [`§ Environments § Local [Local Tasks.Task: Browsers]`](#local), [`§ Environments § Local [Local Tasks.Task: Acceptance test]`](#local), [`§ Environments § Local [Local Tasks.Task: Acceptance test, targeted]`](#local) | After Build, build the application images on this job's Docker engine and install the matching browsers. Run the full suite and a known product-file tag on that runner | Linux |
 | Application images | [`§ Environments § Local [Local Tasks.Task: Images]`](#local) | Build all application images under the names the local composition consumes. | Linux |
 
-The Linux acceptance suite checks the web transport rules in [`specs/application/technical/stack.md § Technical Stack § Web transport`](/specs/application/technical/stack.md#web-transport). A request to a trusted HTTPS endpoint succeeds. A plaintext endpoint, a downgrade redirect and a server with an untrusted or mismatched certificate each receive no application data. The model-serving unit suite checks that two HTTPS origins retain separate cookie state across redirects.
+The Linux acceptance suite checks the web transport rules in [`specs/application/technical/stack.md § Technical Stack § Web transport`](/specs/application/technical/stack.md#web-transport). A request to a trusted HTTPS endpoint succeeds. A plaintext endpoint, a downgrade redirect and a server with an untrusted or mismatched certificate each receive no application data. The Model Service unit suite checks that two HTTPS origins retain separate cookie state across redirects.
 
 #### Targeted run evidence
 
