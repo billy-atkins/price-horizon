@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+  </PropertyGroup>
+  <Target Name="IgnoreGeneratedArtifacts" BeforeTargets="PrepareForBuild" Condition="!Exists('$(ArtifactsPath)/.gitignore')">
+    <WriteLinesToFile File="$(ArtifactsPath)/.gitignore" Lines="*" />
+  </Target>
+</Project>
