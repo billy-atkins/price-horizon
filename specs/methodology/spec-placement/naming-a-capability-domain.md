@@ -6,7 +6,7 @@ Before writing or extending a product spec, ask what a product owner, or a sales
 
 ### Home of New Product Content
 
-The capability domain new product content belongs to decides which file it goes in. Read the product specs' `architecture.md` first. It gives each domain a section of its own, which describes what the domain covers and closes with the files that serve it. Its sections are therefore the domains the specs recognize. Then find the content's home:
+The capability domain new product content belongs to decides which file it goes in. Read the product specs' `architecture.md` first. It gives each domain a section of its own. Each section describes what the domain covers and closes with the files that serve it. Its sections are therefore the domains the specs recognize. Then find the content's home:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Extends a listed domain?, Grows what one of its files holds?
@@ -15,7 +15,7 @@ The capability domain new product content belongs to decides which file it goes 
 |---|---|---|
 | true | true | that file |
 | true | false | a new file in the domain's subfolder, the content a genuinely separate sub-capability |
-| false | - | a new domain, named as a plain noun phrase for something the product durably does or governs, never a sprint, a milestone, or a technical mechanism's name, added to the product specs' `architecture.md` as its own section, subfolder or root file decided by [`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes) |
+| false | - | a new domain. It is named as a plain noun phrase for something the product durably does or governs, never a sprint, a milestone, or a technical mechanism's name. It is added to the product specs' `architecture.md` as its own section, subfolder or root file, as [`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes) decides. |
 
 ### Traps Before a New Product File
 

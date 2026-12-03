@@ -2,7 +2,7 @@
 
 This file is the entry point to Spec of Record for these specs. Read it before any work on a file in Spec of Record's scope (`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`). It holds the constitutional principles, which rank above every other rule of Spec of Record. It sends each change to the procedure that governs it, and it holds the rules that reach every author. Read `specs/methodology/glossary/glossary.md` next, before anything else (`specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure`). `specs/architecture.md` describes the specs as a whole.
 
-An agent may have many skills available. Only those listed in `specs/methodology/skills/registered-skills.md § Registered Skills` are Spec of Record skills. To run one, follow `specs/methodology/skills/registered-skills.md § Registered Skills § Running a registered skill`.
+An agent may have many skills available. `specs/methodology/skills/registered-skills.md § Registered Skills` sets which of them are registered skills. To run one, follow `specs/methodology/skills/registered-skills.md § Registered Skills § Running a registered skill`.
 
 ## Constitutional Principles
 
