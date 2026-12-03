@@ -2,7 +2,8 @@
 
 A run writes only within its one folder among the working files, .ai/tmp/tests/ of the project, or, for a run
 another run started, the folder that run names for it. The same clean-up runs before and after each test, over the
-test's own folder, and before and after the run, after which the folder holds the run's report alone.
+test's own folder, and before and after the run, after which the folder holds the run's report and the turn's file
+alone.
 
 A test is handed:
   work       its own folder within the run's folder, empty as the test starts and removed as it ends
@@ -27,6 +28,9 @@ sys.path.insert(0, str(PROJECT_FILES / ".ai" / "skills" / "lib"))
 import spec_text  # noqa: E402  the reading the skills' scripts share: the form of a fixture file, and the one clean-up
 
 RUN = Path(os.environ.get(spec_text.TEST_RUN_NAMED) or PROJECT_FILES / spec_text.TEST_RUN).resolve()
+NAMED = bool(os.environ.get(spec_text.TEST_RUN_NAMED))   # a run another run started, in the folder it was named
+STARTER = os.environ.get(spec_text.TEST_RUN_STARTER)   # the run that started it, which it holds to still be running
+TURN = []   # the run's turn over its folder, held from the run's start to its end
 FIXTURES = PROJECT_FILES / spec_text.FIXTURES
 WAYS = ("passes", "reports")
 HELD = {}  # a fixture file's name -> {key: snippet}, read once in a run
@@ -36,6 +40,7 @@ HELD = {}  # a fixture file's name -> {key: snippet}, read once in a run
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 os.environ["GIT_CEILING_DIRECTORIES"] = str(RUN.parent)
 os.environ.pop(spec_text.TEST_RUN_NAMED, None)
+os.environ.pop(spec_text.TEST_RUN_STARTER, None)
 
 
 def pytest_addoption(parser):
@@ -57,7 +62,13 @@ def pytest_configure(config):
     # a run leaves the machine to the person using it: this process, and each one a test starts, runs below the
     # priority of a person's own work
     spec_text.yield_the_machine()
-    spec_text.clear_run(RUN)
+    turn = spec_text.take_run_turn(RUN, named=NAMED, starter=STARTER)
+    if turn is None:
+        # its starter ended before this run marked its folder, so the project root's next run may already write there
+        pytest.exit("the run that started this run of the tests has ended, so it writes nothing: %s" % RUN, returncode=4)
+    TURN.append(turn)
+    if NAMED:
+        spec_text.clear_run(RUN, keep=(spec_text.TEST_RUN_TURN,))
     if not config.option.xmlpath:
         config.option.xmlpath = str(RUN / spec_text.TEST_REPORT)
     if not config.option.basetemp:
@@ -65,7 +76,12 @@ def pytest_configure(config):
 
 
 def pytest_unconfigure(config):
-    spec_text.clear_run(RUN, keep=(spec_text.TEST_REPORT,))
+    if not TURN:
+        # a run that took no turn clears nothing, its folder another run's
+        return
+    spec_text.clear_run(RUN, keep=(spec_text.TEST_REPORT, spec_text.TEST_RUN_TURN))
+    while TURN:
+        TURN.pop().free()
 
 
 def names(item, marker):

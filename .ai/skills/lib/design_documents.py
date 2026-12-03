@@ -40,6 +40,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 from pathlib import Path, PurePosixPath
 
 import citation_links
@@ -7320,27 +7321,35 @@ def collect_test_links(root, run):
     return rows, None
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 def tests_run(root, changed):
+    """Runs `_tests_run`, freeing the run's turn over its folder however the run ends."""
+    with contextlib.ExitStack() as at_end:
+        return _tests_run(root, changed, at_end)
+
+
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+def _tests_run(root, changed, at_end):
     """Runs, by the registered runner, the tests of each script whose files a set of changed files holds, and
     each test comparison whose script's files they hold, with the checks made with a run -> (what the run gave, as
     text; [(rule, message)] for each test that fails, each set that cannot be run and each check that reports; the
     designs a comparison lists as read differently, each a path, or None where none was run).
 
-    A script's files are its code and each file of the canon it reads a form from, as its set names them, the set's
-    own files, the files every set is run with, and each fixture file its tests read a fixture from, as the runner
-    gives which test takes which fixture. The run writes only within the run's folder among the working files, cleared
-    as it starts. Every test of each file of tests the changed files call for is run, none left out, each file as a
-    process of its own, all waited for, each within a folder of its own inside the run's; each result is read from the
-    report its process wrote, never from what it printed; and the reports are joined into the run's one report, which
-    is all the folder holds as the run ends. A comparison's listing is no failure: the builder judges each design it lists. With each
-    set run, what its tests hold is checked. The checks of the tests' folder as a whole are made where a set is run or
-    the changed files hold a file under the tests. A changed script no set names is said to hold no tests, and
-    refuses nothing."""
+    A script's files are its code and each file of the canon it reads a form from, as its set names them, the set's own
+    files, the files every set is run with, and each fixture file its tests read a fixture from, as the runner gives
+    which test takes which fixture. The run writes only within the run's folder among the working files, holding its
+    project root's turn there: it waits for the turn where another run holds it, and clears the folder as the turn
+    starts. Every test of each file of tests the changed files call for is run, none left out, each file as a process of
+    its own, all waited for, each within a folder of its own inside the run's and handed this process as its starter;
+    each result is read from the report its process wrote, never from what it printed; and the reports are joined into
+    the run's one report, which the folder holds as the run ends beside the turn's file alone. A comparison's listing is
+    no failure: the builder judges each design it lists. With each set run, what its tests hold is checked. The checks
+    of the tests' folder as a whole are made where a set is run or the changed files hold a file under the tests. A
+    changed script no set names is said to hold no tests, and refuses nothing."""
     import code_checks
     import concurrent.futures
     import xml.etree.ElementTree as ET
-    from spec_text import TEST_REPORT, TEST_RUN, clear_run, machine, yield_the_machine
+    from spec_text import (TEST_REPORT, TEST_RUN, TEST_RUN_NAMED, TEST_RUN_TURN, clear_run, machine, run_starter,
+                           take_run_turn, yield_the_machine)
     root = Path(root)
     # a run leaves the machine to the person using it: this process goes below the priority of a person's own work, and
     # each process it starts, the runner's and the comparison's, takes that priority from it
@@ -7351,7 +7360,7 @@ def tests_run(root, changed):
     under_tests = [p for p in changed if p == TEST_FOLDER or p.startswith(TEST_FOLDER + "/")]
     rows = None
     if sets or under_tests:
-        clear_run(run)
+        at_end.callback(take_run_turn(run).free)
         rows, why = collect_test_links(root, run)
         if why:
             problems.append((TESTS_RULE, why))
@@ -7373,9 +7382,14 @@ def tests_run(root, changed):
         folder = run / ("run-%d" % n)
         return run_pytest(root, folder, [rel, "-q", "--junitxml", str(folder / TEST_REPORT)], threads), folder / TEST_REPORT
 
-    def run_comparison(rel):
+    def run_comparison(numbered):
+        # the comparison writes its copies of the project within a folder of the run's, which the run names to it
+        n, rel = numbered
         return subprocess.run([sys.executable, "-B", str(root / rel)], cwd=root, capture_output=True,
-                              env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", **model_threads_env(threads)), **background_worker())
+                              env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1",
+                                       **{TEST_RUN_NAMED: str(run / ("comparison-%d" % n))}, **run_starter(),
+                                       **model_threads_env(threads)),
+                              **background_worker())
     # what the runner found in each file of tests: a file it found no test in is run by nothing and reported
     found_in = {rel: [r for r in rows if r["file"] == rel] for one, _ in called for rel in one["tests"]} if rows is not None else {}
     none_found = {rel for rel, found in found_in.items() if not found}
@@ -7385,7 +7399,7 @@ def tests_run(root, changed):
     with concurrent.futures.ThreadPoolExecutor(max_workers=processes) as at_once:
         ran_tests = list(at_once.map(run_file, enumerate(test_files)))
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, processes // 2)) as at_once:
-        ran_comparisons = list(at_once.map(run_comparison, comparisons))
+        ran_comparisons = list(at_once.map(run_comparison, enumerate(comparisons)))
     gave, joined = dict(zip(test_files, ran_tests)), ET.Element("testsuites", {"name": "the tests"})
     for one, held in called:
         lines += ["the tests of %s, run for %s" % (one["script"], ", ".join(held))]
@@ -7434,7 +7448,7 @@ def tests_run(root, changed):
         problems += tests_folder_problems(root, rows)
         lines.append("the checks of %s as a whole were made" % TEST_FOLDER)
     if sets or under_tests:
-        clear_run(run)
+        clear_run(run, keep=(TEST_RUN_TURN,))
         if test_files:
             for total in ("tests", "failures", "errors"):
                 joined.set(total, str(sum(int(s.attrib.get(total) or 0) for s in joined)))
@@ -7491,13 +7505,17 @@ def show_test_coverage(value):
     actions in the home's form that its actions cannot be read. It runs no test; -> 0 whatever it shows, and 2 where
     the runner cannot find the tests."""
     root = repo_root()
-    sets, records, run = script_test_suites(root), script_check_records(root), test_run_folder(root)
-    from spec_text import TEST_REPORT, clear_run
+    sets, records = script_test_suites(root), script_check_records(root)
     rows = []
     if sets:
-        clear_run(run, keep=(TEST_REPORT,))
-        rows, why = collect_test_links(root, run)
-        clear_run(run, keep=(TEST_REPORT,))
+        # it runs no test, so it takes no turn: it collects within a folder of its own the system makes outside the
+        # project and removes that folder alone, so no run's clean-up reaches it, it clears nothing of a run's and it
+        # leaves the project's files as they stood
+        own = Path(tempfile.mkdtemp(prefix="spec-of-record-coverage-"))
+        try:
+            rows, why = collect_test_links(root, own)
+        finally:
+            shutil.rmtree(own, ignore_errors=True)
         if why:
             sys.stderr.write("--show-test-coverage: %s\n" % why)
             return 2
