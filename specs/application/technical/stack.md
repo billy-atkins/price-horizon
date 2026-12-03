@@ -30,7 +30,20 @@ The backend holds the query, materialization and control plane services and the 
 
 ### Web transport
 
-In local development, CI and customer installations, PriceHorizon serves its web UI and APIs over HTTPS. It uses HTTPS for outbound web requests, including calls between services and calls made by dependencies. Each client verifies the server's certificate chain and hostname. It rejects a plaintext URL, a redirect to plaintext HTTP, or a failed certificate check before sending application data on that connection. Local and CI clients trust certificates issued for their own environment.
+PriceHorizon serves its web UI and APIs and makes outbound web requests according to the connection's transport. This includes requests made by dependencies. Evaluate the destination again at every redirect before sending application data.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Scheme, Local Aspire connection?, HTTPS downgrade?, Certificate valid? \
+**Default Output:** Reject the connection before sending application data.
+
+| Scheme | Local Aspire connection? | HTTPS downgrade? | Certificate valid? | Action |
+|---|---|---|---|---|
+| "HTTP" | true | false | - | Permit HTTP. |
+| "HTTPS" | - | - | true | Permit HTTPS. |
+
+A local Aspire connection starts and ends on the engineer's machine during a local development run. Its HTTP endpoint is reachable only from that machine. This covers calls from the host browser and calls between containers on the host. A configured external provider is an off-machine destination. CI and customer installations require HTTPS even for calls within one host.
+
+An HTTPS downgrade is a redirect from HTTPS to HTTP. Certificate validity requires both a trusted chain and a hostname match. Local and CI clients trust certificates issued for their environment.
 
 ### Release selection
 
