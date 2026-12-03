@@ -5,7 +5,7 @@ construct against its definition as the Drafts leave it and a citation against t
 earlier steps' Drafts leave."""
 import pytest
 
-from design_script_set import DESIGN, NAME, REPORTS, acted, design_documents as dd, held, project
+from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, held, project
 
 GOAL, OUTCOME = "guide-says-when-the-ferry-runs", "crossing-planned-from-the-guide"
 RESEARCH = REPORTS + "/handed-off-judgment/1.md"
@@ -58,6 +58,18 @@ def test_form_reports_a_target_field(fixtures, work, monkeypatch, capsys):
     out = capsys.readouterr().out
     # reported once, as the header's one rule reports any field the form does not take
     assert "its header gives Target, a field its form does not take" in out and "1 problem" in out
+
+
+@pytest.mark.action("--check-cited-headings")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-ferry-retitled-beside-a-harbor")
+def test_initial_design_reads_a_changed_file_as_it_stands(fixtures, work, monkeypatch, capsys):
+    root = committed(project(work, fixtures, {"island-guide": "docs/guide.md", "ferry-design-drafted": DESIGN}))
+    project(work, fixtures, {"guide-ferry-retitled-beside-a-harbor": "docs/guide.md"})
+    assert acted(monkeypatch, root, dd.check_cited_headings, DESIGN) == 1
+    assert "BROKEN    docs/guide.md  § The Ferry" in capsys.readouterr().out
 
 
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -387,6 +399,52 @@ def test_fixture_input_in_a_design_draft_uses_its_own_headings(fixtures, work, m
     assert acted(monkeypatch, root, dd.check_cited_headings, DESIGN) == 0
     out = capsys.readouterr().out
     assert "The Ferry" in out and "1 citation, 0 broken" in out
+
+
+@pytest.mark.action("--check-design-form", "--check-cited-headings")
+@pytest.mark.reads("design-script-designs.md", "design-drafting-a-fixture-catalog-quote")
+@pytest.mark.parametrize("guide,broken", [
+    pytest.param("island-guide", False, marks=[pytest.mark.passes, pytest.mark.reads("design-script-ferry.md", "island-guide")]),
+    pytest.param("guide-ferry-retitled-beside-a-harbor", True, marks=[pytest.mark.reports, pytest.mark.reads("design-script-pages-changed.md", "guide-ferry-retitled-beside-a-harbor")]),
+])
+def test_fixture_catalog_quotes_the_staged_example_and_checks_the_rule_on_the_same_line(fixtures, work, monkeypatch, capsys, guide, broken):
+    key = "design-drafting-a-fixture-catalog-quote"
+    root = project(work, fixtures, {key: DESIGN, guide: "docs/guide.md"})
+    problems = dd.draft_problems(DESIGN, fixtures[key], root)
+    assert len(problems) == int(broken)
+    if broken:
+        assert "docs/guide.md § The Ferry" in problems[0]
+    assert acted(monkeypatch, root, dd.check_cited_headings, DESIGN) == int(broken)
+    output = capsys.readouterr().out
+    assert "Invented Harbor" not in output and "The Ferry" in output
+
+
+@pytest.mark.action("--check-design-form", "--check-cited-headings")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "applying-design-creating-a-quoted-fixture")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_applied_fixture_creation_is_checked_in_the_pre_apply_tree(fixtures, work, monkeypatch):
+    key = "applying-design-creating-a-quoted-fixture"
+    root = committed(project(work, fixtures, {key: DESIGN, "island-guide": "docs/guide.md"}))
+    design = fixtures[key]
+    for step in dd.read_steps(design):
+        for draft in step["drafts"]:
+            path = root / draft["path"]
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(draft["text"], encoding="utf8")
+    assert dd.draft_problems(DESIGN, design, root) == []
+    assert acted(monkeypatch, root, dd.check_cited_headings, DESIGN) == 0
+
+
+@pytest.mark.action("--check-design-form", "--check-cited-headings")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "design-drafting-a-catalog-with-a-malformed-sibling")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_valid_fixture_and_its_catalog_quotation_keep_their_scope_beside_an_incomplete_record(fixtures, work, monkeypatch):
+    key = "design-drafting-a-catalog-with-a-malformed-sibling"
+    root = project(work, fixtures, {key: DESIGN, "island-guide": "docs/guide.md"})
+    assert dd.draft_problems(DESIGN, fixtures[key], root) == []
+    assert acted(monkeypatch, root, dd.check_cited_headings, DESIGN) == 0
 
 
 @pytest.mark.action("--check-cited-headings")

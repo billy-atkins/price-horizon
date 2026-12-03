@@ -30,7 +30,7 @@ the operative files alone, whatever kind of search it is, and a search of the fi
 alone. A search of the working files reads the operative files' index, which holds the working files it was given
 beside the operative files their citations name.
 
-A search by meaning ranks what it was asked against every passage and every sentence of a passage holding several,
+A search by meaning compares distinct passage and eligible sentence views, including standalone sentences,
 and gives the part of that ranking its caller asks for, the first RANKED places where it asks for none. Parts asked
 one after another make up the one ranking (`meaning`, TIERS).
 
@@ -42,6 +42,7 @@ of (`Result.names_nothing`).
 """
 import ast
 import collections
+import functools
 import hashlib
 import hmac
 import http.client
@@ -74,13 +75,11 @@ SCRATCH = ".ai/tmp/" + SKILL
 OLD_RESULTS = "results"  # the folder of the scratch space an earlier version wrote its results to, cleared as stale
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 DIMENSIONS = 384
-SCHEMA = "12"
+SCHEMA = "13"
 RANKED = 20       # the places a search by meaning gives where its caller asks for no part of its ranking
-CANDIDATES = 50   # the places each ranking gives the fusion of a ranking's first places
-FUSION = 60       # the constant of reciprocal rank fusion
+CANDIDATES = 50   # the first tier of candidate passages from each ranking
 EMBED_RUN = 256   # the texts given the model in one run, their vectors written before the next
 EMBED_BATCH = 16  # the texts the model takes at once within a run, which sets the memory a run needs
-SENTENCES = 0.5   # what a ranking by one sentence of what was asked weighs, beside a ranking by the whole of it
 # How far each ranking is read, and the place of the whole ranking that reading fills to. A search's first places are
 # fused from each ranking's first CANDIDATES, as cheaply as a search costs with no part asked for, and a part further
 # on reads each ranking further. A tier never reorders the places an earlier one gave, so parts asked one after
@@ -580,11 +579,10 @@ def strip_markup(text):
 
 
 def sentences(text):
-    """-> the sentences of a passage worth ranking alone, or none where it holds one: a rule restated in one sentence
-    of a longer passage is ranked by that sentence, which the passage's other sentences would otherwise drown."""
+    """The sentences eligible for ranking, including a standalone rule."""
     out = [s.strip() for s in re.split(r"(?<=[.?!:;]) ", text)]
     out = [s for s in out if len(s) >= SENTENCE]
-    return out if len(out) > 1 else []
+    return out
 
 
 def split_passage(text):
@@ -1991,6 +1989,192 @@ def fixture_files(root, committed=False):
     return listed(committed_tree(root)[1] if committed else root, root, spec_text.FIXTURE)
 
 
+def comparable_counts(text):
+    """Explicit cardinals keyed by the counted noun and the action in their sentence."""
+    numbers = "zero one two three four five six seven eight nine ten".split()
+    counts = collections.defaultdict(set)
+    for sentence in re.split(r"[.!?;]", text.lower()):
+        for match in re.finditer(r"\b(\d+|" + "|".join(numbers) + r")\s+([a-z]+)\b", sentence):
+            value, noun = match.groups()
+            others = set(stems(sentence[:match.start()] + " " + sentence[match.end():]))
+            counts[noun.rstrip("s")].add((int(value) if value.isdigit() else numbers.index(value), frozenset(others)))
+    return counts
+
+
+def prerequisite_roles(text):
+    """Subjects explicitly waived as prerequisites, and existing subjects governed by a rule."""
+    waived = re.findall(r"\bno\s+(\w+)\s+(?:is|was|will be)\s+(?:needed|required|necessary)\b", text, re.I)
+    governed = re.findall(r"(?:^|[.!?]\s+)(?:a|an|each|every|the)\s+(\w+)\b", text, re.I)
+    return {s for word in waived for s in stems(word)}, {s for word in governed for s in stems(word)}
+
+
+class PassageScores:
+    """Query evidence for distinct passage and sentence views in the permitted files."""
+
+    def __init__(self, engine, narrowed, units):
+        import numpy as np
+        self.np = np
+        self.engine = engine
+        self.texts, self.views, self.sections = {}, {}, collections.defaultdict(list)
+        self.locations = {}
+        self.edges = collections.defaultdict(set)
+        self.background = {}
+        vectors = []
+        starts = []
+        rows = engine.db.execute("""
+            select p.id, f.path, p.lineage, p.line_start, p.line_end, p.text, e.vector
+            from files f join passages p on p.sha=f.sha join embeddings e on e.text_sha=p.text_sha
+            order by p.id, f.path""")
+        for pid, path, section, first, last, text, vector in rows:
+            if not engine._within(path, narrowed):
+                continue
+            self.sections[path, section].append((pid, first, last))
+            if pid in self.views:
+                continue
+            starts.append(len(vectors))
+            self.texts[pid] = text
+            self.locations[pid] = (path, first, last, text)
+            views = self.views[pid] = {text: len(vectors)}
+            vectors.append(np.frombuffer(vector, dtype="<f4"))
+            for part, raw in engine.db.execute("""
+                    select s.text, e.vector from sentences s join embeddings e on e.text_sha=s.text_sha
+                    where s.pid=? order by s.id""", (pid,)):
+                if part not in views:
+                    views[part] = len(vectors)
+                    vectors.append(np.frombuffer(raw, dtype="<f4"))
+        self.starts = np.array(starts, dtype=int)
+        self.ordinal = {pid: i for i, pid in enumerate(self.views)}
+        self.matrix = np.asarray(vectors, dtype=np.float32).reshape(-1, DIMENSIONS)
+        queries = np.stack([np.frombuffer(raw, dtype="<f4") for group in units for _, raw in group])
+        self.similarity = np.einsum("vf,qf->vq", self.matrix, queries).max(axis=1)
+        self._citation_links()
+
+    def _citation_links(self):
+        """Bind explicit applications to individual provisions. Ambiguous or routing citations keep their words."""
+        stop = set(stems("a an as at be by for from has have in is it of on or that the their this to what which with who"))
+
+        @functools.lru_cache(maxsize=4096)
+        def vocabulary(text):
+            return set(stems(text)) - stop
+
+        def identified(choices, anchor, context):
+            words = vocabulary(anchor)
+            ranked = []
+            for pid, text in choices:
+                shared = len(words & vocabulary(text))
+                if shared and text in self.views[pid]:
+                    similarity = float(self.matrix[self.views[pid][text]] @ context)
+                    ranked.append((shared + similarity, pid, text))
+            ranked.sort(reverse=True)
+            if ranked and (len(ranked) == 1 or ranked[0][0] > ranked[1][0] + 0.02):
+                return ranked[0][1:]
+            return None
+
+        @functools.lru_cache(maxsize=4096)
+        def provisions(pid):
+            # Even an ineligible clause prevents treating a multi-rule paragraph as a unique provision.
+            return [(pid, part.strip()) for part in re.split(r"(?<=[.?!;:])\s+", self.texts[pid]) if part.strip()]
+
+        rows = self.engine.db.execute("""
+            select f.path, c.host, c.line, c.written, c.path, c.lineage, c.key
+            from citations c join files f on c.sha=f.sha where c.form='citation' and c.fenced=0""")
+        for path, section, line, written, target, lineage, key in rows:
+            local = self.sections.get((path, section), ())
+            remote = self.sections.get((target or path, lineage), ())
+            if not local or not remote:
+                continue
+            if key:
+                parts = self.engine.db.execute("""
+                    select part.line_start, part.line_end from parts part join files f on f.sha=part.sha
+                    where f.path=? and part.lineage=? and part.key=?""", (target or path, lineage, key)).fetchall()
+                remote = [(p, a, b) for p, a, b in remote if any(lo <= a and b <= hi for lo, hi in parts)]
+            for i, (pid, first, last) in enumerate(local):
+                if not first <= line <= last:
+                    continue
+                local_clauses = provisions(pid)
+                for index, (_, clause) in enumerate(local_clauses):
+                    before, mark, after = clause.partition(written)
+                    if not mark:
+                        continue
+                    inline = re.search(r",?\s+(?:as|under|pursuant to|in accordance with)\s*$", before, re.I)
+                    back = re.match(r"^What (.+?) (?:is|are) (?:set out|described|defined|specified) in\s*$", before, re.I)
+                    named = re.match(r"^(?:this|that|these|those|the preceding)\s+(.+?)\s+(?:is|are)\s+"
+                                     r"(?:set out|described|defined|specified|governed|required)\s+(?:in|by|under)\s*$",
+                                     before, re.I)
+                    obligation = re.search(r"\b(?:must|shall|is required to|may only)\b", before, re.I)
+                    directs = re.search(r"\b(?:see|consult|refer to|look up)\b|\bread\s*$|"
+                                        r"\bread\b[^.;!?]*\b(?:manual|procedure|guide|section|rule|policy)\b", before, re.I)
+                    if directs:
+                        continue
+                    context = self.matrix[self.views[pid].get(clause, self.views[pid][self.texts[pid]])]
+                    if (back or named) and (index or (i and local[i-1][2] < first)):
+                        anchor, gloss = (back or named)[1], None
+                        previous_clauses = local_clauses[:index] if index else provisions(local[i-1][0])
+                        local_span = None
+                        if named:
+                            subject = vocabulary(anchor) - vocabulary("rule requirement action provision obligation")
+                            antecedents = [(p, s) for p, s in previous_clauses if subject & vocabulary(s)]
+                            if len(antecedents) != 1:
+                                continue
+                            local_span = antecedents[0]
+                            anchor = local_span[1]
+                    elif inline and not (back or named):
+                        anchor = before[:inline.start()]
+                        gloss = re.match(r"\s*has (.+?) (?:dealt with|handled|stated|defined)\b", after, re.I)
+                        local_span = (pid, clause)
+                    elif obligation and not after.strip(" ).,;"):
+                        anchor, gloss = before, None
+                        local_span = (pid, clause)
+                    else:
+                        continue
+                    choices = [choice for rp, _, _ in remote for choice in provisions(rp)]
+                    other = identified(choices, gloss[1] if gloss else anchor, context)
+                    if back and other and other[1] in self.views[other[0]]:
+                        # The back-reference identifies the provision. Use its meaning to
+                        # distinguish the action it explains from neighboring statements.
+                        target_vector = self.matrix[self.views[other[0]][other[1]]]
+                        matches = sorted(((float(self.matrix[self.views[p][s]] @ (target_vector + context)), p, s)
+                                          for p, s in previous_clauses if s in self.views[p]), reverse=True)
+                        if matches and (len(matches) == 1 or matches[0][0] > matches[1][0] + 0.02):
+                            local_span = matches[0][1:]
+                    if local_span and other and local_span[0] != other[0]:
+                        for left, right in ((local_span, other), (other, local_span)):
+                            if left[1] in self.views[left[0]] and right[1] in self.views[right[0]]:
+                                self.edges[left[0]].add((left[1], right[0], right[1]))
+
+    def evidence(self, pid, view):
+        at = self.views[pid][view]
+        if at not in self.background:
+            np = self.np
+            distances = np.einsum("vf,f->v", self.matrix, self.matrix[at])
+            nearby = np.maximum.reduceat(distances, self.starts)
+            nearby[self.ordinal[pid]] = -np.inf
+            k = min(10, len(nearby) - 1)
+            self.background[at] = np.partition(nearby, -k)[-k:].mean() if k else 0
+        return 2 * self.similarity[at] - self.background[at]
+
+    def order(self, candidates, query):
+        eligible = set(candidates)
+        eligible.update(other for pid in candidates for _, other, _ in self.edges.get(pid, ()))
+        wanted = comparable_counts(query)
+        waived, governed = prerequisite_roles(query)
+
+        def key(pid):
+            direct, matched = max((self.evidence(pid, view), view) for view in self.views[pid])
+            score = 2 * direct
+            for local, other, remote in self.edges.get(pid, ()):
+                if other in eligible:
+                    score = max(score, self.evidence(pid, local) + self.evidence(other, remote))
+            held = comparable_counts(matched) if wanted else {}
+            conflict = any(v != w and len(a & b) >= 2 and not any(w == n for n, _ in held[noun])
+                           for noun in wanted.keys() & held.keys() for w, a in wanted[noun] for v, b in held[noun])
+            other_waived, other_governed = prerequisite_roles(matched)
+            different_role = (governed & other_waived) | (waived & other_governed)
+            return conflict or bool(different_role), -score, self.locations[pid]
+
+        return sorted(eligible, key=key)
+
+
 class Search:
     """The search over one project and one target. `Search(root)` checks everything the search requires, then brings
     the index up to date for the operative files as they stand. `target` names another: COMMITTED_OPERATIVE, the
@@ -2121,6 +2305,7 @@ class Search:
                 create virtual table sentence_terms using fts5(norm, pid unindexed, tokenize='porter unicode61');
                 create virtual table sentence_vectors using vec0(embedding float[{DIMENSIONS}] distance_metric=cosine);
                 create index sentences_sha on sentences(sha);
+                create index sentences_pid on sentences(pid);
                 create index sentences_text on sentences(text_sha);
                 create index placed_sha on placed(sha);
                 create index headings_sha on headings(sha);
@@ -2328,8 +2513,7 @@ class Search:
     _roots = None
 
     def _embed(self, new):
-        """Give each passage of the contents new to the index its vector, and each sentence of a passage holding
-        several: a text the index already holds a vector for is not run through the model again."""
+        """Embed the passages and eligible sentences in new content, reusing each vector by text hash."""
         db, todo = self.db, {}
         for sha in new:
             for table in ("passages", "sentences"):
@@ -2866,9 +3050,9 @@ class Search:
     def meaning(self, passage, narrowed=None, limit=None, start=None):
         """-> a part of the ranking of the places saying the same as a passage, or as the section a citation names:
         `limit` places from the place `start`, the first RANKED where neither is given. What was asked is ranked
-        against every passage and against every sentence of a passage holding several, by its words and by the
-        model's vectors, and so is each sentence of what was asked, weighed less, so a rule restated in one sentence
-        of a longer passage is ranked by that sentence. The place given is the passage a sentence stands in.
+        against distinct whole-passage and eligible sentence views. Lexical and vector retrieval propose parents.
+        A rare close match carries more weight than a view similar to many other parents. A resolved application
+        can receive one hop of evidence from its identifiable provision. The result gives the containing passage.
 
         Asked by a citation, the search gives others and not the one it was given: the ranking holds neither that
         section nor a place whose section cites it, and those places are listed apart, whole, with every part. Asked
@@ -2876,7 +3060,7 @@ class Search:
         What it ranks is a section's prose: no line of a fenced block, no heading, no front matter, and no passage or
         sentence shorter than SENTENCE.
 
-        Parts asked one after another make up one ranking while the files stand: the first places are fused from each
+        Parts asked one after another make up one ranking while the files stand: the first places are ordered from each
         ranking's first CANDIDATES, and a part further on reads each ranking further without reordering what an
         earlier reading gave (TIERS)."""
         limit, start = RANKED if limit is None else limit, 1 if start is None else start
@@ -2901,17 +3085,18 @@ class Search:
             if not texts:
                 return nothing("the place it names holds no passage of prose to compare")
             citing = {(p.path, p.lineage) for p in self._citing(f"{own[0]}{' § ' + own[1] if own[1] else ''}").places}
-        units = [[text] + sentences(text) for text in texts]
+        units = [list(dict.fromkeys([text, *sentences(text)])) for text in texts]
         vectors = iter(self._vectors([u for group in units for u in group]))
         units = [[(u, next(vectors)) for u in group] for group in units]
+        scorer = PassageScores(self, narrowed, units)
         stands, passage_of = {}, {}
 
         def where(pid):
             """-> the file and the section a passage stands in, or None where it stands in no file of the target or
             outside what the search is narrowed to."""
             if pid not in stands:
-                at = self.db.execute("select f.path, p.lineage from passages p join files f on f.sha=p.sha where p.id=? order by f.path limit 1", (pid,)).fetchone()
-                stands[pid] = tuple(at) if at and self._within(at[0], narrowed) else None
+                rows = self.db.execute("select f.path, p.lineage from passages p join files f on f.sha=p.sha where p.id=? order by f.path", (pid,))
+                stands[pid] = next((tuple(row) for row in rows if self._within(row[0], narrowed) and tuple(row) != own), None)
             return stands[pid]
 
         def holding(sids):
@@ -2967,32 +3152,18 @@ class Search:
 
         def fused(depth):
             """-> the places in the order the rankings read to `depth` fuse to, and whether any ranking held more."""
-            scores, more = {}, False
-
-            def add(ranking, weight):
-                for rank, pid in enumerate(ranking, 1):
-                    scores[pid] = scores.get(pid, 0.0) + weight / (FUSION + rank)
-
+            found, more = set(), False
             for group in units:
-                for fetch in rankings(*group[0]):
-                    ranking, held = candidates(fetch, depth)
-                    more = more or held
-                    add(ranking, 1.0)
-                # each kind of ranking by the sentences of what was asked is one ranking, a passage standing at the
-                # best place any sentence gives it
-                for kind in range(4) if len(group) > 1 else ():
-                    best = {}
-                    for unit in group[1:]:
-                        ranking, held = candidates(rankings(*unit)[kind], depth)
+                for text, vector in group:
+                    for fetch in rankings(text, vector):
+                        ranking, held = candidates(fetch, depth)
+                        found.update(ranking)
                         more = more or held
-                        for rank, pid in enumerate(ranking):
-                            best[pid] = min(best.get(pid, rank), rank)
-                    add(sorted(best, key=lambda p: (best[p], p)), SENTENCES)
             order, seen = [], set()
-            for pid in sorted(scores, key=lambda p: (-scores[p], p)):
+            for pid in scorer.order(found, " ".join(texts)):
                 for path, first, last in self.db.execute("select f.path, p.line_start, p.line_end from passages p join files f on f.sha=p.sha where p.id=? order by f.path", (pid,)):
                     place = self._place(path, first, last)
-                    if place not in seen and self._within(path, narrowed):
+                    if place not in seen and (path, place.lineage) != own and self._within(path, narrowed):
                         seen.add(place)
                         order.append(place)
             return order, more
@@ -3024,8 +3195,9 @@ class Search:
             if apart:
                 notes.append("Places whose section cites the passage's own, listed apart, since each may rely on it and not restate it:")
                 notes += apart
-        run = (f"what was asked, and each sentence of it, ranked against every passage and every sentence of a passage by its words and by the vectors of the model `{MODEL}`, "
-               f"run on this machine, the rankings fused, and {limit} place{'' if limit == 1 else 's'} given from place {start} of the ranking")
+        run = (f"passages retrieved by words and by the vectors of the local model `{MODEL}`, ranked by their distinct passage "
+               f"and sentence matches, comparable conditions and resolved applications, and {limit} place{'' if limit == 1 else 's'} "
+               f"given from place {start} of the ranking")
         self.computed += 1
         result = Result("meaning", passage, narrowed, run, "ranked", places, notes, part=(start, len(places)))
         if own is None and not re.findall(r"[^\W_]+", normalize(asked)):

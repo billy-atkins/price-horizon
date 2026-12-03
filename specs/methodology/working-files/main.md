@@ -846,6 +846,22 @@ Where each Draft stands:
 
 A Snippet takes the place it stands in whole, and nothing of what stood there is kept. Each check then reads the files so, as it reads them at any time, and as [`§ A Design Document § The Record's Checks`](#the-records-checks) has a Draft read. A heading or a part only a later step's Draft holds stands in none of the files a step's Drafts are read in, so a citation of it resolves nowhere. A problem on a Snippet's own lines is its step's. Any other problem the files hold is read by no check before the apply: what a Draft changes in another file, the reviewers judge against the steps' Objectives, and the checks over the applied files report it. A section a step removes is drafted in no Draft, and stands as the files hold it until the apply.
 
+##### Fixture Citations in a Draft
+
+The draft checks classify each citation before resolving it. A fixture Snippet is the input of a well-formed record as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture`](/specs/methodology/skills/authoring-a-skill.md#fixture) defines it. A catalog quotation matches when the listed file, as the step leaves it, contains the quoted citation in such a Snippet.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Citation location, Matches the listed fixture? \
+**Input Values:**
+  - Citation location: "fixture Snippet", "fixture index description", "elsewhere"
+
+| Citation location | Matches the listed fixture? | Resolve against the project? |
+|---|---|---|
+| "fixture Snippet" | - | false |
+| "fixture index description" | true | false |
+| "fixture index description" | false | true |
+| "elsewhere" | - | true |
+
 #### Semantic Checks
 
 **Records:**

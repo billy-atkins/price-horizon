@@ -12,6 +12,93 @@ WADING = "A wading bird stands in the reeds at dusk and waits for the tide."
 RESTATED = pytest.mark.reads("search-restated-sentence.md", "stocktake-rule-and-counts", "warehouse-notes")
 
 
+@pytest.mark.action("--show-similar-passages")
+@pytest.mark.passes
+@pytest.mark.reads("search-rule-applications.md", "grant-comparison")
+def test_independent_restatements_preserve_the_approval_count(fixtures, opened, work):
+    key = "grant-comparison"
+    root = project(work / "project", fixtures, {key: "specs/grants.md"})
+    engine = opened(root, cover=every_file(root), scratch=work / "index")
+    query = next(line for line in fixtures[key].splitlines() if line.startswith("Release the grant"))
+    first_page = [place.first for place in engine.meaning(query).places]
+    standalone, embedded, changed, related = [
+        line_holding(fixtures[key], phrase)
+        for phrase in ("The grant can be paid out", "The minutes are archived", "one trustee", "in the ledger")
+    ]
+    assert standalone in first_page and embedded in first_page
+    assert max(first_page.index(standalone), first_page.index(embedded)) < min(
+        first_page.index(changed), first_page.index(related))
+
+
+@pytest.mark.action("--show-similar-passages")
+@pytest.mark.passes
+@pytest.mark.reads("search-rule-applications.md", "dispatch-provisions", "local-dispatch", "dispatch-index")
+def test_citation_evidence_belongs_to_the_applied_provision(fixtures, opened, work):
+    paths = {"dispatch-provisions": "specs/field.md", "local-dispatch": "specs/drivers.md",
+             "dispatch-index": "specs/index.md"}
+    root = project(work / "project", fixtures, paths)
+    engine = opened(root, cover=every_file(root), scratch=work / "index")
+    application = ("specs/drivers.md", line_holding(fixtures["local-dispatch"], "wardens' clearance"))
+    mileage = ("specs/drivers.md", line_holding(fixtures["local-dispatch"], "odometer"))
+    routing = ("specs/index.md", line_holding(fixtures["dispatch-index"], "For information"))
+    def positions(query):
+        return [(p.path, p.first) for p in engine.meaning(query).places]
+
+    approval = positions("A van can depart only when a pair of wardens has cleared it to do so.")
+    assert approval.index(application) < min(approval.index(routing), approval.index(mileage))
+    returned = positions("Read the vehicle's odometer when it returns to the depot.")
+    assert returned.index(mileage) < returned.index(application)
+
+
+@pytest.mark.action("--show-similar-passages")
+@pytest.mark.passes
+@pytest.mark.reads("search-rule-applications.md", "dispatch-provisions", "mileage-only", "local-dispatch")
+def test_only_the_cited_file_changes_and_the_old_provision_stops_supporting_the_driver(fixtures, opened, work):
+    paths = {"dispatch-provisions": "specs/field.md", "local-dispatch": "specs/drivers.md"}
+    root = project(work / "project", fixtures, paths)
+    query = "A van can depart only when a pair of wardens has cleared it to do so."
+
+    def results_and_support(index):
+        engine = opened(root, cover=every_file(root), scratch=index)
+        results = engine.meaning(query).places
+        vectors = engine._vectors([query])
+        scorer = search.PassageScores(engine, [], [[(query, vectors[0])]])
+        support = {(local, target) for pid, edges in scorer.edges.items()
+                   if scorer.locations[pid][0] == paths["local-dispatch"] for local, _, target in edges}
+        return results, support
+
+    index = work / "index"
+    _, before = results_and_support(index)
+    assert len(before) == 1
+    local, provision = before.pop()
+    assert "wardens' clearance" in local and "Two wardens" in provision and "odometer" not in provision
+    project(root, fixtures, {"mileage-only": paths["dispatch-provisions"]})
+    after, support = results_and_support(index)
+    assert not support
+    assert (after, support) == results_and_support(work / "fresh-index")
+
+
+@pytest.mark.action("--show-similar-passages")
+@pytest.mark.passes
+@pytest.mark.reads("search-rule-applications.md", "clearance-references", "dispatch-provisions")
+def test_the_action_identified_by_a_citation_receives_its_evidence(fixtures, opened, work):
+    paths = {"clearance-references": "specs/clearance.md", "dispatch-provisions": "specs/field.md"}
+    root = project(work / "project", fixtures, paths)
+    engine = opened(root, cover=every_file(root), scratch=work / "index")
+    query = "A van can depart only when a pair of wardens has cleared it to do so."
+    results = engine.meaning(query).places
+    positions = {p.first: n for n, p in enumerate(results) if p.path == paths["clearance-references"]}
+    text = fixtures["clearance-references"]
+    routing = positions[line_holding(text, "See the wardens")]
+    assert positions[line_holding(text, "before departure under")] < routing
+    assert positions[line_holding(text, "when the vehicle returns")] < routing
+    scorer = search.PassageScores(engine, [], [[(query, engine._vectors([query])[0])]])
+    links = [(local, remote) for pid, edges in scorer.edges.items() if scorer.locations[pid][0] == paths["clearance-references"]
+             for local, _, remote in edges]
+    assert len(links) == 2
+    assert all("obtains the wardens' clearance" in local and "Two wardens" in remote for local, remote in links)
+
+
 @pytest.fixture
 def library(shared, fixtures):
     """-> a search over the library's files, written and indexed by the first test asking for it."""
