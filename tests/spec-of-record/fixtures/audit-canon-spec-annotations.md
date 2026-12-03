@@ -106,6 +106,23 @@
           return loaf
       ```
 
+  - **Fixture:** bread-workflow-check-roles \
+    **Holds:** a workflow with check roles for shaping and proving bread \
+    **Snippet:**
+
+      ```markdown
+      ## Bread Workflow
+
+      ### Check Roles
+
+      **Records:**
+        - **Check:** shaping \
+          **Made By:** the baker
+
+        - **Check:** proving \
+          **Made By:** the inspector
+      ```
+
   - **Fixture:** bread-script-annotations-shaping-first \
     **Holds:** a Python function for baking bread under two canon-spec annotations on consecutive lines, the first citing the section Shaping of `specs/methodology/loaves.md` and the second its section Proving \
     **Snippet:**

@@ -6,7 +6,7 @@ These are the environments where PriceHorizon is built, tested and run. Each env
 
 **Kind:** local
 
-The developer starts the Web UI, Query Service, Materialization Service, Control Plane Service and Model Service through the Aspire AppHost. It uses the local tags built by the Images task on the same Docker engine, supplies runtime endpoints and connection settings, and waits for declared dependencies to become ready. The dashboard exposes logs and traces. The web client sends business requests directly to the application API.
+The developer starts the Web UI, Query Service, Materialization Service, Control Plane Service and Model Service through the Aspire AppHost. AppHost uses local image tags from the Images task on the same Docker engine, supplies runtime endpoints and connection settings, and waits for declared dependencies to become ready. For HTTP endpoints permitted by [`specs/application/technical/stack.md § Technical Stack § Web transport`](/specs/application/technical/stack.md#web-transport), AppHost binds host-published ports to loopback for the browser and supplies peer containers with service addresses on a network confined to the host. The web client sends business requests directly to the application API. The dashboard exposes logs and traces.
 
 **What it is for.** A developer, or an agent writing code, builds, runs and tests the whole system on their own machine.
 

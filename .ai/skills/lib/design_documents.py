@@ -32,6 +32,7 @@ import bisect
 import collections
 import contextlib
 import datetime
+import functools
 import hashlib
 import io
 import json
@@ -41,6 +42,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 from pathlib import Path, PurePosixPath
 
 import citation_links
@@ -206,7 +208,7 @@ def steer_type():
     return tuple(row[0] for row in rows), tuple(row[0] for row in rows if len(row) > 2 and row[2] == "yes"), values, problems
 
 
-# @canon-spec specs/AGENTS.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts
 # @canon-spec specs/methodology/working-files/main.md § Steering Decision
 # the field a Steering Decision holds where a `steer` entry names it, and its values naming the goals or a part of the
 # frame, a steer changing one of them material
@@ -1788,7 +1790,7 @@ def draft_place_problems(step, what, drafts, root):
         if any(p.lstrip("/") == path and (lin is None or lineage == lin or (lineage or "").startswith(lin + " § "))
                for p, lin, _ in named):
             return True
-        return not (Path(root) / path).is_file() and any(d == "./" or path.startswith(d) for d in dirs)
+        return not (root / path).is_file() and any(d == "./" or path.startswith(d) for d in dirs)
 
     return {id(d): "design plan step %s's Draft, line %d: its Place %s lies within no place its "
                    "step's What names" % (step, d["place_line"] + 1, d["place"])
@@ -1904,17 +1906,19 @@ def stood_steps(text, root, source=None):
     steps = read_steps(text) or []
     if not any(s["drafts"] for s in steps):
         return []
-    files = dict(spec_texts(source if source is not None else root))
+    source = Path(root) if source is None else source
+    files = dict(spec_texts(source))
     out = []
     for s in steps:
         what = str(record_types.value_of(s["fields"]["What"])) if "What" in s["fields"] else ""
         drafts = [d for d in s["drafts"] if d["info"] is not None]
-        outside = draft_place_problems(s["name"], what, drafts, root)
+        outside = draft_place_problems(s["name"], what, drafts, source)
         inside = [d for d in drafts if id(d) not in outside]
         texts = [dict(d, text=citation_links.strip(d["text"])) for d in inside if d["info"] == layout.MARKDOWN_INFO]
         for d in texts:
             if d["path"] not in files:
-                body = read(Path(root) / d["path"]) if (Path(root) / d["path"]).is_file() else held_text(d["path"], files)
+                place = source / d["path"]
+                body = read(place) if place.is_file() else held_text(d["path"], files)
                 if body is not None:
                     files[d["path"]] = body
         before = files
@@ -1930,16 +1934,104 @@ def held_text(path, files):
     return files[path] if path in files else canon_texts().get(path)
 
 
+# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Fixture Citations in a Draft
+@functools.lru_cache(maxsize=1)
+def fixture_citation_policy():
+    """Read the citation classification once from the canon that ships with the checker."""
+    home = "specs/methodology/working-files/main.md"
+    title = "Fixture Citations in a Draft"
+    body = section_at_level(canon_texts()[home], title, 5) or ""
+    for _, kind, fields, tables, _ in constructs.declarations(body, {}):
+        if kind == "Decision Table" and tables:
+            values = {key: value for _, key, value in fields}
+            conditions = [key.strip() for key in values["Conditions"].split(",")]
+            table = tables[0]
+            columns = table["header"]
+            rows = [dict(zip(columns, cells)) for _, cells in table["rows"]]
+            decisions = {}
+            for location in ("fixture Snippet", "fixture index description", "elsewhere"):
+                for matched in (False, True):
+                    facts = {"Citation location": location, "Matches the listed fixture?": matched}
+                    try:
+                        result = constructs.evaluate(values, rows, conditions, ["Resolve against the project?"], facts)
+                        answer = result["Resolve against the project?"]
+                        if answer not in ("true", "false"):
+                            raise ValueError("expected a boolean outcome")
+                    except (KeyError, ValueError, constructs.Undecided, constructs.Overlapping) as error:
+                        raise FixtureCitationTableError(f"{home} § {title}: invalid decision for {facts}: {error}") from error
+                    decisions[location, matched] = answer == "false"
+            return decisions
+    raise FixtureCitationTableError(f"{home} § {title}: missing Decision Table")
+
+
+class FixtureCitationTableError(ValueError):
+    """The canon supplies no usable decision for a draft citation."""
+
+
+def valid_fixture_records(text):
+    """Keep each parsed record whose own declaration and fenced body passed the fixture parser."""
+    records, problems = fixtures_of(text)
+    return [record for record in records if not any(record["line"] <= line <= record["body_lines"][1] + 1
+                                                    for line, _ in problems)]
+
+
+def fixture_examples(path, text, files, source):
+    """Yield the spans the canon classifies as test input, retaining per-citation decisions in a catalog row."""
+    from spec_text import FIXTURES_INDEX
+    decisions = fixture_citation_policy()
+    lines = text.split("\n")
+    if durable_kind(path) != FIXTURE:
+        if decisions["elsewhere", False]:
+            yield 0, len(lines), None
+        return
+    if path != f"{FIXTURES}/{FIXTURES_INDEX}":
+        after = 0
+        for record in valid_fixture_records(text):
+            first, end = record["body_lines"]
+            if decisions["elsewhere", False] and after < first:
+                yield after, first, None
+            if decisions["fixture Snippet", False]:
+                yield first, end, None
+            after = end
+        if decisions["elsewhere", False] and after < len(lines):
+            yield after, len(lines), None
+        return
+
+    for n, line in enumerate(lines):
+        row = re.fullmatch(r"\s*\|\s*`([\w.-]+\.md)`\s*\|(.+?)\|\s*", line)
+        if not row:
+            if decisions["elsewhere", False]:
+                yield n, n + 1, None
+            continue
+        labels = {held for _, held in reading.spans(row[2])
+                  if (citation := reading.parse_citation(held)) and citation.lineage}
+        if not labels:
+            continue
+        rel = f"{FIXTURES}/{row[1]}"
+        body = files.get(rel)
+        if body is None:
+            fixture = source / rel
+            body = read(fixture) if fixture.is_file() else ""
+        quoted = {held for record in valid_fixture_records(body) for _, held in reading.spans(record["snippet"])}
+        literals = {label for label in labels if decisions["fixture index description", label in quoted]}
+        if literals:
+            yield n, n + 1, literals
+
+
 # @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft
-def heading_findings(files, spans):
+def heading_findings(files, spans, root):
     """-> a finding (rule, path, 1-based line, message) for each citation of a heading a Snippet in spans makes that
     the files, as the Drafts leave them, do not hold, a citation naming no file reading the file its Snippet stands in,
     as check_citations resolves one, a record's or a part's selector set aside."""
     out = []
     for _, (path, first, last, _) in spans:
         lines = files[path].split("\n")
+        examples = list(fixture_examples(path, files[path], files, root))
         for n in range(first, last + 1):
             for _, held in reading.spans(lines[n]):
+                if any(start <= n < end and (literals is None or held in literals)
+                       for start, end, literals in examples):
+                    continue
                 c = reading.parse_citation(held)
                 if c is None or not c.lineage or (c.file and not c.file.endswith(".md")):
                     continue
@@ -1989,10 +2081,11 @@ def draft_problems(design, text, root):
     (heading_findings); a problem on a Snippet's own lines is its step's, and no other is read. Each spec annotation a
     Draft of code makes is read in the same files (annotation_findings); nothing else of a Draft of code is checked."""
     from spec_text import spec_texts
-    stood = stood_steps(text, root)
+    source = CommitTree(root) if is_applying(text) and last_commit(root) else Path(root)
+    stood = stood_steps(text, root, source)
     if not stood:
         return []
-    checked = set(spec_texts(root))
+    checked = set(spec_texts(source))
     problems, definitions = [], {}
     for s, _, files, drafts, outside in stood:
         name = s["name"]
@@ -2008,7 +2101,7 @@ def draft_problems(design, text, root):
         if spans:
             found, _, _ = constructs.run_checks({p: files[p] for p in checked if p in files}, definitions=definitions,
                                                 citations=True)
-            found += heading_findings(files, spans)
+            found += heading_findings(files, spans, source)
             for rule, path, line, msg in sorted(found, key=lambda f: (str(f[1]), f[2] or 0)):
                 for d, (at, first, last, lead) in spans:
                     if at == path and line is not None and first + 1 <= line <= last + 1:
@@ -2340,10 +2433,14 @@ def draft_readings(text, root, head=None):
             skip = []
             if d["info"] == layout.MARKDOWN_INFO:
                 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture
-                fixtures, problems = fixtures_of(d["text"])
-                if fixtures and not problems:
-                    # the Snippet's opening fence precedes the first line given to the fixture reader
-                    skip = [(starts[first + 1 + f["body_lines"][0]], starts[first + 1 + f["body_lines"][1]]) for f in fixtures]
+                for start, end, literals in fixture_examples(d["path"], d["text"], after, head if head is not None else Path(root)):
+                    begin = starts[first + 1 + start]
+                    finish = starts[first + 1 + end]
+                    if literals is None:
+                        skip.append((begin, finish))
+                    else:
+                        skip.extend((begin + at, begin + at + 1)
+                                    for at, held in reading.spans(text[begin:finish]) if held in literals)
             out.append({"start": starts[first], "end": starts[max(d["lines"]) + 1], "files": after, "own": None,
                         "skip": skip})
     return out
@@ -2824,9 +2921,10 @@ def check_cited_headings(proposal):
         root = repo_root()
         text = read(Path(proposal)).replace("\r\n", "\n")
         applying = is_applying(text)
-        kept = tuple(uncommitted_changes(root) if applying else [] if over_applied(log_entries(text)) else kept_changes(root, text))
+        entries = log_entries(text)
+        rebuilding = not over_applied(entries) and phase_start(entries, applied=False) > 0
+        kept = tuple(uncommitted_changes(root)) if applying or rebuilding else ()
         if kept and not applying:
-            entries = log_entries(text)
             extra = "\n".join(a.get("Area", "") for i in read_entries(entries, steer_changes(text), Path(proposal))
                               for a in load_report(Path(proposal), entries[i][0], entries[i][1])["records"]["Read Assessments"])
     try:
@@ -2885,7 +2983,7 @@ def check_design(value):
     return 2 if design is None else report("check-design " + design.stem, design_problems(design))
 
 
-# @canon-spec specs/AGENTS.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts
 def plan_parts(text):
     """-> the design's parts in the order the canon gives a change to them, as [(label, kind, Name, [0-based
     lines])]: its goals; its frame, each case of its
@@ -4664,7 +4762,7 @@ def departure_problems(rep, ctx):
     for s in rep["settlements"]:
         where = "line %d, Settlement %s" % (s["_line"] + 1, s.get("Settlement", ""))
         found, confirmed = findings_of(rep, s), CONFIRMED_BY in s
-        # @canon-spec specs/AGENTS.md § Design, Refactor, Refine § Converging, or Not § A Design Flaw
+        # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § A Design Flaw
         # a writer's design flaw settled as a verdict other than a design flaw or set aside, which research distilled
         # from its issue confirms
         reported = [f for f in found if f.get("Verdict") == MARKS[0] and s.get("Verdict") not in (MARKS[0], "set aside")]
@@ -7599,27 +7697,35 @@ def collect_test_links(root, run):
     return rows, None
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 def tests_run(root, changed):
+    """Runs `_tests_run`, freeing the run's turn over its folder however the run ends."""
+    with contextlib.ExitStack() as at_end:
+        return _tests_run(root, changed, at_end)
+
+
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+def _tests_run(root, changed, at_end):
     """Runs, by the registered runner, the tests of each script whose files a set of changed files holds, and
     each test comparison whose script's files they hold, with the checks made with a run -> (what the run gave, as
     text; [(rule, message)] for each test that fails, each set that cannot be run and each check that reports; the
     designs a comparison lists as read differently, each a path, or None where none was run).
 
-    A script's files are its code and each file of the canon it reads a form from, as its set names them, the set's
-    own files, the files every set is run with, and each fixture file its tests read a fixture from, as the runner
-    gives which test takes which fixture. The run writes only within the run's folder among the working files, cleared
-    as it starts. Every test of each file of tests the changed files call for is run, none left out, each file as a
-    process of its own, all waited for, each within a folder of its own inside the run's; each result is read from the
-    report its process wrote, never from what it printed; and the reports are joined into the run's one report, which
-    is all the folder holds as the run ends. A comparison's listing is no failure: the builder judges each design it lists. With each
-    set run, what its tests hold is checked. The checks of the tests' folder as a whole are made where a set is run or
-    the changed files hold a file under the tests. A changed script no set names is said to hold no tests, and
-    refuses nothing."""
+    A script's files are its code and each file of the canon it reads a form from, as its set names them, the set's own
+    files, the files every set is run with, and each fixture file its tests read a fixture from, as the runner gives
+    which test takes which fixture. The run writes only within the run's folder among the working files, holding its
+    project root's turn there: it waits for the turn where another run holds it, and clears the folder as the turn
+    starts. Every test of each file of tests the changed files call for is run, none left out, each file as a process of
+    its own, all waited for, each within a folder of its own inside the run's and handed this process as its starter;
+    each result is read from the report its process wrote, never from what it printed; and the reports are joined into
+    the run's one report, which the folder holds as the run ends beside the turn's file alone. A comparison's listing is
+    no failure: the builder judges each design it lists. With each set run, what its tests hold is checked. The checks
+    of the tests' folder as a whole are made where a set is run or the changed files hold a file under the tests. A
+    changed script no set names is said to hold no tests, and refuses nothing."""
     import code_checks
     import concurrent.futures
     import xml.etree.ElementTree as ET
-    from spec_text import TEST_REPORT, TEST_RUN, clear_run, machine, yield_the_machine
+    from spec_text import (TEST_REPORT, TEST_RUN, TEST_RUN_NAMED, TEST_RUN_TURN, clear_run, machine, run_starter,
+                           take_run_turn, yield_the_machine)
     root = Path(root)
     # a run leaves the machine to the person using it: this process goes below the priority of a person's own work, and
     # each process it starts, the runner's and the comparison's, takes that priority from it
@@ -7630,7 +7736,7 @@ def tests_run(root, changed):
     under_tests = [p for p in changed if p == TEST_FOLDER or p.startswith(TEST_FOLDER + "/")]
     rows = None
     if sets or under_tests:
-        clear_run(run)
+        at_end.callback(take_run_turn(run).free)
         rows, why = collect_test_links(root, run)
         if why:
             problems.append((TESTS_RULE, why))
@@ -7652,9 +7758,14 @@ def tests_run(root, changed):
         folder = run / ("run-%d" % n)
         return run_pytest(root, folder, [rel, "-q", "--junitxml", str(folder / TEST_REPORT)], threads), folder / TEST_REPORT
 
-    def run_comparison(rel):
+    def run_comparison(numbered):
+        # the comparison writes its copies of the project within a folder of the run's, which the run names to it
+        n, rel = numbered
         return subprocess.run([sys.executable, "-B", str(root / rel)], cwd=root, capture_output=True,
-                              env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", **model_threads_env(threads)), **background_worker())
+                              env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1",
+                                       **{TEST_RUN_NAMED: str(run / ("comparison-%d" % n))}, **run_starter(),
+                                       **model_threads_env(threads)),
+                              **background_worker())
     # what the runner found in each file of tests: a file it found no test in is run by nothing and reported
     found_in = {rel: [r for r in rows if r["file"] == rel] for one, _ in called for rel in one["tests"]} if rows is not None else {}
     none_found = {rel for rel, found in found_in.items() if not found}
@@ -7664,7 +7775,7 @@ def tests_run(root, changed):
     with concurrent.futures.ThreadPoolExecutor(max_workers=processes) as at_once:
         ran_tests = list(at_once.map(run_file, enumerate(test_files)))
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, processes // 2)) as at_once:
-        ran_comparisons = list(at_once.map(run_comparison, comparisons))
+        ran_comparisons = list(at_once.map(run_comparison, enumerate(comparisons)))
     gave, joined = dict(zip(test_files, ran_tests)), ET.Element("testsuites", {"name": "the tests"})
     for one, held in called:
         lines += ["the tests of %s, run for %s" % (one["script"], ", ".join(held))]
@@ -7713,7 +7824,7 @@ def tests_run(root, changed):
         problems += tests_folder_problems(root, rows)
         lines.append("the checks of %s as a whole were made" % TEST_FOLDER)
     if sets or under_tests:
-        clear_run(run)
+        clear_run(run, keep=(TEST_RUN_TURN,))
         if test_files:
             for total in ("tests", "failures", "errors"):
                 joined.set(total, str(sum(int(s.attrib.get(total) or 0) for s in joined)))
@@ -7771,13 +7882,17 @@ def show_test_coverage(value):
     actions in the home's form that its actions cannot be read. It runs no test; -> 0 whatever it shows, and 2 where
     the runner cannot find the tests."""
     root = repo_root()
-    sets, records, run = script_test_suites(root), script_check_records(root), test_run_folder(root)
-    from spec_text import TEST_REPORT, clear_run
+    sets, records = script_test_suites(root), script_check_records(root)
     rows = []
     if sets:
-        clear_run(run, keep=(TEST_REPORT,))
-        rows, why = collect_test_links(root, run)
-        clear_run(run, keep=(TEST_REPORT,))
+        # it runs no test, so it takes no turn: it collects within a folder of its own the system makes outside the
+        # project and removes that folder alone, so no run's clean-up reaches it, it clears nothing of a run's and it
+        # leaves the project's files as they stood
+        own = Path(tempfile.mkdtemp(prefix="spec-of-record-coverage-"))
+        try:
+            rows, why = collect_test_links(root, own)
+        finally:
+            shutil.rmtree(own, ignore_errors=True)
         if why:
             sys.stderr.write("--show-test-coverage: %s\n" % why)
             return 2
@@ -8795,7 +8910,7 @@ def around_and_up(text, line):
     return lines, names
 
 
-# @canon-spec specs/AGENTS.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
 def citing_places(root):
     """-> [(the file a citation stands in, its 1-based line, the file it cites, the heading path it cites or "")] for
     each citation the operative files as they stand hold, found by the search the skills share, its search for every
@@ -8982,7 +9097,7 @@ FLAGS = (
     ("--archive-design", "DESIGN", archive_design,
      "archive a finished design, complete or abandoned: move its design document to the archive/ beneath its plans folder and delete its folder under .ai/tmp/ whole, refusing a design not yet finished, one standing in no plans folder and one whose name an archived design already holds"),
     ("--show-dependents", "DESIGN NAME", show_dependents,
-     "list each part of a design naming or citing one of its goals, cases, principles, Frame Outcomes, steps or step Objectives by its Name, in the order specs/AGENTS.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts gives a change; writes no file and decides nothing; the builder runs it as a steer, a settlement or a pass changes a part"),
+     "list each part of a design naming or citing one of its goals, cases, principles, Frame Outcomes, steps or step Objectives by its Name, in the order specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts gives a change; writes no file and decides nothing; the builder runs it as a steer, a settlement or a pass changes a part"),
     ("--show-validation", "DESIGN", show_validation,
      "print a design document's stamped hash, its hash now, and whether it is validated, stale or never stamped"),
     ("--stamp-validation", "DESIGN", stamp_validation,
@@ -9052,7 +9167,11 @@ def main(argv, plans=PLANS):
     if not chosen:
         parser.print_usage(sys.stderr)
         return 2
-    return max(run(value) for run, value in chosen)
+    try:
+        return max(run(value) for run, value in chosen)
+    except FixtureCitationTableError as error:
+        print(error, file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

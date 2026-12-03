@@ -7,7 +7,7 @@ description: Search the files of Spec of Record's scope and the code for where s
 
 A change to a fact reaches every place citing it, and `specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact` has a fact live in one home with every other place citing that home. So most of what a change reaches is found by asking who cites a place. This skill answers that question, and the others its kinds of search give, from an index of the files, by its script. It decides nothing: every answer is a list of places to read.
 
-Two rules send an agent here. A heading whose title changes has every citation naming it updated in the same edit (`specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading`), and the search lists the places citing it. A change's zoom-out reaches every passage citing what it changes, and every passage still stating what it replaced (`specs/AGENTS.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out`). The search lists the citing passages, and ranks candidates for the passages still stating what was replaced.
+Two rules send an agent here. A heading whose title changes has every citation naming it updated in the same edit (`specs/methodology/sourcing-and-citation/titling-a-heading.md § Titling a Heading`), and the search lists the places citing it. A change's zoom-out reaches every passage citing what it changes, and every passage still stating what it replaced (`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out`). The search lists the citing passages, and ranks candidates for the passages still stating what was replaced.
 
 The search's code is `.ai/skills/lib/search.py`, shared code. One process serves every search of the project, and that code is its client: another skill's script asks through it, and this skill's script runs it for an agent. `§ Where its output goes § The serving process` states the process. The search knows nothing of who asked. It leaves out no place for the section or the table the place stands in. Each place says where it stands, and a caller leaves out what it does not want. A search by meaning ranks only part of what a file holds, and sets some places apart when asked by a citation. `§ Workflow` and `§ What a search by meaning does not find` state both.
 
@@ -53,7 +53,7 @@ A search asked for no target reads the operative files. It ranks within them alo
 
 The search takes the operative files by the scopes of the tree of scopes (`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`), no fixture file among them. It takes the code among them as each code root the stack names, less the paths the stack excludes (`specs/methodology/spec-placement/technical-stack.md § The Technical Stack`). It takes the fixture files as every file standing under the folder of the tests' fixtures, whatever each holds. A search of a commit's files takes the tree of scopes, the stack's code roots and the fixtures' folder as the commit held them.
 
-A search of the working files answers over the paths it is given and is refused where it is given none. It takes a path only where the working files sit, as `specs/methodology/working-files/main.md § The Working Files` names those places, and it never reads its own scratch space. So a caller bound in what it may read, as a reviewer is (`specs/AGENTS.md § Design, Refactor, Refine § Who Checks What and Why § What a Review Reads`), names the working files it may read and is given no place outside them.
+A search of the working files answers over the paths it is given and is refused where it is given none. It takes a path only where the working files sit, as `specs/methodology/working-files/main.md § The Working Files` names those places, and it never reads its own scratch space. So a caller bound in what it may read, as a reviewer is (`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § What a Review Reads`), names the working files it may read and is given no place outside them.
 
 **Choose the target a design's work asks of.** As `specs/methodology/working-files/main.md § A Check's Report § Search` sets it, a search made in a design's work asks of `current-operative-files` for the files the design works from, and of `committed-operative-files` for the state before a design's work and for every search of the operative files made while that design's uncommitted changes are kept, naming no commit. Name a commit with `--commit` only to ask of that one commit, as a reviewer reading the baseline of a Refactor and Refine cycle does. A search of `committed-operative-files` naming none asks of the last commit, whichever that is when it is asked. No check holds a recorder to the target it asks.
 
@@ -67,7 +67,7 @@ To stop the project's serving process, run the script with `--dispose`, from the
 python <skill-dir>/scripts/search-spec-of-record-scope.py --dispose
 ```
 
-It has the process stand down and waits for it to end, as `§ Where its output goes § The serving process` has a dispose. Each search the process held is still answered. The process finishes the search it is running where that search finishes within a minute. Where it does not, the dispose ends the process outright, and the next process answers that search. Every search queued behind it is answered by the next process, which the next search starts.
+It has the process stand down and waits for it to end, as `§ Where its output goes § The serving process` has a dispose. Each search the process held is still answered. The process finishes the search it is running where that search finishes within a minute. Where it does not, the dispose ends the process outright, and the next process answers that search. Every search queued behind it is answered by the next process, which the next search starts. Once the dispose returns, no process the search started stands in the project's serving folder, so the folder can be removed at once.
 
 `--paths` takes files and folders, and the search then answers over those alone. `--exact` asks a search by terms for exact, and no other kind of search takes it. A citation is given as `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation` writes one for a place in another file, without its backticks, and loose white space in it is squeezed. A structure is one of `defines`, `calls`, `constructs`, `extends`, `implements`, `references` and `annotated-with`.
 
@@ -78,6 +78,16 @@ It has the process stand down and waits for it to end, as `§ Where its output g
 **Read where a question named nothing.** The search tells its caller where a question names nothing to ask of, each case apart: a citation that names no place among the files it reads, a term or a passage that reduces to no word, and a path it is narrowed to under which no file of its target stands. Its answer stands as it otherwise would, no place given for what names nothing. The result's Notes say which case and of what, the script prints a line for each, and a script calling the search reads them from the result it is given.
 
 **Read where each place stands.** Each place is written in the form `§ A Place` states: a citation with its lines, and what its lines stand in. A caller that wants no place of a given section, none beneath it, or none in a table, tells them by this and leaves them out itself.
+
+**Read a citation with the rule that uses it.** File and section names contribute searchable words at the citing passage. A local rule can leave its general obligation at the single home that states it (`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`). At the point of use, that obligation contributes to what the local statement means (`specs/methodology/sourcing-and-citation/one-home-per-fact.md § A Definition and Its Instances`).
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Citation resolves?, Local words identify an application of a specific provision? \
+**Default Output:** the citation contributes its file and section names at the citing passage
+
+| Citation resolves? | Local words identify an application of a specific provision? | Search evidence |
+|---|---|---|
+| true | true | the application and its provision can each support a search for the other, alongside the citation's file and section names |
 
 **Read more of a ranking where you need it.** A search by meaning ranks each sentence as well as each passage, and gives the passage a sentence stands in. It gives a part of a ranking and never every place: a place it leaves out may still say the same thing. `--limit` says how many places it gives and `--start` the place of the ranking it gives them from, twenty from the start of the ranking where neither is given. Parts asked one after another make up the one ranking, no place twice and none missed, while the files stand as they do. A caller that will leave places out asks for more, and a caller that has read a part asks for the part after it.
 
@@ -218,7 +228,7 @@ The search keeps each answer it computes of a kind whose answer rests on the fil
 
 Asked the same again while each of those stands, the search gives the answer it kept and computes nothing anew. Where any differs it computes anew. It keeps no answer of a search by meaning, which ranks over every content its index holds, so each part of a ranking is computed as it is asked. It keeps none of a search of the code structure `constructs`, which reads the classes every content its index holds defines. What the search keeps is its own index, never a result given to a caller, and nothing reads it but the search.
 
-The search's tests leave nothing in this scratch space. Each test searches a project it writes within the tests' run folder, which `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run` sets, builds its index there, and writes each result it asks for to a file within that folder. So a run of the tests leaves no index in the scratch space of the project or of any copy of its files. The tests read the model's files where they sit and write none. A serving process a test starts serves the project the test wrote, and keeps its own folder and every file it writes within the run's folder. The test's teardown disposes of it, and it ends with the test's process however that ends, so a run cut off leaves no process behind.
+The search's tests leave nothing in this scratch space. Each test searches a project it writes within the tests' run folder, which `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run` sets, builds its index there, and writes each result it asks for to a file within that folder. So a run of the tests leaves no index in the scratch space of the project or of any copy of its files. The tests read the model's files where they sit and write none. A serving process a test starts serves the project the test wrote, and keeps its own folder and every file it writes within the run's folder. The test's teardown disposes of it, and where the test's process ends before its teardown, the process ends with it, as `§ Where its output goes § The serving process` has it. A run of the tests, as it starts, ends each serving process an earlier run left within the run's folder, as `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run` has it, and none serving another project. So no later run finds a test's serving lock held.
 
 ### The serving process
 
@@ -228,12 +238,14 @@ The search's code is the process's client, and acts for its caller. Where it fin
 
 A search of a copy of the project's files, a worktree among them, is never sent to the project's process. The search's code answers it in its caller's own process, where it waits its turn under the copy's own search lock.
 
-The process is a service on the machine's own address. It keeps the files it is found and reached by in `.ai/tmp/search-spec-of-record-scope-process/`, apart from the scratch space, as `specs/methodology/working-files/main.md § The Working Files` gives a skill's serving process a folder: its serving lock, held for its life, and its address, which names the process and holds the key a request must bear. It answers no request made without that key, and no search reads that folder. A search starts the process where it finds none. The process ends in any of these cases:
+The process is a service on the machine's own address. It keeps the files it is found and reached by in `.ai/tmp/search-spec-of-record-scope-process/`, apart from the scratch space, as `specs/methodology/working-files/main.md § The Working Files` gives a skill's serving process a folder: its serving lock, held for its life, and its address, which names the process and holds the key a request must bear. It answers no request made without that key, and no search reads that folder. A search starts the process where it finds none. A search a test asks for once the test's process has ended starts none, and stops, saying so, since no ending of the test would end what it started. The process ends in any of these cases:
 - fifteen minutes after its last search;
 - when it is disposed of, as `--dispose` has it;
 - when a search is asked of it after the search's own code, as the files hold it, has changed from the code the process started with. The process serves only the code the files hold, and the next search starts a process running the code as it now stands.
 
-A watcher, a small process started beside it, ends it outright where a search has run for more than an hour, taking that search as one that never ends. That search then stops, saying why, and is not asked again.
+A watcher, a small process started beside it, ends it outright where a search has run for more than an hour, taking that search as one that never ends. That search then stops, saying why, and is not asked again. The watcher also ends it outright where its test's process has ended, whatever the search it runs holds of the process, taking that search as disposed of.
+
+Every process serving the project, the one starting it, the process itself and its watcher, works from the folder holding the search's own code, never from the serving folder. A process ended outright ends with each process it started, a git process its search runs among them. So once a process has ended, nothing it started holds the serving folder open.
 
 From starting on, the process answers its liveness check. It answers its readiness check as ready only while idle or searching, whatever the search it runs is doing. Its life, the states it moves through, their guards and timers reading the facts `§ Facts` declares:
 
@@ -278,7 +290,10 @@ From starting on, the process answers its liveness check. It answers its readine
 | searching | ended | it is ended outright | none |
 | standing down | ended | it is ended outright | none |
 
-A process ending of itself deletes its address as it ends, while it still holds the serving lock. A process ended outright leaves its address, which blocks nothing: the next process takes the freed lock and writes its own address over it.
+Whoever ends the process removes its address, except a dispose:
+- a process ending of itself deletes its address as it ends, while it still holds the serving lock;
+- its watcher, or a run's start, ending it outright, deletes the address after it, so the process leaves the same behind whichever heard its ending first;
+- a dispose ending it outright leaves the address, which blocks nothing: the next process takes the freed lock and writes its own address over it.
 
 ## A Place
 
@@ -348,9 +363,10 @@ A search by meaning is held to pairs of passages by its tests. The passages belo
 
 **Text that is no prose.** A search by meaning ranks the prose of each section: its paragraphs, its list items and the rows of its tables. It ranks no line of a fenced block, a diagram's and an example's among them, no heading and no front matter. It ranks no passage and no sentence shorter than forty characters. See example `§ What a search by meaning does not find § Example of looking for a fenced notice in ranked prose`.
 
-**A restatement in other words.** A place that restates a rule with almost none of its original's words may not be found. See example `§ What a search by meaning does not find § Example of missing a paraphrase of the junior-card rule`.
+**A restatement in other words.** A place that restates a rule with almost none of its original's words may not be found. See example `§ What a search by meaning does not find § Example of missing a paraphrase of the uncollected-hold rule`.
 
-**A passage of one sentence among passages of several.** The search ranks a passage holding several sentences by each of its sentences as well as whole, and a passage of one sentence by itself alone. So a passage of several sentences stands in more of the rankings the search joins into one, and may stand before a passage of one sentence that says more nearly what was asked. See example `§ What a search by meaning does not find § Example of ranking two descriptions of closing the library`.
+**A rule inside a longer passage.** A matching sentence can bring its containing passage into the results. The rest of that passage can discuss another subject. Compare the particular conditions in the matched sentence, including who acts, what is counted and any exception. See example `§ What a search by meaning does not find § Example of ranking two descriptions of closing the library`.
+
 **A place sharing the passage's words on another subject.** A place that uses the words of what was asked in another sense may be given among a ranking's first twenty places. See example `§ What a search by meaning does not find § Example of matching a desk instead of a held item`.
 
 **A place beside the original, on the same subject.** A place in the original's own section that says something else of the same subject may be given among a ranking's first twenty places. See example `§ What a search by meaning does not find § Example of matching a neighboring renewal rule`.
@@ -370,12 +386,12 @@ A search by meaning is held to pairs of passages by its tests. The passages belo
 
 The library states that umbrellas "are not carried between the shelves" only in a notice written as a fenced block, and the search gives that notice at no place of a ranking, whatever it is asked. One paragraph of the library reads, whole, "A hold costs nothing." The search gives that paragraph at no place of a ranking either, since it is shorter than forty characters.
 
-### Example of missing a paraphrase of the junior-card rule
+### Example of missing a paraphrase of the uncollected-hold rule
 
 #### Example Introductions
 
 **Records:**
-  - **Name:** missing-a-paraphrase-of-the-junior-card-rule \
+  - **Name:** missing-a-paraphrase-of-the-uncollected-hold-rule \
     **Purpose:** Issue to recognize \
     **Expected Behavior:** Read applicable files even when a wording search finds no match. \
     **Warning Sign:** The two rules use almost no common words. \
@@ -383,7 +399,7 @@ The library states that umbrellas "are not carried between the shelves" only in 
 
 #### Specimen
 
-The library's file on overdue items says "No fine is charged on an item borrowed on a junior card." Its file on membership says "Children are never asked to pay for bringing a book back late." Asked with either sentence, the search does not give the other.
+Asked with "A held item is kept at the desk for seven days and then goes to the next member in the queue", the first page misses "A reservation not picked up within a week passes to whoever is next in line."
 
 ### Example of ranking two descriptions of closing the library
 
@@ -393,12 +409,12 @@ The library's file on overdue items says "No fine is charged on an item borrowed
   - **Name:** ranking-two-descriptions-of-closing-the-library \
     **Purpose:** Issue to recognize \
     **Expected Behavior:** Read both directions of a suspected restatement. \
-    **Warning Sign:** A multiple-sentence passage appears in more component rankings. \
-    **Consequence:** A close single-sentence match can fall outside the first results.
+    **Warning Sign:** A returned paragraph also discusses another duty. \
+    **Consequence:** Only part of the returned paragraph may apply.
 
 #### Specimen
 
-The library's file on opening holds a paragraph of two sentences, whose second is "The last volunteer to leave checks that every window is latched and sets the alarm." Its file on volunteers holds the paragraph "Whoever locks up makes sure the windows are shut fast and the alarm is armed before going." Asked with the paragraph of one sentence, the search gives the paragraph of two. Asked with the paragraph of two, it does not give the paragraph of one. Where the rule you look for may stand as a paragraph of one sentence, ask for more of the ranking than its first part.
+The library's file on opening holds a paragraph of two sentences, whose second is "The last volunteer to leave checks that every window is latched and sets the alarm." Its file on volunteers holds the paragraph "Whoever locks up makes sure the windows are shut fast and the alarm is armed before going." Both directions return the other passage on the first page. The second sentence supplies the match in the longer paragraph.
 
 ### Example of matching a desk instead of a held item
 
@@ -413,7 +429,7 @@ The library's file on opening holds a paragraph of two sentences, whose second i
 
 #### Specimen
 
-Asked with "A held item is kept at the desk for seven days and then goes to the next member in the queue", the search gives the library's sentences "A desk in the reading room is kept for a reader who leaves a slip on it, until closing that day" and "The desk is never left empty while a member is in the building", which share its words and say nothing of a held item. Read each place a ranking gives before counting it as a restatement.
+Asked with "A held item is kept at the desk for seven days and then goes to the next member in the queue", the search gives the library's sentence "A desk in the reading room is kept for a reader who leaves a slip on it, until closing that day" which shares its words and says nothing of a held item. Read each place a ranking gives before counting it as a restatement.
 
 ### Example of matching a neighboring renewal rule
 

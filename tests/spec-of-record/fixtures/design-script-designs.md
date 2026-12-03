@@ -3693,6 +3693,157 @@
       Nothing the research found is left out.
       ```
 
+  - **Fixture:** design-drafting-a-fixture-catalog-quote \
+    **Holds:** a step drafting a synthetic harbor notice and its catalog row, which quotes the sample and cites an independent operative rule \
+    **Snippet:**
+
+      `````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** describe-the-harbor-input \
+          **What:** `tests/spec-of-record/fixtures/` \
+          **Why:** A reader of the catalog needs to distinguish the sample heading from the guide section that actually governs it. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `tests/spec-of-record/fixtures/harbor-input.md` \
+              **Snippet:**
+
+                ````markdown
+                **Records:**
+                  - **Fixture:** harbor-input \
+                    **Holds:** a synthetic harbor notice \
+                    **Snippet:**
+
+                      ```markdown
+                      The notice points sailors to `docs/guide.md § Invented Harbor`.
+                      ```
+                ````
+
+            - **Place:** `tests/spec-of-record/fixtures/index.md` \
+              **Snippet:**
+
+                ```markdown
+                # The Script Tests' Fixtures
+
+                **Reference Key:** File \
+                **Required:** Description
+
+                | File | Description |
+                |---|---|
+                | `harbor-input.md` | A notice quoting `docs/guide.md § Invented Harbor`, used under `docs/guide.md § The Ferry`. |
+                ```
+
+          **Objectives:**
+            - **Name:** describe-the-example
+      `````
+
+  - **Fixture:** design-drafting-a-catalog-with-a-malformed-sibling \
+    **Holds:** a valid quoted notice sharing a fixture file with a record lacking its Snippet \
+    **Snippet:**
+
+      `````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** describe-the-harbor-input \
+          **What:** `tests/spec-of-record/fixtures/` \
+          **Why:** A reader of the catalog needs to distinguish the sample heading from the guide section that actually governs it. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `tests/spec-of-record/fixtures/harbor-input.md` \
+              **Snippet:**
+
+                ````markdown
+                **Records:**
+                  - **Fixture:** harbor-input \
+                    **Holds:** a synthetic harbor notice \
+                    **Snippet:**
+
+                      ```markdown
+                      The notice points sailors to `docs/guide.md § Invented Harbor`.
+                      ```
+
+                  - **Fixture:** unfinished-notice \
+                    **Holds:** a record missing its Snippet
+                ````
+
+            - **Place:** `tests/spec-of-record/fixtures/index.md` \
+              **Snippet:**
+
+                ```markdown
+                # The Script Tests' Fixtures
+
+                **Reference Key:** File \
+                **Required:** Description
+
+                | File | Description |
+                |---|---|
+                | `harbor-input.md` | A notice quoting `docs/guide.md § Invented Harbor`, used under `docs/guide.md § The Ferry`. |
+                ```
+
+          **Objectives:**
+            - **Name:** describe-the-example
+      `````
+
+  - **Fixture:** applying-design-creating-a-quoted-fixture \
+    **Holds:** an applying design creating the harbor fixture and its catalog after the pre-apply revision \
+    **Snippet:**
+
+      `````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Status:** applying
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** describe-the-harbor-input \
+          **What:** `tests/spec-of-record/fixtures/` \
+          **Why:** A reader of the catalog needs to distinguish the sample heading from the guide section that actually governs it. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `tests/spec-of-record/fixtures/harbor-input.md` \
+              **Snippet:**
+
+                ````markdown
+                **Records:**
+                  - **Fixture:** harbor-input \
+                    **Holds:** a synthetic harbor notice \
+                    **Snippet:**
+
+                      ```markdown
+                      The notice points sailors to `docs/guide.md § Invented Harbor`.
+                      ```
+                ````
+
+            - **Place:** `tests/spec-of-record/fixtures/index.md` \
+              **Snippet:**
+
+                ```markdown
+                # The Script Tests' Fixtures
+
+                **Reference Key:** File \
+                **Required:** Description
+
+                | File | Description |
+                |---|---|
+                | `harbor-input.md` | A notice quoting `docs/guide.md § Invented Harbor`, used under `docs/guide.md § The Ferry`. |
+                ```
+
+          **Objectives:**
+            - **Name:** describe-the-example
+      `````
+
   - **Fixture:** design-drafting-fixture-inputs \
     **Holds:** a design excerpt citing The Ferry and drafting a fixture record with an invented heading and citation inside its Snippet \
     **Snippet:**

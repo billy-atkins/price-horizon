@@ -169,9 +169,34 @@ A run by hand takes pytest's own ways of choosing tests, a file, a test or a wor
 
 **A run runs every test.** No test is marked to be left out of a run, and no run of the design script leaves one out for the time it takes. A person choosing fewer names them, by pytest's own ways. So a test a change breaks is found by the run that follows the change, whichever test it is.
 
-**A run writes only within its one folder among the working files.** [`specs/methodology/working-files/main.md § The Working Files`](/specs/methodology/working-files/main.md#the-working-files) names the folder. What a test builds, the runner's temporary folders and the run's report all stand there. A run compiles no module to a file, the tests' or the scripts', and keeps no cache of the runner's. No test and no setting of the runner names a place to write outside the folder.
+**A run writes only within its one folder among the working files.** [`specs/methodology/working-files/main.md § The Working Files`](/specs/methodology/working-files/main.md#the-working-files) names the folder. What a test builds, the runner's temporary folders and the run's report all stand there. So do the copies of the project the design script's test comparison makes, within a folder the run making it names it. A run compiles no module to a file, the tests' or the scripts', and keeps no cache of the runner's. No test and no setting of the runner names a place to write outside the folder. A look at the tests' coverage by the design script's `--show-test-coverage` runs no test, so it is no run: it collects what the runner finds within a folder the system makes for it outside the project, and removes that folder, writing nothing in the project.
 
-**One clean-up runs before and after.** It runs by the runner's own hooks: over a test's folder before the test starts and after it ends, and over the run's folder before the run starts and after it ends. Both are needed, since a test may fail and a run may be cut off. What either left is cleared as the next starts. After a run the folder holds the run's report alone.
+**A project root's runs take turns at its run folder.** A test comparison counts here as a run, though one made by hand keeps the last run's report as it clears the folder, since it writes no report of its own. A run holds the project root's turn for as long as it writes in the folder, unless another run started it. A run another run starts takes no turn: as it starts, it marks the folder it is named with a lock of its own, held for as long as it runs, and waits on nothing. Its mark is there so a run taking the turn later waits for it, even where its starter was cut off. It marks the folder only while its starter still runs. Where its starter has ended before the mark is taken, the run writes nothing and ends, saying so, since the next run may already write in that folder. The turn is the lock of a file in the folder. The system frees the lock as the run's process ends, however it ends. Every clean-up keeps the file. The file stands in the project root's own run folder, so a run never waits on a run of another project root, nor ends or clears anything of one. A run taking the turn moves through its states:
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
+**Table Name:** States
+
+| State | Description | Initial | Terminal |
+|---|---|---|---|
+| waiting for the turn | started, its turn not yet taken; where another run of the project root holds it, having said so and waiting for that run to end | Yes | No |
+| waiting for started runs | holding the turn, waiting for each mark a run an earlier run started still holds within the folder, having said so where one is held | No | No |
+| clearing | holding the turn, ending each serving process an earlier run left within the folder, then clearing the folder | No | No |
+| running | holding the turn, writing within the folder | No | No |
+| ended | its process gone, its turn freed | No | Yes |
+
+**Table Name:** Transitions
+
+| From | To | Trigger |
+|---|---|---|
+| waiting for the turn | waiting for started runs | it takes the turn |
+| waiting for started runs | clearing | none |
+| clearing | running | none |
+| running | ended | its process ends |
+| waiting for the turn | ended | its process ends |
+| waiting for started runs | ended | its process ends |
+| clearing | ended | its process ends |
+
+**One clean-up runs before and after.** It runs by the runner's own hooks: over a test's folder before the test starts and after it ends, and over the run's folder as the run's turn starts and after the run ends. Both are needed, since a test may fail and a run may be cut off. What either left is cleared as the next starts. After a run the folder holds the run's report and the turn's file alone.
 
 **A run a test starts keeps to a folder of its own.** It writes within a folder inside the folder of the run that started it, and its clean-up clears that folder alone. So a test may make a run that passes, one that fails and one cut off, and read what each left.
 
@@ -201,7 +226,7 @@ A run by hand takes pytest's own ways of choosing tests, a file, a test or a wor
 
 **The tests' folder is checked as a whole.** A change holding any file under [`tests/spec-of-record/`](/tests/spec-of-record) runs the checks of the folder, whether or not it runs a test, and so does each run of the tests the design script makes. Each is a Script Check: that no file there carries the name of an agent instructions file ([`§ Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]`](#script-checks)), that the fixtures' index lists its folder ([`§ Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]`](#script-checks)), that each fixture file holds fixtures in their form ([`§ Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]`](#script-checks)), that each fixture is read by a test ([`§ Authoring a Skill § Script Checks [Name: each-fixture-read-by-a-test]`](#script-checks)), and that no comment or docstring of the tests' code names the canon outside a spec annotation ([`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#script-checks)).
 
-**In a design and outside one.** In a design, `--stamp-settled-report` runs the action over the design's changes as it validates the report of a self-review over applied work, and stamps no such report where a test fails or cannot be run or a check made with the run reports, and appending the report's entry runs none, as [`§ Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]`](#script-checks) has it. Outside a design, a direct edit of one of a script's files runs it before the user approves the edit, as [`specs/AGENTS.md § Design, Refactor, Refine § Direct Edits`](/specs/AGENTS.md#direct-edits) has a direct edit made. A change to a script changes its tests with it: a new action, a new Script Check or a new check in the table its script implements takes a test where it passes and one where it reports in the same change.
+**In a design and outside one.** In a design, `--stamp-settled-report` runs the action over the design's changes as it validates the report of a self-review over applied work, and stamps no such report where a test fails or cannot be run or a check made with the run reports, and appending the report's entry runs none, as [`§ Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]`](#script-checks) has it. Outside a design, a direct edit of one of a script's files runs it before the user approves the edit, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Direct Edits`](/specs/methodology/design-workflow/design-refactor-refine.md#direct-edits) has a direct edit made. A change to a script changes its tests with it: a new action, a new Script Check or a new check in the table its script implements takes a test where it passes and one where it reports in the same change.
 
 ### Agent Evaluations
 

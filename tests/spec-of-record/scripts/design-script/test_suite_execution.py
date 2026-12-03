@@ -2,14 +2,18 @@
 run in a project of fixtures by that project's own runner, each result read from the run's report; and the units of a
 run, each held by calling it: the sets read from their files, what the runner gives of each test it finds, the run's
 report read and held to the registered schema, and the run leaving the machine to the person using it."""
+import json
 import subprocess
 import sys
+import threading
+import time
 import xml.etree.ElementTree as ET
 
 import pytest
 
 from design_script_set import (GUIDE_SET, GUIDE_TESTS, TEST_FOLDER, TEST_FIXTURES, TEST_RUN, acted, committed, design_documents as dd,
                                held, make_test_set, project, spec_text)
+import search
 
 TIDES = {"tides-script": "tools/tides.py", "tides-set-conftest": TEST_FOLDER + "/scripts/tides/conftest.py",
          "tides-set-tests": TEST_FOLDER + "/scripts/tides/test_tides.py"}
@@ -134,13 +138,152 @@ def test_run_leaves_one_report_in_the_registered_schema_holding_each_test_with_i
 @pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
 @pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "index-listing-one-file")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
-def test_run_writes_within_its_folder_and_leaves_its_report_there_alone(fixtures, work, tests):
+def test_run_writes_within_its_folder_and_leaves_its_report_and_the_turns_file_there_alone(fixtures, work, tests):
     # what a run cut off left in the run's folder, which the next run clears as it starts
     root = make_test_set(work, fixtures, {"walkers-notes": TEST_RUN + "/work/cut-off/notes.md"}, tests=tests)
     before = {path: text for path, text in held(root).items() if not path.startswith(TEST_RUN + "/")}
     dd.tests_run(root, ["docs/guide.md"])
     assert {path: text for path, text in held(root).items() if not path.startswith(TEST_RUN + "/")} == before
-    assert sorted(p.name for p in (root / TEST_RUN).iterdir()) == ["report.xml"]
+    assert sorted(p.name for p in (root / TEST_RUN).iterdir()) == ["report.xml", spec_text.TEST_RUN_TURN]
+
+
+# the runs of one project root taking turns at its run folder: each given a project of the guide's set of tests
+TURNS = [pytest.mark.action("--check-tests"), pytest.mark.passes,
+         pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings"),
+         pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest",
+                           "guide-set-tests", "index-listing-one-file")]
+
+
+def turns(test):
+    for mark in reversed(TURNS):
+        test = mark(test)
+    return test
+
+
+class Running(threading.Thread):
+    """A call made on a thread of its own, its result kept."""
+
+    def __init__(self, call):
+        super().__init__(daemon=True)
+        self.call, self.result = call, None
+        self.start()
+
+    def run(self):
+        self.result = self.call()
+
+
+def standing(seconds=60):
+    """-> a process standing until ended, as a serving process an earlier run left does, and when it started."""
+    process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(%d)" % seconds], **spec_text.background_worker())
+    until = time.monotonic() + 10
+    while not search.process_started(process.pid) and time.monotonic() < until:
+        time.sleep(0.05)
+    return process, search.process_started(process.pid)
+
+
+def unlocked(root):
+    """-> {path: bytes} of each file of a project but a turn's file, which the system keeps a held lock's reader from."""
+    return {p.relative_to(root).as_posix(): (b"" if p.name == spec_text.TEST_RUN_TURN else p.read_bytes())
+            for p in sorted(root.rglob("*")) if p.is_file()}
+
+
+def recorded(folder, process, started):
+    """Record a process as a serving folder within `folder` records the process serving it."""
+    serving = folder / search.PROCESS
+    serving.mkdir(parents=True, exist_ok=True)
+    (serving / search.ADDRESS).write_text(json.dumps({"port": 1, "key": "k", "pid": process.pid, "started": started}), encoding="utf-8")
+
+
+@turns
+def test_runs_of_one_project_root_started_at_once_each_give_what_it_gives_alone(fixtures, work):
+    root = make_test_set(work, fixtures)
+    alone = dd.tests_run(root, ["docs/guide.md"])
+    both = [Running(lambda: dd.tests_run(root, ["docs/guide.md"])) for _ in range(2)]
+    for running in both:
+        running.join(300)
+    assert [running.result for running in both] == [alone, alone]
+    assert ET.parse(root / TEST_RUN / "report.xml").getroot() is not None
+
+
+@turns
+def test_a_run_started_while_another_of_its_root_runs_says_so_and_waits_for_it(fixtures, work, capsys):
+    root = make_test_set(work, fixtures)
+    other = spec_text.take_run_turn(root / TEST_RUN)
+    waiting = Running(lambda: dd.tests_run(root, ["docs/guide.md"]))
+    time.sleep(2)
+    assert waiting.is_alive() and not (root / TEST_RUN / "report.xml").exists()
+    other.free()
+    waiting.join(300)
+    assert waiting.result[1] == [] and (root / TEST_RUN / "report.xml").is_file()
+    assert "another run of this project's tests is going on; waiting for it to end" in capsys.readouterr().out
+
+
+@pytest.mark.action("--check-tests")
+@pytest.mark.passes
+def test_a_run_another_run_starts_waits_on_nothing_while_the_project_roots_turn_is_held(work):
+    root = work
+    turn = spec_text.take_run_turn(root / TEST_RUN)
+    try:
+        started = Running(lambda: spec_text.take_run_turn(root / TEST_RUN / "run-0", named=True))
+        started.join(10)
+        assert not started.is_alive() and (root / TEST_RUN / "run-0" / spec_text.TEST_RUN_TURN).is_file()
+        started.result.free()
+    finally:
+        turn.free()
+
+
+@turns
+def test_a_run_waits_for_a_run_an_earlier_run_started_that_still_writes(fixtures, work, capsys):
+    # the earlier run's starter cut off, the run it started going on within its own folder
+    root = make_test_set(work, fixtures)
+    mark = spec_text.take_run_turn(root / TEST_RUN / "run-0", named=True)
+    waiting = Running(lambda: dd.tests_run(root, ["docs/guide.md"]))
+    time.sleep(2)
+    assert waiting.is_alive() and (root / TEST_RUN / "run-0").is_dir()
+    mark.free()
+    waiting.join(300)
+    assert waiting.result[1] == [] and (root / TEST_RUN / "report.xml").is_file()
+    assert "a run an earlier run of this project's tests started is still going on" in capsys.readouterr().out
+
+
+@pytest.mark.action("--check-tests")
+@pytest.mark.passes
+def test_a_run_whose_starter_ended_before_it_marked_its_folder_writes_nothing(work):
+    # its starter cut off before the run it started came to mark its folder, which the next run now writes in
+    root = work
+    ended = subprocess.Popen([sys.executable, "-c", "pass"], **spec_text.background_worker())
+    started = search.process_started(ended.pid)
+    ended.wait()
+    folder = root / TEST_RUN / "run-0"
+    folder.mkdir(parents=True)
+    (folder / "next-runs.txt").write_text("the next run's", encoding="utf-8")
+    assert spec_text.take_run_turn(folder, named=True, starter="%d %s" % (ended.pid, started)) is None
+    assert sorted(p.name for p in folder.iterdir()) == ["next-runs.txt"]
+    assert (folder / "next-runs.txt").read_text(encoding="utf-8") == "the next run's"
+    mark = spec_text.take_run_turn(folder, named=True, starter=spec_text.run_starter()[spec_text.TEST_RUN_STARTER])
+    assert mark is not None
+    mark.free()
+
+
+@turns
+def test_a_run_ends_each_serving_process_an_earlier_run_left_and_leaves_another_project_roots_as_they_stand(fixtures, work):
+    root, elsewhere = make_test_set(work / "here", fixtures), make_test_set(work / "elsewhere", fixtures)
+    left, left_started = standing()
+    theirs, theirs_started = standing()
+    # the other root's run going on, holding its turn, and a process serving it standing within its run folder
+    their_turn = spec_text.take_run_turn(elsewhere / TEST_RUN)
+    recorded(root / TEST_RUN / "run-0" / "served", left, left_started)
+    recorded(elsewhere / TEST_RUN / "run-0" / "served", theirs, theirs_started)
+    before = unlocked(elsewhere)
+    try:
+        ran = Running(lambda: dd.tests_run(root, ["docs/guide.md"]))
+        ran.join(300)
+        assert not ran.is_alive() and ran.result[1] == []
+        assert search.process_started(left.pid) != left_started
+        assert search.process_started(theirs.pid) == theirs_started and unlocked(elsewhere) == before
+    finally:
+        their_turn.free()
+        theirs.kill()
 
 
 @pytest.mark.action("--check-tests")
