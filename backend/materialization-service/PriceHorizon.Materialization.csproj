@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../predict/PriceHorizon.Predict.csproj" />
+    <PackageReference Include="dbup-postgresql" Version="7.0.1" />
+    <PackageReference Include="Temporalio" Version="1.22.0" />
+    <!-- DbUp records this name in its migration journal. -->
+    <EmbeddedResource Include="migrations/*.sql" LogicalName="$(RootNamespace).Migrations.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

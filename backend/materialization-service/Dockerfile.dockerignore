@@ -1,0 +1,10 @@
+**
+!global.json
+!Directory.Build.props
+!backend
+!backend/predict
+!backend/predict/**
+!backend/materialization-service
+!backend/materialization-service/**
+**/obj
+**/bin

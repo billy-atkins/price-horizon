@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.Testing" Version="17.0.0" />
+    <PackageReference Include="xunit.v3" Version="4.0.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <ProjectReference Include="../../../app-host/PriceHorizon.AppHost.csproj" />
+    <ProjectReference Include="../../materialization-service/PriceHorizon.Materialization.csproj" />
+    <None Include="../../materialization-service/fixtures/first-publication.json" Link="first-publication.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
