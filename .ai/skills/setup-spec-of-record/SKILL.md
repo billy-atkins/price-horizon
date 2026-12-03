@@ -22,11 +22,11 @@ Check whether the current agent lists the skills in `specs/methodology/skills/re
 
 Before creating a discovery file or link in a Git checkout, verify that its path is untracked and ignored, as `specs/methodology/scope/agent-agnostic.md § Agent Agnostic` requires. For an untracked path that Git would include, add an exact path entry to the checkout's local exclude file and verify it with `git check-ignore`. If the required path is already tracked, report the conflict and use the skill instructions directly. Create the discovery files or links once their paths are ready.
 
-For each registered skill, report the native entry you verified against this checkout or the path to its instructions in this checkout when native access could not be verified. If discovery requires a restart, explain how to resume and verify it in the new session. Include this result with the workspace checks so the next agent can select the skill as directed by `specs/methodology/skills/registered-skills.md § Registered Skills § Running a registered skill`.
+For each registered skill whose native entry you verified against this checkout, report that entry. For each whose native access could not be verified, report the path to its instructions in this checkout. If discovery requires a restart, explain how to resume and verify it in the new session. Include this result with the workspace checks. The next agent then selects the skill as `specs/methodology/skills/registered-skills.md § Registered Skills § Running a registered skill` directs.
 
 ### Select the environment
 
-Identify the checkout the user wants to prepare and the local shell used for its workspace checks (`specs/methodology/skills/registered-skills.md § Registered Skills § Running a registered skill`). Find an installed Python 3 interpreter and check its executable path and version. On Windows the Python launcher can list installed interpreters with `py -0p`. Use Python 3.10 or later. If no suitable interpreter exists, offer to install a supported Python for the user or provide instructions for their operating system. Let them choose. Resume with the selected executable once it is available.
+Identify the checkout the user wants to prepare and the shell on the host used for its workspace checks (`specs/methodology/skills/registered-skills.md § Registered Skills § Running a registered skill`). Find an installed Python 3 interpreter and check its executable path and version. On Windows the Python launcher can list installed interpreters with `py -0p`. Use Python 3.10 or later. If no suitable interpreter exists, offer to install a supported Python for the user or provide instructions for their operating system. Let them choose. Resume with the selected executable once it is available.
 
 ### Check the workspace
 
@@ -54,7 +54,7 @@ On Windows, a failed long-path probe with disabled policy can require administra
 New-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' -Name LongPathsEnabled -PropertyType DWord -Value 1 -Force
 ```
 
-A managed device may require IT to apply policy. When policy is already enabled, use the reported filesystem or runtime error to diagnose the failure. Rerun `--check-workspace` in a fresh Python process after a change. Report readiness only when it passes, identifying the checkout, local shell and Python executable used for the check. When the user defers, report the outstanding action.
+A managed device may require IT to apply policy. When policy is already enabled, use the reported filesystem or runtime error to diagnose the failure. Rerun `--check-workspace` in a fresh Python process after a change. Report readiness only when it passes. The report identifies the checkout, the shell on the host and the Python executable used for the check. When the user defers, report the outstanding action.
 
 ## Why the checks run in the selected workspace
 

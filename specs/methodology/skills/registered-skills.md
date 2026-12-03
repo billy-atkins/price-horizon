@@ -17,6 +17,6 @@ A skill is part of Spec of Record when it is registered here, and only then. A s
 
 ### Running a registered skill
 
-For work a registered skill covers, invoke the skill through the harness when its entry is verified against this checkout. Otherwise open the skill's `SKILL.md` directly from this checkout. Follow that workflow, including the steps before and after each script.
+For work a registered skill covers, invoke the skill through the agent harness when its entry is verified against this checkout. Otherwise open the skill's `SKILL.md` directly from this checkout. Follow that workflow, including the steps before and after each script.
 
-Run skill scripts from the checkout on the local machine that holds its installed tools. In a shell already running there, run the prescribed command directly. From an isolated shell, use the harness's host execution facility to run the command from that checkout. Diagnose a missing tool from the result on the local machine.
+Run skill scripts on the host, the machine the agent harness runs on, from the checkout there. In a shell already running on the host, run the prescribed command directly. From an isolated shell, use the agent harness's facility for running a command on the host. Diagnose a missing tool from the result on the host.
