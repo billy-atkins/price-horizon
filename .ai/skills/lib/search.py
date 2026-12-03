@@ -3153,10 +3153,73 @@ def process_started(pid):
     return None if not said or said[0].startswith("Z") else " ".join(said[1:])
 
 
+def started_by(pid, started):
+    """-> [(id, when it started)] of each process alive that the process of `pid`, started at `started`, started, read
+    from the system's table of processes by its parent's id; where the system gives start times that compare, only
+    those starting after it, so a process given an id the system reused is never among them."""
+    rows = []
+    if os.name == "nt":
+        import ctypes
+        from ctypes import wintypes
+
+        class Entry(ctypes.Structure):
+            _fields_ = [("dwSize", wintypes.DWORD), ("cntUsage", wintypes.DWORD), ("th32ProcessID", wintypes.DWORD),
+                        ("th32DefaultHeapID", ctypes.c_size_t), ("th32ModuleID", wintypes.DWORD),
+                        ("cntThreads", wintypes.DWORD), ("th32ParentProcessID", wintypes.DWORD),
+                        ("pcPriClassBase", ctypes.c_long), ("dwFlags", wintypes.DWORD), ("szExeFile", ctypes.c_wchar * 260)]
+        k = ctypes.WinDLL("kernel32", use_last_error=True)
+        k.CreateToolhelp32Snapshot.argtypes = (wintypes.DWORD, wintypes.DWORD)
+        k.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+        k.Process32FirstW.argtypes = k.Process32NextW.argtypes = (wintypes.HANDLE, ctypes.POINTER(Entry))
+        k.Process32FirstW.restype = k.Process32NextW.restype = wintypes.BOOL
+        snapshot = k.CreateToolhelp32Snapshot(0x2, 0)
+        if not snapshot or snapshot == ctypes.c_void_p(-1).value:
+            return []
+        try:
+            entry = Entry()
+            entry.dwSize = ctypes.sizeof(Entry)
+            more = k.Process32FirstW(snapshot, ctypes.byref(entry))
+            while more:
+                if entry.th32ParentProcessID == int(pid):
+                    rows.append(entry.th32ProcessID)
+                more = k.Process32NextW(snapshot, ctypes.byref(entry))
+        finally:
+            _kernel().CloseHandle(snapshot)
+    elif Path("/proc/self/stat").is_file():
+        for stat in Path("/proc").glob("[0-9]*/stat"):
+            try:
+                text = stat.read_text()
+            except OSError:
+                continue
+            if text[text.rindex(")") + 2:].split()[1] == str(int(pid)):
+                rows.append(int(stat.parent.name))
+    else:
+        said = subprocess.run(["ps", "-A", "-o", "pid=,ppid="], capture_output=True, text=True).stdout.split()
+        rows = [int(child) for child, parent in zip(said[::2], said[1::2]) if parent == str(int(pid))]
+    out = []
+    for child in rows:
+        when = process_started(child)
+        if when and (not str(when).isdigit() or not str(started).isdigit() or int(when) >= int(started)):
+            out.append((child, when))
+    return out
+
+
 def end_outright(pid, started):
     """End outright, from outside it, the process recorded by its id and when it started, and only where the process
     alive with that id started then, never by what any answer names -> whether it was so ended. It returns once the
-    process is gone."""
+    process is gone. Each process it started that still stands, a git process its search runs among them, is read
+    before it is ended and ended after it, the process making the ending never among them, so none outlives it
+    holding a folder open, and a watcher ending its serving process ends that process before anything else."""
+    if not started or process_started(pid) != started:
+        return False
+    children = [child for child in started_by(pid, started) if child[0] != os.getpid()]
+    ended = _end_one(pid, started)
+    for child, when in children:
+        _end_one(child, when)
+    return ended
+
+
+def _end_one(pid, started):
     if not started or process_started(pid) != started:
         return False
     if os.name == "nt":
@@ -3294,6 +3357,40 @@ def _end_recorded(folder, address, disposed=False):
         return False
     mark_run(folder, address["pid"], disposed)
     return end_outright(address["pid"], address["started"])
+
+
+def forget_address(folder, pid):
+    """Remove a serving folder's address where it records the process `pid`: the process at its own ending, and its
+    watcher or a run's start ending it outright after it, so a serving process reads the same once ended, whichever
+    process heard the ending first. A delete refused while a reader holds the address open for a moment is tried again,
+    each try first reading that the address still records `pid`, so a try made once the next process has written its
+    address deletes nothing."""
+    for _ in range(100):
+        written = read_address(folder)
+        if not written or written["pid"] != pid:
+            return
+        try:
+            (Path(folder) / ADDRESS).unlink(missing_ok=True)
+            return
+        except PermissionError:   # a reader holds it open for a moment, on a system that keeps it from being deleted
+            time.sleep(0.02)
+        except OSError:
+            return
+
+
+def end_serving_within(folder):
+    """End outright each serving process, and its watcher, whose address a serving folder within `folder` records,
+    where the process alive with that id started then -> how many it ended. A process serving a project outside
+    `folder` is left as it stands, so a run ends only what its own project root's work started."""
+    ended = 0
+    for written in sorted(Path(folder).glob("**/" + PROCESS + "/" + ADDRESS)):
+        address = read_address(written.parent)
+        if _end_recorded(written.parent, address, disposed=True):
+            forget_address(written.parent, address["pid"])
+            ended += 1
+        if address:
+            end_outright(address.get("watcher"), address.get("watcher_started"))
+    return ended
 
 
 def _wait_gone(pid, started, seconds):
@@ -3659,6 +3756,10 @@ def served_code(root):
 
 DETACHED_PROCESS, NEW_PROCESS_GROUP, BREAKAWAY_FROM_JOB, NO_WINDOW = 0x00000008, 0x00000200, 0x01000000, 0x08000000
 
+# the working folder of every process the serving machinery starts: the folder holding the search's own code, which no
+# caller removes, so no such process holds a project's serving folder open by standing in it
+STANDS_IN = Path(__file__).resolve().parent
+
 
 def _start(argv, cwd, detached=True):
     """-> a process started with no console and none of its starter's input or output; `detached`, in a session and
@@ -3688,12 +3789,17 @@ def launch(root, owner=None, began_with=None):
     serving process and ends at once, and is waited for, so the serving process stands in a session and process group
     of its own, out of the asker's job wherever the system allows, with no console and none of the asker's input or
     output, and its parent is gone, so no process tree walked from the asker by its parent links holds it. `owner` is a
-    process it ends with; `began_with`, given by a test, the code of the search it is told it started with."""
+    process it ends with; `began_with`, given by a test, the code of the search it is told it started with. Where
+    `owner` is given and no longer alive, it starts nothing and stops, saying so, so a searcher its ended test left
+    asks for no serving process that no owner's ending would end."""
     root = Path(root).resolve()
+    owner_started = process_started(owner) if owner else None
+    if owner and not owner_started:
+        raise CannotSearch(f"{SKILL}: the search's owner, process {owner}, has ended, so no process is started to serve it")
     folder = root / PROCESS
     folder.mkdir(parents=True, exist_ok=True)
-    given = {"root": str(root), "owner": owner, "owner_started": process_started(owner) if owner else None, "began_with": began_with, "bounds": _handed()}
-    _start([sys.executable, "-B", str(served_code(root)), "--launch", json.dumps(given)], folder).wait()
+    given = {"root": str(root), "owner": owner, "owner_started": owner_started, "began_with": began_with, "bounds": _handed()}
+    _start([sys.executable, "-B", str(served_code(root)), "--launch", json.dumps(given)], STANDS_IN).wait()
 
 
 def dispose(root, project=None):
@@ -3729,17 +3835,21 @@ def dispose(root, project=None):
     return True
 
 
-def watch(root, pid, started):
+def watch(root, pid, started, owner=None, owner_started=None):
     """The watcher, a small process the serving process starts beside it as it takes the serving lock. While the
-    serving process lives, it reads its run record; where the search the record names began more than RUN ago and has
-    not ended, it marks that search run past RUN and ends the serving process outright, whatever the search holds of
-    the process's own threads and whether or not any searcher waits on it. It ends as the serving process ends."""
+    serving process lives, it ends it outright where its `owner`, given by a test, has ended, marking the search its
+    run record names as ended by a dispose, as the owner's teardown would have disposed of it, and where that search
+    began more than RUN ago and has not ended, marking it run past RUN, whatever the search holds of the serving
+    process's own interpreter and whether or not any searcher waits on it. Either way it removes the address the
+    process wrote, as the process does at its own ending. It ends as the serving process ends."""
     folder = Path(root) / PROCESS
     while process_started(pid) == started:
         record = read_run(folder, pid) or {}
-        if record.get("state") == RUNNING and time.time() - record.get("began", 0) > RUN:
-            mark_run(folder, pid)
+        owner_gone = bool(owner) and process_started(owner) != owner_started
+        if owner_gone or (record.get("state") == RUNNING and time.time() - record.get("began", 0) > RUN):
+            mark_run(folder, pid, disposed=owner_gone)
             end_outright(pid, started)
+            forget_address(folder, pid)
             return 0
         time.sleep(max(0.05, min(1.0, RUN / 10)))
     return 0
@@ -3969,6 +4079,14 @@ def _described(body):
     return f"{body.get('call')} {json.dumps(args)[:200]} over `{(body.get('search') or {}).get('target') or CURRENT_OPERATIVE}`"
 
 
+def start_watcher(root, pid, started, owner=None, owner_started=None):
+    """Start the watcher of the serving process `pid`, working from the folder holding the search's code, never from
+    the serving folder -> the watcher's process."""
+    return _start([sys.executable, "-B", str(Path(__file__).resolve()), "--watch",
+                   json.dumps({"root": str(root), "pid": pid, "started": started, "owner": owner,
+                               "owner_started": owner_started, "bounds": _handed()})], STANDS_IN, detached=False)
+
+
 def serve(root, owner=None, owner_started=None, began_with=None):
     """The serving process over the project in `root`.
 
@@ -4002,18 +4120,12 @@ def serve(root, owner=None, owner_started=None, began_with=None):
         with service.cond:
             service.state = "ended"
             service.cond.notify_all()
-        written = read_address(folder)
-        if written and written["pid"] == me:
-            try:
-                (folder / ADDRESS).unlink()
-            except OSError:
-                pass
+        forget_address(folder, me)
         lock.free()
         os._exit(code)
 
     try:
-        watcher = _start([sys.executable, "-B", str(Path(__file__).resolve()), "--watch",
-                          json.dumps({"root": str(root), "pid": me, "started": service.started, "bounds": _handed()})], folder, detached=False)
+        watcher = start_watcher(root, me, service.started, owner, owner_started)
         listening = _Listening(("127.0.0.1", 0), _Answering)
         listening.service = service
         threading.Thread(target=listening.serve_forever, kwargs={"poll_interval": 0.2}, daemon=True).start()
@@ -4038,7 +4150,9 @@ def serve(root, owner=None, owner_started=None, began_with=None):
         why = service.tend()
         watcher.poll()
         if why:
-            if why != "owner":
+            if why == "owner":
+                mark_run(folder, me, disposed=True)
+            else:
                 try:
                     _run_record(folder, me).unlink()
                 except OSError:
@@ -4057,11 +4171,11 @@ def internal(argv):
         if name in BOUNDS:
             globals()[name] = value
     if argv[0] == "--launch":
-        _start([sys.executable, "-B", str(Path(__file__).resolve()), "--serve", argv[1]], Path(given["root"]) / PROCESS)
+        _start([sys.executable, "-B", str(Path(__file__).resolve()), "--serve", argv[1]], STANDS_IN)
         return 0
     if argv[0] == "--serve":
         return serve(given["root"], owner=given.get("owner"), owner_started=given.get("owner_started"), began_with=given.get("began_with"))
-    return watch(given["root"], given["pid"], given["started"])
+    return watch(given["root"], given["pid"], given["started"], given.get("owner"), given.get("owner_started"))
 
 
 # ---------------------------------------------------------------------------------------------------------------------

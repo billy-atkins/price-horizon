@@ -20,11 +20,18 @@ NO_WINDOW = {"creationflags": 0x08000000} if os.name == "nt" else {}
 
 def pytest_environment(run):
     """Run the project's pytest configuration independently of the caller's test selection and plugins."""
-    env = dict(os.environ, **{TEST_RUN_NAMED: str(run)})
+    env = dict(os.environ, **{TEST_RUN_NAMED: str(run)}, **run_starter())
     env.pop("PYTEST_ADDOPTS", None)
     env.pop("PYTEST_PLUGINS", None)
     env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
     return env
+
+
+def run_starter():
+    """-> the variable naming this process and when it started, for a run it starts, so the run can tell whether its
+    starter, holding the project root's turn, still runs."""
+    import search
+    return {TEST_RUN_STARTER: "%d %s" % (os.getpid(), search.process_started(os.getpid()))}
 
 
 def background_worker():
@@ -570,6 +577,8 @@ def fixtures_of(text):
 # where a run of the tests writes, among the working files, the report it leaves there, and the name a run
 # started by another is told its own folder under
 TEST_RUN, TEST_REPORT, TEST_RUN_NAMED = ".ai/tmp/tests", "report.xml", "SPEC_OF_RECORD_TEST_RUN"
+# the process that started a run, and when it started, handed to the run it starts
+TEST_RUN_STARTER = "SPEC_OF_RECORD_TEST_RUN_STARTER"
 # the variable a run of the tests names to each process it starts the threads the search's model works on
 MODEL_THREADS_NAMED = "SPEC_OF_RECORD_MODEL_THREADS"
 # the priority a run of the tests takes, below that of a person's own work, by each system's own name for it
@@ -644,6 +653,53 @@ def clear_run(folder, keep=()):
                 held.unlink()
             except OSError:
                 writable(os.unlink, str(held), None)
+
+
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run
+# the file in a run's folder whose lock, the system's, is the run's turn there: freed as the run's process ends,
+# however it ends, and kept by every clean-up
+TEST_RUN_TURN = "turn.lock"
+
+
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run
+def take_run_turn(folder, named=False, say=print, starter=None, keep=()):
+    """Take a turn over a run's folder for as long as the run writes there -> the turn, freed by `free` or as the
+    run's process ends. A project root's run holds its run folder's turn: where another run holds it, it says so and
+    waits for it to end, then waits for each run an earlier run started that still writes within the folder, its
+    starter's ending having ended none of them, ends each serving process an earlier run left there, and clears the
+    folder, keeping the turn's file and each name in `keep`. A run another run starts, `named`, marks the folder its
+    starter names it with a turn the project root's next run waits on, itself waiting on nothing and clearing nothing.
+    Given its `starter`, the "pid started" its starter handed it, it marks the folder only while its starter still
+    runs, so the project root's next run either waits for the mark or cleared the folder before it: where the starter has ended
+    before the mark is taken, it gives None, writing nothing, and where it ended as the mark was taken, it frees the
+    mark and gives None, writing nothing but the mark's file, which the next clean-up removes."""
+    import search
+    folder = Path(folder)
+    turn = search.FileLock(folder / TEST_RUN_TURN)
+    if named:
+        pid, _, started = (starter or "").partition(" ")
+        starter_runs = lambda: not starter or search.process_started(int(pid)) == started
+        if not starter_runs():
+            return None
+        # a mark held here is a late run's whose starter ended, which frees it at once
+        folder.mkdir(parents=True, exist_ok=True)
+        turn.take()
+        if not starter_runs():
+            turn.free()
+            return None
+        return turn
+    if not turn.take(wait=False):
+        say("another run of this project's tests is going on; waiting for it to end")
+        turn.take()
+    for left in sorted(folder.glob("*/**/" + TEST_RUN_TURN)):
+        started = search.FileLock(left)
+        if not started.take(wait=False):
+            say("a run an earlier run of this project's tests started is still going on; waiting for it to end")
+            started.take()
+        started.free()
+    search.end_serving_within(folder)
+    clear_run(folder, keep=(TEST_RUN_TURN, *keep))
+    return turn
 
 
 # @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code

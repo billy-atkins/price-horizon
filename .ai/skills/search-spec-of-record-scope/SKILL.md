@@ -67,7 +67,7 @@ To stop the project's serving process, run the script with `--dispose`, from the
 python <skill-dir>/scripts/search-spec-of-record-scope.py --dispose
 ```
 
-It has the process stand down and waits for it to end, as `§ Where its output goes § The serving process` has a dispose. Each search the process held is still answered. The process finishes the search it is running where that search finishes within a minute. Where it does not, the dispose ends the process outright, and the next process answers that search. Every search queued behind it is answered by the next process, which the next search starts.
+It has the process stand down and waits for it to end, as `§ Where its output goes § The serving process` has a dispose. Each search the process held is still answered. The process finishes the search it is running where that search finishes within a minute. Where it does not, the dispose ends the process outright, and the next process answers that search. Every search queued behind it is answered by the next process, which the next search starts. Once the dispose returns, no process the search started stands in the project's serving folder, so the folder can be removed at once.
 
 `--paths` takes files and folders, and the search then answers over those alone. `--exact` asks a search by terms for exact, and no other kind of search takes it. A citation is given as `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation` writes one for a place in another file, without its backticks, and loose white space in it is squeezed. A structure is one of `defines`, `calls`, `constructs`, `extends`, `implements`, `references` and `annotated-with`.
 
@@ -218,7 +218,7 @@ The search keeps each answer it computes of a kind whose answer rests on the fil
 
 Asked the same again while each of those stands, the search gives the answer it kept and computes nothing anew. Where any differs it computes anew. It keeps no answer of a search by meaning, which ranks over every content its index holds, so each part of a ranking is computed as it is asked. It keeps none of a search of the code structure `constructs`, which reads the classes every content its index holds defines. What the search keeps is its own index, never a result given to a caller, and nothing reads it but the search.
 
-The search's tests leave nothing in this scratch space. Each test searches a project it writes within the tests' run folder, which `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run` sets, builds its index there, and writes each result it asks for to a file within that folder. So a run of the tests leaves no index in the scratch space of the project or of any copy of its files. The tests read the model's files where they sit and write none. A serving process a test starts serves the project the test wrote, and keeps its own folder and every file it writes within the run's folder. The test's teardown disposes of it, and it ends with the test's process however that ends, so a run cut off leaves no process behind.
+The search's tests leave nothing in this scratch space. Each test searches a project it writes within the tests' run folder, which `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run` sets, builds its index there, and writes each result it asks for to a file within that folder. So a run of the tests leaves no index in the scratch space of the project or of any copy of its files. The tests read the model's files where they sit and write none. A serving process a test starts serves the project the test wrote, and keeps its own folder and every file it writes within the run's folder. The test's teardown disposes of it, and where the test's process ends before its teardown, the process ends with it, as `§ Where its output goes § The serving process` has it. A run of the tests, as it starts, ends each serving process an earlier run left within the run's folder, as `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run` has it, and none serving another project. So no later run finds a test's serving lock held.
 
 ### The serving process
 
@@ -228,12 +228,14 @@ The search's code is the process's client, and acts for its caller. Where it fin
 
 A search of a copy of the project's files, a worktree among them, is never sent to the project's process. The search's code answers it in its caller's own process, where it waits its turn under the copy's own search lock.
 
-The process is a service on the machine's own address. It keeps the files it is found and reached by in `.ai/tmp/search-spec-of-record-scope-process/`, apart from the scratch space, as `specs/methodology/working-files/main.md § The Working Files` gives a skill's serving process a folder: its serving lock, held for its life, and its address, which names the process and holds the key a request must bear. It answers no request made without that key, and no search reads that folder. A search starts the process where it finds none. The process ends in any of these cases:
+The process is a service on the machine's own address. It keeps the files it is found and reached by in `.ai/tmp/search-spec-of-record-scope-process/`, apart from the scratch space, as `specs/methodology/working-files/main.md § The Working Files` gives a skill's serving process a folder: its serving lock, held for its life, and its address, which names the process and holds the key a request must bear. It answers no request made without that key, and no search reads that folder. A search starts the process where it finds none. A search a test asks for once the test's process has ended starts none, and stops, saying so, since no ending of the test would end what it started. The process ends in any of these cases:
 - fifteen minutes after its last search;
 - when it is disposed of, as `--dispose` has it;
 - when a search is asked of it after the search's own code, as the files hold it, has changed from the code the process started with. The process serves only the code the files hold, and the next search starts a process running the code as it now stands.
 
-A watcher, a small process started beside it, ends it outright where a search has run for more than an hour, taking that search as one that never ends. That search then stops, saying why, and is not asked again.
+A watcher, a small process started beside it, ends it outright where a search has run for more than an hour, taking that search as one that never ends. That search then stops, saying why, and is not asked again. The watcher also ends it outright where its test's process has ended, whatever the search it runs holds of the process, taking that search as disposed of.
+
+Every process serving the project, the one starting it, the process itself and its watcher, works from the folder holding the search's own code, never from the serving folder. A process ended outright ends with each process it started, a git process its search runs among them. So once a process has ended, nothing it started holds the serving folder open.
 
 From starting on, the process answers its liveness check. It answers its readiness check as ready only while idle or searching, whatever the search it runs is doing. Its life, the states it moves through, their guards and timers reading the facts `§ Facts` declares:
 
@@ -278,7 +280,10 @@ From starting on, the process answers its liveness check. It answers its readine
 | searching | ended | it is ended outright | none |
 | standing down | ended | it is ended outright | none |
 
-A process ending of itself deletes its address as it ends, while it still holds the serving lock. A process ended outright leaves its address, which blocks nothing: the next process takes the freed lock and writes its own address over it.
+Whoever ends the process removes its address, except a dispose:
+- a process ending of itself deletes its address as it ends, while it still holds the serving lock;
+- its watcher, or a run's start, ending it outright, deletes the address after it, so the process leaves the same behind whichever heard its ending first;
+- a dispose ending it outright leaves the address, which blocks nothing: the next process takes the freed lock and writes its own address over it.
 
 ## A Place
 

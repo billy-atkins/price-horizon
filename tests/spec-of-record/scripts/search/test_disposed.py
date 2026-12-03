@@ -1,12 +1,23 @@
-"""A serving process disposed of on demand, ended with the process owning it, and the scratch space deleted while it
-serves: each search it held answered, and its folder freed.
+"""A serving process ends by a dispose asked of it, with the process owning it, outright, or as one of the processes
+recorded within a folder, and none is started where its owner has ended. A dispose answers each search the process held
+but one running past the run bound, which stops. A disposed process frees every file it held. A process ended outright
+leaves standing in the project no process it started. A process whose owner still runs outlives its searcher, and each
+process the serving machinery starts stands outside the project's serving folder. The scratch space deleted while the
+process serves and no search runs is built again by its next search.
 
-Each test writes its project in its own folder and names it as the one served, its bounds shortened."""
+Each test writes its project in its own folder. A test searching it names it as the one served, its bounds
+shortened."""
+import json
+import os
 import shutil
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
 from search_set import READS_SERVED, SERVED, Asking, ask, end_tree, live, project, run_record, search, slow, until
+import spec_text
 
 pytestmark = READS_SERVED
 # a pattern taking a moment over each copy of the long run, so over three hundred it runs some seconds while the
@@ -107,13 +118,68 @@ def test_the_dispose_action_over_a_project_no_process_serves_says_none_was_dispo
 
 
 def test_a_serving_process_ends_once_the_process_owning_it_ends_whatever_it_runs(fixtures, work, served):
-    root = written(work, fixtures, copies=COPIES)
-    owning = served.searcher(root, "pattern", LONG, owner="self")
+    # a search never ending holds the serving process silent, so its own check of its owner never runs: the watcher,
+    # standing apart from it, hears the owner's ending
+    root = written(work, fixtures)
+    owning = served.searcher(root, "pattern", NEVER, owner="self")
     until(lambda: run_record(root).get("state") == search.RUNNING, 120)
     first = search.read_address(root / search.PROCESS)
     end_tree(owning.pid)
-    until(lambda: gone(first), 30)
-    assert search.read_address(root / search.PROCESS) is None
+    # the watcher ends the process, then removes the address the process wrote
+    until(lambda: gone(first) and search.read_address(root / search.PROCESS) is None, 30)
+    assert search.read_run(root / search.PROCESS, first["pid"])["state"] == search.DISPOSED
+
+
+def test_a_search_asked_for_once_its_owner_has_ended_starts_no_serving_process(fixtures, work):
+    root = written(work, fixtures)
+    ended = subprocess.Popen([sys.executable, "-c", "pass"], **spec_text.background_worker())
+    ended.wait()
+    with pytest.raises(search.CannotSearch, match="has ended"):
+        search.launch(root, owner=ended.pid)
+    assert not (root / search.PROCESS).exists()
+
+
+def test_the_serving_processes_recorded_within_a_folder_are_ended_and_none_outside_it(fixtures, work, served):
+    inside, outside = written(work / "run", fixtures), written(work / "elsewhere", fixtures)
+    served(inside).terms("heron")
+    served(outside).terms("heron")
+    within, beyond = (search.read_address(r / search.PROCESS) for r in (inside, outside))
+    assert search.end_serving_within(work / "run") == 1
+    assert gone(within) and search.read_address(inside / search.PROCESS) is None
+    assert search.process_started(within["watcher"]) != within["watcher_started"]
+    assert not gone(beyond) and live(outside)["pid"] == beyond["pid"]
+
+
+def test_a_process_ended_outright_leaves_no_process_it_started_standing_in_the_project(fixtures, work):
+    # a process standing in the project, as a git process a search runs does, started by the one ended outright
+    root = written(work, fixtures, copies=1)
+    parent = subprocess.Popen([sys.executable, "-c", "import subprocess, sys, time; subprocess.Popen([sys.executable, '-c', "
+                               "'import time; time.sleep(120)'], cwd=sys.argv[1]); time.sleep(120)", str(root)],
+                              **spec_text.background_worker())
+    until(lambda: search.started_by(parent.pid, search.process_started(parent.pid)))
+    (child, child_started), = search.started_by(parent.pid, search.process_started(parent.pid))
+    assert search.end_outright(parent.pid, search.process_started(parent.pid))
+    until(lambda: search.process_started(child) != child_started, 10)
+    shutil.rmtree(root)
+    assert not root.exists()
+
+
+@pytest.mark.parametrize("starting", [
+    pytest.param(lambda root: search.launch(root), id="the-launcher"),
+    pytest.param(lambda root: search.internal(["--launch", json.dumps({"root": str(root)})]), id="the-serving-process"),
+    pytest.param(lambda root: search.start_watcher(root, os.getpid(), search.process_started(os.getpid())), id="the-watcher"),
+])
+def test_each_process_the_serving_machinery_starts_stands_outside_the_projects_serving_folder(fixtures, work, monkeypatch, starting):
+    root = written(work, fixtures)
+    folders = []
+    monkeypatch.setattr(search, "_start", lambda argv, cwd, detached=True: folders.append(Path(cwd)) or Done())
+    starting(root)
+    assert folders == [search.STANDS_IN] and root.resolve() not in search.STANDS_IN.parents
+
+
+class Done:
+    def wait(self):
+        return 0
 
 
 def test_a_serving_process_owned_by_a_process_still_running_lives_on_after_its_searcher_ends(fixtures, work, served):

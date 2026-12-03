@@ -10,10 +10,12 @@ design script runs it where a change holds one of them, and the runner takes it 
 
 It runs each action of the design script that reads a design over the same design documents and reports by each of its
 sides: the script as the last commit held it, and the script as it stands. Each side is a copy of the project's files, which
-version control makes as a worktree at the last commit under .ai/tmp/worktrees/ of the project the comparison is run
-in, and removes as the run ends. The side at the last commit is that copy as it is made. The side as it stands is a
-copy with the project's uncommitted work laid over it: each file changed or new copied in, and each file removed
-taken out, so its changes show against the last commit as they do in the project. So each script reads the canon of
+version control makes as a worktree at the last commit within the folder of the run of the tests making the comparison,
+and removes as the run ends: the folder that run names it, or, run by hand, the folder `comparison` within the run
+folder of the project it is run in, in the turn every run of the project's tests takes there. The side at the last
+commit is that copy as it is made. The side as it stands is a copy with the project's uncommitted work laid over it:
+each file changed or new copied in, and each file removed taken out, so its changes show against the last commit as
+they do in the project. So each script reads the canon of
 its own copy, the forms it reads as it runs among them, and each reads the last commit wherever the design script
 does. No commit is made. The design documents of each plans folder given, and the reports and diagnoses in each
 design's folder, are put into both copies at their own places, where version control tracks none of them, so
@@ -55,14 +57,19 @@ sys.dont_write_bytecode = True
 
 LIB = Path(".ai") / "skills" / "lib"
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / LIB))
-from spec_text import NO_WINDOW, background_worker
+from spec_text import (NO_WINDOW, TEST_REPORT, TEST_RUN, TEST_RUN_NAMED, TEST_RUN_STARTER, background_worker,
+                       take_run_turn)
 
 RUN_IN = Path.cwd().resolve()
 # the project the comparison is run in, or, run from outside every project, the one holding this file
 PROJECT = next((p for p in (RUN_IN, *RUN_IN.parents) if (p / LIB / "design_documents.py").is_file()), Path(__file__).resolve().parents[4])
-# where the two sides' copies stand, among the project's working files
-THEN = PROJECT / ".ai" / "tmp" / "worktrees" / "design-script-comparison-then"
-NOW = PROJECT / ".ai" / "tmp" / "worktrees" / "design-script-comparison-now"
+# the folder the comparison writes within: the one the run making it names it, or, run by hand, a folder within the
+# project's run folder; and where the two sides' copies stand within it
+NAMED = os.environ.get(TEST_RUN_NAMED)
+RUN = Path(NAMED).resolve() if NAMED else (PROJECT / TEST_RUN).resolve()
+WRITES_IN = RUN if NAMED else RUN / "comparison"
+THEN = WRITES_IN / "then"
+NOW = WRITES_IN / "now"
 # the search's scratch space beside the files it works over, where its index stands, as the search places it
 SEARCH_SCRATCH = Path(".ai") / "tmp" / "search-spec-of-record-scope"
 # the actions reading the project's uncommitted work rather than a design: the side as it stands holds that work and
@@ -143,11 +150,12 @@ def add_worktree(path):
 
 def lay_over(side):
     """Lay the project's uncommitted work over a copy of its files at the last commit: each file changed against the last
-    commit or new copied in, and each file the work removed taken out."""
+    commit or new copied in, and each file the work removed taken out. The run folder of the project's tests, where the
+    comparison's own copies and the turn of the run making it stand, is no part of the work."""
     listed = [git("diff", "--name-only", "-z", "HEAD"), git("ls-files", "--others", "--exclude-standard", "-z")]
     if any(run.returncode for run in listed):
         raise RuntimeError("the project's uncommitted work could not be listed: " + " ".join(run.stderr.strip() for run in listed))
-    for path in sorted({p for run in listed for p in run.stdout.split("\0") if p}):
+    for path in sorted({p for run in listed for p in run.stdout.split("\0") if p and not (p + "/").startswith(TEST_RUN + "/")}):
         if (PROJECT / path).is_file():
             (side / path).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(PROJECT / path, side / path)
@@ -288,6 +296,14 @@ def main(argv):
         sys.stderr.write("design-script-comparison cannot be made: it compares the design script with the last commit's, and "
                          "the project is under no version control or holds no commit: %s\n" % PROJECT)
         return 2
+    # a comparison by hand takes its project's turn as any run of its tests does; one a run makes marks the folder it
+    # was named, so the project's next run waits on it
+    # by hand it keeps the last run's report as it clears, writing no report of its own
+    turn = take_run_turn(RUN, named=bool(NAMED), starter=os.environ.get(TEST_RUN_STARTER), keep=(TEST_REPORT,))
+    if turn is None:
+        sys.stderr.write("design-script-comparison is not made: the run that started it has ended, so it writes "
+                         "nothing: %s\n" % RUN)
+        return 2
     try:
         for side in (THEN, NOW):
             add_worktree(side)
@@ -305,6 +321,7 @@ def main(argv):
     finally:
         for side in (THEN, NOW):
             remove_worktree(side)
+        turn.free()
     designs = [design for _, held in asked for design, _ in held]
     held_by_both = len([f for f in now["flags"] if f in then["flags"]])
     print("== design-script-comparison: the design script as the last commit, %s, held it beside the script as it stands, "
