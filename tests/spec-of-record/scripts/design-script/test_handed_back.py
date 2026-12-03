@@ -110,6 +110,17 @@ def test_read_that_is_no_citation_is_reported(fixtures, work, monkeypatch, capsy
     assert "Collecting Reads holds an item that is no citation of a place with its path: the guide" in out
 
 
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: places-in-their-form]
+@pytest.mark.reports
+@pytest.mark.parametrize("action, heading", MET)
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-handed-back.md", "review-handed-back-weighing-a-section-the-guide-lacks")
+def test_place_naming_a_section_no_version_holds_is_reported(fixtures, work, monkeypatch, capsys, action, heading):
+    out = refused(work, fixtures, monkeypatch, capsys, action, heading, "review-handed-back-weighing-a-section-the-guide-lacks")
+    assert ("`docs/guide.md § The Winter Timetable` names a section that stands in no version its check could read: "
+            "The Winter Timetable") in out
+
+
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-keys-name-records]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)

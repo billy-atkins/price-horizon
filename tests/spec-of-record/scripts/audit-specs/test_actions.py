@@ -238,13 +238,15 @@ def test_preparing_an_assignment_preserves_the_original(work):
 @pytest.mark.action("--prepare-assignment")
 @pytest.mark.reports
 @pytest.mark.reads("audit-case-evidence.md", "ferry-reading-catalog")
-@pytest.mark.reads("design-script-test-sets.md", "guide-set-tests")
+@pytest.mark.reads("design-script-test-sets.md", "guide-set-conftest", "guide-set-tests")
 def test_script_cases_cannot_disappear_with_the_pytest_settings(work, fixtures, capsys):
+    # the set's conftest names the guide, so the set lies in documentation and a run given it covers the tests
     root = project(work, fixtures, {
         "ferry-reading-catalog": "specs/methodology/semantic-check-methods/main.md",
+        "guide-set-conftest": "tests/spec-of-record/scripts/guide/conftest.py",
         "guide-set-tests": "tests/spec-of-record/scripts/guide/test_guide.py",
     })
     report = root / "results/audit.md"
-    assert entry_script().prepare_assignment(argparse.Namespace(sub_scope=["skills"]), root, every_path, report) == 1
+    assert entry_script().prepare_assignment(argparse.Namespace(sub_scope=["documentation"]), root, every_path, report) == 1
     assert "cannot collect script tests without tests/spec-of-record/pytest.ini" in capsys.readouterr().out
     assert not report.with_suffix(".assignment.json").exists()

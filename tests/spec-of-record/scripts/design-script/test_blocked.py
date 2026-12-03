@@ -69,10 +69,12 @@ def test_entry_of_no_work_past_the_frame_is_appended_to_a_blocked_design(fixture
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
+@pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
 @pytest.mark.reads("design-script-workstack.md", "ferry-design-drafted-naming-an-unfinished-design")
 def test_entry_of_a_check_is_appended_to_a_blocked_design_once_its_report_is_stamped(fixtures, work, monkeypatch, capsys):
     audit = REPORTS + "/audit-specs/1.md"
-    root = workstack(work, fixtures, {DRAFTED: DESIGN, "audit-report-finding-nothing": audit})
+    root = workstack(work, fixtures, {DRAFTED: DESIGN, "audit-report-finding-nothing": audit,
+                                      "audit-run-noticing-nothing": ".ai/tmp/audit-specs/ferry-guide-2026-01-01.md"})
     assert acted(monkeypatch, root, dd.stamp_settled_report, audit) == 0
     entry = [DESIGN, "audit-specs", "Model=a model", "Effort=medium", "Led To=validating", "Settled Sub-scopes=documentation"]
     assert acted(monkeypatch, root, dd.log_entry, entry) == 0

@@ -51,7 +51,7 @@ def test_older_form_is_shown_as_far_as_it_reads(fixtures, work, monkeypatch, cap
     assert acted(monkeypatch, root, dd.show_design, DESIGN) == 1
     out = capsys.readouterr().out
     assert all(w in out for w in ("Name: " + NAME, "Depends On: quay-rebuilt", "Design Goals:\n  The guide is to say when the ferry runs.",
-                                  "Missing or not valid, so the design is old and suspect", "its header", "Kind is not ",
+                                  "Missing or not valid, so the design is old and suspect", "its header", "Scope is not ",
                                   "Design Goals has no Records field"))
     assert "names the ferry without saying when it runs" not in out and held(root) == before
 

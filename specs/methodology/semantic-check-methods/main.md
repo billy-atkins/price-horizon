@@ -99,12 +99,12 @@ The reader makes each search, because each finds what the others miss. A passage
 
 For candidate-based readings, use the candidates supplied by the executing workflow. A builder or post-apply reviewer reads within the reach of the change. The auditor collects candidates for the selected audit scope.
 
-These readings identify the file kinds and governing rules for each check.
+These readings identify the scopes each check reads, as [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) has a reading audit's Reads name them, and the governing rules for each check.
 
 **Reference Key:** Audit \
-**Required:** Kind, Enforces
+**Required:** Reads, Enforces
 
-| Audit | Kind | Enforces |
+| Audit | Reads | Enforces |
 |---|---|---|
 | Directory summary currency | `canon-specs`, `application-specs` | [`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views`](/specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md#materialized-views), [`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail), [`specs/methodology/spec-placement/index-architecture-detail.md § What an Overview Describes`](/specs/methodology/spec-placement/index-architecture-detail.md#what-an-overview-describes), [`specs/methodology/scope/what-spec-of-record-governs.md § The Shape of the Scope`](/specs/methodology/scope/what-spec-of-record-governs.md#the-shape-of-the-scope) |
 | Counterpart currency | `application-specs` | [`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Product and Technical Counterparts`](/specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md#product-and-technical-counterparts), [`specs/methodology/spec-placement/product-or-technical.md § Product or Technical`](/specs/methodology/spec-placement/product-or-technical.md#product-or-technical), [`specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability`](/specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md#naming-the-technical-files-behind-a-capability) |
@@ -208,7 +208,7 @@ The mechanical pre-pass excludes fixture files. The assignment identifies each f
 
 The rest is read as [`specs/methodology/semantic-check-methods/skill-form.md § Skill Form`](/specs/methodology/semantic-check-methods/skill-form.md#skill-form) has the reading made. The script takes any Workflow step citing a section stating operating rules for the step carrying its rules out, so whether the step does carry them out is read here. Among the skills' accounts of their scripts, the rows of [`specs/methodology/audit-script-checks.md § Audit Script Checks`](/specs/methodology/audit-script-checks.md#audit-script-checks) are read against what the script checks.
 
-This audit's Kind names `fixture-files`, so it reads the fixture files too. It reads each file of the tests that is no fixture file, each fixture file with the tests reading its fixtures, and the index of the fixture files, against [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests`](/specs/methodology/skills/authoring-a-skill.md#script-tests). That method says how each is read, and how the tests reading a fixture are found.
+This audit's Reads name `fixture-files`, so it reads the fixture files too. It reads each file of the tests that is no fixture file, each fixture file with the tests reading its fixtures, and the index of the fixture files, against [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests`](/specs/methodology/skills/authoring-a-skill.md#script-tests). That method says how each is read, and how the tests reading a fixture are found.
 
 Of [`specs/methodology/working-files/main.md § The Working Files`](/specs/methodology/working-files/main.md#the-working-files), this audit reads the paragraphs on a skill's scratch space, on its serving process's folder and on its plans. It reads them against what the skill's text says of where the skill's output, its serving process's files and its plans go. Working-file form reads the rest.
 

@@ -5,19 +5,22 @@ import pytest
 from design_script_set import DESIGN, REPORTS, acted, design_documents as dd, held, project
 
 pytestmark = [pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")]
-AUDIT = REPORTS + "/audit-specs/1.md"
+AUDIT, RUN = REPORTS + "/audit-specs/1.md", ".ai/tmp/audit-specs/ferry-guide-2026-01-01.md"
 ENTRY = [DESIGN, "audit-specs", "Model=a model", "Effort=medium", "Led To=validating", "Settled Sub-scopes=documentation"]
 
 
 def audited(work, fixtures, report):
-    """-> the root of a project holding the guide, the design drafted and the report given as its first audit's."""
-    return project(work, fixtures, {"island-guide": "docs/guide.md", "ferry-design-drafted": DESIGN, report: AUDIT})
+    """-> the root of a project holding the guide, the design drafted, the report given as its first audit's and
+    the audit run's report it reads."""
+    return project(work, fixtures, {"island-guide": "docs/guide.md", "ferry-design-drafted": DESIGN, report: AUDIT,
+                                    "audit-run-noticing-nothing": RUN})
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
 @pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
 def test_report_whose_checks_pass_is_stamped(fixtures, work, monkeypatch, capsys):
     root = audited(work, fixtures, "audit-report-finding-nothing")
@@ -32,6 +35,7 @@ def test_report_whose_checks_pass_is_stamped(fixtures, work, monkeypatch, capsys
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
 @pytest.mark.reads("design-script-reports.md", "audit-report-stamped-ending-otherwise")
 def test_report_a_check_reports_is_not_stamped_and_its_stamp_cleared(fixtures, work, monkeypatch, capsys):
     root = audited(work, fixtures, "audit-report-stamped-ending-otherwise")
@@ -56,6 +60,7 @@ def test_file_that_is_no_report_in_a_designs_folder_is_refused(fixtures, work, m
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
 @pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
 def test_entry_naming_a_report_stamped_and_unchanged_is_appended(fixtures, work, monkeypatch, capsys):
     root = audited(work, fixtures, "audit-report-finding-nothing")
@@ -75,6 +80,7 @@ def test_entry_naming_a_report_stamped_and_unchanged_is_appended(fixtures, work,
     ]
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
 def test_entry_naming_a_report_unstamped_or_stale_is_refused(fixtures, work, monkeypatch, capsys, report, said):
     root = audited(work, fixtures, report)
     before = held(root)

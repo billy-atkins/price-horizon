@@ -44,6 +44,22 @@
       {"scope": ["documentation"], "revision": "REVISION", "judgments": {"schedule": ["ferry", "guide", "compare schedules"], "Scope membership": ["docs/guide.md"]}, "cases": {"schedule": ["ferry-time"], "Scope membership": []}}
       ```
 
+  - **Fixture:** ferry-assignment-recording-skills-alone \
+    **Holds:** an assignment with the skills scope alone, the schedule comparison and the ferry case \
+    **Snippet:**
+
+      ```json
+      {"scope": ["skills"], "revision": "REVISION", "judgments": {"schedule": ["ferry", "guide", "compare schedules"], "Scope membership": ["docs/guide.md"]}, "cases": {"schedule": ["ferry-time"], "Scope membership": []}}
+      ```
+
+  - **Fixture:** ferry-assignment-recording-core-canon-and-documentation \
+    **Holds:** an assignment with the core-canon and documentation scopes, the schedule comparison and the ferry case \
+    **Snippet:**
+
+      ```json
+      {"scope": ["core-canon", "documentation"], "revision": "REVISION", "judgments": {"schedule": ["ferry", "guide", "compare schedules"], "Scope membership": ["docs/guide.md"]}, "cases": {"schedule": ["ferry-time"], "Scope membership": []}}
+      ```
+
   - **Fixture:** ferry-trial-complete \
     **Holds:** a trial with a passing ferry trial on the report revision \
     **Snippet:**
@@ -618,7 +634,7 @@
 
       ### Specification Reading Checks
 
-      | Audit | Kind | Enforces |
+      | Audit | Reads | Enforces |
       |---|---|---|
       | Placement | `canon-specs` | Ferry placement rules |
       ```

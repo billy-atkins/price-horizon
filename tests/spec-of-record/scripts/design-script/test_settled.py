@@ -3,7 +3,7 @@ the builder's parts to their form and the cold agent's to their fingerprints, an
 counts from the stamped report, each called over a project of fixtures."""
 import pytest
 
-from design_script_set import DESIGN, NAME, REPORTS, acted, design_documents as dd, held, project
+from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, git, held, project
 
 REVIEW, SECOND, RESEARCH = REPORTS + "/adversarial-review/1.md", REPORTS + "/adversarial-review/2.md", REPORTS + "/handed-off-judgment/1.md"
 ENTRY = [DESIGN, "adversarial-review", "Model=a model", "Effort=medium", "Led To=validating"]
@@ -595,6 +595,24 @@ def test_cut_short_round_owns_a_judgment_without_requiring_a_cause(fixtures, wor
     assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 0
 
 
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: places-in-their-form]
+@pytest.mark.action("--check-settled-report", "--stamp-settled-report", "--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-settled.md", "winter-judgment-no-cause")
+@pytest.mark.reads("design-script-taken-up.md", "ferry-design-freed-of-a-complete-design",
+                   "review-taken-up-cut-short-reading-a-section-the-guide-lacks")
+def test_cut_short_round_citing_a_section_no_version_holds_is_settled_and_entered(fixtures, work, monkeypatch, capsys):
+    root = settled(work, fixtures, "review-taken-up-cut-short-reading-a-section-the-guide-lacks", design="ferry-design-freed-of-a-complete-design",
+                   **{"harbor-dredged-complete": ".ai/plans/design-specs/harbor-dredged.md", "winter-judgment-no-cause": RESEARCH})
+    assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 0
+    assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
+    assert acted(monkeypatch, root, dd.log_entry, ENTRY) == 0
+    assert "The Winter Timetable" not in capsys.readouterr().out
+    assert dd.log_entries((root / DESIGN).read_text(encoding="utf-8"))[-1][0] == "adversarial-review"
+
+
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.reports
@@ -792,3 +810,64 @@ def test_audit_triage_leaving_out_its_runs_observations_is_reported(fixtures, wo
     before = held(root)
     assert acted(monkeypatch, root, dd.check_settled_report, AUDIT) == 1
     assert said in capsys.readouterr().out and held(root) == before
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: places-in-their-form]
+@pytest.mark.reports
+@pytest.mark.parametrize("action, heading", MET)
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-settled.md", "review-taken-up-and-settled-reading-a-section-the-guide-lacks")
+def test_settlement_citing_a_section_no_version_holds_is_reported(fixtures, work, monkeypatch, capsys, action, heading):
+    out = refused(work, fixtures, monkeypatch, capsys, action, heading, "review-taken-up-and-settled-reading-a-section-the-guide-lacks")
+    assert ("`docs/guide.md § The Winter Timetable` names a section that stands in no version its check could read: "
+            "The Winter Timetable") in out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: places-in-their-form]
+@pytest.mark.reads("design-script-ferry.md", "island-guide", "ferry-diagnosis")
+@pytest.mark.parametrize("place, said", [
+    (("docs/guide.md", "The Ferry", None), None),
+    (("docs/diagnosis.md", "Root Causes", "Root Cause: one-season-assumed"), None),
+    (("docs/timetable.md", None, None), "names a file that stands in no version its check could read: docs/timetable.md"),
+    (("docs/guide.md", "The Winter Timetable", None), "names a section that stands in no version its check could read: The Winter Timetable"),
+    # a part is a keyed instance's record or row, so words of the section's prose name none
+    (("docs/guide.md", "The Ferry", "Quay: north quay"), "names a part that stands in no version its check could read: Quay: north quay"),
+    # a part's key is matched whole, so a key that is a fragment of another names no part
+    (("docs/diagnosis.md", "Root Causes", "Root Cause: one-season"), "names a part that stands in no version its check could read: Root Cause: one-season"),
+    # a part is looked up within the section the place names, not in another holding the same key
+    (("docs/diagnosis.md", "Flaws", "Root Cause: one-season-assumed"),
+     "names a part that stands in no version its check could read: Root Cause: one-season-assumed"),
+], ids=["section", "part", "file-missing", "section-missing", "part-named-in-prose", "part-key-a-fragment", "part-in-another-section"])
+def test_place_resolves_where_its_file_its_section_and_its_part_stand(fixtures, work, place, said):
+    root = project(work, fixtures, {"island-guide": "docs/guide.md", "ferry-diagnosis": "docs/diagnosis.md"})
+    assert dd.unresolved_places(root, "", [(place, None)], {}) == ([] if said is None else ["%s %s" % (dd.cite(place), said)])
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: places-in-their-form]
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_place_the_last_commit_holds_resolves_once_removed(fixtures, work):
+    root = committed(project(work, fixtures, {"island-guide": "docs/guide.md"}))
+    (root / "docs/guide.md").unlink()
+    assert dd.unresolved_places(root, "", [(("docs/guide.md", "The Lighthouse", None), None)], {}) == []
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: places-in-their-form]
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.parametrize("commits, found", [({"reviewer-1-ferry": "searched"}, 0), ({}, 1)], ids=["at-its-search", "at-no-search"])
+def test_search_s_place_resolves_at_the_commit_it_names(fixtures, work, commits, found):
+    root = committed(project(work, fixtures, {"island-guide": "docs/guide.md"}))
+    searched = git(root, "rev-parse", "HEAD")
+    (root / "docs/guide.md").unlink()
+    git(root, "commit", "-q", "-a", "-m", "the guide removed")
+    given = {k: searched for k in commits}
+    assert len(dd.unresolved_places(root, "", [(("docs/guide.md", "The Ferry", None), "reviewer-1-ferry")], given)) == found
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: places-in-their-form]
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+def test_place_citing_a_step_s_draft_resolves_in_the_design(fixtures, work):
+    root = work / "project"
+    root.mkdir(parents=True, exist_ok=True)
+    place = (DESIGN, "Design Plan Steps", None)
+    assert dd.unresolved_places(root, fixtures["ferry-design-applying"], [(place, None)], {}) == []

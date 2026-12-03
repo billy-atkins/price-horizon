@@ -100,6 +100,8 @@ COMMITTED_OPERATIVE = "committed-operative-files"
 CURRENT_FIXTURE = "current-fixture-files"
 COMMITTED_FIXTURE = "committed-fixture-files"
 WORKING = "working-files"
+# the leaves of the tree of scopes the candidates and the reading units place a file by
+CORE_CANON, SKILLS = spec_text.CORE_CANON, spec_text.SKILLS
 TARGETS = (CURRENT_OPERATIVE, COMMITTED_OPERATIVE, CURRENT_FIXTURE, COMMITTED_FIXTURE, WORKING)
 # the kind of durable file each target of the durable files reads, and the targets reading them as a commit held them
 DURABLE_KIND = {CURRENT_OPERATIVE: spec_text.OPERATIVE, COMMITTED_OPERATIVE: spec_text.OPERATIVE,
@@ -109,7 +111,9 @@ OF_A_COMMIT = (COMMITTED_OPERATIVE, COMMITTED_FIXTURE)
 INDEX = {spec_text.OPERATIVE: "index.sqlite", spec_text.FIXTURE: "fixture-files-index.sqlite"}
 HELD = "working-files-held"   # a working file the index holds and the search in hand was not given, its content kept
 # @canon-spec specs/methodology/working-files/main.md § The Working Files
-WORKING_FILES = (".ai/plans", ".ai/follow-ups.md", ".ai/tmp")
+def working_files():
+    """-> the paths of the working files, as the tree of scopes reads them, a directory's without its closing slash."""
+    return tuple(w.rstrip("/") for w in spec_text.WORKING_FILE_PATHS)
 # where a place's lines stand, as a place says it
 STANDS = {reading.TABLE: "table", reading.HEADING: "heading", reading.FENCED: "fenced block"}
 # the form a snapshot code is written in, sixteen hexadecimal digits
@@ -1395,7 +1399,7 @@ def under(base, root):
 
 def listed(tree, root, kind=spec_text.OPERATIVE):
     """-> [path from the root] of every durable file of a kind a tree holds, the files as they stand or a commit's.
-    The operative files are the files of each kind the canon names for the scope, read from the scope's own listing,
+    The operative files are the files of each scope the canon's tree of scopes names, read from the scope's own listing,
     and the stack's code roots less the paths it excludes, no fixture file among them. The fixture files are the
     files of the tests' fixtures folder alone. Each file is told for its kind by where it stands
     (`spec_text.durable_kind`), so neither listing holds a file of the other."""
@@ -1442,7 +1446,8 @@ def rule_comparison_units(root, sources, changed=None):
 # @canon-spec specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Reading Units
 def skill_form_units(root, sources, files, full_run):
     """The registered skills, their governing declarations, and the sections that own check records."""
-    governed = {p for p in sources if p.startswith((".ai/skills/", spec_text.TESTS + "/"))}
+    tree = spec_text.scope_tree(root)
+    governed = {p for p in sources if SKILLS in tree.sub_scopes_of(p)}
     homes = {"specs/methodology/skills/registered-skills.md", "specs/methodology/skills/authoring-a-skill.md",
              "specs/methodology/design-workflow/order-of-a-designs-work.md", "specs/AGENTS.md"}
     governed.update(p for p in homes if (full_run or p in files) and (root / p).is_file())
@@ -1558,9 +1563,12 @@ def diagram_reading_units(root, sources):
     """A real diagram with its host and each source citation, excluding fenced examples in fixtures."""
     import record_types
     units = set()
+    tree = spec_text.scope_tree(root)
     for file in spec_text.md_files(root):
         path = file.relative_to(root).as_posix()
-        if not path.startswith("specs/") and not path.startswith(".ai/skills/"):
+        # the specifications' files and the skills', the tests' aside
+        named = tree.scope_naming(path)
+        if named is None or not (spec_text.SPECS in tree.above(named) and tree.is_leaf(named) or named == spec_text.SPECS):
             continue
         text = spec_text.read(file)
         blocks = [block for block in reading.blocks(text) if block.word == "mermaid"]
@@ -1750,16 +1758,18 @@ def style_and_agent_candidates(root):
     """-> list of (path, line, kind, context), for the Finished style and Agent agnostic audits.
     Places to read, never findings."""
     from spec_checks import (
-        FINISHED_STYLE_FILE, SCRIPT_SUFFIXES, SPECS_AGENTS, SPECS_ARCHITECTURE, SPECS_MAIN,
+        FINISHED_STYLE_FILE, SCRIPT_SUFFIXES, SPECS_AGENTS,
         STYLE_RULE_DIR, VENDOR_NAMES, application_paths, long_sentences, md_files, read, skill_dirs,
         strip_fences, style_phrases, test_scripts
     )
     out, style = [], style_phrases(root)
+    tree = spec_text.scope_tree(root)
+    named = lambda rel: tree.scope_naming(rel)  # noqa: E731
     if style is None:
         out.append((FINISHED_STYLE_FILE, 0, "missing table", "no table of a finished spec's phrases to read the specs against"))
     for f in md_files(root) if style else []:
         rel = f.relative_to(root).as_posix()
-        if not rel.startswith("specs/") or rel == SPECS_AGENTS or rel.startswith(STYLE_RULE_DIR):
+        if spec_text.SPECS not in tree.scopes_of(rel) or named(rel) == spec_text.CANON_SPECS or rel == SPECS_AGENTS or rel.startswith(STYLE_RULE_DIR):
             continue
         for n, line in enumerate(strip_fences(read(f)).split("\n"), 1):
             m = style.search(line)
@@ -1783,11 +1793,11 @@ def style_and_agent_candidates(root):
                 out.append((rel, n, "a line naming a vendor, model or tool", line[a:b].strip()))
     for f in md_files(root):
         rel = f.relative_to(root).as_posix()
-        if rel.startswith(".ai/skills/"):
+        if named(rel) == SKILLS:
             continue
         for n, s in long_sentences(read(f)):
             out.append((rel, n, "a long sentence of chained clauses, which may need a second read", s.strip()))
-        if rel in (SPECS_AGENTS, SPECS_MAIN, SPECS_ARCHITECTURE) or rel.startswith("specs/methodology/"):
+        if CORE_CANON in tree.sub_scopes_of(rel, spec_text.CANON_SPECS):
             for n, path in application_paths(read(f)):
                 out.append((rel, n, "a path into the application specs, which may be an example from inside the house", path))
     return out
@@ -2021,8 +2031,8 @@ class Search:
             if not self.paths:
                 raise ValueError(f"a search of `{WORKING}` answers over the paths it is given and is given none: name them with --paths")
             for p in self.paths:
-                if not any(p == w or p.startswith(w + "/") for w in WORKING_FILES):
-                    raise ValueError(f"`{p}` is no working file: a search of `{WORKING}` covers paths under " + ", ".join(f"`{w}`" for w in WORKING_FILES) + " alone")
+                if not spec_text.is_working_file(p):
+                    raise ValueError(f"`{p}` is no working file: a search of `{WORKING}` covers paths under " + ", ".join(f"`{w}`" for w in working_files()) + " alone")
         if target in OF_A_COMMIT:
             # asked before anything is read or written, so a search that cannot be answered leaves nothing behind
             self.commit, self.tree = committed_tree(self.root, commit)
@@ -3111,10 +3121,34 @@ def _started_of(handle):
     k, code = _kernel(), wintypes.DWORD()
     if not k.GetExitCodeProcess(handle, ctypes.byref(code)) or code.value != STILL_ACTIVE:
         return None
+    return _creation_of(handle)
+
+
+def _creation_of(handle):
+    """Windows: -> when the process a handle opens started, whether or not it still runs, or None."""
+    import ctypes
+    from ctypes import wintypes
     times = [wintypes.FILETIME() for _ in range(4)]
-    if not k.GetProcessTimes(handle, *(ctypes.byref(t) for t in times)):
+    if not _kernel().GetProcessTimes(handle, *(ctypes.byref(t) for t in times)):
         return None
     return str(times[0].dwHighDateTime << 32 | times[0].dwLowDateTime)
+
+
+def released(pid, started, seconds=10):
+    """-> whether the process recorded by its id and when it started has let go of every file it held, waiting up to
+    `seconds` for it. Windows sets a process's exit code before it closes the process's files, so a process
+    `process_started` finds no longer alive may still hold them until the system signals its end, which this waits
+    for; elsewhere a process no longer alive holds none."""
+    if os.name != "nt" or not started:
+        return True
+    k = _kernel()
+    handle = k.OpenProcess(QUERY | SYNCHRONIZE, False, int(pid))
+    if not handle:
+        return True
+    try:
+        return _creation_of(handle) != started or k.WaitForSingleObject(handle, int(seconds * 1000)) == 0
+    finally:
+        k.CloseHandle(handle)
 
 
 def process_started(pid):
@@ -3697,7 +3731,7 @@ def launch(root, owner=None, began_with=None):
 
 def dispose(root, project=None):
     """Dispose of the process serving the project in `root` -> whether one was up. It DELETEs the process's resource,
-    which has it stand down, and waits for it to end. Where anything but its own process's answer is had at its
+    which has it stand down, and waits for it to end and let go of every file it held, its watcher's too. Where anything but its own process's answer is had at its
     address, or the search it ran has not finished STAND after the DELETE, it ends the process outright, by what its
     folder records, marking the search its run record names as `mark_run` has it. `project` is the project's own
     folder where a test names the one it wrote; a dispose reads the serving folder of `root` either way."""
@@ -3725,6 +3759,8 @@ def dispose(root, project=None):
         _end_recorded(folder, address, disposed=True)
     if not _wait_gone(address.get("watcher"), address.get("watcher_started"), 5):
         end_outright(address.get("watcher"), address.get("watcher_started"))
+    released(pid, started)
+    released(address.get("watcher"), address.get("watcher_started"))
     return True
 
 

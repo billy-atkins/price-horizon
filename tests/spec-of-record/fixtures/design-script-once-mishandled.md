@@ -10,7 +10,7 @@
       **Version:** 1.0.1 \
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On:** quay-rebuilt \
       **Validated:** none
@@ -111,7 +111,7 @@
       **Version:** 1.0.1 \
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** tide-tables-printed \
       **Validated:** none
@@ -214,7 +214,7 @@
       **Version:** 1.0.1 \
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** harbor-dredged \
       **Validated:** none
@@ -317,10 +317,10 @@
       **Version:** 1.0.1 \
       **Status:** complete \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:b6c36a1984dfbdb8
+      **Validated:** 2026-01-01T00:00:00Z sha256:6ca24c1a55585b16
 
       ## The Problem
 

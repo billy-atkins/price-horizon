@@ -5,11 +5,12 @@ each Place against its step's What, each Draft of text by the construct checks o
 citations it makes, and each Draft of code by its spec annotations, before the apply, drawing only on the document, the
 reports of the handed-off judgments its log names that read_entries gives, the canon's declarations of its form and,
 for a Draft, the specs as they stand, and stamps a design that passes; and the builder's tools, which
-append a design's log entries, check a design's own names and free it of each finished or gone design it names, check the headings a proposal cites, the places its steps' What names against its Kind and the constructs a
+append a design's log entries, check a design's own names and free it of each finished or gone design it names, check the headings a proposal cites, the places its steps' What names against its Scope and the constructs a
 file in scope states, through the same checks, for its self-review at the apply, show and check the wording a design
 retires, list the files changed outside
 the steps' bound, check the work against the specs' and the code's script checks in spec_checks and code_checks, check
-the workstack, show a design's header and goals, show a validation, list the parts of a design naming one of its
+the workstack, show a design's header and goals, show a design's audit choice and refuse a settled one leaving out a
+required sub-scope, show a validation, list the parts of a design naming one of its
 parts, write citations' links, run the tests of each script a set of changed files holds a file of, with the
 design script's own comparison of the designs a change reads differently, and show what a
 Refactor and Refine cycle changed. A check's entry is appended only once its report, in the design's folder, holds the
@@ -47,24 +48,26 @@ import constructs
 import layout
 import reading
 import record_types
+import spec_text
 from spec_text import OWNED_CHECK_TABLES, section_at_level, REGISTRY, canon_texts, lineages, parse_citation, md_files, read, registry, scope_paths, sections, skill_dirs, spec_texts
 from spec_text import NO_WINDOW, background_worker, CommitTree, fixtures_of, indexed, strip_fences, tracked
 from spec_text import FIXTURE, FIXTURES, TESTS as TEST_FOLDER, OPERATIVE, durable_kind
+from spec_text import APPLICATION_SPECS, CANON_SPECS, CODE, DOCUMENTATION, FIXTURE_FILES, OTHER, WORKING_FILES, run_sub_scopes, scope_tree
 from spec_text import resolve as resolve_citation
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Kinds of Change
-KINDS = ("canon-specs", "application-specs", "code", "documentation", "other")
-KIND_LIST = ", ".join(KINDS[:-1]) + " or " + KINDS[-1]
-# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
-# the Sub-scopes of the Sub-scopes table, the one copy the audit's script and the log's check both read
-SUB_SCOPES = ("core-canon", "skills", "application-specs", "documentation", "other")
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Scope a Design Declares
+# the table of the scopes a design may declare, read from the canon beside the script, and the scopes any design's
+# steps may name beside its own Scope's bound
+DECLARED_HOME = ("specs/methodology/working-files/main.md", "A Design Document § The Scope a Design Declares")
+ANY_DESIGN_NAMES = (DOCUMENTATION, OTHER)
 # @canon-spec specs/methodology/working-files/main.md § A Design Document
 PLANS =".ai/plans/design-specs"  # set by the entry script calling main
 # @canon-spec specs/methodology/working-files/main.md § A Design Document
-CODE_PLANS = "implement-specs"  # the plans folder of the designs changing code, whose kind is code
+CODE_PLANS = "implement-specs"  # the plans folder of the designs changing code, whose Scope is code
 # @canon-spec specs/methodology/working-files/main.md § A Design Document
-FIELDS = ("Name", "Version", "Status", "Source", "Kind", "Spawned By", "Depends On Designs", "Validated")
+FIELDS = ("Name", "Version", "Status", "Source", "Scope", "Spawned By", "Depends On Designs", "Validated")
+DESIGN_SCOPE = "Scope"  # the header's field declaring the design's Scope
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Design's Version
 # a design holding no version is read as 0.1.0, the version's default, left out
 UNVERSIONED = tuple(f for f in FIELDS if f != "Version")
@@ -107,7 +110,7 @@ FRAME = ("Scope", "Assessed Areas", "Approach", "Frame Outcomes")
 AREAS, OUTCOMES = "Assessed Areas", "Frame Outcomes"
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § Approach Principle
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § Scope Case
-# the Scope's cases and the Approach's principles, each by its frame part, its field, its label and its own type's
+# the frame's Scope's cases and the Approach's principles, each by its frame part, its field, its label and its own type's
 # Plural Name
 FRAME_RECORDS = (("Scope", "Cases", "a case", "Scope Cases"), ("Approach", "Principles", "a principle", "Approach Principles"))
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § Frame Part
@@ -868,7 +871,7 @@ def not_stated(body):
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § What the Design Script Checks
 def scope_holding_sub_scopes_alone(b):
-    """-> whether a Scope written before research searched every operative file reads `Not yet stated.` with its
+    """-> whether a frame's Scope written before research searched every operative file reads `Not yet stated.` with its
     Search Sub-scopes field alone after it, which is read as not yet stated."""
     rest = b[len(NOT_YET_STATED):].strip() if b.startswith(NOT_YET_STATED + "\n") else ""
     keys = re.findall(r"^\*\*([^*]+):\*\*", rest, re.M)
@@ -1231,7 +1234,7 @@ def draft_record_problems(name, field):
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § Frame Part
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § Scope Case
 def check_frame_records(plural, body, field="Records", label=None):
-    """-> problems with the frame's Assessed Areas or Frame Outcomes, or with the Scope's Cases or the Approach's
+    """-> problems with the frame's Assessed Areas or Frame Outcomes, or with the Cases of the frame's Scope or the Approach's
     Principles, each read by field against its own kind's type, its base's fields first, under its label: `Not yet
     stated.`, or the field and each record its type's fields in order, an Assessed Area's Area one place used once, its
     Impact a list of the members of Read Assessment Impacts other than `none` and its Assessment one place; each Frame
@@ -1457,9 +1460,11 @@ SUB_SCOPE_FIELDS = ("Settled Sub-scopes",)
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
 def sub_scope_problems(an, kind, field, value):
-    """-> problems with a field holding sub-scopes: each of its semicolon-separated items a Sub-scope, taken one at a time."""
-    return ["%s %s entry's %s names %s, not one of %s" % (an, kind, field, item or "nothing", ", ".join(SUB_SCOPES))
-            for item in (s.strip() for s in value.split(";")) if item not in SUB_SCOPES]
+    """-> problems with a field holding sub-scopes: each of its semicolon-separated items a sub-scope a run of the specs
+    audit is given, taken one at a time."""
+    given = run_sub_scopes()
+    return ["%s %s entry's %s names %s, not one of %s" % (an, kind, field, item or "nothing", ", ".join(given))
+            for item in (s.strip() for s in value.split(";")) if item not in given]
 
 
 def entry_problems(kind, fields, values, counts, kinds, logged=False):
@@ -1579,7 +1584,7 @@ def reliance_problems(scope, depends_on, own):
     relied = [str(record_types.value_of(values_of(it)["Design"])).strip().strip("`") for it in items if "Design" in values_of(it)]
     held = named(rename(depends_on, own, own))
     missing = [d for d in dict.fromkeys(named(rename("; ".join(relied), own, own))) if d not in held]
-    return ["its Scope holds a Reliances field, which its form does not take: a design names the designs it depends on in "
+    return ["its frame's Scope holds a Reliances field, which its form does not take: a design names the designs it depends on in "
             "its Depends On Designs alone" + ("; its Reliances name %s, which its Depends On Designs does not"
                                               % "; ".join(missing) if missing else "")]
 
@@ -1590,8 +1595,9 @@ def header_problems(design, fields, text):
     """-> problems with the header of the design at this path, its fields [(key, value)] as read_design gives them and
     text its text, each naming the field it is a problem of: a field its form does not take, one it requires left
     out, or its fields out of their order; a Version that is no version, is written at its default or is not the one
-    the design's log gives; a Name that is empty, no slug or not its file's name; a Status that is no state; a Kind
-    that is no kind, or not the one its plans folder sets; and a Validated that is neither
+    the design's log gives; a Name that is empty, no slug or not its file's name; a Status that is no state; a Scope
+    that is no scope a design may declare, or code where its plans folder does not set it or not code where it does;
+    and a Validated that is neither
     none nor a stamp, or not the stamp its Status asks."""
     problems, keys, values = [], [k for k, _ in fields], dict(fields)
     # each field the form does not take is reported by this one rule, whatever the design's Status
@@ -1614,12 +1620,13 @@ def header_problems(design, fields, text):
         problems.append("Name is not its file name without .md: " + values["Name"])
     if values.get("Status", "") not in STATES:
         problems.append("Status is not a state: " + values.get("Status", ""))
-    if values.get("Kind", "") not in KINDS:
-        problems.append("Kind is not %s: %s" % (KIND_LIST, values.get("Kind", "")))
+    declared = declared_scopes()
+    if values.get(DESIGN_SCOPE, "") not in declared:
+        problems.append("Scope is not %s: %s" % (scope_list(declared), values.get(DESIGN_SCOPE, "")))
     # @canon-spec specs/methodology/working-files/main.md § A Design Document § A Design Changing Code
-    # the folder sets the kind
-    if values.get("Kind") and (values["Kind"] == "code") != (design.resolve().parent.name == CODE_PLANS):
-        problems.append("Kind is code for a design under .ai/plans/%s/ and for no other: %s" % (CODE_PLANS, values["Kind"]))
+    # the folder sets whether the Scope is code
+    if values.get(DESIGN_SCOPE) and (values[DESIGN_SCOPE] == CODE) != (design.resolve().parent.name == CODE_PLANS):
+        problems.append("Scope is code for a design under .ai/plans/%s/ and for no other: %s" % (CODE_PLANS, values[DESIGN_SCOPE]))
     # @canon-spec specs/methodology/working-files/main.md § A Design Document § A Form the Methodology Is Still Adding
     # no design is validated by hand
     validated = values.get("Validated", "")
@@ -1641,7 +1648,7 @@ def sections_owed(sections, values):
     abandoned, and the Impact on the Application Specs a canon design's alone."""
     return [s for s in SECTIONS
             if (s in sections or (s not in OPTIONAL and (s not in UNTIL_FINISHED or values.get("Status") not in FINISHED)))
-            and (s != IMPACT or values.get("Kind") == "canon-specs")]
+            and (s != IMPACT or values.get(DESIGN_SCOPE) == CANON_SPECS)]
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document
@@ -1692,7 +1699,7 @@ def check_form(design):
     problems += check_retired(section(text, RETIRED)) if section(text, RETIRED) is not None else []
     want = sections_owed(sections, values)
     if sections != want:
-        problems.append(constructs.block_refusal("the design", sections, [s for s in SECTIONS if s != IMPACT or values.get("Kind") == "canon-specs"],
+        problems.append(constructs.block_refusal("the design", sections, [s for s in SECTIONS if s != IMPACT or values.get(DESIGN_SCOPE) == CANON_SPECS],
                                                  want, noun="section", owner="its form"))
     frame = frame_parts(text)
     heads = [title for title, _ in level_three(section(text, "The Design Frame") or "")]
@@ -1934,7 +1941,7 @@ def heading_findings(files, spans):
         for n in range(first, last + 1):
             for _, held in reading.spans(lines[n]):
                 c = reading.parse_citation(held)
-                if c is None or not c.lineage:
+                if c is None or not c.lineage or (c.file and not c.file.endswith(".md")):
                     continue
                 cited = (c.file or path).lstrip("/")
                 body = held_text(cited, files)
@@ -2013,56 +2020,66 @@ def draft_problems(design, text, root):
     return problems
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Kinds of Change
-def kind_of(path, skills):
-    """-> the kind a design must be of to change a file: canon-specs, application-specs, or None for any other file;
-    skills, the registered skills' directories and lib. The tests' folder lies within canon-specs whole, its
-    fixture files among it, so a design changing the canon changes a test and the fixture files it reads together. What
-    kind of file a path is, for a reading made by kind, is `file_kind`'s to answer."""
-    if path in ("specs/AGENTS.md", "specs/main.md", "specs/architecture.md") or path.startswith("specs/methodology/"):
-        return "canon-specs"
-    if any(path.startswith(".ai/skills/" + n + "/") for n in skills):
-        return "canon-specs"
-    if path == TEST_FOLDER or path.startswith(TEST_FOLDER + "/"):
-        return "canon-specs"
-    if path.startswith("specs/application/"):
-        return "application-specs"
-    return None
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Scope a Design Declares
+def declared_scopes():
+    """-> the scopes a design may declare, each Scope the table of its home gives, in its order, read from the canon
+    beside the script."""
+    body = section_at_level(canon_texts().get(DECLARED_HOME[0], ""), DECLARED_HOME[1].split(" § ")[-1], 3) or ""
+    table = re.search(r"^\| *Scope *\|[^\n]*\n\|[-| ]+\|\n((?:\|[^\n]*\n?)+)", body, re.M)
+    return re.findall(r"^\|\s*`([^`]+)`", table.group(1), re.M) if table else []
 
 
-# @canon-spec specs/methodology/working-files/main.md § The Working Files
-WORKING_FILES = (".ai/plans/", ".ai/follow-ups.md", ".ai/tmp/")  # a working file is of no kind of change
+def scope_list(scopes):
+    return ", ".join(scopes[:-1]) + " or " + scopes[-1] if len(scopes) > 1 else "".join(scopes) or "a scope the canon gives"
+
+
+def design_scope_of(design_text):
+    """-> the Scope a design's header declares, or None where it declares none."""
+    m = re.search(r"^\*\*%s:\*\*\s*(\S+)" % DESIGN_SCOPE, design_text.split("\n## ", 1)[0], re.M)
+    return m.group(1).strip("`") if m else None
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Scope a Design Declares
+def within_bound(tree, path, scope):
+    """Whether a path a design's step names lies within the bound of the design's Scope, read from the Scope alone: a
+    file of the Scope, or one a scope above it names, an overview of `specs` for a design of either kind of specs;
+    a file of `documentation` or `other`, or a file outside the scope, which any design may name; or code, whose
+    annotation lines alone a design of another Scope may edit."""
+    named = tree.scope_naming(path)
+    if named is None:
+        return True
+    lies_in = tree.above(named)
+    return scope in lies_in or named in tree.above(scope) or bool(set(lies_in) & set(ANY_DESIGN_NAMES + (CODE,)))
 
 
 def is_working_file(path):
-    path = path.removeprefix("./")
-    return any(path == w.rstrip("/") or path.startswith(w) for w in WORKING_FILES)
+    return spec_text.is_working_file(path)
 
 
-def check_kind(design, root):
-    """-> (1, [(file name, problem)]) where a place one design document's steps' What names strays from its Kind: each
-    standing file holding a place a step's What names, and each directory a step's What names as created under."""
+def check_scope(design, root):
+    """-> (1, [(file name, problem)]) where a place one design document's steps' What names lies outside the bound of
+    its Scope: each standing file holding a place a step's What names, and each directory a step's What names as
+    created under, each read against the design's Scope alone."""
     if not registry(root)[0]:
-        return 0, [(REGISTRY, "no registered skills read, so a skill's files cannot be classified")]
-    skills = skill_dirs(root)
+        return 0, [(REGISTRY, "no registered skills read, so a skill's files cannot be placed")]
+    tree, declared = scope_tree(root), declared_scopes()
     problems, designs = [], [read_design(design)]
     for title, fields, _, _ in designs:
         fields = dict(fields)
-        value = fields.get("Kind")
+        value = fields.get(DESIGN_SCOPE)
         if not value:
-            problems.append((title, "no Kind field"))
+            problems.append((title, "no Scope field"))
             continue
-        if value not in KINDS:
-            problems.append((title, "Kind is not %s: %s" % (KIND_LIST, value)))
+        if value not in declared:
+            problems.append((title, "Scope is not %s: %s" % (scope_list(declared), value)))
             continue
         for path in sorted(step_places(read_design(design)[3])):
             if is_working_file(path):
                 problems.append((title, "a step's What names a working file, which no design changes: " + path))
                 continue
-            k = kind_of(path, skills)
-            if k and k != value:
-                article = lambda w: ("an " if w[0] in "aeiou" else "a ") + w
-                problems.append((title, "a step's What names %s file in %s design: %s" % (article(k), article(value), path)))
+            if not within_bound(tree, path, value):
+                problems.append((title, "a step's What names a file of %s, outside the bound of a design whose Scope is %s: %s"
+                                 % (tree.scope_naming(path), value, path)))
     return len(designs), problems
 
 
@@ -2837,9 +2854,12 @@ def check_design_form(value):
     return 2 if design is None else report("check-design-form " + design.stem, check_form(design)[1])
 
 
-def check_kind_of_steps(value):
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Scope a Design Declares
+def check_scope_of_steps(value):
+    """--check-scope DESIGN: the places the design's steps' What names against the bound of its Scope; -> 1 where one
+    lies outside it, 0 where none does, 2 where the design is not found."""
     design = design_file(value)
-    return 2 if design is None else report("check-kind " + design.stem, check_kind(design, Path.cwd())[1])
+    return 2 if design is None else report("check-scope " + design.stem, check_scope(design, Path.cwd())[1])
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document
@@ -2869,7 +2889,7 @@ def check_design(value):
 def plan_parts(text):
     """-> the design's parts in the order the canon gives a change to them, as [(label, kind, Name, [0-based
     lines])]: its goals; its frame, each case of its
-    Scope then the rest of the Scope, its Assessed Areas, each principle of its Approach, then its Frame Outcomes; then
+    frame's Scope then the rest of that Scope, its Assessed Areas, each principle of its Approach, then its Frame Outcomes; then
     its steps in their Depends On Steps order, each followed by its Objectives."""
     lines, found, out = text.split("\n"), sections(text), []
 
@@ -3538,14 +3558,18 @@ def log_entry(value):
         reasons = fact_values("entry reason")
         if dict(fields).get("Reason") not in reasons:
             problems.append("an entered entry's Reason is not one of %s: %s" % (", ".join(reasons), dict(fields).get("Reason")))
-    # the Settled Sub-scopes keep each sub-scope holding a file the design changed, read as the entry is appended,
-    # since the changes then stand no longer once the design commits
+    # the Settled Sub-scopes keep each of the design's sub-scopes, and so does the scope the evidence of the audit's
+    # run records, read as the entry is appended, since the changes then stand no longer once the design commits
     # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
     settled = dict(fields).get("Settled Sub-scopes")
     if settled and not problems:
-        dropped = sorted(changed_sub_scopes(repo_root(), text) - {s.strip() for s in settled.split(";")})
-        problems += ["the %s entry's Settled Sub-scopes drop %s, each holding a file the design changed"
+        required = required_sub_scopes(repo_root(), text)
+        dropped = left_out(required, settled_list(settled))
+        problems += ["the %s entry's Settled Sub-scopes drop %s, each one of the design's sub-scopes, which its audit requires"
                      % (kind, ", ".join(dropped))] if dropped else []
+        unrun = run_scope_left_out(repo_root(), design, count, required) if kind == "audit-specs" and not dropped else []
+        problems += ["the %s entry's run leaves out %s, each one of the design's sub-scopes, by the scope its evidence "
+                     "records, so the run is made again over them" % (kind, ", ".join(unrun))] if unrun else []
     if problems:
         return report("log-entry, not logged", [(design.stem, p) for p in problems])
     # the version after this entry raises it, written to the header, and stamped on the entry, a check's at the
@@ -3672,8 +3696,8 @@ CARRIED = "carried finding"
 DIAGNOSIS_ANSWERED = "diagnosis answered"
 # the check the first self-review of a major version requires, for each place the design's Problem cites
 PROBLEM_RE_EVALUATION = "problem re-evaluation"
-# the check every self-review over applied work of a design of these Kinds requires
-CONSTRUCT_CHOICE, SPEC_KINDS = "construct choice", ("canon-specs", "application-specs")
+# the check every self-review over applied work of a design of these Scopes requires
+CONSTRUCT_CHOICE, SPEC_SCOPES = "construct choice", (CANON_SPECS, APPLICATION_SPECS)
 SCRIPTS = (".py", ".ps1", ".sh")
 
 
@@ -3888,6 +3912,106 @@ def places_problems(rep, types, taken_up=frozenset()):
             if f["key"] in PLACE_FIELDS.get(part, ()):
                 check(f["line"], "the %s part" % part, part, f["key"], record_types.value_of(f))
     return [(FORM_RULE, p) for p in out]
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § A Value Holding Places
+def report_places(rep, taken_up=frozenset()):
+    """-> [(place, the key of the Search holding it or None)]: each place a report's values holding places cite, in
+    every part, a value standing at a line taken_up gives passed over."""
+    out = []
+
+    def walk(plural, recs, search=None):
+        for rec in recs:
+            key_of = next((str(v).strip().strip("`") for k, v, _ in rec if k == "Search"), None) if plural == "Searches" else search
+            for key, value, line in rec:
+                if key is None:
+                    continue
+                if isinstance(value, list):
+                    held = report_types().get(plural, {}).get("holds", {}).get(key)
+                    if held:
+                        walk(held[0], value, key_of)
+                elif key in PLACE_FIELDS.get(plural, ()) and line not in taken_up:
+                    out.extend((p, key_of) for p in place_list(value))
+    for plural, recs in rep["raw"].items():
+        walk(plural, recs)
+    for part, fields in rep["blocks"].items():
+        for f in fields:
+            if f["key"] in PLACE_FIELDS.get(part, ()) and f["line"] not in taken_up:
+                out.extend((p, None) for p in place_list(record_types.value_of(f)))
+    return out
+
+
+def search_commits(rep):
+    """-> {a Search's key: the commit it names}, for each Search of a report naming one."""
+    return {s.get("Search", "").strip().strip("`"): search_target(s)[1] for s in rep["records"]["Searches"]
+            if search_target(s)[1]}
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § A Value Holding Places
+def unresolved_places(root, design_text, places, search_commits):
+    """Each place of a report's values holding places that resolves in no version its check could read: its
+    file, then the section its lineage names, then the part its key names within that section, looked up in the files as they
+    stand at root, as the last commit held them and, for a Search's places, as the commit search_commits
+    gives that Search; a place citing a step's Draft is looked up in design_text. A part of a design document is
+    not looked up, since no version a check read of a design, a working file, is kept for a script to read once a
+    steer has changed it. Returns a problem line for each such place, naming the first of its file, section or part
+    that is missing. The actions handing
+    back, taking up, checking and stamping a report call it for the parts they read, and none calls it for
+    a report cut short."""
+    root, trees, out, seen = Path(root), {}, [], set()
+
+    def tree(commit):
+        if commit not in trees:
+            try:
+                trees[commit] = spec_text.CommitTree(root, commit)
+            except (OSError, subprocess.CalledProcessError, ValueError, UnicodeDecodeError):
+                trees[commit] = None
+        return trees[commit]
+
+    def a_design(path):
+        return path.endswith(".md") and is_working_file(path) and "/plans/" in "/" + path
+
+    def texts(path, search):
+        # the file's text in each version its check could read, the design document's own text among them
+        held = [design_text] if a_design(path) else []
+        for base in [root] + [t for t in (tree("HEAD"), tree(search_commits[search]) if search in search_commits else None) if t]:
+            try:
+                node = base / path
+                if node.is_file():
+                    held.append(node.read_text(encoding="utf-8").replace("\r\n", "\n"))
+                elif node.is_dir():
+                    held.append(None)
+            except (OSError, subprocess.CalledProcessError, UnicodeDecodeError):
+                continue
+        return held
+
+    for place, search in places:
+        if (place, search) in seen:
+            continue
+        seen.add((place, search))
+        path, lineage, selector = place
+        held = texts(path, search)
+        if not held:
+            out.append("%s names a file that stands in no version its check could read: %s" % (cite(place), path))
+            continue
+        files = [t for t in held if t is not None]
+        if lineage and not any(lineage in spec_text.lineages(t) for t in files):
+            out.append("%s names a section that stands in no version its check could read: %s" % (cite(place), lineage))
+            continue
+        key = "; ".join(reading.squeeze(p) for p in selector.split(";")) if selector else ""
+        if key and not a_design(path) and not any(holds_part(t, lineage, key) for t in files):
+            out.append("%s names a part that stands in no version its check could read: %s" % (cite(place), selector))
+    return out
+
+
+def holds_part(text, lineage, key):
+    """-> whether a file's text holds the keyed part a key names within the section a lineage names, or within any
+    section where the lineage is empty: a record or a table's row whose key, as a citation of the part writes it,
+    equals the key, read as the search lists a file's keyed parts."""
+    import search
+    rows = search.markdown_lines(text)
+    return any(k == key and (not lineage or title == lineage)
+               for title, k, _, _ in search.markdown_parts([r[0] for r in rows], [r[1] for r in rows], search.markdown_headings(rows)))
 
 
 def settled_findings(settlement):
@@ -4788,41 +4912,6 @@ def line_places(path, text, steps=None):
     return lambda n: (path, "Design Plan Steps", "Name: " + steps[n]) if n in steps else (path, holding.get(n), None)
 
 
-# @canon-spec specs/methodology/checks.md § Check
-# the value a check's Reads and an audit's Kind name the fixture files by
-FIXTURE_FILES = "fixture-files"
-
-
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Kinds of Change
-def file_kind(path, skills, code):
-    """-> the kind of file a path is, for each reading made by kind: a kind of change, for an operative file of it; the
-    fixture files, for a file under the tests' fixtures folder; or None for a working file. code, the code roots
-    and the paths excluded from them."""
-    if is_working_file(path):
-        return None
-    if durable_kind(path) == FIXTURE:
-        return FIXTURE_FILES
-    roots, excluded = code
-    inside = lambda p, dirs: any(p == d or p.startswith(d + "/") for d in dirs)
-    if inside(path, roots) and not inside(path, excluded):
-        return "code"
-    if path == "README.md" or path.startswith("docs/"):
-        return "documentation"
-    return kind_of(path, skills) or "other"
-
-
-# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
-# the Files of the Sub-scopes table, each sub-scope's files by the kinds it holds, the one copy the audit's script and the
-# log's check both read
-def sub_scope_of(path, kind):
-    """-> the sub-scope a file of the kind file_kind gives it lies in, or None for code and the working files."""
-    if kind == FIXTURE_FILES:
-        return "skills"
-    if kind == "canon-specs":
-        return "skills" if path.startswith((".ai/skills/", TEST_FOLDER + "/")) else "core-canon"
-    return kind if kind in SUB_SCOPES else None
-
-
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § Applying and Committing
 def design_changes(root, design_text):
     """-> the paths of a design's changes, read the one way: with version control, the files changed against the last
@@ -4848,18 +4937,153 @@ def declared_design_changes(design_text):
     return {p.rstrip("/") for p in paths if p}
 
 
-def changed_kinds(root, design_text):
-    """-> each file kind file_kind gives the design's changes, with the sub-scope each lies in."""
-    import code_checks
-    skills, code = skill_dirs(root), code_checks.code_roots(root) or ([], [])
-    kinds = {(p, file_kind(p, skills, code)) for p in design_changes(root, design_text)}
-    return {k for _, k in kinds if k}, {s for s in (sub_scope_of(p, k) for p, k in kinds) if s}
+def apply_begun(design_text):
+    """Whether a design's apply has begun: its log holds an `apply` entry, or its Status is applying or complete."""
+    status = re.search(r"^\*\*Status:\*\*\s*(\S+)", design_text, re.M)
+    return any(k == "apply" for k, _, _ in log_entries(design_text)) or bool(status and status.group(1) in ("applying", "complete"))
+
+
+# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit
+def design_files(root, design_text):
+    """-> the files a design's sub-scopes are read from: each file or directory its steps' What names and, once its
+    apply has begun, each file its apply changed, read as design_changes reads them; the working files aside, which no
+    design changes."""
+    files = {p.rstrip("/") for p in step_places(design_text) if p.rstrip("/")}
+    if apply_begun(design_text):
+        files |= design_changes(root, design_text)
+    return sorted(p for p in files if not is_working_file(p))
+
+
+# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit
+def design_sub_scopes(root, design_text, tree=None):
+    """-> {sub-scope: [file]}: the design's sub-scopes, each with the files of the design's lying in it, as the tree
+    of scopes places each file for a design's change under the design's Scope, a served file in the sub-scopes it
+    serves alone and a file no scope names in `other`."""
+    tree = tree or scope_tree(root)
+    scope, out = design_scope_of(design_text), {}
+    for path in design_files(root, design_text):
+        for s in tree.sub_scopes_of(path, scope or OTHER):
+            out.setdefault(s, []).append(path)
+    return {s: out[s] for s in tree.leaves() if s in out}
+
+
+def settled_list(value):
+    """-> the sub-scopes a value settles, its semicolon-separated items, or each given alone."""
+    items = value if isinstance(value, (list, tuple, set)) else str(value or "").split(";")
+    return [s.strip().strip("`") for s in items if s.strip().strip("`")]
+
+
+def left_out(required, settled):
+    """-> each required sub-scope the settled ones leave out, in the required order."""
+    return [s for s in required if s not in set(settled)]
+
+
+# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit
+# the home of the table deciding a design's default audit, and the title of its section
+AUDIT_CHOICE_HOME = ("specs/methodology/design-workflow/designs-reviews.md", "The Sub-scopes of a Design's Audit")
+
+
+# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit
+def audit_choice_table():
+    """-> (the Decision Table's fields, rows, conditions, outcome column, {condition: the leaf it asks of}) deciding a
+    design's default audit, read from the canon beside the script, or None where it holds none."""
+    import constructs
+    body = section_at_level(canon_texts().get(AUDIT_CHOICE_HOME[0], ""), AUDIT_CHOICE_HOME[1], 4) or ""
+    asks = {q.strip(): leaf for q, leaf in re.findall(r"^- \*\*([^*]+?)\*\*\s*Whether `([^`]+)` names", body, re.M)}
+    for _, name, fields, tables, _ in constructs.declarations(spec_text.strip_fences(body), spec_text.sections(body)):
+        if name != "Decision Table" or not tables:
+            continue
+        values = dict((k, v) for _, k, v in fields)
+        conditions = [c.strip() for c in values.get("Conditions", "").split(",") if c.strip()]
+        header = tables[0]["header"]
+        outcome = next((c for c in header if c not in conditions), None)
+        rows = [dict(zip(header, cells)) for _, cells in tables[0]["rows"] if len(cells) == len(header)]
+        return values, rows, conditions, outcome, asks
+    return None
+
+
+# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit
+def audit_choice(root, design_text):
+    """-> ({sub-scope: count of the design's files in it}, the required sub-scopes, the default): the design's
+    sub-scopes read once, the default the sub-scopes of each row of the canon's table the design's files a leaf names
+    match, with each sub-scope a served file of the design's lies in; `code`, the code audit's, aside."""
+    import constructs
+    tree = scope_tree(root)
+    held = design_sub_scopes(root, design_text, tree)
+    given_to_run = run_sub_scopes()
+    required = [s for s in held if s in given_to_run]
+    named = {tree.scope_naming(p) for files in held.values() for p in files}
+    served = {s for files in held.values() for p in files if tree.scope_naming(p) and not tree.is_leaf(tree.scope_naming(p))
+              for s in tree.sub_scopes_of(p, design_scope_of(design_text) or OTHER)}
+    default = set(served)
+    table = audit_choice_table()
+    if table:
+        values, rows, conditions, outcome, asks = table
+        given = {c: (asks.get(c) in named or (asks.get(c) == OTHER and None in named)) for c in conditions}
+        hits = constructs.evaluate(values, rows, conditions, [outcome], given) or []
+        cells = [hit[outcome] if isinstance(hit, dict) else " ".join(map(str, hit)) for hit in hits]
+        default |= {s for cell in cells for s in re.findall(r"`([^`]+)`", str(cell))}
+    default |= set(required)
+    order = tree.leaves()
+    return ({s: len(held[s]) for s in order if s in held and s in given_to_run}, required,
+            [s for s in order if s in default and s in given_to_run])
+
+
+# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles
+def choice_options(required, default):
+    """-> the lettered options of an audit's choice, each (letter, text): A the default, B Required only and each
+    further letter one more of the default's sub-scopes beyond the required ones alone; A Required only where the
+    default holds none beyond them."""
+    extra = [s for s in default if s not in required]
+    if not extra:
+        return [("A", "Required only (Default)")]
+    options = [("A", "Required + %s (Default)" % ", ".join(extra)), ("B", "Required only")]
+    if len(extra) > 1:
+        options += [(chr(ord("C") + i), "Required + " + s) for i, s in enumerate(extra)]
+    return options
+
+
+# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles
+def show_audit_choice(value, settled=()):
+    """--show-audit-choice DESIGN [SUB-SCOPE ...]: reads the design's sub-scopes once, from the files its steps'
+    What names and, once its apply has begun, the files its apply changed, each placed by the tree's reader
+    for the design's Scope. With no sub-scope given, prints the choice in the canon's form: Changed, each
+    sub-scope holding such a file with its count of files; Required; and the lettered Options, A the default
+    tagged (Default), B Required only, each further letter adding one more of the default's sub-scopes; exit
+    0. With sub-scopes given, the choice as settled: prints each required sub-scope it leaves out and exits 1,
+    and exits 0 where it leaves none out."""
+    if isinstance(value, (list, tuple)):
+        value, settled = value[0], tuple(value[1:])
+    design = design_file(value)
+    if design is None:
+        return 2
+    settled = settled_list(list(settled))
+    unknown = [s for s in settled if s not in run_sub_scopes()]
+    if unknown:
+        sys.stderr.write("--show-audit-choice takes sub-scopes a run of the specs audit is given, %s: %s\n"
+                         % (", ".join(run_sub_scopes()), ", ".join(unknown)))
+        return 2
+    text = read(design).replace("\r\n", "\n")
+    changed, required, default = audit_choice(repo_root(), text)
+    if settled:
+        missing = left_out(required, settled)
+        return report("show-audit-choice " + design.stem,
+                      [(design.stem, "the settled sub-scopes leave out %s, which the design's audit requires" % s) for s in missing])
+    print("== show-audit-choice " + design.stem)
+    print("Changed:")
+    print("\n".join("- %s: %d file%s" % (s, n, "" if n == 1 else "s") for s, n in changed.items()) or "- none")
+    print("Required: " + (", ".join(required) or "none"))
+    print("Options:")
+    print("\n".join("- %s. %s" % option for option in choice_options(required, default)))
+    print()
+    return 0
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
-def changed_sub_scopes(root, design_text):
-    """-> the sub-scopes holding a file the design changed."""
-    return changed_kinds(root, design_text)[1]
+def required_sub_scopes(root, design_text, tree=None):
+    """-> the sub-scopes a design's audit requires: the design's sub-scopes a run of the specs audit is given, `code`,
+    the code audit's, aside."""
+    return [s for s in design_sub_scopes(root, design_text, tree) if s in run_sub_scopes()]
 
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
@@ -4869,7 +5093,7 @@ def evidence_revision(root, scope=()):
     import spec_text
     digest = hashlib.sha256()
     paths = set(search.listed(root, root)) | set(search.listed(root, root, spec_text.FIXTURE))
-    followups = ".ai/follow-ups.md"
+    followups = FOLLOW_UPS
     if ("working-files" in scope or followups in scope) and (root / followups).is_file():
         paths.add(followups)
     for path in sorted(paths):
@@ -4888,34 +5112,50 @@ def evidence_revision(root, scope=()):
 
 
 # @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
-def prescribed_readings(root, scope, require_catalog=False):
-    """The methodology supplies the applicable check names independently of a reader's results."""
-    import code_checks
-    import spec_text
-    skills = skill_dirs(root)
-    code = code_checks.code_roots(root) or ([], [])
-    kinds = set()
+# @canon-spec specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Specification Reading Checks
+# the column of the reading audits' table naming the scopes each reads
+READS = "Reads"
+# @canon-spec specs/methodology/working-files/main.md § A Follow-up
+# the file of the follow-ups, the working file a run covering the working files reads
+FOLLOW_UPS = ".ai/follow-ups.md"
+
+
+def covered_scopes(tree, scope):
+    """-> the scopes a run's sub-scopes or a selection of files covers, as a check's Reads names them: each scope a
+    sub-scope given lies in, and `fixture-files` where a fixture file lies in it for a run; and for a path given, each
+    scope whose readers read it."""
+    out, leaves, fixtures = set(), set(tree.leaves()), None
     for place in scope:
-        if place == "core-canon":
-            kinds.add("canon-specs")
-        elif place == "skills":
-            kinds.update(("canon-specs", FIXTURE_FILES))
-        elif place in SUB_SCOPES or place in ("code", "working-files"):
-            kinds.add(place)
+        if place in leaves:
+            out.update(tree.above(place))
+            if fixtures is None:
+                fixtures = {s for f in tree.walk([FIXTURES]) for s in tree.sub_scopes_of(f)}
+            if place in fixtures:
+                out.add(FIXTURE_FILES)
         else:
-            kinds.add(file_kind(place, skills, code))
+            out |= tree.read_by(place)
+    return out
+
+
+# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
+def prescribed_readings(root, scope, require_catalog=False):
+    """The methodology supplies the applicable check names independently of a reader's results: each reading audit
+    whose Reads names a scope the run or the selection covers, the code's where it covers code."""
+    import spec_text
+    tree = scope_tree(root)
+    covered = covered_scopes(tree, [p for p in scope if p != CODE])
     required = {}
     import spec_checks
     catalogs = (
-        (spec_text.READING_CHECKS, "Specification Reading Checks", 3, "Audit", kinds - {"code"}),
-        (spec_text.CODE_READING_CHECKS, "Code Reading Checks", 2, "Check", kinds & {"code"}),
+        (spec_text.READING_CHECKS, "Specification Reading Checks", 3, "Audit", covered - {CODE}),
+        (spec_text.CODE_READING_CHECKS, "Code Reading Checks", 2, "Check", covered_scopes(tree, scope) & {CODE}),
     )
     for path, title, level, column, selected in catalogs:
         if not selected:
             continue
         home = root / path
         table = spec_checks.first_table(read(home), title, column, level) if home.is_file() else None
-        if not table or not table[1] or table[0][0] != column or (column == "Audit" and "Kind" not in table[0]):
+        if not table or not table[1] or table[0][0] != column or (column == "Audit" and READS not in table[0]):
             if require_catalog:
                 raise ValueError(f"{path} has no populated {title} table with its required columns")
             continue
@@ -4925,7 +5165,7 @@ def prescribed_readings(root, scope, require_catalog=False):
                 if require_catalog:
                     raise ValueError(f"{path} has an incomplete {title} row")
                 continue
-            reads = {"code"} if column == "Check" else set(re.findall(r"`([^`]+)`", cells[header.index("Kind")]))
+            reads = {CODE} if column == "Check" else set(re.findall(r"`([^`]+)`", cells[header.index(READS)]))
             if selected.intersection(reads):
                 required[cells[0]] = reads
     return required
@@ -4934,25 +5174,23 @@ def prescribed_readings(root, scope, require_catalog=False):
 # @canon-spec specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Reading Units
 def scoped_evidence_sources(root, scope):
     """The routed file universe and caller comparisons, from the project search over the audited tree."""
-    import code_checks
     import search
     import spec_text
-    registry = skill_dirs(root)
-    code = code_checks.code_roots(root) or ([], [])
+    tree = scope_tree(root)
+    leaves = set(tree.leaves())
     paths = sorted(set(search.listed(root, root)) | set(search.listed(root, root, spec_text.FIXTURE)))
     scope = set(scope)
     def selected(path):
-        kind = file_kind(path, registry, code)
-        return path in scope or (("code" if kind == "code" else sub_scope_of(path, kind)) in scope)
+        return path in scope or bool(scope.intersection(tree.sub_scopes_of(path)))
     files = {path for path in paths if selected(path)}
     # A removed or renamed file remains an applied change even though the current tree cannot list it.
-    files.update(path for path in scope if path not in SUB_SCOPES and path not in ("code", "working-files"))
-    if "working-files" in scope and (root / ".ai/follow-ups.md").is_file():
-        files.add(".ai/follow-ups.md")
+    files.update(path for path in scope if path not in leaves)
+    if WORKING_FILES in scope and (root / FOLLOW_UPS).is_file():
+        files.add(FOLLOW_UPS)
     edges = set()
     if "Whether the home holds the fact" not in prescribed_readings(root, scope):
         return files, edges
-    applied = not scope.intersection(set(SUB_SCOPES) | {"code"})
+    applied = not scope.intersection(leaves)
     diff = work_changes(root, last_commit(root))[0] if applied and last_commit(root) else {}
     touched = {}
     standing = {}
@@ -5080,10 +5318,10 @@ def independent_readings(root, scope):
     files, comparisons = scoped_evidence_sources(root, scope)
     import code_checks
     import search
-    full_run = bool(set(scope).intersection(set(SUB_SCOPES) | {"code"}))
+    tree = scope_tree(root)
+    full_run = bool(set(scope).intersection(tree.leaves()))
     registry = skill_dirs(root)
-    code = code_checks.code_roots(root) or ([], [])
-    kinds = {path: file_kind(path, registry, code) for path in files}
+    read_by = {path: tree.read_by(path) for path in files}
     obligations = {"Scope membership": files}
     from spec_text import own_files
     import spec_checks
@@ -5094,7 +5332,7 @@ def independent_readings(root, scope):
     units = dict(table[1])
     code_units = None
     for method, reads in prescribed_readings(root, scope).items():
-        sources = {path for path, kind in kinds.items() if kind in reads}
+        sources = {path for path, scopes in read_by.items() if scopes & reads}
         if units.get(method, "").startswith("everything in the script's scope"):
             obligations[method] = {path for path in sources if path.endswith(".md") or (method == "Glossary terms" and path.startswith(".ai/skills/"))}
         elif method == "Agent agnostic":
@@ -5124,7 +5362,7 @@ def independent_readings(root, scope):
         elif method == "Scenario coverage":
             obligations[method] = {p for p in sources if p.startswith("specs/application/product/")}
         elif method == "Working-file form":
-            obligations[method] = {".ai/follow-ups.md"} if (root / ".ai/follow-ups.md").is_file() else set()
+            obligations[method] = {FOLLOW_UPS} if (root / FOLLOW_UPS).is_file() else set()
         elif reads == {"code"}:
             if code_units is None:
                 code_units = search.code_reading_units(root, sources, full_run)
@@ -5173,7 +5411,7 @@ def assigned_evidence(root, report_path, text, scope, audit=False):
         eval_cases, eval_gaps = declared_eval_cases(root, scope, manifest)
         gaps.extend(eval_gaps)
         script_cases = {}
-        if "skills" in scope:
+        if covers_the_tests(root, scope):
             script_cases, comparisons, issue = scoped_script_cases(root, report_path, scope)
             if issue:
                 gaps.append(issue)
@@ -5224,7 +5462,7 @@ def eval_case_checks(root, scope):
                     for field in ("scope", "checks")):
             gaps.append("invalid eval declaration: " + rel_to(source, root))
             continue
-        if set(case["scope"]) - (set(SUB_SCOPES) | {"code"}):
+        if set(case["scope"]) - set(scope_tree(root).leaves()):
             gaps.append("unknown scope in eval declaration: " + rel_to(source, root))
             continue
         if set(case["scope"]).intersection(scope):
@@ -5269,11 +5507,17 @@ def collected_script_cases(root, report_path, reading_scope=None):
     return cases, comparisons, None
 
 
+# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
+def covers_the_tests(root, scope):
+    """Whether a run's sub-scopes cover the tests: one of them a sub-scope the tree places a set of tests in."""
+    return bool(set(scope).intersection(scope_tree(root).tests_sub_scopes()))
+
+
 def scoped_script_cases(root, report_path, scope):
     """Discover every script case in a skills audit, or the fixture comparisons touched by a builder's file selection."""
     scope = set(scope)
     tests = root / TEST_FOLDER
-    full = "skills" in scope
+    full = covers_the_tests(root, scope)
     if not full and not any(path.startswith(TEST_FOLDER + "/") for path in scope):
         return {}, set(), None
     if not (tests / "pytest.ini").is_file():
@@ -5304,7 +5548,7 @@ def prepare_audit_assignment(root, scope, report_path):
             return 1
         cases, gaps = eval_case_checks(root, scope)
         report_path.parent.mkdir(parents=True, exist_ok=True)
-        if "skills" in scope:
+        if covers_the_tests(root, scope):
             scripts, comparisons, issue = scoped_script_cases(root, report_path, scope)
             if issue:
                 gaps.append(issue)
@@ -5445,32 +5689,58 @@ def case_evidence_gaps(report_path, text, manifest, script_cases=(), eval_cases=
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
-def audit_run_gaps(root, design, kind, number, scope):
+def audit_run(root, design, kind, number):
+    """-> (the audit run an audit's triage report reads, or None, and the problems finding it): the one report of the
+    audit's run among the triage's Reads, standing in the audit's report directory."""
     triage = report_file(design, kind, number)
     if not triage.is_file():
-        return ["missing audit triage " + rel_to(triage, root)]
+        return None, ["missing audit triage " + rel_to(triage, root)]
     fields = read_report(read(triage))["blocks"].get("Reading", [])
     runs = [p for f in fields if f["key"] == "Reads" for p, *_ in place_list(record_types.value_of(f))
             if p.startswith(AUDIT_RUNS[kind])]
     if len(runs) != 1:
-        return ["the triage must identify one audit run"]
+        return None, ["the triage must identify one audit run"]
     run = (root / runs[0]).resolve()
     if not run.is_relative_to((root / AUDIT_RUNS[kind]).resolve()):
-        return ["audit run outside its report directory"]
-    return assigned_evidence(root, run, read(run), scope, audit=True) if run.is_file() else ["missing audit run " + runs[0]]
+        return None, ["audit run outside its report directory"]
+    return (run, []) if run.is_file() else (None, ["missing audit run " + runs[0]])
+
+
+def audit_run_gaps(root, design, kind, number, scope):
+    run, problems = audit_run(root, design, kind, number)
+    return problems or assigned_evidence(root, run, read(run), scope, audit=True)
+
+
+def run_scope_left_out(root, design, number, required):
+    """-> the required sub-scopes the scope recorded by the evidence of the specs audit's run its triage reads leaves
+    out, read as its entry is appended; none where no run or no assignment stands, whose evidence --check-audits reads
+    whole."""
+    run, _ = audit_run(root, design, "audit-specs", number)
+    assignment = run.with_suffix(".assignment.json") if run else None
+    if assignment is None or not assignment.is_file():
+        return []
+    try:
+        scope = json.loads(assignment.read_text(encoding="utf-8")).get("scope")
+    except (ValueError, AttributeError):
+        return []
+    return left_out(required, scope) if isinstance(scope, list) else []
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def check_audits(value):
     """--check-audits DESIGN: reconciles the latest report for each required audit with its scope and revision, or the
-    user's bypass of an audit the design must run, the specs audit where it changed a file of any sub-scope and the
-    code audit where it changed code; -> 0, or 1 naming each audit missing."""
+    user's bypass of an audit the design must run, the specs audit where it changed a file of a sub-scope a run of it
+    is given and the code audit where it changed code; -> 0, or 1 naming each audit missing."""
     design = design_file(value)
     if design is None:
         return 2
     text = design.read_bytes().decode("utf-8").replace("\r\n", "\n")
-    kinds, sub_scopes = changed_kinds(repo_root(), text)
-    owed = ({"specs"} if sub_scopes else set()) | ({"code"} if "code" in kinds else set())
+    root = repo_root()
+    tree = scope_tree(root)
+    changed = {s for p in design_changes(root, text) if not is_working_file(p)
+               for s in tree.sub_scopes_of(p, design_scope_of(text) or OTHER)}
+    required = required_sub_scopes(root, text, tree)
+    owed = ({"specs"} if changed & set(run_sub_scopes()) else set()) | ({"code"} if CODE in changed else set())
     entries = log_entries(text)
     applies = [i for i, e in enumerate(entries) if e[0] == "apply"]
     after = entries[applies[-1] + 1:] if applies else []
@@ -5484,10 +5754,10 @@ def check_audits(value):
             problems.append((design.stem, "neither run nor bypassed since the last apply entry: " + names[audit]))
             continue
         kind, number, fields = latest[audit]
-        scope = {s for s in SUB_SCOPES if s in fields.get("Settled Sub-scopes", "")} if audit == "specs" else {"code"}
-        if audit == "specs" and not sub_scopes <= scope:
-            problems.append((design.stem, "missing changed sub-scope: " + ", ".join(sorted(sub_scopes - scope))))
-        problems.extend((design.stem, gap) for gap in audit_run_gaps(repo_root(), design, kind, number, scope))
+        scope = set(settled_list(fields.get("Settled Sub-scopes", ""))) & set(run_sub_scopes()) if audit == "specs" else {CODE}
+        if audit == "specs" and left_out(required, scope):
+            problems.append((design.stem, "missing required sub-scope: " + ", ".join(left_out(required, scope))))
+        problems.extend((design.stem, gap) for gap in audit_run_gaps(root, design, kind, number, scope))
     return report("check-audits " + design.stem, problems)
 
 
@@ -5535,25 +5805,32 @@ SEARCH_SUB_SCOPES = "Search Sub-scopes"
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § What the Design Script Checks
 def search_ground(root, design_rel, design_text, target, kept):
     """-> a function giving a Search's ground as {path: text}, read once: the design document and the files of each
-    kind of those its steps' What names, a canon design's own kind among them, with, for canon-specs, the files of each sub-scope its frame's Search Sub-scopes
-    names, and, for application-specs, the code; the working files aside."""
+    scope a design may declare that a file its steps' What names lies in, read as a reader naming the scope reads it,
+    a canon design's own Scope among them, with, for canon-specs, the files of each sub-scope its frame's Search
+    Sub-scopes names, and, for application-specs, the code; the working files aside."""
     held = {}
 
     def ground():
         if not held:
-            import code_checks
-            skills, code = skill_dirs(root), code_checks.code_roots(root) or ([], [])
-            kind = lambda p: file_kind(p, skills, code)
-            # a canon design's ground holds the two sub-scopes its kind spans before its steps' What names a file
-            design_kind = re.search(r"^\*\*Kind:\*\*\s*(\S+)", design_text, re.M)
-            kinds = ({kind(p) for p in target} - {FIXTURE_FILES}) | ({"canon-specs"} if design_kind and design_kind.group(1) == "canon-specs" else set())
+            tree, declared = scope_tree(root), set(declared_scopes())
+
+            def scopes(p):
+                # the scopes a design may declare whose readers read a file, a file outside the scope `other`'s
+                if is_working_file(p):
+                    return set()
+                if durable_kind(p.rstrip("/")) == FIXTURE:
+                    return {FIXTURE_FILES}
+                return (tree.read_by(p) & declared) or ({OTHER} if tree.scope_naming(p) is None else set())
+            # a canon design's ground holds the canon's sub-scopes before its steps' What names a file
+            design_scope = design_scope_of(design_text)
+            held_scopes = {s for p in target for s in scopes(p)} - {FIXTURE_FILES} | ({CANON_SPECS} if design_scope == CANON_SPECS else set())
             field = field_of(frame_parts(design_text).get("Scope"), SEARCH_SUB_SCOPES)
-            settled = set(names_of(field) or []) if "canon-specs" in kinds and field is not None else set()
+            settled = set(names_of(field) or []) if CANON_SPECS in held_scopes and field is not None else set()
             scope = set(scope_files(root)) if settled else set()
             for path in sorted(tracked(root, others=True) or scope_files(root)):
-                k = kind(path)
-                if k in kinds or (path in scope and sub_scope_of(path, k) in settled) \
-                        or ("application-specs" in kinds and k == "code"):
+                k = scopes(path)
+                if k & held_scopes or (path in scope and settled.intersection(tree.sub_scopes_of(path))) \
+                        or (APPLICATION_SPECS in held_scopes and CODE in k):
                     text = text_at(root, path, kept)
                     if text is not None:
                         held[path] = text
@@ -6188,7 +6465,7 @@ def required_checks(ctx, reads=None):
                    if (s.get("Lies In") == "the design plan" or s.get("Carried By", "").strip() not in ("", "none"))
                    and s.get("Verdict") in MARKS for f in settled_findings(s)]
         out += [(CARRIED, carried)] if carried else []
-    out += [(CONSTRUCT_CHOICE, [])] if ctx.get("design_kind") in SPEC_KINDS and ctx["applied"] else []
+    out += [(CONSTRUCT_CHOICE, [])] if ctx.get("design_scope") in SPEC_SCOPES and ctx["applied"] else []
     last = max((i for i, e in enumerate(entries) if e[0] == "self-review"), default=-1)
     # an edit's place read as a citation, a part a keyed instance holds among them
     out += [(USER_EDIT, [p for p in (place_of("`%s`" % " § ".join(x for x in ps if x)) for ps in places(f.get("Places", ""))) if p])
@@ -6214,10 +6491,10 @@ def required_checks(ctx, reads=None):
                        [(rel, "Flaws", "Flaw: " + f.get("Flaw", "").strip("`")) for f in flaws]
             out += [(DIAGNOSIS_ANSWERED, answered)] if answered else []
     if ctx["applied"]:
-        import code_checks
-        skills, code = skill_dirs(ctx["root"]), code_checks.code_roots(ctx["root"]) or ([], [])
+        tree = scope_tree(ctx["root"])
         # the code the specs govern is no script, its tests checking it
-        scripts = [(p, None, None) for p in sorted(ctx["changes"]) if p.endswith(SCRIPTS) and file_kind(p, skills, code) != "code"
+        scripts = [(p, None, None) for p in sorted(ctx["changes"]) if p.endswith(SCRIPTS) and not is_working_file(p)
+                   and CODE not in tree.scopes_of(p)
                    and (reads is None or any(r[0] == p for r in reads))]
         # and, where the entry's appending ran the design script's test comparison, each design it listed, whose
         # reading the builder judges as a difference the change meant or a fault
@@ -6578,7 +6855,7 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
             "ended": kind == REVIEWS[0] and (any(i < own for i in approvals) or steer_cut(
                 design_text, kind, n, report_version(read_report(read(path))) if path.is_file() else None)),
             "root": root, "kind": kind, "entry": "%s-%d" % (kind, n), "design": fields.get("Name", design.stem),
-            "design_kind": fields.get("Kind", "").strip(), "applied": applied, "reviewer": reviewer, "entries": entries, "design_rel": rel_to(design, root),
+            "design_scope": fields.get(DESIGN_SCOPE, "").strip(), "applied": applied, "reviewer": reviewer, "entries": entries, "design_rel": rel_to(design, root),
             "design_text": design_text, "steps": step_lines(design_text), "report_rel": rel_to(path, root),
             "folder": rel_to(path.parents[1], root) + "/",
             "trace_outcome": kind == "self-review" and not applied and not approvals,
@@ -6646,6 +6923,8 @@ def entry_report_problems(root, design, design_text, kind, n, report_text=None, 
     if rep["in_form"]:
         named = named_reports(design, entries, root)
         problems += layout_problems(rep, root, taken_up) + places_problems(rep, report_types(), taken_up)
+        if report_ending(rep) != CUT_SHORT:
+            problems += [(PLACES_RULE, p) for p in unresolved_places(root, design_text, report_places(rep, taken_up), search_commits(rep))]
         problems += settled_problems(rep, ctx) + audit_carried_problems(rep, ctx) + key_problems(rep, ctx, named) + search_problems(rep, ctx)
         problems += reads_assessed_problems(rep, ctx) + anchor_problems(rep, ctx) + cover_problems(rep, ctx)
         if not ctx["settled_before_orders"]:
@@ -7440,10 +7719,11 @@ def tests_run(root, changed):
                 joined.set(total, str(sum(int(s.attrib.get(total) or 0) for s in joined)))
             ET.ElementTree(joined).write(run / TEST_REPORT, encoding="utf-8", xml_declaration=True)
             lines.append("the run's report: %s/%s" % (TEST_RUN, TEST_REPORT))
-    skills, code = skill_dirs(root), code_checks.code_roots(root) or ([], [])
+    tree = scope_tree(root)
     named = [one["files"] for one in sets if one["files"] is not None]
-    untested = [p for p in changed if p.endswith(SCRIPTS) and file_kind(p, skills, code) not in (None, "code")
-                and kind_of(p, skills) == "canon-specs" and not p.startswith(TEST_FOLDER + "/")
+    # a script of the canon a leaf names, the tests' own code, which a scope above the leaves names, aside
+    untested = [p for p in changed if p.endswith(SCRIPTS) and not is_working_file(p) and CANON_SPECS in tree.scopes_of(p)
+                and tree.is_leaf(tree.scope_naming(p))
                 and not any(suite_covers_path(files, p) for files in named)]
     lines += ["no set of tests names %s" % p for p in untested]
     if not lines:
@@ -7552,12 +7832,12 @@ def show_test_times(value):
 
 def self_review_output(root, design, design_text):
     """-> the output of the design script's checks the self-review runs for its phase: before the apply,
-    --check-cited-headings, --check-kind, and --show-reach where it records Retired Phrases; at the apply, --check-constructs on each file within the steps' bound holding a
+    --check-cited-headings, --check-scope, and --show-reach where it records Retired Phrases; at the apply, --check-constructs on each file within the steps' bound holding a
     construct the diff changed, --check-work, --check-retired-wording and --check-changed-files. Stamping an applied
     self-review adds the output of tests_run."""
     value = str(design)
     if not over_applied(log_entries(design_text)):
-        runs = [("--check-cited-headings", check_cited_headings, value), ("--check-kind", check_kind_of_steps, value)]
+        runs = [("--check-cited-headings", check_cited_headings, value), ("--check-scope", check_scope_of_steps, value)]
         if retired_phrases(design_text):
             runs.append(("--show-reach", show_reach, value))
     else:
@@ -7669,6 +7949,8 @@ def handed_back_problems(root, design, kind, n, value):
     problems = form_problems(rep, ctx, report_types(), report_parts())
     if rep["in_form"]:
         problems += layout_problems(rep, root) + places_problems(rep, report_types()) + search_problems(rep, ctx)
+        if report_ending(rep) != CUT_SHORT:
+            problems += [(PLACES_RULE, p) for p in unresolved_places(root, design_text, report_places(rep), search_commits(rep))]
         named = named_reports(design, ctx["entries"], root)
         problems += reads_assessed_problems(rep, ctx) + anchor_problems(rep, ctx)
         problems += key_problems(rep, ctx, named, handed_back=True)
@@ -7678,6 +7960,8 @@ def handed_back_problems(root, design, kind, n, value):
     return problems
 
 
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: places-in-their-form]
+PLACES_RULE = WF + " § A Check's Report § Script Checks [Name: places-in-their-form]"
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: cold-parts-kept]
 COLD_PARTS_KEPT = WF + " § A Check's Report § Script Checks [Name: cold-parts-kept]"
 
@@ -8681,8 +8965,8 @@ FLAGS = (
      "confirm every cross-file citation in the proposal points to a heading that exists"),
     ("--check-design-form", "DESIGN", check_design_form,
      "confirm a design document holds the form working-files/main.md sets"),
-    ("--check-kind", "DESIGN", check_kind_of_steps,
-     "confirm every file and directory a design document's steps' What names is of the kind its Kind field declares, and that none is a working file"),
+    ("--check-scope", "DESIGN", check_scope_of_steps,
+     "confirm every file and directory a design document's steps' What names lies within the bound of the Scope its header declares, and that none is a working file"),
     ("--check-design", "DESIGN", check_design,
      "run the validation review on one design document, writing no stamp: its form, its records, the references within it, the lineage from research to its steps and each step's Drafts, each Place against its step's What, each Draft of text by the construct checks and the citations it makes, and each Draft of code by its spec annotations, drawing only on the document, the reports of the handed-off judgments of its current major version its log names, as working-files/main.md § A Design Document § The Record's Checks bounds them, the canon's declarations of its form and, for a Draft, the specs as they stand; the builder runs it at validating before each adversarial round"),
     ("--check-workstack", "PLANS_DIR", check_workstack,
@@ -8703,6 +8987,8 @@ FLAGS = (
      "print a design document's stamped hash, its hash now, and whether it is validated, stale or never stamped"),
     ("--stamp-validation", "DESIGN", stamp_validation,
      "run the validation review on one design document and, if it passes, write its validation stamp, taking in each log entry naming a report the review reads; refuses a design standing in no plans folder or whose Status is no state; the builder runs it at validating on the way to the user's approval"),
+    ("--show-audit-choice", "DESIGN [SUB-SCOPE ...]", show_audit_choice,
+     "show a design's audit choice, its sub-scopes read from the files its steps' What names and, once its apply has begun, the files its apply changed: Changed, each sub-scope holding such a file with its count; Required; and the lettered Options, A the default; given sub-scopes, the choice as settled, refused where it leaves out a required sub-scope; writes no file; -> 0, 1 where the settled sub-scopes leave one out, 2 for a usage error"),
     ("--log-entry", "DESIGN KIND [FIELD=VALUE ...]", log_entry,
      "append an entry to a design document's log, its count among its kind and the UTC time it is appended, refusing a kind, a field or a value out of the Design Log Entry type, a design-reassessment entry holding no Cause, an entry --free-design alone appends, any entry to a design standing in no plans folder, whose Status is no state, or naming a finished or gone design and not yet freed, an entry that begins or continues work past the frame to a design naming an unfinished design, and any entry while a record of the design's Observations stands out of its form; for a check's entry, refusing it until its report at reports/<kind>/{n}.md in the design's folder holds a stamp --stamp-settled-report wrote, current with the report and the files it takes in, and taking the entry's counts and its version from the report, refusing any count the builder gives; it reads the design's header and log, checks the report no further and runs no test; the builder appends every entry through it"),
     ("--check-handed-back", "REPORT", check_handed_back,
@@ -8720,7 +9006,7 @@ FLAGS = (
     ("--check-changed-files", "DESIGN", check_changed_files,
      "list each file changed against the last commit outside the working files and the steps' bound, marking the user's edits and the direct edits the log names; the builder runs it at its self-review before the post-apply review"),
     ("--check-audits", "DESIGN", check_audits,
-     "refuse a design until each audit owed since its last apply has complete, current evidence or an explicit user bypass, the specs audit where it changed a file of any sub-scope and the code audit where it changed code, its changes read as working-files/main.md § A Design Document § Applying and Committing has them read; writes no file; the builder runs it before it brings the user the commit, or, with no version control, before the design becomes applied"),
+     "refuse a design until each audit owed since its last apply has complete, current evidence or an explicit user bypass, the specs audit where it changed a file of a sub-scope a run of it is given and the code audit where it changed code, its changes read as working-files/main.md § A Design Document § Applying and Committing has them read; writes no file; the builder runs it before it brings the user the commit, or, with no version control, before the design becomes applied"),
     ("--check-self-review", "DESIGN", check_self_review,
      "refuse to let a post-apply review start where the design's log, after its last apply entry, holds no self-review entry whose report's stamp is current with the applied work as it stands, as working-files/main.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review] has it; writes no file; the builder runs it before each post-apply review starts, as the apply's writing ends or for another round, and starts the round only once it reports no problem"),
     ("--check-work", "DESIGN", check_work,
@@ -8752,7 +9038,7 @@ def main(argv, plans=PLANS):
             parser.add_argument(flag, metavar=metavar, nargs="?", const=".", action="append", help=help_text)
         elif flag == "--show-dependents":
             parser.add_argument(flag, metavar=("DESIGN", "NAME"), nargs=2, action="append", help=help_text)
-        elif flag == "--log-entry":
+        elif flag in ("--log-entry", "--show-audit-choice"):
             parser.add_argument(flag, metavar="ARG", nargs="+", action="append", help=metavar + ": " + help_text)
         elif flag == "--check-tests":
             parser.add_argument(flag, metavar="FILE", nargs="*", action="append", help=help_text)

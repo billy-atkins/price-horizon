@@ -1,5 +1,6 @@
 """One design document checked and shown: its form, the headings it cites, the places its steps' What names against
-its Kind, the validation review and its stamp, and the parts of a design naming a part, each action called in a
+the bound of its Scope, the sub-scopes of its audit's choice the files it changes give it, shown and checked as settled,
+the validation review and its stamp, and the parts of a design naming a part, each action called in a
 project of fixtures; each step's Drafts read in their places in the files as the steps before it leave them, a
 construct against its definition as the Drafts leave it and a citation against the headings its own step's and the
 earlier steps' Drafts leave."""
@@ -90,30 +91,95 @@ def test_proposal_citing_nothing_is_refused(fixtures, work, monkeypatch, capsys)
 
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.action("--check-kind")
+@pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.parametrize("key, at, plans", [
     design_case("ferry-design-drafted", DESIGN, None),
     design_case("code-design-drafted", ".ai/plans/implement-specs/code-design.md", ".ai/plans/implement-specs"),
+    # a root overview lies within the bound of a design of either specs scope
+    design_case("application-design-targeting-the-architecture", DESIGN, None),
 ])
-def test_steps_places_of_the_designs_kind_pass(fixtures, work, monkeypatch, capsys, key, at, plans):
+def test_steps_places_within_the_bound_of_the_designs_scope_pass(fixtures, work, monkeypatch, capsys, key, at, plans):
     root = a_design(work, fixtures, key, at, **{"project-registry-of-one-skill": REGISTRY})
-    assert acted(monkeypatch, root, dd.check_kind_of_steps, at, plans) == 0
+    assert acted(monkeypatch, root, dd.check_scope_of_steps, at, plans) == 0
     assert "0 problems" in capsys.readouterr().out
 
 
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.action("--check-kind")
+@pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, message", [
-    design_case("ferry-design-targeting-a-canon-file", "a step's What names a canon-specs file in a documentation design: specs/methodology/code.md"),
+    design_case("ferry-design-targeting-a-canon-file", "a step's What names a file of core-canon, outside the bound of a design whose Scope is documentation: specs/methodology/code.md"),
     design_case("ferry-design-targeting-a-working-file", "a step's What names a working file, which no design changes: .ai/follow-ups.md"),
 ])
-def test_steps_place_of_another_kind_is_reported(fixtures, work, monkeypatch, capsys, key, message):
+def test_steps_place_outside_the_bound_of_the_designs_scope_is_reported(fixtures, work, monkeypatch, capsys, key, message):
     root = a_design(work, fixtures, key, **{"project-registry-of-one-skill": REGISTRY})
-    assert acted(monkeypatch, root, dd.check_kind_of_steps, DESIGN) == 1
+    assert acted(monkeypatch, root, dd.check_scope_of_steps, DESIGN) == 1
     assert message in capsys.readouterr().out
+
+
+def audit_choice_shown(work, fixtures, monkeypatch, capsys, key):
+    """-> what --show-audit-choice printed of the design of the fixture given, having held that it exits 0 and writes
+    nothing."""
+    root = a_design(work, fixtures, key)
+    before = held(root)
+    assert acted(monkeypatch, root, dd.show_audit_choice, [DESIGN]) == 0
+    assert held(root) == before
+    return capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
+def test_a_run_is_given_the_leaves_but_code():
+    assert dd.run_sub_scopes() == ["core-canon", "skills", "application-specs", "documentation", "working-files", "other"]
+
+
+@pytest.mark.reads("design-script-designs.md", "application-design-targeting-the-architecture")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--show-audit-choice")
+@pytest.mark.passes
+def test_audit_choice_places_an_overview_an_application_design_names_in_the_application_specs(fixtures, work, monkeypatch, capsys):
+    out = audit_choice_shown(work, fixtures, monkeypatch, capsys, "application-design-targeting-the-architecture")
+    assert ("== show-audit-choice %s\nChanged:\n- application-specs: 1 file\nRequired: application-specs\nOptions:\n"
+            "- A. Required only (Default)\n" % NAME) in out and "core-canon" not in out
+
+
+@pytest.mark.reads("design-script-designs.md", "canon-design-targeting-the-index")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--show-audit-choice")
+@pytest.mark.passes
+def test_audit_choice_places_an_overview_a_canon_design_names_in_the_core_canon(fixtures, work, monkeypatch, capsys):
+    out = audit_choice_shown(work, fixtures, monkeypatch, capsys, "canon-design-targeting-the-index")
+    assert ("== show-audit-choice %s\nChanged:\n- core-canon: 1 file\nRequired: core-canon\nOptions:\n"
+            "- A. Required only (Default)\n" % NAME) in out
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+@pytest.mark.reads("design-script-designs.md", "canon-design-targeting-the-index")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--show-audit-choice")
+@pytest.mark.reports
+def test_settled_choice_leaving_out_the_core_canon_an_overview_a_canon_design_names_lies_in_is_refused(fixtures, work, monkeypatch, capsys):
+    root = a_design(work, fixtures, "canon-design-targeting-the-index")
+    before = held(root)
+    assert acted(monkeypatch, root, dd.show_audit_choice, [DESIGN, "skills"]) == 1
+    assert ("the settled sub-scopes leave out core-canon, which the design's audit requires" in capsys.readouterr().out
+            and held(root) == before)
+
+
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--log-entry", "--show-audit-choice")
+@pytest.mark.passes
+def test_audit_choice_adds_the_core_canon_once_the_users_edit_changes_an_overview(fixtures, work, monkeypatch, capsys):
+    root = a_design(work, fixtures, "ferry-design-applying")
+    assert acted(monkeypatch, root, dd.show_audit_choice, [DESIGN]) == 0
+    assert "core-canon" not in capsys.readouterr().out
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "user-edit", "Places=specs/index.md"]) == 0
+    capsys.readouterr()
+    assert acted(monkeypatch, root, dd.show_audit_choice, [DESIGN]) == 0
+    assert ("== show-audit-choice %s\nChanged:\n- core-canon: 1 file\n- documentation: 1 file\nRequired: core-canon, documentation\n"
+            "Options:\n- A. Required only (Default)\n" % NAME) in capsys.readouterr().out
 
 
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
