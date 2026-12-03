@@ -2,7 +2,7 @@
   <Project Path="../app-host/PriceHorizon.AppHost.csproj" />
   <Project Path="predict/PriceHorizon.Predict.csproj" />
   <Project Path="materialization-service/PriceHorizon.Materialization.csproj" />
-  <Project Path="tests/materialization-service/Materialization.Tests.csproj" />
-  <Project Path="tests/predict/Predict.Tests.csproj" />
-  <Project Path="tests/model-service/ModelService.csproj" />
+  <Project Path="../tests/backend/materialization-service/Materialization.Tests.csproj" />
+  <Project Path="../tests/backend/predict/Predict.Tests.csproj" />
+  <Project Path="../tests/backend/model-service/contract/ModelService.csproj" />
 </Solution>
