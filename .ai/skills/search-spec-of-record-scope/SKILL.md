@@ -79,6 +79,16 @@ It has the process stand down and waits for it to end, as `§ Where its output g
 
 **Read where each place stands.** Each place is written in the form `§ A Place` states: a citation with its lines, and what its lines stand in. A caller that wants no place of a given section, none beneath it, or none in a table, tells them by this and leaves them out itself.
 
+**Read a citation with the rule that uses it.** File and section names contribute searchable words at the citing passage. A local rule can leave its general obligation at the single home that states it (`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`). At the point of use, that obligation contributes to what the local statement means (`specs/methodology/sourcing-and-citation/one-home-per-fact.md § A Definition and Its Instances`).
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Citation resolves?, Local words identify an application of a specific provision? \
+**Default Output:** the citation contributes its file and section names at the citing passage
+
+| Citation resolves? | Local words identify an application of a specific provision? | Search evidence |
+|---|---|---|
+| true | true | the application and its provision can each support a search for the other, alongside the citation's file and section names |
+
 **Read more of a ranking where you need it.** A search by meaning ranks each sentence as well as each passage, and gives the passage a sentence stands in. It gives a part of a ranking and never every place: a place it leaves out may still say the same thing. `--limit` says how many places it gives and `--start` the place of the ranking it gives them from, twenty from the start of the ranking where neither is given. Parts asked one after another make up the one ranking, no place twice and none missed, while the files stand as they do. A caller that will leave places out asks for more, and a caller that has read a part asks for the part after it.
 
 **Ask a search by meaning with a statement.** It ranks places by their wording, so the places worded as a question is are rarely the rule answering it, which shares few of the question's words. Ask with a sentence the rule you look for might say. Asked a passage closing on a question, the search ranks nothing and writes no result: it stops as a usage error, telling you that it ranks by wording and to ask again in the words a rule answering the question would use. See example `§ Workflow § Example of asking a ranked search a question`. See example `§ Workflow § Example of finding the lending rule for unpaid charges`. A passage holding a question within it and closing on a statement, and a section's citation, are ranked as any other.
@@ -353,9 +363,10 @@ A search by meaning is held to pairs of passages by its tests. The passages belo
 
 **Text that is no prose.** A search by meaning ranks the prose of each section: its paragraphs, its list items and the rows of its tables. It ranks no line of a fenced block, a diagram's and an example's among them, no heading and no front matter. It ranks no passage and no sentence shorter than forty characters. See example `§ What a search by meaning does not find § Example of looking for a fenced notice in ranked prose`.
 
-**A restatement in other words.** A place that restates a rule with almost none of its original's words may not be found. See example `§ What a search by meaning does not find § Example of missing a paraphrase of the junior-card rule`.
+**A restatement in other words.** A place that restates a rule with almost none of its original's words may not be found. See example `§ What a search by meaning does not find § Example of missing a paraphrase of the uncollected-hold rule`.
 
-**A passage of one sentence among passages of several.** The search ranks a passage holding several sentences by each of its sentences as well as whole, and a passage of one sentence by itself alone. So a passage of several sentences stands in more of the rankings the search joins into one, and may stand before a passage of one sentence that says more nearly what was asked. See example `§ What a search by meaning does not find § Example of ranking two descriptions of closing the library`.
+**A rule inside a longer passage.** A matching sentence can bring its containing passage into the results. The rest of that passage can discuss another subject. Compare the particular conditions in the matched sentence, including who acts, what is counted and any exception. See example `§ What a search by meaning does not find § Example of ranking two descriptions of closing the library`.
+
 **A place sharing the passage's words on another subject.** A place that uses the words of what was asked in another sense may be given among a ranking's first twenty places. See example `§ What a search by meaning does not find § Example of matching a desk instead of a held item`.
 
 **A place beside the original, on the same subject.** A place in the original's own section that says something else of the same subject may be given among a ranking's first twenty places. See example `§ What a search by meaning does not find § Example of matching a neighboring renewal rule`.
@@ -375,12 +386,12 @@ A search by meaning is held to pairs of passages by its tests. The passages belo
 
 The library states that umbrellas "are not carried between the shelves" only in a notice written as a fenced block, and the search gives that notice at no place of a ranking, whatever it is asked. One paragraph of the library reads, whole, "A hold costs nothing." The search gives that paragraph at no place of a ranking either, since it is shorter than forty characters.
 
-### Example of missing a paraphrase of the junior-card rule
+### Example of missing a paraphrase of the uncollected-hold rule
 
 #### Example Introductions
 
 **Records:**
-  - **Name:** missing-a-paraphrase-of-the-junior-card-rule \
+  - **Name:** missing-a-paraphrase-of-the-uncollected-hold-rule \
     **Purpose:** Issue to recognize \
     **Expected Behavior:** Read applicable files even when a wording search finds no match. \
     **Warning Sign:** The two rules use almost no common words. \
@@ -388,7 +399,7 @@ The library states that umbrellas "are not carried between the shelves" only in 
 
 #### Specimen
 
-The library's file on overdue items says "No fine is charged on an item borrowed on a junior card." Its file on membership says "Children are never asked to pay for bringing a book back late." Asked with either sentence, the search does not give the other.
+Asked with "A held item is kept at the desk for seven days and then goes to the next member in the queue", the first page misses "A reservation not picked up within a week passes to whoever is next in line."
 
 ### Example of ranking two descriptions of closing the library
 
@@ -398,12 +409,12 @@ The library's file on overdue items says "No fine is charged on an item borrowed
   - **Name:** ranking-two-descriptions-of-closing-the-library \
     **Purpose:** Issue to recognize \
     **Expected Behavior:** Read both directions of a suspected restatement. \
-    **Warning Sign:** A multiple-sentence passage appears in more component rankings. \
-    **Consequence:** A close single-sentence match can fall outside the first results.
+    **Warning Sign:** A returned paragraph also discusses another duty. \
+    **Consequence:** Only part of the returned paragraph may apply.
 
 #### Specimen
 
-The library's file on opening holds a paragraph of two sentences, whose second is "The last volunteer to leave checks that every window is latched and sets the alarm." Its file on volunteers holds the paragraph "Whoever locks up makes sure the windows are shut fast and the alarm is armed before going." Asked with the paragraph of one sentence, the search gives the paragraph of two. Asked with the paragraph of two, it does not give the paragraph of one. Where the rule you look for may stand as a paragraph of one sentence, ask for more of the ranking than its first part.
+The library's file on opening holds a paragraph of two sentences, whose second is "The last volunteer to leave checks that every window is latched and sets the alarm." Its file on volunteers holds the paragraph "Whoever locks up makes sure the windows are shut fast and the alarm is armed before going." Both directions return the other passage on the first page. The second sentence supplies the match in the longer paragraph.
 
 ### Example of matching a desk instead of a held item
 
@@ -418,7 +429,7 @@ The library's file on opening holds a paragraph of two sentences, whose second i
 
 #### Specimen
 
-Asked with "A held item is kept at the desk for seven days and then goes to the next member in the queue", the search gives the library's sentences "A desk in the reading room is kept for a reader who leaves a slip on it, until closing that day" and "The desk is never left empty while a member is in the building", which share its words and say nothing of a held item. Read each place a ranking gives before counting it as a restatement.
+Asked with "A held item is kept at the desk for seven days and then goes to the next member in the queue", the search gives the library's sentence "A desk in the reading room is kept for a reader who leaves a slip on it, until closing that day" which shares its words and says nothing of a held item. Read each place a ranking gives before counting it as a restatement.
 
 ### Example of matching a neighboring renewal rule
 

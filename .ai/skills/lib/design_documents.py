@@ -31,6 +31,7 @@ import bisect
 import collections
 import contextlib
 import datetime
+import functools
 import hashlib
 import io
 import json
@@ -1782,7 +1783,7 @@ def draft_place_problems(step, what, drafts, root):
         if any(p.lstrip("/") == path and (lin is None or lineage == lin or (lineage or "").startswith(lin + " § "))
                for p, lin, _ in named):
             return True
-        return not (Path(root) / path).is_file() and any(d == "./" or path.startswith(d) for d in dirs)
+        return not (root / path).is_file() and any(d == "./" or path.startswith(d) for d in dirs)
 
     return {id(d): "design plan step %s's Draft, line %d: its Place %s lies within no place its "
                    "step's What names" % (step, d["place_line"] + 1, d["place"])
@@ -1898,17 +1899,19 @@ def stood_steps(text, root, source=None):
     steps = read_steps(text) or []
     if not any(s["drafts"] for s in steps):
         return []
-    files = dict(spec_texts(source if source is not None else root))
+    source = Path(root) if source is None else source
+    files = dict(spec_texts(source))
     out = []
     for s in steps:
         what = str(record_types.value_of(s["fields"]["What"])) if "What" in s["fields"] else ""
         drafts = [d for d in s["drafts"] if d["info"] is not None]
-        outside = draft_place_problems(s["name"], what, drafts, root)
+        outside = draft_place_problems(s["name"], what, drafts, source)
         inside = [d for d in drafts if id(d) not in outside]
         texts = [dict(d, text=citation_links.strip(d["text"])) for d in inside if d["info"] == layout.MARKDOWN_INFO]
         for d in texts:
             if d["path"] not in files:
-                body = read(Path(root) / d["path"]) if (Path(root) / d["path"]).is_file() else held_text(d["path"], files)
+                place = source / d["path"]
+                body = read(place) if place.is_file() else held_text(d["path"], files)
                 if body is not None:
                     files[d["path"]] = body
         before = files
@@ -1924,16 +1927,104 @@ def held_text(path, files):
     return files[path] if path in files else canon_texts().get(path)
 
 
+# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Fixture Citations in a Draft
+@functools.lru_cache(maxsize=1)
+def fixture_citation_policy():
+    """Read the citation classification once from the canon that ships with the checker."""
+    home = "specs/methodology/working-files/main.md"
+    title = "Fixture Citations in a Draft"
+    body = section_at_level(canon_texts()[home], title, 5) or ""
+    for _, kind, fields, tables, _ in constructs.declarations(body, {}):
+        if kind == "Decision Table" and tables:
+            values = {key: value for _, key, value in fields}
+            conditions = [key.strip() for key in values["Conditions"].split(",")]
+            table = tables[0]
+            columns = table["header"]
+            rows = [dict(zip(columns, cells)) for _, cells in table["rows"]]
+            decisions = {}
+            for location in ("fixture Snippet", "fixture index description", "elsewhere"):
+                for matched in (False, True):
+                    facts = {"Citation location": location, "Matches the listed fixture?": matched}
+                    try:
+                        result = constructs.evaluate(values, rows, conditions, ["Resolve against the project?"], facts)
+                        answer = result["Resolve against the project?"]
+                        if answer not in ("true", "false"):
+                            raise ValueError("expected a boolean outcome")
+                    except (KeyError, ValueError, constructs.Undecided, constructs.Overlapping) as error:
+                        raise FixtureCitationTableError(f"{home} § {title}: invalid decision for {facts}: {error}") from error
+                    decisions[location, matched] = answer == "false"
+            return decisions
+    raise FixtureCitationTableError(f"{home} § {title}: missing Decision Table")
+
+
+class FixtureCitationTableError(ValueError):
+    """The canon supplies no usable decision for a draft citation."""
+
+
+def valid_fixture_records(text):
+    """Keep each parsed record whose own declaration and fenced body passed the fixture parser."""
+    records, problems = fixtures_of(text)
+    return [record for record in records if not any(record["line"] <= line <= record["body_lines"][1] + 1
+                                                    for line, _ in problems)]
+
+
+def fixture_examples(path, text, files, source):
+    """Yield the spans the canon classifies as test input, retaining per-citation decisions in a catalog row."""
+    from spec_text import FIXTURES_INDEX
+    decisions = fixture_citation_policy()
+    lines = text.split("\n")
+    if durable_kind(path) != FIXTURE:
+        if decisions["elsewhere", False]:
+            yield 0, len(lines), None
+        return
+    if path != f"{FIXTURES}/{FIXTURES_INDEX}":
+        after = 0
+        for record in valid_fixture_records(text):
+            first, end = record["body_lines"]
+            if decisions["elsewhere", False] and after < first:
+                yield after, first, None
+            if decisions["fixture Snippet", False]:
+                yield first, end, None
+            after = end
+        if decisions["elsewhere", False] and after < len(lines):
+            yield after, len(lines), None
+        return
+
+    for n, line in enumerate(lines):
+        row = re.fullmatch(r"\s*\|\s*`([\w.-]+\.md)`\s*\|(.+?)\|\s*", line)
+        if not row:
+            if decisions["elsewhere", False]:
+                yield n, n + 1, None
+            continue
+        labels = {held for _, held in reading.spans(row[2])
+                  if (citation := reading.parse_citation(held)) and citation.lineage}
+        if not labels:
+            continue
+        rel = f"{FIXTURES}/{row[1]}"
+        body = files.get(rel)
+        if body is None:
+            fixture = source / rel
+            body = read(fixture) if fixture.is_file() else ""
+        quoted = {held for record in valid_fixture_records(body) for _, held in reading.spans(record["snippet"])}
+        literals = {label for label in labels if decisions["fixture index description", label in quoted]}
+        if literals:
+            yield n, n + 1, literals
+
+
 # @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft
-def heading_findings(files, spans):
+def heading_findings(files, spans, root):
     """-> a finding (rule, path, 1-based line, message) for each citation of a heading a Snippet in spans makes that
     the files, as the Drafts leave them, do not hold, a citation naming no file reading the file its Snippet stands in,
     as check_citations resolves one, a record's or a part's selector set aside."""
     out = []
     for _, (path, first, last, _) in spans:
         lines = files[path].split("\n")
+        examples = list(fixture_examples(path, files[path], files, root))
         for n in range(first, last + 1):
             for _, held in reading.spans(lines[n]):
+                if any(start <= n < end and (literals is None or held in literals)
+                       for start, end, literals in examples):
+                    continue
                 c = reading.parse_citation(held)
                 if c is None or not c.lineage:
                     continue
@@ -1983,10 +2074,11 @@ def draft_problems(design, text, root):
     (heading_findings); a problem on a Snippet's own lines is its step's, and no other is read. Each spec annotation a
     Draft of code makes is read in the same files (annotation_findings); nothing else of a Draft of code is checked."""
     from spec_text import spec_texts
-    stood = stood_steps(text, root)
+    source = CommitTree(root) if is_applying(text) and last_commit(root) else Path(root)
+    stood = stood_steps(text, root, source)
     if not stood:
         return []
-    checked = set(spec_texts(root))
+    checked = set(spec_texts(source))
     problems, definitions = [], {}
     for s, _, files, drafts, outside in stood:
         name = s["name"]
@@ -2002,7 +2094,7 @@ def draft_problems(design, text, root):
         if spans:
             found, _, _ = constructs.run_checks({p: files[p] for p in checked if p in files}, definitions=definitions,
                                                 citations=True)
-            found += heading_findings(files, spans)
+            found += heading_findings(files, spans, source)
             for rule, path, line, msg in sorted(found, key=lambda f: (str(f[1]), f[2] or 0)):
                 for d, (at, first, last, lead) in spans:
                     if at == path and line is not None and first + 1 <= line <= last + 1:
@@ -2324,10 +2416,14 @@ def draft_readings(text, root, head=None):
             skip = []
             if d["info"] == layout.MARKDOWN_INFO:
                 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture
-                fixtures, problems = fixtures_of(d["text"])
-                if fixtures and not problems:
-                    # the Snippet's opening fence precedes the first line given to the fixture reader
-                    skip = [(starts[first + 1 + f["body_lines"][0]], starts[first + 1 + f["body_lines"][1]]) for f in fixtures]
+                for start, end, literals in fixture_examples(d["path"], d["text"], after, head if head is not None else Path(root)):
+                    begin = starts[first + 1 + start]
+                    finish = starts[first + 1 + end]
+                    if literals is None:
+                        skip.append((begin, finish))
+                    else:
+                        skip.extend((begin + at, begin + at + 1)
+                                    for at, held in reading.spans(text[begin:finish]) if held in literals)
             out.append({"start": starts[first], "end": starts[max(d["lines"]) + 1], "files": after, "own": None,
                         "skip": skip})
     return out
@@ -2808,9 +2904,10 @@ def check_cited_headings(proposal):
         root = repo_root()
         text = read(Path(proposal)).replace("\r\n", "\n")
         applying = is_applying(text)
-        kept = tuple(uncommitted_changes(root) if applying else [] if over_applied(log_entries(text)) else kept_changes(root, text))
+        entries = log_entries(text)
+        rebuilding = not over_applied(entries) and phase_start(entries, applied=False) > 0
+        kept = tuple(uncommitted_changes(root)) if applying or rebuilding else ()
         if kept and not applying:
-            entries = log_entries(text)
             extra = "\n".join(a.get("Area", "") for i in read_entries(entries, steer_changes(text), Path(proposal))
                               for a in load_report(Path(proposal), entries[i][0], entries[i][1])["records"]["Read Assessments"])
     try:
@@ -8784,7 +8881,11 @@ def main(argv, plans=PLANS):
     if not chosen:
         parser.print_usage(sys.stderr)
         return 2
-    return max(run(value) for run, value in chosen)
+    try:
+        return max(run(value) for run, value in chosen)
+    except FixtureCitationTableError as error:
+        print(error, file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
