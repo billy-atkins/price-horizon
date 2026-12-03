@@ -8,7 +8,7 @@ PLANS = ".ai/plans/design-specs"
 OLD_FIELD = "ferry-design-holding-the-old-depends-on-field"
 RELYING = "ferry-design-relying-on-a-complete-design"
 REVIEWED = "ferry-design-reviewed-while-naming-an-unfinished-design"
-RELIANCE = "its Scope holds a Reliances field, which its form does not take: a design names the designs it depends on in its Depends On Designs alone"
+RELIANCE = "its frame's Scope holds a Reliances field, which its form does not take: a design names the designs it depends on in its Depends On Designs alone"
 
 
 @pytest.mark.action("--check-workstack")

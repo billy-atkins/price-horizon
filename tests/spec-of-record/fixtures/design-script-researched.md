@@ -213,7 +213,7 @@
       **Version:** 1.0.0 \
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -322,7 +322,7 @@
       **Version:** 1.0.0 \
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -644,7 +644,7 @@
       **Name:** ferry-times-in-the-guide \
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -850,7 +850,7 @@
       **Name:** ferry-times-in-the-guide \
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -954,7 +954,7 @@
       **Version:** 1.0.0 \
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -1063,7 +1063,7 @@
       **Version:** 1.2.0 \
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -1166,10 +1166,10 @@
       **Version:** 1.0.1 \
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:b39a75b8692b33bc
+      **Validated:** 2026-01-01T00:00:00Z sha256:360c8b9e30e6e7ea
 
       ## The Problem
 
@@ -1300,10 +1300,10 @@
       **Version:** 1.0.1 \
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:b39a75b8692b33bc
+      **Validated:** 2026-01-01T00:00:00Z sha256:360c8b9e30e6e7ea
 
       ## The Problem
 
@@ -1434,7 +1434,7 @@
       **Version:** 1.0.1 \
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -1547,10 +1547,10 @@
       **Version:** 1.0.1 \
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:b39a75b8692b33bc
+      **Validated:** 2026-01-01T00:00:00Z sha256:360c8b9e30e6e7ea
 
       ## The Problem
 
@@ -1669,10 +1669,10 @@
       **Version:** 1.0.1 \
       **Status:** complete \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:b39a75b8692b33bc
+      **Validated:** 2026-01-01T00:00:00Z sha256:360c8b9e30e6e7ea
 
       ## The Problem
 

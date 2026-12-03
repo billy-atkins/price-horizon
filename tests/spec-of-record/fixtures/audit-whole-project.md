@@ -115,11 +115,11 @@
       ```
 
   - **Fixture:** project-ignore-file \
-    **Holds:** an ignore file of one line naming the folder `.harbor/`, which holds the guide's working files \
+    **Holds:** an ignore file of one line naming the folder `.ai/`, which holds the guide's working files \
     **Snippet:**
 
       ```text
-      .harbor/
+      .ai/
       ```
 
   - **Fixture:** project-moorings \
@@ -235,7 +235,7 @@
       ```
 
   - **Fixture:** project-working-files \
-    **Holds:** a Markdown file titled Working Files whose section The Working Files holds a table of two rows naming the folder `.harbor/drafts/` and the file `.harbor/log.md` \
+    **Holds:** a Markdown file titled Working Files whose section The Working Files holds a table of three rows naming the paths the skills write to, the folder `.ai/plans/`, the file `.ai/follow-ups.md` and the folder `.ai/tmp/` \
     **Snippet:**
 
       ```markdown
@@ -245,8 +245,9 @@
 
       | File | Holds |
       |---|---|
-      | `.harbor/drafts/` | moorings being laid out |
-      | `.harbor/log.md` | each boat's arrival |
+      | `.ai/plans/` | the plans for laying out the moorings |
+      | `.ai/follow-ups.md` | the moorings work left to do |
+      | `.ai/tmp/` | each check's reports on the guide |
       ```
 
   - **Fixture:** project-spec-style-index \

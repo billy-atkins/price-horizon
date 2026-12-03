@@ -9,7 +9,7 @@ finding and never affecting the exit status.
 
 Standard library and the code the skills share in .ai/skills/lib/ only: every check and candidate list it runs, one
 copy of each; the checks of a block of fields and of a blank line it runs over a file it is given; the reading of a
-spec's text; and the kind of change a file is of, which a run's sub-scopes are read by. See the skill's own file.
+spec's text; and the tree of scopes, which places each file in the sub-scopes a run is given. See the skill's own file.
 """
 
 import argparse
@@ -20,26 +20,19 @@ sys.dont_write_bytecode = True  # no cache beside the shared code, untracked in 
 # the shared code, found from the script's own place, so the script runs the same from any working directory and
 # under an interpreter that leaves the script's directory off the import path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
-import code_checks  # noqa: E402
 import design_documents  # noqa: E402
 import layout  # noqa: E402
 import spec_checks  # noqa: E402
 from record_types import block_findings  # noqa: E402
-from spec_text import md_files, read, skill_dirs  # noqa: E402
-# the sub-scope names, one copy in the shared code, annotated there to the canon's table of sub-scopes
-from design_documents import SUB_SCOPES  # noqa: E402
+from spec_text import md_files, read, run_sub_scopes, scope_tree  # noqa: E402
 
 
-def in_sub_scope(scope, path, kind):
-    """Whether a file, of the kind design_documents.file_kind gives it, lies in the sub-scope a run is given, as
-    design_documents.sub_scope_of gives a file its sub-scope."""
-    return design_documents.sub_scope_of(path, kind) == scope
-
-
-def kind_of_file(root):
-    """-> a function giving a path's kind of change, the code roots and the registered skills read once."""
-    skills, code = skill_dirs(root), code_checks.code_roots(root) or ([], [])
-    return lambda path: design_documents.file_kind(path, skills, code)
+# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
+def in_sub_scopes(root, given):
+    """-> a test of a path: whether it lies in one of the sub-scopes a run is given, as the tree of scopes places it for
+    a run, the tree read once."""
+    tree = scope_tree(root)
+    return lambda path: any(s in tree.sub_scopes_of(path) for s in given)
 
 
 def check_layout(args, root, keep, files):
@@ -107,7 +100,7 @@ def list_candidates(args, root, keep, _):
 
 def prepare_assignment(args, root, keep, report):
     """Create the assignment for the selected audit sub-scopes beside its report."""
-    return design_documents.prepare_audit_assignment(root, args.sub_scope or (*SUB_SCOPES, "working-files"), report)
+    return design_documents.prepare_audit_assignment(root, args.sub_scope or run_sub_scopes(), report)
 
 
 FLAGS = (
@@ -140,7 +133,7 @@ def main(argv):
     parser.add_argument("--detail", action="store_true",
                         help="with --list-candidates, list every word and construction Clear Prose has a reader test, "
                              "rather than their count for each file")
-    parser.add_argument("--sub-scope", nargs="+", choices=SUB_SCOPES,
+    parser.add_argument("--sub-scope", nargs="+", choices=run_sub_scopes(),
                         help="select the sub-scopes for an audit assignment, findings, warnings or candidates; "
                              "default: every sub-scope. The mechanical checks examine the full scope.")
     parser.add_argument("--root", metavar="DIR", default=".",
@@ -156,8 +149,7 @@ def main(argv):
         parser.error(f"--root {args.root} holds no specs/ directory")
     # a test of a path, true of every path where no sub-scope is given
     if args.sub_scope:
-        kind = kind_of_file(root)
-        keep = lambda path: any(in_sub_scope(s, path, kind(path)) for s in args.sub_scope)  # noqa: E731
+        keep = in_sub_scopes(root, args.sub_scope)
     else:
         keep = lambda path: True  # noqa: E731
     return max(run(args, root, keep, value) for run, value in chosen)

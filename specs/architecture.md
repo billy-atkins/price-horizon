@@ -18,7 +18,7 @@ specs/
 
 At the top of [`specs/`](/specs) sits [`specs/AGENTS.md`](/specs/AGENTS.md), Spec of Record's entry point. It holds:
 - the constitutional principles, above every other rule of Spec of Record;
-- the kinds a change can be, and the skills every change and every check is sent to, each forking on whether the canon or the application specs are touched, and the skills designing, writing and checking code;
+- that every design declares a scope bounding its change, and the skills every change and every check is sent to, each forking on whether the canon or the application specs are touched, and the skills designing, writing and checking code;
 - where to find a rule mid-step;
 - how what a change reaches is kept in sync with it.
 

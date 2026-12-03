@@ -167,11 +167,11 @@ def test_changed_files_take_a_file_created_under_a_directory_a_step_names_as_the
 
 
 @tides_reads
-@pytest.mark.action("--check-kind")
+@pytest.mark.action("--check-scope")
 @pytest.mark.passes
-def test_kind_reads_a_directory_created_under_by_its_kind(fixtures, work, monkeypatch, capsys):
+def test_scope_reads_a_directory_created_under_by_the_scope_naming_it(fixtures, work, monkeypatch, capsys):
     root = creating_under_the_tides(work, fixtures)
-    assert acted(monkeypatch, root, dd.check_kind_of_steps, DESIGN) == 0
+    assert acted(monkeypatch, root, dd.check_scope_of_steps, DESIGN) == 0
     assert "0 problems" in capsys.readouterr().out
 
 def holding_fixture_files(work, fixtures, design):

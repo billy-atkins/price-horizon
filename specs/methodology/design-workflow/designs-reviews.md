@@ -1,12 +1,12 @@
 ## A Design's Reviews
 
-A design's Kind sizes its reviews and its audit. The effort they take grows with what a flaw in the design would cost where the review can find it: its decisions before the apply, and its text after it. A design whose steps' What names files or directories of more than one Kind takes, in each phase, the highest effort among them. Each Kind gives the effort this table names, which [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Each Review's Model and Effort`](/specs/methodology/design-workflow/design-refactor-refine.md#each-reviews-model-and-effort) has a review run at, by the answer to the question:
+A design's Scope ([`specs/methodology/working-files/main.md § A Design Document § The Scope a Design Declares`](/specs/methodology/working-files/main.md#the-scope-a-design-declares)) sizes its reviews and its audit, whatever files its steps name. The effort they take grows with what a flaw in the design would cost where the review can find it: its decisions before the apply, and its text after it. Each Scope gives the effort this table names, which [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Each Review's Model and Effort`](/specs/methodology/design-workflow/design-refactor-refine.md#each-reviews-model-and-effort) has a review run at, by the answer to the question:
 - **After the apply?** True for a review or an audit reading the applied work, and false for an adversarial round.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Kind, After the apply?
+**Conditions:** Scope, After the apply?
 
-| Kind | After the apply? | Effort |
+| Scope | After the apply? | Effort |
 |---|---|---|
 | `canon-specs` | false | medium |
 | `canon-specs` | true | high |
@@ -17,23 +17,9 @@ A design's Kind sizes its reviews and its audit. The effort they take grows with
 
 A flaw in the canon is reproduced in every spec written under it. A mint's engraving plate works the same way: a flaw in it is reproduced on every banknote it prints. Like the plate's, the canon's flaw is reproduced only once the canon is put to use, at the commit. Before the commit, the post-apply review and the audit read a canon change's text. Before the apply, no text carrying the change yet exists, so a review judges its decisions and catches a wrong one before any text is written for it. A flaw in the documentation reaches no file beyond it. A flaw in the application specifications reaches the code built from them, and a flaw in code reaches what it runs, so each takes the middle effort. What another file reaches is not known in advance, so it takes the middle effort too.
 
-A run of [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) is given one or more sub-scopes ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). Each sub-scope holds a set of files a design can change, and no two sub-scopes share a file. The sub-scopes are drawn from the kinds [`specs/methodology/working-files/main.md § A Design Document § The Kinds of Change`](/specs/methodology/working-files/main.md#the-kinds-of-change) defines, with `canon-specs` split into the core canon and the skills:
+A run of [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) is given one or more sub-scopes, the leaves of the tree of scopes ([`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs)) but `code`, which is [`.ai/skills/verify-spec-implementation/`](/.ai/skills/verify-spec-implementation)'s. A run given sub-scopes covers the files the tree places in them for a run, and those alone. A run the user starts with no sub-scope is the full run, covering every such sub-scope, `working-files` among them. No audit reads a design document: the working files a run covers are those an audit's unit names.
 
-**Table Name:** Sub-scopes \
-**Reference Key:** Sub-scope \
-**Required:** Files
-
-| Sub-scope | Files |
-|---|---|
-| `core-canon` | every file of `canon-specs` but each registered skill's directory, [`.ai/skills/lib/`](/.ai/skills/lib) and [`tests/spec-of-record/`](/tests/spec-of-record) |
-| `skills` | each registered skill's directory, [`.ai/skills/lib/`](/.ai/skills/lib) and [`tests/spec-of-record/`](/tests/spec-of-record), as `canon-specs` bounds them |
-| `application-specs` | every file of `application-specs` |
-| `documentation` | every file of `documentation` |
-| `other` | every file of `other` |
-
-A run given sub-scopes covers their files alone. A run the user starts with no sub-scope is the full run. It covers every sub-scope and the working files, and not `code`, which is [`.ai/skills/verify-spec-implementation/`](/.ai/skills/verify-spec-implementation)'s. No audit reads a design document: the working files a run covers are those an audit's unit names.
-
-A run covers kinds of file, as [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) names them: the kinds of change its sub-scopes are drawn from, each for its operative files, `fixture-files` where it covers the `skills` sub-scope, whose files hold the fixture files, and `working-files` where it is the full run. Of the semantic checks whose Carried Out By names [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs), a run reads each whose Reads holds a kind of file it covers, a check another skill carries out being that skill's to run. It reads each reading audit whose Kind names a kind it covers, over each of the audit's units that holds a file it covers, reading beyond those files only as the unit needs to judge them. So a run covering the `skills` sub-scope reads the fixture files, and only by the checks and the audits that name `fixture-files`. Its script's checks run over the whole of the skill's scope, and the run reports only the findings lying in the files it covers.
+A run covers scopes, as [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) has a check's Reads name them: each scope a sub-scope it covers lies in, for its operative files, and `fixture-files` where it covers a sub-scope a fixture file lies in. Of the semantic checks whose Carried Out By names [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs), a run reads each whose Reads holds a scope it covers, a check another skill carries out being that skill's to run. It reads each reading audit whose Reads names a scope it covers, over each of the audit's units that holds a file it covers, reading beyond those files only as the unit needs to judge them. So a run covering a sub-scope a fixture file lies in reads that fixture file, and only by the checks and the audits that name `fixture-files`. Its script's checks run over the whole of the skill's scope, and the run reports only the findings lying in the files it covers.
 
 ### The Sub-scopes a Design Settles
 
@@ -49,14 +35,14 @@ The user answers with a letter, or with letters after B combined, and may name a
 
 #### The Sub-scopes of a Design's Audit
 
-A design's default audit is decided by the sub-scopes holding a file it changed. The files are read when the audit runs, as [`specs/methodology/working-files/main.md § A Design Document § Applying and Committing`](/specs/methodology/working-files/main.md#applying-and-committing) has a design's changes read. The questions:
-- **Core canon changed?** Whether a file of the `core-canon` sub-scope changed.
-- **Skills changed?** Whether a file of the `skills` sub-scope changed.
-- **Application specs changed?** Whether a file of the `application-specs` sub-scope changed.
-- **Documentation changed?** Whether a file of the `documentation` sub-scope changed.
-- **Other files changed?** Whether a file of the `other` sub-scope changed.
+A design's files are the files its steps' What names and, once its apply has begun, the files its apply changed, its changes read as [`specs/methodology/working-files/main.md § A Design Document § Applying and Committing`](/specs/methodology/working-files/main.md#applying-and-committing) has them read. A change its work did not make is not among them. The design's sub-scopes are those the tree of scopes ([`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs)) gives its files for a design's change under the design's Scope. They decide its default audit. The questions ask of the design's files that a leaf names by its path:
+- **Core canon changed?** Whether `core-canon` names one of them.
+- **Skills changed?** Whether `skills` names one.
+- **Application specs changed?** Whether `application-specs` names one.
+- **Documentation changed?** Whether `documentation` names one.
+- **Other files changed?** Whether one lies in `other` for the design's change, as the tree has a file no scope names lie there.
 
-Each row names a sub-scope holding a changed file and the sub-scopes downstream of it. The core canon reaches every other sub-scope, since its rules govern every file in them. The skills reach the core canon, since the core canon cites the skills' steps.
+Each row names one of the design's sub-scopes and the sub-scopes downstream of it. The core canon reaches every other sub-scope, since its rules govern every file in them. The skills reach the core canon, since the core canon cites the skills' steps.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Order:** any \
@@ -72,6 +58,6 @@ Each row names a sub-scope holding a changed file and the sub-scopes downstream 
 | - | - | - | true | - | `documentation` |
 | - | - | - | - | true | `other` |
 
-The default is the sub-scopes of every row the design matches. Where no row matches, the default is empty. The required sub-scopes are those holding a file the design changed.
+The default is the sub-scopes of every row the design matches. To them it adds the sub-scopes the tree gives, for the design's change, each file of the design's that a scope above the leaves names, as an overview or a file of the tests. Such a file serves those sub-scopes and adds them alone, none downstream of them. Where no row matches and the design changes no such file, the default is empty. The required sub-scopes are the design's sub-scopes. The design script reads them and shows the choice by its `--show-audit-choice`, and the builder brings that showing, never a choice assembled by hand.
 
-Before the audit's run starts, the builder checks that the sub-scopes the user settles keep every sub-scope holding a file the design changed, and the audit's log entry is refused where they do not, as [`specs/methodology/working-files/main.md § Design Log Entry`](/specs/methodology/working-files/main.md#design-log-entry) has it. The audit is an [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) run given the sub-scopes the user settles. Where the user settles none, the design runs no audit of the specs, and settling no sub-scope never means the full run. A design that changed code also runs [`.ai/skills/verify-spec-implementation/`](/.ai/skills/verify-spec-implementation)'s full run. The user settles the audit's sub-scopes at the state [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) gives.
+Before the audit's run starts, the builder checks the settled sub-scopes by `--show-audit-choice` given them, which refuses them where they leave out a required sub-scope, whether the user or the autopilot settled them. The audit's log entry is refused too where they leave one out, or where the scope the run's evidence records leaves one out, as [`specs/methodology/working-files/main.md § Design Log Entry`](/specs/methodology/working-files/main.md#design-log-entry) has it. The audit is an [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) run given the settled sub-scopes. Where the user settles none, the design runs no audit of the specs, and settling no sub-scope never means the full run. A design that changed code also runs [`.ai/skills/verify-spec-implementation/`](/.ai/skills/verify-spec-implementation)'s full run. The user settles the audit's sub-scopes at the state [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) gives.

@@ -89,6 +89,96 @@
             - `docs/guide.md § The Ferry`
       ```
 
+  - **Fixture:** review-handed-back-weighing-a-section-the-guide-lacks \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, as review-handed-back holds it but for its reviewer's Weighing Reads, which name the section The Winter Timetable of docs/guide.md, a section the guide does not hold \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1 \
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Winter Timetable`
+
+      ## Goal Judgments
+
+      **Records:**
+        - **Goal:** guide-says-when-the-ferry-runs \
+          **Wording:** The guide says when the ferry runs. \
+          **Outcome Only:** met \
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-last-crossing-in-winter \
+          **Verdict:** implementation flaw \
+          **Decision:** the times the section gives \
+          **Affected Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The step's Objective gives one first and one last crossing, and the ferry keeps other hours in winter. \
+          **Evidence:**
+            - **Description:** The section names one quay and no season. \
+              **Places:**
+                - `docs/guide.md § The Ferry`
+
+          **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
+          **Possible Fix:**
+            - **Kind:** step fix \
+              **Delivers:** An Objective giving the first and the last crossing of each season.
+
+      ## Searches
+
+      **Records:**
+        - **Search:** reviewer-1-winter-hours \
+          **For:** every place giving the hours the ferry keeps in winter \
+          **Goals:**
+            - none
+
+          **Kind:** meaning \
+          **Query:** In winter the ferry makes fewer crossings than in summer. \
+          **Ranking Part:** 1 to 20 \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+      ```
+
   - **Fixture:** goals-all-met \
     **Holds:** an adversarial review of the ferry design where both questions are met for the design’s one goal and there are no findings \
     **Snippet:**

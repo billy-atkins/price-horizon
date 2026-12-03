@@ -1,6 +1,6 @@
 ## Rules and Skills
 
-The methodology's files state Spec of Record's methodology rules. The shared design workflow follows [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine). The skills that [`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills) registers sequence their own work, record what goes wrong while following it, and check whether a result conforms. A cold agent needs them to follow the methodology in practice. [`specs/AGENTS.md`](/specs/AGENTS.md) states the constitutional principles and routes each task to its governing procedure. The methodology's files and [`specs/AGENTS.md`](/specs/AGENTS.md), with the specifications' main file and their overview, make up the core canon ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). The skills, with the code they share and the files of their scripts' tests, the fixture files those tests read among them, are the rest of the canon. Where a skill and a methodology rule disagree, the methodology rule governs, and the skill is what needs correcting.
+The methodology's files state Spec of Record's methodology rules. The shared design workflow follows [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine). The skills that [`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills) registers sequence their own work, record what goes wrong while following it, and check whether a result conforms. A cold agent needs them to follow the methodology in practice. [`specs/AGENTS.md`](/specs/AGENTS.md) states the constitutional principles and routes each task to its governing procedure. The methodology's files and [`specs/AGENTS.md`](/specs/AGENTS.md), with the specifications' main file, make up the core canon ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). The skills, with the code they share and the files of their scripts' tests, the fixture files those tests read among them, are the rest of the canon. [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs) names the paths each holds. Where a skill and a methodology rule disagree, the methodology rule governs, and the skill is what needs correcting.
 
 **Where a rule lives.** What a rule governs decides where it lives, never where it stands today. The questions mean these:
 - **A specification rule?** Whether the rule governs what the specifications or the code hold, rather than how the work is done, which an operating rule governs.
@@ -475,7 +475,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
     **Rule:** [`specs/methodology/working-files/main.md § A Design Document § Frame Part`](/specs/methodology/working-files/main.md#frame-part) \
-    **Leaves:** a case of the Scope, a principle of the Approach or a Frame Outcome whose Goals names no goal \
+    **Leaves:** a case of the frame's Scope, a principle of the Approach or a Frame Outcome whose Goals names no goal \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the validation review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
 
@@ -784,7 +784,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
     **Rule:** [`specs/methodology/working-files/main.md § A Design Document`](/specs/methodology/working-files/main.md#a-design-document) \
-    **Leaves:** a Scope recording no method for its sweep \
+    **Leaves:** a frame's Scope recording no method for its sweep \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
 
@@ -805,8 +805,8 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/working-files/main.md § The Working Files`](/specs/methodology/working-files/main.md#the-working-files) \
     **Leaves:** a step's What naming the working file \
     **Caught By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-kind`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-kind`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-scope`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-scope`
 
   - **Failure:** a design or its records out of their form \
     **Sections:**
@@ -918,15 +918,15 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-cited-headings`
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
 
-  - **Failure:** a step's place out of the design's Kind \
+  - **Failure:** a step's place out of the design's Scope \
     **Sections:**
       - [`specs/methodology/working-files/main.md § A Design Document § The Record's Checks`](/specs/methodology/working-files/main.md#the-records-checks)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Design Document § The Kinds of Change`](/specs/methodology/working-files/main.md#the-kinds-of-change) \
-    **Leaves:** a step's What naming a place the design's Kind does not let it change \
+    **Rule:** [`specs/methodology/working-files/main.md § A Design Document § The Scope a Design Declares`](/specs/methodology/working-files/main.md#the-scope-a-design-declares) \
+    **Leaves:** a step's What naming a place the design's Scope does not let it change \
     **Caught By:**
-      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-kind`
-      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-kind`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-scope`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-scope`
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the builder's self-review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
 
@@ -1301,7 +1301,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the post-apply review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
       - the user
 
-  - **Failure:** a review not sized by its Kind \
+  - **Failure:** a review not sized by its design's Scope \
     **Sections:**
       - [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews)
 

@@ -20,7 +20,7 @@
       **Version:** 1.0.1 \
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -130,7 +130,7 @@
       **Version:** 1.0.1 \
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -240,7 +240,7 @@
       **Version:** 1.0.1 \
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** 2026-01-01T00:00:00Z sha256:7013bf55c36d31e2
@@ -359,7 +359,7 @@
       **Version:** 1.0.1 \
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** 2026-01-01T00:00:00Z sha256:7013bf55c36d31e2
@@ -478,7 +478,7 @@
       **Version:** 1.0.1 \
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** 2026-01-01T00:00:00Z sha256:5aefc191af4c587b
@@ -1950,10 +1950,10 @@
       **Version:** 1.0.1 \
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:92633f0829dc455a
+      **Validated:** 2026-01-01T00:00:00Z sha256:78b1d8175890e60c
 
       ## The Problem
 
@@ -2062,10 +2062,10 @@
       **Version:** 1.0.1 \
       **Status:** applying \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:9dd900e617eb03bd
+      **Validated:** 2026-01-01T00:00:00Z sha256:5687f03b9dbabfb5
 
       ## The Problem
 

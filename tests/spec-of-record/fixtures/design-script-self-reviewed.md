@@ -792,7 +792,7 @@
       **Version:** 1.0.1 \
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -895,7 +895,7 @@
       **Version:** 1.0.1 \
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none
@@ -1077,7 +1077,7 @@
       **Version:** 2.0.1 \
       **Status:** in-progress \
       **Source:** "The guide never says when the ferry runs." \
-      **Kind:** documentation \
+      **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
       **Validated:** none

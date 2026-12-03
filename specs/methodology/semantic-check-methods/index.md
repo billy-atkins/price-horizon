@@ -5,7 +5,7 @@
 
 | File | Description |
 |---|---|
-| `main.md` | How readers use candidate lists, read files in full, compare a passage with its source and identify where a finding needs a fix. How to recognize a distorted summary and find passages that still state a replaced fact. The file kinds, rules and reading units for each specification audit, and how each audit is read. |
+| `main.md` | How a reader reads in full, finds the places to read from a candidate list that only guides, sets a passage beside the source it restates, and names the side that is wrong. How a summary distorts its source, and the searches, by citation, by wording and by meaning, that find passages still stating a replaced fact. The scopes each specification audit reads, the sections whose rules it enforces, the part of a section each audit leaves to another, what each audit's script decides and its reading examines, and the unit each audit reads at a time. |
 | `directory-summary-currency.md` | How a directory's `index.md` and `architecture.md` are read against the files they summarize, and the test for a fact an overview leaves out. |
 | `counterpart-currency.md` | How a product file is read against the technical files that build its capabilities, from each side and for an entry that cites nothing back. |
 | `scenario-coverage.md` | How a product file's test scenarios are read against the prose they test, both ways. |

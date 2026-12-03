@@ -696,6 +696,13 @@ def _ranked(value):
 CONSTRUCT_CITED = re.compile(r"^`(?:(?P<path>[^`§ ]+) )?§ Constructs § (?P<name>[^`§]+)`$")
 
 
+# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+def in_application_specs(r):
+    """-> whether a file lies in the application specs' folder, as the tree of scopes names it."""
+    from spec_text import APPLICATION_SPECS, scope_folder
+    return r.startswith(scope_folder(APPLICATION_SPECS))
+
+
 def construct_named(value):
     """The definition a Construct field names, read from its citation -> (name, path), the path None where the citation leaves it out and "" where the field is a bare name, kept as written
     and read so in the application specs alone."""
@@ -848,7 +855,7 @@ def construct_findings(r, body, found, sections):
         # a Construct field cites its definition, locally qualified; a bare name is read so in the application specs
         # alone, until they are migrated
         _, path = construct_named(_margin_field(lines[line - 1])["value"] or "")
-        if path == "" and not r.startswith("specs/application/") or path is None and r != HOME or path not in ("", None, HOME):
+        if path == "" and not in_application_specs(r) or path is None and r != HOME or path not in ("", None, HOME):
             found.append((REFERENCES, r, line, f"a Construct field that is no citation of its construct's definition, locally qualified: {name}"))
         if DEFINITIONS.get(name, (None,))[0]:
             what = "an interface" if DEFINITIONS[name][0] == "Interface" else "an abstract definition"
@@ -881,7 +888,7 @@ def construct_findings(r, body, found, sections):
         notes = [c.strip() for _, k, v in fields if k == "Annotations" for c in v.split(",")]
         for k, (table, form) in enumerate(zip(tables, forms)):
             header = table["header"]
-            if table["written"] != header and not r.startswith("specs/application/"):
+            if table["written"] != header and not in_application_specs(r):
                 extra = OPTIONAL_COLUMNS.get((name, k), [])
                 found.append((TABULAR, r, table["line"], f"{_a(name)} table headed {table['written']}, not {form}"
                               + (f" and then any of {extra}, in order" if extra else "")))

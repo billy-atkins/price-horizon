@@ -86,7 +86,7 @@ def test_design_naming_one_that_finishes_reads_it_from_the_files_as_they_stand(f
 @pytest.mark.parametrize("action, value", [
     pytest.param(dd.check_cited_headings, DESIGN, marks=pytest.mark.action("--check-cited-headings")),
     pytest.param(dd.check_design_form, DESIGN, marks=pytest.mark.action("--check-design-form")),
-    pytest.param(dd.check_kind_of_steps, DESIGN, marks=pytest.mark.action("--check-kind")),
+    pytest.param(dd.check_scope_of_steps, DESIGN, marks=pytest.mark.action("--check-scope")),
     pytest.param(dd.check_design, DESIGN, marks=pytest.mark.action("--check-design")),
     pytest.param(dd.check_workstack, PLANS, marks=pytest.mark.action("--check-workstack")),
     pytest.param(dd.show_workstack, PLANS, marks=pytest.mark.action("--show-workstack")),

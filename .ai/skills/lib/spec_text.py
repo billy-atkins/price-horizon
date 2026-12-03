@@ -216,7 +216,7 @@ class FileTree(CommitTree):
         held, listed = tracked(root), tracked(root, others=True)
         if listed is None:
             listed = {f.relative_to(root).as_posix() for f in root.rglob("*")
-                      if f.is_file() and not f.relative_to(root).as_posix().startswith(".ai/tmp/")}
+                      if f.is_file() and not f.relative_to(root).as_posix().startswith(SCRATCH_SPACE)}
         files = {}
         for p in sorted(listed):
             try:
@@ -339,12 +339,24 @@ def lineages(text):
 
 
 # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
-# the scope's table names where each kind is named: specs by their place under specs/, the agent
-# instructions by the two agent instruction files, the root's and the specs folder's, the
-# documentation by README.md and docs/, and skills by the registry, read at run time. The places and names this block defines are the ones the scope's table gives;
-# the working files are outside the script, read by the Working-file form audit instead, and code
-# is outside audit-specs, which audits every kind but code.
+# the tree of scopes is read from its home's tables, its Scopes table and the table placing a file that serves several
+# sub-scopes, by scope_tree; no script holds a scope's path but WORKING_FILE_PATHS, the working files' paths, which the
+# audit holds to their table
 SCOPE_HOME = "scope/what-spec-of-record-governs.md § What Spec of Record Governs"
+SCOPE_TREE_HOME = "specs/methodology/scope/what-spec-of-record-governs.md"
+SCOPES_TITLE = "What Spec of Record Governs"
+# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# the script's copy of the tree's scopes, each with its parent, in the table's order, held to the Scopes table by the
+# audit's check so a difference is reported for the user to review; the names the scripts take a scope by
+SCOPES = (("spec-of-record", None), ("specs", "spec-of-record"), ("canon-specs", "specs"), ("core-canon", "canon-specs"),
+          ("skills", "canon-specs"), ("application-specs", "specs"), ("code", "spec-of-record"),
+          ("documentation", "spec-of-record"), ("working-files", "spec-of-record"), ("other", "spec-of-record"))
+SPEC_OF_RECORD, SPECS, CANON_SPECS, APPLICATION_SPECS = "spec-of-record", "specs", "canon-specs", "application-specs"
+CORE_CANON, SKILLS = "core-canon", "skills"
+CODE, DOCUMENTATION, WORKING_FILES, OTHER = "code", "documentation", "working-files", "other"
+# @canon-spec specs/methodology/checks.md § Check
+# the value a reader names the fixture files by, which no scope's name takes in
+FIXTURE_FILES = "fixture-files"
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
@@ -438,24 +450,413 @@ canon_texts.held = {}
 
 
 def canon_files(root):
-    """-> each file of the canon by its path from the root, in the paths' order: the specifications' entry point, main
-    file and overview, the methodology's files, each registered skill's files with the code their scripts share, and
-    the tests' files, their fixture files among them."""
-    out = [p for p in ("specs/AGENTS.md", "specs/index.md", "specs/architecture.md") if (root / p).is_file()]
-    for base in ["specs/methodology"] + [".ai/skills/" + n for n in skill_dirs(root)] + [TESTS]:
-        d = root / base
-        out += [f.relative_to(root).as_posix() for f in d.rglob("*") if f.is_file() and "__pycache__" not in f.parts] \
-            if d.is_dir() else []
-    return sorted(set(out))
+    """-> each file of the canon by its path from the root, in the paths' order: each file of `canon-specs`, the
+    tests' fixture files among them, and the overviews of `specs` above it, as the tree of scopes places them."""
+    tree = scope_tree(root)
+    return sorted(p for p in tree.walk(tree.paths(SPECS))
+                  if CANON_SPECS in tree.scopes_of(p) or tree.scope_naming(p) == SPECS)
 
 
 def scope_paths(root, kind=OPERATIVE):
-    """The places in scope holding durable files of a kind. The operative files: the root's agent instructions, the documentation,
-    specs/, each registered skill, the code they share, and the tests' folder, whose fixtures folder a caller walking
-    it leaves out by `durable_kind`. The fixture files: the fixtures folder alone."""
+    """The places in scope holding durable files of a kind, as the tree of scopes names them. The operative files: the
+    paths every scope names but `code`, whose files the stack's code roots give, and `working-files`, no path lying
+    under another, the tests' folder among them, whose fixtures folder a caller walking it leaves out by
+    `durable_kind`. The fixture files: the fixtures folder alone."""
     if kind == FIXTURE:
         return [FIXTURES]
-    return ["AGENTS.md", "README.md", "docs", "specs"] + [".ai/skills/" + n for n in skill_dirs(root)] + [TESTS]
+    tree = scope_tree(root)
+    return tree.top_paths([s for s in tree.names if s not in (CODE, WORKING_FILES)])
+
+
+# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § A File Serving Several Sub-scopes
+# the outcomes of the table placing a file serving several sub-scopes the script reads, each by the words of its cell:
+# the sub-scopes it names in backticks, or the sub-scopes of a test set's files, of the sets reading a fixture file or
+# of every set; and the table's conditions and their values, a copy of the names it gives, compared with them
+SERVED_BY_SET, SERVED_BY_READERS, SERVED_BY_ANY_SET = "the set's files", "the sets reading it", "every set"
+THE_FILE, READ_FOR, DESIGN_SCOPE = "The file", "Read for", "The design's Scope"
+OVERVIEW, TEST_SET_FILE, FIXTURE_FILE, TESTS_FILE = "an overview", "a test set's file", "a fixture file", "another file of the tests"
+DESIGNS_CHANGE, A_RUN = "a design's change", "a run"
+SERVING_VALUES = {THE_FILE: (OVERVIEW, TEST_SET_FILE, FIXTURE_FILE, TESTS_FILE), READ_FOR: (DESIGNS_CHANGE, A_RUN)}
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
+# where the sets of tests stand, each a folder of them holding its declaring file, which names its script's files by
+# these names; the marker naming the fixture files a test reads
+TEST_SETS, TEST_DECLARES, SET_FILE_NAMES, READS_MARKER = TESTS + "/scripts", "conftest.py", ("SCRIPT_FILES", "FORM_FILES"), "reads"
+# @canon-spec specs/methodology/working-files/main.md § The Working Files
+# the table of the working files the working-files scope names, by its column
+WORKING_FILES_HOME, WORKING_FILES_SECTION, WORKING_FILES_COLUMN = "specs/methodology/working-files/main.md", "The Working Files", "File"
+
+
+def scope_rows(text):
+    """-> ([(scope, parent or None, Named By cell)] of the Scopes table a scope home's text holds, links stripped, in
+    its order; the table's header, or None where its section holds no table named Scopes)."""
+    body = section_at_level(text, SCOPES_TITLE) or ""
+    lines = body.split("\n")
+    at = next((i for i, l in enumerate(lines) if re.match(r"\*\*Table Name:\*\* Scopes(?: \\)?$", l.strip())), None)
+    if at is None:
+        return [], None
+    start = next((i for i in range(at, len(lines)) if lines[i].startswith("|")), None)
+    if start is None:
+        return [], None
+    header = [c.strip() for c in lines[start].strip().strip("|").split("|")]
+    rows = []
+    for line in lines[start + 2:]:
+        if not line.startswith("|"):
+            break
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        cell = lambda name: cells[header.index(name)] if name in header and header.index(name) < len(cells) else ""
+        parent = cell("Parent").strip("`")
+        rows.append((cell("Scope").strip("`"), None if parent in ("", "none") else parent, cell("Named By")))
+    return rows, header
+
+
+def named_by(cell):
+    """-> ([path], [home]) a Named By cell names: each path it writes in backticks, a directory's ending in a slash and
+    `the main file of` a directory naming that directory's main file, and each citation of a section, the home naming
+    the paths it stands for."""
+    paths, homes = [], []
+    for m in re.finditer(r"`([^`]+)`", cell):
+        span = m.group(1).strip()
+        if " § " in span:
+            homes.append(span)
+        elif re.search(r"the main file of\s*$", cell[:m.start()]):
+            paths.append(span.rstrip("/") + "/main.md")
+        else:
+            paths.append(span)
+    return paths, homes
+
+
+# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+def scope_tree(root):
+    """Reads the Scopes table and the table placing a file that serves several sub-scopes from the canon beside
+    the script, and from the project at root its registered skills, its code roots and each test set's
+    conftest and its tests' reads markers. Returns a ScopeTree. Every script placing a file in a scope or a
+    sub-scope asks this tree, and none holds a scope's path."""
+    return ScopeTree(root, canon_scope_home())
+
+
+def canon_scope_home():
+    """-> (rows, the serving table, problems) of the tree's home in the canon beside the script, read once."""
+    base = own_files()
+    if base not in canon_scope_home.held:
+        home = base / SCOPE_TREE_HOME
+        problems = []
+        text = read(home) if home.is_file() else ""
+        rows, _ = scope_rows(text)
+        if not rows:
+            problems.append("the tree's home holds no Scopes table: " + SCOPE_TREE_HOME)
+        canon_scope_home.held[base] = (rows, serving_table(text, problems), problems)
+    return canon_scope_home.held[base]
+
+
+canon_scope_home.held = {}
+
+
+# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+def scope_folder(scope):
+    """-> the one folder the canon's Scopes table names on a scope, written with its closing slash, read from the tree's
+    home beside the script, so a check reading whether a file lies in that folder holds no scope's path; a scope the
+    table names no one folder on is a fault of the script's caller."""
+    rows, _, _ = canon_scope_home()
+    folders = [p for s, _, cell in rows if s == scope for p in named_by(cell)[0] if p.endswith("/")]
+    if len(folders) != 1:
+        raise ValueError("the Scopes table names no one folder on %s: %s" % (scope, folders))
+    return folders[0]
+
+
+def canon_leaves():
+    """-> the leaves of the tree of scopes the canon beside the script names, the sub-scopes, in the table's order."""
+    rows = canon_scope_home()[0]
+    parents = {p for _, p, _ in rows}
+    return [s for s, _, _ in rows if s not in parents]
+
+
+# @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
+def run_sub_scopes():
+    """-> the sub-scopes a run of the specs audit is given: the tree's leaves but `code`, the code audit's."""
+    return [s for s in canon_leaves() if s != CODE]
+
+
+# @canon-spec specs/methodology/working-files/main.md § The Working Files
+# @canon-spec specs/methodology/working-files/main.md § The Working Files
+# the script's copy of the working files the table of their home names, a directory's ending in a slash, held to that
+# table by the audit's check so a difference is reported for the user to review; the paths every skill writes to
+SCRATCH_SPACE = ".ai/tmp/"
+WORKING_FILE_PATHS = (".ai/plans/", ".ai/follow-ups.md", SCRATCH_SPACE)
+
+
+def working_files_table(text):
+    """-> the paths the table of working files names in the text of its home, a directory's ending in a slash, or
+    None where the home holds no such table."""
+    text = section_at_level(text, WORKING_FILES_SECTION) or ""
+    table = re.search(r"^\| *%s *\|[^\n]*\n\|[-| ]+\|\n((?:\|[^\n]*\n?)+)" % WORKING_FILES_COLUMN, text, re.M)
+    return re.findall(r"^\|\s*`([^`]+)`", table.group(1), re.M) if table else None
+
+
+def is_working_file(path):
+    """Whether a path from the root is a working file, or a directory of them (WORKING_FILE_PATHS)."""
+    path = path.removeprefix("./")
+    return any(path == w.rstrip("/") or (w.endswith("/") and path.startswith(w)) for w in WORKING_FILE_PATHS)
+
+
+def serving_table(text, problems):
+    """-> (the Decision Table's fields, rows, conditions, outcome column) placing a file serving several sub-scopes,
+    read from the tree's home, or None, each condition or value the script does not work out named in problems."""
+    import constructs
+    body = section_at_level(text, SCOPES_TITLE) or ""
+    for _, name, fields, tables, _ in constructs.declarations(strip_fences(body), sections(body)):
+        if name != "Decision Table" or not tables:
+            continue
+        values = dict((k, v) for _, k, v in fields)
+        conditions = [c.strip() for c in values.get("Conditions", "").split(",") if c.strip()]
+        header = tables[0]["header"]
+        outcome = next((c for c in header if c not in conditions), None)
+        problems += ["the table placing a served file names a condition the script does not work out: " + c
+                     for c in conditions if c not in (THE_FILE, READ_FOR, DESIGN_SCOPE)]
+        given = {}
+        for item in values.get("Input Values", "").split("\n"):
+            if ":" in item:
+                given[item.split(":", 1)[0].strip(" -")] = constructs.quoted_values(item.split(":", 1)[1].strip()) or ()
+        problems += ["the table placing a served file gives %s values the script does not hold: %s" % (c, ", ".join(sorted(set(given.get(c, ())) ^ set(v))))
+                     for c, v in SERVING_VALUES.items() if set(given.get(c, ())) != set(v)]
+        rows = [dict(zip(header, cells)) for _, cells in tables[0]["rows"] if len(cells) == len(header)]
+        return values, rows, conditions, outcome
+    problems.append("the tree's home holds no table placing a file serving several sub-scopes")
+    return None
+
+
+class ScopeTree:
+    """The tree of scopes as its home names it, for the project at a root: each scope with its parent, the paths it
+    names, and the sub-scopes a file lies in, a served file's by the table placing it. A path is a path from the root,
+    a directory's written with or without its closing slash."""
+
+    def __init__(self, root, home):
+        self.root = root
+        rows, self.serving, problems = home
+        self.problems = list(problems)
+        self.names = [s for s, _, _ in rows]
+        self.parent = {s: p for s, p, _ in rows}
+        self.named, self.excluded = {}, {}
+        for scope, _, cell in rows:
+            paths, homes = named_by(cell)
+            excluded = []
+            for h in homes:
+                found = self._home_paths(h)
+                if found is None:
+                    self.problems.append("the %s row names %s, a home the script does not read" % (scope, h))
+                    continue
+                paths += found[0]
+                excluded += found[1]
+            self.named[scope], self.excluded[scope] = paths, excluded
+        self._sets = None
+
+    def _home_paths(self, home):
+        """-> ([path], [excluded path]) a home a Named By cell cites stands for, or None for a home not read here."""
+        path = home.split(" § ")[0].strip()
+        if path == REGISTRY:
+            return [".ai/skills/%s/" % n for n in registry(self.root)[0]], []
+        if path.endswith("technical-stack.md"):
+            import code_checks
+            roots, excluded = code_checks.code_roots(self.root) or ([], [])
+            return [r.rstrip("/") + "/" for r in roots], [x.rstrip("/") for x in excluded]
+        if path == WORKING_FILES_HOME and home.split(" § ")[-1] == WORKING_FILES_SECTION:
+            return list(WORKING_FILE_PATHS), []
+        return None
+
+    def children(self, scope):
+        return [s for s in self.names if self.parent.get(s) == scope]
+
+    def is_leaf(self, scope):
+        return scope in self.parent and not self.children(scope)
+
+    def leaves(self):
+        """-> the tree's leaves, the sub-scopes, in the table's order."""
+        return [s for s in self.names if self.is_leaf(s)]
+
+    def above(self, scope):
+        """-> scope, then each scope above it up to the root."""
+        out = []
+        while scope is not None and scope not in out:
+            out.append(scope)
+            scope = self.parent.get(scope)
+        return out
+
+    def beneath(self, scope):
+        """-> scope and each scope beneath it."""
+        return [s for s in self.names if scope in self.above(s)]
+
+    @staticmethod
+    def _names_path(named, path):
+        path = path.rstrip("/")
+        return path == named.rstrip("/") or (named.endswith("/") and path.startswith(named))
+
+    def scope_naming(self, path):
+        """-> the scope whose Named By names path, the one naming it most closely where a directory one scope names holds
+        a path another names; None for a file no scope names."""
+        best = None
+        for scope in self.names:
+            if any(self._names_path(x.rstrip("/") + "/", path) for x in self.excluded.get(scope, ())):
+                continue
+            for named in self.named.get(scope, ()):
+                if self._names_path(named, path) and (best is None or len(named.rstrip("/")) > best[0]):
+                    best = (len(named.rstrip("/")), scope)
+        return best[1] if best else None
+
+    def scopes_of(self, path):
+        """The scopes path lies in, nearest first: the scope naming it, then each scope above that one up to
+        the root; none where no scope names it, a file outside the scope."""
+        scope = self.scope_naming(path)
+        return self.above(scope) if scope else []
+
+    def is_working_file(self, path):
+        return self.scope_naming(path.removeprefix("./")) == WORKING_FILES
+
+    def paths(self, scope):
+        """-> each path a scope and the scopes beneath it name."""
+        return [p for s in self.beneath(scope) for p in self.named.get(s, ())]
+
+    def top_paths(self, scopes):
+        """-> the paths the scopes given name, none lying under a directory another names, without a closing slash."""
+        paths = sorted({p.rstrip("/") for s in scopes for p in self.named.get(s, ())})
+        return [p for p in paths if not any(o != p and p.startswith(o + "/") for o in paths)]
+
+    def walk(self, paths):
+        """-> each file standing at or under the paths given, by its path from the root, a cache's files aside."""
+        out = set()
+        for p in {p.rstrip("/") for p in paths}:
+            base = self.root / p
+            if base.is_file():
+                out.add(p)
+            elif base.is_dir():
+                out.update(f.relative_to(self.root).as_posix() for f in base.rglob("*")
+                           if f.is_file() and "__pycache__" not in f.parts)
+        return sorted(out)
+
+    def test_sets(self):
+        """-> [{folder, files, reads}] for each set of tests standing under the tests' scripts folder at the root: the
+        files its conftest names, and the fixture files its tests' reads markers name, read from their text and never
+        run."""
+        if self._sets is None:
+            import ast
+            self._sets, folder = [], self.root / TEST_SETS
+            for held in sorted(p for p in folder.iterdir() if p.is_dir()) if folder.is_dir() else []:
+                declares = held / TEST_DECLARES
+                if not declares.is_file():
+                    continue
+                files, reads = [], set()
+                try:
+                    for node in ast.parse(declares.read_text(encoding="utf-8")).body:
+                        if isinstance(node, ast.Assign) and len(node.targets) == 1 and getattr(node.targets[0], "id", None) in SET_FILE_NAMES:
+                            value = ast.literal_eval(node.value)
+                            files += [p for p in value if isinstance(p, str)] if isinstance(value, (tuple, list)) else []
+                except (SyntaxError, ValueError):
+                    pass
+                for test in held.rglob("test_*.py"):
+                    try:
+                        reads |= {FIXTURES + "/" + f for f in reads_markers(test.read_text(encoding="utf-8"))}
+                    except (SyntaxError, ValueError, UnicodeDecodeError):
+                        continue
+                self._sets.append({"folder": held.relative_to(self.root).as_posix(), "files": files, "reads": reads})
+        return self._sets
+
+    def set_sub_scopes(self, one):
+        """-> the sub-scopes holding a file a test set's conftest names, each placed by the leaf naming it, or for a run
+        where a scope above the leaves names it; a file of the tests it names adding none."""
+        out = []
+        for p in one["files"]:
+            scope = self.scope_naming(p)
+            found = [scope] if scope and self.is_leaf(scope) else [] if scope is None or CANON_SPECS in self.above(scope) \
+                else self.sub_scopes_of(p)
+            out += [s for s in found if s not in out]
+        return out
+
+    def tests_sub_scopes(self):
+        """-> the sub-scopes any set of tests lies in, those the tests' files and their fixture files lie in for a run."""
+        return self._ordered([s for one in self.test_sets() for s in self.set_sub_scopes(one)])
+
+    def _ordered(self, found):
+        return [s for s in self.leaves() if s in found]
+
+    def serving_kind(self, path):
+        """-> the kind of file a file a scope above the leaves names is, for the table placing it."""
+        if CANON_SPECS not in self.scopes_of(path):
+            return OVERVIEW
+        path = path.rstrip("/")
+        if any(path.startswith(one["folder"] + "/") for one in self.test_sets()):
+            return TEST_SET_FILE
+        if durable_kind(path) == FIXTURE and any(path in one["reads"] for one in self.test_sets()):
+            return FIXTURE_FILE
+        return TESTS_FILE
+
+    def served(self, path, design_scope=None):
+        """-> the sub-scopes the table places a file a scope above the leaves names in, for a design's change where
+        design_scope is given and for a run where it is None."""
+        if self.serving is None:
+            return []
+        import constructs
+        values, rows, conditions, outcome = self.serving
+        kind = self.serving_kind(path)
+        given = {THE_FILE: kind, READ_FOR: A_RUN if design_scope is None else DESIGNS_CHANGE, DESIGN_SCOPE: design_scope}
+        try:
+            cell = constructs.evaluate(values, rows, conditions, [outcome], {c: given.get(c) for c in conditions},
+                                      absent=frozenset(c for c in conditions if given.get(c) is None))[outcome]
+        except (constructs.Undecided, constructs.Overlapping, KeyError):
+            self.problems.append("the table placing a served file decides no one outcome for %s, %s" % (kind, given[READ_FOR]))
+            return []
+        spans = re.findall(r"`([^`]+)`", cell)
+        if spans and all(s in self.parent for s in spans) and not re.sub(r"`[^`]+`|,|\band\b|\s", "", cell):
+            return self._ordered(spans)
+        sets = self.test_sets()
+        if "conftest.py" in spans:
+            found = [s for one in sets if path.startswith(one["folder"] + "/") for s in self.set_sub_scopes(one)]
+        elif "read it" in cell:
+            found = [s for one in sets if path in one["reads"] for s in self.set_sub_scopes(one)]
+        elif "any set" in cell:
+            found = [s for one in sets for s in self.set_sub_scopes(one)]
+        else:
+            self.problems.append("the table placing a served file gives an outcome the script does not read: " + cell)
+            return []
+        return self._ordered(found)
+
+    def sub_scopes_of(self, path, design_scope=None):
+        """The sub-scopes path lies in: the leaf it lies in where a leaf names it, `other` for a design's
+        change of a file no scope names, and otherwise the sub-scopes the serving table gives it, for a design's
+        change where design_scope is given and for a run where it is None; a test set's file and a fixture file by
+        the test sets' conftest names and their tests' reads markers."""
+        scope = self.scope_naming(path)
+        if scope is None:
+            return [] if design_scope is None else [OTHER]
+        if self.is_leaf(scope):
+            return [scope]
+        return self.served(path, design_scope)
+
+    def read_by(self, path):
+        """-> the scopes whose readers read path: a fixture file's readers name the fixture files alone; any other file's
+        name a scope it lies in, or a scope a sub-scope the serving table places it in for a run lies in."""
+        if durable_kind(path.rstrip("/")) == FIXTURE:
+            return {FIXTURE_FILES}
+        out = set(self.scopes_of(path))
+        scope = self.scope_naming(path)
+        if scope and not self.is_leaf(scope):
+            for s in self.served(path):
+                out.update(self.above(s))
+        return out
+
+
+def reads_markers(text):
+    """-> the fixture files a file of tests' reads markers name, each the marker's first argument, a string written
+    out or a name the file binds to one at its top level, read from its text and never run."""
+    import ast
+    tree = ast.parse(text)
+    bound = {t.id: n.value.value for n in tree.body if isinstance(n, ast.Assign) for t in n.targets
+             if isinstance(t, ast.Name) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str)}
+    out = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == READS_MARKER and node.args:
+            first = node.args[0]
+            value = first.value if isinstance(first, ast.Constant) else bound.get(first.id) if isinstance(first, ast.Name) else None
+            if isinstance(value, str):
+                out.add(value)
+    return out
 
 
 # @canon-spec specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure

@@ -12,7 +12,7 @@ from pathlib import PurePosixPath
 import constructs
 import layout
 import reading
-from spec_text import RECORD_SELECTOR, resolve, sections, strip_fences
+from spec_text import APPLICATION_SPECS, CORE_CANON, RECORD_SELECTOR, resolve, scope_folder, sections, strip_fences
 
 CITATION = constructs.CITATION  # the form written once, in the construct module
 
@@ -516,7 +516,8 @@ def declared_types(text_of):
     FIELD_KEYS.update(FORM_FIELD_KEYS)
     out, raw = [], {}
     # the canon's declarations first, so a type sharing a canon type's Plural Name is the one reported
-    for r, body in sorted(text_of.items(), key=lambda kv: (not kv[0].startswith("specs/methodology/"), kv[0])):
+    methodology = scope_folder(CORE_CANON)
+    for r, body in sorted(text_of.items(), key=lambda kv: (not kv[0].startswith(methodology), kv[0])):
         if not read_for_records(r):
             continue
         for line, name, fields, tables, lineage in constructs.declarations(strip_fences(body), sections(body)):
@@ -534,7 +535,7 @@ def declared_types(text_of):
                 continue
             # a canon type's records may sit in any file read for records, an application type's in the application specs
             raw[plural] = _raw_type(r, line, fields, tables, lineage,
-                                    "specs/application/" if r.startswith("specs/application/") else "")
+                                    scope_folder(APPLICATION_SPECS) if constructs.in_application_specs(r) else "")
     for p, spec in _resolve_types(raw, out).items():
         TYPES[p] = spec
         for key in spec["fields"]:
@@ -790,7 +791,7 @@ def part_citation(sel, path, target, text_of, r, line, found):
     key = m.group(1) if m else None
     # a key its construct names by its table, written alone, is read so in the application specs alone until they are
     # migrated
-    if m and key not in keys and r.startswith("specs/application/"):
+    if m and key not in keys and constructs.in_application_specs(r):
         key = next((k for k in keys if k.endswith("." + key)), key)
     if not m or key not in keys or ";" in sel:
         found.append((rule, r, line, f"a part citation not written as one key a {construct} has: [{sel}]"))

@@ -4,7 +4,7 @@
 **Version:** {this field only once the design script writes it: the version it works out from the log, left out at its default (`specs/methodology/working-files/main.md § A Design Document § The Design's Version`)} \
 **Status:** {a state (`specs/methodology/working-files/main.md § A Design Document § The States It Moves Through`)} \
 **Source:** {the user's words, quoted, or the finding (`specs/methodology/working-files/main.md § A Design Document`)} \
-**Kind:** code \
+**Scope:** code \
 **Spawned By:** {a design document's Name, or none (`specs/methodology/working-files/main.md § A Design Document § Spawning a Change of Its Own`)} \
 **Depends On Designs:** {design documents' Names, separated by semicolons, or none (`specs/methodology/working-files/main.md § A Design Document`)} \
 **Validated:** none

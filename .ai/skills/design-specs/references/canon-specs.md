@@ -1,6 +1,6 @@
 # Designing the canon
 
-These are the steps a change to the canon owes beyond the Workflow of `.ai/skills/design-specs/SKILL.md`. They are read from that Workflow's step Frame the change, once the design's Kind settles the change is the canon's, and again from its fork, in the order the Workflow reaches the last step each joins. Each names the step it joins, or, where it decides and writes, the deciding step and the writing step. Every other specification is written and checked against the canon's rules, so a change to those rules reaches further than it looks.
+These are the steps a change to the canon owes beyond the Workflow of `.ai/skills/design-specs/SKILL.md`. They are read from that Workflow's step Frame the change, once the design's Scope settles the change is the canon's, and again from its fork, in the order the Workflow reaches the last step each joins. Each names the step it joins, or, where it decides and writes, the deciding step and the writing step. Every other specification is written and checked against the canon's rules, so a change to those rules reaches further than it looks.
 
 ## Workflow
 

@@ -43,7 +43,7 @@ A fix is a design fix, a step fix or a tactical fix, by what it changes in the d
 
 A fix that only writes what the design plan already decides changes no step. Such a fix writes what a goal, a case, a principle, a Frame Outcome or an Objective decides. It decides nothing more than a means the steps leave to the apply. It changes no step even where no Objective states the decision, since the design plan has made it.
 
-A fix that serves a result a goal or a case states, but needs a decision no part of the design plan makes, adds a state to a step. A case the Scope names and the steps miss takes such a fix.
+A fix that serves a result a goal or a case states, but needs a decision no part of the design plan makes, adds a state to a step. A case the frame's Scope names and the steps miss takes such a fix.
 
 A change can leave a passage false outside the steps' bound. How the passage is fixed depends on when it is found. Before the apply, a passage inside the frame is brought into the bound, and the fix adds a place to a step's What. A passage outside the frame takes the route [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/methodology/design-workflow/design-refactor-refine.md#the-test) gives a place outside the frame. After the apply, the fix adds no place to a step's What, as long as it only writes what a part of the design plan already decides. This holds whether the passage lies inside the frame or outside it. The fix joins the apply's changes, though the bound does not name the passage.
 
@@ -58,16 +58,16 @@ Every fix, whatever its kind, is a revision at its unit, as [`specs/AGENTS.md §
 ### Where a Finding Lies After the Apply
 
 After the apply, a finding over applied work lies in the design plan or in the applied work, or is handed on. The questions mean this:
-- **In a file the design's Kind lets it change?** Answered as [`specs/methodology/working-files/main.md § A Design Document § Changes After Approval`](/specs/methodology/working-files/main.md#changes-after-approval) answers it.
+- **In a file the design's Scope lets it change?** Answered as [`specs/methodology/working-files/main.md § A Design Document § Changes After Approval`](/specs/methodology/working-files/main.md#changes-after-approval) answers it.
 - **Handed on by the frame?** Answered as that section answers it.
 - **Kind of Fix.** The kind of the finding's fix, as [`§ Flaws and Fixes § What a Fix Changes`](#what-a-fix-changes) gives it.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** In a file the design's Kind lets it change?, Handed on by the frame?, Kind of Fix \
+**Conditions:** In a file the design's Scope lets it change?, Handed on by the frame?, Kind of Fix \
 **Input Values:**
   - Kind of Fix: "design fix", "step fix", "tactical fix"
 
-| In a file the design's Kind lets it change? | Handed on by the frame? | Kind of Fix | Lies In |
+| In a file the design's Scope lets it change? | Handed on by the frame? | Kind of Fix | Lies In |
 |---|---|---|---|
 | false | - | - | handed on |
 | true | true | - | handed on |

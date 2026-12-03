@@ -12,10 +12,10 @@ from pathlib import Path
 import reading
 
 # @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link
-# the files a person reads on GitHub, the only ones carrying links: README.md, the files under docs/, and every spec but
-# the specs' instructions to agents
-LINKED_ROOTS = ("specs", "docs")
-LINKED_FILES = ("README.md",)
+# the files a person reads on GitHub, the only ones carrying links: the files of the scopes of the specifications and
+# of the documentation, as the tree of scopes names them, the specifications' as the index walk finds them, but the
+# specs' instructions to agents
+LINKED_SCOPES = ("specs", "documentation")
 UNLINKED_NAMES = ("AGENTS.md",)
 # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 # @canon-spec specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
@@ -30,18 +30,21 @@ SPAN = re.compile(reading.SPAN.pattern)  # a code span, the one reading's form, 
 LINKED = re.compile(r"\[(?P<span>(?P<d>`+)[^\n]+?(?P=d))\]\((?P<target>[/#][^)\s]*)\)")
 
 
+# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def linked_files(root):
-    """-> the Markdown files a person reads on GitHub: under specs/ and docs/, and README.md, the files of instructions to agents aside."""
-    out = []
-    for top in LINKED_ROOTS:
+    """-> the Markdown files a person reads on GitHub: the files of the specifications and of the documentation the
+    tree of scopes names, a directory of the specifications walked by its index (spec_text.indexed), the files of
+    instructions to agents aside."""
+    import spec_text
+    tree, out = spec_text.scope_tree(root), []
+    for top in tree.top_paths(LINKED_SCOPES):
         p = root / top
-        if top == "specs":
-            # the specifications' files as the index walk finds them (spec_text.indexed)
-            import spec_text
-            out += [f for f in spec_text.indexed(root, "specs") if f.name not in UNLINKED_NAMES]
+        if p.is_dir() and spec_text.SPECS in tree.scopes_of(top):
+            out += [f for f in spec_text.indexed(root, top) if f.name not in UNLINKED_NAMES]
         elif p.is_dir():
             out += [f for f in p.rglob("*.md") if f.name not in UNLINKED_NAMES]
-    out += [root / f for f in LINKED_FILES if (root / f).is_file()]
+        elif p.is_file() and p.suffix == ".md" and p.name not in UNLINKED_NAMES:
+            out.append(p)
     return sorted(out)
 
 

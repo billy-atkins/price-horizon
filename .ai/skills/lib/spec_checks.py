@@ -39,10 +39,8 @@ SCENARIOS = "acceptance-scenarios.md § Acceptance Scenarios"
 TECHNICAL_FILES = "spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability"
 WHERE_A_FILE_GOES = "spec-placement/where-a-file-goes.md § Where a File Goes"
 
-# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
-SCOPE_KINDS = {"Agent instructions", "Specs", "Skills", "Fixture files", "Documentation", "Working files", "Code"}
 AUTHORING = "specs/methodology/skills/authoring-a-skill.md § Authoring a Skill"
-SCOPE_TREE = "specs/methodology/scope/what-spec-of-record-governs.md"
+SCOPE_TREE = spec_text.SCOPE_TREE_HOME
 SPECS_AGENTS = "specs/AGENTS.md"
 # @canon-spec specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed
 SPECS_ARCHITECTURE = "specs/architecture.md"  # in the agents layer, with the specs' entry point
@@ -1767,7 +1765,7 @@ def canon_spec_findings(scope):
             run.append((i, cite))
             path, lineage, sel = parse_citation(cite, rel)
             target = root / path
-            if not (path == SPECS_AGENTS or path.startswith("specs/methodology/")) or not path.endswith(".md"):
+            if not (path == SPECS_AGENTS or path.startswith(spec_text.scope_folder(spec_text.CORE_CANON))) or not path.endswith(".md"):
                 out.append((CITING_FROM_CODE, rel, i, "a canon-spec annotation citing neither specs/AGENTS.md nor a methodology spec: " + cite))
             elif path.endswith("/index.md"):
                 out.append((CITING_FROM_CODE, rel, i, "a canon-spec annotation citing an index.md, never a citation target: " + cite))
@@ -1919,26 +1917,6 @@ def script_check_carried_out_findings(scope):
     return out
 
 
-SUB_SCOPES_HOME = "specs/methodology/design-workflow/designs-reviews.md"
-
-
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
-def sub_scope_findings(scope):
-    """The sub-scope names the skills' shared code copies, against the Sub-scopes table they are copied from."""
-    root = scope.root
-    from design_documents import SUB_SCOPES
-    if SUB_SCOPES_HOME not in scope.known:
-        return []
-    text = read(root / SUB_SCOPES_HOME)
-    table = re.search(r'^\*\*Table Name:\*\* Sub-scopes \\\n(?:[^\n]+\n)*\n\|[^\n]*\n\|[-| ]+\|\n((?:\|[^\n]*\n)+)', text, re.M)
-    if not table:
-        return [(AUTHORING, SUB_SCOPES_HOME, 0, "the Sub-scopes table is missing")]
-    named = re.findall(r'^\|\s*`([^`]+)`\s*\|', table.group(1), re.M)
-    if named != list(SUB_SCOPES):
-        return [(AUTHORING, SUB_SCOPES_HOME, 0, f"the Sub-scopes table names {named}, not the sub-scopes the scripts read, {list(SUB_SCOPES)}")]
-    return []
-
-
 # @canon-spec specs/methodology/skills/registered-skills.md § Registered Skills
 def registry_findings(scope):
     """The skills registry: it names each skill it registers, and each registered skill has its skill file; a missing
@@ -1950,23 +1928,31 @@ def registry_findings(scope):
 
 # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def scope_findings(scope):
-    """The scope's kinds are the ones the script reads, and each home its table names exists."""
+    """The scopes of the Scopes table, each with its parent, are the ones the script holds, and so are the working
+    files the table of working files names, the working-files scope's paths, so a difference is reported for the
+    user to review; and each home the table names exists."""
     root = scope.root
     found = []
+    held_files = root / WORKING_FILES
+    named = spec_text.working_files_table(read(held_files)) if held_files.exists() else None
+    if named is not None and named != list(spec_text.WORKING_FILE_PATHS):
+        found.append((WORKING_FILES_RULE, WORKING_FILES, 0, f"the working files are {named}, not the ones the script "
+                                                            f"reads, {list(spec_text.WORKING_FILE_PATHS)}"))
     scope = root / SCOPE_TREE
     if not scope.exists():
         return found
-    text = read(scope)
-    rows = re.findall(r'^\|\s*([A-Z][^|]*?)\s*\|[^|]*\|([^|]*)\|', section_at_level(text, "What Spec of Record Governs") or "", re.M)
-    rows = [(k, named) for k, named in rows if k != "Kind"]
-    kinds = {k for k, _ in rows}
-    if kinds != SCOPE_KINDS:
-        found.append((SCOPE_HOME, SCOPE_TREE, 0, f"the kinds are {sorted(kinds)}, not the ones the script reads, {sorted(SCOPE_KINDS)}"))
-    for kind, named in rows:
+    rows, header = spec_text.scope_rows(read(scope))
+    if header is None:
+        return [(SCOPE_HOME, SCOPE_TREE, 0, "the section holds no table named Scopes")]
+    held = [(s, p) for s, p, _ in rows]
+    if held != list(spec_text.SCOPES):
+        found.append((SCOPE_HOME, SCOPE_TREE, 0, f"the scopes, each with its parent, are {held}, not the ones the script "
+                                                 f"reads, {list(spec_text.SCOPES)}"))
+    for name, _, named in rows:
         for home in re.findall(r'`([^`]+)`', named):
             path = home.split(" § ")[0].strip()
             if path.endswith((".md", "/")) and not (root / path.rstrip("/")).exists():
-                found.append((SCOPE_HOME, SCOPE_TREE, 0, f"the {kind} row names {path}, which does not exist"))
+                found.append((SCOPE_HOME, SCOPE_TREE, 0, f"the {name} row names {path}, which does not exist"))
     return found
 
 
@@ -1985,6 +1971,7 @@ def scope_tree_findings(scope):
     if tree is None:
         return [(rule, SCOPE_TREE, 0, "the scope's tree is missing")]
     stack, listed = [], set()
+    methodology = spec_text.scope_folder(spec_text.CORE_CANON)
     for line in tree.split("\n"):
         m = re.match(r'^([│ ├└─]*)(\S+)', line)
         if not m or not m.group(2).strip("…"):
@@ -1997,14 +1984,14 @@ def scope_tree_findings(scope):
         full = path
         if not (root / full.rstrip("/")).exists():
             found.append((rule, SCOPE_TREE, 0, f"the tree names {full}, which does not exist"))
-        inner = full[len("specs/methodology/"):].rstrip("/") if full.startswith("specs/methodology/") else ""
+        inner = full[len(methodology):].rstrip("/") if full.startswith(methodology) else ""
         if inner and "/" not in inner:
             listed.add(name)
         elif inner:
             found.append((rule, SCOPE_TREE, 0, f"the tree draws {full}, inside a methodology folder its own index.md lists"))
     # the methodology's top level as its index names it, a folder by its name ending `/`, and the index itself, its
     # main file among them where it holds one, the tree drawing a main file only where one stands
-    idx = root / "specs/methodology/index.md"
+    idx = root / methodology / "index.md"
     actual = set(re.findall(r'^\|\s*`([^`]+)`', read(idx), re.M)) | {"index.md"} if idx.is_file() else set()
     for n in sorted(actual - listed):
         found.append((rule, SCOPE_TREE, 0, f"the tree does not name specs/methodology/{n}"))
@@ -2101,7 +2088,7 @@ ACROSS_FILES_CHECKS = (blank_line_findings, citation_findings, direction_finding
 SCOPE_CHECKS = (blank_line_table_findings, construct_findings, index_findings, canon_spec_findings,
                 canon_named_findings, script_check_carried_out_findings, form_template_findings, mapping_rule_findings,
                 example_pointer_findings, example_citation_findings, registry_findings, scope_findings, scope_tree_findings, skill_findings,
-                sub_scope_findings, voice_table_findings, citation_link_findings, glossary_findings,
+                voice_table_findings, citation_link_findings, glossary_findings,
                 abbreviation_findings, coverage_findings, ignored_findings)
 
 
