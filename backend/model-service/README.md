@@ -7,6 +7,7 @@ Repeat the build after changing the service or its fixtures.
 
 ```powershell
 docker build -t pricehorizon/model-service backend/model-service
+dotnet publish backend/query-service -t:PublishContainer -p:ContainerRepository=pricehorizon/query
 $secret = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
 ${env:Parameters__workload-secret} = $secret
 $hostProcess = Start-Process dotnet -ArgumentList 'run','--project','app-host' -PassThru

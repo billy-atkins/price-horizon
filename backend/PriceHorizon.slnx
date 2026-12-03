@@ -1,8 +1,10 @@
 <Solution>
   <Project Path="../app-host/PriceHorizon.AppHost.csproj" />
   <Project Path="predict/PriceHorizon.Predict.csproj" />
+  <Project Path="query-service/PriceHorizon.Query.csproj" />
   <Project Path="materialization-service/PriceHorizon.Materialization.csproj" />
   <Project Path="../tests/backend/materialization-service/Materialization.Tests.csproj" />
   <Project Path="../tests/backend/predict/Predict.Tests.csproj" />
+  <Project Path="../tests/backend/query-service/Query.Tests.csproj" />
   <Project Path="../tests/backend/model-service/contract/ModelService.csproj" />
 </Solution>
