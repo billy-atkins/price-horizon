@@ -2,7 +2,7 @@
 
 A finished spec describes a destination. The conversation that produced it stays out of it. A reader arriving cold has seen no draft, discussion or rejected alternative that came before. That reader should be able to read any sentence and take it at face value.
 
-Content that only makes sense to someone present for the discussion that produced it does not belong in a spec, however useful it was to sort out at the time.
+Content that only makes sense to someone present for the discussion that produced it does not belong in a spec. That holds however useful the content was to sort out at the time.
 
 **Reference Key:** Pattern \
 **Required:** Example, Instead
@@ -11,8 +11,8 @@ Content that only makes sense to someone present for the discussion that produce
 |---|---|---|
 | Meta-commentary about the act of writing | "worth stating plainly,", "worth being explicit about,", "a principle worth stating rather than leaving implicit" | state the principle, without narrating the decision to state it. See example [`§ What a Finished Spec Reads Like § Example of announcing that a principle is worth stating`](#example-of-announcing-that-a-principle-is-worth-stating). |
 | Arguing against an alternative the document never proposed | none | state what was chosen and why it is right, on its own terms. See example [`§ Trade-offs Are Not Journey Language § Example of rejecting an unmentioned technology`](#example-of-rejecting-an-unmentioned-technology). |
-| Referencing the document's own revision history | "as discussed,", "this corrects an earlier version,", "now formalized,", "the same way the current one did" | a spec has one state, the current one. See example [`§ What a Finished Spec Reads Like § Example of referring to a drafting discussion`](#example-of-referring-to-a-drafting-discussion). |
-| Hedged framing left over from drafting | "for now,", "at this point," | state a final decision as final, and record a genuinely open one as an open question ([`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question)) instead of hedging it inside settled prose. See example [`§ What a Finished Spec Reads Like § Example of hedging a settled decision`](#example-of-hedging-a-settled-decision). |
+| Referencing the document's own revision history | "as discussed,", "this corrects an earlier version,", "now formalized,", "the same way the current one did" | state the spec's current state alone. See example [`§ What a Finished Spec Reads Like § Example of referring to a drafting discussion`](#example-of-referring-to-a-drafting-discussion). |
+| Hedged framing left over from drafting | "for now,", "at this point," | state a final decision as final. Record a genuinely open one as an open question ([`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question)) instead of hedging it inside settled prose. See example [`§ What a Finished Spec Reads Like § Example of hedging a settled decision`](#example-of-hedging-a-settled-decision). |
 
 ### Example of announcing that a principle is worth stating
 
@@ -63,11 +63,19 @@ The passage attaches "for now" to an adopted decision.
 
 [`§ What a Finished Spec Reads Like`](#what-a-finished-spec-reads-like) is not a rule against explaining trade-offs. A genuine engineering trade-off belongs in the spec with its why, written as [`specs/methodology/spec-style/rules-what-and-why.md § A Rule's What and Why`](/specs/methodology/spec-style/rules-what-and-why.md#a-rules-what-and-why) has a why written. It teaches a reader how to make the same kind of call correctly in a new situation.
 
-**The test.** A comparison passes when either holds:
-- it states a timeless design principle a cold reader can apply elsewhere;
-- it is drawn against something the reader has a live, document-supported reason to ask about: an alternative the reader could plausibly have arrived at alone, whether or not an author once did.
+**The test.** Whether a comparison passes is decided by two questions:
+- **States a timeless principle?** The comparison states a design principle a cold reader can apply elsewhere.
+- **Drawn against a live question?** The comparison is drawn against something the reader has a live, document-supported reason to ask about: an alternative the reader could plausibly have arrived at alone, whether or not an author once did.
 
-It fails when it makes sense only to someone who watched the alternative get proposed and rejected.
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** States a timeless principle?, Drawn against a live question? \
+**Annotations:** Why
+
+| States a timeless principle? | Drawn against a live question? | Comparison | Why |
+|---|---|---|---|
+| true | - | passes | |
+| false | true | passes | |
+| false | false | fails | it makes sense only to someone who watched the alternative get proposed and rejected |
 
 See example [`§ Trade-offs Are Not Journey Language § Example of a comparison that transfers to a new schema decision`](#example-of-a-comparison-that-transfers-to-a-new-schema-decision). See example [`§ Trade-offs Are Not Journey Language § Example of choosing a DAG for an acyclic process`](#example-of-choosing-a-dag-for-an-acyclic-process). See example [`§ Trade-offs Are Not Journey Language § Example of rejecting an unmentioned technology`](#example-of-rejecting-an-unmentioned-technology).
 

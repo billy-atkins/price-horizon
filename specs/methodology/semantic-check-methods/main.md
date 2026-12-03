@@ -127,7 +127,7 @@ Each audit reads its unit against every rule that the sections in its Enforces c
 
 #### Directory summary currency
 
-This audit's reading is made as [`specs/methodology/semantic-check-methods/directory-summary-currency.md § Directory Summary Currency`](/specs/methodology/semantic-check-methods/directory-summary-currency.md#directory-summary-currency) has it. The specification audit excludes code when checking what a directory overview describes beyond the directory. Of [`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views`](/specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md#materialized-views), this audit reads the paragraphs on a directory's `architecture.md` and on a directory's `index.md` row.
+This audit's reading is made as [`specs/methodology/semantic-check-methods/directory-summary-currency.md § Directory Summary Currency`](/specs/methodology/semantic-check-methods/directory-summary-currency.md#directory-summary-currency) has it. The specification audit excludes code when checking what a directory overview describes beyond the directory. Of [`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views`](/specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md#materialized-views), this audit reads the table's rows of a directory's own `architecture.md` and of a directory's `index.md` row.
 
 #### Where a rule lives
 
@@ -190,7 +190,7 @@ Of [`specs/methodology/working-files/main.md § The Working Files`](/specs/metho
 
 #### Diagram currency
 
-Run this audit only once the script's diagram check passes. If the check fails, the work is fixing the citations, and there is nothing yet to compare. The reading is made as [`specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency`](/specs/methodology/semantic-check-methods/diagram-currency.md#diagram-currency) has it, the diagram rendered through [`.ai/skills/author-mermaid-diagram/`](/.ai/skills/author-mermaid-diagram). A source the uncommitted changes edited, read in their diff against the last commit, is where to look first. Of [`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views`](/specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md#materialized-views), this audit reads the paragraph on a diagram.
+Run this audit only once the script's diagram check passes. If the check fails, the work is fixing the citations, and there is nothing yet to compare. The reading is made as [`specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency`](/specs/methodology/semantic-check-methods/diagram-currency.md#diagram-currency) has it, the diagram rendered through [`.ai/skills/author-mermaid-diagram/`](/.ai/skills/author-mermaid-diagram). A source the uncommitted changes edited, read in their diff against the last commit, is where to look first. Of [`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views`](/specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md#materialized-views), this audit reads the table's row of a diagram.
 
 #### Principles held
 
