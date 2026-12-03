@@ -39,7 +39,8 @@ public sealed class ForecastContract
         {
             var fields = new Dictionary<string, string>
             {
-                ["grant_type"] = "client_credentials", ["client_id"] = "local-model-caller",
+                ["grant_type"] = "client_credentials",
+                ["client_id"] = "local-model-caller",
                 ["client_secret"] = secret
             };
             if (scope.Length > 0) fields["scope"] = scope;

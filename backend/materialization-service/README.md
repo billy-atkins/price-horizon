@@ -19,4 +19,4 @@ docker exec $publicationDb psql -U materialization -d pricehorizon -c "SELECT pu
 
 The four horizons share one publication ID. The local fixture uses signal-free evidence, a monthly observation calendar and a separate monetary-output elasticity model version. The workflow rejects unsupported periods, incoming driver signals and incompatible model units. PostgreSQL keeps staged bundles private to the publication process until the unit switches its current publication.
 
-Run the hosted contract with `dotnet test backend/tests/materialization-service`. The shared computation tests run with `dotnet test backend/tests/predict`.
+Run the hosted contract with `dotnet test tests/backend/materialization-service`. The shared computation tests run with `dotnet test tests/backend/predict`.
