@@ -4,6 +4,8 @@ using Microsoft.Extensions.Configuration;
 
 var builder = DistributedApplication.CreateBuilder(args);
 var clientSecret = builder.AddParameter("workload-secret", secret: true);
+var workerSecret = LocalSecret("materialization-secret");
+var dbPassword = LocalSecret("publication-db-password");
 var identityPort = builder.Configuration.GetValue("LocalPorts:Identity", 18480);
 var modelPort = builder.Configuration.GetValue("LocalPorts:Model", 18481);
 var identityOrigin = $"http://localhost:{identityPort}";
@@ -13,11 +15,12 @@ var identity = builder.AddContainer("identity", "quay.io/keycloak/keycloak", "26
     .WithBindMount("realm", "/opt/keycloak/data/import", isReadOnly: true)
     .WithArgs("start-dev", "--import-realm")
     .WithEnvironment("MODEL_CALLER_SECRET", clientSecret)
+    .WithEnvironment("MATERIALIZATION_SECRET", workerSecret)
     .WithEnvironment("KC_HOSTNAME", identityOrigin)
     .WithHttpEndpoint(port: identityPort, targetPort: 8080, name: "http")
     .WithHttpHealthCheck("/realms/pricehorizon/.well-known/openid-configuration");
 
-builder.AddContainer("model-service", "pricehorizon/model-service", "latest")
+var model = builder.AddContainer("model-service", "pricehorizon/model-service", "latest")
     .WithImagePullPolicy(ImagePullPolicy.Never)
     .WithEnvironment("MODEL_ISSUER", issuer)
     .WithEnvironment("MODEL_LOCAL_IDENTITY_ORIGIN", identity.GetEndpoint("http"))
@@ -27,6 +30,39 @@ builder.AddContainer("model-service", "pricehorizon/model-service", "latest")
     .WithHttpHealthCheck("/ready")
     .WaitFor(identity);
 
+var database = builder.AddContainer("publication-db", "postgres", "19.0")
+    .WithEnvironment("POSTGRES_USER", "materialization")
+    .WithEnvironment("POSTGRES_PASSWORD", dbPassword)
+    .WithEnvironment("POSTGRES_DB", "pricehorizon")
+    .WithEndpoint(targetPort: 5432, name: "tcp")
+    .WithContainerRuntimeArgs("--health-cmd", "pg_isready -U materialization -d pricehorizon",
+        "--health-interval", "2s", "--health-start-period", "5s");
+var temporal = builder.AddContainer("temporal", "temporalio/temporal", "1.10.1")
+    .WithArgs("server", "start-dev", "--ip", "0.0.0.0", "--headless")
+    .WithEndpoint(targetPort: 7233, name: "grpc");
+var dbEndpoint = database.GetEndpoint("tcp");
+var grpc = temporal.GetEndpoint("grpc");
+builder.AddDockerfile("materialization", "..", "backend/materialization-service/Dockerfile")
+    .WithEnvironment("DB_HOST", dbEndpoint.Property(EndpointProperty.Host))
+    .WithEnvironment("DB_PORT", dbEndpoint.Property(EndpointProperty.Port))
+    .WithEnvironment("DB_PASSWORD", dbPassword)
+    .WithEnvironment("MATERIALIZATION_SECRET", workerSecret)
+    .WithEnvironment("TOKEN_URL", ReferenceExpression.Create(
+        $"{identity.GetEndpoint("http")}/realms/pricehorizon/protocol/openid-connect/token"))
+    .WithEnvironment("INFERENCE_URL", ReferenceExpression.Create($"{model.GetEndpoint("http")}/inferences"))
+    .WithEnvironment("LOCAL_IDENTITY_ORIGIN", identity.GetEndpoint("http"))
+    .WithEnvironment("LOCAL_MODEL_ORIGIN", model.GetEndpoint("http"))
+    .WithEnvironment("TEMPORAL_ADDRESS", ReferenceExpression.Create(
+        $"{grpc.Property(EndpointProperty.Host)}:{grpc.Property(EndpointProperty.Port)}"))
+    .WaitFor(database).WaitFor(temporal).WaitFor(model);
+
 builder.Build().Run();
+
+IResourceBuilder<ParameterResource> LocalSecret(string name)
+{
+    var value = builder.Configuration[$"Parameters:{name}"] ??
+        Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+    return builder.AddParameter(name, () => value, secret: true);
+}
 
 public sealed class ForecastAppHost { }
