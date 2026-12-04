@@ -20,7 +20,7 @@ public sealed record ForecastGrid(string Unit, string Competitor, string Brand, 
     ModelPins Models, string DriverRubric, decimal DeadZone,
     string ConfidenceRubric, int FreshnessDays, decimal FreshScore, decimal StaleScore,
     Evidence Evidence, Dictionary<string, ModelSupport> Support, decimal WarningThreshold,
-    Dictionary<string, decimal> DriverWeights);
+    Dictionary<string, decimal> DriverWeights, ConfidenceMapping? ConfidenceMapping = null);
 
 public interface IModelInference
 {
@@ -41,6 +41,8 @@ public sealed class ForecastComputer(IModelInference inference)
     // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Confidence and rationale package
     // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Confidence and rationale package § Forecast confidence warning
     // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution
+    // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Signal route
+    // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Triangulation and conflict checks
     public async Task<ForecastResult> ComputeAsync(ForecastGrid grid, int horizon, DateOnly scoringDate, CancellationToken ct)
     {
         var e = grid.Evidence;
@@ -49,14 +51,20 @@ public sealed class ForecastComputer(IModelInference inference)
             grid.FreshScore is < 0 or > 1 || grid.StaleScore is < 0 or > 1 ||
             drivers.Any(driver => !grid.DriverWeights.ContainsKey(driver)))
             throw new InvalidDataException("Incomplete or invalid pinned rubric.");
-        var target = e.Origin.AddMonths(horizon);
-        var start = new DateOnly(target.Year, target.Month, 1);
-        var end = start.AddMonths(1);
-        if (e.Calendar != "calendar-month" || e.PriceBasis != "effective-price-per-unit" ||
+        var target = e.Snapshot.AddMonths(horizon);
+        var daily = e.Calendar == "calendar-day";
+        var start = daily ? target : new DateOnly(target.Year, target.Month, 1);
+        var end = daily ? start.AddDays(1) : start.AddMonths(1);
+        if ((!daily && e.Calendar != "calendar-month") || e.PriceBasis != "effective-price-per-unit" ||
             end > e.SupportedUntil || e.ListPrices.Length == 0 || e.Promotions.Length == 0 ||
             string.IsNullOrWhiteSpace(e.RebateSource) || string.IsNullOrWhiteSpace(e.SurchargeSource) ||
-            scoringDate < e.Snapshot || e.Signals is not { Length: 0 })
+            scoringDate < e.Snapshot || e.Signals is null)
             throw new InvalidDataException("No supported measurement window or comparable series.");
+        bool Comparable(Observation value) => DateOnly.TryParseExact(
+            daily ? value.Period : value.Period + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture,
+            DateTimeStyles.None, out var date) && date <= e.Snapshot;
+        if (!e.ListPrices.All(Comparable) || !e.Promotions.All(Comparable))
+            throw new InvalidDataException("The observation dates must match the pinned calendar and vintage.");
         foreach (var (model, version) in new Dictionary<string, string>
         {
             ["list-price"] = grid.Models.ListPrice,
@@ -83,21 +91,32 @@ public sealed class ForecastComputer(IModelInference inference)
             return output;
         }
 
-        object Series(Observation[] observations) => new
+        var scoped = e.Signals.Select(s => s.Deserialize<DriverSignal>(JsonSerializerOptions.Web)
+            ?? throw new InvalidDataException("Invalid Driver Signal."))
+            .Where(s => ((s.EntityType == "Competitor" && s.Entity == grid.Competitor) ||
+                (s.EntityType == "Business Unit" && s.Entity == grid.Unit)) && s.BusinessUnit == grid.Unit && s.Market == grid.Market
+                && (s.PortfolioWide || s.Brands.Contains(grid.Brand)) && s.EffectiveDate >= e.Snapshot
+                && s.EffectiveDate <= target).ToArray();
+        var signals = scoped.Where(s => s.ReadyForForecast(e.Currency)).ToArray();
+        if (signals.DistinctBy(s => s.Reference).Count() != signals.Length ||
+            signals.Any(s => string.IsNullOrWhiteSpace(s.Reference) || string.IsNullOrWhiteSpace(s.SourceCitation)
+                || string.IsNullOrWhiteSpace(s.ExtractionModelVersion)))
+            throw new InvalidDataException("Duplicate or incomplete signal evidence.");
+        object Series(Observation[] observations, string route) => new
         {
             market = grid.Market,
-            period = target.ToString("yyyy-MM", CultureInfo.InvariantCulture),
+            period = target.ToString(daily ? "yyyy-MM-dd" : "yyyy-MM", CultureInfo.InvariantCulture),
             currency = e.Currency,
             observations,
             forecastWindow = new { start, end },
-            signals = Array.Empty<object>()
+            signals = signals.Where(s => s.Route == route).ToArray()
         };
-        var list = await Call("list-price", grid.Models.ListPrice, Series(e.ListPrices));
-        var promo = await Call("promotion-depth", grid.Models.PromotionDepth, Series(e.Promotions));
+        var list = await Call("list-price", grid.Models.ListPrice, Series(e.ListPrices, "list-price"));
+        var promo = await Call("promotion-depth", grid.Models.PromotionDepth, Series(e.Promotions, "promotion-depth"));
         var elastic = await Call("elasticity", grid.Models.Elasticity, new
         {
             market = grid.Market,
-            period = e.Origin.ToString("yyyy-MM", CultureInfo.InvariantCulture),
+            period = e.Snapshot.ToString("yyyy-MM", CultureInfo.InvariantCulture),
             currency = e.Currency,
             currentEffectivePrice = e.StartingPrice
         });
@@ -109,21 +128,71 @@ public sealed class ForecastComputer(IModelInference inference)
         var baseline = list.GetProperty("point").GetDecimal() - promo.GetProperty("point").GetDecimal()
             + e.Surcharge - e.Rebate;
         var magnitude = elastic.GetProperty("effect").GetDecimal();
-        var correction = decimal.Round(magnitude * grid.DriverWeights["elasticity"], 6, MidpointRounding.ToEven);
-        var move = baseline - e.StartingPrice + correction;
+        var sized = new List<(DriverSignal Signal, decimal Effect, decimal Weighted)>();
+        var baselineMove = baseline - e.StartingPrice;
+        var baselineDirection = DirectionOf(baselineMove, e.StartingPrice, grid.DeadZone);
+        foreach (var signal in signals.Where(s => s.Route != "list-price" && s.Route != "promotion-depth"))
+        {
+            decimal effect;
+            if (signal.Route == "competitor plans")
+            {
+                if (signal.Trigger is null || !grid.Support.TryGetValue("competitor-price-response", out var support)
+                    || support.Version != grid.Models.CompetitorPriceResponse)
+                    throw new InvalidDataException("Missing pinned competitor-plan trigger or model support.");
+                var response = await Call("competitor-price-response", grid.Models.CompetitorPriceResponse,
+                    new
+                    {
+                        market = grid.Market,
+                        period = target.ToString("yyyy-MM", CultureInfo.InvariantCulture),
+                        currency = e.Currency,
+                        trigger = signal.Trigger
+                    });
+                effect = response.GetProperty("magnitude").GetDecimal();
+            }
+            else
+                effect = signal.MonetaryEffect();
+            sized.Add((signal, effect, decimal.Round(effect * grid.DriverWeights[signal.Route!], 6, MidpointRounding.ToEven)));
+        }
+        var contributions = drivers.ToDictionary(d => d, d => decimal.Round(grid.DriverWeights[d] *
+            (d == "elasticity" ? magnitude : sized.Where(s => s.Signal.Route == d).Sum(s => s.Effect)), 6, MidpointRounding.ToEven));
+        var conflicts = sized.Where(s => e.StartingPrice > 0 && DirectionOf(s.Weighted, e.StartingPrice, grid.DeadZone) is var direction
+            && direction != "stable" && direction != baselineDirection)
+            .Select(s => new { signal = s.Signal, contribution = s.Weighted, baselineDirection }).ToArray();
+        var correction = contributions.Values.Sum();
+        var move = baselineMove + correction;
         var direction = DirectionOf(move, e.StartingPrice, grid.DeadZone);
         var lower = move - Offset(list, "lowerBoundOffset") - Offset(promo, "upperBoundOffset");
         var upper = move + Offset(list, "upperBoundOffset") + Offset(promo, "lowerBoundOffset");
-        var freshness = scoringDate.DayNumber - e.Snapshot.DayNumber <= grid.FreshnessDays
+        decimal Freshness(DateOnly date) => scoringDate.DayNumber - date.DayNumber <= grid.FreshnessDays
             ? grid.FreshScore : grid.StaleScore;
-        var contributions = new Dictionary<string, decimal>
+        var freshness = Freshness(e.Snapshot);
+        decimal? credibility = null, agreement = null;
+        var score = freshness;
+        var weights = new { sourceCredibility = 0m, dataFreshness = 1m, triangulationAgreement = 0m };
+        if (signals.Length > 0)
         {
-            ["elasticity"] = correction,
-            ["input costs"] = 0,
-            ["discretionary spending"] = 0,
-            ["competitor plans"] = 0,
-            ["tax"] = 0
-        };
+            var rubric = grid.ConfidenceMapping ?? throw new InvalidDataException("Missing pinned signal confidence mapping.");
+            if (new[] { rubric.CredibilityWeight, rubric.FreshnessWeight, rubric.AgreementWeight, rubric.ConflictCeiling,
+                    rubric.Agreement, rubric.Disagreement }.Concat(rubric.Credibility.Values).Any(x => x is < 0 or > 1)
+                || rubric.CredibilityWeight + rubric.FreshnessWeight + rubric.AgreementWeight != 1
+                || !rubric.Credibility.TryGetValue("high", out var high)
+                || !rubric.Credibility.TryGetValue("medium", out var medium)
+                || !rubric.Credibility.TryGetValue("low", out var low) || high <= medium || medium <= low)
+                throw new InvalidDataException("Invalid pinned signal confidence mapping.");
+            weights = new
+            {
+                sourceCredibility = rubric.CredibilityWeight,
+                dataFreshness = rubric.FreshnessWeight,
+                triangulationAgreement = rubric.AgreementWeight
+            };
+            credibility = signals.Min(s => rubric.Credibility[s.CredibilityTier]);
+            freshness = Math.Min(freshness, signals.Min(s => Freshness(s.EffectiveDate)));
+            agreement = conflicts.Length == 0 ? rubric.Agreement : rubric.Disagreement;
+            score = credibility.Value * weights.sourceCredibility + freshness * weights.dataFreshness
+                + agreement.Value * weights.triangulationAgreement;
+        }
+        var uncapped = score;
+        if (conflicts.Length > 0) score = Math.Min(score, grid.ConfidenceMapping!.ConflictCeiling);
         var rationale = new
         {
             baseline = new
@@ -132,6 +201,7 @@ public sealed class ForecastComputer(IModelInference inference)
                 move = baseline - e.StartingPrice,
                 direction = DirectionOf(baseline - e.StartingPrice, e.StartingPrice, grid.DeadZone)
             },
+            final = new { effectivePrice = baseline + correction, move, direction, lower, upper, confidence = score },
             e.StartingPrice,
             e.Rebate,
             e.Surcharge,
@@ -144,36 +214,48 @@ public sealed class ForecastComputer(IModelInference inference)
             correction,
             driverEvidence = drivers.ToDictionary(driver => driver, driver => new
             {
-                modelVersion = driver == "elasticity" ? grid.Models.Elasticity : null,
-                signedEffect = driver == "elasticity" ? magnitude : 0m,
+                modelVersion = driver == "elasticity" ? grid.Models.Elasticity
+                    : driver == "competitor plans" && sized.Any(s => s.Signal.Route == driver) ? grid.Models.CompetitorPriceResponse : null,
+                effects = sized.Where(s => s.Signal.Route == driver).Select(s => new { signal = s.Signal, signedEffect = s.Effect, contribution = s.Weighted }),
+                signedEffect = driver == "elasticity" ? magnitude : sized.Where(s => s.Signal.Route == driver).Sum(s => s.Effect),
                 weight = grid.DriverWeights[driver],
                 contribution = contributions[driver],
-                source = driver == "elasticity" ? "model" : "no contributing signal"
+                source = driver == "elasticity" ? "model" : sized.Any(s => s.Signal.Route == driver) ? "contributing signal" : "no contributing signal"
             }),
             calls,
-            signals = Array.Empty<object>(),
-            conflicts = Array.Empty<object>(),
+            signals,
+            conflicts,
             grid.ConfidenceRubric,
             dataFreshness = freshness,
-            sourceCredibility = (decimal?)null,
-            triangulationAgreement = (decimal?)null,
-            confidenceWeights = new { sourceCredibility = 0, dataFreshness = 1, triangulationAgreement = 0 },
+            sourceCredibility = credibility,
+            triangulationAgreement = agreement,
+            confidenceWeights = weights,
+            confidenceBeforeCeiling = uncapped,
+            grid.ConfidenceMapping,
             scoringDate,
+            originDate = e.Snapshot,
             e.Snapshot,
             e.Vintage,
             grid.Models,
             grid.Support,
             grid.WarningThreshold,
-            lowConfidenceWarning = freshness < grid.WarningThreshold,
-            sourceCredibilityReason = "No qualitative signals contributed",
-            triangulationReason = "No qualitative signals contributed",
+            lowConfidenceWarning = score < grid.WarningThreshold,
+            sourceCredibilityReason = signals.Length == 0 ? "No qualitative signals contributed" : "Lowest contributing credibility",
+            weakestSources = signals.Where(s => grid.ConfidenceMapping!.Credibility[s.CredibilityTier] == credibility).Select(s => s.Reference),
+            triangulationReason = signals.Length == 0 ? "No qualitative signals contributed" : "Recorded conflicts",
             retrievalTrace = new { grid.Unit, grid.Brand, grid.Market, e.Vintage, e.Snapshot, e.Calendar, e.PriceBasis },
-            inputIssues = Array.Empty<string>()
+            inputIssues = scoped.Where(s => !s.ReadyForForecast(e.Currency)).Select(s => new
+            {
+                s.Reference,
+                s.SourceCitation,
+                reason = "Signal requires routing or sizing review"
+            })
         };
         return new(horizon, target, start, end, baseline + correction, move, Math.Abs(move),
-            direction, lower, upper, e.StartingPrice, grid.DeadZone, freshness, rationale);
+            direction, lower, upper, e.StartingPrice, grid.DeadZone, score, rationale);
     }
 
+    // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Baseline forecast
     private static string DirectionOf(decimal move, decimal startingPrice, decimal threshold) =>
         move == 0 || Math.Abs(move) < threshold * startingPrice ? "stable" : move > 0 ? "increase" : "decrease";
 }

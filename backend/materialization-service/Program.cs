@@ -2,9 +2,20 @@ using Npgsql;
 using PriceHorizon.Materialization;
 using Temporalio.Client;
 using Temporalio.Worker;
+using System.Text.Json;
 
 string Setting(string name) => Environment.GetEnvironmentVariable(name)
     ?? throw new InvalidOperationException($"Missing {name}.");
+
+var client = await TemporalClient.ConnectAsync(new(Setting("TEMPORAL_ADDRESS")));
+if (args is ["source-refresh", var inputFile])
+{
+    var inputs = JsonSerializer.Deserialize<PublicationInput>(await File.ReadAllTextAsync(inputFile))
+        ?? throw new InvalidDataException("Missing refresh inputs.");
+    await UnitRefreshClient.SourceRefreshedAsync(client, inputs, DateTime.UtcNow.Date.AddDays(1));
+    return;
+}
+if (args.Length > 0) throw new ArgumentException("Expected source-refresh <snapshot>.");
 
 var database = new NpgsqlConnectionStringBuilder
 {
@@ -22,7 +33,6 @@ using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = fals
 var models = new ModelClient(http, new Uri(Setting("TOKEN_URL")), new Uri(Setting("INFERENCE_URL")),
     Setting("MATERIALIZATION_SECRET"), LocalOrigin("LOCAL_IDENTITY_ORIGIN"), LocalOrigin("LOCAL_MODEL_ORIGIN"));
 Uri? LocalOrigin(string key) => Environment.GetEnvironmentVariable(key) is string origin ? new Uri(origin) : null;
-var client = await TemporalClient.ConnectAsync(new(Setting("TEMPORAL_ADDRESS")));
 using var worker = new TemporalWorker(client, new TemporalWorkerOptions(PublicationWorkflow.Queue)
-    .AddWorkflow<PublicationWorkflow>().AddAllActivities(new PublicationActivities(new(source), models)));
+    .AddWorkflow<PublicationWorkflow>().AddWorkflow<GridPublicationWorkflow>().AddWorkflow<UnitRefreshWorkflow>().AddAllActivities(new PublicationActivities(new(source), models)));
 await worker.ExecuteAsync(stopping.Token);

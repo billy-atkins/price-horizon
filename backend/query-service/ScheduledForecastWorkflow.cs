@@ -31,6 +31,16 @@ public sealed class ScheduledForecastWorkflow
         {
             var publication = await Workflow.ExecuteActivityAsync((PublishedForecasts a) => a.CaptureAsync(unit), options);
             if (publication is null) return new(LookupOutcome.AwaitingPublication);
+            if (publication.Cells is not null)
+            {
+                if (publication.RetiredMemberships?.Contains(new RetiredMembership(cell.Competitor, cell.Brand)) == true
+                    || publication.RetiredBrands?.Contains(cell.Brand, StringComparer.Ordinal) == true)
+                    return new(LookupOutcome.RetiredBrand);
+                if (!publication.Cells.Contains(cell)) return new(LookupOutcome.RequiresForecastSelection);
+                var keyed = await Workflow.ExecuteActivityAsync(
+                    (PublishedForecasts a) => a.ReadCellAsync(unit, publication.Id, cell), options);
+                return new(LookupOutcome.PublishedCell, keyed);
+            }
             if (publication.Competitor != cell.Competitor || publication.Brand != cell.Brand
                 || publication.Market != cell.Market || !publication.Horizons.Contains(cell.Horizon))
                 return new(LookupOutcome.RequiresForecastSelection);

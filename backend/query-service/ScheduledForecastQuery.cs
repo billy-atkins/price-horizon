@@ -7,7 +7,7 @@ namespace PriceHorizon.Query;
 public sealed record ScheduledCell(string Competitor, string Brand, string Market, int Horizon);
 public sealed record UnitClaimMapping(string ClaimType, string ClaimValue, string Role, string? Unit);
 public sealed record PublishedCell(Guid PublicationId, Guid ForecastId, JsonElement Result);
-public enum LookupOutcome { PublishedCell, AwaitingPublication, AccessDenied, ClarificationNeeded, RequiresForecastSelection, PredictFailed }
+public enum LookupOutcome { PublishedCell, AwaitingPublication, AccessDenied, ClarificationNeeded, RequiresForecastSelection, PredictFailed, RetiredBrand }
 public sealed record ForecastLookup(LookupOutcome Outcome, PublishedCell? Forecast = null);
 
 public sealed class ScheduledForecastQuery(
