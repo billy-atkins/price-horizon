@@ -8,6 +8,8 @@ public sealed record UnitRefreshState(PublicationInput Inputs, DateTime NextDue,
 
 public sealed record RefreshReceipt(string RunId, DateTime? CoveredFrom, DateTime? CoveredThrough, bool Succeeded);
 
+public sealed record UnitRefreshProgress(string? ActiveRunId, bool Queued, RefreshReceipt? LastCompleted);
+
 public static class UnitRefreshClient
 {
     public static string Id(string unit) => $"materialization-refresh/{unit}";
@@ -36,6 +38,10 @@ public sealed class UnitRefreshWorkflow
     private UnitRefreshState? state;
     private readonly List<PublicationInput> earlyUpdates = [];
     private bool signaled;
+    private string? activeRunId;
+
+    [WorkflowQuery]
+    public UnitRefreshProgress Progress() => new(activeRunId, signaled || state?.Pending == true, state?.LastRun);
 
     [WorkflowSignal]
     public Task RequestAsync(PublicationInput? refreshedInputs = null)
@@ -73,6 +79,7 @@ public sealed class UnitRefreshWorkflow
             state = state with { Pending = false, NextDue = through?.AddDays(1) ?? state.NextDue };
             signaled = false;
             var runId = Workflow.NewGuid().ToString();
+            activeRunId = runId;
             bool success;
             try
             {
@@ -84,6 +91,7 @@ public sealed class UnitRefreshWorkflow
                 success = false;
             }
             var receipt = new RefreshReceipt(runId, from, through, success);
+            activeRunId = null;
             state = state with
             {
                 LastRun = receipt,

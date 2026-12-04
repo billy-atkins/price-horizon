@@ -48,9 +48,10 @@ public sealed class FirstPublication
         var ct = deadline.Token;
         var password = Guid.NewGuid().ToString("N");
         var workerSecret = Guid.NewGuid().ToString("N");
+        var bootstrapPassword = Guid.NewGuid().ToString("N");
         var builder = await DistributedApplicationTestingBuilder.CreateAsync<ForecastAppHost>(
             [$"--Parameters:workload-secret={Guid.NewGuid():N}", $"--Parameters:publication-db-password={password}",
-             $"--Parameters:materialization-secret={workerSecret}",
+             $"--Parameters:materialization-secret={workerSecret}", $"--Parameters:bootstrap-db-password={bootstrapPassword}",
              "--LocalPorts:Identity=19480", "--LocalPorts:Model=19481"], ct);
         await using var app = await builder.BuildAsync(ct);
         await app.StartAsync(ct);
@@ -221,18 +222,21 @@ public sealed class FirstPublication
         await store.Stage(contender, published[3].Forecast, ct);
         Assert.False(await store.Publish(contender, ct));
         Assert.Equal(Enumerable.Repeat(winner, 4), (await Read()).Select(x => x.Id));
-        await VerifyUpgrade(source, password, grid, published[0].Forecast, ct);
+        await VerifyUpgrade(source, password, bootstrapPassword, grid, published[0].Forecast, ct);
         await VerifyRefreshAdmission(source, client, grid, ct);
         await VerifyTimerRecovery(client, new PublicationActivities(store, modelClient), grid, ct);
     }
 
     // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
-    private static async Task VerifyUpgrade(NpgsqlDataSource admin, string password, ForecastGrid grid, ForecastResult forecast, CancellationToken ct)
+    private static async Task VerifyUpgrade(NpgsqlDataSource writer, string password, string bootstrapPassword,
+        ForecastGrid grid, ForecastResult forecast, CancellationToken ct)
     {
         const string database = "legacy_publication";
-        await using (var create = admin.CreateCommand("CREATE DATABASE legacy_publication"))
+        await using var bootstrap = NpgsqlDataSource.Create(new NpgsqlConnectionStringBuilder(writer.ConnectionString)
+            { Username = "postgres", Password = bootstrapPassword }.ConnectionString);
+        await using (var create = bootstrap.CreateCommand("CREATE DATABASE legacy_publication OWNER materialization"))
             await create.ExecuteNonQueryAsync(ct);
-        var connection = new NpgsqlConnectionStringBuilder(admin.ConnectionString) { Database = database, Password = password }.ConnectionString;
+        var connection = new NpgsqlConnectionStringBuilder(writer.ConnectionString) { Database = database, Password = password }.ConnectionString;
         var upgrade = DbUp.DeployChanges.To.PostgresqlDatabase(connection)
             .WithScriptsEmbeddedInAssembly(typeof(PublicationStore).Assembly, name =>
                 name.Contains("001_forecast_publications") || name.Contains("002_current_forecast_publications"))

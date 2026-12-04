@@ -1,5 +1,7 @@
 <Solution>
   <Project Path="../app-host/PriceHorizon.AppHost.csproj" />
+  <Project Path="control-plane-service/PriceHorizon.ControlPlane.csproj" />
+  <Project Path="../tests/backend/control-plane-service/ControlPlane.Tests.csproj" />
   <Project Path="predict/PriceHorizon.Predict.csproj" />
   <Project Path="query-service/PriceHorizon.Query.csproj" />
   <Project Path="materialization-service/PriceHorizon.Materialization.csproj" />
