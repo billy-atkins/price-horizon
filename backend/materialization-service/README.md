@@ -1,6 +1,6 @@
 # Run the first forecast publication
 
-From the repository root, build the local Model Service image and start the HTTP Aspire profile as described in the [Model Service setup](../model-service/README.md). AppHost builds the Materialization image and starts a Temporal development server and a disposable PostgreSQL database. Wait for the Materialization worker to start.
+Prepare the local service images and start the HTTP Aspire profile from the repository root using the [local setup commands](../model-service/README.md). AppHost starts the published Materialization image alongside Temporal and a disposable PostgreSQL database. Wait for the Materialization worker to start.
 
 With one local AppHost running, submit the checked-in synthetic grid from a second PowerShell window.
 

@@ -32,15 +32,15 @@ public sealed record ForecastResult(int Horizon, DateOnly Target, DateOnly Windo
     decimal EffectivePrice, decimal Move, decimal Magnitude, string Direction, decimal Lower,
     decimal Upper, decimal StartingPrice, decimal DeadZone, decimal Confidence, object Rationale);
 
-// @app-spec specs/application/technical/predict-computation.md § Predict Computation § Baseline forecast
-// @app-spec specs/application/technical/predict-computation.md § Predict Computation § Confidence and rationale package
-// @app-spec specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution
 public sealed class ForecastComputer(IModelInference inference)
 {
     // @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Rationale Record
     // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Forecast period
     // @app-spec specs/application/technical/model-registry.md § Model registry
+    // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Baseline forecast
+    // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Confidence and rationale package
     // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Confidence and rationale package § Forecast confidence warning
+    // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution
     public async Task<ForecastResult> ComputeAsync(ForecastGrid grid, int horizon, DateOnly scoringDate, CancellationToken ct)
     {
         var e = grid.Evidence;

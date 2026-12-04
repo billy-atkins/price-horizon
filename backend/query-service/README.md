@@ -4,10 +4,9 @@ The scheduled forecast reader is an internal entry point for the question workfl
 
 The local HTTP Aspire profile starts the Query worker, Temporal and the producer's PostgreSQL database. Materialization installs the publication views. The worker connects as `scheduled_query`, which can read the published header and cells. Temporal records the captured publication ID before it schedules the cell read, so a retry can still read that publication after its successor becomes current.
 
-Build the local Model Service image as described in the [Model Service setup](../model-service/README.md). From the repository root, publish the Query image and run the consumer contract:
+Prepare the local service images using the [local setup commands](../model-service/README.md). From the repository root, run the consumer contract:
 
 ```powershell
-dotnet publish backend/query-service -t:PublishContainer -p:ContainerRepository=pricehorizon/query
 dotnet test tests/backend/query-service
 ```
 

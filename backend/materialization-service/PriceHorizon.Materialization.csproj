@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <EnableSdkContainerSupport>true</EnableSdkContainerSupport>
+    <LocalRegistry>Docker</LocalRegistry>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../predict/PriceHorizon.Predict.csproj" />
     <PackageReference Include="dbup-postgresql" Version="7.0.1" />
