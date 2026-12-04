@@ -15,12 +15,17 @@
   "DriverRubric": "attribution-1",
   "DeadZone": 0.01,
   "ConfidenceRubric": "confidence-1",
+  "ConfidenceMapping": {
+    "Credibility": {"high": 1, "medium": 0.8, "low": 0.4},
+    "CredibilityWeight": 0.3, "FreshnessWeight": 0.4, "AgreementWeight": 0.3,
+    "Agreement": 1, "Disagreement": 0.2, "ConflictCeiling": 0.35
+  },
   "FreshnessDays": 7,
   "FreshScore": 0.9,
   "StaleScore": 0.4,
   "Evidence": {
     "Vintage": "demo-2026-10",
-    "Origin": "2026-10-15",
+    "Origin": "2026-10-12",
     "Snapshot": "2026-10-12",
     "Currency": "USD",
     "Calendar": "calendar-month",

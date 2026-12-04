@@ -117,6 +117,26 @@ public sealed class ScheduledForecastContract
         damage.Parameters.AddWithValue(successor.PublicationId);
         Assert.Equal(4, await damage.ExecuteNonQueryAsync(ct));
         Assert.Equal(LookupOutcome.PredictFailed, (await Lookup(cell)).Outcome);
+
+        var second = grid with { Market = "demo-market-2" };
+        Task<bool> PublishGrid(params ForecastGrid[] grids) => temporal.ExecuteWorkflowAsync(
+            (GridPublicationWorkflow w) => w.RunAsync(new PublicationInput(grids, null, grid)),
+            new(Guid.NewGuid().ToString(), PublicationWorkflow.Queue) { ExecutionTimeout = TimeSpan.FromMinutes(2) });
+        Assert.True(await PublishGrid(grid, second));
+        var east = (await Lookup(cell)).Forecast!;
+        var west = (await Lookup(cell with { Market = second.Market })).Forecast!;
+        Assert.Equal(east.PublicationId, west.PublicationId);
+        Assert.NotEqual(east.ForecastId, west.ForecastId);
+        Assert.Equal(east.Result.GetProperty("EffectivePrice").GetDecimal() + 2m,
+            west.Result.GetProperty("EffectivePrice").GetDecimal());
+        var namesake = second with { Competitor = "other-competitor" };
+        Assert.True(await PublishGrid(grid, namesake));
+        Assert.True(await PublishGrid(namesake));
+        Assert.Equal(LookupOutcome.PublishedCell, (await Lookup(cell with { Competitor = namesake.Competitor, Market = namesake.Market })).Outcome);
+        Assert.False(await Publish());
+        Assert.Equal(LookupOutcome.RetiredBrand, (await Lookup(cell)).Outcome);
+        var historical = await source.ReadCellAsync(grid.Unit, east.PublicationId, cell, ct);
+        Assert.Equal(east.ForecastId, historical.ForecastId);
     }
 
     private static async Task VerifyCancellation(ScheduledForecastQuery query, ClaimsPrincipal principal, string unit,

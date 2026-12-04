@@ -140,39 +140,11 @@
     "response": {"model":"margin","version":"v1","outputs":{"unitMargin":6,"unit":"USD/unit"}}
   },
   {
-    "request": {"model":"list-price","version":"v1","inputs":{"market":"demo-market-6","period":"2026-11","currency":"USD","observations":[{"period":"2026-09","value":14},{"period":"2026-10","value":15}],"forecastWindow":{"start":"2026-11","end":"2026-11"},"signals":[]}},
-    "response": {"model":"list-price","version":"v1","outputs":{"point":15.5,"lowerBoundOffset":0.35,"upperBoundOffset":0.45,"unit":"USD/unit"}}
+    "request": {"model":"list-price","version":"v1","inputs":{"market":"demo-market-1","period":"2026-11","currency":"USD","observations":[{"period":"2026-09","value":9},{"period":"2026-10","value":10}],"forecastWindow":{"start":"2026-11-01","end":"2026-12-01"},"signals":[{"reference":"list","sourceCitation":"document-1","sourceType":"regulatory filing","publishedOn":"2026-10-12","effectiveDate":"2026-10-12","entity":"demo-competitor","brands":["demo-brand"],"portfolioWide":false,"market":"demo-market-1","eventType":"announced price change","direction":"increase","minimum":1,"maximum":1,"conversionFactor":1,"trigger":null,"entityType":"Competitor","businessUnit":"demo-unit","extractionModelVersion":"extract-v1","sourceUnit":"USD/unit","conversionEvidence":"document-1","credibilityTier":"high","signedMidpoint":1,"route":"list-price"}]}},
+    "response": {"model":"list-price","version":"v1","outputs":{"point":10.5,"lowerBoundOffset":0.35,"upperBoundOffset":0.45,"unit":"USD/unit"}}
   },
   {
-    "request": {"model":"promotion-depth","version":"v1","inputs":{"market":"demo-market-6","period":"2026-11","currency":"USD","observations":[{"period":"2026-09","value":1.4},{"period":"2026-10","value":1.5}],"forecastWindow":{"start":"2026-11","end":"2026-11"},"signals":[]}},
-    "response": {"model":"promotion-depth","version":"v1","outputs":{"point":1.25,"lowerBoundOffset":0.35,"upperBoundOffset":0.45,"unit":"USD/unit"}}
-  },
-  {
-    "request": {"model":"elasticity","version":"v1","inputs":{"market":"demo-market-6","period":"2026-11","currency":"USD","currentEffectivePrice":15}},
-    "response": {"model":"elasticity","version":"v1","outputs":{"elasticity":-1.7,"unit":"dimensionless"}}
-  },
-  {
-    "request": {"model":"competitor-price-response","version":"v1","inputs":{"market":"demo-market-6","period":"2026-11","currency":"USD","trigger":{"eventType":"competitor plan","direction":"increase","historicalPrice":15}}},
-    "response": {"model":"competitor-price-response","version":"v1","outputs":{"magnitude":2,"unit":"USD/unit"}}
-  },
-  {
-    "request": {"model":"share-response","version":"v1","inputs":{"market":"demo-market-6","period":"2026-11","currency":"USD","candidatePrice":15,"marketVolume":8500,"unitCost":8.5}},
-    "response": {"model":"share-response","version":"v1","outputs":{"volumeShare":0.25,"unit":"fraction"}}
-  },
-  {
-    "request": {"model":"volume","version":"v1","inputs":{"market":"demo-market-6","period":"2026-11","currency":"USD","candidatePrice":15,"marketVolume":8500,"unitCost":8.5}},
-    "response": {"model":"volume","version":"v1","outputs":{"volume":2100,"unit":"units"}}
-  },
-  {
-    "request": {"model":"margin","version":"v1","inputs":{"market":"demo-market-6","period":"2026-11","currency":"USD","candidatePrice":15,"marketVolume":8500,"unitCost":8.5}},
-    "response": {"model":"margin","version":"v1","outputs":{"unitMargin":6.5,"unit":"USD/unit"}}
-  },
-  {
-    "request": {"model":"list-price","version":"v1","inputs":{"market":"demo-market-7","period":"2026-11","currency":"USD","observations":[{"period":"2026-09","value":15},{"period":"2026-10","value":16}],"forecastWindow":{"start":"2026-11","end":"2026-11"},"signals":[]}},
-    "response": {"model":"list-price","version":"v1","outputs":{"point":16.5,"lowerBoundOffset":0.35,"upperBoundOffset":0.45,"unit":"USD/unit"}}
-  },
-  {
-    "request": {"model":"promotion-depth","version":"v1","inputs":{"market":"demo-market-7","period":"2026-11","currency":"USD","observations":[{"period":"2026-09","value":1.5},{"period":"2026-10","value":1.6}],"forecastWindow":{"start":"2026-11","end":"2026-11"},"signals":[]}},
+    "request": {"model":"promotion-depth","version":"v1","inputs":{"market":"demo-market-1","period":"2026-11","currency":"USD","observations":[{"period":"2026-09","value":0.9},{"period":"2026-10","value":1}],"forecastWindow":{"start":"2026-11-01","end":"2026-12-01"},"signals":[{"reference":"promo","sourceCitation":"document-1","sourceType":"regulatory filing","publishedOn":"2026-10-12","effectiveDate":"2026-10-12","entity":"demo-competitor","brands":["demo-brand"],"portfolioWide":false,"market":"demo-market-1","eventType":"promotional calendar change","direction":"decrease","minimum":2,"maximum":4,"conversionFactor":1,"trigger":null,"entityType":"Competitor","businessUnit":"demo-unit","extractionModelVersion":"extract-v1","sourceUnit":"USD/unit","conversionEvidence":"document-1","credibilityTier":"high","signedMidpoint":-3,"route":"promotion-depth"}]}},
     "response": {"model":"promotion-depth","version":"v1","outputs":{"point":1.25,"lowerBoundOffset":0.35,"upperBoundOffset":0.45,"unit":"USD/unit"}}
   },
   {
@@ -184,19 +156,47 @@
     "response": {"model":"elasticity","version":"v2","outputs":{"effect":-0.4,"unit":"USD/unit"}}
   },
   {
-    "request": {"model":"share-response","version":"v1","inputs":{"market":"demo-market-7","period":"2026-11","currency":"USD","candidatePrice":16,"marketVolume":8600,"unitCost":9}},
-    "response": {"model":"share-response","version":"v1","outputs":{"volumeShare":0.26,"unit":"fraction"}}
-  },
-  {
-    "request": {"model":"volume","version":"v1","inputs":{"market":"demo-market-7","period":"2026-11","currency":"USD","candidatePrice":16,"marketVolume":8600,"unitCost":9}},
-    "response": {"model":"volume","version":"v1","outputs":{"volume":2200,"unit":"units"}}
-  },
-  {
     "request": {"model":"margin","version":"v1","inputs":{"market":"demo-market-7","period":"2026-11","currency":"USD","candidatePrice":16,"marketVolume":8600,"unitCost":9}},
     "response": {"model":"margin","version":"v1","outputs":{"unitMargin":7,"unit":"USD/unit"}}
   },
   {
     "request": {"model":"list-price","version":"v2","inputs":{"market":"demo-market-1","period":"2026-11","currency":"USD","observations":[{"period":"2026-09","value":9},{"period":"2026-10","value":10}],"forecastWindow":{"start":"2026-11","end":"2026-11"},"signals":[]}},
     "response": {"model":"list-price","version":"v2","outputs":{"point":11.5,"lowerBoundOffset":0.35,"upperBoundOffset":0.45,"unit":"USD/unit"}}
+  },
+  {
+    "request": {"model":"list-price","version":"v1","inputs":{"market":"demo-market-2","period":"2026-11","currency":"USD","observations":[{"period":"2026-09","value":9},{"period":"2026-10","value":10}],"forecastWindow":{"start":"2026-11-01","end":"2026-12-01"},"signals":[]}},
+    "response": {"model":"list-price","version":"v1","outputs":{"point":12.5,"lowerBoundOffset":0.35,"upperBoundOffset":0.45,"unit":"USD/unit"}}
+  },
+  {
+    "request": {"model":"promotion-depth","version":"v1","inputs":{"market":"demo-market-2","period":"2026-11","currency":"USD","observations":[{"period":"2026-09","value":0.9},{"period":"2026-10","value":1}],"forecastWindow":{"start":"2026-11-01","end":"2026-12-01"},"signals":[]}},
+    "response": {"model":"promotion-depth","version":"v1","outputs":{"point":1.25,"lowerBoundOffset":0.35,"upperBoundOffset":0.45,"unit":"USD/unit"}}
+  },
+  {
+    "request": {"model":"list-price","version":"v1","inputs":{"market":"demo-market-2","period":"2027-01","currency":"USD","observations":[{"period":"2026-09","value":9},{"period":"2026-10","value":10}],"forecastWindow":{"start":"2027-01-01","end":"2027-02-01"},"signals":[]}},
+    "response": {"model":"list-price","version":"v1","outputs":{"point":13,"lowerBoundOffset":0.35,"upperBoundOffset":0.45,"unit":"USD/unit"}}
+  },
+  {
+    "request": {"model":"promotion-depth","version":"v1","inputs":{"market":"demo-market-2","period":"2027-01","currency":"USD","observations":[{"period":"2026-09","value":0.9},{"period":"2026-10","value":1}],"forecastWindow":{"start":"2027-01-01","end":"2027-02-01"},"signals":[]}},
+    "response": {"model":"promotion-depth","version":"v1","outputs":{"point":1.5,"lowerBoundOffset":0.35,"upperBoundOffset":0.45,"unit":"USD/unit"}}
+  },
+  {
+    "request": {"model":"list-price","version":"v1","inputs":{"market":"demo-market-2","period":"2027-04","currency":"USD","observations":[{"period":"2026-09","value":9},{"period":"2026-10","value":10}],"forecastWindow":{"start":"2027-04-01","end":"2027-05-01"},"signals":[]}},
+    "response": {"model":"list-price","version":"v1","outputs":{"point":13.5,"lowerBoundOffset":0.35,"upperBoundOffset":0.45,"unit":"USD/unit"}}
+  },
+  {
+    "request": {"model":"promotion-depth","version":"v1","inputs":{"market":"demo-market-2","period":"2027-04","currency":"USD","observations":[{"period":"2026-09","value":0.9},{"period":"2026-10","value":1}],"forecastWindow":{"start":"2027-04-01","end":"2027-05-01"},"signals":[]}},
+    "response": {"model":"promotion-depth","version":"v1","outputs":{"point":1.75,"lowerBoundOffset":0.35,"upperBoundOffset":0.45,"unit":"USD/unit"}}
+  },
+  {
+    "request": {"model":"list-price","version":"v1","inputs":{"market":"demo-market-2","period":"2027-10","currency":"USD","observations":[{"period":"2026-09","value":9},{"period":"2026-10","value":10}],"forecastWindow":{"start":"2027-10-01","end":"2027-11-01"},"signals":[]}},
+    "response": {"model":"list-price","version":"v1","outputs":{"point":14,"lowerBoundOffset":0.35,"upperBoundOffset":0.45,"unit":"USD/unit"}}
+  },
+  {
+    "request": {"model":"promotion-depth","version":"v1","inputs":{"market":"demo-market-2","period":"2027-10","currency":"USD","observations":[{"period":"2026-09","value":0.9},{"period":"2026-10","value":1}],"forecastWindow":{"start":"2027-10-01","end":"2027-11-01"},"signals":[]}},
+    "response": {"model":"promotion-depth","version":"v1","outputs":{"point":2,"lowerBoundOffset":0.35,"upperBoundOffset":0.45,"unit":"USD/unit"}}
+  },
+  {
+    "request": {"model":"elasticity","version":"v2","inputs":{"market":"demo-market-2","period":"2026-10","currency":"USD","currentEffectivePrice":9}},
+    "response": {"model":"elasticity","version":"v2","outputs":{"effect":-0.4,"unit":"USD/unit"}}
   }
 ]

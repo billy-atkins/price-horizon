@@ -48,7 +48,7 @@ public sealed class PinnedForecast
     public async Task CalendarMonthsClipAndTheWindowUsesTheWholeTargetMonth()
     {
         var grid = Grid();
-        grid = grid with { Evidence = grid.Evidence with { Origin = new(2027, 1, 31) } };
+        grid = grid with { Evidence = grid.Evidence with { Snapshot = new(2027, 1, 31) } };
         var result = await new ForecastComputer(new MonetaryModels()).ComputeAsync(grid, 1, new(2027, 2, 1), TestContext.Current.CancellationToken);
         Assert.Equal(new DateOnly(2027, 2, 28), result.Target);
         Assert.Equal(new DateOnly(2027, 2, 1), result.WindowStart);
@@ -92,5 +92,58 @@ public sealed class PinnedForecast
     {
         var compute = new ForecastComputer(new MonetaryModels(unit: "dimensionless"));
         await Assert.ThrowsAsync<InvalidDataException>(() => compute.ComputeAsync(Grid(), 1, new(2026, 12, 3), TestContext.Current.CancellationToken));
+    }
+
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Forecast period
+    // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Confidence and rationale package
+    // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution
+    [Fact]
+    public async Task DailyTaxReversalReconcilesTheBandAndCapsConfidence()
+    {
+        var grid = Grid();
+        var tax = new DriverSignal("tax-1", "filing-1", "regulatory filing", grid.Evidence.Snapshot,
+            grid.Evidence.Snapshot.AddDays(1), grid.Competitor, [grid.Brand], false, grid.Market,
+            "tax change", "decrease", 4m, 6m, 1m, null, "Competitor", grid.Unit, "extract-v1", "USD/unit", "filing-1:tax-table");
+        var nextMarket = tax with { Reference = "other-market", Market = "other" };
+        grid = grid with
+        {
+            Evidence = grid.Evidence with
+            {
+                Calendar = "calendar-day",
+                Signals = [JsonSerializer.SerializeToElement(tax), JsonSerializer.SerializeToElement(nextMarket),
+                JsonSerializer.SerializeToElement(tax with { EntityType = "Business Unit" })]
+            }
+        };
+        await Assert.ThrowsAsync<InvalidDataException>(() => new ForecastComputer(new MonetaryModels())
+            .ComputeAsync(grid, 1, grid.Evidence.Snapshot, TestContext.Current.CancellationToken));
+        grid = grid with
+        {
+            Evidence = grid.Evidence with
+            {
+                ListPrices = [new("2026-10-10", 9m), new("2026-10-11", 10m)],
+                Promotions = [new("2026-10-10", 0.9m), new("2026-10-11", 1m)]
+            }
+        };
+        var result = await new ForecastComputer(new MonetaryModels()).ComputeAsync(grid, 1, grid.Evidence.Snapshot,
+            TestContext.Current.CancellationToken);
+        Assert.Equal(grid.Evidence.Snapshot.AddMonths(1), result.WindowStart);
+        Assert.Equal(result.WindowStart.AddDays(1), result.WindowEnd);
+        Assert.Equal(-0.45m, result.Move);
+        Assert.Equal("decrease", result.Direction);
+        Assert.Equal(-1.25m, result.Lower);
+        Assert.Equal(0.35m, result.Upper);
+        Assert.Equal(0.35m, result.Confidence);
+        var rationale = JsonSerializer.SerializeToElement(result.Rationale);
+        var included = Assert.Single(rationale.GetProperty("signals").EnumerateArray());
+        Assert.Equal("high", included.GetProperty("CredibilityTier").GetString());
+        Assert.Equal("extract-v1", included.GetProperty("ExtractionModelVersion").GetString());
+        Assert.Single(rationale.GetProperty("conflicts").EnumerateArray());
+        Assert.Equal(-0.5m, rationale.GetProperty("contributions").GetProperty("tax").GetDecimal());
+        Assert.Equal(result.Direction, rationale.GetProperty("final").GetProperty("direction").GetString());
+
+        var zero = grid with { Evidence = grid.Evidence with { StartingPrice = 0m } };
+        var zeroResult = await new ForecastComputer(new MonetaryModels()).ComputeAsync(zero, 1, grid.Evidence.Snapshot,
+            TestContext.Current.CancellationToken);
+        Assert.Empty(JsonSerializer.SerializeToElement(zeroResult.Rationale).GetProperty("conflicts").EnumerateArray());
     }
 }

@@ -23,15 +23,36 @@ public sealed class PublicationStore(NpgsqlDataSource source)
         return await cmd.ExecuteScalarAsync(ct) is not null;
     }
 
-    public async Task<bool> IsStaged(Guid id, int horizon, CancellationToken ct)
+    public async Task<bool> IsStaged(Guid id, ForecastGrid grid, int horizon, CancellationToken ct)
     {
-        await using var cmd = source.CreateCommand("SELECT 1 FROM forecast_bundle WHERE publication_id=(SELECT id FROM forecast_publication WHERE resource_id=$1) AND horizon=$2");
+        await using var cmd = source.CreateCommand("SELECT 1 FROM forecast_bundle WHERE publication_id=(SELECT id FROM forecast_publication WHERE resource_id=$1) AND horizon=$2 AND competitor=$3 AND brand=$4 AND market=$5");
         cmd.Parameters.AddWithValue(id);
         cmd.Parameters.AddWithValue(horizon);
+        cmd.Parameters.AddWithValue(grid.Competitor);
+        cmd.Parameters.AddWithValue(grid.Brand);
+        cmd.Parameters.AddWithValue(grid.Market);
         return await cmd.ExecuteScalarAsync(ct) is not null;
     }
 
-    public async Task Begin(Guid id, ForecastGrid grid, DateOnly scoringDate, string authority, string subject, CancellationToken ct)
+    public Task Begin(Guid id, ForecastGrid grid, DateOnly scoringDate, string authority, string subject, CancellationToken ct) =>
+        Begin(id, grid, new { grid, scoringDate, horizons = PublicationInput.Horizons }, authority, subject, ct);
+
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
+    public Task BeginGrid(Guid id, PublicationInput input, DateOnly scoringDate, string authority, string subject, CancellationToken ct)
+    {
+        var grid = input.Validate();
+        var manifest = new
+        {
+            grid,
+            grids = input.Grids,
+            retiredMemberships = input.RetiredBrands ?? [],
+            scoringDate,
+            horizons = PublicationInput.Horizons
+        };
+        return Begin(id, grid, manifest, authority, subject, ct);
+    }
+
+    private async Task Begin(Guid id, ForecastGrid grid, object manifest, string authority, string subject, CancellationToken ct)
     {
         await using var db = await source.OpenConnectionAsync(ct);
         await using var tx = await db.BeginTransactionAsync(ct);
@@ -46,31 +67,57 @@ public sealed class PublicationStore(NpgsqlDataSource source)
         await unit.ExecuteNonQueryAsync(ct);
         await using var create = new NpgsqlCommand("""
             INSERT INTO forecast_publication(resource_id,unit_id,predecessor,manifest,created_by_issuer,created_by_subject,updated_by_issuer,updated_by_subject)
-            SELECT $1,id,current_publication,$3::jsonb,$4,$5,$4,$5 FROM publication_unit WHERE unit_code=$2
+            SELECT $1,u.id,u.current_publication,
+                CASE WHEN $3::jsonb ? 'grids' THEN $3::jsonb || jsonb_build_object('retiredMemberships', COALESCE((
+                    SELECT jsonb_agg(jsonb_build_object('Competitor',competitor,'Brand',brand) ORDER BY competitor,brand) FROM (
+                        SELECT m->>'Competitor' AS competitor, m->>'Brand' AS brand FROM jsonb_array_elements($3::jsonb->'retiredMemberships') m
+                        UNION
+                        SELECT m->>'Competitor', m->>'Brand' FROM jsonb_array_elements(previous.manifest->'retiredMemberships') m
+                        UNION
+                        SELECT competitor, brand FROM required_forecast_cells WHERE publication_id=previous.id
+                        EXCEPT
+                        SELECT g->>'Competitor', g->>'Brand' FROM jsonb_array_elements($3::jsonb->'grids') g
+                    ) retired
+                ), '[]'::jsonb)) ELSE $3::jsonb END,$4,$5,$4,$5
+            FROM publication_unit u LEFT JOIN forecast_publication previous ON previous.id=u.current_publication
+            WHERE u.unit_code=$2
             ON CONFLICT(resource_id) DO NOTHING
             """, db, tx);
         create.Parameters.AddWithValue(id);
         create.Parameters.AddWithValue(grid.Unit);
-        create.Parameters.AddWithValue(JsonSerializer.Serialize(new { grid, scoringDate, horizons = new[] { 1, 3, 6, 12 } }));
+        create.Parameters.AddWithValue(JsonSerializer.Serialize(manifest));
         create.Parameters.AddWithValue(authority);
         create.Parameters.AddWithValue(subject);
         await create.ExecuteNonQueryAsync(ct);
         await tx.CommitAsync(ct);
     }
 
-    public async Task Stage(Guid id, ForecastResult result, CancellationToken ct)
+    public Task Stage(Guid id, ForecastResult result, CancellationToken ct) =>
+        Stage(id, null, result, ct);
+
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
+    public async Task Stage(Guid id, ForecastGrid? grid, ForecastResult result, CancellationToken ct)
     {
         await using var cmd = source.CreateCommand("""
-            INSERT INTO forecast_bundle(publication_id,horizon,result,created_by_issuer,created_by_subject,computed_via)
-            SELECT id,$2,$3::jsonb,created_by_issuer,created_by_subject,'batch' FROM forecast_publication WHERE resource_id=$1 AND NOT published
-            ON CONFLICT(publication_id,horizon) DO NOTHING
+            INSERT INTO forecast_bundle(publication_id, competitor, brand, market, horizon, result,
+                created_by_issuer, created_by_subject, computed_via)
+            SELECT p.id, k.competitor, k.brand, k.market, k.horizon, $3::jsonb,
+                p.created_by_issuer, p.created_by_subject, 'batch'
+            FROM forecast_publication p JOIN required_forecast_cells k ON k.publication_id=p.id
+            WHERE p.resource_id=$1 AND NOT p.published AND k.horizon=$2
+                AND (($4 IS NULL AND NOT (p.manifest ? 'grids'))
+                    OR (k.competitor=$4 AND k.brand=$5 AND k.market=$6))
+            ON CONFLICT(publication_id,competitor,brand,market,horizon) DO NOTHING
             """);
         cmd.Parameters.AddWithValue(id);
         cmd.Parameters.AddWithValue(result.Horizon);
         cmd.Parameters.AddWithValue(JsonSerializer.Serialize(result));
+        foreach (var value in new[] { grid?.Competitor, grid?.Brand, grid?.Market })
+            cmd.Parameters.AddWithValue(NpgsqlTypes.NpgsqlDbType.Text, (object?)value ?? DBNull.Value);
         await cmd.ExecuteNonQueryAsync(ct);
     }
 
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
     public async Task<bool> Publish(Guid id, CancellationToken ct)
     {
         await using var db = await source.OpenConnectionAsync(ct);
@@ -88,7 +135,20 @@ public sealed class PublicationStore(NpgsqlDataSource source)
             FROM forecast_publication p
             WHERE p.resource_id=$1 AND u.id=p.unit_id AND NOT p.published
               AND u.current_publication IS NOT DISTINCT FROM p.predecessor
-              AND (SELECT count(*) FROM forecast_bundle WHERE publication_id=p.id)=4
+              AND (p.manifest ? 'grids' OR NOT EXISTS (
+                  SELECT 1 FROM forecast_publication previous
+                  WHERE previous.id=p.predecessor AND previous.manifest ? 'grids'
+              ))
+              AND NOT EXISTS (
+                  SELECT competitor,brand,market,horizon FROM required_forecast_cells WHERE publication_id=p.id
+                  EXCEPT
+                  SELECT competitor,brand,market,horizon FROM forecast_bundle WHERE publication_id=p.id
+              )
+              AND NOT EXISTS (
+                  SELECT competitor,brand,market,horizon FROM forecast_bundle WHERE publication_id=p.id
+                  EXCEPT
+                  SELECT competitor,brand,market,horizon FROM required_forecast_cells WHERE publication_id=p.id
+              )
             """, db, tx);
         promote.Parameters.AddWithValue(id);
         if (await promote.ExecuteNonQueryAsync(ct) == 1)
