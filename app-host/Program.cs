@@ -51,7 +51,8 @@ var temporal = builder.AddContainer("temporal", "temporalio/temporal", "1.10.1")
         "--health-interval", "2s", "--health-start-period", "5s");
 var dbEndpoint = database.GetEndpoint("tcp");
 var grpc = temporal.GetEndpoint("grpc");
-builder.AddDockerfile("materialization", "..", "backend/materialization-service/Dockerfile")
+builder.AddContainer("materialization", "pricehorizon/materialization", "latest")
+    .WithImagePullPolicy(ImagePullPolicy.Never)
     .WithEnvironment("DB_HOST", dbEndpoint.Property(EndpointProperty.Host))
     .WithEnvironment("DB_PORT", dbEndpoint.Property(EndpointProperty.Port))
     .WithEnvironment("DB_PASSWORD", dbPassword)

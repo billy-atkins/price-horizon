@@ -2,11 +2,12 @@
 
 Start Docker Desktop with Linux containers. With the .NET SDK pinned in
 `global.json`, run these PowerShell commands from the repository root.
-Build the Model Service image on the same Docker engine that Aspire uses.
+Prepare the local service images on the Docker engine that Aspire uses.
 Repeat the build after changing the service or its fixtures.
 
 ```powershell
 docker build -t pricehorizon/model-service backend/model-service
+dotnet publish backend/materialization-service -t:PublishContainer -p:ContainerRepository=pricehorizon/materialization
 dotnet publish backend/query-service -t:PublishContainer -p:ContainerRepository=pricehorizon/query
 $secret = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
 ${env:Parameters__workload-secret} = $secret

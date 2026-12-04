@@ -6,11 +6,13 @@ using Temporalio.Workflows;
 
 namespace PriceHorizon.Materialization;
 
-// @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
 [Workflow]
 public sealed class PublicationWorkflow
 {
     public const string Queue = "forecast-materialization";
+
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Open Questions
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
     [WorkflowRun]
     public async Task<bool> RunAsync(ForecastGrid grid)
     {
@@ -19,7 +21,13 @@ public sealed class PublicationWorkflow
         var options = new ActivityOptions
         {
             StartToCloseTimeout = TimeSpan.FromSeconds(40),
-            RetryPolicy = new RetryPolicy { MaximumAttempts = 3 }
+            RetryPolicy = new RetryPolicy
+            {
+                MaximumAttempts = 4,
+                InitialInterval = TimeSpan.FromMinutes(1),
+                BackoffCoefficient = 2,
+                MaximumInterval = TimeSpan.FromMinutes(4)
+            }
         };
         await Workflow.ExecuteActivityAsync((PublicationActivities a) => a.Begin(id, grid, scoringDate), options);
         foreach (var months in new[] { 1, 3, 6, 12 })

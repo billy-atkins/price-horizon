@@ -9,10 +9,10 @@ public sealed class PinnedForecast
 
     private sealed class MonetaryModels(decimal effect = -0.400001m, string unit = "USD/unit") : IModelInference
     {
-        public int Calls { get; private set; }
+        public List<string> Calls { get; } = [];
         public Task<JsonElement> InvokeAsync(string model, string version, object inputs, CancellationToken ct)
         {
-            Calls++;
+            Calls.Add(model);
             var result = model == "elasticity"
                 ? JsonSerializer.SerializeToElement(new { effect, unit })
                 : JsonSerializer.SerializeToElement(new
@@ -64,18 +64,26 @@ public sealed class PinnedForecast
         var compute = new ForecastComputer(models);
         grid.Support["list-price"] = grid.Support["list-price"] with { MonthHorizons = [1, 3, 6] };
         await Assert.ThrowsAsync<InvalidDataException>(() => compute.ComputeAsync(grid, 12, new(2026, 12, 3), TestContext.Current.CancellationToken));
-        Assert.Equal(0, models.Calls);
+        Assert.Empty(models.Calls);
     }
 
+    // @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Rationale Record
+    // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution
     [Fact]
-    public async Task SignalFreeMilestoneRejectsAnUnimplementedInput()
+    public async Task AbsentCompetitorPlansProduceZeroContributionWithoutCallingTheResponseModel()
     {
         var grid = Grid();
         var models = new MonetaryModels();
-        var input = grid with { Evidence = grid.Evidence with { Signals = [JsonSerializer.SerializeToElement(new { eventType = "tax" })] } };
-        await Assert.ThrowsAsync<InvalidDataException>(() => new ForecastComputer(models).ComputeAsync(
-            input, 1, new(2026, 12, 3), TestContext.Current.CancellationToken));
-        Assert.Equal(0, models.Calls);
+        var result = await new ForecastComputer(models).ComputeAsync(
+            grid, 1, new(2026, 12, 3), TestContext.Current.CancellationToken);
+        Assert.DoesNotContain("competitor-price-response", models.Calls);
+        var rationale = JsonSerializer.SerializeToElement(result.Rationale);
+        Assert.Equal(0m, rationale.GetProperty("contributions").GetProperty("competitor plans").GetDecimal());
+        var evidence = rationale.GetProperty("driverEvidence").GetProperty("competitor plans");
+        Assert.Equal(0m, evidence.GetProperty("contribution").GetDecimal());
+        Assert.Equal(JsonValueKind.Null, evidence.GetProperty("modelVersion").ValueKind);
+        Assert.Empty(rationale.GetProperty("signals").EnumerateArray());
+        Assert.False(string.IsNullOrWhiteSpace(evidence.GetProperty("source").GetString()));
     }
 
     // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution
