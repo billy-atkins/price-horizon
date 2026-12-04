@@ -152,8 +152,9 @@ public sealed class ScheduledForecastContract
         async Task<bool> Waiting()
         {
             await using var state = writer.CreateCommand("""
-                SELECT EXISTS (SELECT FROM pg_stat_activity WHERE usename='scheduled_query' AND wait_event_type='Lock')
+                SELECT EXISTS (SELECT FROM pg_stat_activity WHERE usename='scheduled_query' AND $1=ANY(pg_blocking_pids(pid)))
                 """);
+            state.Parameters.AddWithValue(connection.ProcessID);
             return (bool)(await state.ExecuteScalarAsync(deadline.Token))!;
         }
         var pending = query.ReadAsync(principal, unit, cell, cancelled.Token);
