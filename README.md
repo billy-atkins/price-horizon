@@ -1,8 +1,8 @@
-# PriceHorizon, built with Spec of Record
+# Spec of Record, with PriceHorizon as its first greenfield project
 
 Spec of Record is a spec-driven development methodology for building software with AI agents. The specifications are the durable source of truth. They say what a system does and why, and they stay current through every change. A software engineer designs each change with an AI agent, and the agent writes it. The engineer decides the change's goals and its frame and gives every direction it takes, and approves all of the work the AI agents do: the designs, the plans and the implemented work. Code is built from the specifications and checked against them.
 
-The methodology specifications state the rules of Spec of Record. PriceHorizon, the worked example, is an AI answer engine for competitive pricing, written and governed with Spec of Record: its product specifications state what a user can rely on, and its technical specifications state how the system makes that true. PriceHorizon and Acme AI, the SaaS company behind it, are fictional. The methodology, and the rigor applied to it, are real. Spec of Record and PriceHorizon are both the work of [Billy Atkins](#author).
+The methodology specifications state the rules of Spec of Record. PriceHorizon, its first greenfield application, is an AI answer engine for competitive pricing, written and governed with Spec of Record: its product specifications state what a user can rely on, and its technical specifications state how the system makes that true. PriceHorizon and Acme AI, the SaaS company behind it, are fictional. The methodology, and the rigor applied to it, are real. Spec of Record and PriceHorizon are both the work of [Billy Atkins](#author).
 
 ## At a glance
 
@@ -13,7 +13,7 @@ The methodology specifications state the rules of Spec of Record. PriceHorizon, 
 - Structured forms, called constructs, take the place of prose wherever prose would hide a gap.
 - Every rule has a check, by a script where a script can decide and by an independent AI reviewer where it takes judgment.
 - The methodology evolves through the rules and constructs it defines and the AI skills that apply them, as a self-hosting compiler compiles itself.
-- PriceHorizon has no code yet. Generating it from the specifications is the methodology's next phase of evolution.
+- Generation of PriceHorizon's application code from its specifications is underway.
 
 ## Why it matters
 
@@ -35,7 +35,7 @@ Every rule has a check. A script checks whatever programming logic alone can dec
 
 Product capabilities state, as Gherkin scenarios in Given, When, Then form, how their promises would be tested. A promise that could never be checked then shows up as one. A decision the specifications rely on but have not made is recorded as an open question at the lowest altitude covering everything it affects: the file it affects, or the `main.md` of the narrowest folder covering it. The question carries a provisional answer the work moves forward on, so it never blocks the work and is never mistaken for a settled decision.
 
-Spec of Record evolves the way a self-hosting compiler is built, by compiling its own source. Its rules are written in the constructs it defines. Every change to them is designed, reviewed and audited with the same AI skills and tooling that design and author application specifications. So although PriceHorizon has no code yet, the methodology is in real use. Its own rules and PriceHorizon's specifications are both written and governed through it.
+Spec of Record evolves the way a self-hosting compiler is built, by compiling its own source. Its rules are written in the constructs it defines. Every change to them is designed, reviewed and audited with the same AI skills and tooling that design and author application specifications. Its own rules and PriceHorizon's specifications are both written and governed through it.
 
 ### Testing and coverage
 
@@ -43,7 +43,9 @@ Spec of Record tests its Python tools and evaluates the work agents perform. The
 
 Agent evaluations (evals) give an agent a task and grade the outcome against criteria that allow different successful approaches. An execution trace helps explain where a failed run went wrong. Repeated trials on comparable tasks help engineers weigh quality, time and cost when comparing versions. Offline evals use curated tasks. Online evals assess actual engineering work, whether someone is evolving the methodology or using it to build an application.
 
-During development, builders run the tests affected by their changes. The final audit runs every check required by its selected scopes and reports failed, skipped or missing results. See [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage`](/specs/methodology/skills/authoring-a-skill.md#test-selection-and-audit-coverage) for the coverage rules.
+During development, builders run the tests affected by their changes. The specifications audit runs the checks required by its selected scopes and reports failed, skipped or missing results. See [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage`](/specs/methodology/skills/authoring-a-skill.md#test-selection-and-audit-coverage) for the coverage rules.
+
+PriceHorizon's [backend tests](tests/backend/) exercise the application built from those specifications. For example, the [Query Service contract](backend/query-service/README.md) checks that a reader can finish reading the forecast it selected even after a newer publication becomes current. The independent implementation audit reads the code against its cited requirements.
 
 ## How an engineer and AI agents work together
 
@@ -85,13 +87,13 @@ Once the review has converged, the script validates the design document once mor
 
 ## PriceHorizon, the worked example
 
-Revenue Growth Management teams face a recurring question: what will a competitor do on price, where should our own brand sit in response, and what will happen to the business as a result? PriceHorizon is a proposed answer engine for that question. A user types one plain-language sentence, such as "in six months, where will Competitor Brand's price be in Texas, and what will happen?" The system returns a layered answer. The answer opens with a confidence-scored forecast and a plain-language explanation of what drives it. It maps how the number breaks down by market, and decomposes the forces beneath it. It offers a small set of positioning options instead of one imposed answer, each with its simulated business outcome.
+Revenue Growth Management teams face a recurring question: what will a competitor do on price, where should our own brand sit in response, and what will happen to the business as a result? PriceHorizon is a proposed answer engine for that question. In the product design, a user types one plain-language sentence, such as "in six months, where will Competitor Brand's price be in Texas, and what will happen?" The system returns a layered answer. The answer opens with a confidence-scored forecast and a plain-language explanation of what drives it. It maps how the number breaks down by market, and decomposes the forces beneath it. It offers a small set of positioning options instead of one imposed answer, each with its simulated business outcome.
 
 A user can explore a narrower market or switch to a different metric. Below the geography covered by the competitor data, a county or store figure is an estimate when local evidence supports one. If the evidence is insufficient for a local rate, the answer marks it unavailable and shows the regional rate for reference. Local estimates have no driver breakdown.
 
 Every answer is built to meet guarantees that make it trustworthy enough to act on. It is repeatable: the same question, asked again with nothing changed in between, returns the same forecast and figures. Every number traces to a named, versioned model or dataset. Qualitative information, such as regulatory changes and competitive intelligence, is weighed alongside the numbers instead of appended afterward as commentary. The answer also shows how it was built. Each forecast opens to the baseline and the driver corrections it is the sum of, and each confidence figure to its reasons. Where the evidence falls short, the system says so, and it asks about a term in the question it cannot resolve instead of guessing.
 
-PriceHorizon runs as a self-hosted installation inside each customer's own environment, alongside their data. It needs no connection outside that environment unless the customer lets some kinds of model call reach a frontier model provider, and it runs air-gapped where the customer requires. Nothing from one customer's installation is ever combined with another's.
+The technical specifications call for a self-hosted installation inside each customer's own environment, alongside their data. It needs no connection outside that environment unless the customer lets some kinds of model call reach a frontier model provider, and it runs air-gapped where the customer requires. Nothing from one customer's installation is ever combined with another's.
 
 Its product specifications reach across the product, from the answer engine to identity and access, tenant administration, and platform and compliance operations. Its technical specifications reach the data model, the services, the model registry, the stack and the environments.
 
@@ -116,6 +118,9 @@ specs/
     technical/              PriceHorizon: how it is made true
       architecture.md       the technical overview, with diagrams
 .ai/skills/                 the skills that carry the methodology out
+app-host/                   the Aspire host for local development
+backend/                    the application services and shared backend code
+tests/backend/              the backend test suites
 tests/spec-of-record/       the tests of the skills' scripts
   scripts/                  the tests' code, a folder for each script
   fixtures/                 the fixture files the tests read, and their index
@@ -129,11 +134,11 @@ Each part is written for its reader. The product specifications are written for 
 The skills under [`.ai/skills/`](/.ai/skills) carry the methodology out. Each is a set of instructions any AI agent can follow, with scripts wherever programming logic alone can decide, and each records the failures that motivated it:
 - `design-specs` takes a change to any set of specifications, the methodology's or an application's, through the Design, Refactor, Refine process as a design document, and runs Refactor and Refine cycles over specifications that have already landed.
 - `audit-specs` checks the specifications, the agent instructions, the skills and this README against every rule that governs them. Its script clears what programming logic can decide, and a reading audit judges the rest, from an overview that has fallen behind its files to a rule stated twice.
-- `implement-specs` designs the code for one product module from its specifications, takes that design through the same reviews as a change to the specifications, and then writes the code, its tests and the wiring between them.
+- `implement-specs` designs application code from its specifications, takes that design through the same reviews as a change to the specifications, and then writes the code, its tests and the wiring between them.
 - `verify-spec-implementation` checks that code carries out the specifications it cites. Its script checks the annotations and lists the sections no code cites, and an independent agent judges the rest. It reports what it finds and changes nothing.
 - `search-spec-of-record-scope` answers where something is, from an index of the specifications, the skills and the code: every place citing a section, every cited section with the places citing it, the lines a citation names, every use of a term, the code holding a structure, and the places saying the same thing in other words. It answers over the files as they stand, as a commit held them, or over the working files it is given. Each answer is a list of places to read, with a code for the state of the files it answered for, so a later reader can tell whether those files still stand as they did.
 - `author-mermaid-diagram` writes and revises the diagrams, keeps each in sync with its sources, and renders each before it ships.
-- `setup-spec-of-record` checks access to project skills and prepares the workspace for local diagram rendering, offline search and the required tests, including Windows long paths.
+- `setup-spec-of-record` prepares the checkout so an engineer can use the project skills and run the checks that verify a change.
 
 The product and technical specifications answer to each other. The product layer is the building architect's drawing: everything a person using the building experiences. The technical layer is the structural engineer's: how the building is built and stands safely, inventing no feature the architect did not draw. Each layer names the other, so the two cannot drift apart silently. Diagrams cite their sources, and each source cites the diagram back, so a change to a fact a diagram shows points to the diagram that must follow it.
 
@@ -143,7 +148,7 @@ For the methodology, start with [`specs/AGENTS.md`](/specs/AGENTS.md), then [`sp
 
 ## Try it
 
-Open the repository in your preferred coding agent, whether you use it in an IDE, a desktop app, or a terminal. Ask the agent to run `setup-spec-of-record`. If it hasn't discovered the skill yet, ask it to read [`.ai/skills/setup-spec-of-record/SKILL.md`](/.ai/skills/setup-spec-of-record/SKILL.md) and follow its instructions. Setup checks which project skills your agent can already use and configures discovery where needed. See [workspace prerequisites](.ai/skills/setup-spec-of-record/SKILL.md#workspace-prerequisites) for the required tools.
+When you first open the checkout in your coding agent, ask it to run `setup-spec-of-record`. It prepares the workspace so the agent can use this project's skills and you can run the checks that verify changes. If your agent cannot discover the skill, point it to the [setup instructions](.ai/skills/setup-spec-of-record/SKILL.md).
 
 Once the workspace is ready, have the agent read [`specs/AGENTS.md`](/specs/AGENTS.md) and ask it for a change to a PriceHorizon capability, such as a new guarantee an answer makes. To run the methodology's tests yourself, use the same interpreter from the project root:
 
@@ -153,17 +158,21 @@ python -B -m pytest tests/spec-of-record
 
 The `-B` keeps Python from writing compiled files beside the tests, and a run started without it stops and says so. A run writes only within `.ai/tmp/tests/`, a folder kept out of version control. The project's runs take turns there, through the lock of a file the folder keeps, so a run started while another goes on says so and waits for it to end. A run clears the folder as its turn starts and as it ends. Beside that file, it leaves there `report.xml`, the run's report in the JUnit XML form. The report holds each test run, each test that failed with what it reported, and each test's time. Any tool that reads JUnit XML reads it. [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests`](/specs/methodology/skills/authoring-a-skill.md#script-tests) says how a test is written, how to run one test or the tests of one action or one check, and how the design script runs them for a change.
 
+Follow the local setup instructions to prepare the service images and start the HTTP Aspire profile. Then submit a refresh and inspect the published forecast in the database. [Local application setup](backend/model-service/README.md) · [First forecast publication](backend/materialization-service/README.md)
+
 ## Where it is going
 
 Spec of Record now governs the code built from its specifications. Its first tools for code are available now: `@app-spec`, an annotation through which code names the sections of the specifications it carries out or checks, and the skills `implement-specs` and `verify-spec-implementation`. The annotation is the link between specifications and code that most spec-driven methodologies lack.
 
-PriceHorizon's code comes next. It will be generated from its specifications once they are rewritten in the constructs as the methodology now defines them, on the stack and environments its technical specifications set. Its Playwright tests will be generated from its Gherkin scenarios. The methodology will also gain structured Design Decisions, and a way to draft an open question's provisional answer and bring it to the engineer.
+PriceHorizon's Playwright tests will be generated from its Gherkin scenarios. The methodology will also gain structured Design Decisions, and a way to draft an open question's provisional answer and bring it to the engineer.
 
 After that comes reverse engineering specifications from existing code, so a team can bring a codebase it already has under the methodology. `survey-specs` will map an existing codebase into the areas that need specifications and plan how each is inferred. `infer-specs` will read one area's code and reverse engineer its specifications. The thesis is that specifications can be the record a codebase is built from and checked against. It will be tested on [Apache Fineract](https://github.com/apache/fineract/), an open-source core banking platform, starting by reverse engineering its modules into specifications.
 
 ## License
 
-Text is licensed under [CC BY 4.0](LICENSE): the specifications, the methodology, the documentation, and the fixture files under [`tests/spec-of-record/fixtures/`](/tests/spec-of-record/fixtures), which are text the tests read. Code is licensed under the [MIT License](LICENSE-CODE): the scripts under `.ai/skills/*/scripts/` and [`.ai/skills/lib/`](/.ai/skills/lib), and the code of the tests, which is everything under [`tests/spec-of-record/`](/tests/spec-of-record) outside its `fixtures/` folder.
+The specifications, methodology, documentation and [Spec of Record test fixtures](tests/spec-of-record/fixtures/) are licensed under [CC BY 4.0](LICENSE).
+
+The scripts in `.ai/skills/*/scripts/`, the [shared skill libraries](.ai/skills/lib/) and the [Spec of Record test suite](tests/spec-of-record/) outside its `fixtures/` directory are licensed under the [MIT License](LICENSE-CODE).
 
 Attribution: "PriceHorizon by Billy Atkins, https://github.com/billy-atkins/price-horizon"
 
@@ -179,7 +188,7 @@ I teach through analogies. In my personal and professional life, I bring an audi
 
 ### Lessons from systems I built
 
-Years of Terraform experience taught me the value of a declared definition. A Terraform configuration, written in its own domain-specific language, first describes the infrastructure an engineer wants. Terraform generates a plan, the engineer approves it, and Terraform applies it. The configuration then describes the infrastructure as it now stands. Every change takes the same path: amend the configuration, generate the plan, approve and apply it, and the infrastructure and its configuration are in sync again. Spec of Record works the same way. The engineer designs the change to the specifications, an agent generates an implementation plan, the engineer approves it, and the plan is applied, so the code is in sync with the specifications again. Terraform keeps a state file as its memory of what it built from each part of the configuration. In Spec of Record, the `@app-spec` annotations do that job. They link the code to the specifications that govern it, so an agent never has to infer which specifications govern which code.
+Years of Terraform experience taught me the value of a declared definition. A Terraform configuration, written in its own domain-specific language, first describes the infrastructure an engineer wants. Terraform generates a plan. Once the engineer approves it, Terraform applies it. The configuration then describes the infrastructure as it now stands. Every change takes the same path: amend the configuration, generate the plan, approve and apply it, and the infrastructure and its configuration are in sync again. Spec of Record works the same way. The engineer designs the change to the specifications. An agent generates an implementation plan. Once the engineer approves it, the agent applies it to bring the code back in sync with the specifications. Terraform keeps a state file as its memory of what it built from each part of the configuration. In Spec of Record, the `@app-spec` annotations do that job. They link the code to the specifications that govern it, so an agent never has to infer which specifications govern which code.
 
 I also built frameworks that generated service layers, data access and administration screens from structured metadata. The methodology's constructs carry that idea: metadata describing what should be built. I designed a highly configurable reporting engine that validated that every report definition was free of defects and faithful to what its author meant, before any report ran against it. Spec of Record validates its specifications the same way, by script and by agent review, before anything is built from them.
 
@@ -197,4 +206,4 @@ Testing from the user's perspective came from a gap I found in a previous applic
 
 I build each design in passes. I first get it logically working. I then refactor it for structural improvements until it settles, and finally refine it for elegance and ease of use. That became the Design, Refactor, Refine process. In racing, smooth is fast: sloppy work turns out slow, and methodical, correct work turns out fast. That became Measure twice, cut once, in which the authoring agent checks its own work before any reviewer sees it. As an enterprise architect, I learned that no solution can be evaluated until the people building it agree on its goals. So every design in Spec of Record starts from goals the engineer and the agent agree on.
 
-I enjoy solving complex problems with elegant solutions. Spec of Record is one of those problems, and elegance, complexity minimized and never hidden, is the aim of every change to it. I also work as Eric Ries's Lean Startup describes: build, measure, learn, with feedback from real use. At a SaaS company, we ran our own time-keeping product internally and learned more from that than from any client report. Spec of Record was built with itself first. Generating PriceHorizon's code, and then the Fineract test, are the next turns of that loop.
+I enjoy solving complex problems with elegant solutions. Spec of Record is one of those problems, and elegance, complexity minimized and never hidden, is the aim of every change to it. I also work as Eric Ries's Lean Startup describes: build, measure, learn, with feedback from real use. At a SaaS company, we ran our own time-keeping product internally and learned more from that than from any client report. Spec of Record was built with itself first. Generating PriceHorizon's code, and then the Fineract test, are further turns of that loop.
