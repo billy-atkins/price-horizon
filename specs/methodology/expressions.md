@@ -71,9 +71,36 @@ A range open at one end is written as a comparison and its end, `< @"2025-01-01"
 
 #### Names
 
-A name is words, as `days in arrears`, `loan's balance` or `Income+Expenses`. Each word opens with a letter, `?` or `_`. It holds letters, digits, `?` and `_`. Spaces separate the words. Any of `.`, `/`, `-`, `'`, `+` and `*` may stand between them. Spaces between words count once, however many there are (DMN 10.3.1.2, grammar rules 25 to 30; 10.3.1.4). A name never opens with one of the words FEEL keeps for itself: `and`, `between`, `else`, `every`, `external`, `false`, `for`, `function`, `if`, `in`, `instance`, `not`, `null`, `of`, `or`, `return`, `satisfies`, `some`, `then` and `true`; a later word of the name may be one (DMN 10.3.1.4). Where a name holds an operator or a word FEEL keeps, the words are matched from the left against the names in scope, and the longest match wins. Parentheses delimit a name (DMN 10.3.1.6). See example [`§ Expressions § FEEL § Names § Example of distinguishing a name from subtraction`](#example-of-distinguishing-a-name-from-subtraction).
+A name is words, as `days in arrears`, `loan's balance` or `Income+Expenses`. Each word opens with a letter, `?` or `_`. It holds letters, digits, `?` and `_`. Spaces separate the words. Any of `.`, `/`, `-`, `'`, `+` and `*` may stand between them. Spaces between words count once, however many there are (DMN 10.3.1.2, grammar rules 25 to 30; 10.3.1.4). A name cannot open with a kept word. A later word of a name may be a kept word (DMN 10.3.1.4). Where a name holds an operator or a word FEEL keeps, the words are matched from the left against the names in scope, and the longest match wins. Parentheses delimit a name (DMN 10.3.1.6). See example [`§ Expressions § FEEL § Names § Example of distinguishing a name from subtraction`](#example-of-distinguishing-a-name-from-subtraction).
 
 A name is in scope where the construct declares it, such as a fact, a Facts record or a Reads item. Inside a filter, `item` names the item tested. Where that item is a context, its entries are named too. Where the context holds an entry named `item`, `item` names that entry rather than the item. Inside a `for`, `partial` names the list of results already given. Inside a function, the function's parameters name what it is given. Every built-in function is in scope everywhere (DMN 10.3.2.5, 10.3.2.11, 10.3.2.14).
+
+DMN 10.3.1.4 defines the words FEEL keeps.
+
+**Reference Key:** Kept Word
+
+| Kept Word |
+|---|
+| and |
+| between |
+| else |
+| every |
+| external |
+| false |
+| for |
+| function |
+| if |
+| in |
+| instance |
+| not |
+| null |
+| of |
+| or |
+| return |
+| satisfies |
+| some |
+| then |
+| true |
 
 ##### Example of distinguishing a name from subtraction
 
@@ -298,117 +325,117 @@ Given due dates April 1 and April 3 and a current date of April 2, `installments
 
 #### Its Functions
 
-This table holds every function FEEL builds in. A function is called by its name and its arguments in parentheses, given by place or by its parameters' names as this table gives them. A parameter marked `?` is given or left out. One marked `…` is given any number of times. A function taking no parameter is written `()`, its empty parameter list. A number giving a place, as `position` does, is a whole number counting from `1` at the start or `-1` at the end. A function whose signatures differ in their parameters' names is given a row for each (DMN 10.3.4):
+This table holds every function FEEL builds in. A function is called by its name and its arguments in parentheses, given by place or by its parameters' names as this table gives them. Accepts Items is true when the items of the list may be supplied as separate arguments. A parameter marked `?` is given or left out. One marked `…` is given any number of times. A function taking no parameter is written `()`, its empty parameter list. A number giving a place, as `position` does, is a whole number counting from `1` at the start or `-1` at the end. A function whose signatures differ in their parameters' names is given a row for each (DMN 10.3.4):
 
 **Reference Key:** Function, Takes \
-**Required:** Gives, Does
+**Required:** Gives, Accepts Items, Does
 
-| Function | Takes | Gives | Does |
-|---|---|---|---|
-| date | from | date | the date a date string or a date and time holds (DMN Table 72) |
-| date | year, month, day | date | the date of those numbers (DMN Table 72) |
-| date and time | date, time | date and time | the date at that time (DMN Table 72) |
-| date and time | from | date and time | the date and time a string holds (DMN Table 72) |
-| time | from | time | the time a string, a time or a date and time holds (DMN Table 72) |
-| time | hour, minute, second, offset? | time | the time of those numbers, at that offset (DMN Table 72) |
-| number | from, grouping separator, decimal separator | number | the number a string writes with those separators (DMN Table 72) |
-| string | from | string | a value written as a string (DMN Table 72) |
-| duration | from | duration | the duration a string holds, of either kind (DMN Table 72) |
-| years and months duration | from, to | years and months duration | the whole years and months between two dates (DMN Table 72) |
-| range | from | range | the range a string writes, `(..x)` and `[x..)` among its writings (DMN Table 72) |
-| not | negand | boolean | its negation (DMN Table 73) |
-| substring | string, start position, length? | string | the characters from that place on, or that many (DMN Table 74) |
-| string length | string | number | how many characters it holds (DMN Table 74) |
-| upper case | string | string | it in capitals (DMN Table 74) |
-| lower case | string | string | it in small letters (DMN Table 74) |
-| substring before | string, match | string | what comes before the match, or `""` (DMN Table 74) |
-| substring after | string, match | string | what comes after the match, or `""` (DMN Table 74) |
-| replace | input, pattern, replacement, flags? | string | each match of a regular expression replaced (DMN Table 74) |
-| contains | string, match | boolean | whether it holds the match (DMN Table 74) |
-| starts with | string, match | boolean | whether it opens with the match (DMN Table 74) |
-| ends with | string, match | boolean | whether it ends with the match (DMN Table 74) |
-| matches | input, pattern, flags? | boolean | whether a regular expression matches it (DMN Table 74) |
-| split | string, delimiter | list | the parts between each match of a regular expression (DMN Table 74) |
-| string join | list, delimiter? | string | the strings joined, by the delimiter where given. A `null` among them is left out (DMN Table 74) |
-| list contains | list, element | boolean | whether the list holds the element (DMN Table 75) |
-| count | list | number | how many items it holds (DMN Table 75) |
-| min | list | item | the least item. `null` where the list is empty. In place of the list, it is also given its items as arguments (DMN Table 75) |
-| max | list | item | the greatest item. `null` where the list is empty. In place of the list, it is also given its items as arguments (DMN Table 75) |
-| sum | list | number | the numbers' sum. `null` where the list is empty. In place of the list, it is also given its items as arguments (DMN Table 75) |
-| mean | list | number | the numbers' mean. In place of the list, it is also given its items as arguments (DMN Table 75) |
-| all | list | boolean | `false` where an item is `false`. `true` where the list is empty or every item is `true`. `null` otherwise. In place of the list, it is also given its items as arguments (DMN Table 75) |
-| any | list | boolean | `true` where an item is `true`. `false` where the list is empty or every item is `false`. `null` otherwise. In place of the list, it is also given its items as arguments (DMN Table 75) |
-| sublist | list, start position, length? | list | the items from that place on, or that many (DMN Table 75) |
-| append | list, item… | list | the list with the items added at its end (DMN Table 75) |
-| concatenate | list… | list | the lists joined in order (DMN Table 75) |
-| insert before | list, position, newItem | list | the list with the item put before that place (DMN Table 75) |
-| remove | list, position | list | the list without the item at that place (DMN Table 75) |
-| list replace | list, position, newItem | list | the list with the item at that place replaced (DMN Table 75) |
-| list replace | list, match, newItem | list | the list with each item replaced that the function `match`, given the item and the new item, finds `true` for (DMN Table 75) |
-| reverse | list | list | its items in the opposite order (DMN Table 75) |
-| index of | list, match | list | the places, ascending, of each item equal to the match (DMN Table 75) |
-| union | list… | list | the lists joined, each item once (DMN Table 75) |
-| distinct values | list | list | its items, each once, in the order first met (DMN Table 75) |
-| flatten | list | list | its items with every list among them opened into its own items (DMN Table 75) |
-| product | list | number | the numbers' product. In place of the list, it is also given its items as arguments (DMN Table 75) |
-| median | list | number | the middle number once sorted, or the mean of the two middle ones. In place of the list, it is also given its items as arguments (DMN Table 75) |
-| stddev | list | number | the sample standard deviation. `null` for fewer than two. In place of the list, it is also given its items as arguments (DMN Table 75) |
-| mode | list | list | the numbers occurring most, ascending. In place of the list, it is also given its items as arguments (DMN Table 75) |
-| decimal | n, scale | number | it to that many decimal places, a tie to the even neighbor (DMN Table 76) |
-| floor | n, scale? | number | it rounded down, to that many decimal places where given (DMN Table 76) |
-| ceiling | n, scale? | number | it rounded up, to that many decimal places where given (DMN Table 76) |
-| round up | n, scale | number | it rounded away from zero to that many decimal places (DMN Table 76) |
-| round down | n, scale | number | it rounded toward zero to that many decimal places (DMN Table 76) |
-| round half up | n, scale | number | it to that many decimal places, a tie away from zero (DMN Table 76) |
-| round half down | n, scale | number | it to that many decimal places, a tie toward zero (DMN Table 76) |
-| abs | n | n's type | its value without its sign, a number's or a duration's (DMN Table 76) |
-| modulo | dividend, divisor | number | the remainder, of the divisor's sign (DMN Table 76) |
-| sqrt | number | number | its square root. `null` for a negative (DMN Table 76) |
-| log | number | number | its natural logarithm (DMN Table 76) |
-| exp | number | number | e to its power (DMN Table 76) |
-| odd | number | boolean | whether it is odd (DMN Table 76) |
-| even | number | boolean | whether it is even (DMN Table 76) |
-| is | value1, value2 | boolean | whether the two are the same value. A time with an offset is never the same as one without (DMN Table 77) |
-| before | point1, point2 | boolean | whether the first comes before the second (DMN Table 78) |
-| before | point, range | boolean | whether the point comes before every value of the range (DMN Table 78) |
-| before | range, point | boolean | whether every value of the range comes before the point (DMN Table 78) |
-| before | range1, range2 | boolean | whether every value of the first comes before every value of the second (DMN Table 78) |
-| after | point1, point2 | boolean | whether the first comes after the second (DMN Table 78) |
-| after | point, range | boolean | whether the point comes after every value of the range (DMN Table 78) |
-| after | range, point | boolean | whether every value of the range comes after the point (DMN Table 78) |
-| after | range1, range2 | boolean | whether every value of the first comes after every value of the second (DMN Table 78) |
-| meets | range1, range2 | boolean | whether the first ends, included, where the second starts, included (DMN Table 78) |
-| met by | range1, range2 | boolean | whether the second ends, included, where the first starts, included (DMN Table 78) |
-| overlaps | range1, range2 | boolean | whether the two share a value (DMN Table 78) |
-| overlaps before | range1, range2 | boolean | whether the two share a value, the first starting before and ending within the second (DMN Table 78) |
-| overlaps after | range1, range2 | boolean | whether the two share a value, the first starting within and ending after the second (DMN Table 78) |
-| finishes | point, range | boolean | whether the range ends, included, at the point (DMN Table 78) |
-| finishes | range1, range2 | boolean | whether the first ends where the second ends and lies within it (DMN Table 78) |
-| finished by | range, point | boolean | whether the range ends, included, at the point (DMN Table 78) |
-| finished by | range1, range2 | boolean | whether the second ends where the first ends and lies within it (DMN Table 78) |
-| includes | range, point | boolean | whether the range holds the point (DMN Table 78) |
-| includes | range1, range2 | boolean | whether the first holds every value of the second (DMN Table 78) |
-| during | point, range | boolean | whether the range holds the point (DMN Table 78) |
-| during | range1, range2 | boolean | whether the second holds every value of the first (DMN Table 78) |
-| starts | point, range | boolean | whether the range starts, included, at the point (DMN Table 78) |
-| starts | range1, range2 | boolean | whether the first starts where the second starts and lies within it (DMN Table 78) |
-| started by | range, point | boolean | whether the range starts, included, at the point (DMN Table 78) |
-| started by | range1, range2 | boolean | whether the second starts where the first starts and lies within it (DMN Table 78) |
-| coincides | point1, point2 | boolean | whether the two are equal (DMN Table 78) |
-| coincides | range1, range2 | boolean | whether the two have the same ends, each included alike (DMN Table 78) |
-| day of year | date | number | the day's number in its year (DMN Table 79) |
-| day of week | date | string | the day's name, `"Monday"` to `"Sunday"` (DMN Table 79) |
-| month of year | date | string | the month's name, `"January"` to `"December"` (DMN Table 79) |
-| week of year | date | number | the ISO 8601 week's number (DMN Table 79) |
-| sort | list, precedes | list | its items in the order the function `precedes`, given two items, finds `true` for where the first comes first (DMN 10.3.4.9) |
-| get value | m, key | item | the entry of that name a context holds (DMN Table 81) |
-| get entries | m | list | a context's entries, each a context of its `key` and its `value` (DMN Table 81) |
-| context | entries | context | the context those entries hold, each a context of a `key` and a `value` (DMN Table 81) |
-| context put | context, key, value | context | the context with that entry set (DMN Table 81) |
-| context put | context, keys, value | context | the context with the entry a list of keys names set, nested within (DMN Table 81) |
-| context merge | contexts | context | the contexts' entries in one. A later one wins (DMN Table 81) |
-| now | `()` | date and time | the instant it is read (DMN Table 82) |
-| today | `()` | date | the day it is read (DMN Table 82) |
+| Function | Takes | Gives | Accepts Items | Does |
+|---|---|---|---|---|
+| date | from | date | false | the date a date string or a date and time holds (DMN Table 72) |
+| date | year, month, day | date | false | the date of those numbers (DMN Table 72) |
+| date and time | date, time | date and time | false | the date at that time (DMN Table 72) |
+| date and time | from | date and time | false | the date and time a string holds (DMN Table 72) |
+| time | from | time | false | the time a string, a time or a date and time holds (DMN Table 72) |
+| time | hour, minute, second, offset? | time | false | the time of those numbers, at that offset (DMN Table 72) |
+| number | from, grouping separator, decimal separator | number | false | the number a string writes with those separators (DMN Table 72) |
+| string | from | string | false | a value written as a string (DMN Table 72) |
+| duration | from | duration | false | the duration a string holds, of either kind (DMN Table 72) |
+| years and months duration | from, to | years and months duration | false | the whole years and months between two dates (DMN Table 72) |
+| range | from | range | false | the range a string writes, `(..x)` and `[x..)` among its writings (DMN Table 72) |
+| not | negand | boolean | false | its negation (DMN Table 73) |
+| substring | string, start position, length? | string | false | the characters from that place on, or that many (DMN Table 74) |
+| string length | string | number | false | how many characters it holds (DMN Table 74) |
+| upper case | string | string | false | it in capitals (DMN Table 74) |
+| lower case | string | string | false | it in small letters (DMN Table 74) |
+| substring before | string, match | string | false | what comes before the match, or `""` (DMN Table 74) |
+| substring after | string, match | string | false | what comes after the match, or `""` (DMN Table 74) |
+| replace | input, pattern, replacement, flags? | string | false | each match of a regular expression replaced (DMN Table 74) |
+| contains | string, match | boolean | false | whether it holds the match (DMN Table 74) |
+| starts with | string, match | boolean | false | whether it opens with the match (DMN Table 74) |
+| ends with | string, match | boolean | false | whether it ends with the match (DMN Table 74) |
+| matches | input, pattern, flags? | boolean | false | whether a regular expression matches it (DMN Table 74) |
+| split | string, delimiter | list | false | the parts between each match of a regular expression (DMN Table 74) |
+| string join | list, delimiter? | string | false | the strings joined, by the delimiter where given. A `null` among them is left out (DMN Table 74) |
+| list contains | list, element | boolean | false | whether the list holds the element (DMN Table 75) |
+| count | list | number | false | how many items it holds (DMN Table 75) |
+| min | list | item | true | the least item. `null` where the list is empty (DMN Table 75) |
+| max | list | item | true | the greatest item. `null` where the list is empty (DMN Table 75) |
+| sum | list | number | true | the numbers' sum. `null` where the list is empty (DMN Table 75) |
+| mean | list | number | true | the numbers' mean (DMN Table 75) |
+| all | list | boolean | true | `false` where an item is `false`. `true` where the list is empty or every item is `true`. `null` otherwise (DMN Table 75) |
+| any | list | boolean | true | `true` where an item is `true`. `false` where the list is empty or every item is `false`. `null` otherwise (DMN Table 75) |
+| sublist | list, start position, length? | list | false | the items from that place on, or that many (DMN Table 75) |
+| append | list, item… | list | false | the list with the items added at its end (DMN Table 75) |
+| concatenate | list… | list | false | the lists joined in order (DMN Table 75) |
+| insert before | list, position, newItem | list | false | the list with the item put before that place (DMN Table 75) |
+| remove | list, position | list | false | the list without the item at that place (DMN Table 75) |
+| list replace | list, position, newItem | list | false | the list with the item at that place replaced (DMN Table 75) |
+| list replace | list, match, newItem | list | false | the list with each item replaced that the function `match`, given the item and the new item, finds `true` for (DMN Table 75) |
+| reverse | list | list | false | its items in the opposite order (DMN Table 75) |
+| index of | list, match | list | false | the places, ascending, of each item equal to the match (DMN Table 75) |
+| union | list… | list | false | the lists joined, each item once (DMN Table 75) |
+| distinct values | list | list | false | its items, each once, in the order first met (DMN Table 75) |
+| flatten | list | list | false | its items with every list among them opened into its own items (DMN Table 75) |
+| product | list | number | true | the numbers' product (DMN Table 75) |
+| median | list | number | true | the middle number once sorted, or the mean of the two middle ones (DMN Table 75) |
+| stddev | list | number | true | the sample standard deviation. `null` for fewer than two (DMN Table 75) |
+| mode | list | list | true | the numbers occurring most, ascending (DMN Table 75) |
+| decimal | n, scale | number | false | it to that many decimal places, a tie to the even neighbor (DMN Table 76) |
+| floor | n, scale? | number | false | it rounded down, to that many decimal places where given (DMN Table 76) |
+| ceiling | n, scale? | number | false | it rounded up, to that many decimal places where given (DMN Table 76) |
+| round up | n, scale | number | false | it rounded away from zero to that many decimal places (DMN Table 76) |
+| round down | n, scale | number | false | it rounded toward zero to that many decimal places (DMN Table 76) |
+| round half up | n, scale | number | false | it to that many decimal places, a tie away from zero (DMN Table 76) |
+| round half down | n, scale | number | false | it to that many decimal places, a tie toward zero (DMN Table 76) |
+| abs | n | n's type | false | its value without its sign, a number's or a duration's (DMN Table 76) |
+| modulo | dividend, divisor | number | false | the remainder, of the divisor's sign (DMN Table 76) |
+| sqrt | number | number | false | its square root. `null` for a negative (DMN Table 76) |
+| log | number | number | false | its natural logarithm (DMN Table 76) |
+| exp | number | number | false | e to its power (DMN Table 76) |
+| odd | number | boolean | false | whether it is odd (DMN Table 76) |
+| even | number | boolean | false | whether it is even (DMN Table 76) |
+| is | value1, value2 | boolean | false | whether the two are the same value. A time with an offset is never the same as one without (DMN Table 77) |
+| before | point1, point2 | boolean | false | whether the first comes before the second (DMN Table 78) |
+| before | point, range | boolean | false | whether the point comes before every value of the range (DMN Table 78) |
+| before | range, point | boolean | false | whether every value of the range comes before the point (DMN Table 78) |
+| before | range1, range2 | boolean | false | whether every value of the first comes before every value of the second (DMN Table 78) |
+| after | point1, point2 | boolean | false | whether the first comes after the second (DMN Table 78) |
+| after | point, range | boolean | false | whether the point comes after every value of the range (DMN Table 78) |
+| after | range, point | boolean | false | whether every value of the range comes after the point (DMN Table 78) |
+| after | range1, range2 | boolean | false | whether every value of the first comes after every value of the second (DMN Table 78) |
+| meets | range1, range2 | boolean | false | whether the first ends, included, where the second starts, included (DMN Table 78) |
+| met by | range1, range2 | boolean | false | whether the second ends, included, where the first starts, included (DMN Table 78) |
+| overlaps | range1, range2 | boolean | false | whether the two share a value (DMN Table 78) |
+| overlaps before | range1, range2 | boolean | false | whether the two share a value, the first starting before and ending within the second (DMN Table 78) |
+| overlaps after | range1, range2 | boolean | false | whether the two share a value, the first starting within and ending after the second (DMN Table 78) |
+| finishes | point, range | boolean | false | whether the range ends, included, at the point (DMN Table 78) |
+| finishes | range1, range2 | boolean | false | whether the first ends where the second ends and lies within it (DMN Table 78) |
+| finished by | range, point | boolean | false | whether the range ends, included, at the point (DMN Table 78) |
+| finished by | range1, range2 | boolean | false | whether the second ends where the first ends and lies within it (DMN Table 78) |
+| includes | range, point | boolean | false | whether the range holds the point (DMN Table 78) |
+| includes | range1, range2 | boolean | false | whether the first holds every value of the second (DMN Table 78) |
+| during | point, range | boolean | false | whether the range holds the point (DMN Table 78) |
+| during | range1, range2 | boolean | false | whether the second holds every value of the first (DMN Table 78) |
+| starts | point, range | boolean | false | whether the range starts, included, at the point (DMN Table 78) |
+| starts | range1, range2 | boolean | false | whether the first starts where the second starts and lies within it (DMN Table 78) |
+| started by | range, point | boolean | false | whether the range starts, included, at the point (DMN Table 78) |
+| started by | range1, range2 | boolean | false | whether the second starts where the first starts and lies within it (DMN Table 78) |
+| coincides | point1, point2 | boolean | false | whether the two are equal (DMN Table 78) |
+| coincides | range1, range2 | boolean | false | whether the two have the same ends, each included alike (DMN Table 78) |
+| day of year | date | number | false | the day's number in its year (DMN Table 79) |
+| day of week | date | string | false | the day's name, `"Monday"` to `"Sunday"` (DMN Table 79) |
+| month of year | date | string | false | the month's name, `"January"` to `"December"` (DMN Table 79) |
+| week of year | date | number | false | the ISO 8601 week's number (DMN Table 79) |
+| sort | list, precedes | list | false | its items in the order the function `precedes`, given two items, finds `true` for where the first comes first (DMN 10.3.4.9) |
+| get value | m, key | item | false | the entry of that name a context holds (DMN Table 81) |
+| get entries | m | list | false | a context's entries, each a context of its `key` and its `value` (DMN Table 81) |
+| context | entries | context | false | the context those entries hold, each a context of a `key` and a `value` (DMN Table 81) |
+| context put | context, key, value | context | false | the context with that entry set (DMN Table 81) |
+| context put | context, keys, value | context | false | the context with the entry a list of keys names set, nested within (DMN Table 81) |
+| context merge | contexts | context | false | the contexts' entries in one. A later one wins (DMN Table 81) |
+| now | `()` | date and time | false | the instant it is read (DMN Table 82) |
+| today | `()` | date | false | the day it is read (DMN Table 82) |
 
 `now()` and `today()` read the wall clock. So a construct reading time reads them as [`specs/methodology/modeling-constructs.md § Time`](/specs/methodology/modeling-constructs.md#time) has a construct read the wall clock. A construct whose clock is another names that clock's fact instead.
 

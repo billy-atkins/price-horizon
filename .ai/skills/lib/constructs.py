@@ -327,7 +327,12 @@ def block_refusal(subject, given, order, required=(), noun="field", owner="its t
 
 
 def _cells(row):
-    return [c.strip() for c in row.strip().strip("|").split("|")]
+    cells = re.split(r"(?<!\\)\|", row.strip())
+    if cells and cells[0] == "":
+        cells.pop(0)
+    if cells and cells[-1] == "":
+        cells.pop()
+    return [cell.strip().replace(r"\|", "|") for cell in cells]
 
 
 # each construct's columns renamed as its definition spells them, read in their old spelling until the application's
