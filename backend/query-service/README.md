@@ -10,4 +10,23 @@ Prepare the local service images using the [local setup commands](../model-servi
 dotnet test tests/backend/query-service
 ```
 
-The hosted test signs in a synthetic person through the disposable local realm. The AppHost supplies ephemeral credentials for that person and the test client. Production authentication and the public question API belong to the upstream question workflow.
+The public intake API serves the current unit choices at `GET /question-context` and accepts a question and optional session choices at `POST /questions`. Web signs in to the local Keycloak realm using authorization code with PKCE. Query reads current grants on every submission. A clarification names the missing field, the available choices, and how long a choice applies. Query commits the question audit before it responds. Forecast-bearing delivery is a subsequent milestone.
+
+Build the browser image on the same Docker engine as AppHost:
+
+```powershell
+docker build -t pricehorizon/web:latest frontend/web
+```
+
+The local interpreter uses Ollama and the `pricehorizon-intake-models` volume. Provision the local CPU model before the first browser run:
+
+```powershell
+docker run --rm -v pricehorizon-intake-models:/root/.ollama --entrypoint sh ollama/ollama:0.40.18 -c 'ollama serve >/tmp/ollama.log 2>&1 & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull qwen2.5:0.5b'
+npm ci --prefix frontend/web
+npm test --prefix frontend/web
+dotnet build tests/acceptance
+pwsh artifacts/bin/Acceptance/debug/playwright.ps1 install chromium
+dotnet test tests/acceptance
+```
+
+For manual use, set `Parameters:query-person-password` in your local AppHost configuration and sign in as `local-intake-person`. The disposable realm grants that account access to two synthetic business units. AppHost serves Web at `http://localhost:18482` by default.

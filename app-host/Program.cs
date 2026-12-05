@@ -8,6 +8,7 @@ var workerSecret = LocalSecret("materialization-secret");
 var dbPassword = LocalSecret("publication-db-password");
 var bootstrapPassword = LocalSecret("bootstrap-db-password");
 var readerPassword = LocalSecret("query-db-password");
+var intakePassword = LocalSecret("intake-db-password");
 var queryPersonPassword = LocalSecret("query-person-password");
 var queryTestClientSecret = LocalSecret("query-test-client-secret");
 var adminPassword = LocalSecret("control-admin-password");
@@ -17,6 +18,10 @@ var controlWorkloadSecret = LocalSecret("control-workload-secret");
 var identityPort = builder.Configuration.GetValue("LocalPorts:Identity", 18480);
 var modelPort = builder.Configuration.GetValue("LocalPorts:Model", 18481);
 var identityOrigin = $"http://localhost:{identityPort}";
+var webPort = builder.Configuration.GetValue("LocalPorts:Web", modelPort + 1);
+var webOrigin = $"http://localhost:{webPort}";
+var queryPort = builder.Configuration.GetValue("LocalPorts:Query", modelPort + 2);
+var queryOrigin = $"http://localhost:{queryPort}";
 var issuer = $"{identityOrigin}/realms/pricehorizon";
 
 var identity = builder.AddContainer("identity", "quay.io/keycloak/keycloak", "26.8.2")
@@ -30,6 +35,7 @@ var identity = builder.AddContainer("identity", "quay.io/keycloak/keycloak", "26
     .WithEnvironment("LOCAL_CONTROL_CLIENT_SECRET", adminClientSecret)
     .WithEnvironment("LOCAL_CONTROL_WORKLOAD_SECRET", controlWorkloadSecret)
     .WithEnvironment("KC_HOSTNAME", identityOrigin)
+    .WithEnvironment("LOCAL_WEB_ORIGIN", webOrigin)
     .WithHttpEndpoint(port: identityPort, targetPort: 8080, name: "http")
     .WithHttpHealthCheck("/realms/pricehorizon/.well-known/openid-configuration");
 
@@ -49,11 +55,14 @@ var database = builder.AddContainer("publication-db", "postgres", "19.0")
     .WithEnvironment("MATERIALIZATION_DB_PASSWORD", dbPassword)
     .WithEnvironment("POSTGRES_DB", "pricehorizon")
     .WithEnvironment("QUERY_DB_PASSWORD", readerPassword)
+    .WithEnvironment("INTAKE_DB_PASSWORD", intakePassword)
     .WithEnvironment("CONTROL_DB_PASSWORD", controlDbPassword)
     .WithBindMount("postgres/publication-writer.sql", "/docker-entrypoint-initdb.d/00-publication-writer.sql", isReadOnly: true)
     .WithBindMount("../backend/control-plane-service/claim-mapping.sql", "/docker-entrypoint-initdb.d/02-claim-mapping.sql", isReadOnly: true)
     .WithBindMount("postgres/control-plane-local.sql", "/docker-entrypoint-initdb.d/03-control-plane.sql", isReadOnly: true)
     .WithBindMount("postgres/query-reader.sql", "/docker-entrypoint-initdb.d/01-query-reader.sql", isReadOnly: true)
+    .WithBindMount("../backend/query-service/intake.sql", "/docker-entrypoint-initdb.d/04-intake.sql", isReadOnly: true)
+    .WithBindMount("postgres/query-intake-local.sql", "/docker-entrypoint-initdb.d/05-intake-local.sql", isReadOnly: true)
     .WithEndpoint(targetPort: 5432, name: "tcp")
     .WithContainerRuntimeArgs("--health-cmd", "pg_isready -U materialization -d pricehorizon",
         "--health-interval", "2s", "--health-start-period", "5s");
@@ -79,7 +88,22 @@ builder.AddContainer("materialization", "pricehorizon/materialization", "latest"
         $"{grpc.Property(EndpointProperty.Host)}:{grpc.Property(EndpointProperty.Port)}"))
     .WaitFor(database).WaitFor(temporal).WaitFor(model);
 
-builder.AddContainer("query-service", "pricehorizon/query", "latest")
+var interpreter = builder.AddContainer("question-interpreter", "ollama/ollama", "0.40.18")
+    .WithVolume("pricehorizon-intake-models", "/root/.ollama")
+    .WithHttpEndpoint(targetPort: 11434, name: "http");
+var query = builder.AddContainer("query-service", "pricehorizon/query", "latest")
+    .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
+    .WithEnvironment("QUERY_ISSUER", issuer)
+    .WithEnvironment("QUERY_AUDIENCE", "pricehorizon-query-service")
+    .WithEnvironment("QUERY_PERSON_CLIENT", "pricehorizon-web")
+    .WithEnvironment("INTAKE_DB_PASSWORD", intakePassword)
+    .WithEnvironment("LOCAL_IDENTITY_ORIGIN", identity.GetEndpoint("http"))
+    .WithEnvironment("QUERY_JWKS_URL", ReferenceExpression.Create(
+        $"{identity.GetEndpoint("http")}/realms/pricehorizon/protocol/openid-connect/certs"))
+    .WithEnvironment("WEB_ORIGIN", webOrigin)
+    .WithEnvironment("INTERPRETER_URL", interpreter.GetEndpoint("http"))
+    .WithEnvironment("INTERPRETER_MODEL", builder.Configuration["Intake:Model"] ?? "qwen2.5:0.5b")
+    .WithHttpEndpoint(port: queryPort, targetPort: 8080, name: "http")
     .WithImagePullPolicy(ImagePullPolicy.Never)
     .WithEnvironment("DB_HOST", dbEndpoint.Property(EndpointProperty.Host))
     .WithEnvironment("DB_PORT", dbEndpoint.Property(EndpointProperty.Port))
@@ -107,6 +131,13 @@ builder.AddContainer("control-plane-service", "pricehorizon/control-plane", "lat
     .WithHttpEndpoint(targetPort: 8080, name: "http")
     .WithHttpHealthCheck("/ready")
     .WaitFor(identity).WaitFor(database).WaitFor(temporal);
+
+builder.AddContainer("web", "pricehorizon/web", "latest")
+    .WithImagePullPolicy(ImagePullPolicy.Never)
+    .WithEnvironment("QUERY_ORIGIN", queryOrigin)
+    .WithEnvironment("OIDC_AUTHORITY", issuer)
+    .WithHttpEndpoint(port: webPort, targetPort: 8080, name: "http")
+    .WaitFor(query).WaitFor(identity);
 
 builder.Build().Run();
 
