@@ -28,8 +28,10 @@ public sealed class ForecastContract
 
         using var identity = app.CreateHttpClient("identity");
         using var model = app.CreateHttpClient("model-service");
-        var fixture = JsonNode.Parse(await File.ReadAllTextAsync(
-            Path.Combine(AppContext.BaseDirectory, "local-inference.json"), ct))![0]!;
+        var fixtures = JsonNode.Parse(await File.ReadAllTextAsync(
+            Path.Combine(AppContext.BaseDirectory, "local-inference.json"), ct))!.AsArray();
+        var fixture = fixtures.Single(pair => (string?)pair!["request"]!["model"] == "list-price"
+            && (string?)pair["request"]!["version"] == "v2")!;
         var request = fixture["request"]!.DeepClone();
 
         using var missingToken = await model.PostAsJsonAsync("/inferences", request, ct);
@@ -63,6 +65,16 @@ public sealed class ForecastContract
         match.EnsureSuccessStatusCode();
         Assert.True(JsonNode.DeepEquals(fixture["response"],
             JsonNode.Parse(await match.Content.ReadAsStringAsync(ct))));
+        foreach (var (version, point) in new[] { ("v1", 10.5m), ("v2", 11.5m) })
+        {
+            request["version"] = version;
+            using var selected = await model.PostAsJsonAsync("/inferences", request, ct);
+            selected.EnsureSuccessStatusCode();
+            var result = JsonNode.Parse(await selected.Content.ReadAsStringAsync(ct))!;
+            Assert.Equal("list-price", (string?)result["model"]);
+            Assert.Equal(version, (string?)result["version"]);
+            Assert.Equal(point, (decimal)result["outputs"]!["point"]!);
+        }
 
         using var invalid = new StringContent("{", Encoding.UTF8, "application/json");
         using var malformed = await model.PostAsync("/inferences", invalid, ct);
