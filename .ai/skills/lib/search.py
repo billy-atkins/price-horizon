@@ -75,7 +75,7 @@ SCRATCH = ".ai/tmp/" + SKILL
 OLD_RESULTS = "results"  # the folder of the scratch space an earlier version wrote its results to, cleared as stale
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 DIMENSIONS = 384
-SCHEMA = "13"
+SCHEMA = "14"
 RANKED = 20       # the places a search by meaning gives where its caller asks for no part of its ranking
 CANDIDATES = 50   # the first tier of candidate passages from each ranking
 EMBED_RUN = 256   # the texts given the model in one run, their vectors written before the next
@@ -633,7 +633,7 @@ def section_parts(rows):
         if not text.strip().startswith("|"):
             header = None
             continue
-        cells = [squeeze(c) for c in text.strip().strip("|").split("|")]
+        cells = [squeeze(c) for c in constructs._cells(text)]
         if header is None:
             header = cells
             continue
@@ -702,7 +702,7 @@ def markdown_parts(texts, fenced, headings):
                 elif text.strip() and not m:
                     fields = {}
                 continue
-            cells = [squeeze(c) for c in text.strip().strip("|").split("|")]
+            cells = [squeeze(c) for c in constructs._cells(text)]
             if table is None:
                 named = fields.get("Table Name")
                 columns = [squeeze(c) for c in re.split(r"[;,]", fields.get("Reference Key", "")) if squeeze(c)] or ([cells[0]] if named else [])
@@ -2874,7 +2874,7 @@ class Search:
         rows = self.db.execute("select l.text from known f join lines l on l.sha=f.sha where f.path='specs/methodology/glossary/glossary.md' and l.text like '|%'").fetchall()
         wanted = squeeze(term).lower()
         for (text,) in rows:
-            cells = [squeeze(c) for c in strip_links(text).strip().strip("|").split("|")]
+            cells = [squeeze(c) for c in constructs._cells(strip_links(text))]
             if len(cells) < 3 or cells[0] in ("Term", "") or set(cells[0]) <= set("-: "):
                 continue
             names = [cells[0]] + ([cells[1]] if cells[1] else [])

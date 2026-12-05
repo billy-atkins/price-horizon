@@ -72,7 +72,7 @@ def test_a_place_in_code_cites_its_file_with_its_line(corpus):
 @READS_CORPUS[0]
 @READS_CORPUS[1]
 def test_a_place_whose_lines_hold_several_keyed_parts_cites_their_section_and_says_they_stand_in_a_table(corpus, fixtures):
-    first, last = line_holding(fixtures["forms-spec"], "| Form | Holds |"), line_holding(fixtures["forms-spec"], "| cited |")
+    first, last = line_holding(fixtures["forms-spec"], "| Form | Holds |"), line_holding(fixtures["forms-spec"], r"| cited\|row |")
     p = corpus._place(FORMS, first, last)
     assert p == f"{SECTION}` lines {first}-{last}, in a table" and p.key is None
 
@@ -96,8 +96,8 @@ def test_a_place_of_several_lines_cites_what_holds_them_all_and_says_nothing_of_
 @READS_CORPUS[0]
 @READS_CORPUS[1]
 def test_a_citing_place_in_a_table_s_row_cites_the_row_and_says_it_stands_in_a_table(corpus, fixtures):
-    line = line_holding(fixtures["forms-spec"], "| cited |")
-    assert f"{SECTION} [Form: cited]` line {line}, in a table" in corpus.citers("specs/target.md § Table").places
+    line = line_holding(fixtures["forms-spec"], r"| cited\|row |")
+    assert f"{SECTION} [Form: cited|row]` line {line}, in a table" in corpus.citers("specs/target.md § Table").places
 
 
 def keyed_parts(library):

@@ -123,7 +123,7 @@
       | Form | Holds |
       |---|---|
       | plain | a tabled quillwort |
-      | cited | `specs/target.md § Table` |
+      | cited\|row | `specs/target.md § Table` |
 
       A table declaring no key, whose rows are no keyed parts:
 

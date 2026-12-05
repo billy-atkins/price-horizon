@@ -938,21 +938,50 @@ def compared(text, facts):
         return None
 
 
+def declared_tables(text, owner, columns, key):
+    from record_types import basic_tables
+    from spec_text import sections
+
+    spans = sections(text)
+    tables = basic_tables(text).get(owner, [])
+    matches = [table for table in tables
+               if table["header"] == columns and table["key"] == key]
+    line = spans.get(owner, (0, 0))[0] + 1
+    if len(matches) != 1:
+        return [], [(line, f"expected one declaration of {', '.join(columns)} in {owner}")]
+    rows = matches[0]["rows"]
+    if not rows:
+        return [], [(matches[0]["line"], f"empty declaration in {owner}")]
+    if any(len(cells) != len(columns) for _, cells in rows):
+        return [], [(line, f"incomplete declaration in {owner}")]
+    return rows, []
+
+
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
+def keyword_findings(text):
+    from spec_text import sections
+
+    owner = "Expressions § FEEL § Names"
+    spans = sections(text)
+    rows, problems = declared_tables(text, owner, ["Kept Word"], ["Kept Word"])
+    if problems:
+        return problems
+    listed = {cells[0]: line for line, cells in rows}
+    anchor = spans[owner][0] + 1
+    return ([(listed[word], f"a word FEEL keeps the script's copy does not hold: {word}")
+             for word in sorted(listed.keys() - KEYWORDS)] +
+            [(anchor, f"a word the script keeps the file does not list: {word}")
+             for word in sorted(KEYWORDS - listed.keys())])
+
+
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Functions
 def function_table_findings(text):
-    """The file's table of FEEL's built-in functions against FUNCTION_TABLE and ITEMS_AS_ARGUMENTS, this script's
-    copy: each row's Function, Takes and Gives, in order, and which are also given a list's items -> [(line, message)]."""
-    lines, out, rows = text.split("\n"), [], []
-    for i, l in enumerate(lines):
-        if l.startswith("| Function | Takes | Gives | Does |"):
-            for j in range(i + 2, len(lines)):
-                if not lines[j].startswith("|"):
-                    break
-                cells = [c.strip() for c in lines[j].strip().strip("|").split("|")]
-                rows.append((j + 1, cells))
-            break
-    if not rows:
-        return [(0, "no table of FEEL's built-in functions headed Function, Takes, Gives and Does")]
+    columns = ["Function", "Takes", "Gives", "Accepts Items", "Does"]
+    owner = "Expressions § FEEL § Its Functions"
+    rows, problems = declared_tables(text, owner, columns, ["Function", "Takes"])
+    if problems:
+        return problems
+    out = []
     copy, table = list(FUNCTION_TABLE), [tuple(cells[:3]) for _, cells in rows]
     # the two compared as a diff, so a row added or left out is reported once, not as every row after it
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, table, copy, autojunk=False).get_opcodes():
@@ -962,27 +991,28 @@ def function_table_findings(text):
             at = rows[min(i1, len(rows) - 1)][0]
             out.append((at, f"a function row the table does not hold, of the script's copy: {list(copy[k])}"))
     for ln, cells in rows:
-        items = "also given its items as arguments" in (cells[3] if len(cells) > 3 else "")
-        if items != (cells[0] in ITEMS_AS_ARGUMENTS):
+        items = cells[3]
+        if items != ("true" if cells[0] in ITEMS_AS_ARGUMENTS else "false"):
             out.append((ln, f"a function the script's copy gives its items as arguments otherwise: {cells[0]}"))
     return out
 
 
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
 def library_table_findings(text):
-    """The file's tables of the canon's functions, each group's in order, against LIBRARY, this script's copy: each row's
-    Function, Takes, Gives and Values, in order; and each Body a FEEL expression, its parameters in scope, giving what
-    its row gives and calling no function at or after its own row -> [(line, message)]."""
-    lines, out, rows = text.split("\n"), [], []
-    for i, l in enumerate(lines):
-        # each group's table, in the file's order
-        if l.startswith("| Function | Takes | Gives | Values | Does | Body |"):
-            for j in range(i + 2, len(lines)):
-                if not lines[j].startswith("|"):
-                    break
-                rows.append((j + 1, [c.strip() for c in lines[j].strip().strip("|").split("|")]))
+    from spec_text import sections
+
+    home = "Expressions § FEEL § The Canon's Functions"
+    prefix = home + " § "
+    spans = sections(text)
+    columns = ["Function", "Takes", "Gives", "Values", "Does", "Body"]
+    rows, out = [], []
+    for owner in spans:
+        if owner.startswith(prefix) and " § " not in owner[len(prefix):]:
+            group, problems = declared_tables(text, owner, columns, ["Function"])
+            rows.extend(group)
+            out.extend(problems)
     if not rows:
-        return [(0, "no table of the canon's functions headed Function, Takes, Gives, Values, Does and Body")]
+        return out or [(spans.get(home, (0, 0))[0] + 1, "no canon function declarations")]
     copy, table = list(LIBRARY), [tuple(cells[:4]) for _, cells in rows]
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, table, copy, autojunk=False).get_opcodes():
         for k in range(i1, i2) if tag in ("replace", "delete") else ():
@@ -1009,18 +1039,6 @@ def library_table_findings(text):
             if later in called:
                 out.append((ln, f"a body calling itself or a function after it: {cells[0]} calls {later}"))
     return out
-
-
-# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
-def keyword_findings(text):
-    """The file's list of the words FEEL keeps for itself against KEYWORDS, this script's copy -> [(line, message)]."""
-    for i, l in enumerate(text.split("\n"), 1):
-        m = re.search(r"A name never opens with one of the words FEEL keeps for itself: (.*?);", l)
-        if m:
-            listed = set(re.findall(r"`([^`]+)`", m.group(1)))
-            out = [(i, f"a word FEEL keeps the script's copy does not hold: {w}") for w in sorted(listed - KEYWORDS)]
-            return out + [(i, f"a word the script keeps the file does not list: {w}") for w in sorted(KEYWORDS - listed)]
-    return [(0, "no list of the words FEEL keeps for itself")]
 
 
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Lists, Contexts and Functions
