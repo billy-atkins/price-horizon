@@ -1,15 +1,35 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Protocols;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using Microsoft.IdentityModel.Tokens;
 using Npgsql;
 using PriceHorizon.Query;
-using Temporalio.Client;
-using Temporalio.Worker;
 
-string Setting(string name) => Environment.GetEnvironmentVariable(name)
-    ?? throw new InvalidOperationException($"Missing {name}.");
 
-using var stopping = new CancellationTokenSource();
-Console.CancelKeyPress += (_, e) => { e.Cancel = true; stopping.Cancel(); };
-using var shutdown = System.Runtime.InteropServices.PosixSignalRegistration.Create(
-    System.Runtime.InteropServices.PosixSignal.SIGTERM, context => { context.Cancel = true; stopping.Cancel(); });
+var builder = WebApplication.CreateBuilder(args);
+string Setting(string key) => builder.Configuration[key] ?? throw new InvalidOperationException($"Missing {key}.");
+// @app-spec specs/application/technical/stack.md § Technical Stack § Web transport
+var issuer = new Uri(Setting("QUERY_ISSUER"));
+var keys = new Uri(Setting("QUERY_JWKS_URL"));
+var local = builder.Environment.IsDevelopment() && issuer.IsLoopback &&
+    Uri.TryCreate(builder.Configuration["LOCAL_IDENTITY_ORIGIN"], UriKind.Absolute, out var origin) &&
+    Uri.Compare(keys, origin, UriComponents.SchemeAndServer, UriFormat.Unescaped, StringComparison.OrdinalIgnoreCase) == 0;
+if (!local && (issuer.Scheme != "https" || keys.Scheme != "https"))
+    throw new InvalidOperationException("Identity endpoints require HTTPS outside the local HTTP profile.");
+var keyClient = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false });
+// @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+{
+    options.MapInboundClaims = false;
+    options.ConfigurationManager = new ConfigurationManager<OpenIdConnectConfiguration>(keys.AbsoluteUri,
+        new SigningKeys(issuer.AbsoluteUri), new HttpDocumentRetriever(keyClient) { RequireHttps = !local });
+    options.TokenValidationParameters = new()
+    {
+        ValidIssuer = issuer.AbsoluteUri, ValidAudience = Setting("QUERY_AUDIENCE"),
+        ValidateIssuer = true, ValidateAudience = true, ValidateLifetime = true, ValidateIssuerSigningKey = true,
+        ValidAlgorithms = [SecurityAlgorithms.RsaSha256], ClockSkew = TimeSpan.Zero
+    };
+});
 var connection = new NpgsqlConnectionStringBuilder
 {
     Host = Setting("DB_HOST"),
@@ -18,27 +38,54 @@ var connection = new NpgsqlConnectionStringBuilder
     Username = "scheduled_query",
     Password = Setting("DB_PASSWORD")
 };
-await using var source = NpgsqlDataSource.Create(connection.ConnectionString);
-// The producer can start after this container. Poll for its committed read contract before taking work.
-while (true)
+builder.Services.AddKeyedSingleton<NpgsqlDataSource>("scheduled", (_, _) => NpgsqlDataSource.Create(connection.ConnectionString));
+var intakeConnection = new NpgsqlConnectionStringBuilder(connection.ConnectionString)
 {
-    try
+    Username = "intake_query", Password = Setting("INTAKE_DB_PASSWORD")
+};
+builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(intakeConnection.ConnectionString));
+builder.Services.AddHostedService<ScheduledWorker>();
+builder.Services.AddHttpClient<QuestionInterpreter>(client =>
+{
+    client.BaseAddress = new Uri(Setting("INTERPRETER_URL"));
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+    policy.WithOrigins(Setting("WEB_ORIGIN")).WithMethods("POST", "GET").WithHeaders("Authorization", "Content-Type")));
+var app = builder.Build();
+app.UseCors();
+app.Use(async (context, next) =>
+{
+    context.TraceIdentifier = Guid.NewGuid().ToString();
+    context.Response.Headers["X-Request-ID"] = context.TraceIdentifier;
+    context.Response.Headers.CacheControl = "no-store";
+    using var scope = app.Logger.BeginScope("Request {RequestId}", context.TraceIdentifier);
+    try { await next(); }
+    catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested) { throw; }
+    catch (Exception error) when (!context.Response.HasStarted)
     {
-        await using var ready = source.CreateCommand(
-            "SELECT 1 FROM current_forecast_publications, published_forecasts LIMIT 0");
-        await ready.ExecuteNonQueryAsync(stopping.Token);
-        break;
+        app.Logger.LogError("Question request {RequestId} failed with {Error}", context.TraceIdentifier, error.GetType().Name);
+        await IntakeApi.Problem(context, 503, "intake-unavailable", "Question service unavailable").ExecuteAsync(context);
     }
-    catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UndefinedTable)
+    finally { app.Logger.LogInformation("HTTP request finished with status {Status}", context.Response.StatusCode); }
+});
+app.UseStatusCodePages(async status =>
+    await IntakeApi.Problem(status.HttpContext, status.HttpContext.Response.StatusCode, "request-failed", "Request failed").ExecuteAsync(status.HttpContext));
+app.UseAuthentication();
+app.MapGet("/ready", () => Results.Ok());
+app.MapGet("/question-context", IntakeApi.Context);
+app.MapPost("/questions", IntakeApi.Submit);
+app.MapGet("/openapi.json", () => Results.File(Path.Combine(app.Environment.ContentRootPath, "openapi.json"), "application/json"));
+app.Run();
+
+internal sealed class SigningKeys(string issuer) : IConfigurationRetriever<OpenIdConnectConfiguration>
+{
+    public async Task<OpenIdConnectConfiguration> GetConfigurationAsync(string address, IDocumentRetriever retriever,
+        CancellationToken cancel)
     {
-        await Task.Delay(TimeSpan.FromSeconds(1), stopping.Token);
-    }
-    catch (NpgsqlException ex) when (ex.IsTransient)
-    {
-        await Task.Delay(TimeSpan.FromSeconds(1), stopping.Token);
+        var config = new OpenIdConnectConfiguration { Issuer = issuer };
+        var keys = new JsonWebKeySet(await retriever.GetDocumentAsync(address, cancel));
+        foreach (var key in keys.GetSigningKeys()) config.SigningKeys.Add(key);
+        return config;
     }
 }
-var client = await TemporalClient.ConnectAsync(new(Setting("TEMPORAL_ADDRESS")));
-using var worker = new TemporalWorker(client, new TemporalWorkerOptions(ScheduledForecastWorkflow.Queue)
-    .AddWorkflow<ScheduledForecastWorkflow>().AddAllActivities(new PublishedForecasts(source)));
-await worker.ExecuteAsync(stopping.Token);
