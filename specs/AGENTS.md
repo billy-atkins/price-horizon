@@ -117,6 +117,40 @@ Before writing a change, at the moment the pull is strongest, ask whether a cold
 
     **Unit:** per rule
 
+### Agents Reason, Scripts Do the Rest
+
+An agent does the work that needs reasoning about what something means. A script does everything else. This holds for all work on every file in scope, the specs, the skills, the code and the working files alike. A script gives the same result every time and spends no tokens. An agent does neither, and what it reads fills its context. So outcomes are deterministic wherever they can be, and tokens are spent only on reasoning.
+
+Work whose result the files alone determine is a script's: finding text, laying out and keeping a record, and every check the files settle. A search finds each place a term stands and each place citing a section. An agent reading the files for them spends tokens on each file and can still miss a place. Work that needs a judgment of meaning stays an agent's. A script never decides one.
+
+A script verifies what an agent wrote. Where the files show whether an agent did what it was instructed to do, a script reads them. The agent's own claim never stands in for that check.
+
+Whoever writes learns of a flaw a script can decide as the work is written. Where a script writes the work, that action reports the flaw. Where an agent writes it by hand, the first script action able to read what was written reports it, before other work rests on it. A compiler reports to its author the same way.
+
+A fact a script could check is written in a form a script reads. How a fact is written then leaves a reader nothing a script could have decided.
+
+The pull this principle resists is the wish to have an agent read, do or vouch for what a script could. Reading the files oneself feels like care. An agent's word that the work is done feels like enough. A review or an audit downstream feels like cover. Holding to the principle keeps the work correct at the least cost. An agent repeating a script's work spends tokens and can still miss. A claim no script verified may be false. A flaw found late costs its own fix and the rework of everything built on it. A fact left in prose is judged again by every reader, and no two readings are held to agree.
+
+Before giving or doing a piece of work, placing a check, taking an agent's word or writing a fact, at the moment the pull is strongest, ask whether the files alone determine it. Where they do and a script does it, the script is used. Where none does yet, the instruction leaving the work to an agent is the flaw. A check finds it there as it finds any flaw, and the agent following the instruction does the work as it is written.
+
+#### Semantic Checks
+
+**Records:**
+  - **Name:** scripts-do-the-rest \
+    **Tests:** each passage leaves an agent or a reader only what needs reasoning about meaning: it gives a script, as the work is written, the work the files alone determine, which is the doing, each check, the verifying of what an agent wrote and the reporting of each flaw a script can decide to whoever wrote the work, and it writes each fact a script could check in a form a script reads, as this section has the work divided \
+    **Reads:**
+      - `canon-specs`
+      - `application-specs`
+      - `working-files`
+
+    **Carried Out By:**
+      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
+      - `.ai/skills/design-specs/` Check what you wrote, then the post-apply review, the audit and the commit
+      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
+      - `.ai/skills/audit-specs/` Principles held
+
+    **Unit:** per passage
+
 ## Writing specs
 
 `specs/methodology/` holds the rules for writing specs and for the code the specs govern. Those rules, and the rules in this file, reach the files in Spec of Record's scope, as `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs` sets. The methodology's own files are among them.

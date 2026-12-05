@@ -43,7 +43,7 @@ PATH = r"[\w.][\w./-]*"
 CITED = re.compile(r"^(?:(" + PATH + r") )?§ (.+)$")
 WHOLE = re.compile(r"^" + PATH + r"$")
 BARE = re.compile(r"(?<![\w./-])(" + PATH + r"\.[A-Za-z]+) § ")
-KEYED = re.compile(r"^(.*?) \[(.*)\]$")
+KEYED = re.compile(r"^(.*?)\s+\[(.*)\]$", re.S)
 # @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code
 COMMENT = r"^\s*(?://(?![/!])|#+|--|;+|%+|<!--|/\*(?![*!]))\s*"
 COMMENT_END = r"\s*(?:-->|\*/)?\s*$"
@@ -332,22 +332,22 @@ def keyed_part(selector):
     for item in selector.split(";"):
         key, _, value = item.partition(":")
         if key.strip():
-            out.append((tuple(squeeze(k) for k in key.split(".")), squeeze(value)))
+            out.append((tuple(squeeze(k) for k in key.split(".")), value.strip()))
     return tuple(out)
 
 
 def parse_citation(written):
-    """-> the Citation of one citation written alone, its white space squeezed, or None where the text is no citation.
+    """-> the Citation of one citation written alone, its heading whitespace squeezed and its selector preserved, or None.
     A whole-file citation names a path holding a folder and gives no heading path."""
-    text = squeeze(written)
+    raw = written.strip()
+    keyed = KEYED.fullmatch(raw)
+    text = squeeze(keyed[1] if keyed else raw)
     m = CITED.match(text)
     if m:
-        target, selector = m.group(2), None
-        k = KEYED.match(target)
-        if k:
-            target, selector = k.group(1), k.group(2)
-        return Citation(m.group(1) or "", tuple(squeeze(s) for s in target.split("§")), selector, text)
-    if WHOLE.match(text) and "/" in text:
+        selector = keyed[2] if keyed else None
+        return Citation(m.group(1) or "", tuple(squeeze(s) for s in m[2].split("§")),
+                        selector, f"{text} [{selector}]" if keyed else text)
+    if not keyed and WHOLE.match(text) and "/" in text:
         return Citation(text.rstrip("/"), (), None, text)
     return None
 
