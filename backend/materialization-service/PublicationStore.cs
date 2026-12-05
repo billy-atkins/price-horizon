@@ -88,8 +88,38 @@ public sealed class PublicationStore(NpgsqlDataSource source)
         create.Parameters.AddWithValue(JsonSerializer.Serialize(manifest));
         create.Parameters.AddWithValue(authority);
         create.Parameters.AddWithValue(subject);
-        await create.ExecuteNonQueryAsync(ct);
+        if (await create.ExecuteNonQueryAsync(ct) == 1)
+        {
+            await BindSupport("list-price", grid.Models.ListPrice);
+            await BindSupport("promotion-depth", grid.Models.PromotionDepth);
+        }
         await tx.CommitAsync(ct);
+
+        // @app-spec specs/application/technical/model-registry.md § Model registry
+        async Task BindSupport(string model, string version)
+        {
+            if (!grid.Support.TryGetValue(model, out var entry) || entry?.Version != version ||
+                entry.CanonicalDeclaration() is not { } keys)
+                throw new InvalidDataException($"Unknown model support for {model}/{version}.");
+            await using var insert = new NpgsqlCommand("""
+                INSERT INTO model_lead_time_declaration
+                    (model_name,model_version,supported_keys,created_by_issuer,created_by_subject,updated_by_issuer,updated_by_subject)
+                VALUES ($1,$2,$3,$4,$5,$4,$5) ON CONFLICT (model_name,model_version) DO NOTHING
+                """, db, tx);
+            insert.Parameters.AddWithValue(model);
+            insert.Parameters.AddWithValue(version);
+            insert.Parameters.AddWithValue(keys);
+            insert.Parameters.AddWithValue(authority);
+            insert.Parameters.AddWithValue(subject);
+            if (await insert.ExecuteNonQueryAsync(ct) == 1) return;
+            await using var existing = new NpgsqlCommand("""
+                SELECT supported_keys FROM model_lead_time_declaration WHERE model_name=$1 AND model_version=$2
+                """, db, tx);
+            existing.Parameters.AddWithValue(model);
+            existing.Parameters.AddWithValue(version);
+            if (await existing.ExecuteScalarAsync(ct) is not string[] stored || !stored.SequenceEqual(keys))
+                throw new InvalidDataException($"Conflicting model support for {model}/{version}.");
+        }
     }
 
     public Task Stage(Guid id, ForecastResult result, CancellationToken ct) =>
@@ -135,6 +165,7 @@ public sealed class PublicationStore(NpgsqlDataSource source)
             FROM forecast_publication p
             WHERE p.resource_id=$1 AND u.id=p.unit_id AND NOT p.published
               AND u.current_publication IS NOT DISTINCT FROM p.predecessor
+              AND NOT EXISTS (SELECT FROM conflicted_publication_models c WHERE c.publication_id=p.id)
               AND (p.manifest ? 'grids' OR NOT EXISTS (
                   SELECT 1 FROM forecast_publication previous
                   WHERE previous.id=p.predecessor AND previous.manifest ? 'grids'

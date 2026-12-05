@@ -4,6 +4,20 @@ using Xunit;
 
 public sealed class PinnedForecast
 {
+    // @app-spec specs/application/technical/model-registry.md § Model registry
+    [Fact]
+    public void LeadTimeConversionIsExactAcrossTheDecimalRange()
+    {
+        const decimal smallest = 1e-28m;
+        var support = new ModelSupport("v1", null, new(2026, 12, 3),
+            [new(smallest, "millisecond"), new(smallest, "second"), new(decimal.MaxValue, "week")]);
+        Assert.Equal(LeadTimeSupport.Supported, support.Evaluate("v1", new(smallest, "millisecond")));
+        Assert.Equal(LeadTimeSupport.Unsupported, support.Evaluate("v1", new(2 * smallest, "millisecond")));
+        Assert.Equal(LeadTimeSupport.Supported, support.Evaluate("v1", new(1000 * smallest, "millisecond")));
+        Assert.Equal(LeadTimeSupport.Supported, support.Evaluate("v1", new(decimal.MaxValue, "week")));
+        Assert.Equal(LeadTimeSupport.Unsupported, support.Evaluate("v1", new(decimal.MaxValue - 1, "week")));
+    }
+
     private static ForecastGrid Grid() => JsonSerializer.Deserialize<ForecastGrid>(
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "first-publication.json")))!;
 
@@ -65,6 +79,20 @@ public sealed class PinnedForecast
         grid.Support["list-price"] = grid.Support["list-price"] with { MonthHorizons = [1, 3, 6] };
         await Assert.ThrowsAsync<InvalidDataException>(() => compute.ComputeAsync(grid, 12, new(2026, 12, 3), TestContext.Current.CancellationToken));
         Assert.Empty(models.Calls);
+    }
+
+    // @app-spec specs/application/technical/model-registry.md § Model registry
+    [Fact]
+    public void SupportUsesThePinnedVersionAndSeparatesCalendarFromElapsedTime()
+    {
+        var support = new ModelSupport("v1", [12], default, [new(2, "week")]);
+        Assert.Equal(LeadTimeSupport.Supported, support.Evaluate("v1", new(1, "year")));
+        Assert.Equal(LeadTimeSupport.Supported, support.Evaluate("v1", new(336, "hour")));
+        Assert.Equal(LeadTimeSupport.Supported, (support with { LeadTimes = [new(1.5m, "day")] }).Evaluate("v1", new(36, "hour")));
+        Assert.Equal(LeadTimeSupport.Unsupported, support.Evaluate("v1", new(365, "day")));
+        Assert.Equal(LeadTimeSupport.Unknown, support.Evaluate("v2", new(1, "year")));
+        Assert.Equal(LeadTimeSupport.Unknown, (support with { LeadTimes = [new(0, "week")] }).Evaluate("v1", new(1, "year")));
+        Assert.Equal(LeadTimeSupport.Unknown, new ModelSupport("v1", null, default).Evaluate("v1", new(1, "month")));
     }
 
     // @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Rationale Record

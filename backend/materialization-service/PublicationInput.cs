@@ -40,8 +40,14 @@ public sealed record PublicationInput(ForecastGrid[] Grids, MembershipKey[]? Ret
         grid.FreshScore,
         grid.StaleScore,
         grid.WarningThreshold,
-        grid.Support
+        Support = grid.Support?.ToDictionary(pair => pair.Key, pair => ComparableSupport(pair.Value))
     });
+
+    // @app-spec specs/application/technical/model-registry.md § Model registry
+    private static object? ComparableSupport(ModelSupport? entry) =>
+        entry?.CanonicalDeclaration() is { } durations
+            ? new { entry.Version, entry.ValidatedOn, Durations = durations }
+            : entry;
 }
 
 public sealed record MembershipKey(string Competitor, string Brand);

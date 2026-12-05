@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Text.Json;
 using Aspire.Hosting.Testing;
+using Aspire.Hosting.ApplicationModel;
 using Npgsql;
 using PriceHorizon.Materialization;
 using PriceHorizon.Predict;
@@ -61,6 +62,10 @@ public sealed class ScheduledForecastContract
         Assert.True(await Publish());
         var initial = (await Lookup(cell)).Forecast!;
         var source = new PublishedForecasts(reader);
+        var captured = (await source.CaptureAsync(grid.Unit, ct))!;
+        Assert.Equal(LeadTimeSupport.Supported, captured.CheckSupport("list-price", new(1, "year")).Outcome);
+        Assert.Equal(LeadTimeSupport.Unsupported, captured.CheckSupport("list-price", new(30, "day")).Outcome);
+        Assert.Equal(grid.Models.ListPrice, captured.CheckSupport("list-price", new(3, "month")).Version);
         await using (var expected = writer.CreateCommand(
             "SELECT publication_id, forecast_id, result FROM current_forecasts WHERE unit_id=$1 AND horizon=$2"))
         {
@@ -104,6 +109,8 @@ public sealed class ScheduledForecastContract
         Assert.Equal(new[] { initial.PublicationId, initial.PublicationId }, fault.Attempts);
         var successor = (await Lookup(cell)).Forecast!;
         Assert.NotEqual(initial.PublicationId, successor.PublicationId);
+        Assert.Equal(initial.PublicationId, captured.CheckSupport("list-price", new(3, "month")).PublicationId);
+        Assert.Equal(successor.PublicationId, (await source.CaptureAsync(grid.Unit, ct))!.Id);
         Assert.NotEqual(initial.ForecastId, successor.ForecastId);
         Assert.Equal(initial.Result.GetProperty("EffectivePrice").GetDecimal() + 1m,
             successor.Result.GetProperty("EffectivePrice").GetDecimal());
@@ -137,6 +144,22 @@ public sealed class ScheduledForecastContract
         Assert.Equal(LookupOutcome.RetiredBrand, (await Lookup(cell)).Outcome);
         var historical = await source.ReadCellAsync(grid.Unit, east.PublicationId, cell, ct);
         Assert.Equal(east.ForecastId, historical.ForecastId);
+        var stop = await app.ResourceCommands.ExecuteCommandAsync("model-service", KnownResourceCommands.StopCommand, ct);
+        Assert.True(stop.Success, stop.Message);
+        await app.ResourceNotifications.WaitForResourceAsync("model-service", KnownResourceStates.TerminalStates, ct);
+        var offline = (await source.CaptureAsync(grid.Unit, ct))!;
+        Assert.Equal(LeadTimeSupport.Supported, offline.CheckSupport("list-price", new(3, "month")).Outcome);
+        await using var corrupt = writer.CreateCommand("""
+            UPDATE forecast_publication SET manifest=jsonb_set(manifest,'{grid,Support,list-price,MonthHorizons}','"unreadable"')
+            WHERE resource_id=$1
+            """);
+        corrupt.Parameters.AddWithValue(offline.Id);
+        Assert.Equal(1, await corrupt.ExecuteNonQueryAsync(ct));
+        var damaged = (await source.CaptureAsync(grid.Unit, ct))!;
+        Assert.Equal(LeadTimeSupport.Unknown, damaged.CheckSupport("list-price", new(3, "month")).Outcome);
+        Assert.Equal(LeadTimeSupport.Supported, damaged.CheckSupport("promotion-depth", new(3, "month")).Outcome);
+        Assert.Equal(LeadTimeSupport.Supported, offline.CheckSupport("list-price", new(3, "month")).Outcome);
+        Assert.Equal(LookupOutcome.PublishedCell, (await Lookup(cell with { Competitor = namesake.Competitor, Market = namesake.Market })).Outcome);
     }
 
     private static async Task VerifyCancellation(ScheduledForecastQuery query, ClaimsPrincipal principal, string unit,

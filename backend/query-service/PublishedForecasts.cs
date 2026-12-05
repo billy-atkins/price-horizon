@@ -1,11 +1,25 @@
 using System.Text.Json;
 using Npgsql;
+using PriceHorizon.Predict;
 using Temporalio.Activities;
 
 namespace PriceHorizon.Query;
 
 public sealed record CapturedPublication(Guid Id, string Competitor, string Brand, string Market, int[] Horizons,
-    ScheduledCell[]? Cells = null, string[]? RetiredBrands = null, RetiredMembership[]? RetiredMemberships = null);
+    ScheduledCell[]? Cells = null, string[]? RetiredBrands = null, RetiredMembership[]? RetiredMemberships = null,
+    Dictionary<string, CapturedModelPin>? ForecastModels = null)
+{
+    // @app-spec specs/application/technical/model-registry.md § Model registry
+    public PublicationSupport CheckSupport(string model, LeadTime requested)
+    {
+        var pin = ForecastModels?.GetValueOrDefault(model);
+        return new(Id, model, pin?.Version, requested,
+            pin?.Declaration?.Evaluate(pin.Version, requested) ?? LeadTimeSupport.Unknown);
+    }
+}
+
+public sealed record CapturedModelPin(string Version, ModelSupport? Declaration);
+public sealed record PublicationSupport(Guid PublicationId, string Model, string? Version, LeadTime Requested, LeadTimeSupport Outcome);
 
 public sealed record RetiredMembership(string Competitor, string Brand);
 
@@ -19,7 +33,7 @@ public sealed class PublishedForecasts(NpgsqlDataSource source)
     public async Task<CapturedPublication?> CaptureAsync(string unit, CancellationToken ct)
     {
         await using var cmd = source.CreateCommand(
-            "SELECT publication_id, manifest FROM current_forecast_publications WHERE unit_id=$1");
+            "SELECT publication_id, manifest, conflicting_models FROM current_forecast_publications WHERE unit_id=$1");
         cmd.Parameters.AddWithValue(unit);
         await using var rows = await cmd.ExecuteReaderAsync(ct);
         if (!await rows.ReadAsync(ct)) return null;
@@ -37,7 +51,30 @@ public sealed class PublishedForecasts(NpgsqlDataSource source)
         var retired = manifest.RootElement.TryGetProperty("retiredBrands", out var brands) ? brands.Deserialize<string[]>() : null;
         var memberships = manifest.RootElement.TryGetProperty("retiredMemberships", out var pairs)
             ? pairs.Deserialize<RetiredMembership[]>() : null;
-        return new(rows.GetGuid(0), Field("Competitor"), Field("Brand"), Field("Market"), horizons, cells, retired, memberships);
+        return new(rows.GetGuid(0), Field("Competitor"), Field("Brand"), Field("Market"), horizons, cells, retired, memberships,
+            ReadPins(grid, rows.GetFieldValue<string[]>(2)));
+    }
+
+    // @app-spec specs/application/technical/model-registry.md § Model registry
+    private static Dictionary<string, CapturedModelPin> ReadPins(JsonElement grid, string[] conflicts)
+    {
+        var result = new Dictionary<string, CapturedModelPin>();
+        if (!grid.TryGetProperty("Models", out var pins) || pins.ValueKind != JsonValueKind.Object) return result;
+        grid.TryGetProperty("Support", out var declarations);
+        foreach (var (name, property) in new[] { ("list-price", "ListPrice"), ("promotion-depth", "PromotionDepth") })
+        {
+            if (!pins.TryGetProperty(property, out var value) || value.ValueKind != JsonValueKind.String ||
+                value.GetString() is not { Length: > 0 } version) continue;
+            ModelSupport? declaration = null;
+            if (!conflicts.Contains(name) && declarations.ValueKind == JsonValueKind.Object &&
+                declarations.TryGetProperty(name, out var raw))
+            {
+                try { declaration = raw.Deserialize<ModelSupport>(); }
+                catch (JsonException) { /* Keep the pin and return unknown for this declaration. */ }
+            }
+            result[name] = new(version, declaration);
+        }
+        return result;
     }
 
     [Activity]

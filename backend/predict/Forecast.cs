@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Numerics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -10,7 +11,62 @@ public sealed record Observation(
     [property: JsonPropertyName("value")] decimal Value);
 
 public sealed record ModelPins(string ListPrice, string PromotionDepth, string Elasticity, string CompetitorPriceResponse);
-public sealed record ModelSupport(string Version, int[] MonthHorizons, DateOnly ValidatedOn);
+public enum LeadTimeSupport { Unknown, Unsupported, Supported }
+
+// @app-spec specs/application/technical/model-registry.md § Model registry
+public sealed record LeadTime(decimal Amount, string Unit)
+{
+    internal string? Key()
+    {
+        if (Amount <= 0) return null;
+        (string family, int multiplier) = Unit switch
+        {
+            "month" => ("M", 1),
+            "year" => ("M", 12),
+            "millisecond" => ("S", 1),
+            "second" => ("S", 1),
+            "minute" => ("S", 60),
+            "hour" => ("S", 3600),
+            "day" => ("S", 86400),
+            "week" => ("S", 604800),
+            _ => ("", 0)
+        };
+        if (multiplier == 0) return null;
+
+        // Scale the integer coefficient so unit conversion cannot round or overflow.
+        var parts = decimal.GetBits(Amount);
+        var coefficient = ((BigInteger)(uint)parts[2] << 64) |
+                          ((BigInteger)(uint)parts[1] << 32) | (uint)parts[0];
+        int places = Amount.Scale + (Unit == "millisecond" ? 3 : 0);
+        var digits = (coefficient * multiplier).ToString(CultureInfo.InvariantCulture);
+        if (places == 0) return family + digits;
+        digits = digits.PadLeft(places + 1, '0');
+        return family + digits.Insert(digits.Length - places, ".").TrimEnd('0').TrimEnd('.');
+    }
+}
+
+// @app-spec specs/application/technical/model-registry.md § Model registry
+public sealed record ModelSupport(string Version, int[]? MonthHorizons, DateOnly ValidatedOn, LeadTime[]? LeadTimes = null)
+{
+    public string[]? CanonicalDeclaration()
+    {
+        if (MonthHorizons is null && LeadTimes is null) return null;
+        var keys = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var duration in (MonthHorizons ?? []).Select(months => new LeadTime(months, "month")).Concat(LeadTimes ?? []))
+        {
+            if (duration?.Key() is not string key) return null;
+            keys.Add(key);
+        }
+        return keys.ToArray();
+    }
+
+    public LeadTimeSupport Evaluate(string pin, LeadTime requested)
+    {
+        if (Version != pin || string.IsNullOrWhiteSpace(pin) || requested.Key() is not string key ||
+            CanonicalDeclaration() is not { } supported) return LeadTimeSupport.Unknown;
+        return supported.Contains(key) ? LeadTimeSupport.Supported : LeadTimeSupport.Unsupported;
+    }
+}
 public sealed record Evidence(string Vintage, DateOnly Origin, DateOnly Snapshot, string Currency,
     string Calendar, string PriceBasis, DateOnly SupportedUntil, decimal StartingPrice,
     decimal Rebate, decimal Surcharge, string RebateSource, string SurchargeSource, Observation[] ListPrices, Observation[] Promotions, JsonElement[] Signals);
@@ -76,9 +132,14 @@ public sealed class ForecastComputer(IModelInference inference)
             if (string.IsNullOrWhiteSpace(version))
                 throw new InvalidDataException($"Missing version pin for {model}.");
             if (model == "competitor-price-response") continue;
-            if (!grid.Support.TryGetValue(model, out var entry) || entry.Version != version ||
-                ((model == "list-price" || model == "promotion-depth") && !entry.MonthHorizons.Contains(horizon)))
-                throw new InvalidDataException($"Unsupported {horizon}-month horizon for {model}/{version}.");
+            if (!grid.Support.TryGetValue(model, out var entry) || entry?.Version != version)
+                throw new InvalidDataException($"Unknown model support for {model}/{version}.");
+            if (model is "list-price" or "promotion-depth")
+            {
+                var support = entry.Evaluate(version, new(horizon, "month"));
+                if (support != LeadTimeSupport.Supported)
+                    throw new InvalidDataException($"{support} lead-time support for {model}/{version} at {horizon} months.");
+            }
         }
 
         var calls = new List<object>();

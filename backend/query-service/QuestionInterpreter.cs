@@ -10,7 +10,7 @@ internal sealed record Interpretation(string[] Entities, bool Tactical, bool Str
 // @app-spec specs/application/technical/glossary-and-grounding.md § Guaranteed grounding
 internal sealed class QuestionInterpreter(HttpClient client, IConfiguration configuration)
 {
-    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run [States.State: predict_failed]
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
     public async Task<Interpretation?> InterpretAsync(string question, UnitGlossary[] units, CancellationToken ct,
         string? entityClarification = null)
     {
