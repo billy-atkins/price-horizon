@@ -535,6 +535,104 @@ FARES = {"fares-crossing": "docs/crossing.md", "fares-fares": "docs/fares.md"}
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-designs.md", "design-retargeting-a-proving-check")
+@pytest.mark.reads("audit-canon-spec-annotations.md", "loaves-spec-of-a-script-check", "bread-script-annotated-in-form")
+@pytest.mark.parametrize("action", [
+    pytest.param(dd.check_design_form, marks=pytest.mark.action("--check-design-form")),
+    pytest.param(dd.check_cited_headings, marks=pytest.mark.action("--check-cited-headings")),
+])
+@pytest.mark.reports
+@pytest.mark.parametrize("diagnostic, expected", [
+    ("bread.py, line 2: annotation cites a removed item", True),
+    ("a record citation matches 0 records: § Proving § Script Checks [Name: loaf-proved-an-hour]", True),
+    ("matches 0 records: § Proving § Script Checks [Name: dough-proved]", False),
+])
+def test_removed_key_in_standing_code_and_supplied_annotations(fixtures, work, monkeypatch, capsys, action,
+                                                              diagnostic, expected):
+    root = project(work, fixtures, {
+        "design-retargeting-a-proving-check": DESIGN,
+        "loaves-spec-of-a-script-check": "specs/methodology/loaves.md",
+        "bread-script-annotated-in-form": ".ai/skills/lib/bread.py",
+    })
+    assert acted(monkeypatch, root, action, DESIGN) == 1
+    assert (diagnostic in capsys.readouterr().out) == expected
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-designs.md", "route-guide", "ferry-design-retargeting-a-route")
+@pytest.mark.parametrize("action", [
+    pytest.param(dd.check_design_form, marks=pytest.mark.action("--check-design-form")),
+    pytest.param(dd.check_cited_headings, marks=pytest.mark.action("--check-cited-headings")),
+])
+@pytest.mark.passes
+def test_repaired_composite_key_citation_resolves(fixtures, work, monkeypatch, capsys, action):
+    root = project(work, fixtures, {"route-guide": "docs/guide.md", "ferry-design-retargeting-a-route": DESIGN})
+    assert acted(monkeypatch, root, action, DESIGN) == 0, capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-designs.md", "route-guide", "ferry-design-removing-a-malformed-route-key")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
+def test_route_removal_rejects_an_unnamed_selector_component(fixtures, work, monkeypatch, capsys):
+    root = project(work, fixtures, {"route-guide": "docs/guide.md", "ferry-design-removing-a-malformed-route-key": DESIGN})
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 1
+    assert "its Place must supply every key value" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-designs.md", "ferry-design-editing-facts", "fare-clock-reference")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
+def test_keyed_drafts_project_as_one_step(fixtures, work, monkeypatch, capsys):
+    root = a_design(work, fixtures, "ferry-design-editing-facts", **FARES,
+                    **{"fare-clock-reference": "docs/clock.md"})
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 1
+    output = capsys.readouterr().out
+    assert "docs/clock.md" in output and "sold at" in output
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-designs.md", "ferry-design-editing-facts", "fare-clock-reference")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
+def test_keyed_edits_keep_the_unchanged_record_text(fixtures, work):
+    root = a_design(work, fixtures, "ferry-design-editing-facts", **FARES,
+                    **{"fare-clock-reference": "docs/clock.md"})
+    plan = (root / DESIGN).read_text(encoding="utf-8")
+    _, _, after, _, _ = dd.stood_steps(plan, root)[0]
+    fares = after["docs/fares.md"]
+    assert "**Name:** harbor" in fares and "the price of a crossing" in fares
+    assert "**Name:** age band" in fares and "**Name:** sold at" not in fares
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-designs.md", "ferry-design-editing-facts", "fare-clock-reference")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
+def test_keyed_projection_is_independent_of_draft_order(fixtures, work):
+    root = a_design(work, fixtures, "ferry-design-editing-facts", **FARES,
+                    **{"fare-clock-reference": "docs/clock.md"})
+    plan = (root / DESIGN).read_text(encoding="utf-8")
+    _, before, after, drafts, _ = dd.stood_steps(plan, root)[0]
+    assert dd.stand_step(before, [draft for draft, _ in reversed(drafts)])[0] == after
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-designs.md", "ferry-design-adding-existing-fact")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
+def test_keyed_add_requires_an_absent_item(fixtures, work, monkeypatch, capsys):
+    root = a_design(work, fixtures, "ferry-design-adding-existing-fact", **FARES)
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 1
+    assert "add operation matches 1 existing items" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafting-the-fares")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")

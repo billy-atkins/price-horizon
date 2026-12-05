@@ -1,4 +1,666 @@
 **Records:**
+  - **Fixture:** design-retargeting-a-proving-check \
+    **Holds:** a replacement proving check and code annotations citing the old and new keys \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The proving rule has changed." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The proving rule has changed.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** current-crossing-information \
+          **Description:** The proving check uses the revised duration.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - current-crossing-information
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read `specs/methodology/loaves.md § Proving § Script Checks`.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `specs/methodology/loaves.md § Proving § Script Checks` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** update-the-published-guide \
+          **Goals:**
+            - current-crossing-information
+
+          **Description:** The proving check uses the revised duration.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - current-crossing-information
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** crossing-information-updated \
+          **What:** `specs/methodology/loaves.md § Proving § Script Checks`, `.ai/skills/lib/oven.py` \
+          **Why:** The proving rule has changed. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `specs/methodology/loaves.md § Proving § Script Checks [Name: loaf-proved-an-hour]` \
+              **Operation:** remove
+
+            - **Place:** `specs/methodology/loaves.md § Proving § Script Checks [Name: dough-proved]` \
+              **Operation:** add \
+              **Snippet:**
+
+                ```markdown
+                  - **Name:** dough-proved \
+                    **Tests:** the dough is proved \
+                    **Reads:**
+                      - `canon-specs`
+
+                    **Carried Out By:**
+                      - `.ai/skills/bake-bread/` `--check-proving`
+                ```
+
+            - **Place:** `.ai/skills/lib/oven.py` \
+              **Snippet:**
+
+                ```python
+                # @canon-spec specs/methodology/loaves.md § Proving § Script Checks [Name: dough-proved]
+                def prove():
+                    pass
+
+                # @canon-spec specs/methodology/loaves.md § Proving § Script Checks [Name: loaf-proved-an-hour]
+                def old_check():
+                    pass
+                ```
+
+          **Objectives:**
+            - **Name:** current-information-published \
+              **Goals:**
+                - current-crossing-information
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The proving check uses the revised duration.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** route-guide \
+    **Holds:** a named table of routes identified by island and zone, with a citation to the west crossing \
+    **Snippet:**
+
+      ````markdown
+      # Island Guide
+
+      ## Routes
+
+      **Table Name:** Routes \
+      **Reference Key:** Island, Zone
+
+      | Island | Zone | Price |
+      |---|---|---|
+      | `West Pier` | A | 9 |
+      | `West  Pier` | A | 2 |
+      | `West  Pier` | B | 3 |
+
+      ## Return
+
+      The return uses ``§ Routes [Routes.Island: `West Pier`; Routes.Zone: A]``.
+
+      ## Crossing
+
+      The crossing uses ``§ Routes [Routes.Island: `West  Pier`; Routes.Zone: A]``.
+      ````
+
+  - **Fixture:** ferry-design-retargeting-a-route \
+    **Holds:** a single step removing a route, adding a route and repairing the crossing citation \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The crossing still points to the west route." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The crossing still points to the west route.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** current-crossing-information \
+          **Description:** The crossing cites the east route.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - current-crossing-information
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read `docs/guide.md § Routes`.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § Routes` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** update-the-published-guide \
+          **Goals:**
+            - current-crossing-information
+
+          **Description:** The crossing cites the east route.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - current-crossing-information
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** crossing-information-updated \
+          **What:** `docs/guide.md § Routes`, `docs/guide.md § Crossing` \
+          **Why:** The crossing still points to the west route. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** ``docs/guide.md § Routes [Routes.Island: `West  Pier`; Routes.Zone: A]`` \
+              **Operation:** remove
+
+            - **Place:** `docs/guide.md § Routes [Routes.Island: East; Routes.Zone: A]` \
+              **Operation:** add \
+              **Snippet:**
+
+                ```markdown
+                | East | A | 4 |
+                ```
+
+            - **Place:** `docs/guide.md § Crossing` \
+              **Snippet:**
+
+                ```markdown
+                ## Crossing
+
+                The crossing uses `§ Routes [Routes.Island: East; Routes.Zone: A]`.
+                ```
+
+          **Objectives:**
+            - **Name:** current-information-published \
+              **Goals:**
+                - current-crossing-information
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The crossing cites the east route.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** ferry-design-removing-a-malformed-route-key \
+    **Holds:** a route removal whose composite selector ends with an unnamed component \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The crossing still points to the west route." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The crossing still points to the west route.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** current-crossing-information \
+          **Description:** The crossing cites the east route.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - current-crossing-information
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read `docs/guide.md § Routes`.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § Routes` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** update-the-published-guide \
+          **Goals:**
+            - current-crossing-information
+
+          **Description:** The crossing cites the east route.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - current-crossing-information
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** crossing-information-updated \
+          **What:** `docs/guide.md § Routes`, `docs/guide.md § Crossing` \
+          **Why:** The crossing still points to the west route. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** ``docs/guide.md § Routes [Routes.Island: `West  Pier`; Routes.Zone: A; : stray]`` \
+              **Operation:** remove
+
+            - **Place:** `docs/guide.md § Routes [Routes.Island: East; Routes.Zone: A]` \
+              **Operation:** add \
+              **Snippet:**
+
+                ```markdown
+                | East | A | 4 |
+                ```
+
+            - **Place:** `docs/guide.md § Crossing` \
+              **Snippet:**
+
+                ```markdown
+                ## Crossing
+
+                The crossing uses `§ Routes [Routes.Island: East; Routes.Zone: A]`.
+                ```
+
+          **Objectives:**
+            - **Name:** current-information-published \
+              **Goals:**
+                - current-crossing-information
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The crossing cites the east route.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** fare-clock-reference \
+    **Holds:** a clock entry citing the sold at fact in the fare schedule \
+    **Snippet:**
+
+      ```markdown
+      # Clock
+
+      ## Recorded Time
+
+      The clock displays `docs/fares.md § Facts [Name: sold at]`.
+      ```
+
+  - **Fixture:** ferry-design-editing-facts \
+    **Holds:** a step replacing the fare fact, adding the harbor fact and removing the sold at fact \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The published fare facts need an updated definition." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The published fare facts need an updated definition.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** current-crossing-information \
+          **Description:** The fare facts give the current definition.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - current-crossing-information
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read `docs/fares.md § Facts`.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/fares.md § Facts` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** update-the-published-guide \
+          **Goals:**
+            - current-crossing-information
+
+          **Description:** The fare facts give the current definition.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - current-crossing-information
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** crossing-information-updated \
+          **What:** `docs/fares.md § Facts` \
+          **Why:** The published fare facts need an updated definition. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `docs/fares.md § Facts [Name: fare]` \
+              **Operation:** replace \
+              **Snippet:**
+
+                ```markdown
+                  - **Name:** fare \
+                    **Type:** number \
+                    **Means:** the price of a crossing
+                ```
+
+            - **Place:** `docs/fares.md § Facts [Name: harbor]` \
+              **Operation:** add \
+              **Snippet:**
+
+                ```markdown
+                  - **Name:** harbor \
+                    **Type:** string \
+                    **Means:** where the ferry docks
+                ```
+
+            - **Place:** `docs/fares.md § Facts [Name: sold at]` \
+              **Operation:** remove
+
+          **Objectives:**
+            - **Name:** current-information-published \
+              **Goals:**
+                - current-crossing-information
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The fare facts give the current definition.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** ferry-design-adding-existing-fact \
+    **Holds:** a step declaring an addition for the existing fare fact \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The published fare facts need an updated definition." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The published fare facts need an updated definition.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** current-crossing-information \
+          **Description:** The fare facts give the current definition.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - current-crossing-information
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read `docs/fares.md § Facts`.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/fares.md § Facts` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** update-the-published-guide \
+          **Goals:**
+            - current-crossing-information
+
+          **Description:** The fare facts give the current definition.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - current-crossing-information
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** crossing-information-updated \
+          **What:** `docs/fares.md § Facts` \
+          **Why:** The published fare facts need an updated definition. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `docs/fares.md § Facts [Name: fare]` \
+              **Operation:** add \
+              **Snippet:**
+
+                ```markdown
+                  - **Name:** fare \
+                    **Type:** number \
+                    **Means:** the price of a crossing
+                ```
+
+          **Objectives:**
+            - **Name:** current-information-published \
+              **Goals:**
+                - current-crossing-information
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The fare facts give the current definition.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
   - **Fixture:** ferry-design-not-started \
     **Holds:** the design ferry-times-in-the-guide not yet started: its goals, each part of its frame and its steps not yet stated or drafted, and no log \
     **Snippet:**
