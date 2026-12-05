@@ -70,7 +70,7 @@ A finding in a working file's form is put right as `specs/methodology/working-fi
 
 ## Running one
 
-`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit` covers who reads an audit's findings, how their quoted evidence is confirmed and how they are triaged. Who runs an audit and what the audit reads are as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: an audit]` has them: a cold agent given this skill's name and, in a design's apply, as its `--sub-scope`, the sub-scopes the user settled, as `specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles` has them settled. All of it applies. Here, an audit run by the content's own author costs a confident sweep that misses the section the author forgot existed.
+`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit` covers who reads an audit's findings, how their quoted evidence is confirmed and how they are triaged. Who runs an audit and what the audit reads are as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: an audit]` has them: a cold agent given nothing but this skill's name and, in a design's apply, as its `--sub-scope`, the sub-scopes the user settled. The user settles them as `specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles` has them settled. All of it applies. Here, an audit run by the content's own author costs a confident sweep that misses the section the author forgot existed.
 
 ## Scoping a run
 

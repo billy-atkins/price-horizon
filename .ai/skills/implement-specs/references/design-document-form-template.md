@@ -128,10 +128,11 @@
     **Depends On Steps:** {none, or a list of steps' Names, one to an item (`specs/methodology/working-files/main.md § Design Plan Step`)} \
     **Drafts:** {this field only where the step owes a Draft, as `specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place` has one owed, a Draft for each place it drafts (`specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft`)}
       - **Place:** {the one place the Draft stands for, by its full path, within its step's What, citing the files as `specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft` has a Place cite them} \
+        **Operation:** {the keyed change, where required by `specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft`} \
         **Snippet:**
 
           ```{markdown, or the code's language}
-          {in a Draft of text, the place's text whole as the step would leave it; in a Draft of code, the means the step writes in that file (`specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft`)}
+          {omit the Snippet field and its block for a removal. For add or replace, give the one complete item. For a whole place or code, give its text or means under `specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft`.}
           ```
 
     **Objectives:**
