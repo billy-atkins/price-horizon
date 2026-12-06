@@ -111,12 +111,20 @@ public sealed record ForecastWindow(DateOnly Target, DateOnly Start, DateOnly En
     }
 }
 
+// @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Positioning engine
+public sealed record OriginPrice(string ProductId, string Market, DateOnly Origin, string Currency,
+    string PriceBasis, decimal? EffectivePrice, string Source);
+
+// @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Product and Geography Match
+public sealed record ComparableMatch(string? OwnProductId, string CompetitorProductId, string Market, string Status);
+
 public sealed record ForecastGrid(string Unit, string Competitor, string Brand, string Market,
     string MembershipRevision, string ConfigurationVersion, string ApplicationVersion,
     ModelPins Models, string DriverRubric, decimal DeadZone,
     string ConfidenceRubric, int FreshnessDays, decimal FreshScore, decimal StaleScore,
     Evidence Evidence, Dictionary<string, ModelSupport> Support, decimal WarningThreshold,
-    Dictionary<string, decimal> DriverWeights, ConfidenceMapping? ConfidenceMapping = null);
+    Dictionary<string, decimal> DriverWeights, ConfidenceMapping? ConfidenceMapping = null,
+    OriginPrice? OwnBrandOrigin = null, ComparableMatch? PositionMatch = null);
 
 public interface IModelInference
 {
