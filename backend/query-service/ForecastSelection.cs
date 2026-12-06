@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Npgsql;
 using PriceHorizon.Predict;
 using Temporalio.Activities;
@@ -9,16 +10,21 @@ using Temporalio.Workflows;
 
 namespace PriceHorizon.Query;
 
-public sealed record QuestionSettings(string Version, decimal DeadZone, decimal WarningThreshold);
+// @app-spec specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings
+public sealed record QuestionSettings(string Version, decimal DeadZone, decimal WarningThreshold)
+{
+    public Dictionary<string, string>? PositionLabels { get; init; }
+}
 public sealed record ForecastRequest(string Unit, string Competitor, string Brand, string Market,
-    LeadTime Lead, DateOnly ScoringDate, string ApplicationVersion, QuestionSettings? Settings);
+    LeadTime Lead, DateOnly ScoringDate, string ApplicationVersion, QuestionSettings? Settings, string? Decision = null);
 public sealed record PublicationSnapshot(Guid Id, JsonElement Manifest, string[] ConflictedModels);
 public sealed record ForecastBasis(Guid PublicationId, string Market, DateOnly Origin, DateOnly Target,
     DateOnly WindowStart, DateOnly WindowEnd, string Metric);
 public sealed record LiveForecastKey(string Unit, string Competitor, string Brand, ForecastBasis Basis, string Duration,
     string Vintage, ModelPins Models, string ApplicationVersion, string ConfigurationVersion, string PublicationConfigurationVersion);
 public sealed record SelectionResult(string Source, string? Reason = null, ForecastBasis? Basis = null,
-    Guid? ForecastId = null, JsonElement? Forecast = null, LiveForecastKey? Key = null);
+    Guid? ForecastId = null, JsonElement? Forecast = null, LiveForecastKey? Key = null,
+    PositionCandidate[]? Candidates = null, string? PositionFailure = null);
 
 // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
 // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source
@@ -62,6 +68,23 @@ public sealed class ForecastSelectionWorkflow
             var evidence = member.GetProperty("Evidence");
             var origin = evidence.GetProperty("Snapshot").Deserialize<DateOnly>();
             var metric = evidence.GetProperty("PriceBasis").GetString()!;
+            async Task<SelectionResult> Success(string source, ForecastBasis basis, JsonElement forecast,
+                Guid? id = null, LiveForecastKey? key = null)
+            {
+                var selected = new SelectionResult(source, Basis: basis, ForecastId: id, Forecast: forecast, Key: key);
+                if (request.Decision is not ("Strategic" or "Tactical")) return selected;
+                var labels = request.Settings?.PositionLabels;
+                try
+                {
+                    var candidates = await Workflow.ExecuteActivityAsync((SelectionActivities a) =>
+                        a.PositionForecast(request.Decision, basis, member, forecast, labels), options);
+                    return selected with { Candidates = candidates };
+                }
+                catch (ActivityFailureException) when (!Workflow.CancellationToken.IsCancellationRequested)
+                {
+                    return selected with { PositionFailure = "Position and Simulate are unavailable. The forecast is available." };
+                }
+            }
             if (months > 0)
             {
                 failure = "The scheduled forecast could not be retrieved. Please try again.";
@@ -72,7 +95,7 @@ public sealed class ForecastSelectionWorkflow
                 var value = row.Result;
                 var basis = new ForecastBasis(publication.Id, market, origin, value.GetProperty("Target").Deserialize<DateOnly>(),
                     value.GetProperty("WindowStart").Deserialize<DateOnly>(), value.GetProperty("WindowEnd").Deserialize<DateOnly>(), metric);
-                return new("published-cell", Basis: basis, ForecastId: row.ForecastId, Forecast: value);
+                return await Success("published-cell", basis, value, row.ForecastId);
             }
             var window = ForecastWindow.Resolve(evidence.Deserialize<Evidence>()!, request.Lead);
             if (window is null)
@@ -95,15 +118,18 @@ public sealed class ForecastSelectionWorkflow
                 evidence.GetProperty("Vintage").GetString()!, member.GetProperty("Models").Deserialize<ModelPins>()!, request.ApplicationVersion,
                 request.Settings?.Version ?? publishedConfig, publishedConfig);
             var stored = await Workflow.ExecuteActivityAsync((SelectionActivities a) => a.FindCommitted(key), options);
-            if (stored is not null) return new("stored-live", Basis: liveBasis, ForecastId: stored.ForecastId, Forecast: stored.Result, Key: key);
-            var selected = member.Deserialize<ForecastGrid>()!;
+            if (stored is not null) return await Success("stored-live", liveBasis, stored.Result, stored.ForecastId, key);
+            var predictInputs = member.Deserialize<JsonObject>()!;
+            predictInputs.Remove(nameof(ForecastGrid.OwnBrandOrigin));
+            predictInputs.Remove(nameof(ForecastGrid.PositionMatch));
+            var selected = predictInputs.Deserialize<ForecastGrid>()!;
             if (request.Settings is { } settings)
                 selected = selected with { DeadZone = settings.DeadZone, WarningThreshold = settings.WarningThreshold,
                     ConfigurationVersion = settings.Version };
             selected = selected with { ApplicationVersion = request.ApplicationVersion };
             failure = "The live forecast or its rationale could not be calculated. Please try again.";
             var result = await Workflow.ExecuteActivityAsync((SelectionActivities a) => a.Compute(selected, request.Lead, request.ScoringDate), options);
-            return new("private-live", Basis: liveBasis, Forecast: result, Key: key);
+            return await Success("private-live", liveBasis, result, key: key);
         }
         catch (ActivityFailureException ex) when (!Workflow.CancellationToken.IsCancellationRequested)
         {
@@ -120,6 +146,16 @@ public sealed class ForecastSelectionWorkflow
 
 public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDataSource queryDb, IModelInference inference)
 {
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Positioning engine
+    [Activity]
+    public PositionCandidate[] PositionForecast(string decision, ForecastBasis basis, JsonElement member,
+        JsonElement forecast, Dictionary<string, string>? labels) =>
+        Position.Evaluate(decision, basis, member.GetProperty("Evidence").GetProperty("Currency").GetString()!,
+            member.TryGetProperty("OwnBrandOrigin", out var own) ? own.Deserialize<OriginPrice>() : null,
+            member.TryGetProperty("PositionMatch", out var match) ? match.Deserialize<ComparableMatch>() : null,
+            forecast, labels);
+
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
     [Activity("CaptureForecastSelection")]
     public Task<PublicationSnapshot?> Capture(string unit) => PublishedForecasts.WithHeartbeat(async ct =>

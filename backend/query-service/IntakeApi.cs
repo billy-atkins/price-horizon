@@ -135,7 +135,7 @@ internal static class IntakeApi
             return await End("query_denied", Problem(ctx, 403, "query-denied", "Query access denied"));
         }
         var request = new ForecastRequest(unit.Code, competitor, brand, market,
-            intent.RequestedDuration!, scoringDate, applicationVersion, settings[unit.Code]);
+            intent.RequestedDuration!, scoringDate, applicationVersion, settings[unit.Code], decision);
         var id = ctx.TraceIdentifier;
         var rpc = new RpcOptions { CancellationToken = ct };
         TemporalClient? temporal = null;
@@ -175,6 +175,7 @@ internal static class IntakeApi
             return await End("predict_failed", Problem(ctx, 503, selection.Source, reason));
         // The delivery milestone owns exposing forecast values after commitment.
         return Problem(ctx, 503, "delivery-unavailable", "Answer delivery unavailable",
-            selection: new { selection.Source, selection.Basis });
+            selection: selection.PositionFailure is null ? (object)new { selection.Source, selection.Basis }
+                : new { selection.Source, selection.Basis, selection.PositionFailure });
     }
 }

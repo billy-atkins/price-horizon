@@ -3,6 +3,15 @@
   "Competitor": "demo-competitor",
   "Brand": "demo-brand",
   "Market": "demo-market-1",
+  "OwnBrandOrigin": {
+    "ProductId": "demo-brand-sku", "Market": "demo-market-1", "Origin": "2026-10-12",
+    "Currency": "USD", "PriceBasis": "effective-price-per-unit", "EffectivePrice": 10,
+    "Source": "demo-own-brand-october"
+  },
+  "PositionMatch": {
+    "OwnProductId": "demo-brand-sku", "CompetitorProductId": "demo-competitor-sku",
+    "Market": "demo-market-1", "Status": "accepted"
+  },
   "MembershipRevision": "membership-1",
   "ConfigurationVersion": "config-1",
   "ApplicationVersion": "local-publication-1",
