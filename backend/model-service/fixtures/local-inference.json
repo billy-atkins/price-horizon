@@ -16,15 +16,15 @@
     "response": {"model":"competitor-price-response","version":"v1","outputs":{"magnitude":1,"unit":"USD/unit"}}
   },
   {
-    "request": {"model":"share-response","version":"v1","inputs":{"market":"demo-market-1","period":"2026-11","currency":"USD","candidatePrice":10,"marketVolume":8000,"unitCost":6}},
+    "request": {"model":"share-response","version":"v1","inputs":{"market":"demo-market-1","period":"2026-11","currency":"USD","candidatePrice":10,"marketVolume":8000,"unitCost":6,"businessUnit":"demo-unit","brand":"demo-brand","category":"demo-category","competitor":"demo-competitor","candidateId":"Hold","competitorPrice":9.05,"forecastVersion":{"vintage":"demo-2026-10","models":{"ListPrice":"v1","PromotionDepth":"v1","Elasticity":"v2","CompetitorPriceResponse":"v1"},"publicationConfiguration":"config-1"},"inputSnapshot":"demo-demand-promotion-cost-2026-10"}},
     "response": {"model":"share-response","version":"v1","outputs":{"volumeShare":0.2,"unit":"fraction"}}
   },
   {
-    "request": {"model":"volume","version":"v1","inputs":{"market":"demo-market-1","period":"2026-11","currency":"USD","candidatePrice":10,"marketVolume":8000,"unitCost":6}},
+    "request": {"model":"volume","version":"v1","inputs":{"market":"demo-market-1","period":"2026-11","currency":"USD","candidatePrice":10,"marketVolume":8000,"unitCost":6,"businessUnit":"demo-unit","brand":"demo-brand","category":"demo-category","competitor":"demo-competitor","candidateId":"Hold","competitorPrice":9.05,"forecastVersion":{"vintage":"demo-2026-10","models":{"ListPrice":"v1","PromotionDepth":"v1","Elasticity":"v2","CompetitorPriceResponse":"v1"},"publicationConfiguration":"config-1"},"inputSnapshot":"demo-demand-promotion-cost-2026-10"}},
     "response": {"model":"volume","version":"v1","outputs":{"volume":1600,"unit":"units"}}
   },
   {
-    "request": {"model":"margin","version":"v1","inputs":{"market":"demo-market-1","period":"2026-11","currency":"USD","candidatePrice":10,"marketVolume":8000,"unitCost":6}},
+    "request": {"model":"margin","version":"v1","inputs":{"market":"demo-market-1","period":"2026-11","currency":"USD","candidatePrice":10,"marketVolume":8000,"unitCost":6,"businessUnit":"demo-unit","brand":"demo-brand","category":"demo-category","competitor":"demo-competitor","candidateId":"Hold","competitorPrice":9.05,"forecastVersion":{"vintage":"demo-2026-10","models":{"ListPrice":"v1","PromotionDepth":"v1","Elasticity":"v2","CompetitorPriceResponse":"v1"},"publicationConfiguration":"config-1"},"inputSnapshot":"demo-demand-promotion-cost-2026-10"}},
     "response": {"model":"margin","version":"v1","outputs":{"unitMargin":4,"unit":"USD/unit"}}
   },
   {
@@ -44,15 +44,15 @@
     "response": {"model":"competitor-price-response","version":"v1","outputs":{"magnitude":1.2,"unit":"USD/unit"}}
   },
   {
-    "request": {"model":"share-response","version":"v1","inputs":{"market":"demo-market-2","period":"2026-11","currency":"USD","candidatePrice":11,"marketVolume":8100,"unitCost":6.5}},
+    "request": {"model":"share-response","version":"v1","inputs":{"market":"demo-market-1","period":"2026-11","currency":"USD","candidatePrice":10.055555555555555555555555556,"marketVolume":8000,"unitCost":6,"businessUnit":"demo-unit","brand":"demo-brand","category":"demo-category","competitor":"demo-competitor","candidateId":"Match","competitorPrice":9.05,"forecastVersion":{"vintage":"demo-2026-10","models":{"ListPrice":"v1","PromotionDepth":"v1","Elasticity":"v2","CompetitorPriceResponse":"v1"},"publicationConfiguration":"config-1"},"inputSnapshot":"demo-demand-promotion-cost-2026-10"}},
     "response": {"model":"share-response","version":"v1","outputs":{"volumeShare":0.21,"unit":"fraction"}}
   },
   {
-    "request": {"model":"volume","version":"v1","inputs":{"market":"demo-market-2","period":"2026-11","currency":"USD","candidatePrice":11,"marketVolume":8100,"unitCost":6.5}},
+    "request": {"model":"volume","version":"v1","inputs":{"market":"demo-market-1","period":"2026-11","currency":"USD","candidatePrice":10.055555555555555555555555556,"marketVolume":8000,"unitCost":6,"businessUnit":"demo-unit","brand":"demo-brand","category":"demo-category","competitor":"demo-competitor","candidateId":"Match","competitorPrice":9.05,"forecastVersion":{"vintage":"demo-2026-10","models":{"ListPrice":"v1","PromotionDepth":"v1","Elasticity":"v2","CompetitorPriceResponse":"v1"},"publicationConfiguration":"config-1"},"inputSnapshot":"demo-demand-promotion-cost-2026-10"}},
     "response": {"model":"volume","version":"v1","outputs":{"volume":1700,"unit":"units"}}
   },
   {
-    "request": {"model":"margin","version":"v1","inputs":{"market":"demo-market-2","period":"2026-11","currency":"USD","candidatePrice":11,"marketVolume":8100,"unitCost":6.5}},
+    "request": {"model":"margin","version":"v1","inputs":{"market":"demo-market-1","period":"2026-11","currency":"USD","candidatePrice":10.055555555555555555555555556,"marketVolume":8000,"unitCost":6,"businessUnit":"demo-unit","brand":"demo-brand","category":"demo-category","competitor":"demo-competitor","candidateId":"Match","competitorPrice":9.05,"forecastVersion":{"vintage":"demo-2026-10","models":{"ListPrice":"v1","PromotionDepth":"v1","Elasticity":"v2","CompetitorPriceResponse":"v1"},"publicationConfiguration":"config-1"},"inputSnapshot":"demo-demand-promotion-cost-2026-10"}},
     "response": {"model":"margin","version":"v1","outputs":{"unitMargin":4.5,"unit":"USD/unit"}}
   },
   {
@@ -72,15 +72,15 @@
     "response": {"model":"competitor-price-response","version":"v1","outputs":{"magnitude":1.4,"unit":"USD/unit"}}
   },
   {
-    "request": {"model":"share-response","version":"v1","inputs":{"market":"demo-market-3","period":"2026-11","currency":"USD","candidatePrice":12,"marketVolume":8200,"unitCost":7}},
+    "request": {"model":"share-response","version":"v1","inputs":{"market":"demo-market-1","period":"2026-11","currency":"USD","candidatePrice":10.027777777777777777777777778,"marketVolume":8000,"unitCost":6,"businessUnit":"demo-unit","brand":"demo-brand","category":"demo-category","competitor":"demo-competitor","candidateId":"Close the Gap","competitorPrice":9.05,"forecastVersion":{"vintage":"demo-2026-10","models":{"ListPrice":"v1","PromotionDepth":"v1","Elasticity":"v2","CompetitorPriceResponse":"v1"},"publicationConfiguration":"config-1"},"inputSnapshot":"demo-demand-promotion-cost-2026-10"}},
     "response": {"model":"share-response","version":"v1","outputs":{"volumeShare":0.22,"unit":"fraction"}}
   },
   {
-    "request": {"model":"volume","version":"v1","inputs":{"market":"demo-market-3","period":"2026-11","currency":"USD","candidatePrice":12,"marketVolume":8200,"unitCost":7}},
+    "request": {"model":"volume","version":"v1","inputs":{"market":"demo-market-1","period":"2026-11","currency":"USD","candidatePrice":10.027777777777777777777777778,"marketVolume":8000,"unitCost":6,"businessUnit":"demo-unit","brand":"demo-brand","category":"demo-category","competitor":"demo-competitor","candidateId":"Close the Gap","competitorPrice":9.05,"forecastVersion":{"vintage":"demo-2026-10","models":{"ListPrice":"v1","PromotionDepth":"v1","Elasticity":"v2","CompetitorPriceResponse":"v1"},"publicationConfiguration":"config-1"},"inputSnapshot":"demo-demand-promotion-cost-2026-10"}},
     "response": {"model":"volume","version":"v1","outputs":{"volume":1800,"unit":"units"}}
   },
   {
-    "request": {"model":"margin","version":"v1","inputs":{"market":"demo-market-3","period":"2026-11","currency":"USD","candidatePrice":12,"marketVolume":8200,"unitCost":7}},
+    "request": {"model":"margin","version":"v1","inputs":{"market":"demo-market-1","period":"2026-11","currency":"USD","candidatePrice":10.027777777777777777777777778,"marketVolume":8000,"unitCost":6,"businessUnit":"demo-unit","brand":"demo-brand","category":"demo-category","competitor":"demo-competitor","candidateId":"Close the Gap","competitorPrice":9.05,"forecastVersion":{"vintage":"demo-2026-10","models":{"ListPrice":"v1","PromotionDepth":"v1","Elasticity":"v2","CompetitorPriceResponse":"v1"},"publicationConfiguration":"config-1"},"inputSnapshot":"demo-demand-promotion-cost-2026-10"}},
     "response": {"model":"margin","version":"v1","outputs":{"unitMargin":5,"unit":"USD/unit"}}
   },
   {
@@ -100,15 +100,15 @@
     "response": {"model":"competitor-price-response","version":"v1","outputs":{"magnitude":1.6,"unit":"USD/unit"}}
   },
   {
-    "request": {"model":"share-response","version":"v1","inputs":{"market":"demo-market-4","period":"2026-11","currency":"USD","candidatePrice":13,"marketVolume":8300,"unitCost":7.5}},
+    "request": {"model":"share-response","version":"v1","inputs":{"market":"demo-market-1","period":"2026-11","currency":"USD","candidatePrice":10.111111111111111111111111111,"marketVolume":8000,"unitCost":6,"businessUnit":"demo-unit","brand":"demo-brand","category":"demo-category","competitor":"demo-competitor","candidateId":"Diverge","competitorPrice":9.05,"forecastVersion":{"vintage":"demo-2026-10","models":{"ListPrice":"v1","PromotionDepth":"v1","Elasticity":"v2","CompetitorPriceResponse":"v1"},"publicationConfiguration":"config-1"},"inputSnapshot":"demo-demand-promotion-cost-2026-10"}},
     "response": {"model":"share-response","version":"v1","outputs":{"volumeShare":0.23,"unit":"fraction"}}
   },
   {
-    "request": {"model":"volume","version":"v1","inputs":{"market":"demo-market-4","period":"2026-11","currency":"USD","candidatePrice":13,"marketVolume":8300,"unitCost":7.5}},
+    "request": {"model":"volume","version":"v1","inputs":{"market":"demo-market-1","period":"2026-11","currency":"USD","candidatePrice":10.111111111111111111111111111,"marketVolume":8000,"unitCost":6,"businessUnit":"demo-unit","brand":"demo-brand","category":"demo-category","competitor":"demo-competitor","candidateId":"Diverge","competitorPrice":9.05,"forecastVersion":{"vintage":"demo-2026-10","models":{"ListPrice":"v1","PromotionDepth":"v1","Elasticity":"v2","CompetitorPriceResponse":"v1"},"publicationConfiguration":"config-1"},"inputSnapshot":"demo-demand-promotion-cost-2026-10"}},
     "response": {"model":"volume","version":"v1","outputs":{"volume":1900,"unit":"units"}}
   },
   {
-    "request": {"model":"margin","version":"v1","inputs":{"market":"demo-market-4","period":"2026-11","currency":"USD","candidatePrice":13,"marketVolume":8300,"unitCost":7.5}},
+    "request": {"model":"margin","version":"v1","inputs":{"market":"demo-market-1","period":"2026-11","currency":"USD","candidatePrice":10.111111111111111111111111111,"marketVolume":8000,"unitCost":6,"businessUnit":"demo-unit","brand":"demo-brand","category":"demo-category","competitor":"demo-competitor","candidateId":"Diverge","competitorPrice":9.05,"forecastVersion":{"vintage":"demo-2026-10","models":{"ListPrice":"v1","PromotionDepth":"v1","Elasticity":"v2","CompetitorPriceResponse":"v1"},"publicationConfiguration":"config-1"},"inputSnapshot":"demo-demand-promotion-cost-2026-10"}},
     "response": {"model":"margin","version":"v1","outputs":{"unitMargin":5.5,"unit":"USD/unit"}}
   },
   {

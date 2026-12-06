@@ -14,6 +14,7 @@ namespace PriceHorizon.Query;
 public sealed record QuestionSettings(string Version, decimal DeadZone, decimal WarningThreshold)
 {
     public Dictionary<string, string>? PositionLabels { get; init; }
+    public Dictionary<string, decimal>? Materiality { get; init; }
 }
 public sealed record ForecastRequest(string Unit, string Competitor, string Brand, string Market,
     LeadTime Lead, DateOnly ScoringDate, string ApplicationVersion, QuestionSettings? Settings, string? Decision = null);
@@ -24,7 +25,9 @@ public sealed record LiveForecastKey(string Unit, string Competitor, string Bran
     string Vintage, ModelPins Models, string ApplicationVersion, string ConfigurationVersion, string PublicationConfigurationVersion);
 public sealed record SelectionResult(string Source, string? Reason = null, ForecastBasis? Basis = null,
     Guid? ForecastId = null, JsonElement? Forecast = null, LiveForecastKey? Key = null,
-    PositionCandidate[]? Candidates = null, string? PositionFailure = null);
+    PositionCandidate[]? Candidates = null, string? PositionFailure = null,
+    SimulationResult? Simulation = null, OptionGroup[]? Groups = null,
+    string? SimulationFailure = null, string? GroupingFailure = null);
 
 // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
 // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source
@@ -78,11 +81,33 @@ public sealed class ForecastSelectionWorkflow
                 {
                     var candidates = await Workflow.ExecuteActivityAsync((SelectionActivities a) =>
                         a.PositionForecast(request.Decision, basis, member, forecast, labels), options);
-                    return selected with { Candidates = candidates };
+                    selected = selected with { Candidates = candidates };
                 }
                 catch (ActivityFailureException) when (!Workflow.CancellationToken.IsCancellationRequested)
                 {
                     return selected with { PositionFailure = "Position and Simulate are unavailable. The forecast is available." };
+                }
+                if (!Workflow.Patched("question-simulation-v1")) return selected;
+                try
+                {
+                    var simulation = await Workflow.ExecuteActivityAsync((SelectionActivities a) =>
+                        a.Simulate(request, selected, member), options);
+                    selected = selected with { Simulation = simulation };
+                }
+                catch (ActivityFailureException) when (!Workflow.CancellationToken.IsCancellationRequested)
+                {
+                    return selected with { SimulationFailure = "Simulation is unavailable. The positioned options are available." };
+                }
+                var limits = request.Settings?.Materiality;
+                try
+                {
+                    var groups = await Workflow.ExecuteActivityAsync((SelectionActivities a) =>
+                        a.Consolidate(selected.Candidates!, selected.Simulation!, limits), options);
+                    return selected with { Groups = groups };
+                }
+                catch (ActivityFailureException) when (!Workflow.CancellationToken.IsCancellationRequested)
+                {
+                    return selected with { GroupingFailure = "Grouping is unavailable. Individual simulated outcomes are available in seed order." };
                 }
             }
             if (months > 0)
@@ -122,6 +147,7 @@ public sealed class ForecastSelectionWorkflow
             var predictInputs = member.Deserialize<JsonObject>()!;
             predictInputs.Remove(nameof(ForecastGrid.OwnBrandOrigin));
             predictInputs.Remove(nameof(ForecastGrid.PositionMatch));
+            predictInputs.Remove(nameof(ForecastGrid.Simulation));
             var selected = predictInputs.Deserialize<ForecastGrid>()!;
             if (request.Settings is { } settings)
                 selected = selected with { DeadZone = settings.DeadZone, WarningThreshold = settings.WarningThreshold,
@@ -146,6 +172,16 @@ public sealed class ForecastSelectionWorkflow
 
 public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDataSource queryDb, IModelInference inference)
 {
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Simulation engine
+    [Activity]
+    public Task<SimulationResult> Simulate(ForecastRequest question, SelectionResult selected, JsonElement member) =>
+        PublishedForecasts.WithHeartbeat(ct => Simulation.Project(inference, question, selected, member.Deserialize<ForecastGrid>()!, ct));
+
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Option Consolidation
+    [Activity]
+    public OptionGroup[] Consolidate(PositionCandidate[] candidates, SimulationResult simulation, Dictionary<string,decimal>? limits) =>
+        Simulation.Group(candidates, simulation, limits);
+
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Positioning engine
     [Activity]

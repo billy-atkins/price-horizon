@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><IsTestProject>true</IsTestProject><IsTestingPlatformApplication>false</IsTestingPlatformApplication><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup>
+    <Compile Include="../backend/query-service/SimulationExample.cs" Link="SimulationExample.cs" />
+    <ProjectReference Include="../../backend/query-service/PriceHorizon.Query.csproj" />
+    <None Include="../../backend/materialization-service/fixtures/first-publication.json" Link="first-publication.json" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../backend/query-service/MockInterpreter.cs" Link="MockInterpreter.cs" />
     <None Include="../backend/query-service/interpreter.mjs" Link="interpreter.mjs" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Reqnroll.xunit.v3" Version="3.3.4" />

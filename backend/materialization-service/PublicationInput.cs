@@ -41,6 +41,8 @@ public sealed record PublicationInput(ForecastGrid[] Grids, MembershipKey[]? Ret
         grid.FreshScore,
         grid.StaleScore,
         grid.WarningThreshold,
+        SimulationRegistry = grid.Simulation?.Registry,
+        SimulationRubric = grid.Simulation?.Rubric,
         Support = grid.Support?.ToDictionary(pair => pair.Key, pair => ComparableSupport(pair.Value))
     });
 
