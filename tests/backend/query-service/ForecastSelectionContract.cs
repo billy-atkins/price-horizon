@@ -78,6 +78,22 @@ public sealed class ForecastSelectionContract
             var run = temporal.GetWorkflowHandle(response.GetProperty("requestId").GetString()!);
             var result = await run.GetResultAsync<SelectionResult>();
             Assert.Equal(source, result.Source);
+            if (result.Simulation is null)
+            {
+                var history = await run.FetchHistoryAsync();
+                var failure = history.Events.LastOrDefault(e => e.ActivityTaskFailedEventAttributes is not null);
+                Assert.Fail($"{result.SimulationFailure} {failure?.ActivityTaskFailedEventAttributes.Failure.Message} " +
+                    $"Window {result.Basis?.WindowStart}; candidate prices {string.Join(", ", result.Candidates!.Select(c => c.EffectivePrice.Value))}");
+            }
+            Assert.NotNull(result.Groups);
+            Assert.Equal(result.Candidates!.Select(c => c.CandidateId), result.Simulation!.Outcomes.Select(o => o.CandidateId));
+            foreach (var outcome in result.Simulation.Outcomes)
+            {
+                Assert.Equal(3, outcome.Calls.Length);
+                Assert.All(outcome.Calls, c => Assert.Equal(outcome.CandidatePrice, c.Inputs["candidatePrice"].GetDecimal()));
+                Assert.Equal(outcome.CandidatePrice * outcome.Metrics["volume"].Value, outcome.Metrics["revenue"].Value);
+                Assert.Equal(result.Basis, outcome.Basis);
+            }
             var forecast = result.Forecast!.Value;
             var expected = strategic ? new[] { "Hold", "Match", "Close the Gap", "Diverge" }
                 : new[] { "Hold", "Match", "Close the Gap" };
@@ -107,6 +123,17 @@ public sealed class ForecastSelectionContract
         Task<SelectionResult> Select(ForecastRequest q) => temporal.ExecuteWorkflowAsync((ForecastSelectionWorkflow w) =>
             w.RunAsync(q), new(Guid.NewGuid().ToString(), ScheduledForecastWorkflow.Queue));
         var live = await Select(requested);
+        var ungrouped = await Select(requested with
+        {
+            Lead = new(1, "month"),
+            Decision = "Strategic",
+            Settings = requested.Settings! with { Materiality = new() { ["share"] = 3m } }
+        });
+        Assert.NotNull(ungrouped.GroupingFailure);
+        Assert.Null(ungrouped.Groups);
+        Assert.NotNull(ungrouped.Forecast);
+        Assert.Equal(ungrouped.Candidates!.Select(c => c.CandidateId),
+            ungrouped.Simulation!.Outcomes.Select(o => o.CandidateId));
         Assert.True(live.Source == "private-live", live.Reason);
         Assert.Equal(grid.Evidence.Snapshot.AddDays(30), live.Basis!.Target);
         Assert.Equal(0.001m, live.Forecast!.Value.GetProperty("DeadZone").GetDecimal());
@@ -217,8 +244,15 @@ public sealed class ForecastSelectionContract
         var stopped = await app.ResourceCommands.ExecuteCommandAsync("model-service", KnownResourceCommands.StopCommand, ct);
         Assert.True(stopped.Success, stopped.Message);
         await app.ResourceNotifications.WaitForResourceAsync("model-service", KnownResourceStates.TerminalStates, ct);
-        Assert.Equal("published-cell", (await Ask(grid.Market, "1 month", "delivery-unavailable"))
-            .GetProperty("selection").GetProperty("source").GetString());
+        var stoppedResponse = await Ask(grid.Market, "1 month", "delivery-unavailable");
+        var partial = await temporal.GetWorkflowHandle(stoppedResponse.GetProperty("requestId").GetString()!)
+            .GetResultAsync<SelectionResult>();
+        Assert.Equal("published-cell", partial.Source);
+        Assert.NotNull(partial.Forecast);
+        Assert.NotNull(partial.Candidates);
+        Assert.NotNull(partial.SimulationFailure);
+        Assert.Null(partial.Simulation);
+        Assert.Null(partial.Groups);
         Assert.Equal("stored-live", (await Select(requested)).Source);
         foreach (var portfolio in PositionQuestions.Portfolios)
         {

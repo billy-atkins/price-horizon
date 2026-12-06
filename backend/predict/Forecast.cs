@@ -124,7 +124,24 @@ public sealed record ForecastGrid(string Unit, string Competitor, string Brand, 
     string ConfidenceRubric, int FreshnessDays, decimal FreshScore, decimal StaleScore,
     Evidence Evidence, Dictionary<string, ModelSupport> Support, decimal WarningThreshold,
     Dictionary<string, decimal> DriverWeights, ConfidenceMapping? ConfidenceMapping = null,
-    OriginPrice? OwnBrandOrigin = null, ComparableMatch? PositionMatch = null);
+    OriginPrice? OwnBrandOrigin = null, ComparableMatch? PositionMatch = null, SimulationSnapshot? Simulation = null);
+
+// @app-spec specs/application/technical/model-registry.md § Model registry
+public sealed record SimulationVersion(string Version, string Output, string Unit, string Period,
+    decimal? Lower, decimal? Upper, decimal? Coverage, DateOnly? Validated,
+    string? Calibration, decimal? ReferenceWidth, string? ReferenceUnit, string? ReferencePeriod,
+    decimal? ReferenceCoverage, string[] InputNames);
+
+// @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended
+public sealed record SimulationRubric(string Version, decimal WidthLimit, decimal NarrowScore, decimal WideScore,
+    int FreshDays, decimal FreshScore, decimal StaleScore, decimal ConfidenceWeight, decimal FreshnessWeight);
+
+// @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Simulation engine
+public sealed record CategoryVolume(string Source, string Vintage, string Category, string Market,
+    DateOnly Start, DateOnly End, string Unit, decimal Value);
+// @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Simulation engine
+public sealed record SimulationSnapshot(string Category, string Market, string Source, Dictionary<string, JsonElement> Inputs,
+    Dictionary<string, SimulationVersion> Registry, SimulationRubric Rubric, CategoryVolume[] HistoricalVolumes);
 
 public interface IModelInference
 {

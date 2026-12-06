@@ -20,6 +20,11 @@ public sealed class RegisteredModelSupport
         second.Support["list-price"] = equivalent;
         var publication = new PublicationInput([first, second]);
         Assert.Same(first, publication.Validate());
+        var simulation = second.Simulation!;
+        var changedRegistry = new Dictionary<string, SimulationVersion>(simulation.Registry);
+        changedRegistry["volume"] = changedRegistry["volume"] with { ReferenceWidth = 250 };
+        var conflict = second with { Simulation = simulation with { Registry = changedRegistry } };
+        Assert.Throws<InvalidDataException>(() => new PublicationInput([first, conflict]).Validate());
         foreach (var mismatch in new[] { equivalent with { Version = pin.Version + "-other" },
             equivalent with { ValidatedOn = pin.ValidatedOn.AddDays(1) },
             equivalent with { LeadTimes = [new(1, "year"), new(90, "day")] } })

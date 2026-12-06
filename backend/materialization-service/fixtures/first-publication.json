@@ -15,6 +15,115 @@
   "MembershipRevision": "membership-1",
   "ConfigurationVersion": "config-1",
   "ApplicationVersion": "local-publication-1",
+  "Simulation": {
+    "Category": "demo-category",
+    "Market": "demo-market-1",
+    "Source": "demo-demand-promotion-cost-2026-10",
+    "Inputs": {
+      "marketVolume": 8000,
+      "unitCost": 6
+    },
+    "Registry": {
+      "share-response": {
+        "Version": "v1",
+        "Output": "volumeShare",
+        "Unit": "fraction",
+        "Period": "forecast-window",
+        "Lower": 0.19,
+        "Upper": 0.21,
+        "Coverage": 0.9,
+        "Validated": "2026-09-30",
+        "Calibration": "demo-validation-v1",
+        "ReferenceWidth": 0.04,
+        "ReferenceUnit": "fraction",
+        "ReferencePeriod": "forecast-window",
+        "ReferenceCoverage": 0.9,
+        "InputNames": [
+          "businessUnit",
+          "candidateId",
+          "market",
+          "period",
+          "currency",
+          "candidatePrice",
+          "marketVolume",
+          "unitCost"
+        ]
+      },
+      "volume": {
+        "Version": "v1",
+        "Output": "volume",
+        "Unit": "units",
+        "Period": "forecast-window",
+        "Lower": 110,
+        "Upper": 130,
+        "Coverage": 0.9,
+        "Validated": "2026-09-30",
+        "Calibration": "demo-validation-v1",
+        "ReferenceWidth": 40,
+        "ReferenceUnit": "units",
+        "ReferencePeriod": "forecast-window",
+        "ReferenceCoverage": 0.9,
+        "InputNames": [
+          "businessUnit",
+          "candidateId",
+          "market",
+          "period",
+          "currency",
+          "candidatePrice",
+          "marketVolume",
+          "unitCost"
+        ]
+      },
+      "margin": {
+        "Version": "v1",
+        "Output": "unitMargin",
+        "Unit": "USD/unit",
+        "Period": "forecast-window",
+        "Lower": 3,
+        "Upper": 5,
+        "Coverage": 0.9,
+        "Validated": "2026-09-30",
+        "Calibration": "demo-validation-v1",
+        "ReferenceWidth": 4,
+        "ReferenceUnit": "USD/unit",
+        "ReferencePeriod": "forecast-window",
+        "ReferenceCoverage": 0.9,
+        "InputNames": [
+          "businessUnit",
+          "candidateId",
+          "market",
+          "period",
+          "currency",
+          "candidatePrice",
+          "marketVolume",
+          "unitCost"
+        ]
+      }
+    },
+    "Rubric": {
+      "Version": "demo-simulation-v1",
+      "WidthLimit": 0.5,
+      "NarrowScore": 0.9,
+      "WideScore": 0.4,
+      "FreshDays": 30,
+      "FreshScore": 0.9,
+      "StaleScore": 0.5,
+      "ConfidenceWeight": 0.6,
+      "FreshnessWeight": 0.4
+    },
+    "HistoricalVolumes": [
+      {
+        "Source": "demo-category-archive",
+        "Vintage": "2025-11-final",
+        "Category": "demo-category",
+        "Market": "demo-market-1",
+        "Start": "2025-11-01",
+        "End": "2025-12-01",
+        "Unit": "units",
+        "Value": 500
+      }
+    ]
+  },
   "Models": {
     "ListPrice": "v1",
     "PromotionDepth": "v1",

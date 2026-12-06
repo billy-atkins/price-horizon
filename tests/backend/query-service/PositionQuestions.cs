@@ -154,6 +154,24 @@ public sealed class PositionQuestions
             Assert.Equal("delivery-unavailable", problem.GetProperty("code").GetString());
             var result = await temporal.GetWorkflowHandle(problem.GetProperty("requestId").GetString()!).GetResultAsync<SelectionResult>();
             CheckPortfolio(portfolio, result, "Texas");
+            if (portfolio.Name == "discount")
+            {
+                var simulation = Assert.IsType<SimulationResult>(result.Simulation);
+                var hold = Assert.Single(simulation.Outcomes, o => o.CandidateId == "Hold");
+                Assert.Equal(9m, hold.CandidatePrice);
+                Assert.Equal(.20m, hold.Metrics["share"].Value);
+                Assert.Equal(120m, hold.Metrics["volume"].Value);
+                Assert.Equal(600m, hold.Metrics["category_units"].Value);
+                Assert.Equal(20m, hold.Metrics["category_growth"].Value);
+                Assert.Equal(500m, Assert.Single(hold.Metrics["category_growth"].Inputs, i => i.Name == "priorYearVolume").Value);
+                Assert.Equal(1080m, hold.Metrics["revenue"].Value);
+                Assert.All(hold.Calls, call => Assert.Equal(9m, call.Inputs["candidatePrice"].GetDecimal()));
+                Assert.Contains("volume/" + hold.Calls.Single(c => c.Model == "volume").Declaration.Version,
+                    simulation.Confidence.LimitingConfidence);
+                Assert.True(result.Groups!.Length >= 2);
+                Assert.Equal(result.Candidates!.Select(c => c.CandidateId).Order(),
+                    result.Groups.SelectMany(g => g.MemberIds).Order());
+            }
         }
     }
 }

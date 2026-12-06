@@ -16,6 +16,7 @@
   "include": [
     "styles.d.ts",
     "main.tsx",
+    "simulation-view.tsx",
     "session.ts",
     "vitest.config.ts",
     "../../tests/frontend/web/**/*.test.ts"
