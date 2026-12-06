@@ -1,0 +1,192 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Aspire.Hosting;
+using Aspire.Hosting.ApplicationModel;
+using Aspire.Hosting.Testing;
+using Npgsql;
+using PriceHorizon.Materialization;
+using PriceHorizon.Predict;
+using PriceHorizon.Query;
+using Temporalio.Client;
+using Xunit;
+
+public sealed class ForecastSelectionContract
+{
+    // @app-spec specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Test Scenarios
+    // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source
+    [Fact]
+    public async Task IntakeSelectsOnTheCapturedPublicationAndAuditsExhaustedLiveWork()
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(6));
+        var ct = deadline.Token;
+        var password = Guid.NewGuid().ToString("N");
+        var builder = await DistributedApplicationTestingBuilder.CreateAsync<ForecastAppHost>(
+            [$"--Parameters:bootstrap-db-password={password}", $"--Parameters:query-test-client-secret={password}",
+             $"--Parameters:query-person-password={password}", $"--Parameters:workload-secret={Guid.NewGuid():N}",
+             "--DcpPublisher:RandomizePorts=false", "--LocalPorts:Identity=27880", "--LocalPorts:Model=27881"], ct);
+        MockInterpreter.Install(builder);
+        var query = builder.Resources.OfType<ContainerResource>().Single(r => r.Name == "query-service");
+        builder.CreateResourceBuilder(query).WithEnvironment("QUERY_PERSON_CLIENT", "local-query-contract")
+            .WithEnvironment("ForecastSettings__demo-unit__Version", "current-v2")
+            .WithEnvironment("ForecastSettings__demo-unit__DeadZone", "0.001")
+            .WithEnvironment("ForecastSettings__demo-unit__WarningThreshold", "0.6");
+        await using var app = await builder.BuildAsync(ct);
+        await app.StartAsync(ct);
+        await app.ResourceNotifications.WaitForResourceHealthyAsync("query-service", ct);
+        await app.ResourceNotifications.WaitForResourceHealthyAsync("materialization", ct);
+        var pg = app.GetEndpoint("publication-db", "tcp");
+        await using var db = NpgsqlDataSource.Create(new NpgsqlConnectionStringBuilder
+            { Host = pg.Host, Port = pg.Port, Database = "pricehorizon", Username = "postgres", Password = password }.ConnectionString);
+        await using (var seed = db.CreateCommand("UPDATE query_intake.glossary SET entities=$1"))
+        {
+            seed.Parameters.AddWithValue(new[] { "demo-competitor", "demo-brand", "demo-market-1", "district", "ungrounded" });
+            await seed.ExecuteNonQueryAsync(ct);
+        }
+        var temporal = await TemporalClient.ConnectAsync(new(app.GetEndpoint("temporal", "grpc").Authority));
+        using var http = new HttpClient { BaseAddress = app.GetEndpoint("query-service", "http") };
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["grant_type"] = "password",
+            ["client_id"] = "local-query-contract", ["client_secret"] = password, ["username"] = "local-intake-person", ["password"] = password });
+        using var login = await http.PostAsync(new Uri(app.GetEndpoint("identity", "http"), "/realms/pricehorizon/protocol/openid-connect/token"), form, ct);
+        login.EnsureSuccessStatusCode();
+        var token = await login.Content.ReadFromJsonAsync<JsonElement>(ct);
+        http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.GetProperty("access_token").GetString());
+        async Task<JsonElement> Ask(string market, string lead, string code)
+        {
+            using var response = await http.PostAsJsonAsync("/questions", new { unit = "demo-unit",
+                question = $"Forecast demo-brand in {market} for {lead}" }, ct);
+            var result = await response.Content.ReadFromJsonAsync<JsonElement>(ct);
+            Assert.True(result.TryGetProperty("code", out var actual) && actual.GetString() == code, result.ToString());
+            return result;
+        }
+        var grid = JsonSerializer.Deserialize<ForecastGrid>(await File.ReadAllTextAsync(
+            Path.Combine(AppContext.BaseDirectory, "first-publication.json"), ct))!;
+        foreach (var model in new[] { "list-price", "promotion-depth" })
+            grid.Support[model] = grid.Support[model] with { LeadTimes = [new(30,"day"), new(31,"day"), new(2,"month")] };
+        await Ask(grid.Market, "1 month", "awaiting-publication");
+        var input = new PublicationInput([grid], null, grid, new() { ["district"] = grid.Market });
+        Assert.True(await temporal.ExecuteWorkflowAsync((GridPublicationWorkflow w) => w.RunAsync(input),
+            new(Guid.NewGuid().ToString(), PublicationWorkflow.Queue)));
+        var ancestor = await Ask("district", "1 month", "delivery-unavailable");
+        Assert.Equal(grid.Market, ancestor.GetProperty("selection").GetProperty("basis").GetProperty("market").GetString());
+        await Ask("ungrounded", "1 month", "no-grounded-market");
+        await Ask(grid.Market, "18 month", "unresolved-observation-window");
+        var rejected = await Ask(grid.Market, "9 month", "unsupported-lead-time");
+        Assert.Contains("9 month", rejected.GetProperty("detail").GetString());
+        var requested = new ForecastRequest(grid.Unit, grid.Competitor, grid.Brand, grid.Market, new(30,"day"), grid.Evidence.Snapshot,
+            "local-query-1", new("current-v2", 0.001m, 0.6m));
+        Task<SelectionResult> Select(ForecastRequest q) => temporal.ExecuteWorkflowAsync((ForecastSelectionWorkflow w) =>
+            w.RunAsync(q), new(Guid.NewGuid().ToString(), ScheduledForecastWorkflow.Queue));
+        var live = await Select(requested);
+        Assert.True(live.Source == "private-live", live.Reason);
+        Assert.Equal(grid.Evidence.Snapshot.AddDays(30), live.Basis!.Target);
+        Assert.Equal(0.001m, live.Forecast!.Value.GetProperty("DeadZone").GetDecimal());
+        Assert.Equal("private-live", (await Ask(grid.Market, "30 day", "delivery-unavailable"))
+            .GetProperty("selection").GetProperty("source").GetString());
+        await using (var seed = db.CreateCommand("INSERT INTO query_intake.committed_live_forecast VALUES (gen_random_uuid(),$1::jsonb,$2::jsonb)"))
+        {
+            seed.Parameters.AddWithValue(JsonSerializer.Serialize(live.Key));
+            seed.Parameters.AddWithValue(live.Forecast.Value.GetRawText());
+            await seed.ExecuteNonQueryAsync(ct);
+        }
+        Assert.Equal("stored-live", (await Ask(grid.Market, "30 day", "delivery-unavailable"))
+            .GetProperty("selection").GetProperty("source").GetString());
+        Assert.Equal("private-live", (await Select(requested with { ApplicationVersion = "different" })).Source);
+        async Task CheckFailedRequest(string lead, string reason, string activity)
+        {
+            await using var baseline = db.CreateCommand("""
+                SELECT COALESCE(max(id), 0), (SELECT count(*) FROM forecast_bundle) FROM query_intake.question_audit
+                """);
+            await using var before = await baseline.ExecuteReaderAsync(ct);
+            Assert.True(await before.ReadAsync(ct));
+            var priorAudit = before.GetInt64(0);
+            var priorBundles = before.GetInt64(1);
+            await before.CloseAsync();
+            var failed = await Ask(grid.Market, lead, "predict-failed");
+            var detail = failed.GetProperty("detail").GetString();
+            Assert.Contains(reason, detail);
+            Assert.Contains("try again", detail);
+
+            await using var audit = db.CreateCommand("""
+                SELECT action_type, outcome, delivered_answer_id, (SELECT count(*) FROM forecast_bundle),
+                    (SELECT count(*) FROM query_intake.committed_live_forecast)
+                FROM query_intake.question_audit WHERE id > $1
+                """);
+            audit.Parameters.AddWithValue(priorAudit);
+            await using var rows = await audit.ExecuteReaderAsync(ct);
+            Assert.True(await rows.ReadAsync(ct));
+            Assert.Equal("question_asked", rows.GetString(0));
+            Assert.Equal("predict_failed", rows.GetString(1));
+            Assert.True(rows.IsDBNull(2));
+            Assert.Equal(priorBundles, rows.GetInt64(3));
+            Assert.Equal(1L, rows.GetInt64(4));
+            Assert.False(await rows.ReadAsync(ct));
+
+            var workflowId = failed.GetProperty("requestId").GetString()!;
+            var handle = temporal.GetWorkflowHandle(workflowId);
+            var result = await handle.GetResultAsync<SelectionResult>();
+            Assert.Equal(detail, result.Reason);
+            Assert.Equal("predict-failed", result.Source);
+            Assert.Null(result.ForecastId);
+            Assert.Null(result.Forecast);
+            Assert.Null(result.Key);
+            var history = (await handle.FetchHistoryAsync()).Events;
+            var scheduled = history.Where(e => e.ActivityTaskScheduledEventAttributes is not null).ToArray();
+            var expected = activity == "Compute"
+                ? new[] { "CaptureForecastSelection", "FindCommitted", "Compute" }
+                : new[] { "CaptureForecastSelection", "ReadCell" };
+            Assert.Equal(expected, scheduled.Select(e => e.ActivityTaskScheduledEventAttributes.ActivityType.Name));
+            var last = scheduled[^1];
+            var failure = Assert.Single(history, e => e.ActivityTaskFailedEventAttributes is not null).ActivityTaskFailedEventAttributes;
+            Assert.Equal(last.EventId, failure.ScheduledEventId);
+            Assert.Equal(Temporalio.Api.Enums.V1.RetryState.MaximumAttemptsReached, failure.RetryState);
+            Assert.Equal(3, history.Single(e => e.EventId == failure.StartedEventId).ActivityTaskStartedEventAttributes.Attempt);
+            if (activity == "ReadCell")
+                Assert.Equal(live.Basis.PublicationId, JsonSerializer.Deserialize<Guid>(
+                    last.ActivityTaskScheduledEventAttributes.Input.Payloads_[1].Data.ToStringUtf8()));
+        }
+        await CheckFailedRequest("2 month", "missing-inference-fixture", "Compute");
+        // Inject corrupt retained metadata after publication, without changing the model responses.
+        var tax = new DriverSignal("tax-1", "filing-1", "regulatory filing", grid.Evidence.Snapshot,
+            grid.Evidence.Snapshot.AddDays(1), grid.Competitor, [grid.Brand], false, grid.Market,
+            "tax change", "decrease", 4m, 6m, 1m, null, "Competitor", grid.Unit, "extract-v1", "USD/unit", "filing-1:tax");
+        await using (var damage = db.CreateCommand("""
+            UPDATE forecast_publication SET manifest=jsonb_set(jsonb_set(manifest,
+                '{grids,0,ConfidenceMapping}', 'null'), '{grids,0,Evidence,Signals}', $1::jsonb) WHERE resource_id=$2
+            """))
+        {
+            damage.Parameters.AddWithValue(JsonSerializer.Serialize(new[] { tax }));
+            damage.Parameters.AddWithValue(live.Basis.PublicationId);
+            await damage.ExecuteNonQueryAsync(ct);
+        }
+        await CheckFailedRequest("31 day", "Missing pinned signal confidence mapping", "Compute");
+        var stopped = await app.ResourceCommands.ExecuteCommandAsync("model-service", KnownResourceCommands.StopCommand, ct);
+        Assert.True(stopped.Success, stopped.Message);
+        await app.ResourceNotifications.WaitForResourceAsync("model-service", KnownResourceStates.TerminalStates, ct);
+        Assert.Equal("published-cell", (await Ask(grid.Market, "1 month", "delivery-unavailable"))
+            .GetProperty("selection").GetProperty("source").GetString());
+        Assert.Equal("stored-live", (await Select(requested)).Source);
+        await using var removeCell = db.CreateCommand("DELETE FROM forecast_bundle WHERE horizon=1");
+        await removeCell.ExecuteNonQueryAsync(ct);
+        await CheckFailedRequest("1 month", "scheduled", "ReadCell");
+
+        await using var lastAudit = db.CreateCommand("SELECT max(id) FROM query_intake.question_audit");
+        var previousId = (long)(await lastAudit.ExecuteScalarAsync(ct))!;
+        var stopTemporal = await app.ResourceCommands.ExecuteCommandAsync("temporal", KnownResourceCommands.StopCommand, ct);
+        Assert.True(stopTemporal.Success, stopTemporal.Message);
+        await app.ResourceNotifications.WaitForResourceAsync("temporal", KnownResourceStates.TerminalStates, ct);
+        var unavailable = await Ask(grid.Market, "1 month", "predict-failed");
+        Assert.Contains("workflow is unavailable", unavailable.GetProperty("detail").GetString());
+        await using var outageAudit = db.CreateCommand("""
+            SELECT outcome, delivered_answer_id FROM query_intake.question_audit WHERE id > $1
+            """);
+        outageAudit.Parameters.AddWithValue(previousId);
+        await using var outageRows = await outageAudit.ExecuteReaderAsync(ct);
+        Assert.True(await outageRows.ReadAsync(ct));
+        Assert.Equal("predict_failed", outageRows.GetString(0));
+        Assert.True(outageRows.IsDBNull(1));
+        Assert.False(await outageRows.ReadAsync(ct));
+    }
+}

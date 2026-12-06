@@ -1,9 +1,8 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using PriceHorizon.Predict;
 
-namespace PriceHorizon.Materialization;
+namespace PriceHorizon.Predict;
 
 // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
 public sealed class ModelInferenceException(System.Net.HttpStatusCode status, string code, string requestId)
@@ -15,7 +14,7 @@ public sealed class ModelInferenceException(System.Net.HttpStatusCode status, st
 
 // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
 public sealed class ModelClient(HttpClient http, Uri tokenEndpoint, Uri inferenceEndpoint, string secret,
-    Uri? localIdentityOrigin = null, Uri? localModelOrigin = null) : IModelInference
+    Uri? localIdentityOrigin = null, Uri? localModelOrigin = null, string clientId = "materialization") : IModelInference
 {
     // @app-spec specs/application/technical/stack.md § Technical Stack § Web transport
     private static void RequireTransport(Uri endpoint, Uri? localOrigin, string resource)
@@ -35,7 +34,7 @@ public sealed class ModelClient(HttpClient http, Uri tokenEndpoint, Uri inferenc
         using var fields = new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["grant_type"] = "client_credentials",
-            ["client_id"] = "materialization",
+            ["client_id"] = clientId,
             ["client_secret"] = secret,
             ["scope"] = "inference.invoke"
         });

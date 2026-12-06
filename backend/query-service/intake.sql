@@ -1,4 +1,10 @@
 CREATE SCHEMA query_intake;
+-- @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source
+CREATE TABLE query_intake.committed_live_forecast (
+    forecast_id uuid PRIMARY KEY,
+    pinned_key jsonb NOT NULL UNIQUE,
+    result jsonb NOT NULL
+);
 -- @app-spec specs/application/technical/glossary-and-grounding.md § Guaranteed grounding
 CREATE TABLE query_intake.glossary (
     business_unit_id integer PRIMARY KEY REFERENCES control_plane.business_unit(id),

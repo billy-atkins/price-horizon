@@ -87,6 +87,8 @@
       "serviceAccountsEnabled": false,
       "fullScopeAllowed": false,
       "protocolMappers": [
+        { "name": "person-subject", "protocol": "openid-connect", "protocolMapper": "oidc-sub-mapper",
+          "config": { "access.token.claim": "true", "introspection.token.claim": "true" } },
         {
           "name": "query-audience",
           "protocol": "openid-connect",
@@ -127,6 +129,23 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "query-inference",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${QUERY_INFERENCE_SECRET}",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [],
+      "optionalClientScopes": ["inference.invoke"],
+      "protocolMappers": [{
+        "name": "model-audience", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+        "config": { "included.custom.audience": "pricehorizon-model-service", "access.token.claim": "true" }
+      }]
     },
     {
       "clientId": "materialization",

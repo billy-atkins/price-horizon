@@ -241,6 +241,25 @@
           "requestId": {
             "type": "string"
           },
+          "selection": {
+            "type": "object",
+            "description": "Forecast basis for a completed selection while answer delivery is unavailable.",
+            "properties": {
+              "source": { "enum": ["published-cell", "stored-live", "private-live"] },
+              "basis": {
+                "type": "object",
+                "properties": {
+                  "publicationId": { "type": "string", "format": "uuid" },
+                  "market": { "type": "string" },
+                  "origin": { "type": "string", "format": "date" },
+                  "target": { "type": "string", "format": "date" },
+                  "windowStart": { "type": "string", "format": "date" },
+                  "windowEnd": { "type": "string", "format": "date" },
+                  "metric": { "type": "string" }
+                }
+              }
+            }
+          },
           "errors": {
             "type": "array",
             "items": {

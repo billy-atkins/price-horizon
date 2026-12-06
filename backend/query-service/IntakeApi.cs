@@ -12,10 +12,12 @@ internal sealed record Clarification(string Field, string Lifetime, string Promp
 internal static class IntakeApi
 {
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
-    public static IResult Problem(HttpContext ctx, int status, string code, string detail, object? errors = null)
+    public static IResult Problem(HttpContext ctx, int status, string code, string detail, object? errors = null,
+        object? selection = null)
     {
         var extensions = new Dictionary<string, object?> { ["code"] = code, ["requestId"] = ctx.TraceIdentifier };
         if (errors is not null) extensions["errors"] = errors;
+        if (selection is not null) extensions["selection"] = selection;
         if (status == 401)
         {
             bool missing = !ctx.Request.Headers.ContainsKey("Authorization");
@@ -82,6 +84,9 @@ internal static class IntakeApi
             return Problem(ctx, 400, "invalid-question", "Supply a question and valid decision choices",
                 invalidMembers.Select(pointer => new { code = "invalid-value", source = new { pointer } }));
         var units = await Units(p, db, ct);
+        var applicationVersion = config["QUERY_APPLICATION_VERSION"] ?? throw new InvalidOperationException("Missing Query application version.");
+        var scoringDate = DateOnly.FromDateTime(DateTime.UtcNow);
+        var settings = units.ToDictionary(u => u.Code, u => config.GetSection("ForecastSettings").GetSection(u.Code).Get<QuestionSettings>());
         UnitGlossary? unit = units.Length == 1 ? units[0] : null;
         async Task<IResult> End(string outcome, IResult result)
         {
@@ -102,13 +107,21 @@ internal static class IntakeApi
         if (units.Length == 0) return await End("query_denied", Problem(ctx, 403, "query-denied", "Query access denied"));
         var intent = await interpreter.InterpretAsync(input.Question, units, ct, input.EntityClarification);
         if (intent is null) return await End("predict_failed", Problem(ctx, 503, "predict-failed", "Question interpretation unavailable"));
-        bool Knows(UnitGlossary u, string name) => u.Entities.Contains(name, StringComparer.OrdinalIgnoreCase);
-        var matches = units.Where(u => intent.Entities.Length > 0 && intent.Entities.All(e => Knows(u, e))).ToArray();
+        string? ResolveLabel(UnitGlossary glossary, string? label)
+        {
+            if (string.IsNullOrWhiteSpace(label)) return null;
+            var candidates = glossary.Entities.Where(e => string.Equals(e, label, StringComparison.OrdinalIgnoreCase))
+                .Distinct(StringComparer.Ordinal).ToArray();
+            return candidates.Length == 1 ? candidates[0] : candidates.FirstOrDefault(e => e == label);
+        }
+        var matches = units.Where(u => intent.Entities.Length > 0 && intent.Entities.All(e => ResolveLabel(u, e) is not null)).ToArray();
         unit ??= matches.Length == 1 ? matches[0] : units.FirstOrDefault(u => u.Code == input.Unit);
         if (unit is null) return await Ask("unit", "session", "Which business unit?", units.Select(u => u.Code).ToArray());
-        if (intent.Entities.Any(e => !Knows(unit, e)) || string.IsNullOrWhiteSpace(intent.Brand) ||
-            string.IsNullOrWhiteSpace(intent.Competitor) || string.IsNullOrWhiteSpace(intent.Market) ||
-            !Knows(unit, intent.Brand) || !Knows(unit, intent.Competitor) || !Knows(unit, intent.Market) || intent.HorizonMonths is not > 0)
+        var competitor = ResolveLabel(unit, intent.Competitor);
+        var brand = ResolveLabel(unit, intent.Brand);
+        var market = ResolveLabel(unit, intent.Market);
+        if (intent.Entities.Any(e => ResolveLabel(unit, e) is null) || competitor is null || brand is null ||
+            market is null || intent.RequestedDuration?.Key() is null)
             return await Ask("entities", "question", "Please clarify the brands, market and forecast horizon.", unit.Entities);
         var decision = input.QuestionDecision ?? ((intent.Tactical, intent.Strategic) switch
         {
@@ -116,14 +129,52 @@ internal static class IntakeApi
         });
         if (decision is null) return await Ask("decision", intent.Tactical && intent.Strategic ? "question" : "session",
             "Which kind of decision are you making?", ["Strategic", "Tactical"]);
-        var temporal = await TemporalClient.ConnectAsync(new(config["TEMPORAL_ADDRESS"]!));
-        var reader = new ScheduledForecastQuery(temporal, async token => (await Units(p, db, token))
-            .Select(u => new UnitClaimMapping("sub", p.FindFirst("sub")!.Value, "query_user", u.Code)).ToArray());
-        var forecast = await reader.ReadAsync(p, unit.Code, new(intent.Competitor, intent.Brand, intent.Market, intent.HorizonMonths.Value), ct);
-        if (forecast.Outcome == LookupOutcome.AccessDenied)
+        if (!(await Units(p, db, ct)).Any(u => u.Code == unit.Code))
+        {
+            unit = null;
             return await End("query_denied", Problem(ctx, 403, "query-denied", "Query access denied"));
-        if (forecast.Outcome is LookupOutcome.AwaitingPublication or LookupOutcome.PredictFailed or LookupOutcome.RetiredBrand)
-            return await End("predict_failed", Problem(ctx, 503, "forecast-unavailable", forecast.Outcome.ToString()));
-        return Problem(ctx, 503, "delivery-unavailable", "Answer delivery unavailable");
+        }
+        var request = new ForecastRequest(unit.Code, competitor, brand, market,
+            intent.RequestedDuration!, scoringDate, applicationVersion, settings[unit.Code]);
+        var id = ctx.TraceIdentifier;
+        var rpc = new RpcOptions { CancellationToken = ct };
+        TemporalClient? temporal = null;
+        SelectionResult selection;
+        try
+        {
+            temporal = await TemporalClient.ConnectAsync(new(config["TEMPORAL_ADDRESS"]!));
+            var handle = temporal.GetWorkflowHandle(id);
+            try
+            {
+                await temporal.StartWorkflowAsync((ForecastSelectionWorkflow w) => w.RunAsync(request),
+                    new(id, ScheduledForecastWorkflow.Queue) { ExecutionTimeout = TimeSpan.FromMinutes(4), Rpc = rpc });
+                selection = await handle.GetResultAsync<SelectionResult>(true, rpc);
+            }
+            catch (Temporalio.Exceptions.RpcException) when (!ct.IsCancellationRequested)
+            {
+                // A lost acknowledgement can follow an accepted start. Recover that same run.
+                selection = await handle.GetResultAsync<SelectionResult>(true, rpc);
+            }
+        }
+        catch (Exception) when (ct.IsCancellationRequested)
+        {
+            try { if (temporal is not null) await temporal.GetWorkflowHandle(id).CancelAsync(new() { Rpc = new() { Timeout = TimeSpan.FromSeconds(2) } }); }
+            catch (Temporalio.Exceptions.RpcException) { }
+            throw new OperationCanceledException(ct);
+        }
+        catch (Temporalio.Exceptions.WorkflowFailedException)
+        {
+            selection = new("predict-failed", "Forecast selection failed. Please try again.");
+        }
+        catch (Exception ex) when (ex is Temporalio.Exceptions.RpcException ||
+            (temporal is null && ex is InvalidOperationException or IOException))
+        {
+            selection = new("predict-failed", "The forecast workflow is unavailable. Please try again.");
+        }
+        if (selection.Reason is { } reason)
+            return await End("predict_failed", Problem(ctx, 503, selection.Source, reason));
+        // The delivery milestone owns exposing forecast values after commitment.
+        return Problem(ctx, 503, "delivery-unavailable", "Answer delivery unavailable",
+            selection: new { selection.Source, selection.Basis });
     }
 }

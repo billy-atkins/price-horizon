@@ -4,7 +4,8 @@ using Temporalio.Worker;
 
 namespace PriceHorizon.Query;
 
-internal sealed class ScheduledWorker([FromKeyedServices("scheduled")] NpgsqlDataSource source, IConfiguration configuration) : BackgroundService
+internal sealed class ScheduledWorker([FromKeyedServices("scheduled")] NpgsqlDataSource source, NpgsqlDataSource intake,
+    PriceHorizon.Predict.IModelInference models, IConfiguration configuration) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
@@ -29,7 +30,9 @@ internal sealed class ScheduledWorker([FromKeyedServices("scheduled")] NpgsqlDat
         }
         var client = await TemporalClient.ConnectAsync(new(configuration["TEMPORAL_ADDRESS"]!));
         using var worker = new TemporalWorker(client, new TemporalWorkerOptions(ScheduledForecastWorkflow.Queue)
-            .AddWorkflow<ScheduledForecastWorkflow>().AddAllActivities(new PublishedForecasts(source)));
+            .AddWorkflow<ScheduledForecastWorkflow>().AddWorkflow<ForecastSelectionWorkflow>()
+            .AddAllActivities(new PublishedForecasts(source))
+            .AddAllActivities(new SelectionActivities(source, intake, models)));
         await worker.ExecuteAsync(ct);
     }
 }

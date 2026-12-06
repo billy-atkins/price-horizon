@@ -45,6 +45,11 @@ var intakeConnection = new NpgsqlConnectionStringBuilder(connection.ConnectionSt
 };
 builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(intakeConnection.ConnectionString));
 builder.Services.AddHostedService<ScheduledWorker>();
+builder.Services.AddHttpClient("inference").ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+builder.Services.AddSingleton<PriceHorizon.Predict.IModelInference>(services => new PriceHorizon.Predict.ModelClient(
+    services.GetRequiredService<IHttpClientFactory>().CreateClient("inference"),
+    new Uri(Setting("TOKEN_URL")), new Uri(Setting("INFERENCE_URL")), Setting("QUERY_INFERENCE_SECRET"),
+    local ? new Uri(Setting("LOCAL_IDENTITY_ORIGIN")) : null, local ? new Uri(Setting("LOCAL_MODEL_ORIGIN")) : null, "query-inference"));
 builder.Services.AddHttpClient<QuestionInterpreter>(client =>
 {
     client.BaseAddress = new Uri(Setting("INTERPRETER_URL"));

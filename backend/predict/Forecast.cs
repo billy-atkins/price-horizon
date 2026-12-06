@@ -16,7 +16,7 @@ public enum LeadTimeSupport { Unknown, Unsupported, Supported }
 // @app-spec specs/application/technical/model-registry.md § Model registry
 public sealed record LeadTime(decimal Amount, string Unit)
 {
-    internal string? Key()
+    public string? Key()
     {
         if (Amount <= 0) return null;
         (string family, int multiplier) = Unit switch
@@ -69,7 +69,47 @@ public sealed record ModelSupport(string Version, int[]? MonthHorizons, DateOnly
 }
 public sealed record Evidence(string Vintage, DateOnly Origin, DateOnly Snapshot, string Currency,
     string Calendar, string PriceBasis, DateOnly SupportedUntil, decimal StartingPrice,
-    decimal Rebate, decimal Surcharge, string RebateSource, string SurchargeSource, Observation[] ListPrices, Observation[] Promotions, JsonElement[] Signals);
+    decimal Rebate, decimal Surcharge, string RebateSource, string SurchargeSource, Observation[] ListPrices, Observation[] Promotions, JsonElement[] Signals,
+    MeasurementPeriod[]? MeasurementPeriods = null, AdjustmentTerm[]? AdjustmentTerms = null,
+    DateOnly? RebateObservedOn = null, DateOnly? SurchargeObservedOn = null);
+
+public sealed record AdjustmentTerm(string Component, DateOnly Start, DateOnly End, decimal Amount, string Source);
+public sealed record MeasurementPeriod(DateOnly Start, DateOnly End, string Basis);
+public sealed record ForecastWindow(DateOnly Target, DateOnly Start, DateOnly End, string Basis)
+{
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Forecast period
+    public static ForecastWindow? Resolve(Evidence evidence, LeadTime lead)
+    {
+        var key = lead.Key();
+        if (key is null || evidence.PriceBasis != "effective-price-per-unit") return null;
+        try
+        {
+            DateOnly target;
+            if (key[0] == 'M')
+            {
+                if (!int.TryParse(key.AsSpan(1), NumberStyles.None, CultureInfo.InvariantCulture, out int months)) return null;
+                target = evidence.Snapshot.AddMonths(months);
+            }
+            else
+            {
+                var seconds = BigInteger.Parse(key[1..].Split('.')[0], CultureInfo.InvariantCulture);
+                target = evidence.Snapshot.AddDays(checked((int)(seconds / 86400)));
+            }
+            if (evidence.MeasurementPeriods is { } periods)
+            {
+                var matches = periods.Where(p => p.Start <= target && target < p.End && p.Basis == evidence.PriceBasis).Take(2).ToArray();
+                if (matches.Length != 1 || matches[0].End > evidence.SupportedUntil) return null;
+                return new(target, matches[0].Start, matches[0].End, matches[0].Basis);
+            }
+            if (evidence.Calendar is not ("calendar-day" or "calendar-month")) return null;
+            var start = evidence.Calendar == "calendar-day" ? target : new DateOnly(target.Year, target.Month, 1);
+            var end = evidence.Calendar == "calendar-day" ? start.AddDays(1) : start.AddMonths(1);
+            return end <= evidence.SupportedUntil ? new(target, start, end, evidence.PriceBasis) : null;
+        }
+        catch (ArgumentOutOfRangeException) { return null; }
+        catch (OverflowException) { return null; }
+    }
+}
 
 public sealed record ForecastGrid(string Unit, string Competitor, string Brand, string Market,
     string MembershipRevision, string ConfigurationVersion, string ApplicationVersion,
@@ -84,12 +124,16 @@ public interface IModelInference
 }
 
 // @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Effective Price Forecast
-public sealed record ForecastResult(int Horizon, DateOnly Target, DateOnly WindowStart, DateOnly WindowEnd,
+public sealed record ForecastResult([property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int Horizon, DateOnly Target, DateOnly WindowStart, DateOnly WindowEnd,
     decimal EffectivePrice, decimal Move, decimal Magnitude, string Direction, decimal Lower,
-    decimal Upper, decimal StartingPrice, decimal DeadZone, decimal Confidence, object Rationale);
+    decimal Upper, decimal StartingPrice, decimal DeadZone, decimal Confidence, object Rationale,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LeadTime? RequestedLeadTime = null);
 
 public sealed class ForecastComputer(IModelInference inference)
 {
+    public Task<ForecastResult> ComputeAsync(ForecastGrid grid, int horizon, DateOnly scoringDate, CancellationToken ct) =>
+        ComputeAsync(grid, new LeadTime(horizon, "month"), scoringDate, ct);
+
     // @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Rationale Record
     // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Forecast period
     // @app-spec specs/application/technical/model-registry.md § Model registry
@@ -99,7 +143,7 @@ public sealed class ForecastComputer(IModelInference inference)
     // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution
     // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Signal route
     // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Triangulation and conflict checks
-    public async Task<ForecastResult> ComputeAsync(ForecastGrid grid, int horizon, DateOnly scoringDate, CancellationToken ct)
+    public async Task<ForecastResult> ComputeAsync(ForecastGrid grid, LeadTime lead, DateOnly scoringDate, CancellationToken ct)
     {
         var e = grid.Evidence;
         string[] drivers = ["elasticity", "input costs", "discretionary spending", "competitor plans", "tax"];
@@ -107,10 +151,27 @@ public sealed class ForecastComputer(IModelInference inference)
             grid.FreshScore is < 0 or > 1 || grid.StaleScore is < 0 or > 1 ||
             drivers.Any(driver => !grid.DriverWeights.ContainsKey(driver)))
             throw new InvalidDataException("Incomplete or invalid pinned rubric.");
-        var target = e.Snapshot.AddMonths(horizon);
+        var window = ForecastWindow.Resolve(e, lead) ?? throw new InvalidDataException("No unique supported measurement window.");
+        var (target, start, end, _) = window;
+        AdjustmentTerm? Term(string component)
+        {
+            var terms = (e.AdjustmentTerms ?? []).Where(t => t.Component == component &&
+                t.Start < end && t.End > start).Take(2).ToArray();
+            if (terms.Length == 0) return null;
+            if (terms.Length != 1 || terms[0].Start > start || terms[0].End < end ||
+                string.IsNullOrWhiteSpace(terms[0].Source))
+                throw new InvalidDataException($"No single {component} term covers the forecast window.");
+            return terms[0];
+        }
+        var rebate = Term("rebate");
+        var surcharge = Term("surcharge");
+        if ((rebate is null && e.RebateObservedOn is null) || (surcharge is null && e.SurchargeObservedOn is null))
+            throw new InvalidDataException("Missing observation date for a price adjustment.");
+        if ((rebate is null && e.RebateObservedOn > e.Snapshot) || (surcharge is null && e.SurchargeObservedOn > e.Snapshot))
+            throw new InvalidDataException("Adjustment observation follows the pinned vintage.");
+        e = e with { Rebate = rebate?.Amount ?? e.Rebate, RebateSource = rebate?.Source ?? e.RebateSource,
+            Surcharge = surcharge?.Amount ?? e.Surcharge, SurchargeSource = surcharge?.Source ?? e.SurchargeSource };
         var daily = e.Calendar == "calendar-day";
-        var start = daily ? target : new DateOnly(target.Year, target.Month, 1);
-        var end = daily ? start.AddDays(1) : start.AddMonths(1);
         if ((!daily && e.Calendar != "calendar-month") || e.PriceBasis != "effective-price-per-unit" ||
             end > e.SupportedUntil || e.ListPrices.Length == 0 || e.Promotions.Length == 0 ||
             string.IsNullOrWhiteSpace(e.RebateSource) || string.IsNullOrWhiteSpace(e.SurchargeSource) ||
@@ -136,9 +197,9 @@ public sealed class ForecastComputer(IModelInference inference)
                 throw new InvalidDataException($"Unknown model support for {model}/{version}.");
             if (model is "list-price" or "promotion-depth")
             {
-                var support = entry.Evaluate(version, new(horizon, "month"));
+                var support = entry.Evaluate(version, lead);
                 if (support != LeadTimeSupport.Supported)
-                    throw new InvalidDataException($"{support} lead-time support for {model}/{version} at {horizon} months.");
+                    throw new InvalidDataException($"{support} lead-time support for {model}/{version} at {lead.Amount} {lead.Unit}.");
             }
         }
 
@@ -268,6 +329,8 @@ public sealed class ForecastComputer(IModelInference inference)
             e.Surcharge,
             e.RebateSource,
             e.SurchargeSource,
+            rebateObservedOn = rebate is null ? e.RebateObservedOn : null,
+            surchargeObservedOn = surcharge is null ? e.SurchargeObservedOn : null,
             grid.DriverRubric,
             grid.DriverWeights,
             elasticityMagnitude = magnitude,
@@ -312,8 +375,10 @@ public sealed class ForecastComputer(IModelInference inference)
                 reason = "Signal requires routing or sizing review"
             })
         };
-        return new(horizon, target, start, end, baseline + correction, move, Math.Abs(move),
-            direction, lower, upper, e.StartingPrice, grid.DeadZone, score, rationale);
+        int legacyMonths = lead.Unit == "month" && lead.Amount == decimal.Truncate(lead.Amount)
+            ? decimal.ToInt32(lead.Amount) : 0;
+        return new(legacyMonths, target, start, end, baseline + correction, move, Math.Abs(move),
+            direction, lower, upper, e.StartingPrice, grid.DeadZone, score, rationale, legacyMonths == 0 ? lead : null);
     }
 
     // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Baseline forecast
