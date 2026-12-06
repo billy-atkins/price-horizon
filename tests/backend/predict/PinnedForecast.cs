@@ -4,6 +4,42 @@ using Xunit;
 
 public sealed class PinnedForecast
 {
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Forecast period
+    [Fact]
+    public void CalendarAndElapsedDurationsResolveAgainstOnePinnedPeriod()
+    {
+        var e = Grid().Evidence with { Snapshot = new(2026, 1, 31) };
+        Assert.Equal(new DateOnly(2026, 2, 28), ForecastWindow.Resolve(e, new(1, "month"))!.Target);
+        Assert.Equal(new DateOnly(2026, 3, 2), ForecastWindow.Resolve(e, new(30, "day"))!.Target);
+        var custom = new MeasurementPeriod(new(2026, 2, 15), new(2026, 3, 15), e.PriceBasis);
+        var window = ForecastWindow.Resolve(e with { MeasurementPeriods = [custom] }, new(1, "month"));
+        Assert.Equal(custom.Start, window!.Start);
+        Assert.Equal(custom.End, window.End);
+        Assert.Null(ForecastWindow.Resolve(e with { MeasurementPeriods = [custom, custom] }, new(30, "day")));
+        Assert.Null(ForecastWindow.Resolve(e, new(decimal.MaxValue, "week")));
+    }
+
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
+    [Fact]
+    public async Task LiveTermsAndObservedFallbackCarryTheirOwnSources()
+    {
+        var grid = Grid();
+        var observationDate = grid.Evidence.Snapshot.AddDays(-1);
+        var terms = new AdjustmentTerm("rebate", new(2026, 11, 1), new(2026, 12, 1), 1m, "november-contract");
+        grid = grid with { Evidence = grid.Evidence with { AdjustmentTerms = [terms], SurchargeObservedOn = observationDate } };
+        var result = await new ForecastComputer(new MonetaryModels()).ComputeAsync(grid, 1, grid.Evidence.Snapshot,
+            TestContext.Current.CancellationToken);
+        var rationale = JsonSerializer.SerializeToElement(result.Rationale);
+        Assert.Equal(1m, rationale.GetProperty("Rebate").GetDecimal());
+        Assert.Equal("november-contract", rationale.GetProperty("RebateSource").GetString());
+        Assert.Equal(observationDate, rationale.GetProperty("surchargeObservedOn").Deserialize<DateOnly>());
+        var undated = grid with { Evidence = grid.Evidence with { SurchargeObservedOn = null } };
+        var computer = new ForecastComputer(new MonetaryModels());
+        var ct = TestContext.Current.CancellationToken;
+        await Assert.ThrowsAsync<InvalidDataException>(() => computer.ComputeAsync(undated, 1, grid.Evidence.Snapshot, ct));
+        await Assert.ThrowsAsync<InvalidDataException>(() => computer.ComputeAsync(undated, new LeadTime(1, "month"), grid.Evidence.Snapshot, ct));
+    }
+
     // @app-spec specs/application/technical/model-registry.md § Model registry
     [Fact]
     public void LeadTimeConversionIsExactAcrossTheDecimalRange()

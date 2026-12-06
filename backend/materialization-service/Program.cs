@@ -1,5 +1,6 @@
 using Npgsql;
 using PriceHorizon.Materialization;
+using PriceHorizon.Predict;
 using Temporalio.Client;
 using Temporalio.Worker;
 using System.Text.Json;

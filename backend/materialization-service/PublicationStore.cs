@@ -45,6 +45,7 @@ public sealed class PublicationStore(NpgsqlDataSource source)
         {
             grid,
             grids = input.Grids,
+            marketParents = input.MarketParents,
             retiredMemberships = input.RetiredBrands ?? [],
             scoringDate,
             horizons = PublicationInput.Horizons

@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 var builder = DistributedApplication.CreateBuilder(args);
 var clientSecret = builder.AddParameter("workload-secret", secret: true);
 var workerSecret = LocalSecret("materialization-secret");
+var queryInferenceSecret = LocalSecret("query-inference-secret");
 var dbPassword = LocalSecret("publication-db-password");
 var bootstrapPassword = LocalSecret("bootstrap-db-password");
 var readerPassword = LocalSecret("query-db-password");
@@ -29,6 +30,7 @@ var identity = builder.AddContainer("identity", "quay.io/keycloak/keycloak", "26
     .WithArgs("start-dev", "--import-realm")
     .WithEnvironment("MODEL_CALLER_SECRET", clientSecret)
     .WithEnvironment("MATERIALIZATION_SECRET", workerSecret)
+    .WithEnvironment("QUERY_INFERENCE_SECRET", queryInferenceSecret)
     .WithEnvironment("LOCAL_QUERY_PERSON_PASSWORD", queryPersonPassword)
     .WithEnvironment("LOCAL_QUERY_TEST_CLIENT_SECRET", queryTestClientSecret)
     .WithEnvironment("LOCAL_CONTROL_ADMIN_PASSWORD", adminPassword)
@@ -96,6 +98,12 @@ var query = builder.AddContainer("query-service", "pricehorizon/query", "latest"
     .WithEnvironment("QUERY_ISSUER", issuer)
     .WithEnvironment("QUERY_AUDIENCE", "pricehorizon-query-service")
     .WithEnvironment("QUERY_PERSON_CLIENT", "pricehorizon-web")
+    .WithEnvironment("QUERY_INFERENCE_SECRET", queryInferenceSecret)
+    .WithEnvironment("TOKEN_URL", ReferenceExpression.Create(
+        $"{identity.GetEndpoint("http")}/realms/pricehorizon/protocol/openid-connect/token"))
+    .WithEnvironment("INFERENCE_URL", ReferenceExpression.Create($"{model.GetEndpoint("http")}/inferences"))
+    .WithEnvironment("LOCAL_MODEL_ORIGIN", model.GetEndpoint("http"))
+    .WithEnvironment("QUERY_APPLICATION_VERSION", "local-query-1")
     .WithEnvironment("INTAKE_DB_PASSWORD", intakePassword)
     .WithEnvironment("LOCAL_IDENTITY_ORIGIN", identity.GetEndpoint("http"))
     .WithEnvironment("QUERY_JWKS_URL", ReferenceExpression.Create(
@@ -108,6 +116,7 @@ var query = builder.AddContainer("query-service", "pricehorizon/query", "latest"
     .WithEnvironment("DB_HOST", dbEndpoint.Property(EndpointProperty.Host))
     .WithEnvironment("DB_PORT", dbEndpoint.Property(EndpointProperty.Port))
     .WithEnvironment("DB_PASSWORD", readerPassword)
+    .WithHttpHealthCheck("/ready")
     .WithEnvironment("TEMPORAL_ADDRESS", ReferenceExpression.Create(
         $"{grpc.Property(EndpointProperty.Host)}:{grpc.Property(EndpointProperty.Port)}"))
     .WaitFor(database).WaitFor(temporal);

@@ -1,5 +1,7 @@
 # Query Service
 
+Authorized question intake runs forecast selection against one captured publication. A scheduled or previously committed forecast can be read with inference offline. An eligible live miss uses the Query workload identity to invoke the fixture-backed Model Service and keeps the result private to the question. An exhausted calculation records the failed question and returns a reason and retry guidance. Forecast-bearing delivery and the transaction that makes a live result reusable belong to the answer commitment milestone.
+
 The scheduled forecast reader is an internal entry point for the question workflow. Call `ScheduledForecastQuery.ReadAsync` with a principal authenticated by that workflow, its resolved unit and cell, and a source of current IdP claim mappings. The reader checks Query user access on each request. A published result carries the publication ID, forecast ID and stored forecast. Other forecast-source cases return to the wider selection stage.
 
 The local HTTP Aspire profile starts the Query worker, Temporal and the producer's PostgreSQL database. Materialization installs the publication views. The worker connects as `scheduled_query`, which can read the published header and cells. Temporal records the captured publication ID before it schedules the cell read, so a retry can still read that publication after its successor becomes current.
@@ -18,10 +20,9 @@ Build the browser image on the same Docker engine as AppHost:
 docker build -t pricehorizon/web:latest frontend/web
 ```
 
-The local interpreter uses Ollama and the `pricehorizon-intake-models` volume. Provision the local CPU model before the first browser run:
+The browser acceptance and hosted selection tests replace the interpreter with deterministic HTTP fixtures. Run the browser suite against the local service images:
 
 ```powershell
-docker run --rm -v pricehorizon-intake-models:/root/.ollama --entrypoint sh ollama/ollama:0.40.18 -c 'ollama serve >/tmp/ollama.log 2>&1 & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull qwen2.5:0.5b'
 npm ci --prefix frontend/web
 npm test --prefix frontend/web
 dotnet build tests/acceptance

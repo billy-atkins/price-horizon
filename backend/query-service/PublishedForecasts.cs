@@ -56,12 +56,13 @@ public sealed class PublishedForecasts(NpgsqlDataSource source)
     }
 
     // @app-spec specs/application/technical/model-registry.md § Model registry
-    private static Dictionary<string, CapturedModelPin> ReadPins(JsonElement grid, string[] conflicts)
+    internal static Dictionary<string, CapturedModelPin> ReadPins(JsonElement grid, string[] conflicts)
     {
         var result = new Dictionary<string, CapturedModelPin>();
         if (!grid.TryGetProperty("Models", out var pins) || pins.ValueKind != JsonValueKind.Object) return result;
         grid.TryGetProperty("Support", out var declarations);
-        foreach (var (name, property) in new[] { ("list-price", "ListPrice"), ("promotion-depth", "PromotionDepth") })
+        foreach (var (name, property) in new[] { ("list-price", "ListPrice"), ("promotion-depth", "PromotionDepth"),
+            ("elasticity", "Elasticity"), ("competitor-price-response", "CompetitorPriceResponse") })
         {
             if (!pins.TryGetProperty(property, out var value) || value.ValueKind != JsonValueKind.String ||
                 value.GetString() is not { Length: > 0 } version) continue;
@@ -85,7 +86,7 @@ public sealed class PublishedForecasts(NpgsqlDataSource source)
     public Task<PublishedCell> ReadCellAsync(string unit, Guid publication, ScheduledCell cell) =>
         WithHeartbeat(ct => ReadCellAsync(unit, publication, cell, ct));
 
-    private static async Task<T> WithHeartbeat<T>(Func<CancellationToken, Task<T>> operation)
+    internal static async Task<T> WithHeartbeat<T>(Func<CancellationToken, Task<T>> operation)
     {
         var context = ActivityExecutionContext.Current;
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken);

@@ -5,7 +5,8 @@ using PriceHorizon.Predict;
 namespace PriceHorizon.Materialization;
 
 // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
-public sealed record PublicationInput(ForecastGrid[] Grids, MembershipKey[]? RetiredBrands = null, ForecastGrid? UnitSnapshot = null)
+public sealed record PublicationInput(ForecastGrid[] Grids, MembershipKey[]? RetiredBrands = null, ForecastGrid? UnitSnapshot = null,
+    Dictionary<string, string>? MarketParents = null)
 {
     public static readonly IReadOnlyList<int> Horizons = Array.AsReadOnly(new[] { 1, 3, 6, 12 });
 

@@ -27,6 +27,7 @@ public sealed class IntakeSteps
             $"--Parameters:query-person-password={password}", "--DcpPublisher:RandomizePorts=false",
             "--LocalPorts:Identity=22880", "--LocalPorts:Model=22881",
             "--LocalPorts:Web=22882", "--LocalPorts:Query=22883"], deadline.Token);
+        MockInterpreter.Install(builder);
         app = await builder.BuildAsync(deadline.Token);
         await app.StartAsync(deadline.Token);
         await app.ResourceNotifications.WaitForResourceHealthyAsync("identity", deadline.Token);
