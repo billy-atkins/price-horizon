@@ -75,6 +75,17 @@ def test_kept_words_listed_out_of_step_with_the_copy_are_reported(fixtures):
         "a word the script keeps the file does not list: satisfies"]
 
 
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-feel-tables.md", "kept-words-shown-only-in-an-example")
+def test_example_cannot_supply_a_missing_declaration(fixtures):
+    text = fixtures["kept-words-shown-only-in-an-example"]
+    section_line = text.splitlines().index("#### Names") + 1
+    assert expressions.keyword_findings(text) == [
+        (section_line, "expected one declaration of Kept Word in Expressions § FEEL § Names")]
+
+
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes

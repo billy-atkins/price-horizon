@@ -2,6 +2,31 @@
   "realm": "pricehorizon",
   "enabled": true,
   "sslRequired": "none",
+  "groups": [{ "name": "local-forecast-readers" }, { "name": "local-forecast-admins" }, { "name": "local-intake-readers" }],
+  "users": [
+    {
+      "username": "local-intake-person", "firstName": "Local", "lastName": "Analyst",
+      "email": "analyst@example.invalid", "emailVerified": true, "enabled": true,
+      "groups": ["/local-intake-readers"],
+      "credentials": [{ "type": "password", "value": "${LOCAL_QUERY_PERSON_PASSWORD}", "temporary": false }]
+    },
+    {
+      "username": "local-control-admin", "firstName": "Local", "lastName": "Administrator",
+      "email": "admin@example.invalid", "emailVerified": true, "enabled": true,
+      "groups": ["/local-forecast-admins", "/local-forecast-readers"],
+      "credentials": [{ "type": "password", "value": "${LOCAL_CONTROL_ADMIN_PASSWORD}", "temporary": false }]
+    },
+    {
+      "username": "local-query-person",
+      "firstName": "Local",
+      "lastName": "Reader",
+      "email": "reader@example.invalid",
+      "emailVerified": true,
+      "enabled": true,
+      "groups": ["/local-forecast-readers"],
+      "credentials": [{ "type": "password", "value": "${LOCAL_QUERY_PERSON_PASSWORD}", "temporary": false }]
+    }
+  ],
   "clientScopes": [
     {
       "name": "inference.invoke",
@@ -13,11 +38,121 @@
   ],
   "clients": [
     {
+      "clientId": "pricehorizon-web", "protocol": "openid-connect", "publicClient": true,
+      "standardFlowEnabled": true, "directAccessGrantsEnabled": false, "serviceAccountsEnabled": false,
+      "redirectUris": ["${LOCAL_WEB_ORIGIN}/"], "webOrigins": ["${LOCAL_WEB_ORIGIN}"],
+      "attributes": { "pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "${LOCAL_WEB_ORIGIN}/" },
+      "protocolMappers": [
+        { "name": "person-subject", "protocol": "openid-connect", "protocolMapper": "oidc-sub-mapper",
+          "config": { "access.token.claim": "true", "introspection.token.claim": "true" } },
+        { "name": "audience", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+          "config": { "included.custom.audience": "pricehorizon-query-service", "access.token.claim": "true" } },
+        { "name": "groups", "protocol": "openid-connect", "protocolMapper": "oidc-group-membership-mapper",
+          "config": { "claim.name": "groups", "full.path": "false", "access.token.claim": "true" } }
+      ]
+    },
+    {
+      "clientId": "local-control-person", "protocol": "openid-connect", "enabled": true,
+      "publicClient": false, "secret": "${LOCAL_CONTROL_CLIENT_SECRET}", "serviceAccountsEnabled": false,
+      "standardFlowEnabled": true, "directAccessGrantsEnabled": true, "fullScopeAllowed": false,
+      "attributes": { "pkce.code.challenge.method": "S256" },
+      "protocolMappers": [
+        { "name": "person-subject", "protocol": "openid-connect", "protocolMapper": "oidc-sub-mapper",
+          "config": { "access.token.claim": "true", "introspection.token.claim": "true" } },
+        { "name": "control-audience", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+          "config": { "included.custom.audience": "pricehorizon-control-plane", "access.token.claim": "true", "id.token.claim": "false" } },
+        { "name": "control-groups", "protocol": "openid-connect", "protocolMapper": "oidc-group-membership-mapper",
+          "config": { "claim.name": "groups", "full.path": "false", "access.token.claim": "true" } }
+      ]
+    },
+    {
+      "clientId": "local-control-workload", "protocol": "openid-connect", "enabled": true,
+      "publicClient": false, "secret": "${LOCAL_CONTROL_WORKLOAD_SECRET}", "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false, "directAccessGrantsEnabled": false, "fullScopeAllowed": false,
+      "protocolMappers": [
+        { "name": "control-audience", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+          "config": { "included.custom.audience": "pricehorizon-control-plane", "access.token.claim": "true" } },
+        { "name": "same-group", "protocol": "openid-connect", "protocolMapper": "oidc-hardcoded-claim-mapper",
+          "config": { "claim.name": "groups", "claim.value": "local-forecast-admins", "jsonType.label": "String", "access.token.claim": "true" } }
+      ]
+    },
+    {
+      "clientId": "local-query-contract",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${LOCAL_QUERY_TEST_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "protocolMappers": [
+        { "name": "person-subject", "protocol": "openid-connect", "protocolMapper": "oidc-sub-mapper",
+          "config": { "access.token.claim": "true", "introspection.token.claim": "true" } },
+        {
+          "name": "query-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": { "included.custom.audience": "pricehorizon-query-service", "access.token.claim": "true" }
+        },
+        {
+          "name": "query-groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": { "claim.name": "groups", "full.path": "false", "access.token.claim": "true", "userinfo.token.claim": "true" }
+        }
+      ]
+    },
+    {
       "clientId": "local-model-caller",
       "protocol": "openid-connect",
       "enabled": true,
       "publicClient": false,
       "secret": "${MODEL_CALLER_SECRET}",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [],
+      "optionalClientScopes": [
+        "inference.invoke"
+      ],
+      "protocolMappers": [
+        {
+          "name": "model-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "pricehorizon-model-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "query-inference",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${QUERY_INFERENCE_SECRET}",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [],
+      "optionalClientScopes": ["inference.invoke"],
+      "protocolMappers": [{
+        "name": "model-audience", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+        "config": { "included.custom.audience": "pricehorizon-model-service", "access.token.claim": "true" }
+      }]
+    },
+    {
+      "clientId": "materialization",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${MATERIALIZATION_SECRET}",
       "serviceAccountsEnabled": true,
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": false,

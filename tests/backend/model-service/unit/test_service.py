@@ -6,6 +6,7 @@ from decimal import Decimal
 import httpx
 import jwt
 import pytest
+import simplejson
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator
@@ -47,7 +48,7 @@ def client(identity):
 # @app-spec specs/application/technical/project-structure.md § Project Structure § Contract Verification
 # @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
 def test_all_fixtures_at_http_boundary(client, identity):
-    pairs = json.loads(LOCAL_FIXTURES.read_bytes())
+    pairs = simplejson.loads(LOCAL_FIXTURES.read_bytes(), use_decimal=True)
     assert len(pairs) == 50
     headers = identity[1]()
     request_ids = set()
@@ -60,11 +61,11 @@ def test_all_fixtures_at_http_boundary(client, identity):
         }
         response = client.post(
             "/inferences",
-            content=json.dumps(body, indent=2),
+            content=simplejson.dumps(body, indent=2, use_decimal=True),
             headers={**headers, "Content-Type": "application/json"},
         )
         assert response.status_code == 200
-        assert response.json() == pair["response"]
+        assert simplejson.loads(response.content, use_decimal=True) == pair["response"]
         request_ids.add(response.headers["X-Request-ID"])
     assert len(request_ids) == 100
 

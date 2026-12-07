@@ -1,0 +1,96 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Protocols;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using Microsoft.IdentityModel.Tokens;
+using Npgsql;
+using PriceHorizon.Query;
+
+
+var builder = WebApplication.CreateBuilder(args);
+string Setting(string key) => builder.Configuration[key] ?? throw new InvalidOperationException($"Missing {key}.");
+// @app-spec specs/application/technical/stack.md § Technical Stack § Web transport
+var issuer = new Uri(Setting("QUERY_ISSUER"));
+var keys = new Uri(Setting("QUERY_JWKS_URL"));
+var local = builder.Environment.IsDevelopment() && issuer.IsLoopback &&
+    Uri.TryCreate(builder.Configuration["LOCAL_IDENTITY_ORIGIN"], UriKind.Absolute, out var origin) &&
+    Uri.Compare(keys, origin, UriComponents.SchemeAndServer, UriFormat.Unescaped, StringComparison.OrdinalIgnoreCase) == 0;
+if (!local && (issuer.Scheme != "https" || keys.Scheme != "https"))
+    throw new InvalidOperationException("Identity endpoints require HTTPS outside the local HTTP profile.");
+var keyClient = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false });
+// @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+{
+    options.MapInboundClaims = false;
+    options.ConfigurationManager = new ConfigurationManager<OpenIdConnectConfiguration>(keys.AbsoluteUri,
+        new SigningKeys(issuer.AbsoluteUri), new HttpDocumentRetriever(keyClient) { RequireHttps = !local });
+    options.TokenValidationParameters = new()
+    {
+        ValidIssuer = issuer.AbsoluteUri, ValidAudience = Setting("QUERY_AUDIENCE"),
+        ValidateIssuer = true, ValidateAudience = true, ValidateLifetime = true, ValidateIssuerSigningKey = true,
+        ValidAlgorithms = [SecurityAlgorithms.RsaSha256], ClockSkew = TimeSpan.Zero
+    };
+});
+var connection = new NpgsqlConnectionStringBuilder
+{
+    Host = Setting("DB_HOST"),
+    Port = int.Parse(Setting("DB_PORT")),
+    Database = "pricehorizon",
+    Username = "scheduled_query",
+    Password = Setting("DB_PASSWORD")
+};
+builder.Services.AddKeyedSingleton<NpgsqlDataSource>("scheduled", (_, _) => NpgsqlDataSource.Create(connection.ConnectionString));
+var intakeConnection = new NpgsqlConnectionStringBuilder(connection.ConnectionString)
+{
+    Username = "intake_query", Password = Setting("INTAKE_DB_PASSWORD")
+};
+builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(intakeConnection.ConnectionString));
+builder.Services.AddHostedService<ScheduledWorker>();
+builder.Services.AddHttpClient("inference").ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+builder.Services.AddSingleton<PriceHorizon.Predict.IModelInference>(services => new PriceHorizon.Predict.ModelClient(
+    services.GetRequiredService<IHttpClientFactory>().CreateClient("inference"),
+    new Uri(Setting("TOKEN_URL")), new Uri(Setting("INFERENCE_URL")), Setting("QUERY_INFERENCE_SECRET"),
+    local ? new Uri(Setting("LOCAL_IDENTITY_ORIGIN")) : null, local ? new Uri(Setting("LOCAL_MODEL_ORIGIN")) : null, "query-inference"));
+builder.Services.AddHttpClient<QuestionInterpreter>(client =>
+{
+    client.BaseAddress = new Uri(Setting("INTERPRETER_URL"));
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+    policy.WithOrigins(Setting("WEB_ORIGIN")).WithMethods("POST", "GET").WithHeaders("Authorization", "Content-Type")));
+var app = builder.Build();
+app.UseCors();
+app.Use(async (context, next) =>
+{
+    context.TraceIdentifier = Guid.NewGuid().ToString();
+    context.Response.Headers["X-Request-ID"] = context.TraceIdentifier;
+    context.Response.Headers.CacheControl = "no-store";
+    using var scope = app.Logger.BeginScope("Request {RequestId}", context.TraceIdentifier);
+    try { await next(); }
+    catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested) { throw; }
+    catch (Exception error) when (!context.Response.HasStarted)
+    {
+        app.Logger.LogError("Question request {RequestId} failed with {Error}", context.TraceIdentifier, error.GetType().Name);
+        await IntakeApi.Problem(context, 503, "intake-unavailable", "Question service unavailable").ExecuteAsync(context);
+    }
+    finally { app.Logger.LogInformation("HTTP request finished with status {Status}", context.Response.StatusCode); }
+});
+app.UseStatusCodePages(async status =>
+    await IntakeApi.Problem(status.HttpContext, status.HttpContext.Response.StatusCode, "request-failed", "Request failed").ExecuteAsync(status.HttpContext));
+app.UseAuthentication();
+app.MapGet("/ready", () => Results.Ok());
+app.MapGet("/question-context", IntakeApi.Context);
+app.MapPost("/questions", IntakeApi.Submit);
+app.MapGet("/openapi.json", () => Results.File(Path.Combine(app.Environment.ContentRootPath, "openapi.json"), "application/json"));
+app.Run();
+
+internal sealed class SigningKeys(string issuer) : IConfigurationRetriever<OpenIdConnectConfiguration>
+{
+    public async Task<OpenIdConnectConfiguration> GetConfigurationAsync(string address, IDocumentRetriever retriever,
+        CancellationToken cancel)
+    {
+        var config = new OpenIdConnectConfiguration { Issuer = issuer };
+        var keys = new JsonWebKeySet(await retriever.GetDocumentAsync(address, cancel));
+        foreach (var key in keys.GetSigningKeys()) config.SigningKeys.Add(key);
+        return config;
+    }
+}
