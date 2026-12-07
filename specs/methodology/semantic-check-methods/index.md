@@ -14,7 +14,7 @@
 | `ordinals-and-counts.md` | How each number and each reference to other text is judged. |
 | `markup.md` | What no script decides of how Markdown is written, and how it is read. |
 | `glossary-terms.md` | How each use of a glossary term and each abbreviation is read against the glossary. |
-| `construct-choice-and-form.md` | How a rule's form is judged, a construct or prose, and what the reader asks of each construct that no script decides, a Decision Table's hit policy read against its Why among it. |
+| `construct-choice-and-form.md` | How a reader gathers a rule’s passages to judge whether it belongs in prose or a construct, checks that script inputs have declared fields or keys, and checks each construct’s meaning against its section, reading an extension with its base. The checks include whether a Decision Table’s Why justifies a hit policy other than Unique and whether every write that could break a Constraint is covered. |
 | `placement.md` | How to check file placement and names, and trace a capability through its projects, tests and boundaries in the application's project structure. |
 | `finished-style.md` | How the prose is read for what a finished spec reads like, when a listed word or construction is a finding, and how each rule's why is read for a why owed and missing, or one given where the rule's what shows it. |
 | `agent-agnostic.md` | How the instructions are read for anything that assumes one agent. |

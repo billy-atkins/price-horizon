@@ -221,8 +221,29 @@ def test_preparing_the_assignment_collects_declared_cases(work, fixtures):
     report = root / "results/report.md"
     assert entry_script().prepare_assignment(argparse.Namespace(sub_scope=["documentation"]), root, every_path, report) == 0
     assignment = json.loads(report.with_suffix(".assignment.json").read_text(encoding="utf-8"))
-    assert assignment["scope"] == ["documentation"]
     assert assignment["cases"]["schedule"] == ["ferry-time"]
+
+
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+@pytest.mark.reads("audit-case-evidence.md", "ferry-reading-catalog")
+def test_preparing_an_assignment_records_each_selected_sub_scope_once(work, fixtures):
+    import json
+
+    root = project(work, fixtures, {"ferry-reading-catalog": "specs/methodology/semantic-check-methods/main.md"})
+    report = root / "results/report.md"
+    entry_script().prepare_assignment(argparse.Namespace(sub_scope=["documentation", "documentation"]), root, every_path, report)
+    assignment = json.loads(report.with_suffix(".assignment.json").read_text(encoding="utf-8"))
+    assert assignment["scope"] == ["documentation"]
+
+
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+@pytest.mark.reads("audit-case-evidence.md", "ferry-reading-catalog")
+def test_preparing_an_assignment_leaves_the_report_unwritten(work, fixtures):
+    root = project(work, fixtures, {"ferry-reading-catalog": "specs/methodology/semantic-check-methods/main.md"})
+    report = root / "results/report.md"
+    assert entry_script().prepare_assignment(argparse.Namespace(sub_scope=["documentation"]), root, every_path, report) == 0
     assert not report.exists()
 
 
@@ -250,3 +271,33 @@ def test_script_cases_cannot_disappear_with_the_pytest_settings(work, fixtures, 
     assert entry_script().prepare_assignment(argparse.Namespace(sub_scope=["documentation"]), root, every_path, report) == 1
     assert "cannot collect script tests without tests/spec-of-record/pytest.ini" in capsys.readouterr().out
     assert not report.with_suffix(".assignment.json").exists()
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+@pytest.mark.action("--check-report")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-eval-case")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-reading-catalog", "ferry-trial-complete", "ferry-assignment-complete")
+@pytest.mark.parametrize("report, selection, diagnostic", [
+    pytest.param("ferry-report-complete", ["documentation"], None, marks=[pytest.mark.passes, pytest.mark.reads("audit-case-evidence.md", "ferry-report-complete")]),
+    pytest.param("ferry-report-prose-only", ["documentation"], "schedule: invalid Examined", marks=[pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "ferry-report-prose-only")]),
+    pytest.param("ferry-report-reworded", ["documentation"], None, marks=[pytest.mark.passes, pytest.mark.reads("audit-case-evidence.md", "ferry-report-reworded")]),
+    pytest.param("ferry-report-conflicting-examined", ["documentation"], "schedule: repeated evidence field", marks=[pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "ferry-report-conflicting-examined")]),
+    pytest.param("ferry-report-complete", ["documentation", "documentation"], None, id="repeated-scope",
+                 marks=[pytest.mark.passes, pytest.mark.reads("audit-case-evidence.md", "ferry-report-complete")]),
+])
+def test_writer_checks_saved_audit_evidence(work, fixtures, capsys, report, selection, diagnostic):
+    entry = entry_script()
+    scope = ["documentation"]
+    root = project(work, fixtures, {"island-guide": "docs/guide.md", "ferry-eval-case": "tests/spec-of-record/evals/ferry-time.json",
+                   "ferry-reading-catalog": entry.design_documents.READING_UNITS_HOME})
+    run = root / ".ai/tmp/audit-specs/ferry.md"
+    run.parent.mkdir(parents=True)
+    revision = entry.design_documents.evidence_revision(root, scope)
+    for key, file in [(report, run), ("ferry-assignment-complete", run.with_suffix(".assignment.json")),
+                      ("ferry-trial-complete", run.with_suffix(".trial.json"))]:
+        file.write_text(fixtures[key].replace("REVISION", revision), encoding="utf-8")
+    result = entry.check_report(argparse.Namespace(sub_scope=selection), root, every_path, run)
+    output = capsys.readouterr().out
+    assert result == int(diagnostic is not None), output
+    if diagnostic:
+        assert diagnostic in output

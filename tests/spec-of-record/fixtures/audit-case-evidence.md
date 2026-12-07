@@ -36,6 +36,117 @@
       ```
       ````
 
+  - **Fixture:** ferry-report-conflicting-examined \
+    **Holds:** a saved schedule judgment declaring both empty and complete examined lists \
+    **Snippet:**
+
+      ````markdown
+      # Ferry audit
+
+      ## Check Inventory
+
+      ```json
+      {"scope": ["documentation"], "revision": "REVISION", "judgments": {"schedule": ["ferry", "guide", "compare schedules"], "Scope membership": ["docs/guide.md"]}}
+      ```
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** workflow scope \
+          **Required Evidence:** ["docs/guide.md"] \
+          **Examined:** ["docs/guide.md"] \
+          **Result:** satisfied \
+          **Basis:** The selected guide is present.
+
+        - **Judgment:** schedule \
+          **Required By:** documentation reading \
+          **Required Evidence:** ["ferry","guide","compare schedules"] \
+          **Examined:** [] \
+          **Examined:** ["ferry","guide","compare schedules"] \
+          **Result:** satisfied \
+          **Basis:** Both timetables give the same crossing time.
+
+      ## Case Results
+
+      ```json
+      {"revision": "REVISION", "cases": {"ferry-time": {"status": "passed", "evidence": "ferry.trial.json"}}}
+      ```
+      ````
+
+  - **Fixture:** ferry-report-reworded \
+    **Holds:** a complete schedule evidence record whose explanation names the compared units \
+    **Snippet:**
+
+      ````markdown
+      # Ferry audit
+
+      ## Check Inventory
+
+      ```json
+      {"scope": ["documentation"], "revision": "REVISION", "judgments": {"schedule": ["ferry", "guide", "compare schedules"], "Scope membership": ["docs/guide.md"]}}
+      ```
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** workflow scope \
+          **Required Evidence:** ["docs/guide.md"] \
+          **Examined:** ["docs/guide.md"] \
+          **Result:** satisfied \
+          **Basis:** The selected guide is present.
+
+        - **Judgment:** schedule \
+          **Required By:** documentation reading \
+          **Required Evidence:** ["ferry","guide","compare schedules"] \
+          **Examined:** ["ferry","guide","compare schedules"] \
+          **Result:** satisfied \
+          **Basis:** I compared ferry and guide under compare schedules and found the same crossing time.
+
+      ## Case Results
+
+      ```json
+      {"revision": "REVISION", "cases": {"ferry-time": {"status": "passed", "evidence": "ferry.trial.json"}}}
+      ```
+      ````
+
+  - **Fixture:** ferry-report-prose-only \
+    **Holds:** a schedule judgment with its assigned identifiers in Basis and its required Examined field absent \
+    **Snippet:**
+
+      ````markdown
+      # Ferry audit
+
+      ## Check Inventory
+
+      ```json
+      {"scope": ["documentation"], "revision": "REVISION", "judgments": {"schedule": ["ferry", "guide", "compare schedules"], "Scope membership": ["docs/guide.md"]}}
+      ```
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** workflow scope \
+          **Required Evidence:** ["docs/guide.md"] \
+          **Examined:** ["docs/guide.md"] \
+          **Result:** satisfied \
+          **Basis:** The selected guide is present.
+
+        - **Judgment:** schedule \
+          **Required By:** documentation reading \
+          **Required Evidence:** ["ferry","guide","compare schedules"] \
+          **Result:** satisfied \
+          **Basis:** I compared ferry and guide under compare schedules and found the same crossing time.
+
+      ## Case Results
+
+      ```json
+      {"revision": "REVISION", "cases": {"ferry-time": {"status": "passed", "evidence": "ferry.trial.json"}}}
+      ```
+      ````
+
   - **Fixture:** ferry-assignment-complete \
     **Holds:** an assignment with the documentation scope, the schedule comparison and the ferry case \
     **Snippet:**

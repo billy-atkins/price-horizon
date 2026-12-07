@@ -25,6 +25,19 @@ The evidence record lists unit identifiers in Required Evidence and Examined as 
 | Result | no | yes | | "satisfied", "finding", "open" | the disposition of the required judgment |
 | Basis | no | yes | | text | the evidence supporting the judgment, or what still needs examination or decision |
 
+### Script Checks
+
+**Records:**
+  - **Name:** audit-report-matches-assignment \
+    **Tests:** the saved audit report supplies the required evidence for its independent assignment at the selected scope and revision, including the declared Examined identifiers for each judgment \
+    **Reads:**
+      - `spec-of-record`
+      - `fixture-files`
+      - `working-files`
+
+    **Carried Out By:**
+      - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--check-report`
+
 ### Check Inventory
 
 The report’s `## Check Inventory` holds a fenced JSON object. Encode the field names in lowercase.
