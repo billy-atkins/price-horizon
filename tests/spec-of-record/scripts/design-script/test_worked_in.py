@@ -1,6 +1,9 @@
 """The project a design is worked in: its last commit, the files it holds changed, the audits its design owes, what
 a Refactor and Refine cycle changed in it, its citations' links and its constructs, each action called in a project
 of fixtures, under version control where the action reads its last commit."""
+from pathlib import Path
+import runpy
+
 import pytest
 
 from design_script_set import DESIGN, NAME, acted, committed, design_documents as dd, git, held, project
@@ -197,6 +200,43 @@ def test_audit_reconciles_the_report_against_its_inventory(fixtures, work, monke
         guide.write_text(fixtures["heron-spec"], encoding="utf-8")
     assert acted(monkeypatch, root, dd.check_audits, DESIGN) == (0 if case in ("complete", "complete-cr", "failed-reported") else 1)
     assert expected in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-audit-run")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-coverage-triage", "ferry-eval-case")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-reading-catalog", "ferry-assignment-complete", "ferry-trial-complete")
+@pytest.mark.parametrize("report, diagnostic", [
+    pytest.param("ferry-report-complete", None, marks=[pytest.mark.passes, pytest.mark.reads("audit-case-evidence.md", "ferry-report-complete")]),
+    pytest.param("ferry-report-reworded", None, marks=[pytest.mark.passes, pytest.mark.reads("audit-case-evidence.md", "ferry-report-reworded")]),
+    pytest.param("ferry-report-prose-only", "schedule: invalid Examined", marks=[pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "ferry-report-prose-only")]),
+    pytest.param("ferry-report-conflicting-examined", "schedule: repeated evidence field", marks=[pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "ferry-report-conflicting-examined")]),
+])
+def test_audit_acceptance_rereads_the_writers_saved_evidence(fixtures, work, monkeypatch, capsys, report, diagnostic):
+    status = int(diagnostic is not None)
+    root = project(work, fixtures, {**GUIDE, "ferry-design-applying-its-audit-run": DESIGN,
+                   "ferry-reading-catalog": dd.READING_UNITS_HOME,
+                   "ferry-coverage-triage": ".ai/tmp/design-specs/" + NAME + "/reports/audit-specs/1.md",
+                   "ferry-eval-case": "tests/spec-of-record/evals/ferry-time.json"})
+    run = root / ".ai/tmp/audit-specs/ferry.md"
+    run.parent.mkdir(parents=True)
+    assignment = run.with_suffix(".assignment.json")
+    revision = dd.evidence_revision(root, ["documentation"])
+    for key, file in [(report, run), ("ferry-assignment-complete", assignment),
+                      ("ferry-trial-complete", run.with_suffix(".trial.json"))]:
+        file.write_text(fixtures[key].replace("REVISION", revision), encoding="utf-8")
+    before = run.read_bytes(), assignment.read_bytes()
+    entry = Path(dd.__file__).resolve().parents[1] / "audit-specs/scripts/audit-specs.py"
+    writer = runpy.run_path(str(entry))["main"]
+    writer(["audit-specs.py", "--root", str(root), "--sub-scope", "documentation", "--check-report", str(run)])
+    capsys.readouterr()
+    assert acted(monkeypatch, root, dd.check_audits, DESIGN) == status
+    acceptance_output = capsys.readouterr().out
+    if diagnostic:
+        assert diagnostic in acceptance_output
+    assert (run.read_bytes(), assignment.read_bytes()) == before
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]

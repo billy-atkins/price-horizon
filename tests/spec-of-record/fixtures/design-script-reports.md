@@ -48,6 +48,55 @@
         - none
       ```
 
+  - **Fixture:** code-ferry-research-report \
+    **Holds:** the assessment of the source file named in the code design's step \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** code-design \
+      **Entry:** handed-off-judgment-1
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `src/ferry.py`
+
+      ## Searches
+
+      **Records:**
+        - **Search:** ferry-times-by-meaning \
+          **For:** every place saying when the ferry runs \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Kind:** meaning \
+          **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
+          **Ranking Part:** 1 to 20 \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - `src/ferry.py`
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `src/ferry.py` \
+          **Impact:**
+            - changes
+
+          **Reason:** The ferry module supplies the time of the first crossing. \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+      ```
+
   - **Fixture:** ferry-self-review-structural-stop \
     **Holds:** a self-review that stops at the structure before approval \
     **Snippet:**

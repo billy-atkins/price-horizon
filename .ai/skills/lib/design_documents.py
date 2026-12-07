@@ -5620,7 +5620,12 @@ def evidence_gaps(root, text, scope, obligations=None, no_units=(), assignment=N
             gaps.extend(key + ": inventory missing " + unit for unit in sorted(missing))
     returned = {}
     for row in records(section(text, "Check Evidence Records")) or []:
-        fields = dict(row)
+        try:
+            fields = unique_evidence_fields(row)
+        except ValueError:
+            key = dict(row).get("Judgment", "")
+            gaps.append(key + ": repeated evidence field")
+            continue
         key = fields.get("Judgment", "")
         if key in returned:
             gaps.append("conflicting or repeated judgment: " + key)
@@ -6050,9 +6055,19 @@ def audit_run(root, design, kind, number):
     return (run, []) if run.is_file() else (None, ["missing audit run " + runs[0]])
 
 
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+def audit_report_gaps(root, run, scope):
+    """Read the saved run and compare it with the assignment for the selected audit scope."""
+    try:
+        evidence = read(run)
+    except (OSError, UnicodeError) as error:
+        return [f"cannot read audit report {run}: {error}"]
+    return assigned_evidence(root, run, evidence, sorted(set(scope)), audit=True)
+
+
 def audit_run_gaps(root, design, kind, number, scope):
     run, problems = audit_run(root, design, kind, number)
-    return problems or assigned_evidence(root, run, read(run), scope, audit=True)
+    return problems or audit_report_gaps(root, run, scope)
 
 
 def run_scope_left_out(root, design, number, required):

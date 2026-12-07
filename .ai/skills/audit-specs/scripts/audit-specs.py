@@ -103,9 +103,20 @@ def prepare_assignment(args, root, keep, report):
     return design_documents.prepare_audit_assignment(root, args.sub_scope or run_sub_scopes(), report)
 
 
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+def check_report(args, root, keep, report):
+    """Report gaps in the writer's saved evidence before handoff."""
+    problems = design_documents.audit_report_gaps(root, Path(report).resolve(), args.sub_scope or run_sub_scopes())
+    for problem in problems:
+        print(problem)
+    return int(bool(problems))
+
+
 FLAGS = (
     ("--prepare-assignment", "REPORT", prepare_assignment,
      "write the independent assignment beside REPORT for the selected sub-scopes"),
+    ("--check-report", "REPORT", check_report,
+     "compare the saved audit report with its independent assignment for the selected sub-scopes"),
     ("--check-scope", None, check_scope,
      "check the files Spec of Record governs against every rule the files alone decide, each finding named for "
      "the rule it breaks; exits 1 on any finding"),
@@ -124,7 +135,7 @@ def main(argv):
         pass
     parser = argparse.ArgumentParser(prog="audit-specs.py", description=__doc__.split("\n\n")[0], allow_abbrev=False)
     for flag, metavar, _, help_text in FLAGS:
-        if flag == "--prepare-assignment":
+        if metavar == "REPORT":
             parser.add_argument(flag, metavar=metavar, help=help_text)
         elif metavar:
             parser.add_argument(flag, nargs="+", metavar=metavar, help=help_text)

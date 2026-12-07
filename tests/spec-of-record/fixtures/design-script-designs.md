@@ -8395,6 +8395,134 @@
       Nothing the research found is left out.
       ````
 
+  - **Fixture:** code-design-with-researched-ferry-draft \
+    **Holds:** a researched code design whose draft refers to the ferry heading in the guide \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** code-design \
+      **Version:** 1.0.1 \
+      **Status:** approved \
+      **Source:** "The guide never says when the ferry runs." \
+      **Scope:** code \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `src/ferry.py` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/implement-specs/code-design/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `src/ferry.py` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `src/ferry.py` \
+              **Snippet:**
+
+                ```python
+                # @app-spec docs/guide.md § The Ferry
+                def first_crossing():
+                    return "07:00"
+                ```
+
+          **Objectives:**
+            - **Name:** ferry-times-stated-done \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The code gives the time of the first crossing.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** handed-off-judgment-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.0 \
+          **Model:** a model \
+          **Effort:** medium \
+          **Design Flaws:** 0 \
+          **Implementation Flaws:** 0 \
+          **Nits:** 0 \
+          **Dropped:** 0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Design Version:** 1.0.1
+
+        - **Entry:** plan-approval-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Design Version:** 1.0.1 \
+          **Approval:** approved
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
   - **Fixture:** code-design-drafting-an-annotation-citing-no-section \
     **Holds:** the design code-design as code-design-drafted holds it, its one step carrying a Draft of `src/ferry.py` whose annotation cites `docs/guide.md § The Harbour`, which the guide does not hold \
     **Snippet:**

@@ -804,3 +804,31 @@ def test_form_reports_a_draft_of_codes_annotation_citing_no_section(fixtures, wo
     out = capsys.readouterr().out
     assert "design plan step ferry-times-stated's Draft, line 74: names no section that exists: docs/guide.md § The Harbour" in out
     assert "1 problem" in out
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.reads("design-script-designs.md", "code-design-with-researched-ferry-draft")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "code-ferry-research-report")
+@pytest.mark.parametrize("guide, status", [
+    pytest.param("island-guide", 0, marks=pytest.mark.passes),
+    pytest.param("guide-ferry-retitled-beside-a-harbor", 1, marks=[pytest.mark.reports,
+                 pytest.mark.reads("design-script-pages-changed.md", "guide-ferry-retitled-beside-a-harbor")]),
+])
+@pytest.mark.parametrize("action", [
+    pytest.param(dd.check_design_form, id="writer", marks=pytest.mark.action("--check-design-form")),
+    pytest.param(dd.check_design, id="validation", marks=pytest.mark.action("--check-design")),
+])
+def test_action_checks_the_saved_code_draft(fixtures, work, monkeypatch, capsys, guide, status, action):
+    root = project(work, fixtures, {"island-guide": "docs/guide.md", "code-design-with-researched-ferry-draft": CODE_DESIGN,
+                   "code-ferry-research-report": ".ai/tmp/implement-specs/code-design/reports/handed-off-judgment/1.md"})
+    assert acted(monkeypatch, root, dd.stamp_validation, CODE_DESIGN) == 0, capsys.readouterr().out
+    (root / "docs/guide.md").write_text(fixtures[guide], encoding="utf-8")
+    result = acted(monkeypatch, root, action, CODE_DESIGN)
+    output = capsys.readouterr().out
+    assert result == status, output
+    if status:
+        assert "design plan step ferry-times-stated's Draft," in output
+        assert any("Draft," in line and "names no section that exists: docs/guide.md § The Ferry" in line
+                   for line in output.splitlines())
+    else:
+        assert "0 problems" in output
