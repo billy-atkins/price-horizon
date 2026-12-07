@@ -12,6 +12,6 @@
 | `trust-and-explainability/` | The guarantees this answer engine makes, and what an answer shows when a stage cannot complete. See `trust-and-explainability/index.md`. |
 | `accuracy-governance.md` | How forecast accuracy is tracked against what actually happened, and reviewed in bulk by both a Platform admin and a Control plane admin |
 | `tenant-administration/` | The client's own self-service configuration, review, and record-visibility surface. See `tenant-administration/index.md`. |
-| `identity-and-access/` | How using and administering are kept apart, how access federates to the customer's own identity provider, and how an Identity admin grants it. See `identity-and-access/index.md`. |
+| `identity-and-access/` | How PriceHorizon keeps using and administering apart, uses customer sign-in and claim mappings to govern access, and decides who can reopen a saved answer. See `identity-and-access/index.md`. |
 | `platform-and-compliance-operations/` | Deployment, versioning, and onboarding verification. See `platform-and-compliance-operations/index.md`. |
 | `logging-and-traceability.md` | The different records PriceHorizon keeps about itself (audit log, application log, and answer lineage), what each answers and for whom, and why they are kept apart |

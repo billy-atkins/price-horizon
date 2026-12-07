@@ -15,7 +15,7 @@
 | `model-registry.md` | The versioned models and weighting rubrics, the lead times forecast models support, how simulation intervals are calibrated, what each language-model call sends, which calls a client may route to a frontier provider, how their versions are recorded, and the registry's open questions |
 | `secrets-management.md` | The credential vault: where break-glass and every other credential live, what the vault provides for them, the scoped credential each service draws from it, and the adapter PriceHorizon reaches it through |
 | `glossary-and-grounding.md` | The governed business glossary and the effective-price definition it grounds |
-| `identity-and-access.md` | Federated business unit access, Acme AI support access, and writer identity for people, workloads and installation automation |
+| `identity-and-access.md` | Federated business unit access, authorization to reopen a retained answer, writer identity for people, workloads and installation automation, and client control of Acme AI support access |
 | `predict-computation.md` | The shared signal routing, forecasting, triangulation, driver attribution, and confidence mechanism the query and materialization services both invoke |
 | `guarantees-mechanics.md` | How each product guarantee is built |
 | `evaluation-and-monitoring.md` | The golden-question harness that checks the design's own declared rules |

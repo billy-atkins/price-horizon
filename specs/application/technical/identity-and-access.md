@@ -6,6 +6,10 @@ Intent parsing, described in [`specs/application/technical/query-service/intent-
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Layer Composition`](/specs/application/technical/architecture.md#layer-composition) and [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Trust Boundaries`](/specs/application/technical/architecture.md#trust-boundaries) render this.
 
+### Reopening a retained answer
+
+Resolve the requested delivery to its original `question_asked` audit entry ([`specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry`](/specs/application/technical/data-model.md#audit-log-entry)). Compare the authenticated person's issuer and subject under [`§ Writer identity`](#writer-identity) with the actor on that entry. Evaluate the caller's current Query grant for the business unit recorded on the same entry. Apply [`specs/application/product/identity-and-access/retained-answer-access.md § Retained Answer Access`](/specs/application/product/identity-and-access/retained-answer-access.md#retained-answer-access) to those results before returning the saved question or answer.
+
 ## Writer identity
 
 Take both values from the trusted context for the write. Configure the identity namespaces accepted by an installation so that a pair identifies at most one writer across its access paths.
