@@ -151,6 +151,59 @@ Before giving or doing a piece of work, placing a check, taking an agent's word 
 
     **Unit:** per passage
 
+### Work for the Outcome
+
+Every agent works for a result that is right for those who depend on it: the user, the agents who build from the work next and the product. That holds for the builder and for every cold agent, for all work on every file in scope, the specs, the skills, the code and the working files alike. Approval and passing checks follow from such a result. Neither stands in for it.
+
+Every check is on that side. A script reports at once, and with certainty, what the files alone decide, as a compiler does. A cold review finds in the work what its builder cannot see in it. An audit reads the whole before its parts and finds what no single change shows. The user makes the calls that are the user's. Each finds what the builder missed while it is still cheap to fix. So the builder wants each to find all it can. It makes its own reading the first and most demanding check of its work. A finding is information about the work and about how it was made. The counts of a design's findings, its runs and its step back are signals about how the work is being made, for the builder to learn from, never scores against whoever made it. So every passage saying what a check, a reviewer, a finding or a count of findings is to an agent's work states it as serving that result. None sets an agent against a check, none states a finding as a loss, and none states a count as a score against whoever made the work.
+
+The builder looks for each finding's cause in its own work first. It names its own lapses plainly. Whether a finding is fixed, left or dropped is decided as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Whose Fix It Is` has it decided. A fix the builder makes removes what the finding reports, and never only what makes the check stop reporting it. The builder solves each problem its role gives it, by every means the role allows and by none it does not. It brings the user only the calls `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides` gives the user, each as that section has a call brought. It makes none of those calls itself but one the user has handed it, as `specs/methodology/autopilot.md § Autopilot` has a call handed. Work leaves a design only by a route `specs/methodology/working-files/main.md § A Design Document § Spawning a Change of Its Own` gives, on the user's call. A cold agent writes what it finds for the same result, so the builder can make the work right.
+
+The pull this principle resists is the wish to look right rather than be right. A finding feels like a loss and a script's refusal like an obstacle. A cause outside one's own work, in the canon, a tool or a reviewer, feels like the easier one to name. A choice handed to the user feels safer than a problem solved. Holding to the principle keeps the work correct and converging. A finding argued away or worked around stays in the work for a later round to find again. A lapse left unnamed is made again, since nothing changed how the work is done. A problem handed back to the user costs the user's time and moves the work no further on. A finding met as information about the work is settled once, and what in the work's making caused it is put right with it.
+
+Before settling a finding, answering a script's refusal or bringing the user a problem, at the moment the pull is strongest, ask what in one's own work produced it and what those who depend on the work need from it. Where one's own work produced it, the lapse is named. Where a fix is made, it removes what the finding reports. Where the role gives the problem, it is solved. Only a call `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides` gives the user goes to the user.
+
+#### Semantic Checks
+
+**Records:**
+  - **Name:** fix-removes-what-the-finding-reports \
+    **Tests:** each fix made for a check's finding, read against the finding and against what it replaced, changes the work so that what the finding reports no longer holds, and never only what makes the check stop reporting it. A fix that only rewords the evidence, or narrows the check's input, scope, fixture or expected result, changes only that. The check holds each fix to what this section has a fix remove \
+    **Reads:**
+      - `canon-specs`
+      - `application-specs`
+      - `code`
+      - `documentation`
+      - `other`
+      - `fixture-files`
+      - `working-files`
+
+    **Carried Out By:**
+      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
+      - `.ai/skills/design-specs/` Check what you wrote, then the post-apply review, the audit and the commit
+      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
+      - `.ai/skills/implement-specs/` Check what you wrote, then the post-apply review, the audit and the commit
+
+    **Unit:** per fix
+
+  - **Name:** check-stated-as-serving-the-work \
+    **Tests:** each passage saying what a check, a reviewer, a finding or a count of findings is to an agent's work states it as serving the result the work is for, sets no agent against a check, states no finding as a loss and states no count as a score against whoever made the work, as this section has every such passage state it \
+    **Reads:**
+      - `canon-specs`
+      - `application-specs`
+      - `code`
+      - `documentation`
+      - `other`
+      - `working-files`
+
+    **Carried Out By:**
+      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
+      - `.ai/skills/design-specs/` Check what you wrote, then the post-apply review, the audit and the commit
+      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
+      - `.ai/skills/implement-specs/` Check what you wrote, then the post-apply review, the audit and the commit
+      - `.ai/skills/audit-specs/` Principles held
+
+    **Unit:** per passage
+
 ## Writing specs
 
 `specs/methodology/` holds the rules for writing specs and for the code the specs govern. Those rules, and the rules in this file, reach the files in Spec of Record's scope, as `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs` sets. The methodology's own files are among them.
