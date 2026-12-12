@@ -21,5 +21,6 @@
 | `skill-form.md` | How each skill is read for its form, how a section's checks cover its rules, and how each check's area and citations are judged. How a script test is read against its credited behavior, a fixture against its Holds and the tests whose `reads` markers name it, and a fixture file's index description against its contents. |
 | `diagram-currency.md` | How a diagram is read against its sources and its host file, from its source and from its render. |
 | `principles-held.md` | How the files are read against the constitutional principles. |
+| `feedback-received.md` | How the canon is read for each place where feedback reaches the builder, against the section on receiving feedback. |
 | `code-against-its-specs.md` | How the application's code is read against the specs it cites. |
 | `technical-overview-against-the-code.md` | How the technical overview's account of the code is read against the code. |

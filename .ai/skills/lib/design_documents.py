@@ -5693,6 +5693,9 @@ def independent_readings(root, scope):
             changed = work_changes(root, commit)[0] if commit else None
             obligations[method] = search.rule_comparison_units(root, {
                 path for path in sources if path.endswith(".md") and not path.startswith(TEST_FOLDER + "/")}, changed)
+        elif method == "Feedback received":
+            obligations[method] = {p for p in sources if p.endswith(".md") and not p.startswith(TEST_FOLDER + "/")
+                                   and (p.startswith(("specs/methodology/", ".ai/skills/")) or p == "specs/AGENTS.md")}
         elif method in ("Construct choice and form", "Principles held", "Finished style"):
             obligations[method] = {p for p in sources if p.endswith(".md") and not p.startswith(TEST_FOLDER + "/")
                                    and (method != "Construct choice and form" or not p.endswith("-template.md"))}

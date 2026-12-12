@@ -37,8 +37,22 @@ A run follows this Workflow's steps, and each audit follows the ones it needs.
 **Make each reading as the methodology has it made.** Apply the common reading rules in `specs/methodology/semantic-check-methods/main.md § Semantic Check Methods`. Read the material selected for each audit as `specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Specification Reading Checks` directs. Take each unit as `specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Reading Units` defines it.
 
 Apply the cited methods to the selected units.
-
-`specs/methodology/semantic-check-methods/directory-summary-currency.md § Directory Summary Currency`, `specs/methodology/semantic-check-methods/counterpart-currency.md § Counterpart Currency`, `specs/methodology/semantic-check-methods/scenario-coverage.md § Scenario Coverage`, `specs/methodology/semantic-check-methods/where-a-rule-lives.md § Where a Rule Lives`, `specs/methodology/semantic-check-methods/whether-the-home-holds-the-fact.md § Whether the Home Holds the Fact`, `specs/methodology/semantic-check-methods/ordinals-and-counts.md § Ordinals and Counts`, `specs/methodology/semantic-check-methods/markup.md § Markup`, `specs/methodology/semantic-check-methods/glossary-terms.md § Glossary Terms`, `specs/methodology/semantic-check-methods/construct-choice-and-form.md § Construct Choice and Form`, `specs/methodology/semantic-check-methods/placement.md § Placement`, `specs/methodology/semantic-check-methods/finished-style.md § Finished Style`, `specs/methodology/semantic-check-methods/agent-agnostic.md § Agent Agnostic`, `specs/methodology/semantic-check-methods/skill-form.md § Skill Form`, `specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency`, `specs/methodology/semantic-check-methods/principles-held.md § Principles Held`.
+- `specs/methodology/semantic-check-methods/directory-summary-currency.md § Directory Summary Currency`
+- `specs/methodology/semantic-check-methods/counterpart-currency.md § Counterpart Currency`
+- `specs/methodology/semantic-check-methods/scenario-coverage.md § Scenario Coverage`
+- `specs/methodology/semantic-check-methods/where-a-rule-lives.md § Where a Rule Lives`
+- `specs/methodology/semantic-check-methods/whether-the-home-holds-the-fact.md § Whether the Home Holds the Fact`
+- `specs/methodology/semantic-check-methods/ordinals-and-counts.md § Ordinals and Counts`
+- `specs/methodology/semantic-check-methods/markup.md § Markup`
+- `specs/methodology/semantic-check-methods/glossary-terms.md § Glossary Terms`
+- `specs/methodology/semantic-check-methods/construct-choice-and-form.md § Construct Choice and Form`
+- `specs/methodology/semantic-check-methods/placement.md § Placement`
+- `specs/methodology/semantic-check-methods/finished-style.md § Finished Style`
+- `specs/methodology/semantic-check-methods/agent-agnostic.md § Agent Agnostic`
+- `specs/methodology/semantic-check-methods/skill-form.md § Skill Form`
+- `specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency`
+- `specs/methodology/semantic-check-methods/principles-held.md § Principles Held`
+- `specs/methodology/semantic-check-methods/feedback-received.md § Feedback Received`
 
 **Reconcile the evidence.** Apply `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage § Audit Coverage Reconciliation` to the cases and readings for this revision when reporting coverage.
 
@@ -48,7 +62,7 @@ Use `specs/methodology/semantic-check-methods/main.md § Semantic Check Methods 
 
 ## The report
 
-A run states the unit it covered and gives a verdict on it: current, current with named fixes, or drifted. A run in a design's apply reports its findings as any run does, and the builder triages them against the design's changes, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit` has an audit read. Each finding is a row, in the shape this section gives for its kind of defect.
+A run states the unit it covered and gives a verdict on it: current, current with named fixes, or drifted. A run in a design's apply reports its findings as any run does. The builder takes them in, and the run's review observations with them, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. It triages the findings against the design's changes, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit` has an audit read. Each finding is a row, in the shape this section gives for its kind of defect.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Defect

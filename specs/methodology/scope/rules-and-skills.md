@@ -75,6 +75,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/methodology/semantic-check-methods/skill-form.md § Skill Form`](/specs/methodology/semantic-check-methods/skill-form.md#skill-form)
       - [`specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency`](/specs/methodology/semantic-check-methods/diagram-currency.md#diagram-currency)
       - [`specs/methodology/semantic-check-methods/principles-held.md § Principles Held`](/specs/methodology/semantic-check-methods/principles-held.md#principles-held)
+      - [`specs/methodology/semantic-check-methods/feedback-received.md § Feedback Received`](/specs/methodology/semantic-check-methods/feedback-received.md#feedback-received)
       - [`specs/methodology/semantic-check-methods/code-against-its-specs.md § The Code Against Its Specs`](/specs/methodology/semantic-check-methods/code-against-its-specs.md#the-code-against-its-specs)
       - [`specs/methodology/semantic-check-methods/technical-overview-against-the-code.md § The Technical Overview Against the Code`](/specs/methodology/semantic-check-methods/technical-overview-against-the-code.md#the-technical-overview-against-the-code)
 
@@ -1508,4 +1509,33 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/code.md § Changing Code`](/specs/methodology/code.md#changing-code) \
     **Leaves:** nothing in the files \
     **Caught By:**
+      - the user
+
+  - **Failure:** feedback decided before it is taken in \
+    **Sections:**
+      - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
+
+    **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) \
+    **Leaves:** a settling naming a cause outside the builder's own work where the work shows one within it \
+    **Caught By:**
+      - the user
+
+  - **Failure:** a refusal or a failing test got round \
+    **Sections:**
+      - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
+
+    **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) \
+    **Leaves:** a change that stops a script's refusal or a test's failure and leaves what it reported standing: the check's input, scope, fixture or expected result narrowed, or the reported text reworded \
+    **Caught By:**
+      - [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: fix-removes-what-the-finding-reports]`](/specs/AGENTS.md#semantic-checks-3)
+      - the user
+
+  - **Failure:** the user's words narrowed \
+    **Sections:**
+      - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
+
+    **Rule:** [`specs/methodology/working-files/main.md § A Design Document`](/specs/methodology/working-files/main.md#a-design-document) \
+    **Leaves:** a Problem or a frame's Scope holding less than the words its design's Source and its steers quote ask for, a list of the builder's standing where the user said all, every or everywhere \
+    **Caught By:**
+      - [`specs/methodology/working-files/main.md § A Design Document § Semantic Checks [Name: problem-holds-what-the-user-asked]`](/specs/methodology/working-files/main.md#semantic-checks)
       - the user
