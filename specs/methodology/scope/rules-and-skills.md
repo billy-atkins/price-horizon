@@ -794,10 +794,10 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame) \
-    **Leaves:** Assessed Areas missing a passage stating part of a rule the change states or a use of a term it defines or redefines \
+    **Leaves:** Assessed Areas missing a passage, within the sweep's bound, stating part of a rule the change states or a use of a term it defines or redefines \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-every-operative-file]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]`](/specs/methodology/working-files/main.md#script-checks-1)
 
   - **Failure:** a working file changed by a design's step \
     **Sections:**
@@ -1095,7 +1095,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/methodology/working-files/main.md § A Design Document`](/specs/methodology/working-files/main.md#a-design-document)
 
     **Rule:** [`specs/methodology/working-files/main.md § A Design Document`](/specs/methodology/working-files/main.md#a-design-document) \
-    **Leaves:** an Out of Scope naming another working file, or a canon design's Impact on the Application Specs holding no item and not saying how its research was done \
+    **Leaves:** an Out of Scope naming another working file, or a canon design's Impact on the Application Specs holding less beside its items than [`specs/methodology/working-files/main.md § A Design Document § A Change Needing Both Kinds`](/specs/methodology/working-files/main.md#a-change-needing-both-kinds) has it hold \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the builder's self-review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)

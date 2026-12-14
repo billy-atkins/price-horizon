@@ -216,9 +216,19 @@ CHANGES = "Changes"
 # @canon-spec specs/methodology/working-files/main.md § Steering Decision § A Steer's Type
 # the old names of a steer's types, each read as the type it was renamed
 OLD_STEER_TYPES = {"selection": "agreement", "perspective": "directive"}
+# @canon-spec specs/methodology/working-files/main.md § Steering Decision
+# the values of Changes naming the goals or a part of the frame, a steer changing one of them material
 MATERIAL = ("the goals", "the Scope", "the Assessed Areas", "the Approach", "the Frame Outcomes")
+# @canon-spec specs/methodology/working-files/main.md § Steering Decision
 # the value of Changes for a steer approving an item of the design's Out of Scope as it is written
 OUT_OF_SCOPE_ITEM = "Out of Scope item"
+# @canon-spec specs/methodology/working-files/main.md § Steering Decision
+# the value of Changes for a steer recording the user's choice to research the application in a canon design, held
+# beside the Assessed Areas and ranked with that part, so material() reads its set as changing the frame
+APPLICATION_RESEARCH = "application research"
+# @canon-spec specs/methodology/working-files/main.md § Steering Decision
+# the part of the frame beside which that value is held
+ASSESSED_AREAS = "the Assessed Areas"
 
 
 def steer_changes(text):
@@ -885,11 +895,13 @@ def frame_parts(text):
     return {title: body.strip() for title, body in level_three(section(text, "The Design Frame") or "")}
 
 
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
 # @canon-spec specs/methodology/working-files/main.md § Steering Decision
 def check_steers(body, logged=()):
     """-> problems with a Steering Decisions section: a Records field, and each record its type's fields in order,
     those it requires always present, Changes present where a `steer` entry names the record, by logged, and absent
-    where none does, each field giving values holding one of them, no two sharing a Name."""
+    where none does, each field giving values holding one of them, a Changes holding `application research` holding
+    `the Assessed Areas` beside it, no two sharing a Name."""
     items = records_read(body)
     if items is None:
         return ["Steering Decisions has no Records field"]
@@ -915,6 +927,10 @@ def check_steers(body, logged=()):
                     continue
                 if given.get(k) and item not in given[k]:
                     problems.append("steering decision %s has a %s that is not one of %s: %s" % (name, k, ", ".join(given[k]), item))
+        parts = changes_parts(values.get(CHANGES))
+        # the mark of the user's choice to research the application is held only beside the part its research changes
+        if APPLICATION_RESEARCH in parts and ASSESSED_AREAS not in parts:
+            problems.append("steering decision %s has a %s holding `%s` without `%s`" % (name, CHANGES, APPLICATION_RESEARCH, ASSESSED_AREAS))
         if name in seen:
             problems.append("two steering decisions share the Name " + name)
         seen.add(name)
@@ -1737,6 +1753,9 @@ def check_form(design):
     body = section(text, "Steering Decisions")
     logged = [n for e in entries if e[0] == "steer" for n in set_names(e)]
     problems += check_steers(body, logged) if body is not None else []
+    # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+    # a canon design's choice to research the application cited by its Impact, and no other steer cited there
+    problems += application_research_chosen(text)[1]
     problems += ["a steer entry names a Steering Decision the design does not hold: " + s
                  for s in sorted(set(logged) - set(steer_changes(text)))]
     # @canon-spec specs/methodology/working-files/main.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
@@ -3129,7 +3148,7 @@ def design_problems(design):
     name, fields, _, text = read_design(design)
     found = check_form(design)[1] + steer_table_problems()
     found += [(name, p) for p in lineage_problems(design, text)]
-    # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-every-operative-file]
+    # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
     # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: research-covers-its-matches]
     # over the research reports the validation review reads, of a design not yet approved alone: once the plan is
     # approved the frame is frozen and the files come to hold the apply's writing, so research taken in from then on
@@ -7493,14 +7512,65 @@ def union_coverage_problems(root, design, design_text, entries, ctx=None, among=
     return out
 
 
-GOALS_SEARCHED_RULE = WF + " § A Check's Report § Script Checks [Name: goals-searched-over-every-operative-file]"
-# the kinds of search a goal is named by over every operative file, each with how it is told: by terms, which gives
+GOALS_SEARCHED_RULE = WF + " § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]"
+# the kinds of search a goal is named by over the sweep's bound, each with how it is told: by terms, which gives
 # every place and so searches every file it is asked over, and by meaning, which ranks every file it is asked over and
 # counts as searching only the files its places show
 COVERING_KINDS = (("terms", "by terms"), (MEANING, "by meaning"))
+# the scopes a canon design's sweep leaves out unless the user chose to research the application: the application's
+# specs, and its code, whose roots hold its tests
+APPLICATION_SCOPES = (APPLICATION_SPECS, CODE)
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-every-operative-file]
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+def application_research_chosen(design_text):
+    """-> (chosen, [message]): whether the user chose to research the application, a canon design's Impact on the
+    Application Specs citing a steer it holds whose Changes holds `application research`, and each steer the record's
+    checks refuse: one the Impact cites that the Steering Decisions do not hold, or whose Changes holds no `application
+    research`, and one whose Changes holds that value that the Impact does not cite. A design of any Scope but
+    canon-specs is read as choosing, its bound the table's for its Scope whatever it chose."""
+    if design_scope_of(design_text) != CANON_SPECS:
+        return True, []
+    changes, chosen, refused = steer_changes(design_text), False, []
+    cited = [n.strip() for n in STEER_CITED.findall(section(design_text, IMPACT) or "")]
+    for name in sorted(set(n for n, c in changes.items() if APPLICATION_RESEARCH in changes_parts(c)) - set(cited)):
+        refused.append("its Steering Decisions hold the steer %s, whose Changes holds `%s`, which its %s does not cite"
+                       % (name, APPLICATION_RESEARCH, IMPACT))
+    for name in cited:
+        if name not in changes:
+            refused.append("its %s cites the steer %s, which its Steering Decisions do not hold" % (IMPACT, name))
+        elif APPLICATION_RESEARCH not in changes_parts(changes[name]):
+            refused.append("its %s cites the steer %s, whose Changes holds no `%s`" % (IMPACT, name, APPLICATION_RESEARCH))
+        else:
+            chosen = True
+    return chosen, refused
+
+
+SWEEP_BOUND_HOME = "specs/methodology/design-workflow/design-refactor-refine.md"
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
+# the outcome of the bound's table leaving the application's files out, and the column holding it
+BOUND_LEAVING_THE_APPLICATION = "every operative file but those of the application's specs, code and tests"
+BOUND_OUTCOME = "The sweep's bound"
+
+
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
+def sweep_bound(design_text):
+    """-> the sweep's bound the canon's table gives a design, read in place and run for its Scope and the user's choice
+    to research the application: every operative file, or BOUND_LEAVING_THE_APPLICATION."""
+    body = section_at_level(canon_texts()[SWEEP_BOUND_HOME], "The Sweep's Bound", 4) or ""
+    for _, kind, fields, tables, _ in constructs.declarations(body, {}):
+        if kind == "Decision Table" and tables:
+            values = {key: value for _, key, value in fields}
+            conditions = [key.strip() for key in values["Conditions"].split(",")]
+            rows = [dict(zip(tables[0]["header"], cells)) for _, cells in tables[0]["rows"]]
+            facts = {conditions[0]: design_scope_of(design_text) or OTHER,
+                     conditions[1]: application_research_chosen(design_text)[0]}
+            return constructs.evaluate(values, rows, conditions, [BOUND_OUTCOME], facts)[BOUND_OUTCOME].strip()
+    raise ValueError(f"{SWEEP_BOUND_HOME} § The Sweep's Bound: missing Decision Table")
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
 def covering_files(root):
     """-> the operative files a design's research is asked to have searched: those the last commit holds, or those
     standing where the project is under no version control or holds no commit yet. No search is run and no index
@@ -7509,15 +7579,17 @@ def covering_files(root):
     return searching.operative_files(root, committed=last_commit(root) is not None)
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-every-operative-file]
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
 def goals_searched_problems(root, design, design_text, entries, among=None, files=None):
     """-> [(rule, message)]: among the research binding a design, read together, each goal the design holds named by
     no Search by terms of the operative files naming no commit, or by none by meaning, and each goal whose Searches of
-    one of those kinds were narrowed to paths that together leave an operative file out, naming the goal, the kind of
-    search and the files. A Search narrowed to no path is asked over every file. A goal counts as searched over every
-    operative file by its Searches by terms alone, which give every place; a Search by meaning gives a part of a
-    ranking and counts as searching only the files its Places hold, however few, so the check asks only that a goal's
-    Searches by meaning were asked over every operative file between them, each file ranked. A Search of the working
+    one of those kinds were narrowed to paths that together leave a file of the sweep's bound out, naming the goal, the
+    kind of search and the files. The sweep's bound is the one sweep_bound gives, a bound leaving the application out
+    leaving out the files the tree places in the application's specs or code. A Search narrowed to no path is asked
+    over every file. A
+    goal counts as searched over the bound by its Searches by terms alone, which give every place; a Search by meaning
+    gives a part of a ranking and counts as searching only the files its Places hold, however few, so the check asks
+    only that a goal's Searches by meaning were asked over every file of the bound between them, each file ranked. A Search of the working
     files, one of a commit by name, one of any other Kind and one logged before a Search held a Kind count for nothing. The check runs
     no search: it reads the paths each Search was narrowed to against the operative files the last commit holds, so a
     file an apply has written and not committed is not asked for. among, where given, the indexes of the research
@@ -7528,6 +7600,7 @@ def goals_searched_problems(root, design, design_text, entries, among=None, file
     _, renewed, _ = admitted_research(design, design_text, plan)
     if not reports and not renewed and (not major_starts(entries) or not agreed_before(entries, len(entries))):
         return []
+    leaves_the_application = sweep_bound(design_text) == BOUND_LEAVING_THE_APPLICATION
     asked = {}
     for rep, searches in [(r, r["records"]["Searches"]) for r in reports] + [(None, [s]) for _, s in renewed]:
         for s in searches:
@@ -7554,6 +7627,9 @@ def goals_searched_problems(root, design, design_text, entries, among=None, file
                     held = covering_files(root) if files is None else list(files)
                 except Exception as exc:  # the search's own account of why the committed files cannot be listed
                     return out + [(GOALS_SEARCHED_RULE, "the operative files the last commit holds cannot be listed: %s" % exc)]
+                if leaves_the_application:
+                    tree = scope_tree(root)
+                    held = [f for f in held if tree.scope_naming(f) not in APPLICATION_SCOPES]
             paths = [n for narrowed in narrowings for n in narrowed]
             left = [f for f in held if not any(f == n or f.startswith(n + "/") for n in paths)]
             if left:
