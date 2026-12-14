@@ -3064,8 +3064,9 @@ def draft_admissions(value):
     """--draft-admissions DESIGN OLD=NEW ...: write a rebuilt design's Research Carried Forward from the goal each
     earlier goal's question carries into, each pair the builder's judgment, every other field read from the files: for
     each area an earlier major's binding research judged for OLD, its last verdict there, the report's and the area's
-    fingerprints and the supporting searches, each admitted where the area's text and each search's ground are as the
-    research read them. Where two earlier goals carry into one goal at one area, the verdict holding more impacts is
+    fingerprints and the supporting searches, each admitted where the area's text is as the research read it and each
+    search's ground is too, or where the search ran again in this major's research on its changed ground, the same
+    question over the same target for the new goal, and still reaches the area. Where two earlier goals carry into one goal at one area, the verdict holding more impacts is
     admitted, the earlier pair given first on a tie. Each Basis states the pair and the comparison the script made, for
     the builder to revise where the question differs. Each area and goal it cannot admit is listed for research, with
     why; -> 0 once written, 1 where something is left for research, 2 where it cannot draft."""
@@ -3093,6 +3094,29 @@ def draft_admissions(value):
         if source_major < major and (area, record) not in latest or source_major < major and latest[area, record][0] < source_major:
             latest[area, record] = (source_major, rel)
     chosen, gaps, snapshots = {}, [], {}
+    reruns = [(rel, s) for rel, (i, _, rep) in sources.items() if entry_version(entries[i])[0] == major
+              for s in rep["records"]["Searches"]]
+
+    def ground_now(asked):
+        target, commit, narrowed = search_target(asked)
+        ground = {CURRENT_FILES: COMMITTED_FILES, CURRENT_FIXTURES: COMMITTED_FIXTURES}.get(target, target) if kept else target
+        return searching.snapshot(root, target=ground, commit=commit, paths=narrowed, verify_contents=True)
+
+    def rerun_of(asked, new):
+        """-> (report, search) of a rerun of asked for new in this major's research, on the ground as it stands."""
+        old_target, old_commit, old_paths = search_target(asked)
+        old_part = unquoted(asked.get("Ranking Part", "none"))
+        for rel, found in reruns:
+            new_part = unquoted(found.get("Ranking Part", "none"))
+            expected = old_target
+            if kept or frozen and search_target(found)[0] in (COMMITTED_FILES, COMMITTED_FIXTURES):
+                expected = {CURRENT_FILES: COMMITTED_FILES, CURRENT_FIXTURES: COMMITTED_FIXTURES}.get(old_target, old_target)
+            if (new in names_of_text(found.get("Goals")) and search_target(found) == (expected, old_commit, old_paths)
+                    and all(found.get(f) == asked.get(f) for f in ("Kind", "Query", "Exact"))
+                    and ("none" in (old_part, new_part) or old_part.split()[:1] == new_part.split()[:1])
+                    and unquoted(found.get("Snapshot", "")) == ground_now(found)):
+                return rel, found
+        return None
     try:
         import search as searching
     except Exception as exc:  # the search's own account of what it requires and lacks
@@ -3125,41 +3149,51 @@ def draft_admissions(value):
                 if not keys:
                     gaps.append((area, new, "neither assigned nor reached by a search for " + original + " in " + rel))
                     continue
-            moved = []
+            moved, lost, renewed = [], [], {}
             for key in keys:
+                asked = next(s for s in rep["records"]["Searches"] if s.get("Search") == key)
                 if (rel, key) not in snapshots:
-                    asked = next(s for s in rep["records"]["Searches"] if s.get("Search") == key)
-                    target, commit, narrowed = search_target(asked)
-                    ground = {CURRENT_FILES: COMMITTED_FILES, CURRENT_FIXTURES: COMMITTED_FIXTURES}.get(target, target) if kept else target
-                    now = searching.snapshot(root, target=ground, commit=commit, paths=narrowed, verify_contents=True)
-                    snapshots[rel, key] = asked.get("Snapshot") and unquoted(asked.get("Snapshot", "")) == now
-                if not snapshots[rel, key]:
+                    snapshots[rel, key] = bool(asked.get("Snapshot")) and unquoted(asked.get("Snapshot", "")) == ground_now(asked)
+                if snapshots[rel, key]:
+                    continue
+                rerun = rerun_of(asked, new)
+                if not rerun:
                     moved.append(key)
+                elif not search_reaches_area(rerun[1], area):
+                    lost.append(key)
+                else:
+                    renewed[key] = (rerun[0], rerun[1]["Search"])
             if moved:
                 gaps.append((area, new, "the ground of " + ", ".join(moved) + " in " + rel + " changed, to be run again"))
                 continue
-            candidate = (len(impacts), -order, area, new, old, original, rel, path, impacts, keys)
+            if lost:
+                gaps.append((area, new, "the rerun of " + ", ".join(lost) + " in " + rel + " no longer reaches it"))
+                continue
+            candidate = (len(impacts), -order, area, new, old, original, rel, path, impacts, keys, renewed)
             if (area, new) not in chosen or candidate[:2] > chosen[area, new][:2]:
                 chosen[area, new] = candidate
     held = {(area, new) for area, new in chosen}
     gaps = [g for g in gaps if (g[0], g[1]) not in held]
     searches, verdicts = {}, []
-    for _, _, area, new, old, original, rel, path, impacts, keys in sorted(chosen.values(), key=lambda c: (cite(c[2]), c[3])):
+    for _, _, area, new, old, original, rel, path, impacts, keys, renewed in sorted(chosen.values(), key=lambda c: (cite(c[2]), c[3])):
         report_digest = fingerprint(sources[rel][2]["text"].splitlines())
         for key in keys:
-            searches.setdefault((rel, key, original, new), (old, report_digest))
+            searches.setdefault((rel, key, original, new), (old, report_digest, renewed.get(key)))
         verdicts.append((area, new, old, original, rel, report_digest, impacts, keys))
     lines = ["### Research Carried Forward", ""]
     def basis(old, new, what):
         return ("The builder carries the question %s asked into %s; %s." % (old, new, what))
     if searches:
         lines.append("**Searches:**")
-        for n, ((rel, key, original, new), (old, digest)) in enumerate(sorted(searches.items()), 1):
+        for n, ((rel, key, original, new), (old, digest, rerun)) in enumerate(sorted(searches.items()), 1):
             lines += ["  - **Admission:** search-%d \\" % n, "    **For Major:** %d \\" % major,
                       "    **Original Goal:** %s \\" % original, "    **Goal:** %s \\" % new,
                       "    **Report:** `%s` \\" % rel, "    **Fingerprint:** %s \\" % digest,
-                      "    **Search:** %s \\" % key,
-                      "    **Basis:** " + basis(old, new, "the search's ground is as the research read it"), ""]
+                      "    **Search:** %s \\" % key]
+            if rerun:
+                lines += ["    **Rerun Report:** `%s` \\" % rerun[0], "    **Rerun Search:** %s \\" % rerun[1]]
+            lines += ["    **Basis:** " + basis(old, new, "the search ran again on its changed ground in " + rerun[0] if rerun
+                                          else "the search's ground is as the research read it"), ""]
     if verdicts:
         lines.append("**Verdicts:**")
         for n, (area, new, old, original, rel, digest, impacts, keys) in enumerate(verdicts, 1):
@@ -3170,7 +3204,7 @@ def draft_admissions(value):
                       "    **Evidence Fingerprint:** %s \\" % evidence_fingerprint(root, area, kept),
                       "    **Impact:**"] + ["      - " + i for i in impacts] + [""]
             lines += (["    **Searches:**"] + ["      - " + k for k in keys] + [""]) if keys else ["    **Searches:** none \\"]
-            lines += ["    **Basis:** " + basis(old, new, "the area's text and its research's ground are as the research read them"), ""]
+            lines += ["    **Basis:** " + basis(old, new, "the area's text is as the research read it, and each supporting search's ground is too or the search ran again on it"), ""]
     part = "\n".join(lines).rstrip("\n") + "\n\n"
     frame = section(text, "The Design Frame") or ""
     if "### Research Carried Forward" in frame:
