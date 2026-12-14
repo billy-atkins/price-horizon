@@ -314,7 +314,7 @@ def test_audit_entry_whose_run_left_out_an_overviews_sub_scope_is_refused_as_it_
     assert said in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-every-operative-file]
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: research-covers-its-matches]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", [
@@ -329,7 +329,7 @@ def test_binding_research_leaving_a_place_or_a_goal_out_is_reported(fixtures, wo
     unchanged(root, monkeypatch, action, DESIGN)
     out = capsys.readouterr().out
     assert heading in out and all(s in out for s in UNCOVERED)
-    assert "[Name: research-covers-its-matches]" in out and "[Name: goals-searched-over-every-operative-file]" in out
+    assert "[Name: research-covers-its-matches]" in out and "[Name: goals-searched-over-the-sweeps-bound]" in out
 
 
 @pytest.mark.reports

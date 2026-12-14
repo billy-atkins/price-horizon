@@ -351,7 +351,7 @@ def researched(work, fixtures, report="research-taken-up-searching-both-ways", n
     return searched(work, fixtures, "ferry-design-drafted-researched", notes=notes, **{report: RESEARCH, **more})
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-every-operative-file]
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: research-covers-its-matches]
 @pytest.mark.action("--check-design")
 @pytest.mark.passes
@@ -397,7 +397,7 @@ def test_design_whose_research_searches_both_ways_is_stamped_validated(fixtures,
     assert dd.validation(text, header)[0] == "validated"
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-every-operative-file]
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: research-covers-its-matches]
 @pytest.mark.action("--check-design")
 @pytest.mark.parametrize("report, notes, said, rule", [
@@ -409,13 +409,13 @@ def test_design_whose_research_searches_both_ways_is_stamped_validated(fixtures,
          pytest.mark.reads("design-script-searched.md", "research-taken-up-searching-both-ways")]),
     pytest.param("research-searching-both-ways-narrowed-to-the-guide", "notes-citing-nothing",
      "the Searches by terms naming the goal %s were narrowed to paths that together leave out" % GOAL,
-         "goals-searched-over-every-operative-file", marks=[pytest.mark.reports("--check-design", "goals-searched-over-every-operative-file"),
+         "goals-searched-over-the-sweeps-bound", marks=[pytest.mark.reports("--check-design", "goals-searched-over-the-sweeps-bound"),
          pytest.mark.reads("design-script-pages.md", "notes-citing-nothing"),
          pytest.mark.reads("design-script-searched.md", "research-searching-both-ways-narrowed-to-the-guide")]),
     # the goal's Search by meaning was not asked over every operative file, so the notes were never ranked
     pytest.param("research-searching-both-ways-its-meaning-narrowed-to-the-guide", "notes-citing-nothing",
      "the Searches by meaning naming the goal %s were narrowed to paths that together leave out" % GOAL,
-         "goals-searched-over-every-operative-file", marks=[pytest.mark.reports("--check-design", "goals-searched-over-every-operative-file"),
+         "goals-searched-over-the-sweeps-bound", marks=[pytest.mark.reports("--check-design", "goals-searched-over-the-sweeps-bound"),
          pytest.mark.reads("design-script-pages.md", "notes-citing-nothing"),
          pytest.mark.reads("design-script-searched.md", "research-searching-both-ways-its-meaning-narrowed-to-the-guide")]),
 ])
@@ -427,6 +427,86 @@ def test_research_leaving_a_place_or_a_file_out_is_reported(fixtures, work, monk
     assert acted(monkeypatch, root, dd.check_design, DESIGN) == 1
     out = capsys.readouterr().out
     assert "== check-design " + NAME in out and said in out and "[Name: %s]" % rule in out and kept(root) == before
+
+
+APPLICATION_FILE = "specs/application/ferry.md"
+MAINLAND = "its Impact on the Application Specs cites the steer research-the-mainland, which its Steering Decisions do not hold"
+UNCITED = ("its Steering Decisions hold the steer research-the-island, whose Changes holds `application research`, which its "
+           "Impact on the Application Specs does not cite")
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+@pytest.mark.action("--check-design")
+@pytest.mark.parametrize("design, said", [
+    # a canon design whose user chose no research of the application: its bound leaves the application's file out
+    pytest.param("ferry-canon-design-choosing-no-research", [], marks=[pytest.mark.passes, pytest.mark.reads("design-script-researched.md", "ferry-canon-design-choosing-no-research")]),
+    # the user's choice, cited from the Impact: the bound takes the application's file in, which the research left out
+    pytest.param("ferry-canon-design-researching-the-application",
+                 ["the Searches by terms naming the goal %s were narrowed to paths that together leave out `%s`" % (GOAL, APPLICATION_FILE)],
+                 marks=[pytest.mark.reports, pytest.mark.reads("design-script-researched.md", "ferry-canon-design-researching-the-application")]),
+    # a steer cited that the design does not hold chooses nothing, so the bound leaves the application's file out
+    pytest.param("ferry-canon-design-citing-a-steer-not-held", [], marks=[pytest.mark.passes, pytest.mark.reads("design-script-researched.md", "ferry-canon-design-citing-a-steer-not-held")]),
+])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")
+@pytest.mark.reads("design-script-searched.md", "research-searching-both-ways-narrowed-to-the-guide")
+def test_canon_design_sweep_is_bounded_by_the_users_choice_to_research_the_application(fixtures, work, design, said):
+    root = searched(work, fixtures, design, notes="notes-citing-nothing", **{"research-searching-both-ways-narrowed-to-the-guide": RESEARCH})
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    found = [m for _, m in dd.goals_searched_problems(root, root / DESIGN, text, dd.log_entries(text), files=["docs/guide.md", APPLICATION_FILE])]
+    assert found == said
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.action("--check-design")
+@pytest.mark.parametrize("design, said", [
+    # the choice cited from the Impact, held beside the part its research changes
+    pytest.param("ferry-canon-design-researching-the-application", [], marks=[pytest.mark.passes, pytest.mark.reads("design-script-researched.md", "ferry-canon-design-researching-the-application")]),
+    # a steer cited that the design does not hold is refused, as is the held steer it leaves uncited
+    pytest.param("ferry-canon-design-citing-a-steer-not-held", [UNCITED, MAINLAND], marks=[pytest.mark.reports, pytest.mark.reads("design-script-researched.md", "ferry-canon-design-citing-a-steer-not-held")]),
+    # a steer recording another call cited as the choice is refused
+    pytest.param("ferry-canon-design-citing-a-steer-of-the-steps",
+                 ["its Impact on the Application Specs cites the steer research-the-island, whose Changes holds no `application research`"],
+                 marks=[pytest.mark.reports, pytest.mark.reads("design-script-researched.md", "ferry-canon-design-citing-a-steer-of-the-steps")]),
+    # a steer recording the choice that the Impact does not cite is refused
+    pytest.param("ferry-canon-design-holding-research-uncited", [UNCITED], marks=[pytest.mark.reports, pytest.mark.reads("design-script-researched.md", "ferry-canon-design-holding-research-uncited")]),
+])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")
+def test_application_research_is_cited_only_as_its_steer_holds_it(fixtures, work, design, said):
+    text = (searched(work, fixtures, design, notes="notes-citing-nothing") / DESIGN).read_text(encoding="utf-8")
+    assert dd.application_research_chosen(text)[1] == said
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.action("--check-design")
+@pytest.mark.parametrize("design, said", [
+    # the value held beside the part its research changes
+    pytest.param("ferry-canon-design-researching-the-application", [], marks=[pytest.mark.passes, pytest.mark.reads("design-script-researched.md", "ferry-canon-design-researching-the-application")]),
+    # the value alone, which would rank its set below the frame
+    pytest.param("ferry-canon-design-holding-research-alone",
+                 ["steering decision research-the-island has a Changes holding `application research` without `the Assessed Areas`"],
+                 marks=[pytest.mark.reports, pytest.mark.reads("design-script-researched.md", "ferry-canon-design-holding-research-alone")]),
+])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")
+def test_application_research_is_held_only_beside_the_assessed_areas(fixtures, work, design, said):
+    text = (searched(work, fixtures, design, notes="notes-citing-nothing") / DESIGN).read_text(encoding="utf-8")
+    assert dd.check_steers(dd.section(text, "Steering Decisions"), logged={"research-the-island"}) == said
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+@pytest.mark.action("--check-design")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-drafted-researched")
+@pytest.mark.reads("design-script-searched.md", "research-searching-both-ways-narrowed-to-the-guide")
+def test_design_of_another_scope_is_held_to_every_operative_file(fixtures, work):
+    root = researched(work, fixtures, "research-searching-both-ways-narrowed-to-the-guide", "notes-citing-nothing")
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    found = [m for _, m in dd.goals_searched_problems(root, root / DESIGN, text, dd.log_entries(text), files=["docs/guide.md", APPLICATION_FILE])]
+    assert found == ["the Searches by terms naming the goal %s were narrowed to paths that together leave out `%s`" % (GOAL, APPLICATION_FILE)]
 
 
 @pytest.mark.action("--check-handed-back")
@@ -441,7 +521,7 @@ def test_research_searching_by_terms_for_no_word_is_reported(fixtures, work, mon
     assert "Search ferry-times-by-terms asks nothing: its term or passage reduces to no word" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-every-operative-file]
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
 @pytest.mark.action("--check-design")
 @pytest.mark.passes
 @pytest.mark.reports

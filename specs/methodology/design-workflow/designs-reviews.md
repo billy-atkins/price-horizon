@@ -42,7 +42,7 @@ A design's files are the files its steps' What names and, once its apply has beg
 - **Documentation changed?** Whether `documentation` names one.
 - **Other files changed?** Whether one lies in `other` for the design's change, as the tree has a file no scope names lie there.
 
-Each row names one of the design's sub-scopes and the sub-scopes downstream of it. The core canon reaches every other sub-scope, since its rules govern every file in them. The skills reach the core canon, since the core canon cites the skills' steps.
+Each row names one of the design's sub-scopes and the sub-scopes downstream of it. The core canon's rules govern every file of every other sub-scope, and it reaches each of them but the application specs. A canon change edits none of the application specs, as [`specs/methodology/working-files/main.md § A Design Document § A Change Needing Both Kinds`](/specs/methodology/working-files/main.md#a-change-needing-both-kinds) has it. The audit assesses a canon change's impact on them in a run of its own given `application-specs`. That run is made once the canon changes are complete, so it reads many changes together. The skills reach the core canon, since the core canon cites the skills' steps.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Order:** any \
@@ -52,7 +52,7 @@ Each row names one of the design's sub-scopes and the sub-scopes downstream of i
 
 | Core canon changed? | Skills changed? | Application specs changed? | Documentation changed? | Other files changed? | Sub-scopes |
 |---|---|---|---|---|---|
-| true | - | - | - | - | `core-canon`, `skills`, `application-specs`, `documentation`, `other` |
+| true | - | - | - | - | `core-canon`, `skills`, `documentation`, `other` |
 | - | true | - | - | - | `skills`, `core-canon` |
 | - | - | true | - | - | `application-specs` |
 | - | - | - | true | - | `documentation` |

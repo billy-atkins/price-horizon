@@ -115,7 +115,7 @@
     **Steer:** {the user's words, quoted (`specs/methodology/working-files/main.md § Steering Decision`)} \
     **Decision:** {the essence of what the steer decided (`specs/methodology/working-files/main.md § Steering Decision`)} \
     **Changes:**
-      - {each part whose decision the steer changes, `Out of Scope item` where it approves an Out of Scope item as written, or `none` (`specs/methodology/working-files/main.md § Steering Decision`)}
+      - {each part whose decision the steer changes, `Out of Scope item` where it approves an Out of Scope item as written, `application research` beside `the Assessed Areas` where it is the user's choice to research the application in a canon design, or `none` (`specs/methodology/working-files/main.md § Steering Decision`)}
 
 ## Design Plan Steps
 
@@ -158,7 +158,7 @@
 
 {this section only in a canon design, as `specs/methodology/working-files/main.md § A Design Document` has it}
 
-{a list of items, or that none was found and how the research covered the application specs (`specs/methodology/working-files/main.md § A Design Document`)}
+{a list of items, each in the form `specs/methodology/working-files/main.md § A Design Document` gives one, and beside them what `specs/methodology/working-files/main.md § A Design Document § A Change Needing Both Kinds` has the part hold for the user's choice to research the application}
 
 ## Design Log Entries
 

@@ -41,7 +41,7 @@ A fix made in place after the apply is made as [`specs/methodology/working-files
 **Conditions:** The call, What requires its fix, After the apply?, Its fix changes the design plan?, Tertiary?, Every goal delivered without it? \
 **Input Values:**
   - What requires its fix: "a goal", "a rule", "nothing"
-  - The call: "a design flaw", "a kept observation's triage", "a fix the user's", "a finding the builder cannot settle within the goals and the frame", "a directive a round's change presses on", "a post-apply review's finding lying in the design plan", "the route of a problem the design did not cause", "the goals and the frame", "an Out of Scope item", "a direct edit", "a new branch", "the model and effort of a review", "a construct's close call", "the plan's approval", "the applied result's approval", "a harmless nit after the apply", "the choice after passes that did not converge", "the step back", "the close of a set of steers", "the audit's sub-scopes", "another audit or the commit", "an audit's bypass"
+  - The call: "a design flaw", "a kept observation's triage", "a fix the user's", "a finding the builder cannot settle within the goals and the frame", "a directive a round's change presses on", "a post-apply review's finding lying in the design plan", "the route of a problem the design did not cause", "the goals and the frame", "an Out of Scope item", "a direct edit", "a new branch", "the model and effort of a review", "a construct's close call", "the plan's approval", "the applied result's approval", "a harmless nit after the apply", "the choice after passes that did not converge", "the step back", "the close of a set of steers", "the audit's sub-scopes", "a canon design's research of the application", "another audit or the commit", "an audit's bypass"
 
 | The call | What requires its fix | After the apply? | Its fix changes the design plan? | Tertiary? | Every goal delivered without it? | The Autopilot's Action |
 |---|---|---|---|---|---|---|
@@ -63,6 +63,7 @@ A fix made in place after the apply is made as [`specs/methodology/working-files
 | "a kept observation's triage" | - | - | - | - | - | asks none: the observation waits for the user's review at the end |
 | "the model and effort of a review" | - | - | - | - | - | the builder's own model, at medium |
 | "the audit's sub-scopes" | - | - | - | - | - | the required sub-scopes alone |
+| "a canon design's research of the application" | - | - | - | - | - | leaves the research out |
 | "the plan's approval" | - | - | - | - | - | approves the plan, with the apply, at its offer after a round that judged the whole design and found no design flaw |
 | "the applied result's approval" | - | - | - | - | - | approves it |
 | "a harmless nit after the apply" | - | - | - | - | - | leaves it to stand |
