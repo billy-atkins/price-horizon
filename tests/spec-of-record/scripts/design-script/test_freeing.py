@@ -1,5 +1,6 @@
 """--free-design: a design freed of each finished or gone design it names, reassessed where its goals are agreed,
-moved back where it stood approved or applying, and no design written but that one."""
+moved back where it stood approved or applying, and no design written but that one; the research it carries forward
+to its rebuilt goals, and --draft-admissions drafting it."""
 import pytest
 
 from design_script_set import DESIGN, NAME, REPORTS, acted, design_documents as dd, held, workstack
@@ -219,3 +220,50 @@ def test_ineligible_original_evidence(fixtures, work, monkeypatch, original, adm
     evidence, _, problems = dd.admitted_research(root / DESIGN, text, plan)
     assert not evidence
     assert any(reason in problem for problem in problems), problems
+
+
+def drafted(fixtures, work, monkeypatch, pairs):
+    """-> (the project's root, the exit status of --draft-admissions given pairs) over a design freed and agreed again,
+    its first major's research taken up."""
+    root, *_ = ferry_admission(fixtures, work, monkeypatch, "research-taken-up", "direct-ferry-verdict-admission")
+    return root, acted(monkeypatch, root, dd.draft_admissions, [DESIGN] + pairs)
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward
+@pytest.mark.action("--draft-admissions")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "research-taken-up")
+@pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")
+def test_drafted_admission_is_the_one_the_frame_verifies(fixtures, work, monkeypatch, capsys):
+    root, status = drafted(fixtures, work, monkeypatch, ["guide-says-when-the-ferry-runs=guide-says-when-the-ferry-runs"])
+    assert status == 0 and "1 verdict and 0 searches admitted" in capsys.readouterr().out
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    plan = dd.read_plan(text)
+    evidence, _, problems = dd.admitted_research(root / DESIGN, text, plan)
+    area = dd.place_of("`docs/guide.md § The Ferry`")
+    assert problems == [] and evidence == {(area, plan["goals"][0]): ({"changes"}, REPORTS + "/handed-off-judgment/1.md")}
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward
+@pytest.mark.action("--draft-admissions")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-ferry.md", "island-guide-with-new-timetable")
+@pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "research-taken-up")
+@pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")
+def test_area_whose_text_changed_is_left_for_research(fixtures, work, monkeypatch, capsys):
+    root, *_ = ferry_admission(fixtures, work, monkeypatch, "research-taken-up", "direct-ferry-verdict-admission")
+    (root / "docs/guide.md").write_text(fixtures["island-guide-with-new-timetable"], encoding="utf-8")
+    status = acted(monkeypatch, root, dd.draft_admissions, [DESIGN, "guide-says-when-the-ferry-runs=guide-says-when-the-ferry-runs"])
+    out = capsys.readouterr().out
+    assert status == 1 and "0 verdicts" in out and "its text changed" in out and "1 left for research" in out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward
+@pytest.mark.action("--draft-admissions")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "research-taken-up")
+@pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")
+@pytest.mark.parametrize("pairs, said", [([], "at least one OLD=NEW pair"), (["guide-says-when-the-ferry-runs=no-such-goal"], "not no-such-goal")])
+def test_draft_without_a_pair_of_agreed_goals_is_refused(fixtures, work, monkeypatch, capsys, pairs, said):
+    root, status = drafted(fixtures, work, monkeypatch, pairs)
+    assert status == 2 and said in capsys.readouterr().err

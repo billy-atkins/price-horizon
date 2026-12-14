@@ -2896,21 +2896,12 @@ def search_reaches_area(search, area):
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward
-def admitted_research(design, text, plan):
-    """Verify each admission against the original report. Renewed search coverage is independent of verdicts."""
-    evidence, searches, problems = {}, [], []
-    body = frame_parts(text).get("Research Carried Forward")
-    if body is None:
-        return evidence, searches, problems
-    entries = log_entries(text)
-    major = current_major(entries)
-    root = repo_root()
-    seen = set()
-    sources = {}
-    eligible = {}
-    judged_names = {}
-    boundaries = major_starts(entries) + [len(entries)]
-    for end in boundaries:
+def earlier_research(design, text, plan, entries, root):
+    """-> (sources, eligible, judged_names) of the research each major version of a design bound: sources each report's
+    path to (its entry's index, its file, the report read); eligible each (major, area, goal record) to the path of the
+    last report judging it in that major; judged_names the same key to the goal's spelling there."""
+    sources, eligible, judged_names = {}, {}, {}
+    for end in major_starts(entries) + [len(entries)]:
         for i in read_entries(entries[:end], steer_changes(text), design):
             kind, n, _ = entries[i]
             path = report_file(design, kind, n)
@@ -2926,6 +2917,21 @@ def admitted_research(design, text, plan):
                     eligible[entry_version(entries[i])[0], place_of(a.get("Area", "")), record] = rel
                     judged_names[entry_version(entries[i])[0], place_of(a.get("Area", "")), record] = (
                         resolved[1] if resolved else goal)
+    return sources, eligible, judged_names
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward
+def admitted_research(design, text, plan):
+    """Verify each admission against the original report. Renewed search coverage is independent of verdicts."""
+    evidence, searches, problems = {}, [], []
+    body = frame_parts(text).get("Research Carried Forward")
+    if body is None:
+        return evidence, searches, problems
+    entries = log_entries(text)
+    major = current_major(entries)
+    root = repo_root()
+    seen = set()
+    sources, eligible, judged_names = earlier_research(design, text, plan, entries, root)
     frozen = dict(read_design(design)[1]).get("Status") in ("approved", "applying", "complete")
     kept = [] if frozen else kept_changes(root, text)
     keys = set()
@@ -3051,6 +3057,137 @@ def admitted_research(design, text, plan):
             seen.add(key)
             evidence[key] = impacts, report[0]
     return evidence, searches, problems
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward
+def draft_admissions(value):
+    """--draft-admissions DESIGN OLD=NEW ...: write a rebuilt design's Research Carried Forward from the goal each
+    earlier goal's question carries into, each pair the builder's judgment, every other field read from the files: for
+    each area an earlier major's binding research judged for OLD, its last verdict there, the report's and the area's
+    fingerprints and the supporting searches, each admitted where the area's text and each search's ground are as the
+    research read them. Where two earlier goals carry into one goal at one area, the verdict holding more impacts is
+    admitted, the earlier pair given first on a tie. Each Basis states the pair and the comparison the script made, for
+    the builder to revise where the question differs. Each area and goal it cannot admit is listed for research, with
+    why; -> 0 once written, 1 where something is left for research, 2 where it cannot draft."""
+    design, pairs = design_file(value[0]), value[1:]
+    if design is None:
+        return 2
+    mapping = [tuple(p.split("=", 1)) for p in pairs]
+    if not mapping or any(len(m) != 2 or not all(m) for m in mapping):
+        sys.stderr.write("--draft-admissions takes a design and at least one OLD=NEW pair of goal names\n")
+        return 2
+    raw = design.read_text(encoding="utf-8")
+    text = raw.replace("\r\n", "\n")
+    plan, entries, root = read_plan(text), log_entries(text), repo_root()
+    major = current_major(entries)
+    unknown = sorted({new for _, new in mapping if new not in plan["goals"]})
+    if major < 2 or not agreed_before(entries, len(entries)) or unknown:
+        sys.stderr.write("--draft-admissions drafts for a rebuilt design whose goals are agreed in its current major "
+                         "version, each NEW one of them%s\n" % (": not " + ", ".join(unknown) if unknown else ""))
+        return 2
+    sources, eligible, judged_names = earlier_research(design, text, plan, entries, root)
+    frozen = dict(read_design(design)[1]).get("Status") in ("approved", "applying", "complete")
+    kept = [] if frozen else kept_changes(root, text)
+    latest = {}
+    for (source_major, area, record), rel in eligible.items():
+        if source_major < major and (area, record) not in latest or source_major < major and latest[area, record][0] < source_major:
+            latest[area, record] = (source_major, rel)
+    chosen, gaps, snapshots = {}, [], {}
+    try:
+        import search as searching
+    except Exception as exc:  # the search's own account of what it requires and lacks
+        sys.stderr.write("--draft-admissions measures a search's ground by the search the skills share, which cannot be run: %s\n" % exc)
+        return 2
+    for order, (old, new) in enumerate(mapping):
+        for (area, record), (source_major, rel) in sorted(latest.items(), key=lambda kv: (cite(kv[0][0]), kv[0][1])):
+            if record != old:
+                continue
+            i, path, rep = sources[rel]
+            original = judged_names[source_major, area, record]
+            assessment = next(a for a in rep["records"]["Read Assessments"] if place_of(a.get("Area", "")) == area)
+            if "Verdicts" not in assessment and len(names_of_text(assessment.get("Goals"))) > 1:
+                gaps.append((area, new, "an older joint verdict, whose Attribution the builder quotes from its Reason, in " + rel))
+                continue
+            verdict = next((v for v in assessment_verdicts(assessment) if v.get("Goal") == original), None)
+            impacts = names_of_text(verdict.get("Impact")) if verdict else []
+            if not impacts:
+                gaps.append((area, new, "no verdict for " + original + " in " + rel))
+                continue
+            digest = evidence_marks(rep).get(area)
+            if not digest or evidence_fingerprint(root, area, kept) != digest:
+                gaps.append((area, new, "its text changed since " + rel + " read it, or no fingerprint was taken"))
+                continue
+            if directly_assigned(rep, area, original):
+                keys = []
+            else:
+                keys = sorted(s["Search"] for s in rep["records"]["Searches"]
+                              if original in names_of_text(s.get("Goals")) and search_reaches_area(s, area))
+                if not keys:
+                    gaps.append((area, new, "neither assigned nor reached by a search for " + original + " in " + rel))
+                    continue
+            moved = []
+            for key in keys:
+                if (rel, key) not in snapshots:
+                    asked = next(s for s in rep["records"]["Searches"] if s.get("Search") == key)
+                    target, commit, narrowed = search_target(asked)
+                    ground = {CURRENT_FILES: COMMITTED_FILES, CURRENT_FIXTURES: COMMITTED_FIXTURES}.get(target, target) if kept else target
+                    now = searching.snapshot(root, target=ground, commit=commit, paths=narrowed, verify_contents=True)
+                    snapshots[rel, key] = asked.get("Snapshot") and unquoted(asked.get("Snapshot", "")) == now
+                if not snapshots[rel, key]:
+                    moved.append(key)
+            if moved:
+                gaps.append((area, new, "the ground of " + ", ".join(moved) + " in " + rel + " changed, to be run again"))
+                continue
+            candidate = (len(impacts), -order, area, new, old, original, rel, path, impacts, keys)
+            if (area, new) not in chosen or candidate[:2] > chosen[area, new][:2]:
+                chosen[area, new] = candidate
+    held = {(area, new) for area, new in chosen}
+    gaps = [g for g in gaps if (g[0], g[1]) not in held]
+    searches, verdicts = {}, []
+    for _, _, area, new, old, original, rel, path, impacts, keys in sorted(chosen.values(), key=lambda c: (cite(c[2]), c[3])):
+        report_digest = fingerprint(sources[rel][2]["text"].splitlines())
+        for key in keys:
+            searches.setdefault((rel, key, original, new), (old, report_digest))
+        verdicts.append((area, new, old, original, rel, report_digest, impacts, keys))
+    lines = ["### Research Carried Forward", ""]
+    def basis(old, new, what):
+        return ("The builder carries the question %s asked into %s; %s." % (old, new, what))
+    if searches:
+        lines.append("**Searches:**")
+        for n, ((rel, key, original, new), (old, digest)) in enumerate(sorted(searches.items()), 1):
+            lines += ["  - **Admission:** search-%d \\" % n, "    **For Major:** %d \\" % major,
+                      "    **Original Goal:** %s \\" % original, "    **Goal:** %s \\" % new,
+                      "    **Report:** `%s` \\" % rel, "    **Fingerprint:** %s \\" % digest,
+                      "    **Search:** %s \\" % key,
+                      "    **Basis:** " + basis(old, new, "the search's ground is as the research read it"), ""]
+    if verdicts:
+        lines.append("**Verdicts:**")
+        for n, (area, new, old, original, rel, digest, impacts, keys) in enumerate(verdicts, 1):
+            lines += ["  - **Admission:** verdict-%d \\" % n, "    **For Major:** %d \\" % major,
+                      "    **Original Goal:** %s \\" % original, "    **Goal:** %s \\" % new,
+                      "    **Report:** `%s` \\" % rel, "    **Fingerprint:** %s \\" % digest,
+                      "    **Area:** %s \\" % cite(area),
+                      "    **Evidence Fingerprint:** %s \\" % evidence_fingerprint(root, area, kept),
+                      "    **Impact:**"] + ["      - " + i for i in impacts] + [""]
+            lines += (["    **Searches:**"] + ["      - " + k for k in keys] + [""]) if keys else ["    **Searches:** none \\"]
+            lines += ["    **Basis:** " + basis(old, new, "the area's text and its research's ground are as the research read them"), ""]
+    part = "\n".join(lines).rstrip("\n") + "\n\n"
+    frame = section(text, "The Design Frame") or ""
+    if "### Research Carried Forward" in frame:
+        start = text.index("### Research Carried Forward")
+        end = text.index("\n### ", start + 1) + 1
+        new_text = text[:start] + part + text[end:]
+    else:
+        at = text.index("### Approach", text.index("### Assessed Areas"))
+        new_text = text[:at] + part + text[at:]
+    write_design(design, raw, new_text)
+    print("== draft-admissions " + design.stem)
+    print("%d verdict%s and %d search%s admitted" % (len(verdicts), "" if len(verdicts) == 1 else "s",
+                                                    len(searches), "" if len(searches) == 1 else "es"))
+    for area, new, why in sorted(gaps, key=lambda g: (cite(g[0]), g[1])):
+        print("  for research: %s for %s: %s" % (cite(area), new, why))
+    print("%d left for research\n" % len(gaps))
+    return 1 if gaps else 0
 
 
 def fold_verdicts(plan, reports, evidence):
@@ -9454,6 +9591,8 @@ FLAGS = (
      "check a check's report at its path in a design's folder once it is settled, by every check --stamp-settled-report makes of it as it validates the report: its form, its layout, its values holding places in their form, each finding settled once, each key naming a record, each Search's matches covered, each marked Finding anchored in the design, and its records covering what working-files/main.md § A Check's Report § What the Design Script Checks has the script check of them; of a report a cold agent wrote it reads the builder's parts alone, holding each part that agent wrote to the fingerprint the take-up wrote of it and to nothing the design or the files have come to hold since; writes no file and runs no test, a self-review's report read with the Script Output --stamp-settled-report would write into it but for the tests' run; the builder runs it as often as it likes while settling, before it validates the report"),
     ("--stamp-settled-report", "REPORT", stamp_settled_report,
      "validate a check's settled report at its path in a design's folder: every check --check-settled-report makes of it, and, for a self-review over applied work, --check-tests run over the design's changes, its output written into the report's Script Output with the script checks'; where nothing is reported, write the report's stamp into its Settlement's Validated field, taking in, for such a self-review, the text of each file the design's changes hold; where anything is, write no stamp and clear one the report held; takes no report whose entry the log holds; the builder runs it once a check's settling ends, before it appends the entry through --log-entry"),
+    ("--draft-admissions", "DESIGN OLD=NEW ...", draft_admissions,
+     "write a rebuilt design's Research Carried Forward from the goal each earlier goal's question carries into, each OLD=NEW pair the builder's judgment and every other field read from the files: each verdict an earlier major's binding research gave for OLD, admitted where its area's text and its searches' ground are as the research read them, and each area and goal it cannot admit listed for research, with why"),
     ("--show-reach", "DESIGN", show_reach,
      "list each line of an operative file holding a phrase the design's Retired Phrases record in whatever form it takes, outside its Stays Right, marking those outside the steps' bound, found by the search the skills share, at the last commit while a design's uncommitted changes are kept; the builder runs it at drafting"),
     ("--check-retired-wording", "DESIGN", check_retired_wording,
@@ -9493,7 +9632,7 @@ def main(argv, plans=PLANS):
             parser.add_argument(flag, metavar=metavar, nargs="?", const=".", action="append", help=help_text)
         elif flag == "--show-dependents":
             parser.add_argument(flag, metavar=("DESIGN", "NAME"), nargs=2, action="append", help=help_text)
-        elif flag in ("--log-entry", "--show-audit-choice"):
+        elif flag in ("--log-entry", "--show-audit-choice", "--draft-admissions"):
             parser.add_argument(flag, metavar="ARG", nargs="+", action="append", help=metavar + ": " + help_text)
         elif flag == "--check-tests":
             parser.add_argument(flag, metavar="FILE", nargs="*", action="append", help=help_text)
