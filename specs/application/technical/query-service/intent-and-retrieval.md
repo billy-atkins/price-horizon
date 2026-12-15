@@ -14,7 +14,7 @@ Each request resolves the units in which the current mappings grant the authenti
 
 #### Business unit
 
-The Decision Table uses the queryable units identified through [`specs/application/technical/identity-and-access.md § Business unit access, federated`](/specs/application/technical/identity-and-access.md#business-unit-access-federated). Count each such unit once. Match the question's entities against only those glossaries. Accept a session unit only if it still belongs to that set. With no queryable unit, deny the question. An unsettled unit requires clarification before retrieval.
+The Decision Table uses the queryable units identified through [`specs/application/technical/identity-and-access.md § Business unit access, federated`](/specs/application/technical/identity-and-access.md#business-unit-access-federated). Count each such unit once. Match the question's entities against only those glossaries. Accept a session unit only if it still belongs to that set. An unsettled unit requires clarification before retrieval ([`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes)).
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Business units granted, Resolves against one glossary?, Session business unit granted? \
