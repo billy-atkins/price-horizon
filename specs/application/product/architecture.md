@@ -36,7 +36,7 @@ An answer a Query user can act on has to survive being questioned afterward: by 
 
 Trust & Explainability is a different concern from whether the models are drifting over time, which is [`§ Accuracy Governance`](#accuracy-governance). It is also a different concern from who accessed the system or how it executed a request, which is [`§ Logging & Traceability`](#logging--traceability). Trust & Explainability is specifically about whether the answer in front of a Query user right now can be trusted.
 
-Fallbacks hold those guarantees up at the edges. A question whose own terms cannot be resolved, or that leaves unclear which business unit or kind of decision it is about, returns a clarifying question rather than a guess. Nothing is computed for it. A forecast whose evidence falls below the confidence threshold is labeled as such rather than stated fluently. A stage that cannot complete after the answer is under way says so plainly and shows whatever earlier stages did complete. If grouping fails after simulation completes, the answer shows the individual candidates with their completed outcomes. If wording cannot be rendered, the completed figures and evidence remain available with the narrative marked unavailable. Where nothing completed, the answer states that outcome. In none of these cases is a stale or guessed figure substituted. [`§ Diagrams § When an Answer Falls Short`](#when-an-answer-falls-short) pictures this. Full detail: [`specs/application/product/trust-and-explainability/guarantees.md`](/specs/application/product/trust-and-explainability/guarantees.md), [`specs/application/product/trust-and-explainability/degraded-answer-behavior.md`](/specs/application/product/trust-and-explainability/degraded-answer-behavior.md), [`specs/application/product/answer-engine/predict.md`](/specs/application/product/answer-engine/predict.md), [`specs/application/product/answer-engine/simulate.md`](/specs/application/product/answer-engine/simulate.md).
+An unclear question prompts a request for clarification. A forecast with evidence below the confidence threshold carries a low-confidence label. PriceHorizon shows a forecast only after it records the question and answer together. If recording fails, the user sees no forecast and is asked to try again. A recorded partial answer shows the completed stages and names the missing ones. If grouping fails, individual candidates keep their simulated outcomes. If narration fails, the figures and evidence remain available with the narrative marked unavailable. When prediction fails, the user sees a retry notice without a stale or guessed figure. [`§ Diagrams § When an Answer Falls Short`](#when-an-answer-falls-short) pictures this. Full detail: [`specs/application/product/trust-and-explainability/guarantees.md`](/specs/application/product/trust-and-explainability/guarantees.md), [`specs/application/product/trust-and-explainability/degraded-answer-behavior.md`](/specs/application/product/trust-and-explainability/degraded-answer-behavior.md), [`specs/application/product/answer-engine/predict.md`](/specs/application/product/answer-engine/predict.md), [`specs/application/product/answer-engine/simulate.md`](/specs/application/product/answer-engine/simulate.md).
 
 ## Accuracy Governance
 
@@ -212,27 +212,33 @@ config:
 ---
 flowchart TD
     Q(["An executive question"]) --> R{"Is the question clear?"}
-    R -->|"no"| CL(["A clarifying question,<br/>nothing computed"])
+    R -->|"no"| CL(["Ask for clarification"])
     R -->|"yes"| P["Predict"]
-    P -->|"cannot complete"| NF(["No forecast,<br/>and the answer says so"])
+    P -->|"cannot complete"| NF(["No forecast<br/>Invite retry"])
     P -->|"completes"| POS["Position"]
-    POS -->|"cannot complete"| NP(["The forecast, labeled as<br/>missing Position and Simulate"])
+    POS -->|"cannot complete"| NP["Forecast only<br/>Label Position and Simulate missing"]
     POS -->|"completes"| SIM["Simulate"]
-    SIM -->|"cannot complete"| NS(["The forecast and options,<br/>labeled as missing Simulate"])
+    SIM -->|"cannot complete"| NS["Forecast and options<br/>Label Simulate missing"]
     SIM -->|"grouping succeeds"| GROUP["Grouped options"]
-    SIM -->|"grouping unavailable"| IND["Individual options with completed outcomes"]
+    SIM -->|"grouping unavailable"| IND["Individual options<br/>with simulated outcomes"]
     GROUP --> NARR{"Narrative available?"}
     IND --> NARR
-    NARR -->|"yes"| FULL(["Figures and explanation"])
-    NARR -->|"no"| STRUCT(["Completed figures and evidence,<br/>narrative unavailable"])
+    NARR -->|"yes"| FULL["Figures and explanation"]
+    NARR -->|"no"| STRUCT["Figures and evidence<br/>Label narrative unavailable"]
+    NP --> SAVE{"Question and answer<br/>recorded together?"}
+    NS --> SAVE
+    FULL --> SAVE
+    STRUCT --> SAVE
+    SAVE -->|"yes"| SHOW(["Show recorded answer"])
+    SAVE -->|"no"| FAIL(["No answer saved or shown<br/>Invite retry"])
 
     classDef stop fill:#f4f4f4,stroke:#777,color:#222
     classDef done fill:#e8f2e8,stroke:#4a7,color:#222
-    class CL,NF,NP,NS stop
-    class FULL done
+    class CL,NF,FAIL stop
+    class SHOW done
 ```
 
-**Caption:** What an answer shows when it cannot be completed in full. A question whose terms do not resolve, or that leaves unclear which business unit or kind of decision it is about, gets a clarifying question. A stage that cannot complete leaves whatever earlier stages produced, labeled with what is missing. If only grouping fails, each candidate keeps its completed simulation. \
+**Caption:** An unclear question needs clarification. If Predict fails, the user sees a retry notice. After a forecast completes, the system prepares the available results and identifies missing stages. Only successful recording allows the user to see the answer. If recording fails, the system withholds the results and invites a retry. \
 **Sources:**
   - [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit`](/specs/application/product/answer-engine/position.md#position-where-brand-a-should-sit)
   - [`specs/application/product/trust-and-explainability/degraded-answer-behavior.md § Degraded Answer Behavior`](/specs/application/product/trust-and-explainability/degraded-answer-behavior.md#degraded-answer-behavior)

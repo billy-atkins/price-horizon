@@ -5,5 +5,5 @@
 
 | File | Description |
 |---|---|
-| `product/` | What a user or an integrating caller can experience, rely on, or build against. See `product/index.md`. |
-| `technical/` | How each of those facts is actually made true: algorithms, schemas, service boundaries, models, and infrastructure. See `technical/index.md`. |
+| `product/` | What users can ask, what answers show and guarantee, and how clients govern access, review accuracy, and administer PriceHorizon. See `product/index.md`. |
+| `technical/` | How PriceHorizon's services, data, and models deliver the product's capabilities and guarantees, and how the system is built, tested, deployed, and operated. See `technical/index.md`. |
