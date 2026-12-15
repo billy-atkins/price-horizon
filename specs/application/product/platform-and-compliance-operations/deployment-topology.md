@@ -13,13 +13,24 @@ technical-specs:
 
 PriceHorizon deploys as a versioned, self-hosted installation inside each customer's own environment, co-located with the customer's data. Competitor pricing intelligence and a brand's internal pricing and margin data both carry real competitive sensitivity. Keeping that data inside the customer's own infrastructure, rather than in a shared service spanning multiple customers, is the primary protection against the data ever leaving the customer's control. An installation signs people in through the customer's own identity provider, which sits inside that same environment. The installation runs entirely within the customer's security boundary, air-gapped where the customer requires. Where the client lets no kind of model call reach a frontier model provider, the installation needs no connection outside that boundary. Where the client lets some kinds of model call reach a frontier model provider, those calls leave the boundary ([`§ Deployment Topology § Frontier Models`](#frontier-models)).
 
-Acme AI, as the technology and service provider, retains the access needed to support, monitor, and upgrade each installation. Access control and audit logging govern that access, rather than cutting Acme AI off from the data. A client's view of that access is a full capability of its own: [`specs/application/product/tenant-administration/audit-log-visibility.md`](/specs/application/product/tenant-administration/audit-log-visibility.md).
+Named Acme AI staff use the Platform admin role to support, monitor and upgrade an installation ([`specs/application/product/roles.md § Roles`](/specs/application/product/roles.md#roles)). The client can review that access through [`specs/application/product/tenant-administration/audit-log-visibility.md § Audit Log Visibility`](/specs/application/product/tenant-administration/audit-log-visibility.md#audit-log-visibility).
 
-That access is the Platform admin role, per [`specs/application/product/roles.md § Roles`](/specs/application/product/roles.md#roles). It stays inside the customer's environment on either of its paths:
-- Ordinarily, named Acme AI staff sign in through accounts the client provisions and controls in its own identity provider. The current mapping for an asserted claim must grant the Platform admin role, and the installation must permit support.
-- Only where that identity provider cannot be reached, a Platform admin signs in with break-glass credentials held in the installation's own isolated vault.
+The client provisions staff accounts in its own identity provider. For federated sign-in, the installation checks whether the provider authenticated the named operator. The current mapping of asserted claims determines the Platform admin grant. The installation verifies emergency credentials against its isolated vault. Both paths stay inside the customer's environment. Support counts as enabled only when the installation can confirm the client's enabled setting. Each withdrawal advances the permission version, called its generation. The installation must be able to identify the current generation even when it can confirm the setting.
 
-The client's infrastructure team can withdraw support access at any time, including during an identity-provider outage. Active sessions lose privileged access immediately. New sign-ins are denied on both paths. Only the client can restore support, after which staff must sign in again. A client raises support cases through Acme AI's own portal independently of the installation.
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Support enabled?, Generation known?, Provider reachable?, Operator authenticated?, Platform admin granted?, Vault credential verified?
+
+| Support enabled? | Generation known? | Provider reachable? | Operator authenticated? | Platform admin granted? | Vault credential verified? | Support sign-in |
+|---|---|---|---|---|---|---|
+| false | - | - | - | - | - | Deny |
+| true | false | - | - | - | - | Deny |
+| true | true | true | false | - | - | Deny |
+| true | true | true | true | false | - | Deny |
+| true | true | true | true | true | - | Admit through the client's provider |
+| true | true | false | - | - | false | Deny |
+| true | true | false | - | - | true | Admit locally |
+
+The client's infrastructure team can withdraw support access at any time, including during an identity-provider outage. Active sessions lose privileged access immediately. Only the client can restore support, after which staff must sign in again. A client raises support cases through Acme AI's own portal independently of the installation.
 
 Wherever PriceHorizon holds a credential, the credential lives in an isolated, access-controlled vault. Such credentials include Acme AI's break-glass access, the secret behind a federated identity integration, and a client's data source connection provided through the self-service control plane ([`specs/application/product/tenant-administration/data-source-connections.md § Data Source Connections`](/specs/application/product/tenant-administration/data-source-connections.md#data-source-connections)). No credential is stored in the same database as the installation's configuration or reference data. A vulnerability in ordinary application data can then never expose the credentials that protect it.
 
@@ -70,22 +81,69 @@ Scenario: An installation can run entirely inside the customer's security bounda
 
 Scenario: Acme AI's staff sign in through the client's own identity provider.
   Given the client has provisioned an account for a named Acme AI engineer, mapped an asserted claim to Platform admin, and enabled installation support
+  And the installation knows the current permission generation
   When that Platform admin signs in to support North America Snacks' installation
   Then their access comes through the client's own identity provider
   And the client can end it by revoking that account, without Acme AI's involvement
 
+Scenario: A reachable provider rejects a support sign-in.
+  Given the installation confirms support is enabled and knows the current permission generation
+  And an Acme AI Platform admin has a valid break-glass credential
+  When the client's reachable identity provider rejects the sign-in
+  Then the installation denies a support session
+  And the break-glass credential cannot be used to sign in locally
+
+Scenario: A previously enabled setting cannot establish current support permission.
+  Given a named Acme AI engineer has a current Platform admin grant
+  And the installation last recorded support as enabled
+  But the installation cannot confirm the client's current permission
+  When the client's identity provider authenticates the engineer
+  Then the installation denies the engineer a support session
+
+Scenario: An enabled setting with an unknown permission generation blocks federated support.
+  Given a named Acme AI operator has a current Platform admin grant
+  And the installation confirms support is enabled
+  But it cannot establish the current permission generation
+  When the client's identity provider authenticates the operator
+  Then the installation denies a support session
+
+Scenario: An unknown permission generation blocks emergency access during an outage.
+  Given the client's identity provider is unreachable
+  And an Acme AI Platform admin needs access
+  And the installation confirms support is enabled
+  But it cannot establish the current permission generation
+  When the Platform admin presents a valid break-glass credential
+  Then the installation denies a support session
+
+Scenario: A removed role blocks a new support session.
+  Given the installation confirms support is enabled and knows the current permission generation
+  And the client removed the only mapping granting a named Acme AI engineer Platform admin
+  When the client's provider authenticates the engineer for support
+  Then the installation denies the engineer a support session
+
 Scenario: Break-glass credentials are not used while the client's own identity provider can be reached.
   Given the client's own identity provider can be reached
-  When a Platform admin signs in to support North America Snacks' installation
+  And the current mapping grants a named Acme AI engineer Platform admin
+  And the installation confirms support is enabled and knows the current permission generation
+  When that engineer signs in to support North America Snacks' installation
   Then they sign in through the client's own identity provider
   And break-glass credentials are not used
 
 Scenario: Break-glass access stays inside the customer's environment.
   Given the client's own identity provider cannot be reached during an incident
-  When a Platform admin must support North America Snacks' installation
-  Then they sign in with break-glass credentials held in the installation's own vault
+  And the installation confirms support is enabled and knows the current permission generation
+  And an Acme AI Platform admin needs access
+  When the Platform admin presents a valid break-glass credential from the installation's vault
+  Then the installation grants the Platform admin a support session
   And signing them in reaches nothing outside the customer's environment
   And that access is recorded
+
+Scenario: An invalid emergency credential cannot open a support session.
+  Given the client's identity provider is unreachable
+  And the installation confirms support is enabled and knows the current permission generation
+  And an Acme AI Platform admin needs access
+  When the Platform admin presents an invalid break-glass credential
+  Then the installation denies the Platform admin a support session
 
 Scenario: Raising a support case needs no connection from the installation.
   Given a Control plane admin has a direct login to Acme AI's own support portal

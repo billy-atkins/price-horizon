@@ -9,18 +9,29 @@ Access follows the customer's own identity system rather than a separate one Pri
 
 The provider authenticates the person and supplies their claims. PriceHorizon uses the Identity admin's current mappings to determine which roles and business units those claims grant. A person who works across units receives the combined grants. Federated Acme AI support also requires installation support permission, as [`specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md#deployment-topology) describes.
 
-SAML onboarding verifies that PriceHorizon can identify the writer across sign-ins. An attributed change requires the trusted provider to supply that identity.
+SAML onboarding verifies that the same trusted provider supplies the same pairwise identifier for the writer across sign-ins. An attributed change through SAML requires that identifier. If the installation cannot identify the writer, it rejects the change and preserves the previous audit stamp.
 
 [`specs/application/product/architecture.md § Diagrams § Using and Administering`](/specs/application/product/architecture.md#using-and-administering) shows federated sign-in and access.
 
 ### Test Scenarios
 
 ```gherkin
-Scenario: Access follows the customer's own identity provider, adding no new login.
-  Given a customer already runs SAML as their identity provider
+Scenario Outline: Access follows the customer's own identity provider, adding no new login.
+  Given a customer already runs <protocol> as their identity provider
   When the installation federates with it
   Then a Query user signs in through that same identity provider
   And no separate PriceHorizon login is created for them
+
+  Examples:
+    | protocol |
+    | OIDC     |
+    | SAML     |
+
+Scenario: A mapped support operator needs the client's permission.
+  Given the current mapping grants a named Acme AI engineer Platform admin
+  And the installation does not permit support
+  When the client's identity provider authenticates the engineer for support
+  Then the installation denies the engineer a support session
 
 Scenario Outline: SAML onboarding checks the writer's identity across sign-ins.
   Given the first verified sign-in for a Control plane admin supplies the pairwise identifier "alpha@example.org"

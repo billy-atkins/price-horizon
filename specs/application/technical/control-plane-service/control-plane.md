@@ -61,7 +61,7 @@ Resolve the effective threshold for the traffic's business unit whenever detail 
 | false | true | false | Applicable baseline |
 | false | true | true | Requested unit threshold |
 
-The applicable baseline is the current installation default for that unit. An authorized platform override takes precedence for as long as it applies.
+The applicable baseline is the current installation default for that unit.
 
 ### External model routing changes
 
