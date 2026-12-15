@@ -38,7 +38,7 @@ Choose the asset for the host OS and CPU from the named release. Substitute the 
 
 Before selecting a Docker Desktop build for developer use, obtain each supported Windows installer and macOS DMG from the [Docker Desktop release notes](https://docs.docker.com/desktop/release-notes/). Verify each against Docker's published SHA-256 checksum and retain the installer and checksum by release, OS and CPU in the project's internal artifact store for the life of the pin. A fresh host retrieves the matching artifact and verifies its digest before installation. Reassess the selection if a verified artifact is unavailable.
 
-Activate fnm for the shell, run `fnm install <node>` and `fnm use <node>`, then install the selected npm with `npm install --global npm@<npm>`. Verify `node --version` and `npm --version`. Run `uv python install <python>` and select that interpreter in the Model Service project. The web test script discovers the suite in `tests/frontend/web` with Vitest. The .NET projects select the pinned SDK and VSTest runner. The pinned Playwright package's installer selects its matching browser revisions.
+Activate fnm for the shell, run `fnm install <node>` and `fnm use <node>`, then install the selected npm with `npm install --global npm@<npm>`. Verify `node --version` and `npm --version`. Run `uv python install <python>` and select that interpreter in the Model Service project. The web test script discovers the suite in [`tests/frontend/web`](/tests/frontend/web) with Vitest. The .NET projects select the pinned SDK and VSTest runner. The pinned Playwright package's installer selects its matching browser revisions.
 
 **Table Name:** Local Tasks \
 **Reference Key:** Task \
