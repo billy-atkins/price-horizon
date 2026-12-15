@@ -6,6 +6,8 @@ The methodology specifications state the rules of Spec of Record. PriceHorizon, 
 
 The [PriceHorizon portfolio strategy](docs/pricehorizon-portfolio-strategy.md) shows how to trace a pricing question through the specifications, code and tests. It also describes the planned local demonstration and the failures it will exercise.
 
+The [delivery roadmap](docs/pricehorizon-delivery-roadmap.md) connects those demonstrations to the next engineering decisions and the evidence a reviewer can check.
+
 ## At a glance
 
 - Applications drift from their documentation, because nothing links the two explicitly. Most spec-driven methodologies write a single-use specification for each change, so the drift begins with the next change.

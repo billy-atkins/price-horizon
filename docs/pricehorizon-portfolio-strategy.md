@@ -97,11 +97,8 @@ Use the [product overview](../specs/application/product/architecture.md) and [te
 | Decisions and contracts | When several checks fail, which outcome wins? Can a reviewer follow that decision from the product promise to the technical rule and its test? |
 | Consistency | Do the overview, diagrams and scenarios preserve the conditions in the governing rule? |
 
-## Local milestones
+## Delivery roadmap
 
-- **Make local development repeatable.** Establish the baseline with the [Model Service test instructions](../backend/model-service/README.md), publication contract and [browser test instructions](../backend/query-service/README.md). Prioritize the default Demo path, then verify Development and AI-enabled separately. Compare first-run effort with the baseline before expanding application functionality.
-- **Deliver one answer.** Trace the commitment rule from product promise to transaction, API response, browser and receipt test. Include a disconnected client. Preserve the prior failing example and the passing result on the new revision.
-- **Prove recovery and isolation locally.** Start with access revocation and a service restart. Add the remaining exercises one at a time. Keep the commands, sanitized evidence and recovery notes alongside each example so another engineer can repeat it on demand.
-- **Show how the system evolves.** Introduce a synthetic provider through a reviewed change. Retain the fixture suite. Show the decision record, reviewed specification changes, implementation annotations, tests and independent audit results. Publish a concise account of what changed after review.
+The [delivery roadmap](pricehorizon-delivery-roadmap.md) sequences the local work, identifies dependencies and groups the findings to review with each capability.
 
 A reviewer should leave with a runnable example, a traceable engineering decision and a failure they can reproduce. Claims about predictive quality, production scale and operational readiness require separate evidence.
