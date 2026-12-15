@@ -19,7 +19,7 @@ The client elects each upgrade. Acme AI never moves an installation to a version
 
 A Control plane admin and a Platform admin can each see the installation's versions through their own surface. Each sees the currently pinned application version, one version spanning the installation's services. Alongside it is each model's own version. Models version independently of the application and of one another. Both views are read-only.
 
-The client can read each completed upgrade in the installation-wide audit history throughout its retention period. Each event identifies who applied it and shows the application and every effective model version at activation, even after another release. A model-only release has its own event. Historical records identify any uncaptured versions as unknown.
+The client can read each completed upgrade in the installation-wide audit history throughout its retention period. Each event identifies who applied it and shows the application and every effective model version at activation, even after another release. Replaying a completed activation leaves its single history entry unchanged. A separate completed activation, including a model-only release, has its own event. Historical records identify any uncaptured versions as unknown.
 
 ### Test Scenarios
 
@@ -81,10 +81,16 @@ Scenario: A Platform admin can see current version information at any time.
   And the view offers no action to change the application or model pins
   And after attempting to edit them through this view and reopening it, the admin sees the same versions
 
+Scenario: A compatible upgrade preserves the published response.
+  Given a supported interface returns both of the client's records when the optional filter is absent
+  When the integration repeats that request after a compatible upgrade with the records unchanged
+  Then the request succeeds and the response still contains both records
+
 Scenario: An integration can migrate before adopting a newly required filter.
   Given a client's integration requests its records without an optional filter
+  And the supported interface promises both matching records when the filter is omitted
   And a newly released major interface version requires that filter
   When the installation runs an upgrade supporting both interface versions
-  Then the original request still succeeds on the old version
+  Then the original request still succeeds on the old version and returns both records
   And the integration owner can use the migration instructions to supply the filter on the new version
 ```
