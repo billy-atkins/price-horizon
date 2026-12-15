@@ -1,3 +1,5 @@
+## Test Fixtures
+
 **Records:**
   - **Fixture:** stocktake-rule-and-counts \
     **Holds:** a Markdown file on counting stock in a warehouse, with a section The Rule saying a count once entered is never overwritten and a miscount is put right by a second count, and a section of twenty-six one-sentence statements about counts that share the rule's words \

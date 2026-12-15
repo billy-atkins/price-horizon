@@ -1944,9 +1944,18 @@ def keyed_edit(files, draft, bounds, tables):
     raise ValueError(f"unsupported Keyed Item Operations result: {result}")
 
 
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture
+def require_fixture_file(body):
+    """Reject edits through a malformed container or to an incomplete result."""
+    records, errors = fixtures_of(body)
+    if errors or not records:
+        line, reason = errors[0] if errors else (1, "expected a fixture")
+        raise ValueError("line %d: %s" % (line, reason))
+
+
 def stand_step(files, drafts):
     """Project each keyed group as one section edit, alongside ordinary file and section Drafts."""
-    from spec_text import canon_texts, sections
+    from spec_text import FIXTURES_INDEX, canon_texts, sections
     keyed = [d for d in drafts if d.get("selector")]
     if not keyed:
         return stand_whole_places(files, drafts)
@@ -1956,10 +1965,14 @@ def stand_step(files, drafts):
     groups = collections.defaultdict(list)
     for d in keyed:
         groups[d["path"], d["lineage"]].append(d)
+    fixture_paths = set()
     proxies, errors = [], {}
     for (path, section), members in groups.items():
         try:
             body = files.get(path, "")
+            if durable_kind(path) == FIXTURE and path != FIXTURES + "/" + FIXTURES_INDEX:
+                require_fixture_file(body)
+                fixture_paths.add(path)
             bounds = sections(body).get(section)
             if not bounds:
                 raise ValueError("its keyed collection does not exist before the step")
@@ -1994,6 +2007,12 @@ def stand_step(files, drafts):
     if errors:
         return files, {id(d): errors.get(id(d), "its step contains an invalid keyed change") for d in drafts}
     after, where = stand_whole_places(files, whole + [proxy for proxy, _ in proxies])
+    for path in sorted(fixture_paths):
+        try:
+            require_fixture_file(after[path])
+        except ValueError as exc:
+            return files, {id(d): str(exc) if d["path"] == path else "its step contains an invalid keyed change"
+                           for d in drafts}
     for proxy, members in proxies:
         placed = where.pop(id(proxy))
         where.update((id(d), placed) for d in members)
@@ -2170,7 +2189,7 @@ def valid_fixture_records(text):
                                                     for line, _ in problems)]
 
 
-def fixture_examples(path, text, files, source):
+def fixture_examples(path, text, files, source, selected=None):
     """Yield the spans the canon classifies as test input, retaining per-citation decisions in a catalog row."""
     from spec_text import FIXTURES_INDEX
     decisions = fixture_citation_policy()
@@ -2181,8 +2200,16 @@ def fixture_examples(path, text, files, source):
         return
     if path != f"{FIXTURES}/{FIXTURES_INDEX}":
         after = 0
-        for record in valid_fixture_records(text):
+        body = text if selected is None else files[path]
+        for record in valid_fixture_records(body):
             first, end = record["body_lines"]
+            if selected is not None:
+                if record["key"] != selected:
+                    continue
+                # The Draft begins at this item, possibly after blank lines, rather than at the file heading.
+                _, lead = snippet_lines(text)
+                offset = record["line"] - 1 - lead
+                first, end = first - offset, end - offset
             if decisions["elsewhere", False] and after < first:
                 yield after, first, None
             if decisions["fixture Snippet", False]:
@@ -2694,8 +2721,12 @@ def draft_readings(text, root, head=None):
             first = min(d["lines"])
             skip = []
             if d["info"] == layout.MARKDOWN_INFO:
-                # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture
-                for start, end, literals in fixture_examples(d["path"], d["text"], after, head if head is not None else Path(root)):
+                # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture
+                selected = None
+                if isinstance(where, tuple) and d.get("selector") and d["lineage"] == "Test Fixtures":
+                    selected = reading.parse_citation(d["place"]).part[0][1]
+                source = head if head is not None else Path(root)
+                for start, end, literals in fixture_examples(d["path"], d["text"], after, source, selected):
                     begin = starts[first + 1 + start]
                     finish = starts[first + 1 + end]
                     if literals is None:

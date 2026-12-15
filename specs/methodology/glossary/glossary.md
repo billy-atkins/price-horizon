@@ -44,7 +44,7 @@ This file holds the terms Spec of Record gives a meaning of its own. Each is def
 | Field |  | A key-value pair written into a spec's or a working file's text, or a column a field label heads, each row's value under its header. Not a data field a data model defines, or a key in a file's front matter. |
 | Field label |  | A name of one or more words, its first word opening with a capital and each later word opening with a capital or made of digits alone, and a single space between words: each word made of letters or digits, a hyphen joining two parts of one word, and no other punctuation. |
 | File unit |  | Content of a spec standing alone, meant to be read by itself and citing whatever else it relies on, which takes a file of its own. Not content merely cited as one whole, or a unit of code. |
-| Fixture |  | A snippet a test reads, standing in a fixture file with an account of what it holds, and governed by the tests it serves. Not the registered runner's fixture, the function handing a test what it needs, and not the fixtures of an application's test. |
+| Fixture |  | A stored test input identified by its key and described by what it holds. A Test Fixture record holds that input. A pytest fixture function can supply it to a test. |
 | Fixture file |  | A durable file standing under [`tests/spec-of-record/fixtures/`](/tests/spec-of-record/fixtures), the folder of the tests' fixtures, whatever it holds. Its text governs nothing. Not a fixture, the snippet a file of fixtures holds. |
 | Governed code |  | Code that carries out a spec, or a test that checks one. Not code a governance process approves. |
 | Home |  | The one place where a fact or a rule is stated. |

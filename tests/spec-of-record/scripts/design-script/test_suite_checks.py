@@ -265,10 +265,69 @@ def test_tests_folder_out_of_order_is_reported(fixtures, work, placed, left_out,
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
 @pytest.mark.action("--check-tests")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line")
-def test_fixture_file_in_its_form_gives_each_fixture_its_snippet(fixtures):
-    found, problems = spec_text.fixtures_of(fixtures["fixture-file-of-one-line"])
+@pytest.mark.parametrize("key, line", [
+    pytest.param("fixture-file-of-one-line", 2, marks=pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line")),
+    pytest.param("headed-quay", 4, marks=pytest.mark.reads("design-script-fixture-sections.md", "headed-quay")),
+])
+def test_fixture_file_in_its_form_gives_each_fixture_its_snippet(fixtures, key, line):
+    found, problems = spec_text.fixtures_of(fixtures[key])
     assert problems == [] and [(f["key"], f["language"], f["snippet"]) for f in found] == [("quay-line", "markdown", "The ferry leaves from the north quay.\n")]
+    assert (found[0]["line"], found[0]["body_lines"]) == (line, (line + 4, line + 5))
+
+
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
+@pytest.mark.action("--check-tests")
+@pytest.mark.reports
+@pytest.mark.parametrize("key, location, reason", [
+    pytest.param(key, location, reason, marks=pytest.mark.reads("design-script-fixture-sections.md", key))
+    for key, location, reason in [
+        ("headed-quay-and-prose", 12, "text that is no part of a fixture: A line written beside the fixtures."),
+        ("repeated-fixture-heading", 3, "expected **Records:** after ## Test Fixtures"),
+        ("nested-early-close", 11, "the fixture nested-quay needs a longer outer fence around its snippet"),
+        ("nested-flush-close", 11, "the fixture nested-quay needs a longer outer fence around its snippet"),
+        ("invalid-quay-opener", 8, "expected a snippet block for quay-line"),
+        ("short-quay-opener", 8, "the fixture quay-line lacks a fenced block holding its snippet"),
+        ("headed-padded-list", 3, "expected **Records:** after ## Test Fixtures"),
+        ("heading-without-list", 1, "expected **Records:** after ## Test Fixtures"),
+    ]
+])
+def test_headed_fixture_file_reports_the_source_line(fixtures, key, location, reason):
+    assert (location, reason) in spec_text.fixtures_of(fixtures[key])[1]
+
+
+@pytest.mark.action("--check-cited-headings")
+@pytest.mark.parametrize("key, selector, resolves", [
+    pytest.param(key, selector, resolves, marks=[pytest.mark.reads("design-script-fixture-sections.md", key),
+                                                pytest.mark.passes if resolves else pytest.mark.reports])
+    for key, selector, resolves in [
+        ("headed-quay", "quay-line", True),
+        ("headed-quay-and-prose", "quay-line", False),
+        ("repeated-fixture-heading", "quay-line", False),
+        ("nested-protected", "after-quay", True),
+        ("nested-early-close", "after-quay", False),
+        ("nested-flush-close", "after-quay", False),
+    ]
+])
+def test_a_citation_requires_a_sound_collection_even_for_a_well_formed_record(fixtures, key, selector, resolves):
+    found = []
+    dd.record_types.record_citation("Fixture: " + selector, "quay.md", "Test Fixtures",
+                                    {"quay.md": fixtures[key]}, "guide.md", 1, found)
+    assert [message for _, _, _, message in found] == (
+        [] if resolves else [f"a record citation matches 0 records: § Test Fixtures [Fixture: {selector}]"])
+
+
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
+@pytest.mark.action("--check-tests")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-fixture-sections.md", "nested-legacy", "nested-protected")
+def test_protected_section_keeps_nested_text_and_the_next_record(fixtures):
+    legacy, old_errors = spec_text.fixtures_of(fixtures["nested-legacy"])
+    headed, errors = spec_text.fixtures_of(fixtures["nested-protected"])
+    assert old_errors == errors == []
+    assert [r["key"] for r in headed] == ["nested-quay", "after-quay"]
+    assert [r["snippet"] for r in headed] == [r["snippet"] for r in legacy]
+    assert headed[0]["snippet"].endswith("After the schedule.\n")
+    assert headed[1]["snippet"] == "Pier closed.\n"
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]

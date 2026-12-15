@@ -898,7 +898,7 @@ The checker resolves annotations from untouched code and from code Snippets agai
 
 ##### Fixture Citations in a Draft
 
-The draft checks classify each citation before resolving it. A fixture Snippet is the input of a well-formed record as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture`](/specs/methodology/skills/authoring-a-skill.md#fixture) defines it. A catalog quotation matches when the listed file, as the step leaves it, contains the quoted citation in such a Snippet.
+The draft checks classify each citation before resolving it. A fixture Snippet is the input of a well-formed record as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture`](/specs/methodology/skills/authoring-a-skill.md#test-fixture) defines it. A catalog quotation matches when the listed file, as the step leaves it, contains the quoted citation in such a Snippet.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Citation location, Matches the listed fixture? \

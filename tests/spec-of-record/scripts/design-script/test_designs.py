@@ -459,12 +459,16 @@ def test_cited_heading_no_draft_creates_is_reported(fixtures, work, monkeypatch,
 @pytest.mark.action("--check-cited-headings")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.reads("design-script-designs.md", "design-drafting-fixture-inputs")
-def test_fixture_input_in_a_design_draft_uses_its_own_headings(fixtures, work, monkeypatch, capsys):
-    root = a_design(work, fixtures, "design-drafting-fixture-inputs")
+@pytest.mark.parametrize("key", [
+    design_case("design-drafting-fixture-inputs"),
+    pytest.param("drafting-headed-guide", marks=pytest.mark.reads("design-script-fixture-sections.md", "drafting-headed-guide")),
+])
+def test_fixture_input_in_a_design_draft_uses_its_own_headings(fixtures, work, monkeypatch, capsys, key):
+    root = a_design(work, fixtures, key)
     assert acted(monkeypatch, root, dd.check_cited_headings, DESIGN) == 0
     out = capsys.readouterr().out
     assert "The Ferry" in out and "1 citation, 0 broken" in out
+    assert "Invented Harbor" not in out
 
 
 @pytest.mark.action("--check-design-form", "--check-cited-headings")

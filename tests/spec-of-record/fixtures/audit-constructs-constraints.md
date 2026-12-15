@@ -1,3 +1,5 @@
+## Test Fixtures
+
 **Records:**
   - **Fixture:** allotment-rules \
     **Holds:** a file on a garden's allotments: an Algorithm letting a plot to a tenant, a Constraint of two rules, one holding always and one after the letting, each enforced by the letting's step, and a Facts section declaring the plots, the plot let and its tenant \
