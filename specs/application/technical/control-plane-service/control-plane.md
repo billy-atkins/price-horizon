@@ -86,15 +86,16 @@ In one installation database transaction the control plane service performs the 
 
 #### External call authorization
 
-A withdrawal takes effect immediately. Each service checks the current client permission at dispatch. Reconciliation is current only after the entire ordered sequence through the current client revision has been acknowledged, including any required audit entry. An unavailable permission, an unknown checkpoint, a gap or an unrecorded change keeps external routing closed across restarts. The destination matches only when both the current client configuration and the acknowledged set authorize the exact call kind, provider and dated version.
+An air-gapped installation uses local models even when its last acknowledged configuration still names an external destination. Apply this restriction before any connection attempt, including retries and fallback. A withdrawal takes effect immediately. Each service checks the current client permission at dispatch. Reconciliation is current only after the entire ordered sequence through the current client revision has been acknowledged, including any required audit entry. An unavailable permission, an unknown checkpoint, a gap or an unrecorded change keeps external routing closed across restarts. The destination matches only when both the current client configuration and the acknowledged set authorize the exact call kind, provider and dated version.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Reconciliation current?, Destination matches?
+**Conditions:** Air-gapped?, Reconciliation current?, Destination matches?
 
-| Reconciliation current? | Destination matches? | External dispatch |
-|---|---|---|
-| false | - | Deny |
-| true | false | Deny |
-| true | true | Send only the input permitted for this call kind |
+| Air-gapped? | Reconciliation current? | Destination matches? | External dispatch |
+|---|---|---|---|
+| true | - | - | Deny |
+| false | false | - | Deny |
+| false | true | false | Deny |
+| false | true | true | Send only the input permitted for this call kind |
 
 The Control plane admin can view the permitted call kinds.

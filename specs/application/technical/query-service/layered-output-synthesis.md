@@ -187,7 +187,7 @@ Save the exact rendered wording, displayed order, membership and delivered label
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Layer Composition`](/specs/application/technical/architecture.md#layer-composition) renders this.
 
-A configured external rendering model receives only the forecast rationale. The installation composes the Position and Simulate clauses locally from the delivered fields and evidence references, then saves the assembled wording. After exhausted grouping retries it delivers completed outcomes with each candidate individually in canonical seed order and records why grouping was unavailable.
+The rendering call uses the input defined in [`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry). The installation composes the Position and Simulate clauses locally from the delivered fields and evidence references, then saves the assembled wording. After exhausted grouping retries it delivers completed outcomes with each candidate individually in canonical seed order and records why grouping was unavailable.
 
 ### Drill-down mechanics
 
