@@ -4,6 +4,8 @@ Spec of Record is a spec-driven development methodology for building software wi
 
 The methodology specifications state the rules of Spec of Record. PriceHorizon, its first greenfield application, is an AI answer engine for competitive pricing, written and governed with Spec of Record: its product specifications state what a user can rely on, and its technical specifications state how the system makes that true. PriceHorizon and Acme AI, the SaaS company behind it, are fictional. The methodology, and the rigor applied to it, are real. Spec of Record and PriceHorizon are both the work of [Billy Atkins](#author).
 
+The [PriceHorizon portfolio strategy](docs/pricehorizon-portfolio-strategy.md) shows how to trace a pricing question through the specifications, code and tests. It also describes the planned local demonstration and the failures it will exercise.
+
 ## At a glance
 
 - Applications drift from their documentation, because nothing links the two explicitly. Most spec-driven methodologies write a single-use specification for each change, so the drift begins with the next change.
