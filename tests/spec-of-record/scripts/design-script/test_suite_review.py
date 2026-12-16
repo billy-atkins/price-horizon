@@ -1,7 +1,7 @@
 """The tests run as a self-review over applied work is validated: --stamp-settled-report runs the design script's
 checks over the work and --check-tests over the design's changes, read from version control, writes what both
 gave into the report's Script Output, and stamps the report only where no test fails, no check made with the run
-reports, the report judges each design a test comparison lists and it holds a Delivery Record for each of the
+reports and the report holds a Delivery Record for each of the
 design's outcomes. Each project is a ferry design applied to the
 guide, with the guide's set of tests and its own runner, all written as fixtures and committed, then the guide
 changed."""
@@ -16,8 +16,6 @@ pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide"),
                   "index-listing-one-file"),
               pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry")]
 SELF = REPORTS + "/self-review/1.md"
-COMPARISON = GUIDE_SET + "/comparison.py"
-OTHER_DESIGN = ".ai/plans/design-specs/other-design.md"
 SEARCH_INDEX = ".ai/tmp/search-spec-of-record-scope/"
 RAN = "$ --check-tests\nthe tests of guide, run for docs/guide.md\n$ python -B -m pytest " + GUIDE_SET + "/test_guide.py\n  2 tests, %d failed\n"
 FAILS = "%s/test_guide.py holds a test that fails: scripts.guide.test_guide::test_no_pier_is_named" % GUIDE_SET
@@ -28,13 +26,13 @@ def paths(skill):
     return ".ai/plans/%s/%s.md" % (skill, NAME), ".ai/tmp/%s/%s/reports/self-review/1.md" % (skill, NAME)
 
 
-def applied(work, fixtures, tests="guide-set-tests", design="ferry-design-applying", before=None, after=None, report="ferry-guide-review",
+def applied(work, fixtures, tests="guide-set-tests", design="ferry-design-applying", after=None, report="ferry-guide-review",
             skill="design-specs"):
     """-> the root of a project holding the guide's set of tests, its file of tests the fixture `tests` names, the
-    guide and the design given in the skill's plans folder, with what before maps, committed; then the guide giving
+    guide and the design given in the skill's plans folder, committed; then the guide giving
     the first ferry, the self-review's report given, and what after maps."""
     at, report_at = paths(skill)
-    root = committed(make_test_set(work, fixtures, dict({"island-guide": "docs/guide.md", design: at}, **(before or {})), tests=tests))
+    root = committed(make_test_set(work, fixtures, {"island-guide": "docs/guide.md", design: at}, tests=tests))
     project(work, fixtures, dict({"guide-giving-the-first-ferry": "docs/guide.md", report: report_at}, **(after or {})))
     return root
 
@@ -131,42 +129,6 @@ def test_report_checked_apart_runs_no_test_and_writes_nothing(fixtures, work, mo
     assert "test_guide" not in capsys.readouterr().out and not (root / TEST_RUN).exists()
     # the search the checks read through keeps its index among the working files, and nothing else is written
     assert {p: b for p, b in held(root).items() if not p.startswith(SEARCH_INDEX)} == before
-
-
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: builder-checks-required]
-@pytest.mark.action("--stamp-settled-report")
-@pytest.mark.parametrize("report, said", [
-    pytest.param("ferry-guide-review", "no Builder Check of differential test, which is required of it",
-        marks=[pytest.mark.reports, pytest.mark.reads("design-script-self-reviewed.md", "ferry-guide-review")]),
-    pytest.param("ferry-self-review-report-judging-its-own-design", "its Builder Checks of differential test leave out `%s`" % OTHER_DESIGN,
-        marks=[pytest.mark.reports, pytest.mark.reads("design-script-test-runs.md", "ferry-self-review-report-judging-its-own-design")]),
-    pytest.param("ferry-self-review-report-judging-the-other-design", None, marks=[pytest.mark.passes, pytest.mark.reads("design-script-test-runs.md",
-        "ferry-self-review-report-judging-the-other-design")]),
-])
-@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
-@pytest.mark.reads("design-script-test-sets.md", "comparison-listing-one-design", "guide-set-tests")
-def test_self_review_judges_each_design_the_test_comparison_lists(fixtures, work, monkeypatch, capsys, report, said):
-    root = applied(work, fixtures, before={"comparison-listing-one-design": COMPARISON}, report=report)
-    code, text = stamped(monkeypatch, root)
-    assert "$ python -B %s\ndesign %s\n" % (COMPARISON, OTHER_DESIGN) in text
-    assert (code, dd.report_stamp(text) is None) == ((1, True) if said else (0, False))
-    assert said is None or said in capsys.readouterr().out
-
-
-@pytest.mark.action("--stamp-settled-report")
-@pytest.mark.parametrize("comparison, code, said", [
-    pytest.param(comparison, code, said, marks=[pytest.mark.passes if code == 0 else pytest.mark.reports, pytest.mark.reads("design-script-test-runs.md", comparison)])
-    for comparison, code, said in [
-        ("comparison-that-cannot-be-made", 1, "%s could not be made, exit 2" % COMPARISON),
-        ("comparison-listing-no-design", 0, "0 designs read differently, of 1"),
-    ]
-])
-@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
-@pytest.mark.reads("design-script-test-sets.md", "guide-set-tests")
-@pytest.mark.reads("design-script-self-reviewed.md", "ferry-guide-review")
-def test_comparison_made_or_not_is_written_and_asks_no_judgment_where_it_lists_none(fixtures, work, monkeypatch, capsys, comparison, code, said):
-    got, text = stamped(monkeypatch, applied(work, fixtures, before={comparison: COMPARISON}))
-    assert got == code and said in (capsys.readouterr().out if code else text)
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]

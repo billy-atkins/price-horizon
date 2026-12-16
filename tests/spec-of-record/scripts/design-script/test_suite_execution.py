@@ -1,4 +1,4 @@
-"""--check-tests: the tests of each script a set of changed files holds a file of, and its test comparison,
+"""--check-tests: the tests of each script a set of changed files holds a file of,
 run in a project of fixtures by that project's own runner, each result read from the run's report; and the units of a
 run, each held by calling it: the sets read from their files, what the runner gives of each test it finds, the run's
 report read and held to the registered schema, and the run leaving the machine to the person using it."""
@@ -17,8 +17,6 @@ import search
 
 TIDES = {"tides-script": "tools/tides.py", "tides-set-conftest": TEST_FOLDER + "/scripts/tides/conftest.py",
          "tides-set-tests": TEST_FOLDER + "/scripts/tides/test_tides.py"}
-COMPARISON = GUIDE_SET + "/comparison.py"
-OTHER_DESIGN = ".ai/plans/design-specs/other-design.md"
 FAILED = "scripts.guide.test_guide::test_no_pier_is_named"
 
 
@@ -42,8 +40,8 @@ def ran_for(output):
 @pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "guide-set-tests",
     "index-listing-one-file", "tides-script", "tides-set-conftest", "tides-set-tests")
 def test_tests_of_each_script_a_change_holds_a_file_of_are_run_and_no_others(fixtures, work, changed, run):
-    output, problems, listed = dd.tests_run(make_test_set(work, fixtures, TIDES), changed)
-    assert problems == [] and listed is None
+    output, problems = dd.tests_run(make_test_set(work, fixtures, TIDES), changed)
+    assert problems == []
     assert ran_for(output) == run
     assert "the checks of %s as a whole were made\n" % TEST_FOLDER in output
     assert output.count("  2 tests, 0 failed\n") == len(run)
@@ -61,7 +59,7 @@ def test_tests_of_each_script_a_change_holds_a_file_of_are_run_and_no_others(fix
     "index-listing-one-file")
 def test_change_holding_no_file_of_a_set_runs_no_test_and_says_so(fixtures, work, changed, said):
     root = make_test_set(work, fixtures, {"registry-of-one-skill": "specs/methodology/skills/registered-skills.md"})
-    output, problems, _ = dd.tests_run(root, changed)
+    output, problems = dd.tests_run(root, changed)
     assert output == said and problems == []
 
 
@@ -71,7 +69,7 @@ def test_change_holding_no_file_of_a_set_runs_no_test_and_says_so(fixtures, work
 @pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing", "test-runner-conftest", "test-runner-settings")
 @pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "index-listing-one-file")
 def test_failing_test_is_named_with_what_it_reported_from_the_report(fixtures, work):
-    output, problems, _ = dd.tests_run(make_test_set(work, fixtures, tests="guide-set-tests-one-failing"), ["docs/guide.md"])
+    output, problems = dd.tests_run(make_test_set(work, fixtures, tests="guide-set-tests-one-failing"), ["docs/guide.md"])
     assert "  2 tests, 1 failed\n  FAILED %s\n" % FAILED in output and "two and two make four" in output
     assert "test_the_quay_is_named" not in output
     assert problems == [(dd.TESTS_RULE, "%s holds a test that fails: %s" % (GUIDE_TESTS, FAILED))]
@@ -112,7 +110,7 @@ def test_given_no_file_the_files_changed_against_the_last_commit_are_read_the_wo
     "index-listing-one-file")
 def test_file_whose_run_leaves_no_report_in_the_schema_could_not_be_run(fixtures, work, more, said):
     root = make_test_set(work, fixtures, {more: GUIDE_SET + "/test_more.py"})
-    output, problems, _ = dd.tests_run(root, ["docs/guide.md"])
+    output, problems = dd.tests_run(root, ["docs/guide.md"])
     assert problems == [(dd.TEST_REPORT_RULE, "%s/test_more.py could not be run: %s" % (GUIDE_SET, said))]
     assert "  2 tests, 0 failed\n" in output
 
@@ -287,42 +285,6 @@ def test_a_run_ends_each_serving_process_an_earlier_run_left_and_leaves_another_
 
 
 @pytest.mark.action("--check-tests")
-@pytest.mark.passes
-@pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
-@pytest.mark.reads("design-script-test-sets.md", "comparison-listing-one-design", "fixture-file-of-one-line", "guide-script",
-    "guide-set-conftest", "guide-set-tests", "index-listing-one-file")
-def test_comparison_is_run_beside_the_tests_and_fails_nothing_for_what_it_lists(fixtures, work, monkeypatch, capsys):
-    root = make_test_set(work, fixtures, {"comparison-listing-one-design": COMPARISON})
-    assert acted(monkeypatch, root, dd.check_tests, ["tools/guide.py"]) == 0
-    out = capsys.readouterr().out
-    assert "$ python -B %s\ndesign %s\n\n1 design read differently, of 1\nexit 0\n" % (COMPARISON, OTHER_DESIGN) in out
-    assert out.index("$ python -B -m pytest " + GUIDE_TESTS) < out.index("$ python -B " + COMPARISON) and "\n0 problems\n" in out
-
-
-@pytest.mark.action("--check-tests")
-@pytest.mark.passes
-@pytest.mark.parametrize("changed, listed", [(["tools/guide.py"], [OTHER_DESIGN]), (["tools/tides.py"], None)])
-@pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
-@pytest.mark.reads("design-script-test-sets.md", "comparison-listing-one-design", "fixture-file-of-one-line", "guide-script",
-    "guide-set-conftest", "guide-set-tests", "index-listing-one-file", "tides-script", "tides-set-conftest", "tides-set-tests")
-def test_comparison_is_run_where_a_file_of_its_script_changed_and_lists_its_designs(fixtures, work, changed, listed):
-    root = make_test_set(work, fixtures, dict(TIDES, **{"comparison-listing-one-design": COMPARISON}))
-    output, problems, got = dd.tests_run(root, changed)
-    assert got == listed and problems == [] and ("comparison" in output) == bool(listed)
-
-
-@pytest.mark.action("--check-tests")
-@pytest.mark.reports
-@pytest.mark.reads("design-script-test-runs.md", "comparison-that-cannot-be-made", "test-runner-conftest", "test-runner-settings")
-@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "guide-set-tests",
-    "index-listing-one-file")
-def test_comparison_that_cannot_be_made_is_reported(fixtures, work):
-    root = make_test_set(work, fixtures, {"comparison-that-cannot-be-made": COMPARISON})
-    _, problems, listed = dd.tests_run(root, ["tools/guide.py"])
-    assert problems == [(dd.TESTS_RULE, "%s could not be made, exit 2" % COMPARISON)] and listed is None
-
-
-@pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.parametrize("placed, left_out, said", [
     pytest.param({"ledger-set-conftest-naming-its-code-as-one-path": TEST_FOLDER + "/scripts/ledger/conftest.py", "test-standing-in": TEST_FOLDER + "/scripts/ledger/test_ledger.py"}, (),
@@ -340,19 +302,19 @@ def test_comparison_that_cannot_be_made_is_reported(fixtures, work):
 @pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
 @pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "index-listing-one-file")
 def test_set_that_cannot_be_run_is_reported(fixtures, work, placed, left_out, said):
-    _, problems, _ = dd.tests_run(make_test_set(work, fixtures, placed, left_out=left_out), ["docs/guide.md"])
+    _, problems = dd.tests_run(make_test_set(work, fixtures, placed, left_out=left_out), ["docs/guide.md"])
     assert [msg for rule, msg in problems if rule == dd.TESTS_RULE and msg.startswith(said)]
 
 
 @pytest.mark.action("--check-tests")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
-@pytest.mark.reads("design-script-test-sets.md", "comparison-listing-one-design", "fixture-file-of-one-line", "guide-script",
+@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script",
     "guide-set-conftest", "guide-set-tests", "index-listing-one-file")
 def test_set_is_read_from_its_files_never_run(fixtures, work):
-    root = make_test_set(work, fixtures, {"comparison-listing-one-design": COMPARISON})
+    root = make_test_set(work, fixtures)
     assert dd.script_test_suites(root) == [{"script": "guide", "folder": GUIDE_SET, "files": ("tools/guide.py", "docs/guide.md"), "actions_in": "tools/guide.py",
-                                      "why": None, "tests": [GUIDE_TESTS], "comparison": COMPARISON}]
+                                      "why": None, "tests": [GUIDE_TESTS]}]
     assert not (root / TEST_RUN).exists()
 
 
@@ -371,12 +333,12 @@ def test_set_naming_its_code_as_one_path_cannot_be_read(fixtures, work):
 @pytest.mark.action("--check-tests")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
-@pytest.mark.reads("design-script-test-sets.md", "comparison-listing-one-design", "fixture-file-of-one-line", "guide-script",
+@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script",
     "guide-set-conftest", "guide-set-tests", "index-listing-one-file")
 def test_runner_gives_what_each_test_names_and_runs_none(fixtures, work, monkeypatch):
     monkeypatch.setenv("PYTEST_ADDOPTS", "--ignore=" + GUIDE_TESTS)
     monkeypatch.setenv("PYTEST_PLUGINS", "unavailable_optional_plugin")
-    root = make_test_set(work, fixtures, {"comparison-listing-one-design": COMPARISON})
+    root = make_test_set(work, fixtures)
     rows, why = dd.collect_test_links(root, root / TEST_RUN)
     assert why is None and rows == [
         {"test": "scripts/guide/test_guide.py::test_the_quay_is_named", "file": GUIDE_TESTS, "actions": ["--show-guide"], "script_checks": [],
@@ -498,7 +460,7 @@ def test_a_selected_case_skipped_by_pytest_leaves_its_named_result_open(fixtures
     import xml.etree.ElementTree as ET
     path = GUIDE_SET + "/test_boarding.py"
     root = make_test_set(work, fixtures, {"test-skipped-for-a-closed-quay": path})
-    output, problems, _ = dd.tests_run(root, ["docs/guide.md"])
+    output, problems = dd.tests_run(root, ["docs/guide.md"])
     assert len(problems) == 1 and problems[0][0] == dd.TESTS_RULE
     assert path + " holds a selected test that was skipped:" in problems[0][1]
     assert "SKIPPED " in output and "test_the_ferry_boards" in problems[0][1]

@@ -305,7 +305,7 @@ def test_fixture_file_out_of_its_form_is_reported_on_its_line(fixtures, text, pr
 @pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
 @pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "index-listing-one-file")
 def test_checks_made_with_a_run_report_where_its_tests_pass(fixtures, work, tests, placed, changed, record, said):
-    output, problems, _ = dd.tests_run(make_test_set(work, fixtures, placed, tests=tests), [changed])
+    output, problems = dd.tests_run(make_test_set(work, fixtures, placed, tests=tests), [changed])
     assert problems == [(dd.TEST_CHECKS % record, said)] and " failed\n" not in output.replace(", 0 failed\n", "")
 
 

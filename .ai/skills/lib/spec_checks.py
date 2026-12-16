@@ -74,7 +74,7 @@ TESTS_CODE = "tests"
 # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def test_scripts(root):
     """-> each file of code kept under the tests' folder that is no fixture file, in its paths' order: the tests'
-    code, the test comparison and what every test is handed, which the checks of the skills' code reach as they reach
+    code and what every test is handed, which the checks of the skills' code reach as they reach
     the code the skills share."""
     import spec_text
     base = root / spec_text.TESTS

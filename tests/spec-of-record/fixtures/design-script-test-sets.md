@@ -113,16 +113,6 @@
           check("two less one leaves one", 2 - 1 == 1)
       ```
 
-  - **Fixture:** comparison-listing-one-design \
-    **Holds:** a Python script printing one line naming a design, `design .ai/plans/design-specs/other-design.md`, then a line counting one design read differently \
-    **Snippet:**
-
-      ```python
-      print("design .ai/plans/design-specs/other-design.md")
-      print("")
-      print("1 design read differently, of 1")
-      ```
-
   - **Fixture:** test-ending-its-process \
     **Holds:** a file of one test written for pytest, which ends the process running it at once, with exit status 3 \
     **Snippet:**

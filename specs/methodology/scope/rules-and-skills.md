@@ -267,7 +267,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
     **Rule:** [`specs/methodology/working-files/main.md § A Check's Report § Kinds of Builder Check`](/specs/methodology/working-files/main.md#kinds-of-builder-check) \
-    **Leaves:** a self-review's report recording no differential test of a changed script, or, of the design script, no judgment of each design the comparison lists \
+    **Leaves:** a self-review's report recording no differential test of a changed script \
     **Caught By:**
       - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: builder-checks-required]`](/specs/methodology/working-files/main.md#script-checks-1)
 

@@ -11,8 +11,7 @@ retires, list the files changed outside
 the steps' bound, check the work against the specs' and the code's script checks in spec_checks and code_checks, check
 the workstack, show a design's header and goals, show a design's audit choice and refuse a settled one leaving out a
 required sub-scope, show a validation, list the parts of a design naming one of its
-parts, write citations' links, run the tests of each script a set of changed files holds a file of, with the
-design script's own comparison of the designs a change reads differently, and show what a
+parts, write citations' links, run the tests of each script a set of changed files holds a file of, and show what a
 Refactor and Refine cycle changed. A check's entry is appended only once its report, in the design's folder, holds the
 form the canon gives a check's report and its records cover what the canon has the design script check of them, its
 counts taken from it; a reviewer's part of a review's report, and a handed-off judgment's report, is
@@ -7465,9 +7464,6 @@ def required_checks(ctx, reads=None):
         scripts = [(p, None, None) for p in sorted(ctx["changes"]) if p.endswith(SCRIPTS) and not is_working_file(p)
                    and CODE not in tree.scopes_of(p)
                    and (reads is None or any(r[0] == p for r in reads))]
-        # and, where the entry's appending ran the design script's test comparison, each design it listed, whose
-        # reading the builder judges as a difference the change meant or a fault
-        scripts += [(p, None, None) for p in ctx.get("compared") or []]
         out += [(DIFFERENTIAL, scripts)] if scripts else []
     return out
 
@@ -7855,7 +7851,7 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
             "rule": lambda part: rules.get(part, FORM_RULE)}
 
 
-def entry_report_problems(root, design, design_text, kind, n, report_text=None, compared=None, judgments=None, script_output=None):
+def entry_report_problems(root, design, design_text, kind, n, report_text=None, judgments=None, script_output=None):
     """-> ([(rule, message)] refusing a check's entry, the report read): the report held to its form and its layout,
     each value holding places in its form, each Finding settled once, each key naming a record, each Search's matches
     covered, each place its Reads hold assessed where it holds Read Assessments, each marked Finding anchored in the
@@ -7865,8 +7861,7 @@ def entry_report_problems(root, design, design_text, kind, n, report_text=None, 
     gives, so nothing the design or the files have come to hold since the take-up refuses a part the cold agent wrote,
     which cold_parts_problems holds to its fingerprint as the entry is appended. A report whose entry the log holds
     already is read against the log as it stood before that entry; report_text, where given, is read in place of the
-    file; compared, where the entry's appending ran the design script's test comparison, gives the designs it listed,
-    each of which a self-review's differential test then covers."""
+    file."""
     full = log_entries(design_text)
     own = next((i for i, (k, m, _) in enumerate(full) if k == kind and m == n), None)
     entries = full[:len(full) if own is None else own]
@@ -7879,7 +7874,7 @@ def entry_report_problems(root, design, design_text, kind, n, report_text=None, 
         if judgments is None:
             judgments = round_judgments(design, entries, full[own][2] if own is not None else None)
         ctx["judgment_settlements"] = judgments.settlements
-    ctx["logged"], ctx["compared"] = own is not None, compared
+    ctx["logged"] = own is not None
     if script_output is not None:
         selected = current_trace_requirements(rep, ctx)
         ctx["trace_selection"] = selected
@@ -8243,10 +8238,10 @@ AUTHORING_HOME = "specs/methodology/skills/authoring-a-skill.md"
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
 # where the skills' tests stand, as the canon's home has them: a set of tests a folder named for its script,
 # whose declaring file, TEST_DECLARES, says which files are its script's by the names of SUITE_FILE_FIELDS, each a tuple of paths, and which
-# file states its actions, under the name FLAGS; the test comparison standing in a set; and the files every set is run
+# file states its actions, under the name FLAGS; and the files every set is run
 # with, the runner's settings and what each test is handed
 TEST_SCRIPTS_DIR = TEST_FOLDER + "/scripts"
-TEST_DECLARES, TEST_COMPARISON, TEST_FILE_PATTERN = "conftest.py", "comparison.py", "test_*.py"
+TEST_DECLARES, TEST_FILE_PATTERN = "conftest.py", "test_*.py"
 SUITE_FILE_FIELDS, TEST_ACTIONS, TEST_ACTIONS_NAME = ("SCRIPT_FILES", "FORM_FILES"), "ACTIONS_IN", "FLAGS"
 TEST_SHARED = (TEST_FOLDER + "/pytest.ini", TEST_FOLDER + "/conftest.py")
 TEST_WAYS = ("passes", "reports")
@@ -8263,8 +8258,6 @@ TEST_CANON_NAMED_RULE = ("specs/methodology/sourcing-and-citation/writing-a-cita
                          " § Script Checks [Name: canon-named-only-in-an-annotation]")
 # @canon-spec specs/methodology/external-references.md § External References
 INSTRUCTIONS_NAME = "AGENTS.md"
-# a line of the comparison's output naming a design the two sides read differently
-COMPARED = re.compile(r"^design (\S+)$", re.M)
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
@@ -8272,7 +8265,7 @@ def script_test_suites(root):
     """-> [a set of tests] for each folder standing under TEST_SCRIPTS_DIR that holds a TEST_DECLARES file, read from the files'
     text and never run: {script, the folder's name; folder, its path from the root; files, the files it says are its
     script's, or None; actions_in, the file it says states the script's actions, or None; tests, its files of tests;
-    comparison, its test comparison or None; why, why it cannot be read, or None}."""
+    why, why it cannot be read, or None}."""
     import ast
     out, folder = [], Path(root) / TEST_SCRIPTS_DIR
     for held in sorted(p for p in folder.iterdir() if p.is_dir()) if folder.is_dir() else []:
@@ -8281,8 +8274,7 @@ def script_test_suites(root):
             continue
         rel, named = rel_to(held, root), {}
         one = {"script": held.name, "folder": rel, "files": None, "actions_in": None, "why": None,
-               "tests": sorted(rel_to(p, root) for p in held.rglob(TEST_FILE_PATTERN)),
-               "comparison": rel + "/" + TEST_COMPARISON if (held / TEST_COMPARISON).is_file() else None}
+               "tests": sorted(rel_to(p, root) for p in held.rglob(TEST_FILE_PATTERN))}
         out.append(one)
         try:
             for node in ast.parse(declares.read_text(encoding="utf-8")).body:
@@ -8645,10 +8637,7 @@ def tests_run(root, changed):
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 def _tests_run(root, changed, at_end):
-    """Runs, by the registered runner, the tests of each script whose files a set of changed files holds, and
-    each test comparison whose script's files they hold, with the checks made with a run -> (what the run gave, as
-    text; [(rule, message)] for each test that fails, each set that cannot be run and each check that reports; the
-    designs a comparison lists as read differently, each a path, or None where none was run).
+    """Run the affected suites and their checks. Return the output and a list of (rule, message) problems.
 
     A script's files are its code and each file of the canon it reads a form from, as its set names them, the set's own
     files, the files every set is run with, and each fixture file its tests read a fixture from, as the runner gives
@@ -8657,21 +8646,20 @@ def _tests_run(root, changed, at_end):
     starts. Every test of each file of tests the changed files call for is run, none left out, each file as a process of
     its own, all waited for, each within a folder of its own inside the run's and handed this process as its starter;
     each result is read from the report its process wrote, never from what it printed; and the reports are joined into
-    the run's one report, which the folder holds as the run ends beside the turn's file alone. A comparison's listing is
-    no failure: the builder judges each design it lists. With each set run, what its tests hold is checked. The checks
+    the run's one report, which the folder holds as the run ends beside the turn's file alone. With each set run, what its tests hold is checked. The checks
     of the tests' folder as a whole are made where a set is run or the changed files hold a file under the tests. A
     changed script no set names is said to hold no tests, and refuses nothing."""
     import code_checks
     import concurrent.futures
     import xml.etree.ElementTree as ET
-    from spec_text import (TEST_REPORT, TEST_RUN, TEST_RUN_NAMED, TEST_RUN_TURN, clear_run, machine, run_starter,
+    from spec_text import (TEST_REPORT, TEST_RUN, TEST_RUN_TURN, clear_run, machine,
                            take_run_turn, yield_the_machine)
     root = Path(root)
     # a run leaves the machine to the person using it: this process goes below the priority of a person's own work, and
-    # each process it starts, the runner's and the comparison's, takes that priority from it
+    # each runner process takes that priority from it
     yield_the_machine()
     sets, changed, run = script_test_suites(root), sorted(changed), test_run_folder(root)
-    lines, listed = [], None
+    lines = []
     problems = [(TESTS_RULE, "%s cannot be run: %s" % (one["folder"], one["why"])) for one in sets if one["why"]]
     under_tests = [p for p in changed if p == TEST_FOLDER or p.startswith(TEST_FOLDER + "/")]
     rows = None
@@ -8698,24 +8686,12 @@ def _tests_run(root, changed, at_end):
         folder = run / ("run-%d" % n)
         return run_pytest(root, folder, [rel, "-q", "--junitxml", str(folder / TEST_REPORT)], threads), folder / TEST_REPORT
 
-    def run_comparison(numbered):
-        # the comparison writes its copies of the project within a folder of the run's, which the run names to it
-        n, rel = numbered
-        return subprocess.run([sys.executable, "-B", str(root / rel)], cwd=root, capture_output=True,
-                              env=dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1",
-                                       **{TEST_RUN_NAMED: str(run / ("comparison-%d" % n))}, **run_starter(),
-                                       **model_threads_env(threads)),
-                              **background_worker())
     # what the runner found in each file of tests: a file it found no test in is run by nothing and reported
     found_in = {rel: [r for r in rows if r["file"] == rel] for one, _ in called for rel in one["tests"]} if rows is not None else {}
     none_found = {rel for rel, found in found_in.items() if not found}
     test_files = [rel for one, _ in called for rel in one["tests"] if rel not in none_found]
-    comparisons = [one["comparison"] for one, _ in called if one["comparison"]]
-    # as many at once as the run's size gives, a comparison counted as its two sides
     with concurrent.futures.ThreadPoolExecutor(max_workers=processes) as at_once:
         ran_tests = list(at_once.map(run_file, enumerate(test_files)))
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, processes // 2)) as at_once:
-        ran_comparisons = list(at_once.map(run_comparison, enumerate(comparisons)))
     gave, joined = dict(zip(test_files, ran_tests)), ET.Element("testsuites", {"name": "the tests"})
     for one, held in called:
         lines += ["the tests of %s, run for %s" % (one["script"], ", ".join(held))]
@@ -8749,14 +8725,6 @@ def _tests_run(root, changed, at_end):
             for element in ([suite] if suite.tag == "testsuite" else list(suite)):
                 element.set("name", rel)
                 joined.append(element)
-        if one["comparison"]:
-            ran = ran_comparisons[comparisons.index(one["comparison"])]
-            said = (ran.stdout + ran.stderr).decode("utf-8", "replace").replace("\r\n", "\n").rstrip("\n").split("\n")
-            lines += ["$ python -B %s" % one["comparison"]] + said + ["exit %d" % ran.returncode]
-            if ran.returncode == 0:
-                listed = (listed or []) + COMPARED.findall("\n".join(said))
-            else:
-                problems.append((TESTS_RULE, "%s could not be made, exit %d" % (one["comparison"], ran.returncode)))
         if rows is not None:
             problems += coverage_problems(root, one, rows, script_check_records(root))
         lines.append("")
@@ -8779,18 +8747,17 @@ def _tests_run(root, changed, at_end):
     lines += ["no set of tests names %s" % p for p in untested]
     if not lines:
         lines = ["no changed file is a file of a script holding tests"]
-    return "\n".join(lines).rstrip("\n") + "\n", problems, listed
+    return "\n".join(lines).rstrip("\n") + "\n", problems
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run
 def check_tests(value):
-    """--check-tests [FILE ...]: the tests of each script whose files the changed files given hold, and each
-    test comparison whose script's files they hold, run by the registered runner, with what the run's report holds of
+    """--check-tests [FILE ...]: the tests of each script whose files the changed files given hold, run by the registered runner, with what the run's report holds of
     each and the checks made with a run; given no file, the files the project holds changed against the last commit,
     the working files aside. Given files, it refuses a working file and a path naming neither a file of the project nor
     a change against the last commit, running no test, and takes a file the change deleted as a changed file. It names
     no design, so a direct edit outside a design runs it; -> 1 where a test fails or a path is refused,
-    a set cannot be run or a check reports, else 0, whatever a comparison lists."""
+    a set cannot be run or a check reports, else 0."""
     root = repo_root()
     changed = {rel_to(v, root) for v in value} if value else {p for p in uncommitted_changes(root) if not is_working_file(p)}
     # each path given is decided before any test runs, a refused one named with its reason and no test run, so a run
@@ -8806,7 +8773,7 @@ def check_tests(value):
         if refused:
             return report("check-tests, not run", [(p, "refused: %s, so no test is run (%s)" % (why, TEST_RUN_RULE))
                                                          for p, why in refused])
-    output, problems, _ = tests_run(root, changed)
+    output, problems = tests_run(root, changed)
     print("== check-tests, over %d changed file%s\n%s" % (len(changed), "" if len(changed) == 1 else "s", output))
     for rule, problem in problems:
         print("%s\n  %s" % (rule, problem))
@@ -9309,13 +9276,13 @@ def stamp_settled_report(value):
         return 2
     files = report_stamp_files(root, text, kind, entries)
     judgments = round_judgments(design, entries) if kind in REVIEWS else None
-    unpassed, compared, output = [], None, None
+    unpassed, output = [], None
     if kind == "self-review":
         output = self_review_output(root, design, text)
         if over_applied(entries):
-            test_output, unpassed, compared = tests_run(root, set(files))
+            test_output, unpassed = tests_run(root, set(files))
             output += "$ --check-tests\n" + test_output
-    problems, rep = entry_report_problems(root, design, text, kind, n, compared=compared,
+    problems, rep = entry_report_problems(root, design, text, kind, n,
                                           judgments=judgments, script_output=output)
     if output is not None:
         checked = rep["checked_text"]
@@ -10071,7 +10038,7 @@ FLAGS = (
     ("--check-work", "DESIGN", check_work,
      "run the specs' and the code's script checks over the design's work, the files changed against the last commit, whatever they touch: each finding the scope holds now that it did not hold then, each tree by the checks as they stood in it, matched by its rule, its file and its message, its repeats counted, a matched finding on a line the change added reported too; then, apart, each candidate in the reach the builder zooms out to from what the change wrote, the places citing it found by the search the skills share; with no version control, every finding the scope holds; writes no file; the builder runs it at its self-review, and the post-apply review runs it"),
     ("--check-tests", "[FILE ...]", check_tests,
-     "run, by the registered runner, the tests of each script whose files the changed files given hold, a script's files being its code, each file of the canon it reads a form from as it runs, its set of tests under tests/spec-of-record/scripts/ and each fixture file its tests read a fixture from, and each test comparison whose script's files they hold; read each result from the run's report, .ai/tmp/tests/report.xml, naming each test that failed; check with each set run that each action its script states and each Script Check it carries out is held by a test where it passes and by one where it reports; check the tests' folder as a whole where a set is run or the changed files hold a file under the tests; given files, decide each before any test runs, refusing a working file and a path naming neither a regular file of the project nor a change against the last commit, a folder and a file outside the project among them, and running no test, and taking a file the change deleted as a changed file; name each script whose tests it ran and the changed files it ran them for; given no file, read the files the project holds changed against the last commit, the working files aside; names no design, so a direct edit of such a file runs it before the user approves the edit; fails where a test fails, a set cannot be run or a check reports, and never for what a comparison lists; --stamp-settled-report runs it as it validates the report of a self-review over applied work, over the design's changes"),
+     "run, by the registered runner, the tests of each script whose files the changed files given hold, a script's files being its code, each file of the canon it reads a form from as it runs, its set of tests under tests/spec-of-record/scripts/ and each fixture file its tests read a fixture from; read each result from the run's report, .ai/tmp/tests/report.xml, naming each test that failed; check with each set run that each action its script states and each Script Check it carries out is held by a test where it passes and by one where it reports; check the tests' folder as a whole where a set is run or the changed files hold a file under the tests; given files, decide each before any test runs, refusing a working file and a path naming neither a regular file of the project nor a change against the last commit, a folder and a file outside the project among them, and running no test, and taking a file the change deleted as a changed file; name each script whose tests it ran and the changed files it ran them for; given no file, read the files the project holds changed against the last commit, the working files aside; names no design, so a direct edit of such a file runs it before the user approves the edit; fails where a test fails, a set cannot be run or a check reports; --stamp-settled-report runs it as it validates the report of a self-review over applied work, over the design's changes"),
     ("--show-test-coverage", "", show_test_coverage,
      "show, for every script of the skills, each action it states and each Script Check it carries out that no test holds where it passes, or none where it reports, a script holding no tests among them, and say of a script stating no actions in the form the tests' rule gives that its actions cannot be read; runs no test and fails nothing for what it shows"),
     ("--show-test-times", "", show_test_times,
