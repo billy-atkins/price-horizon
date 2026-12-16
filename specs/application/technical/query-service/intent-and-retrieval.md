@@ -1,6 +1,6 @@
 ## Dynamic Retrieval and Weighting (when the question is asked)
 
-This is the part of the live path that only the query service runs: handling an incoming question and fanning out its retrieval calls. Everything downstream of intent resolution (forecasting, triangulation, driver attribution, and confidence packaging) is shared with the materialization service and lives in [`specs/application/technical/predict-computation.md § Predict Computation`](/specs/application/technical/predict-computation.md#predict-computation). It lives there because the materialization service's batch path runs the identical computation without ever parsing a question or constructing a Question Intent. The batch path iterates a configured grid instead.
+This is the part of the live path that only the query service runs: handling an incoming question and fanning out its retrieval calls. The query and materialization services share the baseline forecast, triangulation, driver attribution and confidence calculations in [`specs/application/technical/predict-computation.md § Predict Computation`](/specs/application/technical/predict-computation.md#predict-computation). The materialization service's batch path runs the identical computation without ever parsing a question or constructing a Question Intent. The batch path iterates a configured grid instead.
 
 ### Intent parsing and decoupling
 
@@ -51,16 +51,15 @@ A question request carries the session's business unit and kind of decision, whe
 
 ### Parallel evidence retrieval
 
-Capture the resolved unit's current publication after authorization and intent resolution. Use the [`§ Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source`](#forecast-source) decision to select the market and forecast. A missing scheduled row or failed read follows the existing retrieval retry and failure path. A unit awaiting its first publication receives the specific reason, with no forecast or delivery created.
+Once authorization and intent resolution succeed, capture the resolved unit's current publication, applicable settings, configuration version and running application version together before selecting a forecast. A clarification defers capture until the question is resolved. Later settings changes apply to subsequent captures. Keep the original calculation versions of any reused forecast. Use the [`§ Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source`](#forecast-source) decision to select the market and forecast. A missing scheduled row or failed read follows the existing retrieval retry and failure path. A unit awaiting its first publication receives the specific reason, with no forecast or delivery created.
 
-For a live lookup, match unit, competitor, brand, geography, horizon, metric, resolved period and basis, publication ID, data vintage, complete forecast model map, application and business-unit configuration versions. Pin the question's applicable settings and application version on entry. Look up committed forecasts by this unique key. The model call trace records only invoked versions. On either path retrieve Brand A's current price and margin targets. Positioning uses the selected forecast and the current positioning settings. Show the forecast's origin and target window from its immutable record on each delivery.
+For a live lookup, match unit, competitor, brand, geography, horizon, metric, resolved period and basis, publication ID, data vintage, complete forecast model map, application and business-unit configuration versions. Look up committed forecasts by this unique key. The model call trace records only invoked versions. On either path retrieve Brand A's current price and margin targets. Positioning uses the selected forecast and the positioning settings captured for this question. Show the forecast's origin and target window from its immutable record on each delivery.
 
-For an eligible live request that has no exact committed match, retrieve the forecast inputs in parallel:
-- retrieve the competitor's observed list prices, trade-promotion depths, rebates and surcharges per unit from the pinned snapshot
-- read the rebate and surcharge terms for that competitor, brand and geography effective in the target period, as known at the same data vintage. For each adjustment whose future term is specified, supply its applicable per-unit term and source. For each adjustment whose future term is unspecified, supply its latest observed per-unit amount and observation date
-- retrieve the signals eligible for this forecast. Both the scheduled cell and the live question use the resolved business-unit namespace, applicable geography and time window. A Competitor signal must match the competitor code and cover the resolved brand through its recorded brand set or explicit portfolio-wide scope. A Business Unit signal must match the unit, market and product scope. An unresolved scope cannot match. Apply this rule before event routing on both paths
+An eligible live miss starts the reads in [`§ Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live forecast inputs`](#live-forecast-inputs). A published or reused forecast skips these reads.
 
 When a live question requires a search of the qualitative corpus, the Query Service uses the authorized question's text as the search input. It embeds that text inside the installation with the model used to embed the corpus ([`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry)). The search stays within the resolved business unit's namespace and returns only eligible signals.
+
+Both paths screen candidates under [`§ Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Signal eligibility`](#signal-eligibility).
 
 The forecast algorithms call their models when they consume these inputs. Confidence packaging stages the complete forecast and rationale for this request under the pinned key before Position starts. The answer transaction makes the live bundle reusable under [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance`](/specs/application/technical/engineering-and-production-considerations.md#security-and-governance). Brand A's current price is retrieved as a reference point, not modeled or converted into a price gap or relative price index at this stage.
 
@@ -88,6 +87,52 @@ Resolve each authorized request against its captured publication. A drill-down u
 | true | true | true | - | false | true | true | true | false | "compute live" |
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Layer Composition`](/specs/application/technical/architecture.md#layer-composition) shows how a published cell, an exact live match and a newly computed forecast reach synthesis.
+
+#### Live forecast inputs
+
+On an eligible live miss, use the captured forecast key for each read. The relational store returns the dated list prices, promotional depths, rebates and surcharges for the pinned vintage. Its separate terms read returns the rebate and surcharge terms effective in the target period and known at that vintage. The vector store returns candidate signals within the authorized unit.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § DAG` \
+**Runs When:** an eligible live request misses the committed forecast lookup
+
+| Task | Work | Depends On |
+|---|---|---|
+| read observations | none, leaving observations read succeeded? | none |
+| read commercial terms | none, leaving terms read succeeded? | none |
+| read signal candidates | none, leaving signals read succeeded? | none |
+| complete input reads | [`§ Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live input readiness`](#live-input-readiness) | read observations, read commercial terms, read signal candidates |
+
+Each store read ends when its store returns a result or reports failure for this attempt. A successful empty result is distinct from a failed read. If live inputs are not ready, skip computation and staging for this attempt. Retry the failed read under [`specs/application/technical/engineering-and-production-considerations.md § Open Questions [Name: Retry Policy]`](/specs/application/technical/engineering-and-production-considerations.md#open-questions). On exhaustion, follow the retrieval failure transition in [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run`](/specs/application/technical/engineering-and-production-considerations.md#question-run). When ready, resolve each adjustment independently from its effective term and source or, for an unspecified future term, its latest observed per-unit amount and observation date. Apply the same adjustment selection to scheduled inputs.
+
+#### Live input readiness
+
+Decide whether the captured inputs can pass to live computation on this attempt.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Observations read succeeded?, Terms read succeeded?, Signals read succeeded? \
+**Computed:** live inputs ready?
+
+| Observations read succeeded? | Terms read succeeded? | Signals read succeeded? | live inputs ready? |
+|---|---|---|---|
+| false | - | - | false |
+| true | false | - | false |
+| true | true | false | false |
+| true | true | true | true |
+
+#### Signal eligibility
+
+Match a Competitor code to the requested competitor and a Business Unit code to the resolved unit. For each candidate on both scheduled and live paths, require the captured unit namespace, applicable geography and effective window. A product match requires the resolved brand in the recorded set or explicit coverage of the applicable portfolio or market. An unresolved product scope never matches. Only eligible signals enter [`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Event Type Taxonomy`](/specs/application/product/answer-engine/predict.md#event-type-taxonomy).
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Market window and unit match?, Product matches?, Entity type, Entity code matches?
+
+| Market window and unit match? | Product matches? | Entity type | Entity code matches? | Eligibility |
+|---|---|---|---|---|
+| false | - | - | - | Exclude |
+| true | false | - | - | Exclude |
+| true | true | "Competitor" | true | Include for the requested competitor |
+| true | true | "Business Unit" | true | Include for the resolved business unit |
+| true | true | - | false | Exclude |
 
 ## Facts
 
@@ -203,3 +248,19 @@ Resolve each authorized request against its captured publication. A drill-down u
   - **Name:** lookup result \
     **Type:** string \
     **Means:** the selected route and availability decision for this resolved request
+
+  - **Name:** observations read succeeded? \
+    **Type:** boolean \
+    **Means:** the relational store returned a successful observation result for this attempt
+
+  - **Name:** terms read succeeded? \
+    **Type:** boolean \
+    **Means:** the relational store returned a successful terms result for this attempt, including an empty result
+
+  - **Name:** signals read succeeded? \
+    **Type:** boolean \
+    **Means:** the vector store returned a successful signal result for this attempt, including no matches
+
+  - **Name:** live inputs ready? \
+    **Type:** boolean \
+    **Means:** all required reads for this live attempt succeeded

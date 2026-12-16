@@ -18,7 +18,9 @@ The forecast gives the direction and size of the competitor's likely move in eff
 
 Most of that evidence exists before anyone asks. As documents arrive, the system reads the facts in them that bear on price, such as a tax change or a competitor's stated plan. It tags each fact with how credible its type of source is, and records it. A regulator's filing ranks above licensed third-party commentary. Licensed third-party commentary ranks above an internal analyst note. A fact is used only once it is complete enough to size: when it takes effect, which way it pushes, and by how much. For a competitor's product launch or capacity change, it needs only enough for the model of the competitor's past reactions to judge. A stated range is used at its midpoint and shown as the range. [`specs/application/product/tenant-administration/review-queues.md § Review Queues`](/specs/application/product/tenant-administration/review-queues.md#review-queues) covers a fact that is not complete enough.
 
-For each tracked competitor brand and grounded market, a business unit publishes forecasts at 1, 3, 6 and 12 months. A question at one of those horizons reads its published forecast. For another lead time, such as nine months, the user sees the result below. The required models are those that forecast list price and promotional depth for the published data.
+An event specific to one brand affects only that brand. A source explicitly covering several brands can affect each of them during its effective period. A tax rate without a documented taxable base per unit cannot be converted to a price effect and goes to review.
+
+For each tracked competitor brand and grounded market, a business unit publishes forecasts at 1, 3, 6 and 12 months. A question at one of those horizons reads its published forecast. For another lead time, such as nine months, the result depends on the target period, model support and availability of a matching forecast. The required models are those that forecast list price and promotional depth for the published data.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** One target observation period?, Support known for both models?, Both support the requested horizon?, Matching forecast available?, Calculation succeeded?
@@ -32,7 +34,7 @@ For each tracked competitor brand and grounded market, a business unit publishes
 | true | true | true | false | true | A forecast calculated for this request |
 | true | true | true | false | false | Forecast unavailable, with the reason the calculation failed |
 
-Below the grid, the nearest grounded parent's available forecast supplies a regional reference or a supported estimate. An untracked brand or a unit awaiting publication receives the reason. Positioning, simulation and the plain-language account are produced when the question is asked.
+Outside the grid, [`specs/application/product/answer-engine/drill-down.md § Drill-down: cross-cutting, available at every stage § What a granularity drill-down shows`](/specs/application/product/answer-engine/drill-down.md#what-a-granularity-drill-down-shows) determines whether the answer shows a local estimate, a regional reference or a reason the figure is unavailable. An untracked brand or a unit awaiting publication receives the reason. Positioning, simulation and the plain-language account are produced when the question is asked.
 
 The confidence band is a range around the forecast. Its width comes from the uncertainty each of the underlying list-price and promotional-depth models carries. The confidence score is a separate reading of the evidence behind the forecast. It weighs how credible the weakest source is. Better sources never average away one poorly sourced fact. It also weighs how current the data is, and whether the evidence agrees with itself. If no qualitative signal contributes, snapshot freshness alone sets the score. The explanation identifies source credibility and agreement as inapplicable.
 
@@ -50,7 +52,9 @@ The two can diverge. A forecast can sit inside a narrow band and still carry a l
 
 Predict shows the current and forecast effective price per unit in the local currency of the forecast geography. A Query user viewing another market sees that market's currency.
 
-A Query user can open each driver in the decomposition graph, and each qualitative fact the narrative names, to see the evidence behind it without leaving the analysis. Most show the qualitative document behind them: its source type, what it states, how credible that kind of source is, and when it took effect. Demand sensitivity has no document behind it. It is estimated, not reported. Opening it shows the model that produced the estimate and when that model was last validated. Competitor strategy shows both the document and the model that turned it into a magnitude, when a qualifying competitor plan contributes. A zero contribution opens to its cause. If no qualifying signal reached a signal-driven driver, the view says so. If effects cancel, the view shows each signed effect and its source. A measured or modeled zero retains its evidence. It never shows an empty or broken view. Here the sourcing guarantee ([`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes)) becomes visible to a Query user instead of only being asserted. The answer's own lineage ([`specs/application/product/logging-and-traceability.md § Logging and Traceability § Answer Lineage`](/specs/application/product/logging-and-traceability.md#answer-lineage)) refers to this same evidence view.
+A Query user can open each driver in the decomposition graph, and each qualitative fact the narrative names, to see the evidence behind it without leaving the analysis. Most show the qualitative document behind them: its source type, what it states, how credible that kind of source is, and when it took effect. Demand sensitivity has no document behind it. It is estimated, not reported. Opening it shows the model that produced the estimate and when that model was last validated. Competitor strategy shows both the document and the model that turned it into a magnitude, when a qualifying competitor plan contributes. A zero contribution opens to its cause and the evidence available for it. Here the sourcing guarantee ([`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes)) becomes visible to a Query user instead of only being asserted. The answer's own lineage ([`specs/application/product/logging-and-traceability.md § Logging and Traceability § Answer Lineage`](/specs/application/product/logging-and-traceability.md#answer-lineage)) refers to this same evidence view.
+
+Explain a zero under [`§ Predict: what will the competitor do § Zero contributions`](#zero-contributions).
 
 [`specs/application/product/architecture.md § Diagrams § The Answer`](/specs/application/product/architecture.md#the-answer) and [`specs/application/product/architecture.md § Diagrams § From Evidence to Answer`](/specs/application/product/architecture.md#from-evidence-to-answer) render this.
 
@@ -72,6 +76,24 @@ The governed event types form a closed set. Every event type is declared here ex
 | tax change | tax | Driver Attribution |
 | input cost change | input costs | Driver Attribution |
 | discretionary spending change | discretionary spending | Driver Attribution |
+
+### Zero contributions
+
+For a zero contribution, show every explanation that applies. A weight of zero counts only when the driver has evidence. A rounded zero includes a nonzero effect that rounds to zero before weighting. Show the original signed amount, the signed effect before weighting and any model that supplied them. For a rounded zero, identify whether rounding occurred before or after weighting.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Order:** any \
+**Hit Policy:** Collect \
+**Conditions:** No qualifying signal for a signal-driven driver?, Zero reported or modeled effect?, Nonzero effects cancel?, Evidence given zero weight?, Rounding produces zero? \
+**Why:** A recorded zero effect and a zero weight can coexist. Both explain the result.
+
+| No qualifying signal for a signal-driven driver? | Zero reported or modeled effect? | Nonzero effects cancel? | Evidence given zero weight? | Rounding produces zero? | Explanation |
+|---|---|---|---|---|---|
+| true | - | - | - | - | Identify the missing signal and show no unsupported model estimate |
+| - | true | - | - | - | Show the zero effect with its source or model evidence |
+| - | - | true | - | - | Show the offsetting signed effects and their sources |
+| - | - | - | true | - | Show the effective weight and the evidence it applies to |
+| - | - | - | - | true | Show the signed amount and weight and explain rounding |
 
 ### Test Scenarios
 
@@ -198,7 +220,7 @@ Scenario: A contributing source changes confidence for scheduled forecasts.
   And the rubric weights credibility, freshness and agreement at 0.50, 0.30 and 0.20
   When the Query user opens each forecast's confidence explanation
   Then the first scores 0.80 and marks source credibility and agreement inapplicable
-  And the second scores 0.74 and shows the licensed source, all three component scores and their weights
+  And the second scores 0.74 and identifies the licensed source
 
 Scenario: A contributing source changes confidence for live forecasts.
   Given a Query user compares two independent forecasts for tracked brand X in Texas at nine months
@@ -208,7 +230,7 @@ Scenario: A contributing source changes confidence for live forecasts.
   And the rubric weights credibility, freshness and agreement at 0.50, 0.30 and 0.20
   When the Query user opens each forecast's confidence explanation
   Then the first scores 0.80 and marks source credibility and agreement inapplicable
-  And the second scores 0.74 and shows the licensed source, all three component scores and their weights
+  And the second scores 0.74 and identifies the licensed source
 
 Scenario: The evidence view distinguishes all three source ranks.
   Given three otherwise identical forecasts with one contributing signal each
@@ -261,7 +283,6 @@ Scenario: A supported live forecast remains reusable during a model outage.
   Then the nine-month forecast and its original rationale are still available
   And a first nine-month question for another tracked brand with no stored forecast reports that its forecast could not be produced
 
-
 Scenario: Equal and opposite effects remain visible in a published forecast.
   Given a Query user has a published forecast where two eligible signals for the same driver contribute +0.20 and -0.20 per unit after weighting
   When the Query user opens that driver's evidence for the published forecast
@@ -273,4 +294,53 @@ Scenario: A scheduled drill-down remains available when live Predict is offline.
   And live Predict is unavailable
   When a Query user drills from the state to the metro and then asks for the same metro directly
   Then both responses show the same published metro forecast and evidence
+
+Scenario: A request before first publication explains the wait.
+  Given the North America Snacks unit has never published forecasts
+  When an authorized Query user asks for the six-month Texas price for brand X
+  Then the answer explains that the unit awaits its first publication and gives no forecast
+
+Scenario: A known brand can be outside the tracked set.
+  Given North America Snacks has published forecasts for brand X but does not track the known brand Y
+  When a Query user asks for brand Y's six-month Texas price
+  Then the answer identifies Y as untracked and gives no forecast
+
+Scenario: Currency follows the market.
+  Given the six-month forecasts for brand X cover Texas in USD and Ontario in CAD
+  When a Query user switches from Texas to Ontario
+  Then both current and forecast prices change from USD per unit to CAD per unit
+
+Scenario: A measured zero keeps its source.
+  Given an eligible spending report records a change of USD 0 per unit and the spending weight is 0.4
+  And the report is the only spending input for the Texas forecast
+  When a Query user opens its zero spending contribution
+  Then the explanation shows the measured zero and the report that supplied it
+
+Scenario: A measured zero and a zero weight both explain the contribution.
+  Given the only Texas spending report measures USD 0 per unit and the spending weight is zero
+  When a Query user opens the zero spending contribution
+  Then the explanation identifies both the measured zero with its report and the zero weight
+
+Scenario: A response model estimates no change.
+  Given the only competitor plan is an eligible Texas launch and the response model returns USD 0 per unit
+  And the competitor plans weight is 0.5
+  When a Query user opens the zero correction
+  Then the launch document and the model that estimated zero are both available
+
+Scenario: A zero weight leaves the measured effect visible.
+  Given the only qualifying Texas input cost signal is USD 0.20 per unit with a weight of zero
+  When a Query user opens the zero input cost correction
+  Then the explanation shows the source, the USD 0.20 effect and the zero weight
+
+Scenario: Reopening distinguishes a rounded response from a model estimate of zero.
+  Given a product launch is the only competitor plans signal and its driver weight is 1
+  And the response model returned USD 0.0000004 per unit for one forecast and exactly zero for another
+  When a Query user reopens both forecasts
+  Then the first shows USD 0.0000004 per unit and explains that it rounded to zero before weighting
+  And the second shows the model estimate of zero without attributing it to rounding
+
+Scenario: A small weighted correction can round to zero.
+  Given the only Texas spending effect is USD 0.000001 per unit with a weight of 0.1
+  When a Query user opens its zero contribution
+  Then the explanation shows the effect and weight and identifies rounding as the cause
 ```

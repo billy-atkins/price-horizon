@@ -1,10 +1,19 @@
 ## Vector and semantic mapping, with structured extraction
 
-Every qualitative document ingested that states an event in a driver category, whatever its source type, is chunked, embedded, and extracted into a Driver Signal ([`specs/application/technical/data-model.md § Core Data Model § Vector Database Schema § Driver Signal`](/specs/application/technical/data-model.md#driver-signal)). The Driver Signal is stored as metadata on that same chunk in the same vector database, so there is no separate structured store to keep in sync. These are the facts [`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do`](/specs/application/product/answer-engine/predict.md#predict-what-will-the-competitor-do) describes as read and recorded before anyone asks.
+A qualifying event in an ingested document produces a Driver Signal ([`specs/application/technical/data-model.md § Core Data Model § Vector Database Schema § Driver Signal`](/specs/application/technical/data-model.md#driver-signal)). The Driver Signal is stored as metadata on the embedded source chunk in the same vector database, so there is no separate structured store to keep in sync. These are the facts [`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do`](/specs/application/product/answer-engine/predict.md#predict-what-will-the-competitor-do) describes as read and recorded before anyone asks.
 
-Extraction runs on every document at ingestion, on the same cadence as the corpus refresh. It is not filtered down to whatever seems relevant at the time. A document that looks irrelevant today may be what a query needs next quarter. Extraction reads each document before chunking it. A document that states no event in any driver category is not chunked or embedded. It yields no Driver Signal. It is not flagged.
+Read every document at ingestion before chunking. Assess each event independently. A usable event is unambiguous, has a governed type, effective date and direction, and has resolved product scope. For a direct rate, usability also requires the documented conversion base in [`specs/application/technical/data-model.md § Core Data Model § Vector Database Schema § Driver Signal [Field: measurement_basis]`](/specs/application/technical/data-model.md#driver-signal). The magnitude exception applies only to launches and capacity changes sized by the response model.
 
-A document that does state such an event may still not extract cleanly into that structure. The statement may be ambiguous, the event may fit none of its category's event types, or the signal may be missing what is needed to size it (an effective date, a direction and a magnitude). Such a document is flagged for review rather than forced into a guessed structure. It is not written as a Driver Signal until a reviewer resolves it. A competitor plan routed to Driver Attribution needs no magnitude. The price-response model sizes it from the event itself.
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Driver event present?, Usable event?, Response model sizes the event?, Magnitude available?
+
+| Driver event present? | Usable event? | Response model sizes the event? | Magnitude available? | Disposition |
+|---|---|---|---|---|
+| false | - | - | - | Skip the document without chunking, embedding or review |
+| true | false | - | - | Flag the event for review and withhold its signal |
+| true | true | true | - | Chunk and embed the source and record the trigger for the response model |
+| true | true | false | true | Chunk and embed the source and record the reported signal |
+| true | true | false | false | Flag the missing magnitude for review and withhold the signal |
 
 Resolve the products covered by the event against the business unit's governed product references. Preserve each brand the source names. Record portfolio-wide or market-wide coverage only when the source establishes it. An ambiguous product reference or a source that leaves the applicable products unclear goes to the existing review queue. The same rule applies before an older signal with no recorded product scope can enter a new forecast.
 

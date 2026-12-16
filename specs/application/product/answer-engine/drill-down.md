@@ -33,7 +33,7 @@ Reported coverage includes the markets that licensed and ingested competitor dat
 | false | - | true | true | true | true | Estimated local quantity in its original unit, with the parent observation and dated allocation weight | Unavailable |
 | false | - | true | true | false | - | Local quantity unavailable, with the missing allocation basis identified | Unavailable |
 | false | - | true | false | true | - | Estimated local rate in its own unit, with the components used to calculate it | Unavailable |
-| false | - | true | false | false | true | Local rate unavailable. Show the parent rate labeled with its market and unit. | Unavailable |
+| false | - | true | false | false | true | Local rate unavailable. Identify the missing or incompatible local inputs. Show the parent rate labeled with its market and unit. | Unavailable |
 | false | - | true | true | true | false | Local quantity unavailable. Explain why there is no parent quantity to allocate. | Unavailable |
 | false | - | true | false | false | false | Explain the missing local inputs and why the parent rate is unavailable. Show no rate reference. | Unavailable |
 

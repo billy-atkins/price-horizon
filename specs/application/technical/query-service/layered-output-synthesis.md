@@ -1,6 +1,6 @@
 ## Layered Output Synthesis (producing the answer)
 
-This layer turns Predict's evidence into the scorecard, narrative, map and driver breakdown. [`specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution`](/specs/application/technical/predict-computation.md#driver-attribution) supplies the forecast move, its range and the driver contributions. [`specs/application/technical/predict-computation.md § Predict Computation § Confidence and rationale package`](/specs/application/technical/predict-computation.md#confidence-and-rationale-package) supplies the confidence score and structured rationale. Position and Simulate use these forecast records in their own calculations.
+This layer turns the evidence from [`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do`](/specs/application/product/answer-engine/predict.md#predict-what-will-the-competitor-do) into the scorecard, narrative, map and driver breakdown. [`specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution`](/specs/application/technical/predict-computation.md#driver-attribution) supplies the forecast move, its range and the driver contributions. [`specs/application/technical/predict-computation.md § Predict Computation § Confidence and rationale package`](/specs/application/technical/predict-computation.md#confidence-and-rationale-package) supplies the confidence score and structured rationale. Position and Simulate use these forecast records in their own calculations.
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Layer Composition`](/specs/application/technical/architecture.md#layer-composition) renders this.
 
@@ -207,7 +207,7 @@ For an additive quantity a valid allocation weight is a relevant, versioned popu
 | true | true | - | true | Allocate the parent quantity using the dated weight, in the quantity's original unit. Show both sources. | Physical volume keeps its physical unit. A monetary amount keeps its currency. |
 | true | false | - | - | Mark the local quantity unavailable and identify the missing allocation basis. | |
 | false | - | true | - | Compute the local rate from the compatible components, in the rate's own unit, and show their sources. | A price is in currency per unit. A share or growth rate is in its own ratio or percentage unit. |
-| false | - | false | true | Mark the local rate unavailable. Label the parent reference with its market and the unit of that rate, such as USD per unit or percent. | |
+| false | - | false | true | Mark the local rate unavailable. Identify the missing or incompatible local inputs. Label the parent reference with its market and the unit of that rate, such as USD per unit or percent. | |
 | true | true | - | false | Mark the quantity unavailable and explain why the parent quantity is missing. Keep the competitor forecast accessible. | |
 | false | - | false | false | Explain why the local rate and parent rate are unavailable. Keep the competitor forecast accessible. | |
 
