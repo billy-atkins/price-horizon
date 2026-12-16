@@ -367,7 +367,7 @@ Produced by reconciliation ([`specs/application/technical/materialization-servic
 | business_unit_id | Required integer foreign key to the unit whose source observations use this mapping |
 | source_channel | Provider supplying the regional code within this unit |
 | source_region_code | The provider's regional code within that source |
-| geography_id | Required integer foreign key to the Geography reference table entry the source region normalizes to. This normalization sets the materialized grid's geography ceiling |
+| geography_id | Required integer foreign key to the Geography reference table entry the source region normalizes to. [`specs/application/technical/materialization-service/reconciliation.md § Product and Geography Reconciliation § Geography normalization`](/specs/application/technical/materialization-service/reconciliation.md#geography-normalization) determines which competitor markets qualify for the forecast grid. |
 
 Within the authorized business unit, resolve the provider and incoming code under [`§ Core Data Model § Reference and Master Data § Geography correction registration`](#geography-correction-registration). A repeated mapping to the same geography is idempotent. A conflicting target follows the existing registration decision.
 
