@@ -12,7 +12,7 @@ pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide"),
 FIXTURE_FILE, INDEX = "tests/spec-of-record/fixtures/guide.md", "tests/spec-of-record/fixtures/index.md"
 GUIDE_SET = "tests/spec-of-record/scripts/guide"
 AUDIT, RUN = REPORTS + "/audit-specs/1.md", ".ai/tmp/audit-specs/ferry-guide-2026-01-01.md"
-AUDITED = [DESIGN, "audit-specs", "Model=a model", "Effort=medium", "Led To=validating"]
+AUDITED = [DESIGN, "audit-specs", "Model=a model", "Effort=medium", "Led To=validating", "Audit Kind=full"]
 reads_the_guide_set = pytest.mark.reads("design-script-test-sets.md", "guide-set-conftest", "guide-set-tests")
 
 
@@ -140,8 +140,8 @@ def test_audit_choice_shows_the_sub_scopes_a_fixture_file_a_step_names_lies_in(f
     root = holding_a_set_reading_it(work, fixtures, **{"canon-design-targeting-a-fixture-file": DESIGN})
     before = held(root)
     assert acted(monkeypatch, root, dd.show_audit_choice, [DESIGN]) == 0
-    assert ("== show-audit-choice %s\nChanged:\n- documentation: 1 file\nRequired: documentation\nOptions:\n"
-            "- A. Required only (Default)\n" % NAME) in capsys.readouterr().out and held(root) == before
+    assert ("Full audit, beside it:\nChanged:\n- documentation: 1 file\nRequired: documentation\nOptions:\n"
+            "- A. Required only (Default)\n") in capsys.readouterr().out and held(root) == before
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
@@ -172,4 +172,4 @@ def test_settled_choice_holding_each_required_sub_scope_passes(fixtures, work, m
 def test_settled_choice_naming_no_sub_scope_of_a_run_is_a_usage_error(fixtures, work, monkeypatch, capsys):
     root = holding_a_fixture_file(work, fixtures, **{"canon-design-targeting-a-fixture-file": DESIGN})
     assert acted(monkeypatch, root, dd.show_audit_choice, [DESIGN, "code"]) == 2
-    assert "--show-audit-choice takes sub-scopes a run of the specs audit is given" in capsys.readouterr().err
+    assert "--show-audit-choice takes sub-scopes a full audit run of the specs is given" in capsys.readouterr().err

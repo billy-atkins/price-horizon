@@ -572,7 +572,7 @@
       ```
 
   - **Fixture:** ferry-self-review-report \
-    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, three Builder Checks, of steers against the user's messages, of linked work and of the problem's re-evaluation, and a Settlement naming no earlier report \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, three Builder Checks, of steers against the user's messages, of linked work and of the problem's re-evaluation, the Delivery Records naming a place for its goal, step Objective and Frame Outcome, and a Settlement naming no earlier report \
     **Snippet:**
 
       ```markdown
@@ -611,6 +611,30 @@
             - `docs/guide.md § The Ferry`
 
           **Result:** The section still names the ferry and gives no time.
+
+      ## Delivery Records
+
+      **Records:**
+        - **Delivers:** guide-says-when-the-ferry-runs \
+          **Kind:** goal \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** The section gives the ferry's crossing times.
+
+        - **Delivers:** section-gives-the-first-and-last-crossing \
+          **Kind:** step Objective \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** The section names the first and the last crossing.
+
+        - **Delivers:** crossing-planned-from-the-guide \
+          **Kind:** Frame Outcome \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** A reader plans a crossing from the section alone.
 
       ## Settlement
 
@@ -1108,24 +1132,6 @@
 
       Nothing the research found is left out.
       ```
-
-  - **Fixture:** ferry-coverage-triage \
-    **Holds:** the triage naming the ferry audit run \
-    **Snippet:**
-
-      ```markdown
-      # Check's Report
-
-      **Design:** ferry-times-in-the-guide \
-      **Entry:** audit-specs-1
-
-      ## Reading
-
-      **Reads:**
-        - `.ai/tmp/audit-specs/ferry.md`
-      ```
-
-
 
   - **Fixture:** ferry-eval-case \
     **Holds:** a documentation eval for the schedule check whose task compares the timetables and whose grader requires the same crossing time \

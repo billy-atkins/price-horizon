@@ -113,14 +113,6 @@
       - **Path:** {kept where the report lies over applied work: the path, named by its row's or its transition's cells where the mechanism is a Decision Table or a State Machine, and otherwise by the route it takes ([`specs/methodology/working-files/main.md § A Check's Report § Trace Path`](/specs/methodology/working-files/main.md#trace-path))} \
         **Result:** {what the path does, and whether it upholds what its check judges the mechanism against, as the section Tracing a Mechanism has a path judged after the apply ([`specs/methodology/working-files/main.md § A Check's Report § Trace Path`](/specs/methodology/working-files/main.md#trace-path))}
 
-## Check Inventory
-
-{For an applied self-review, save the independent assignment beside this report and write its inventory under [`specs/methodology/working-files/check-evidence.md § Check Evidence`](/specs/methodology/working-files/check-evidence.md#check-evidence).}
-
-## Check Evidence Records
-
-{For each required judgment, use the record form in [`specs/methodology/working-files/check-evidence.md § Check Evidence`](/specs/methodology/working-files/check-evidence.md#check-evidence).}
-
 ## Builder Checks
 
 {kept where the builder made a check of its own ([`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report)), left out with its heading otherwise: this note removed with its braces}
@@ -134,6 +126,20 @@
       - {what it was made of, citing the item it is required for where the section Kinds of Builder Check requires one for each, a list as the section A Value Holding Places has a value holding places written ([`specs/methodology/working-files/main.md § A Check's Report § Builder Check`](/specs/methodology/working-files/main.md#builder-check))}
 
     **Result:** {what it found, a miss's question with the answer the work gave it ([`specs/methodology/working-files/main.md § A Check's Report § Builder Check`](/specs/methodology/working-files/main.md#builder-check))}
+
+## Delivery Records
+
+{kept in the self-review of applied work, left out with its heading otherwise: one record for each goal, step Objective and Frame Outcome of the design ([`specs/methodology/working-files/main.md § A Check's Report § Delivery Record`](/specs/methodology/working-files/main.md#delivery-record))}
+
+{the builder's part ([`specs/methodology/working-files/main.md § A Check's Report § Who Writes Each Part`](/specs/methodology/working-files/main.md#who-writes-each-part)): this note removed with its braces once the part is written}
+
+**Records:**
+  - **Delivers:** {the Name of the goal, step Objective or Frame Outcome ([`specs/methodology/working-files/main.md § A Check's Report § Delivery Record`](/specs/methodology/working-files/main.md#delivery-record))} \
+    **Kind:** {`goal`, `step Objective` or `Frame Outcome` ([`specs/methodology/working-files/main.md § A Check's Report § Delivery Record`](/specs/methodology/working-files/main.md#delivery-record))} \
+    **Places:**
+      - {a place in the applied work that delivers it, a list as the section A Value Holding Places has a value holding places written ([`specs/methodology/working-files/main.md § A Check's Report § Delivery Record`](/specs/methodology/working-files/main.md#delivery-record))}
+
+    **Account:** {how those places deliver it ([`specs/methodology/working-files/main.md § A Check's Report § Delivery Record`](/specs/methodology/working-files/main.md#delivery-record))}
 
 ## Script Output
 

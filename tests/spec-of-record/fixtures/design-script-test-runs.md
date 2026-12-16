@@ -295,22 +295,6 @@
         - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
         - `docs/guide.md`
 
-      ## Check Inventory
-
-      ~~~json
-      {"scope": ["docs/guide.md"], "revision": "REVISION", "judgments": {"Scope membership": ["docs/guide.md"]}}
-      ~~~
-
-      ## Check Evidence Records
-
-      **Records:**
-        - **Judgment:** Scope membership \
-          **Required By:** the files changed in the project \
-          **Required Evidence:** ["docs/guide.md"] \
-          **Examined:** ["docs/guide.md"] \
-          **Result:** satisfied \
-          **Basis:** The changed files are the guide.
-
       ## Builder Checks
 
       **Records:**
@@ -342,6 +326,30 @@
 
           **Result:** The other design reads differently as the change meant it to.
 
+      ## Delivery Records
+
+      **Records:**
+        - **Delivers:** guide-says-when-the-ferry-runs \
+          **Kind:** goal \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** The section gives the ferry's crossing times.
+
+        - **Delivers:** section-gives-the-first-and-last-crossing \
+          **Kind:** step Objective \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** The section names the first and the last crossing.
+
+        - **Delivers:** crossing-planned-from-the-guide \
+          **Kind:** Frame Outcome \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** A reader plans a crossing from the section alone.
+
       ## Settlement
 
       **Earlier Reports:**
@@ -364,22 +372,6 @@
       **Reads:**
         - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
         - `docs/guide.md`
-
-      ## Check Inventory
-
-      ~~~json
-      {"scope": ["docs/guide.md"], "revision": "REVISION", "judgments": {"Scope membership": ["docs/guide.md"]}}
-      ~~~
-
-      ## Check Evidence Records
-
-      **Records:**
-        - **Judgment:** Scope membership \
-          **Required By:** the files changed in the project \
-          **Required Evidence:** ["docs/guide.md"] \
-          **Examined:** ["docs/guide.md"] \
-          **Result:** satisfied \
-          **Basis:** The changed files are the guide.
 
       ## Builder Checks
 
@@ -411,6 +403,30 @@
             - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
 
           **Result:** The design reads differently as the change meant it to.
+
+      ## Delivery Records
+
+      **Records:**
+        - **Delivers:** guide-says-when-the-ferry-runs \
+          **Kind:** goal \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** The section gives the ferry's crossing times.
+
+        - **Delivers:** section-gives-the-first-and-last-crossing \
+          **Kind:** step Objective \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** The section names the first and the last crossing.
+
+        - **Delivers:** crossing-planned-from-the-guide \
+          **Kind:** Frame Outcome \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** A reader plans a crossing from the section alone.
 
       ## Settlement
 

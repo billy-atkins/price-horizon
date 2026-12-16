@@ -1885,6 +1885,48 @@ def form_template_findings(scope):
     return out
 
 
+CHECKS = "specs/methodology/checks.md"
+AUDIT_REACH = "checks.md § Check § Script Checks [Name: audit-check-declares-its-reach]"
+REACH = "Reach"
+def reaches():
+    """-> the reaches a reading audit may declare, the Reach of each row of the table keyed by Reach in the checks'
+    section of the canon beside the script, a form, in their order; none where the table is missing."""
+    text = spec_text.canon_texts().get(CHECKS)
+    table = first_table(text, "Check", REACH) if text else None
+    if not table:
+        return ()
+    k = table[0].index(REACH)
+    return tuple(dict.fromkeys(row[k].strip("`").strip() for row in table[1] if k < len(row) and row[k].strip()))
+
+
+# @canon-spec specs/methodology/checks.md § Check § Script Checks [Name: audit-check-declares-its-reach]
+def reach_findings(scope):
+    """Each row of the specification and the code reading checks' tables holding no Reach, or one outside the reaches
+    the checks' section gives: a finding at the row's line, naming the audit and the values a reach takes."""
+    root, out = scope.root, []
+    allowed = reaches()
+    for path, title, level, key in ((READING_CHECKS, "Specification Reading Checks", 3, "Audit"),
+                                    (CODE_READING_CHECKS, "Code Reading Checks", 2, "Check")):
+        home = in_place(root, path)
+        if not home.exists():
+            continue
+        text = read(home)
+        table = first_table(text, title, key, level)
+        if table is None:
+            continue
+        header, rows = table
+        k = header.index(REACH) if REACH in header else None
+        lines = text.split("\n")
+        for cells in rows:
+            value = cells[k].strip("`").strip() if k is not None and k < len(cells) else ""
+            if value in allowed:
+                continue
+            line = next((n for n, l in enumerate(lines, 1) if l.startswith("| " + cells[0] + " |")), 0)
+            said = "declares no reach" if not value else "declares the reach %s" % cells[k]
+            out.append((AUDIT_REACH, path, line, "%s %s, where a reading audit declares one of %s" % (
+                cells[0], said, ", ".join("`%s`" % r for r in allowed) or "the reaches the checks' section gives")))
+    return out
+
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]
 def script_check_carried_out_findings(scope):
     """Each Script Check record standing in the specs, a record in a fenced block aside, cited by a canon-spec
@@ -2089,7 +2131,7 @@ SCOPE_CHECKS = (blank_line_table_findings, construct_findings, index_findings, c
                 canon_named_findings, script_check_carried_out_findings, form_template_findings, mapping_rule_findings,
                 example_pointer_findings, example_citation_findings, registry_findings, scope_findings, scope_tree_findings, skill_findings,
                 voice_table_findings, citation_link_findings, glossary_findings,
-                abbreviation_findings, coverage_findings, ignored_findings)
+                abbreviation_findings, coverage_findings, ignored_findings, reach_findings)
 
 
 def check(root, warned=None):

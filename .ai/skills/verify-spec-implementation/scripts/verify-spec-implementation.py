@@ -48,12 +48,18 @@ def main(argv):
             parser.add_argument(flag, metavar=metavar, help=description)
         else:
             parser.add_argument(flag, action="store_true", help=description)
+    parser.add_argument("--base", metavar="REVISION",
+                        help="with --prepare-assignment, a targeted code run's assignment, reading the change since "
+                             "REVISION, each code reading check read as How an Audit's Checks Read has it read; "
+                             "without it, the full run's")
     args = parser.parse_args(argv[1:])
     root = Path.cwd()
     if not (args.check_annotations or args.list_candidates or args.prepare_assignment):
         parser.print_usage(sys.stderr)
         return 2
-    status = prepare_audit_assignment(root, ["code"], args.prepare_assignment) if args.prepare_assignment else 0
+    status = (prepare_audit_assignment(root, ["code"], args.prepare_assignment, base=args.base)
+              if args.prepare_assignment else 0)
+    # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
     if args.check_annotations:
         status = max(status, report("check-annotations", check_annotations(root)))
     if args.list_candidates:

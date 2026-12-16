@@ -572,7 +572,7 @@ def canon_leaves():
 
 # @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
 def run_sub_scopes():
-    """-> the sub-scopes a run of the specs audit is given: the tree's leaves but `code`, the code audit's."""
+    """-> the sub-scopes a full audit run of the specs is given: the tree's leaves but `code`, the code audit's."""
     return [s for s in canon_leaves() if s != CODE]
 
 

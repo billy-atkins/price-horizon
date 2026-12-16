@@ -76,6 +76,7 @@ def test_entry_of_a_check_is_appended_to_a_blocked_design_once_its_report_is_sta
     root = workstack(work, fixtures, {DRAFTED: DESIGN, "audit-report-finding-nothing": audit,
                                       "audit-run-noticing-nothing": ".ai/tmp/audit-specs/ferry-guide-2026-01-01.md"})
     assert acted(monkeypatch, root, dd.stamp_settled_report, audit) == 0
-    entry = [DESIGN, "audit-specs", "Model=a model", "Effort=medium", "Led To=validating", "Settled Sub-scopes=documentation"]
+    entry = [DESIGN, "audit-specs", "Model=a model", "Effort=medium", "Led To=validating", "Audit Kind=full",
+             "Settled Sub-scopes=documentation"]
     assert acted(monkeypatch, root, dd.log_entry, entry) == 0
     assert "- **Entry:** audit-specs-1" in capsys.readouterr().out

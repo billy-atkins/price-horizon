@@ -386,31 +386,6 @@ def test_runner_gives_what_each_test_names_and_runs_none(fixtures, work, monkeyp
     assert not list((root / TEST_RUN).rglob("report.xml"))
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
-@pytest.mark.parametrize("changed, case, missing_reader", [
-    pytest.param(GUIDE_TESTS, "reader-only", True, marks=[
-        pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "reader-only-assignment", "reader-only-review")]),
-    pytest.param(TEST_FIXTURES + "/guide.md", "fixture-only", True, marks=[
-        pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "fixture-only-assignment", "fixture-only-review")]),
-    pytest.param(TEST_FIXTURES + "/guide.md", "fixture-with-reader", False, marks=[
-        pytest.mark.passes, pytest.mark.reads("audit-case-evidence.md", "fixture-with-reader-assignment", "fixture-with-reader-review")]),
-    pytest.param(TEST_FIXTURES + "/index.md", "index-only", False, marks=[
-        pytest.mark.passes, pytest.mark.reads("audit-case-evidence.md", "index-only-assignment", "index-only-review")]),
-])
-@pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
-@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest",
-                   "guide-set-tests", "index-listing-one-file")
-def test_applied_review_compares_a_fixture_with_its_collected_reader(fixtures, work, changed, case, missing_reader):
-    root = make_test_set(work, fixtures)
-    report = work / "review.md"
-    revision = dd.evidence_revision(root, [changed])
-    report.with_suffix(".assignment.json").write_text(fixtures[case + "-assignment"].replace("REVISION", revision), encoding="utf-8")
-    text = fixtures[case + "-review"].replace("REVISION", revision)
-    link = "tests/spec-of-record/fixtures/guide.md [Fixture: quay-line] -> scripts.guide.test_guide::test_the_quay_is_named"
-    assert dd.assigned_evidence(root, report, text, [changed]) == (
-        ["Skill form: inventory missing " + link] if missing_reader else [])
-
-
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings", "tests-file-of-no-python")

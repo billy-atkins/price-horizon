@@ -4,13 +4,13 @@ a ferry design applied to the guide, with the guide's set of tests, committed, t
 self-review's report given; a further round's is a design whose log holds a post-apply round and a pass."""
 import pytest
 
-from design_script_set import DESIGN, TEST_SET_READS, NAME, REPORTS, acted, applied_evidence, committed, design_documents as dd, make_test_set, project
+from design_script_set import DESIGN, TEST_SET_READS, NAME, REPORTS, acted, committed, design_documents as dd, held, make_test_set, project
 
 APPLIED_READS = list(TEST_SET_READS) + [pytest.mark.reads("design-script-ferry.md", "island-guide"),
                                         pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry"),
                                         pytest.mark.reads("design-script-test-sets.md", "guide-set-tests"),
                                         pytest.mark.reads("design-script-designs.md", "ferry-design-applying"),
-                                        pytest.mark.reads("audit-case-evidence.md", "ferry-guide-review", "ferry-guide-assignment")]
+                                        pytest.mark.reads("design-script-self-reviewed.md", "ferry-guide-review")]
 ROUND = "ferry-design-applying-after-a-post-apply-round-and-a-pass"
 SELF_REVIEW = [DESIGN, "self-review", "Model=a model", "Effort=as the agent allows"]
 SELF, PASS = REPORTS + "/self-review/1.md", REPORTS + "/self-review/2.md"
@@ -28,7 +28,6 @@ def applied(work, fixtures):
     guide giving the first ferry and the self-review's report given."""
     root = committed(make_test_set(work, fixtures, {"island-guide": "docs/guide.md", "ferry-design-applying": DESIGN}, tests="guide-set-tests"))
     project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md", "ferry-guide-review": SELF})
-    applied_evidence(root, SELF, fixtures["ferry-guide-assignment"])
     return root
 
 
@@ -109,3 +108,4 @@ def test_further_round_is_refused_where_the_work_changed_after_its_pass(fixtures
     root = after_a_round(work, fixtures, monkeypatch, stale=[PASS])
     assert acted(monkeypatch, root, dd.check_self_review, DESIGN) == 1
     assert "the applied work changed after its last self-review, self-review-2" in capsys.readouterr().out
+

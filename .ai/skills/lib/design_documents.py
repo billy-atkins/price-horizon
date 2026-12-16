@@ -1489,12 +1489,15 @@ def reference_problems(text, plan):
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
 # the fields holding sub-scopes, each a list of Sub-scopes
 SUB_SCOPE_FIELDS = ("Settled Sub-scopes",)
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+# the field naming the kind of the audit an audit's entry settles, targeted or full
+AUDIT_KIND = "Audit Kind"
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
 def sub_scope_problems(an, kind, field, value):
-    """-> problems with a field holding sub-scopes: each of its semicolon-separated items a sub-scope a run of the specs
-    audit is given, taken one at a time."""
+    """-> problems with a field holding sub-scopes: each of its semicolon-separated items a sub-scope a full audit run of
+    the specs is given, taken one at a time."""
     given = run_sub_scopes()
     return ["%s %s entry's %s names %s, not one of %s" % (an, kind, field, item or "nothing", ", ".join(given))
             for item in (s.strip() for s in value.split(";")) if item not in given]
@@ -1503,7 +1506,8 @@ def sub_scope_problems(an, kind, field, value):
 def entry_problems(kind, fields, values, counts, kinds, logged=False):
     """-> problems with one log entry's kind and its fields beside Entry and Timestamp, [(field, value)]: a kind the
     table does not give, its fields other than the kind gives, in the type's order, a `design-reassessment` entry's
-    those its Cause gives it, and a value outside its field's Values, a Cause in neither of its forms, a count not a
+    those its Cause gives it, an audit's those its Audit Kind gives it, Settled Sub-scopes a full audit's alone and
+    an entry appended before the entry held an Audit Kind read as a full audit's, and a value outside its field's Values, a Cause in neither of its forms, a count not a
     whole number, or an empty value."""
     if kind not in kinds:
         return ["a log entry's kind is not one of %s: %s" % (", ".join(kinds), kind)]
@@ -1514,6 +1518,14 @@ def entry_problems(kind, fields, values, counts, kinds, logged=False):
     if logged and kind in REVIEWS and SETTLED_JUDGMENTS not in keys:
         # Already entered under the form that did not record the round's judgments.
         given = [key for key in given if key != SETTLED_JUDGMENTS]
+    # @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+    if kind in AUDIT_KINDS.values():
+        if logged and AUDIT_KIND not in keys:
+            # Already entered under the form that knew no targeted audit, its run a full one.
+            given = [key for key in given if key != AUDIT_KIND]
+        elif dict(fields).get(AUDIT_KIND) != "full":
+            # a targeted audit settles no sub-scope
+            given = [key for key in given if key not in SUB_SCOPE_FIELDS]
     if keys != [k for k in given if k in keys or k not in optional]:
         return [constructs.block_refusal("%s %s entry" % (an, kind), keys, given, [k for k in given if k not in optional],
                                          owner="its kind")]
@@ -2275,7 +2287,9 @@ def draft_problems(design, text, root):
     their Snippet lines. Keyed changes also own findings newly caused elsewhere in the resulting
     files, including references from surviving Markdown and code. Code Drafts supply annotations."""
     from spec_text import spec_texts
-    source = CommitTree(root) if is_applying(text) and last_commit(root) else Path(root)
+    # the files at the last commit while the design is applying, its writing among the files, and while a send-back's
+    # or a design reassessment's changes are kept, as check_cited_headings reads a Draft's citations then
+    source = CommitTree(root) if (is_applying(text) or kept_changes(root, text)) and last_commit(root) else Path(root)
     stood = stood_steps(text, root, source)
     if not stood:
         return []
@@ -2975,16 +2989,14 @@ def admitted_research(design, text, plan):
                                   if s.get("Search") == row.get("Rerun Search")), None) if rerun else None
                     parameters = ("Kind", "Query", "Exact")
                     old_target, old_commit, old_paths = search_target(asked)
-                    expected_target = old_target
-                    if kept or frozen and found and search_target(found)[0] in (COMMITTED_FILES, COMMITTED_FIXTURES):
-                        expected_target = {CURRENT_FILES: COMMITTED_FILES, CURRENT_FIXTURES: COMMITTED_FIXTURES}.get(old_target, old_target)
+                    expected_targets = rerun_targets(old_target, kept, frozen, search_target(found)[0] if found else None)
                     # Ranking Part records returned positions. A changed result count is expected on new ground.
                     old_part = unquoted(asked.get("Ranking Part", "none"))
                     new_part = unquoted(found.get("Ranking Part", "none")) if found else "none"
                     if (not found or current not in names_of_text(found.get("Goals")) or
                             entry_version(entries[rerun[0]])[0] != major or
                             any(found.get(field) != asked.get(field) for field in parameters) or
-                            search_target(found) != (expected_target, old_commit, old_paths) or
+                            search_target(found)[0] not in expected_targets or search_target(found)[1:] != (old_commit, old_paths) or
                             ("none" not in (old_part, new_part) and old_part.split()[:1] != new_part.split()[:1]) or
                             cold_parts_problems(rerun[2], JUDGMENT) or
                             stamp_problems(root, text, JUDGMENT, entries[:rerun[0]], rerun[1])):
@@ -3066,8 +3078,8 @@ def draft_admissions(value):
     each area an earlier major's binding research judged for OLD, its last verdict there, the report's and the area's
     fingerprints and the supporting searches, each admitted where the area's text is as the research read it and each
     search's ground is too, or where the search ran again in this major's research on its changed ground, the same
-    question over the same target for the new goal, and still reaches the area. Where two earlier goals carry into one goal at one area, the verdict holding more impacts is
-    admitted, the earlier pair given first on a tie. Each Basis states the pair and the comparison the script made, for
+    question over the same target for the new goal, and still reaches the area. Where two earlier goals carry into one goal at one area, the verdict whose Impact is
+    strongest is admitted, then the one holding more impacts, the earlier pair given first on a tie. Each Basis states the pair and the comparison the script made, for
     the builder to revise where the question differs. Each area and goal it cannot admit is listed for research, with
     why; -> 0 once written, 1 where something is left for research, 2 where it cannot draft."""
     design, pairs = design_file(value[0]), value[1:]
@@ -3108,10 +3120,9 @@ def draft_admissions(value):
         old_part = unquoted(asked.get("Ranking Part", "none"))
         for rel, found in reruns:
             new_part = unquoted(found.get("Ranking Part", "none"))
-            expected = old_target
-            if kept or frozen and search_target(found)[0] in (COMMITTED_FILES, COMMITTED_FIXTURES):
-                expected = {CURRENT_FILES: COMMITTED_FILES, CURRENT_FIXTURES: COMMITTED_FIXTURES}.get(old_target, old_target)
-            if (new in names_of_text(found.get("Goals")) and search_target(found) == (expected, old_commit, old_paths)
+            target = search_target(found)
+            if (new in names_of_text(found.get("Goals")) and target[1:] == (old_commit, old_paths)
+                    and target[0] in rerun_targets(old_target, kept, frozen, target[0])
                     and all(found.get(f) == asked.get(f) for f in ("Kind", "Query", "Exact"))
                     and ("none" in (old_part, new_part) or old_part.split()[:1] == new_part.split()[:1])
                     and unquoted(found.get("Snapshot", "")) == ground_now(found)):
@@ -3169,13 +3180,13 @@ def draft_admissions(value):
             if lost:
                 gaps.append((area, new, "the rerun of " + ", ".join(lost) + " in " + rel + " no longer reaches it"))
                 continue
-            candidate = (len(impacts), -order, area, new, old, original, rel, path, impacts, keys, renewed)
-            if (area, new) not in chosen or candidate[:2] > chosen[area, new][:2]:
+            candidate = admission_rank(impacts, order) + (area, new, old, original, rel, path, impacts, keys, renewed)
+            if (area, new) not in chosen or candidate[:3] > chosen[area, new][:3]:
                 chosen[area, new] = candidate
     held = {(area, new) for area, new in chosen}
     gaps = [g for g in gaps if (g[0], g[1]) not in held]
     searches, verdicts = {}, []
-    for _, _, area, new, old, original, rel, path, impacts, keys, renewed in sorted(chosen.values(), key=lambda c: (cite(c[2]), c[3])):
+    for _, _, _, area, new, old, original, rel, path, impacts, keys, renewed in sorted(chosen.values(), key=lambda c: (cite(c[3]), c[4])):
         report_digest = fingerprint(sources[rel][2]["text"].splitlines())
         for key in keys:
             searches.setdefault((rel, key, original, new), (old, report_digest, renewed.get(key)))
@@ -3222,6 +3233,17 @@ def draft_admissions(value):
         print("  for research: %s for %s: %s" % (cite(area), new, why))
     print("%d left for research\n" % len(gaps))
     return 1 if gaps else 0
+
+
+IMPACT_STRENGTH = {"none": 0, "applies": 1, "changes": 2}
+
+
+def admission_rank(impacts, order):
+    """-> how an admission drafted from an earlier goal's verdict ranks against another earlier goal's verdict carried
+    into the same rebuilt goal at the same area, the higher kept: the strongest Impact first, a change over an
+    application over none, since the rebuilt goal carries both questions and the area changes where either earlier
+    goal found it changing; then the more impacts; then the pair the builder gave first."""
+    return (max((IMPACT_STRENGTH.get(i, 0) for i in impacts), default=0), len(impacts), -order)
 
 
 def fold_verdicts(plan, reports, evidence):
@@ -3975,7 +3997,9 @@ def log_entry(value):
     its report stands in the design's folder holding a stamp current with it, its counts and the version its Reading
     holds taken from the report. It reads the design's header and log, for a steer the names of its steering
     decisions, for an entry naming sub-scopes the canon's table of them, and for a refusal guarding the workflow what
-    that refusal reads, and checks the report no further and runs no test; -> 0, 1 where it is refused, 2 for a usage
+    that refusal reads, and checks the report no further and runs no test. Appending the `apply` entry in a project
+    with no version control, it keeps in the design's folder a copy of the files under review, the first targeted
+    run's base; -> 0, 1 where it is refused, 2 for a usage
     error."""
     if len(value) < 2:
         sys.stderr.write("--log-entry takes a design document, a kind and the kind's fields as FIELD=VALUE\n")
@@ -4106,6 +4130,13 @@ def log_entry(value):
                      "records, so the run is made again over them" % (kind, ", ".join(unrun))] if unrun else []
     if problems:
         return report("log-entry, not logged", [(design.stem, p) for p in problems])
+    # entering applying, where the project has no version control, the design script keeps a copy of the files
+    # under review in the design's folder, the first targeted run's base, which goes as the design finishes
+    # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit
+    if kind == "apply" and last_commit(repo_root()) is None:
+        root, copy = repo_root(), design_folder(design) / APPLYING_COPY
+        shutil.rmtree(copy, ignore_errors=True)
+        keep_files(root, copy, evidence_revision(root, ("working-files",)), ("working-files",))
     # the version after this entry raises it, written to the header, and stamped on the entry, a check's at the
     # version its report read
     # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Design's Version
@@ -4158,14 +4189,16 @@ OWN_SETTLING, DECIDED, CUT_SHORT = "its own settling", "decided", "cut short"
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Who Writes Each Part
 # the parts a cold agent writes in a review's or a handed-off judgment's report, its Title among them, the parts the
 # builder and the design script write in it, and the parts holding records, each by its type's Plural Name
-REVIEWER_PARTS = ("Title", "Reading", GOAL_JUDGMENTS, FRAME_JUDGMENTS, "Findings", "Searches", "Read Assessments", "Traces", "Builder Checks")
+REVIEWER_PARTS = ("Title", "Reading", GOAL_JUDGMENTS, FRAME_JUDGMENTS, "Findings", "Searches", "Read Assessments", "Traces", "Builder Checks",
+                  "Delivery Records")
 # the one part of a review's report both hands write: its reviewer's Searches, and the builder's after them
 SEARCHES_PART = "Searches"
 BUILDER_PARTS = ("Hand-back", "Script Output", "Causes", "Settlement")
 HAND_BACK = "Hand-back"
 # a Hand-back line: a part's name and the fingerprint of its text, and, for a review's Searches, the lines it covers
 FINGERPRINT = re.compile(r"^- (?P<part>[A-Z][A-Za-z -]*?): (?P<sha>[0-9a-f]{64})(?:, (?P<n>\d+) lines)?$")
-RECORD_PARTS = (GOAL_JUDGMENTS, FRAME_JUDGMENTS, "Findings", "Searches", "Read Assessments", "Traces", "Builder Checks", "Causes")
+RECORD_PARTS = (GOAL_JUDGMENTS, FRAME_JUDGMENTS, "Findings", "Searches", "Read Assessments", "Traces", "Builder Checks",
+                "Delivery Records", "Causes")
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Finding
 # a Finding's fields naming the parts of the design it bears on, by their Names, and the one citing the rules it breaks
 ANCHORS = {"Affected Goals": "goals", "Affected Frame Outcomes": "outcomes", "Affected Step Objectives": "objectives"}
@@ -4214,6 +4247,7 @@ PLACE_FIELDS = {"Reading": ("Reads",), "Settlement": ("Earlier Reports", "Settli
                 "Reviewer Readings": ("Collecting Reads", "Earlier Reports", "Weighing Reads"),
                 "Findings": (BROKEN_RULES,), "Report Evidence Items": ("Places",),
                 "Searches": ("Places",), "Read Assessments": ("Area",), "Builder Checks": ("Places Checked",),
+                "Delivery Records": ("Places",),
                 "Causes": ("Conflicting Steers",), "Misses": ("Place", "Reads"),
                 "Settlements": ("Justifying Rules", CONFIRMED_BY), "Changed Places": ("Place", "Follows")}
 ONE_PLACE = {("Misses", "Place"), ("Read Assessments", "Area"), ("Changed Places", "Place"), ("Changed Places", "Follows"),
@@ -4230,8 +4264,8 @@ CARRIED = "carried finding"
 DIAGNOSIS_ANSWERED = "diagnosis answered"
 # the check the first self-review of a major version requires, for each place the design's Problem cites
 PROBLEM_RE_EVALUATION = "problem re-evaluation"
-# the check every self-review over applied work of a design of these Scopes requires
-CONSTRUCT_CHOICE, SPEC_SCOPES = "construct choice", (CANON_SPECS, APPLICATION_SPECS)
+# the check no self-review now requires, read for the mechanisms it identifies in a report that holds one
+CONSTRUCT_CHOICE = "construct choice"
 SCRIPTS = (".py", ".ps1", ".sh")
 
 
@@ -5513,14 +5547,15 @@ def left_out(required, settled):
 
 
 # @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit
-# the home of the table deciding a design's default audit, and the title of its section
+# the home of the table giving the further sub-scopes a design's full audit is offered, and the title of its section
 AUDIT_CHOICE_HOME = ("specs/methodology/design-workflow/designs-reviews.md", "The Sub-scopes of a Design's Audit")
 
 
 # @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit
 def audit_choice_table():
-    """-> (the Decision Table's fields, rows, conditions, outcome column, {condition: the leaf it asks of}) deciding a
-    design's default audit, read from the canon beside the script, or None where it holds none."""
+    """-> (the Decision Table's fields, rows, conditions, outcome column, {condition: the leaf it asks of}) giving the
+    further sub-scopes a design's full audit is offered, read from the canon beside the script, or None where it
+    holds none."""
     import constructs
     body = section_at_level(canon_texts().get(AUDIT_CHOICE_HOME[0], ""), AUDIT_CHOICE_HOME[1], 4) or ""
     asks = {q.strip(): leaf for q, leaf in re.findall(r"^- \*\*([^*]+?)\*\*\s*Whether `([^`]+)` names", body, re.M)}
@@ -5538,9 +5573,9 @@ def audit_choice_table():
 
 # @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit
 def audit_choice(root, design_text):
-    """-> ({sub-scope: count of the design's files in it}, the required sub-scopes, the default): the design's
-    sub-scopes read once, the default the sub-scopes of each row of the canon's table the design's files a leaf names
-    match, with each sub-scope a served file of the design's lies in; `code`, the code audit's, aside."""
+    """-> ({sub-scope: count of the design's files in it}, the required sub-scopes, the sub-scopes offered):
+    the design's sub-scopes read once, those offered the required ones with the sub-scopes of each row of the canon's
+    table the design's files a leaf names match, with each sub-scope a served file of the design's lies in; `code`, the code audit's, aside."""
     import constructs
     tree = scope_tree(root)
     held = design_sub_scopes(root, design_text, tree)
@@ -5565,27 +5600,71 @@ def audit_choice(root, design_text):
 
 # @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles
 def choice_options(required, default):
-    """-> the lettered options of an audit's choice, each (letter, text): A the default, B Required only and each
-    further letter one more of the default's sub-scopes beyond the required ones alone; A Required only where the
-    default holds none beyond them."""
+    """-> the lettered options of a full audit's choice, each (letter, text): A Required only, the default; B every
+    further sub-scope offered, the default's beyond the required ones; and, where two or more are offered, each
+    further letter one of them alone."""
     extra = [s for s in default if s not in required]
     if not extra:
         return [("A", "Required only (Default)")]
-    options = [("A", "Required + %s (Default)" % ", ".join(extra)), ("B", "Required only")]
+    options = [("A", "Required only (Default)"), ("B", "Required + " + ", ".join(extra))]
     if len(extra) > 1:
         options += [(chr(ord("C") + i), "Required + " + s) for i, s in enumerate(extra)]
     return options
 
 
+# the audit an entry's kind runs, and the kind running an audit
+AUDIT_KINDS = {"specs": "audit-specs", "code": "verify-spec-implementation"}
+# the copy of the files under review the design script keeps in a design's folder as the design enters applying,
+# where the project has no version control
+APPLYING_COPY = "applying.files"
+
+
+# @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply
+def targeted_runs(root, design, text, kind):
+    """-> [(entry number, run report, its assignment)] of each targeted run of an audit's kind logged since the
+    design's last apply entry, in the log's order; a run whose report or assignment cannot be read held with None."""
+    entries = log_entries(text)
+    applies = [i for i, e in enumerate(entries) if e[0] == "apply"]
+    out = []
+    for k, n, f in entries[applies[-1] + 1:] if applies else []:
+        if k != kind or f.get("Audit Kind") != "targeted":
+            continue
+        run, _ = audit_run(root, design, k, n)
+        try:
+            manifest = json.loads(run.with_suffix(".assignment.json").read_text(encoding="utf-8")) if run else None
+        except (OSError, ValueError):
+            manifest = None
+        out.append((n, run, manifest if isinstance(manifest, dict) else None))
+    return out
+
+
+def targeted_base(root, design, text, kind):
+    """-> (the revision a design's next targeted run of an audit's kind reads its change from, where it comes from):
+    the Revision its last targeted run read; for its first run, the last commit, or, where the project has no version
+    control, the copy the design script kept as the design entered applying; (None, why) where none stands."""
+    runs = [r for r in targeted_runs(root, design, text, kind) if r[2]]
+    if runs:
+        return runs[-1][2].get("revision"), "the Revision %s-%d read" % (kind, runs[-1][0])
+    commit = last_commit(root)
+    if commit:
+        return commit, "the last commit"
+    marker = design_folder(design) / APPLYING_COPY / KEPT_REVISION
+    if marker.is_file():
+        return marker.read_text(encoding="utf-8").strip(), "the copy kept as the design entered applying"
+    return None, "no last commit, and no copy kept as the design entered applying"
+
+
 # @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles
 def show_audit_choice(value, settled=()):
-    """--show-audit-choice DESIGN [SUB-SCOPE ...]: reads the design's sub-scopes once, from the files its steps'
-    What names and, once its apply has begun, the files its apply changed, each placed by the tree's reader
-    for the design's Scope. With no sub-scope given, prints the choice in the canon's form: Changed, each
-    sub-scope holding such a file with its count of files; Required; and the lettered Options, A the default
-    tagged (Default), B Required only, each further letter adding one more of the default's sub-scopes; exit
-    0. With sub-scopes given, the choice as settled: prints each required sub-scope it leaves out and exits 1,
-    and exits 0 where it leaves none out."""
+    """--show-audit-choice DESIGN [SUB-SCOPE ...]: the targeted audit, recommended, with the change it reads, from the
+    Revision the design's last targeted run read, or the last commit for its first run, or, where the project has no
+    version control, the copy of the files under review the design script kept as the design entered applying; and
+    the full audit beside it, its sub-scopes read once, from the files the design's steps' What names and, once its
+    apply has begun, the files its apply changed, each placed by the tree's reader for the design's Scope, printed in
+    the canon's form: Changed, each sub-scope holding such a file with its count of files; Required; and the
+    lettered Options, A Required only, the default, B every further sub-scope offered, and each further letter one
+    of them alone; exit 0. With sub-scopes given, the full audit's choice as settled: prints each required
+    sub-scope it leaves out and exits 1, and exits 0 where it leaves none out."""
     if isinstance(value, (list, tuple)):
         value, settled = value[0], tuple(value[1:])
     design = design_file(value)
@@ -5594,7 +5673,7 @@ def show_audit_choice(value, settled=()):
     settled = settled_list(list(settled))
     unknown = [s for s in settled if s not in run_sub_scopes()]
     if unknown:
-        sys.stderr.write("--show-audit-choice takes sub-scopes a run of the specs audit is given, %s: %s\n"
+        sys.stderr.write("--show-audit-choice takes sub-scopes a full audit run of the specs is given, %s: %s\n"
                          % (", ".join(run_sub_scopes()), ", ".join(unknown)))
         return 2
     text = read(design).replace("\r\n", "\n")
@@ -5604,6 +5683,10 @@ def show_audit_choice(value, settled=()):
         return report("show-audit-choice " + design.stem,
                       [(design.stem, "the settled sub-scopes leave out %s, which the design's audit requires" % s) for s in missing])
     print("== show-audit-choice " + design.stem)
+    for audit in ("specs",) + (("code",) if CODE in design_sub_scopes(repo_root(), text) else ()):
+        base, source = targeted_base(repo_root(), design, text, AUDIT_KINDS[audit])
+        print("Targeted %s audit (Recommended): the change since %s, %s" % (audit, base or "none", source))
+    print("Full audit, beside it:")
     print("Changed:")
     print("\n".join("- %s: %d file%s" % (s, n, "" if n == 1 else "s") for s, n in changed.items()) or "- none")
     print("Required: " + (", ".join(required) or "none"))
@@ -5615,22 +5698,28 @@ def show_audit_choice(value, settled=()):
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 def required_sub_scopes(root, design_text, tree=None):
-    """-> the sub-scopes a design's audit requires: the design's sub-scopes a run of the specs audit is given, `code`,
+    """-> the sub-scopes a design's audit requires: the design's sub-scopes a full audit run of the specs is given, `code`,
     the code audit's, aside."""
     return [s for s in design_sub_scopes(root, design_text, tree) if s in run_sub_scopes()]
 
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
-def evidence_revision(root, scope=()):
-    """Identify the files under review, including the fixture files an audit can select."""
+def revision_paths(root, scope=()):
+    """-> the files a Revision is taken over: the operative and fixture files, and the follow-ups where the reading
+    covers them."""
     import search
     import spec_text
-    digest = hashlib.sha256()
     paths = set(search.listed(root, root)) | set(search.listed(root, root, spec_text.FIXTURE))
-    followups = FOLLOW_UPS
-    if ("working-files" in scope or followups in scope) and (root / followups).is_file():
-        paths.add(followups)
-    for path in sorted(paths):
+    if ("working-files" in scope or FOLLOW_UPS in scope) and (root / FOLLOW_UPS).is_file():
+        paths.add(FOLLOW_UPS)
+    return sorted(paths)
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
+def evidence_revision(root, scope=()):
+    """Identify the files under review, including the fixture files an audit can select."""
+    digest = hashlib.sha256()
+    for path in revision_paths(root, scope):
         data = (root / path).read_bytes()
         if bytes(1) not in data:
             try:
@@ -5772,10 +5861,12 @@ def unique_evidence_fields(pairs):
     return fields
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
-def evidence_gaps(root, text, scope, obligations=None, no_units=(), assignment=None):
-    """Reconcile the inventory established before reading with each returned judgment."""
+def evidence_gaps(root, text, scope, obligations=None, no_units=(), assignment=None, read_revision=None):
+    """Reconcile the inventory established before reading with each returned judgment; given `read_revision`, the
+    Revision an earlier targeted run read, its evidence is read as complete for that revision, not the files as they
+    stand."""
     import json
     body = section(text, "Check Inventory") or ""
     block = re.fullmatch(r"\s*(`{3,}|~{3,})json\s*\n(.*?)\n\1\s*", body, re.S)
@@ -5785,14 +5876,15 @@ def evidence_gaps(root, text, scope, obligations=None, no_units=(), assignment=N
         inventory = None
     if not isinstance(inventory, dict):
         return ["missing or malformed Check Inventory"]
-    if inventory.get("revision") != evidence_revision(root, scope):
+    if inventory.get("revision") != (read_revision or evidence_revision(root, scope)):
         return ["Check Inventory describes another revision"]
     if inventory.get("scope") != sorted(scope):
         return ["Check Inventory scope differs from " + ", ".join(sorted(scope))]
     required = inventory.get("judgments")
     if not isinstance(required, dict) or not required:
         return ["no required judgments in Check Inventory"]
-    gaps = ["missing prescribed reading: " + key for key in sorted(prescribed_readings(root, scope).keys() - required.keys())]
+    gaps = [] if read_revision else [
+        "missing prescribed reading: " + key for key in sorted(prescribed_readings(root, scope).keys() - required.keys())]
     if assignment is not None:
         gaps.extend("unassigned judgment: " + key for key in sorted(required.keys() - assignment.keys()))
         for key, ids in assignment.items():
@@ -5914,26 +6006,37 @@ def independent_readings(root, scope):
     return obligations
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
-def assigned_evidence(root, report_path, text, scope, audit=False):
-    """Compare returned work with the separate assignment made for this report before its readings."""
+def assigned_evidence(root, report_path, text, scope, code=False):
+    """Compare an audit run's returned work with the separate assignment made for its report before its readings."""
     import json
     assignment = report_path.with_suffix(".assignment.json")
     try:
         manifest = json.loads(assignment.read_text(encoding="utf-8"), object_pairs_hook=unique_evidence_fields)
     except (OSError, ValueError):
         return ["missing or unreadable independent assignment " + rel_to(assignment, root)]
+    import search
+    base = manifest.get("base revision") if isinstance(manifest, dict) else None
+    targeted, cases_scope = None, scope
+    if base:
+        # a targeted run's assignment: its scope is the change since its Base Revision, read again here
+        try:
+            changed, cases_scope, targeted = targeted_readings(root, base, code)
+        except (ValueError, OSError, search.CannotSearch, search.MissingRequirements) as error:
+            return ["cannot establish required evidence: " + str(error)]
+        scope = changed
     if not isinstance(manifest, dict) or manifest.get("revision") != evidence_revision(root, scope) or manifest.get("scope") != sorted(scope):
         return ["independent assignment belongs to another scope or revision"]
     authoritative = manifest.get("judgments")
     if not isinstance(authoritative, dict) or not authoritative:
         return ["independent assignment has no required judgments"]
-    import search
     try:
-        if audit:
+        if targeted is not None:
+            obligations = targeted
+        else:
             prescribed_readings(root, scope, require_catalog=True)
-        obligations = independent_readings(root, scope)
+            obligations = independent_readings(root, scope)
     except (ValueError, OSError, search.CannotSearch, search.MissingRequirements) as error:
         return ["cannot establish required evidence: " + str(error)]
     no_units = {key for key, units in obligations.items() if not units}
@@ -5944,29 +6047,23 @@ def assigned_evidence(root, report_path, text, scope, audit=False):
             return ["repeated assignment unit: " + key]
         obligations.setdefault(key, set()).update(ids)
     gaps = []
-    if not audit and "Skill form" in obligations:
-        _, comparisons, issue = scoped_script_cases(root, report_path, scope)
+    eval_cases, eval_gaps = declared_eval_cases(root, cases_scope, manifest)
+    gaps.extend(eval_gaps)
+    script_cases = {}
+    if covers_the_tests(root, cases_scope):
+        script_cases, comparisons, issue = scoped_script_cases(root, report_path, cases_scope)
         if issue:
             gaps.append(issue)
-        obligations["Skill form"].update(comparisons)
-    if audit:
-        eval_cases, eval_gaps = declared_eval_cases(root, scope, manifest)
-        gaps.extend(eval_gaps)
-        script_cases = {}
-        if covers_the_tests(root, scope):
-            script_cases, comparisons, issue = scoped_script_cases(root, report_path, scope)
-            if issue:
-                gaps.append(issue)
-            else:
-                if comparisons and "Skill form" in obligations:
-                    obligations["Skill form"].update(comparisons)
-                gaps.extend(script_assignment_gaps(script_cases, manifest.get("cases")))
-        assigned_cases = manifest.get("cases")
-        if isinstance(assigned_cases, dict):
-            named = {case for cases in assigned_cases.values() if isinstance(cases, list)
-                     for case in cases if isinstance(case, str)}
-            gaps.extend("undeclared audit case: " + case for case in sorted(named - script_cases.keys() - eval_cases))
-        gaps.extend(case_evidence_gaps(report_path, text, manifest, script_cases, eval_cases))
+        else:
+            if comparisons and "Skill form" in obligations:
+                obligations["Skill form"].update(comparisons)
+            gaps.extend(script_assignment_gaps(script_cases, manifest.get("cases")))
+    assigned_cases = manifest.get("cases")
+    if isinstance(assigned_cases, dict):
+        named = {case for cases in assigned_cases.values() if isinstance(cases, list)
+                 for case in cases if isinstance(case, str)}
+        gaps.extend("undeclared audit case: " + case for case in sorted(named - script_cases.keys() - eval_cases))
+    gaps.extend(case_evidence_gaps(report_path, text, manifest, script_cases, eval_cases))
     return gaps + evidence_gaps(root, text, scope, obligations, no_units, authoritative)
 
 
@@ -6070,8 +6167,274 @@ def scoped_script_cases(root, report_path, scope):
 
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
-def prepare_audit_assignment(root, scope, report_path):
-    """Write the initial independent assignment beside a new report, leaving an existing assignment intact."""
+# the folder beside a targeted run's report holding the files its Revision is taken over, and the file in such a
+# folder naming that Revision, by which the next run finds it
+KEPT, KEPT_REVISION = ".files", ".revision"
+
+
+def keep_files(root, folder, revision, scope=()):
+    """Copy the files a Revision is taken over into `folder`, with the file naming the revision, for the next
+    targeted run to read its change from."""
+    folder = Path(folder)
+    for path in revision_paths(root, scope):
+        target = folder / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(root / path, target)
+    (folder / KEPT_REVISION).write_text(revision + "\n", encoding="utf-8")
+
+
+def kept_copy(root, revision):
+    """-> the folder of the copy a targeted run, or the design script entering applying, kept of the files at
+    `revision`, found under the working files' folder of reports; None where none is kept."""
+    tmp = root / ".ai" / "tmp"
+    for marker in sorted(tmp.rglob(KEPT_REVISION)) if tmp.is_dir() else []:
+        try:
+            if marker.read_text(encoding="utf-8").strip() == revision:
+                return marker.parent
+        except OSError:
+            continue
+    return None
+
+
+def apply_origin(root, base):
+    """-> the revision the apply's change starts from: `base` traced back through the targeted runs that read up to
+    it, each run's kept copy standing beside its inventory, which names the base that run read from, to the first
+    run's base, which no run's copy holds."""
+    seen = {base}
+    while True:
+        folder = kept_copy(root, base)
+        inventory = folder.with_suffix(".assignment.json") if folder else None
+        try:
+            earlier = json.loads(inventory.read_text(encoding="utf-8")).get("base revision") if inventory else None
+        except (OSError, ValueError):
+            earlier = None
+        if not earlier or earlier in seen:
+            return base
+        seen.add(earlier)
+        base = earlier
+
+
+def text_of_bytes(data):
+    """-> a file's text with its line endings made LF, as a Revision reads it."""
+    return data.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+
+
+def files_at(root, base):
+    """-> ({path: text} the files a targeted run's base holds where they differ from the files as they stand, None
+    for a file the base lacks, the base read from the copy kept of it or, failing one, from the commit it names),
+    or raises ValueError where the base is neither."""
+    now = {p: text_of_bytes((root / p).read_bytes()) for p in revision_paths(root, ("working-files",))}
+    kept = kept_copy(root, base)
+    if kept is not None:
+        old = {f.relative_to(kept).as_posix(): text_of_bytes(f.read_bytes()) for f in kept.rglob("*")
+               if f.is_file() and f.name != KEPT_REVISION}
+        return {p: old.get(p) for p in sorted(set(old) | set(now)) if old.get(p) != now.get(p)}
+    try:
+        found = subprocess.run(["git", "rev-parse", "--verify", "-q", base + "^{commit}"], capture_output=True, text=True,
+                               cwd=root, **NO_WINDOW)
+    except FileNotFoundError:
+        found = None
+    if found is None or found.returncode != 0:
+        raise ValueError("no copy is kept of the files at %s, and no commit is named by it" % base)
+    commit = found.stdout.strip()
+    listed = subprocess.run(["git", "ls-tree", "-r", "--name-only", commit], capture_output=True, text=True,
+                            encoding="utf-8", cwd=root, **NO_WINDOW).stdout.split("\n")
+    out = {}
+    for path in sorted(set(now) | {p for p in listed if p and p in now or p.endswith((".md", ".py"))}):
+        shown = subprocess.run(["git", "show", "%s:%s" % (commit, path)], capture_output=True, cwd=root, **NO_WINDOW)
+        old = text_of_bytes(shown.stdout) if shown.returncode == 0 else None
+        if old != now.get(path) and (old is not None or path in now):
+            out[path] = old
+    return out
+
+
+def change_since(root, base):
+    """-> ({path: the 1-based lines the change wrote, a deletion marking the line it stands before}, [the text each
+    change to a Markdown file replaced, by its lines]) for each file under review differing from the files at
+    `base`."""
+    import difflib
+    lines, replaced = {}, []
+    for path, old in files_at(root, base).items():
+        new = text_of_bytes((root / path).read_bytes()).split("\n") if (root / path).is_file() else []
+        before = old.split("\n") if old is not None else []
+        wrote = set()
+        for op, a1, a2, b1, b2 in difflib.SequenceMatcher(None, before, new, autojunk=False).get_opcodes():
+            if op == "equal":
+                continue
+            wrote |= set(range(b1 + 1, b2 + 1)) if b2 > b1 else {min(b1 + 1, max(len(new), 1))}
+            gone = "\n".join(l for l in before[a1:a2] if l.strip())
+            if gone and path.endswith(".md"):  # wording a passage may still state: prose, not code
+                replaced.append(gone)
+        if new and wrote:
+            lines[path] = wrote
+    return lines, replaced
+
+
+def rewritten_units(root, changes):
+    """-> {path: [(first, last) 1-based lines of each unit the change rewrote]}: in a Markdown file each section whose
+    own text it wrote, its text before its first child heading, a file's text before its first section among them;
+    in a script each unit holding a line it wrote; any other file whole."""
+    out = {}
+    for path, wrote in changes.items():
+        text = text_of_bytes((root / path).read_bytes())
+        count = len(text.split("\n"))
+        if path.endswith(".md"):
+            secs = sections(text)
+            starts = sorted(s for s, _ in secs.values())
+            spans = [(0, starts[0] if starts else count)] + [
+                (s, min([x for x in starts if x > s] + [e])) for s, e in secs.values()]
+            got = {(a + 1, b) for a, b in spans for n in wrote if a < n <= b}
+        elif path.endswith(".py"):
+            got = {(a, b) for a, b, _, _ in script_units(text) for n in wrote if a <= n <= b}
+        else:
+            got = {(1, count)}
+        if got:
+            out[path] = sorted(got)
+    return out
+
+
+def ranges(numbers):
+    """-> the contiguous runs of a set of line numbers, as (first, last)."""
+    out = []
+    for n in sorted(numbers):
+        if out and n == out[-1][1] + 1:
+            out[-1] = (out[-1][0], n)
+        else:
+            out.append((n, n))
+    return out
+
+
+# @canon-spec specs/methodology/checks.md § Check
+def declared_reaches(root):
+    """-> {audit: its declared reach} of every row of the specification and the code reading checks' tables."""
+    import spec_checks
+    import spec_text
+    out = {}
+    for path, title, level, key in ((spec_text.READING_CHECKS, "Specification Reading Checks", 3, "Audit"),
+                                    (spec_text.CODE_READING_CHECKS, "Code Reading Checks", 2, "Check")):
+        home = root / path
+        table = spec_checks.first_table(read(home), title, key, level) if home.is_file() else None
+        if table and spec_checks.REACH in table[0]:
+            k = table[0].index(spec_checks.REACH)
+            out.update((row[0], row[k].strip("`").strip()) for row in table[1] if k < len(row))
+    return out
+
+
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
+def methods_rewritten(root, rewritten, changes):
+    """-> the reading audits whose method the change rewrote: a section its row's Enforces cites, its row, or the
+    section stating how it is read: a specification reading audit's own subsection of the reading checks and its own
+    file under the semantic check methods' folder, a code reading check's the code reading checks' section."""
+    import spec_checks
+    import spec_text
+    hit, within = set(), set()
+    for path, spans in rewritten.items():
+        text = text_of_bytes((root / path).read_bytes())
+        secs = sections(text)
+        for first, last in spans:
+            hit.add((path, next((l for l, (s, _) in secs.items() if s + 1 == first), "")))
+            within.update((path, l) for l, (s, e) in secs.items() if s + 1 <= last and first <= e + 1)
+    out = set()
+    for path, title, level, key in ((spec_text.READING_CHECKS, "Specification Reading Checks", 3, "Audit"),
+                                    (spec_text.CODE_READING_CHECKS, "Code Reading Checks", 2, "Check")):
+        home = root / path
+        if not home.is_file():
+            continue
+        text = read(home)
+        table = spec_checks.first_table(text, title, key, level)
+        if not table:
+            continue
+        header = table[0]
+        k = header.index("Enforces") if "Enforces" in header else None
+        for row in table[1]:
+            audit = row[0]
+            line = next((n for n, l in enumerate(text.split("\n"), 1) if l.startswith("| " + audit + " |")), 0)
+            if line in changes.get(path, ()):
+                out.add(audit)
+            # the section stating how it is read: its own subsection of the specification reading checks, or the
+            # code reading checks' section, which states how each of its checks is read
+            if (path, "%s § %s" % (title, audit)) in {(p, l.split(" § ", 1)[-1]) for p, l in within} or (
+                    level == 2 and any(p == path for p, _ in within)):
+                out.add(audit)
+            own = "specs/methodology/semantic-check-methods/%s.md" % re.sub(r"[^a-z0-9]+", "-", audit.lower()).strip("-")
+            if own in rewritten:
+                out.add(audit)
+            for m in spec_checks.CITATION.finditer(row[k] if k is not None and k < len(row) else ""):
+                cited, _, section = m.group(1).partition(" § ")
+                cited, section = cited.strip(), section.strip()
+                if any(p == cited and (not section or l == section or l.startswith(section + " § ")) for p, l in hit):
+                    out.add(audit)
+    return out
+
+
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
+def targeted_readings(root, base, code=False):
+    """-> (the change's files, the required sub-scopes, {reading audit: its judgments}) of a targeted run reading the
+    change since `base`. A check whose method the change rewrote is read over the required sub-scopes, those the
+    apply's whole change lies in, as a full audit's is; each other check by its declared reach: a local check's the
+    change's units with the zoom-out's reach from them; a compared check's the change's units, each with the
+    instruction to read its matches around and up, one judgment to a section its matches fall in; a canon-wide
+    check's every unit, each asking the check's own Tests of each unit the change rewrote. Every reading audit's
+    judgment names the units the apply rewrote, its change since the revision its first targeted run read, the
+    boundary of its findings for an older breach."""
+    import search
+    tree = scope_tree(root)
+    changes, replaced = change_since(root, base)
+    changes = {p: l for p, l in changes.items() if (CODE in tree.read_by(p)) == code}
+    rewritten = rewritten_units(root, changes)
+    origin = apply_origin(root, base)
+    if origin != base:
+        whole, _ = change_since(root, origin)
+        whole = {p: l for p, l in whole.items() if (CODE in tree.read_by(p)) == code}
+        applied = rewritten_units(root, whole)
+    else:
+        whole, applied = changes, rewritten
+    told = ["%s:%d-%d" % unit for unit in sorted((p, a, b) for p, spans in applied.items() for a, b in spans)]
+    boundary = " -> findings: a breach the change caused, and an older breach in a unit the apply rewrote: " + ", ".join(told)
+    paths = sorted(changes)
+    reaches = declared_reaches(root)
+    # the required sub-scopes of the design's audit, those the apply's whole change lies in
+    required = sorted({s for p in sorted(set(paths) | set(whole)) for s in tree.sub_scopes_of(p)
+                       if s in run_sub_scopes() or (code and s == CODE)})
+    prescribed = prescribed_readings(root, required) if required else {}
+    rewrote = methods_rewritten(root, rewritten, changes)
+    over = {}
+
+    def units_over(sub_scopes, method):
+        key = tuple(sub_scopes)
+        if key not in over:
+            over[key] = independent_readings(root, list(key)) if key else {}
+        return over[key].get(method, set())
+    reach = search.zoom_out_reach(root, changes, code=code, replaced=replaced)
+    judgments = {"Scope membership": set(paths)}
+    for method, reads in prescribed.items():
+        kind = reaches.get(method, "canon-wide")
+        if method in rewrote:
+            judgments[method] = {u + boundary for u in units_over(required, method)}
+        elif kind == "canon-wide":
+            every = [CODE] if code else sorted(run_sub_scopes())
+            judgments[method] = {u + boundary for u in units_over(every, method)}
+        elif kind == "local":
+            judgments[method] = {"%s:%d-%d%s" % (p, a, b, boundary) for p, lines in reach.items()
+                                 if tree.read_by(p) & reads for a, b in ranges(lines)}
+        else:
+            judgments[method] = {"%s:%d-%d -> its matches by citation, by terms and by meaning, each read around and up "
+                                 "and no further, one judgment to a section its matches fall in%s" % (p, a, b, boundary)
+                                 for p, spans in rewritten.items() if tree.read_by(p) & reads for a, b in spans}
+    return paths, required, judgments
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
+def prepare_audit_assignment(root, scope, report_path, base=None, code=False):
+    """Write the initial independent assignment beside a new report, leaving an existing assignment intact. Given
+    `base`, the revision the design's last targeted run read, or the last commit for its first run, the assignment is
+    a targeted run's, for the specs and for code alike: its change is the diff from the files at `base` to the files
+    as they stand, the files at `base` read from the last commit for a first run, and for a later run from the copy
+    the run that read `base` kept beside its evidence, each targeted run keeping a copy there of the files its
+    Revision is taken over, which goes with its evidence; where the project has no version control, a first run
+    reads from the copy of the files under review the design script keeps as the design enters applying; and for
+    each reading audit its row's Reach gives its judgments, as targeted_readings has them. The script checks run
+    whole, their findings kept in the report. Without `base`, the full audit's assignment."""
     import search
     import tempfile
     root, report_path = Path(root).resolve(), Path(report_path).resolve()
@@ -6081,17 +6444,28 @@ def prepare_audit_assignment(root, scope, report_path):
         return 1
     scope = sorted(set(scope))
     try:
-        revision = evidence_revision(root, scope)
-        needed = prescribed_readings(root, scope, require_catalog=True)
-        judgments = independent_readings(root, scope)
-        unsupported = set(needed) - set(judgments)
-        if unsupported:
-            print("no reading-unit selector for: " + ", ".join(sorted(unsupported)))
-            return 1
-        cases, gaps = eval_case_checks(root, scope)
+        if base is not None:
+            # the Base Revision and the change's places are written to the inventory, and the files the run's
+            # Revision is taken over are copied beside its evidence for the next run; the code audit's run is
+            # given the scope `code`
+            scope, cases_scope, judgments = targeted_readings(root, base, code or CODE in scope)
+            if not scope:
+                print("no change since " + base)
+                return 1
+            revision = evidence_revision(root, scope)
+        else:
+            cases_scope = scope
+            revision = evidence_revision(root, scope)
+            needed = prescribed_readings(root, scope, require_catalog=True)
+            judgments = independent_readings(root, scope)
+            unsupported = set(needed) - set(judgments)
+            if unsupported:
+                print("no reading-unit selector for: " + ", ".join(sorted(unsupported)))
+                return 1
+        cases, gaps = eval_case_checks(root, cases_scope)
         report_path.parent.mkdir(parents=True, exist_ok=True)
-        if covers_the_tests(root, scope):
-            scripts, comparisons, issue = scoped_script_cases(root, report_path, scope)
+        if covers_the_tests(root, cases_scope):
+            scripts, comparisons, issue = scoped_script_cases(root, report_path, cases_scope)
             if issue:
                 gaps.append(issue)
             if set(scripts).intersection(cases):
@@ -6112,6 +6486,9 @@ def prepare_audit_assignment(root, scope, report_path):
             return 1
         data = dict(revision=revision, scope=scope,
                     judgments={key: sorted(units) for key, units in judgments.items()}, cases=assigned)
+        if base is not None:
+            data["base revision"] = base
+            keep_files(root, report_path.with_suffix(KEPT), revision, ("working-files",))
         with tempfile.NamedTemporaryFile(dir=assignment.parent, delete=False) as file:
             temporary = Path(file.name)
         try:
@@ -6249,13 +6626,13 @@ def audit_run(root, design, kind, number):
 
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
-def audit_report_gaps(root, run, scope):
+def audit_report_gaps(root, run, scope, code=False):
     """Read the saved run and compare it with the assignment for the selected audit scope."""
     try:
         evidence = read(run)
     except (OSError, UnicodeError) as error:
         return [f"cannot read audit report {run}: {error}"]
-    return assigned_evidence(root, run, evidence, sorted(set(scope)), audit=True)
+    return assigned_evidence(root, run, evidence, sorted(set(scope)), code=code)
 
 
 def audit_run_gaps(root, design, kind, number, scope):
@@ -6280,9 +6657,12 @@ def run_scope_left_out(root, design, number, required):
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def check_audits(value):
-    """--check-audits DESIGN: reconciles the latest report for each required audit with its scope and revision, or the
-    user's bypass of an audit the design must run, the specs audit where it changed a file of a sub-scope a run of it
-    is given and the code audit where it changed code; -> 0, or 1 naming each audit missing."""
+    """--check-audits DESIGN: each targeted audit owed, the specs audit where the design changed a file of a sub-scope
+    a run of it is given and the code audit where it changed code, has entries whose Audit Kind is `targeted`, each
+    with complete evidence for the Revision its inventory names and the last run's current, whose inventories' Base
+    Revisions and Revisions join from the last commit to the revision committed, a gap or an overlap refused, or an
+    `audit-bypass` entry naming it; an entry whose Audit Kind is `full` is never read for the commit; -> 0, or 1
+    naming each audit missing."""
     design = design_file(value)
     if design is None:
         return 2
@@ -6291,26 +6671,50 @@ def check_audits(value):
     tree = scope_tree(root)
     changed = {s for p in design_changes(root, text) if not is_working_file(p)
                for s in tree.sub_scopes_of(p, design_scope_of(text) or OTHER)}
-    required = required_sub_scopes(root, text, tree)
     owed = ({"specs"} if changed & set(run_sub_scopes()) else set()) | ({"code"} if CODE in changed else set())
     entries = log_entries(text)
     applies = [i for i, e in enumerate(entries) if e[0] == "apply"]
     after = entries[applies[-1] + 1:] if applies else []
-    ran = {"audit-specs": "specs", "verify-spec-implementation": "code"}
     bypassed = {f.get("Audit") for k, _, f in after if k == "audit-bypass"}
-    latest = {ran[k]: (k, n, f) for k, n, f in after if k in ran}
     names = {"specs": "the specs audit, .ai/skills/audit-specs/", "code": "the code audit, .ai/skills/verify-spec-implementation/"}
     problems = []
     for audit in sorted(owed - bypassed):
-        if audit not in latest:
-            problems.append((design.stem, "neither run nor bypassed since the last apply entry: " + names[audit]))
+        kind = AUDIT_KINDS[audit]
+        runs = targeted_runs(root, design, text, kind)
+        if not runs:
+            problems.append((design.stem, "targeted audit neither run nor bypassed since the last apply entry: " + names[audit]))
             continue
-        kind, number, fields = latest[audit]
-        scope = set(settled_list(fields.get("Settled Sub-scopes", ""))) & set(run_sub_scopes()) if audit == "specs" else {CODE}
-        if audit == "specs" and left_out(required, scope):
-            problems.append((design.stem, "missing required sub-scope: " + ", ".join(left_out(required, scope))))
-        problems.extend((design.stem, gap) for gap in audit_run_gaps(root, design, kind, number, scope))
+        first, _ = targeted_base(root, design, "", kind)
+        expected = first
+        for i, (number, run, manifest) in enumerate(runs):
+            label = "%s-%d" % (kind, number)
+            if run is None or manifest is None:
+                problems.append((design.stem, label + ": its run or its assignment cannot be read"))
+                break
+            if manifest.get("base revision") != expected:
+                problems.append((design.stem, "%s: its change starts from %s, where the runs before it end at %s: a gap "
+                                 "or an overlap between the targeted runs" % (label, manifest.get("base revision"), expected)))
+            if i == len(runs) - 1:
+                problems.extend((design.stem, label + ": " + gap) for gap in audit_report_gaps(root, run, [], audit == "code"))
+            else:
+                problems.extend((design.stem, label + ": " + gap) for gap in earlier_run_gaps(root, run, manifest))
+            expected = manifest.get("revision")
     return report("check-audits " + design.stem, problems)
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+def earlier_run_gaps(root, run, manifest):
+    """-> the gaps in an earlier targeted run's evidence, read as complete for the Revision it read."""
+    try:
+        evidence = read(run)
+    except (OSError, UnicodeError) as error:
+        return [f"cannot read audit report {run}: {error}"]
+    judgments = manifest.get("judgments")
+    if not isinstance(judgments, dict) or not judgments:
+        return ["independent assignment has no required judgments"]
+    obligations = {k: set(v) for k, v in judgments.items() if isinstance(v, list)}
+    return evidence_gaps(root, evidence, manifest.get("scope") or [], obligations,
+                         {k for k, v in obligations.items() if not v}, read_revision=manifest.get("revision"))
 
 
 TEST_RUN_RULE = "specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run"
@@ -6343,8 +6747,8 @@ def check_self_review(value):
         i = reviews[-1]
         path = report_file(design, "self-review", entries[i][1])
         stale = not path.is_file() or stamp_problems(root, text, "self-review", entries[:i], path)
-        problem = ("the applied work changed after its last self-review, self-review-%d, whose stamp no longer holds it: "
-                   "make a fresh self-review before the post-apply review starts" % entries[i][1]) if stale else None
+        problem = ("the applied work changed after its last self-review, self-review-%d, whose stamp no longer holds "
+                   "it: make a fresh self-review before the post-apply review starts" % entries[i][1]) if stale else None
     return report("check-self-review " + design.stem, [(design.stem, "%s (%s)" % (problem, ORDER_RULE))] if problem else [])
 
 
@@ -6439,6 +6843,20 @@ def unquoted(value):
     """-> a field's value with the one pair of backticks or quotes around the whole of it taken off."""
     value = str(value or "").strip()
     return value[1:-1] if len(value) > 1 and value[0] == value[-1] and value[0] in "`\"" else value
+
+
+def rerun_targets(old_target, kept, frozen, found_target):
+    """-> the targets a rerun of a search asked of old_target may name to stand for it. Where the design's reading is the
+    last commit's, kept changes standing or the frame frozen, the rerun asks the committed counterpart of the files
+    the original asked. While kept changes stand, a rerun asked of the files as they stood before the changes were
+    written also stands: those files were the last commit's then, and the snapshot of its ground, which the caller
+    checks against the ground as it stands, shows it read them, the snapshot's code being one whatever the target."""
+    committed = {CURRENT_FILES: COMMITTED_FILES, CURRENT_FIXTURES: COMMITTED_FIXTURES}.get(old_target, old_target)
+    if kept:
+        return {old_target, committed}
+    if frozen and found_target in (COMMITTED_FILES, COMMITTED_FIXTURES):
+        return {committed}
+    return {old_target}
 
 
 def search_target(s):
@@ -6998,9 +7416,9 @@ def path_name(text):
 
 def required_checks(ctx, reads=None):
     """-> [(Builder Check kind, the places its Places Checked must cover)] for each Builder Check required of a
-    self-review, as the canon's kinds of Builder Check give it: the construct choice over applied work alone,
-    and, for a pass proving the fixes, given its Reads, a differential test of each script they cover;
-    after a send-back and before the plan's next approval, a carried finding for each Finding a binding report over the
+    self-review, as the canon's kinds of Builder Check give it, a report holding the construct choice, which none
+    requires, read for the mechanisms it identifies: over applied work, a differential test of each script the
+    changes cover, for a pass proving the fixes each its Reads cover; after a send-back and before the plan's next approval, a carried finding for each Finding a binding report over the
     apply gives Lies In the design plan or a Carried By; and, of the first self-review of a major version, the one no
     `self-review` entry stands before since that major version's start, a problem re-evaluation for each place the
     design's Problem cites, so a self-review of a major version whose first the log already holds owes none."""
@@ -7017,7 +7435,6 @@ def required_checks(ctx, reads=None):
                    if (s.get("Lies In") == "the design plan" or s.get("Carried By", "").strip() not in ("", "none"))
                    and s.get("Verdict") in MARKS for f in settled_findings(s)]
         out += [(CARRIED, carried)] if carried else []
-    out += [(CONSTRUCT_CHOICE, [])] if ctx.get("design_scope") in SPEC_SCOPES and ctx["applied"] else []
     last = max((i for i, e in enumerate(entries) if e[0] == "self-review"), default=-1)
     # an edit's place read as a citation, a part a keyed instance holds among them
     out += [(USER_EDIT, [p for p in (place_of("`%s`" % " § ".join(x for x in ps if x)) for ps in places(f.get("Places", ""))) if p])
@@ -7324,20 +7741,32 @@ def tactical_fix_problems(rep, ctx):
     return out
 
 
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Delivery Record
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
+def delivery_problems(rep, plan):
+    """-> each goal, step Objective and Frame Outcome of the plan an applied self-review's report leaves without a
+    Delivery Record naming a place, and each record naming none of them."""
+    owed = {**{g: "goal" for g in plan["goals"]}, **{o: "step Objective" for o in plan["objectives"]},
+            **{f: "Frame Outcome" for f in plan["outcomes"]}}
+    held = {r.get("Delivers"): r for r in rep["records"].get("Delivery Records", [])}
+    problems = ["%s %s has no Delivery Record naming a place" % (kind, name) for name, kind in owed.items()
+                if not names_of_text(held.get(name, {}).get("Places"))]
+    return problems + ["Delivery Record %s names no goal, step Objective or Frame Outcome" % name
+                       for name in held if name not in owed]
+
+
 def cover_problems(rep, ctx):
     """-> [(rule, message)]: what a self-review's records or a round's settlement leave uncovered of what the canon
-    has the design script check of them, by the unit of each record."""
+    has the design script check of them, by the unit of each record; an applied self-review owes a Delivery Record
+    for each of the design's outcomes, and no reading audit's evidence."""
     if ctx["kind"] not in REVIEWS + ("self-review",):
         return []
     units = ((trace_problems, builder_check_problems, miss_read_problems) if ctx["kind"] == "self-review"
              else (earlier_report_problems, settling_read_problems, tactical_fix_problems))
     problems = [p for unit in units for p in unit(rep, ctx)]
-    if ctx["kind"] == "self-review" and ctx["applied"] and not ctx.get("logged"):
-        changed = {p for p in design_changes(ctx["root"], ctx["design_text"]) if not is_working_file(p)}
-        if ctx["proving"]:
-            changed = {path for path, _, _ in own_reads(rep) if not is_working_file(path)}
-        problems.extend((ctx["rule"]("Check Evidence Records"), gap)
-                        for gap in assigned_evidence(ctx["root"], ctx["root"] / ctx["report_rel"], rep["text"], changed))
+    if ctx["kind"] == "self-review" and ctx["applied"] and not ctx.get("logged") and not ctx["proving"]:
+        problems.extend((ctx["rule"]("Delivery Records"), gap)
+                        for gap in delivery_problems(rep, read_plan(ctx["design_text"])))
     return problems
 
 
@@ -9483,14 +9912,16 @@ def script_units(text):
     return out
 
 
-def script_reach(root, changes):
+def script_reach(root, changes, scripts=None):
     """-> {path: 1-based lines} of the reach in a script: the unit holding each change, the units it calls and the
-    units calling it, as the canon's zoom-out gives it; a script not in Python read whole."""
-    scripts = {p: (root / p).read_text(encoding="utf-8", errors="replace") for s in scope_paths(root)
-               for p in ([s] if (root / s).is_file() else
-                         [f.relative_to(root).as_posix() for f in (root / s).rglob("*") if f.is_file()]
-                         if (root / s).is_dir() else [])
-               if p.endswith((".py", ".ps1", ".sh"))}
+    units calling it, as the canon's zoom-out gives it; a script not in Python read whole. `scripts`, {path: text},
+    the scripts read for callers and callees, the scope's own where none are given."""
+    if scripts is None:
+        scripts = {p: (root / p).read_text(encoding="utf-8", errors="replace") for s in scope_paths(root)
+                   for p in ([s] if (root / s).is_file() else
+                             [f.relative_to(root).as_posix() for f in (root / s).rglob("*") if f.is_file()]
+                             if (root / s).is_dir() else [])
+                   if p.endswith((".py", ".ps1", ".sh"))}
     units = {p: script_units(t) for p, t in scripts.items() if p.endswith(".py")}
     reach = {}
     for path, lines in changes.items():
@@ -9614,7 +10045,7 @@ FLAGS = (
     ("--stamp-validation", "DESIGN", stamp_validation,
      "run the validation review on one design document and, if it passes, write its validation stamp, taking in each log entry naming a report the review reads; refuses a design standing in no plans folder or whose Status is no state; the builder runs it at validating on the way to the user's approval"),
     ("--show-audit-choice", "DESIGN [SUB-SCOPE ...]", show_audit_choice,
-     "show a design's audit choice, its sub-scopes read from the files its steps' What names and, once its apply has begun, the files its apply changed: Changed, each sub-scope holding such a file with its count; Required; and the lettered Options, A the default; given sub-scopes, the choice as settled, refused where it leaves out a required sub-scope; writes no file; -> 0, 1 where the settled sub-scopes leave one out, 2 for a usage error"),
+     "show a design's audit choice: first the targeted audit of each kind the design owes, recommended, with the revision its change is read from; then, beside it, the full audit, its sub-scopes read from the files its steps' What names and, once its apply has begun, the files its apply changed: Changed, each sub-scope holding such a file with its count; Required; and the lettered Options, A the default; given sub-scopes, the choice as settled, refused where it leaves out a required sub-scope; writes no file; -> 0, 1 where the settled sub-scopes leave one out, 2 for a usage error"),
     ("--log-entry", "DESIGN KIND [FIELD=VALUE ...]", log_entry,
      "append an entry to a design document's log, its count among its kind and the UTC time it is appended, refusing a kind, a field or a value out of the Design Log Entry type, a design-reassessment entry holding no Cause, an entry --free-design alone appends, any entry to a design standing in no plans folder, whose Status is no state, or naming a finished or gone design and not yet freed, an entry that begins or continues work past the frame to a design naming an unfinished design, and any entry while a record of the design's Observations stands out of its form; for a check's entry, refusing it until its report at reports/<kind>/{n}.md in the design's folder holds a stamp --stamp-settled-report wrote, current with the report and the files it takes in, and taking the entry's counts and its version from the report, refusing any count the builder gives; it reads the design's header and log, checks the report no further and runs no test; the builder appends every entry through it"),
     ("--check-handed-back", "REPORT", check_handed_back,
@@ -9634,7 +10065,7 @@ FLAGS = (
     ("--check-changed-files", "DESIGN", check_changed_files,
      "list each file changed against the last commit outside the working files and the steps' bound, marking the user's edits and the direct edits the log names; the builder runs it at its self-review before the post-apply review"),
     ("--check-audits", "DESIGN", check_audits,
-     "refuse a design until each audit owed since its last apply has complete, current evidence or an explicit user bypass, the specs audit where it changed a file of a sub-scope a run of it is given and the code audit where it changed code, its changes read as working-files/main.md § A Design Document § Applying and Committing has them read; writes no file; the builder runs it before it brings the user the commit, or, with no version control, before the design becomes applied"),
+     "refuse a design until each targeted audit owed since its last apply has its runs or an explicit user bypass, reading only targeted runs' entries and never a full audit's: each run's evidence complete for the Revision it read, the last run's current, and the runs' changes joined from the last commit to the revision committed, with no gap or overlap between them; the specs audit owed where it changed a file of a sub-scope a full audit run of it is given and the code audit where it changed code, its changes read as working-files/main.md § A Design Document § Applying and Committing has them read; writes no file; the builder runs it before it brings the user the commit, or, with no version control, before the design becomes applied"),
     ("--check-self-review", "DESIGN", check_self_review,
      "refuse to let a post-apply review start where the design's log, after its last apply entry, holds no self-review entry whose report's stamp is current with the applied work as it stands, as working-files/main.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review] has it; writes no file; the builder runs it before each post-apply review starts, as the apply's writing ends or for another round, and starts the round only once it reports no problem"),
     ("--check-work", "DESIGN", check_work,

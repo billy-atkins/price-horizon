@@ -99,8 +99,10 @@ def list_candidates(args, root, keep, _):
 
 
 def prepare_assignment(args, root, keep, report):
-    """Create the assignment for the selected audit sub-scopes beside its report."""
-    return design_documents.prepare_audit_assignment(root, args.sub_scope or run_sub_scopes(), report)
+    """Create the assignment beside its report: a targeted run's, reading the change since the revision --base gives,
+    or, without it, a full audit's for the selected sub-scopes."""
+    return design_documents.prepare_audit_assignment(root, args.sub_scope or run_sub_scopes(), report,
+                                                     base=args.base)
 
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
@@ -114,9 +116,9 @@ def check_report(args, root, keep, report):
 
 FLAGS = (
     ("--prepare-assignment", "REPORT", prepare_assignment,
-     "write the independent assignment beside REPORT for the selected sub-scopes"),
+     "write the independent assignment beside REPORT: given --base, a targeted run's, reading the change since it; otherwise a full audit's for the selected sub-scopes"),
     ("--check-report", "REPORT", check_report,
-     "compare the saved audit report with its independent assignment for the selected sub-scopes"),
+     "compare the saved audit report with its independent assignment: a targeted run's, its base held in it, or a full audit's for the selected sub-scopes"),
     ("--check-scope", None, check_scope,
      "check the files Spec of Record governs against every rule the files alone decide, each finding named for "
      "the rule it breaks; exits 1 on any finding"),
@@ -145,8 +147,12 @@ def main(argv):
                         help="with --list-candidates, list every word and construction Clear Prose has a reader test, "
                              "rather than their count for each file")
     parser.add_argument("--sub-scope", nargs="+", choices=run_sub_scopes(),
-                        help="select the sub-scopes for an audit assignment, findings, warnings or candidates; "
+                        help="select the sub-scopes for a full audit's assignment, findings, warnings or candidates, a targeted run's "
+                             "assignment taking none; "
                              "default: every sub-scope. The mechanical checks examine the full scope.")
+    parser.add_argument("--base", metavar="REVISION",
+                        help="with --prepare-assignment, a targeted run's assignment, reading the change since REVISION: "
+                             "the Revision the design's last targeted run read, or the last commit for its first run")
     parser.add_argument("--root", metavar="DIR", default=".",
                         help="the project root the scope is read from; the current directory unless given")
     args = parser.parse_args(argv[1:])

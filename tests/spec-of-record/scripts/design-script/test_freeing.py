@@ -3,7 +3,7 @@ moved back where it stood approved or applying, and no design written but that o
 to its rebuilt goals, and --draft-admissions drafting it."""
 import pytest
 
-from design_script_set import DESIGN, NAME, REPORTS, acted, design_documents as dd, held, workstack
+from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, held, workstack
 
 pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide"),
               pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete"),
@@ -309,6 +309,26 @@ def test_search_on_changed_ground_is_admitted_through_its_rerun(fixtures, work, 
     assert "changed, to be run again" in capsys.readouterr().out
     rerun_logged(fixtures, root, monkeypatch, goal, ["`docs/guide.md § The Ferry`"])
     assert acted(monkeypatch, root, dd.draft_admissions, [DESIGN] + pair) == 0
+    assert "1 verdict and 1 search admitted" in capsys.readouterr().out
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    evidence, _, problems = dd.admitted_research(root / DESIGN, text, dd.read_plan(text))
+    assert problems == [] and evidence == {(area, goal): ({"changes"}, source)}
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward
+@pytest.mark.action("--draft-admissions")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-researched.md", "direct-ferry-verdict-admission", "search-only-original-ferry-verdict")
+@pytest.mark.reads("design-script-workstack.md", "ferry-design-approved-researched-naming-a-gone-design")
+def test_rerun_asked_before_changes_were_kept_stands_for_its_search(fixtures, work, monkeypatch, capsys):
+    root, _, plan, area, goal, source, _ = ferry_admission(
+        fixtures, work, monkeypatch, "search-only-original-ferry-verdict", "direct-ferry-verdict-admission")
+    rerun_logged(fixtures, root, monkeypatch, goal, ["`docs/guide.md § The Ferry`"])
+    committed(root)
+    # a page an apply wrote, kept as its design was sent back
+    (root / "docs/kept.md").write_text(fixtures["island-guide"], encoding="utf-8")
+    assert dd.uncommitted_changes(root)
+    assert acted(monkeypatch, root, dd.draft_admissions, [DESIGN, "guide-says-when-the-ferry-runs=" + goal]) == 0
     assert "1 verdict and 1 search admitted" in capsys.readouterr().out
     text = (root / DESIGN).read_text(encoding="utf-8")
     evidence, _, problems = dd.admitted_research(root / DESIGN, text, dd.read_plan(text))

@@ -6,7 +6,8 @@ from design_script_set import DESIGN, REPORTS, acted, design_documents as dd, he
 
 pytestmark = [pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")]
 AUDIT, RUN = REPORTS + "/audit-specs/1.md", ".ai/tmp/audit-specs/ferry-guide-2026-01-01.md"
-ENTRY = [DESIGN, "audit-specs", "Model=a model", "Effort=medium", "Led To=validating", "Settled Sub-scopes=documentation"]
+ENTRY = [DESIGN, "audit-specs", "Model=a model", "Effort=medium", "Led To=validating", "Audit Kind=full",
+         "Settled Sub-scopes=documentation"]
 
 
 def audited(work, fixtures, report):

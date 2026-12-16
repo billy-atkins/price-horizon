@@ -2,7 +2,7 @@
 Traces its phase gives it and its reading after a round's change, each action called over a project of fixtures."""
 import pytest
 
-from design_script_set import DESIGN, NAME, REPORTS, acted, applied_evidence, design_documents as dd, held, project
+from design_script_set import DESIGN, NAME, REPORTS, acted, design_documents as dd, held, project
 
 SELF, SECOND = REPORTS + "/self-review/1.md", REPORTS + "/self-review/2.md"
 ROUND = REPORTS + "/adversarial-review/1.md"
@@ -361,13 +361,11 @@ def test_no_baseline_checks_the_current_review_evidence(fixtures, work, monkeypa
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
 @pytest.mark.reads("design-script-self-reviewed.md", "applied-ferry-review-tracing-the-season-table", "historical-field-in-command-output")
-@pytest.mark.reads("audit-case-evidence.md", "ferry-season-assignment")
 def test_partial_selection_and_verbatim_command_output_survive_append(fixtures, work, monkeypatch, capsys):
     root = reviewed(work, fixtures, "applied-ferry-review-tracing-the-season-table",
                     design="ferry-design-applying", guide="guide-holding-the-hours-table")
     monkeypatch.setattr(dd, "last_commit", lambda root: None)
     report = root / SELF
-    applied_evidence(root, SELF, fixtures["ferry-season-assignment"])
     output = fixtures["historical-field-in-command-output"]
     monkeypatch.setattr(dd, "tests_run", lambda *args: (output, [], None))
     appended(root, monkeypatch, capsys)
