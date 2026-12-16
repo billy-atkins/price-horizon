@@ -192,24 +192,26 @@ The rendering call uses the input defined in [`specs/application/technical/model
 ### Drill-down mechanics
 
 Drill-down runs along independent axes, the ones [`specs/application/product/answer-engine/drill-down.md § Drill-down: cross-cutting, available at every stage`](/specs/application/product/answer-engine/drill-down.md#drill-down-cross-cutting-available-at-every-stage) promises. Each new request checks current authorization and resolves its scope. A pivot within an already delivered answer uses its retained records:
-- **Granularity change, within the grid.** Resolve the narrower request through [`specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval`](/specs/application/technical/query-service/intent-and-retrieval.md#parallel-evidence-retrieval). A scheduled cell reads its stored forecast and rationale. A supported live key reuses a matching stored bundle. A supported live key with no stored match computes its bundle once. Run the eligible downstream stages for the selected scope.
-- **Granularity change, below the grid.** Resolve the nearest grounded parent through the forecast selector. An unavailable parent forecast leaves the local forecast unavailable with the same reason. With an available parent forecast, use the measure and evidence decision below.
-- **Metric pivot.** It re-projects the existing output onto a different metric field (price to volume to margin to share). If that metric was already computed as part of the Simulated Outcome, the pivot is a display-only operation with no new model call. For a measure requiring a new computation, resolve and authorize a new request for the selected scope.
+- **Granularity change, within the grid.** Resolve the narrower request through [`specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval`](/specs/application/technical/query-service/intent-and-retrieval.md#parallel-evidence-retrieval). A scheduled cell reads its stored forecast and rationale. A supported live key reuses a matching stored bundle. A supported live key with no stored match computes its bundle once. Retain the competitor forecast and its evidence when the Brand A product or geography match is unresolved. Explain which dependent comparisons and simulations cannot run for that scope.
+- **Granularity change, below the grid.** Resolve the nearest grounded parent through the forecast selector. An unavailable parent forecast leaves the local forecast unavailable with the same reason. With an available parent forecast, select the figure and evidence by measure type and available local inputs.
+- **Metric pivot.** It re-projects the existing output onto a different metric field (price to volume to margin to share). If that metric was already computed as part of the Simulated Outcome, the pivot is a display-only operation with no new model call. For a measure requiring a new computation, resolve and authorize a new request for the selected scope. Show a decomposition graph only for a measure with computed attribution. Preserve access to the original price explanation when the selected measure has no attribution.
 
-For an additive quantity a valid allocation weight is a relevant, versioned population or retail-footprint weight for the local geography. For a derived price, share or growth rate, compatible local components cover the same product, population and measurement window, agree on units and currency where applicable, and have a positive denominator.
+For an additive quantity a valid allocation weight is a relevant, versioned population or retail-footprint weight for the local geography. For a derived price, share or growth rate, compatible local components cover the same product, population and measurement window, agree on units and currency where applicable, and have a positive denominator. The parent measure is available only when the parent result contains a sourced value for the requested metric, period and applicable option.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Additive quantity?, Valid allocation weight?, Compatible local components? \
+**Conditions:** Additive quantity?, Valid allocation weight?, Compatible local components?, Parent measure available? \
 **Annotations:** Unit
 
-| Additive quantity? | Valid allocation weight? | Compatible local components? | Figure and evidence | Unit |
-|---|---|---|---|---|
-| true | true | - | Allocate the parent quantity using the dated weight, in the quantity's original unit. Show both sources. | Physical volume keeps its physical unit. A monetary amount keeps its currency. |
-| true | false | - | Mark the local quantity unavailable and identify the missing allocation basis. | |
-| false | - | true | Compute the local rate from the compatible components, in the rate's own unit, and show their sources. | A price is in currency per unit. A share or growth rate is in its own ratio or percentage unit. |
-| false | - | false | Mark the local rate unavailable. Label the parent reference with its market and the unit of that rate, such as USD per unit or percent. | |
+| Additive quantity? | Valid allocation weight? | Compatible local components? | Parent measure available? | Figure and evidence | Unit |
+|---|---|---|---|---|---|
+| true | true | - | true | Allocate the parent quantity using the dated weight, in the quantity's original unit. Show both sources. | Physical volume keeps its physical unit. A monetary amount keeps its currency. |
+| true | false | - | - | Mark the local quantity unavailable and identify the missing allocation basis. | |
+| false | - | true | - | Compute the local rate from the compatible components, in the rate's own unit, and show their sources. | A price is in currency per unit. A share or growth rate is in its own ratio or percentage unit. |
+| false | - | false | true | Mark the local rate unavailable. Label the parent reference with its market and the unit of that rate, such as USD per unit or percent. | |
+| true | true | - | false | Mark the quantity unavailable and explain why the parent quantity is missing. Keep the competitor forecast accessible. | |
+| false | - | false | false | Explain why the local rate and parent rate are unavailable. Keep the competitor forecast accessible. | |
 
-Label a local estimate and show the basis for judging it. An estimate has no separate numeric confidence score or local driver decomposition. [`specs/application/product/answer-engine/drill-down.md § Drill-down: cross-cutting, available at every stage § What a granularity drill-down shows`](/specs/application/product/answer-engine/drill-down.md#what-a-granularity-drill-down-shows) covers the display.
+Label a local estimate and show the basis for judging it. [`specs/application/product/answer-engine/drill-down.md § Drill-down: cross-cutting, available at every stage § What a granularity drill-down shows`](/specs/application/product/answer-engine/drill-down.md#what-a-granularity-drill-down-shows) governs the estimate label and the limits on confidence and decomposition.
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Layer Composition`](/specs/application/technical/architecture.md#layer-composition) renders this.
 
