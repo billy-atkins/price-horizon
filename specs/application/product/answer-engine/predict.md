@@ -302,7 +302,7 @@ Scenario: A supported live forecast remains reusable during a model outage.
   And the published data, models, application and applicable settings have stayed the same
   When the forecast models become unavailable and the user repeats the question
   Then the nine-month forecast and its original rationale are still available
-  And a first nine-month question for another tracked brand with no stored forecast reports that its forecast could not be produced
+  And a first nine-month question for another tracked brand with no stored forecast identifies the model outage as the reason no forecast could be produced
 
 Scenario: Equal and opposite effects remain visible in a published forecast.
   Given a Query user has a published forecast where two eligible signals for the same driver contribute +0.20 and -0.20 per unit after weighting
