@@ -200,7 +200,7 @@ Withdrawal stops external calls immediately. Before any external attempt, the in
 
 Corpus search and catalog matching stay local. Acme AI's models compute forecasts, confidence and simulated outcomes inside the installation even when a provider extracts signals from documents. PriceHorizon assembles the candidate and group labels, figures and simulated results locally from the records it delivers.
 
-A Control plane admin can see the permitted kinds. The audit log attributes changes to the client and shows the call kinds, providers and dated versions before and after each change. Each answer identifies the language model versions that served it.
+A Control plane admin can see the permitted kinds. [`specs/application/product/tenant-administration/audit-log-visibility.md § Audit Log Visibility`](/specs/application/product/tenant-administration/audit-log-visibility.md#audit-log-visibility) describes the record of each change made by the client's infrastructure team. Each answer identifies the language model versions that served it.
 
 #### Test Scenarios
 
@@ -304,6 +304,6 @@ Scenario Outline: Only the currently authorized destination receives a reasoning
 Scenario: A change to the choice is recorded as the client's own.
   Given the client's own infrastructure team names rendering an explanation for a frontier model provider in North America Snacks' installation configuration
   When the installation next starts
-  Then the audit log records the change, with the call kinds, providers and dated versions before and after it
-  And the change is recorded as the client's own, not Acme AI's
+  Then the audit log shows the routing change under the client infrastructure team
+  And the Control plane admin sees rendering among the permitted kinds
 ```

@@ -22,7 +22,7 @@ Classify an entry as a change to a role or business unit grant, a question refus
 | Reader | Scope | Event | Visible entries |
 |---|---|---|---|
 | Control plane admin | Unit | - | Entries for the selected authorized unit |
-| Control plane admin | Installation | - | Installation-wide entries including upgrades, Platform admin grant changes and external routing |
+| Control plane admin | Installation | - | Installation-wide entries including retention purges, upgrades, Platform admin grant changes and external routing |
 | Control plane admin | Unresolved | - | None |
 | Identity admin | - | Grant change | All affected scopes |
 | Identity admin | - | No Query user grant | That refusal |
@@ -30,20 +30,39 @@ Classify an entry as a change to a role or business unit grant, a question refus
 
 A grant in another unit does not expand the selection. The selected unit's activity includes
 - Acme AI's access
-- every configuration change made to the business unit's settings, and who made it
+- configuration changes, including the setting and editor
 - the unit's questions and their outcomes, including the options, simulations and exact wording of each committed answer
 
 Opening a retained question shows its recorded outcome. If the service committed an answer, the detail shows its original wording, option labels and order, figures, evidence links and receipt status. A client disconnect can leave that delivery unconfirmed. The first matching acknowledgement confirms receipt under [`specs/application/product/platform-and-compliance-operations/onboarding-verification.md § Onboarding Verification`](/specs/application/product/platform-and-compliance-operations/onboarding-verification.md#onboarding-verification). A question that failed before a forecast completed has no delivery to display.
 
 The history preserves completed upgrades throughout the retention period under [`specs/application/product/platform-and-compliance-operations/versioned-upgrades.md § Versioned Upgrades`](/specs/application/product/platform-and-compliance-operations/versioned-upgrades.md#versioned-upgrades).
 
+Each completed retention purge in installation history shows its run identifier and applied UTC cutoff. An interrupted run resumes under the same identifier. A retry after completion leaves the single entry intact. Distinct runs can share a cutoff. Where an older entry lacks evidence of the run identifier, the reviewer sees that it is unknown.
+
 For each installation-wide external routing change made by the client's infrastructure team, the audit entry identifies the call kinds, providers and dated versions authorized before and after the change, including a change of provider or version for an existing call kind ([`specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology § Frontier Models`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md#frontier-models)).
 
-Each grant entry identifies who made the change and which role and business unit it affects. A Platform admin grant applies across the installation.
+Each grant entry identifies the editor, affected role and scope. A Platform admin grant applies across the installation.
+
+### Values in the change history
+
+For changes visible to the reviewer, the recorded values depend on the setting.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Setting kind \
+**Input Values:**
+  - Setting kind: "Data source credential", "Role mapping", "Other setting"
+
+| Setting kind | Previous and new values shown |
+|---|---|
+| Data source credential | Neither value |
+| Role mapping | Only grants belonging to the entry's scope. A grant added to the scope has no previous value there. A grant removed from the scope has no new value there. |
+| Other setting | The values before and after the edit |
+
+### Reviewing audit activity
 
 A reviewer can open the committed answer within the authorized view. The activity record itself excludes underlying competitor pricing data, document contents and credentials.
 
-The record covers every access Acme AI takes through PriceHorizon's own systems. That includes Acme AI's engineers reading the application log in the observability viewer shipped alongside PriceHorizon, where a client runs no observability system of its own. A business unit may instead grant Acme AI a scoped credential into the business unit's own external observability platform, to triage a specific issue using application log detail forwarded there. That access happens entirely outside PriceHorizon and does not appear here. The same residency choice that keeps that data off Acme AI's infrastructure in the first place also puts the record of that access outside what this audit log can promise to cover. Scoping that grant to what the issue needs, rather than to a standing account, is the business unit's responsibility to hold. It is the same discipline the business unit would apply to its own workforce's access to its own tools.
+PriceHorizon records every access Acme AI makes through its systems, including support sessions and reads in the shipped observability viewer. The record identifies the actor, action and time. It excludes the content viewed during support. A business unit granting Acme AI access to its own external observability platform limits that credential to the issue under investigation. Reads made entirely through that external platform leave no PriceHorizon audit entry.
 
 The Control plane admin initially sees the last 30 days. Filters select the actor, action and time window. A reviewer can select configuration changes by the setting changed and search retained answer wording by keyword. Competitor and geography filters use the forecast competitor and the originally requested geography. An unknown historical geography cannot match a specific geography. The view shows matching counts by day, identifies an empty result and preserves the selection when an entry opens.
 
@@ -66,6 +85,30 @@ Scenario: A Control plane admin can see which of their own Query users asked wha
   Then the admin sees who asked, when, which forecast was actually returned, the positioning options and simulated outcomes actually shown, and the exact narrative text the Query user was shown
   And the underlying forecast's own substance is shown by a reference to that forecast, not a duplicate of its values
   And the admin sees confirmed receipt for the acknowledged delivery
+
+Scenario: A reviewer distinguishes separate purges with the same cutoff.
+  Given purge R17 resumed after an interruption and completed with a cutoff of May 1 at 00:00 UTC
+  And a retry followed completion of R17
+  And purge R18 completed at the same cutoff without removing any entries
+  When a Control plane admin for North America Snacks reviews installation history
+  Then the admin sees one completion each for R17 and R18 with the same May 1 cutoff
+
+Scenario: A historical purge lacks its original identifier.
+  Given an older purge entry has a known cutoff but no recoverable run identity
+  When a Control plane admin reads the entry
+  Then the cutoff is visible and the run identifier is unknown
+
+Scenario: Credential rotation leaves the values private.
+  Given the North America Snacks Control plane admin replaced a data source credential
+  When that admin reviews the change
+  Then the entry identifies the editor and setting without either credential value
+
+Scenario: A grant changes business units.
+  Given an Identity admin moved a group's Query user grant from North America Snacks to Europe Beverages
+  When the Control plane admins review the change in their respective units
+  Then the Snacks entry shows the former Snacks grant with no new value
+  And the Beverages entry shows the new Beverages grant with no previous value
+  And neither entry discloses the other unit's grant
 
 Scenario: An administrator can trace a settings change within its business unit.
   Given Control plane admin Dana changed North America Snacks' simulated-share materiality threshold from 1 point to 2 points at 14:00 UTC

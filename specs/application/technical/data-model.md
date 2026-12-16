@@ -498,14 +498,15 @@ A review item is a mutable entity with a generated bigint primary key. Only a pe
 
 #### Audit Log Entry
 
-Produced by every action that the populations this entry covers take:
+The audit log records
 - Acme AI's Platform admin access against an installation, whether through a federated claim or break-glass credentials;
-- a Query user's question, the system's core activity, not an afterthought sharing a mechanism built for someone else;
+- a Query user's question;
 - a Control plane admin's or an Identity admin's change to what they govern;
 - an elected installation release applied by either a named Platform admin or the client infrastructure team;
+- a completed retention purge for the installation, including a scan that removed no entries;
 - an installation's record of its effective external model destinations ([`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry)).
 
-All are governed the same way, per [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance`](/specs/application/technical/engineering-and-production-considerations.md#security-and-governance). Break-glass retrieval also has its own vault-native audit trail ([`specs/application/technical/secrets-management.md § Secrets management`](/specs/application/technical/secrets-management.md#secrets-management)). This entry covers the broader case: every other Platform admin action, alongside every Query user question and every Control plane admin's and Identity admin's change. Those Platform admin actions include accessing the application logs and traces that [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance`](/specs/application/technical/engineering-and-production-considerations.md#security-and-governance) describes separately.
+All are governed the same way, per [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance`](/specs/application/technical/engineering-and-production-considerations.md#security-and-governance). Break-glass retrieval also has its own vault-native audit trail ([`specs/application/technical/secrets-management.md § Secrets management`](/specs/application/technical/secrets-management.md#secrets-management)). Platform admin actions include accessing the application logs and traces that [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance`](/specs/application/technical/engineering-and-production-considerations.md#security-and-governance) describes separately.
 
 **Reference Key:** Field \
 **Required:** Description
@@ -515,7 +516,8 @@ All are governed the same way, per [`specs/application/technical/engineering-and
 | id | Generated bigint primary key |
 | actor | Event actor, independent of the row writer. The identity selected by [`§ Core Data Model § Audit Log § Audit Log Entry § Audit attribution`](#audit-attribution). |
 | actor_role | The responsible role paired with actor by [`§ Core Data Model § Audit Log § Audit Log Entry § Audit attribution`](#audit-attribution). |
-| purge_cutoff | The UTC cutoff applied by this retention_purge run ([`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance § Audit log purge`](/specs/application/technical/engineering-and-production-considerations.md#audit-log-purge)). Reports read the greatest applied cutoff and retained activity at one consistent snapshot |
+| purge_run_id | The installation's durable string identifier for a completed `retention_purge`. Require it on every new purge entry and enforce uniqueness among recorded run identifiers. Other actions leave it null. Preserve a historical run identifier only when supported by the original completion evidence. A missing historical link stays null and cannot be inferred from the event ID or cutoff. |
+| purge_cutoff | The UTC cutoff applied by this `retention_purge` run ([`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance § Audit log purge`](/specs/application/technical/engineering-and-production-considerations.md#audit-log-purge)). Reports read the greatest applied cutoff and retained activity at one consistent snapshot |
 | action_type | A closed, governed set, not an extensible category: onboarding, upgrade, diagnostic support session, diagnostic log access, pinned_versions_viewed, question_asked, configuration_changed, retention_purge, frontier_models_changed, nothing else. pinned_versions_viewed is a Platform admin's read of the installation's pinned versions ([`specs/application/technical/control-plane-service/control-plane.md § Control Plane`](/specs/application/technical/control-plane-service/control-plane.md#control-plane)). frontier_models_changed is an installation's record of a change to effective call kinds, providers or dated versions, or its first provider-qualified baseline after migration ([`specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes § Routing revision history`](/specs/application/technical/control-plane-service/control-plane.md#routing-revision-history)). |
 | business_unit_id | Business Unit foreign key or null as determined by [`§ Core Data Model § Audit Log § Audit Log Entry § Audit scope`](#audit-scope) |
 | occurred_at | When the action took place |
