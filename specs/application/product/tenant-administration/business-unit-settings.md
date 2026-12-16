@@ -13,7 +13,7 @@ A Control plane admin ([`specs/application/product/roles.md § Roles`](/specs/ap
 
 The stable-price threshold is a share of today's price. Use the movement test for the forecast and for each individual signal's weighted price effect. A driver can combine several signals. Its combined amount does not decide whether an individual signal disagrees.
 
-The materiality thresholds are how close the members of neighboring groups in absolute price-gap order have to be before they are shown as one, the consolidation [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit`](/specs/application/product/answer-engine/position.md#position-where-brand-a-should-sit) promises. Every pair in a group must have values for every configured measure. Each difference must be within its threshold, including equality. A missing value keeps the options separate.
+A Control plane admin sets the unit's materiality thresholds for comparing simulated options. The admin sets limits in percentage points for share and in index points for relative price index. For price gap, physical volume, category growth, revenue and margin, the admin sets a percentage of the larger magnitude in the pair. [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit § Option group membership`](/specs/application/product/answer-engine/position.md#option-group-membership) determines which options appear together.
 
 The admin can also rename how the positioning options are labeled for their own analysts, without changing the rule each option stands for ([`specs/application/product/answer-engine/position.md § Position: where Brand A should sit § The Strategies`](/specs/application/product/answer-engine/position.md#the-strategies)).
 
@@ -80,11 +80,28 @@ Scenario: Disagreeing evidence below the stable-price threshold enters the forec
 
 Scenario: An accepted threshold edit reaches the next answer and can be traced to its author.
   Given North America Snacks uses a simulated-share materiality threshold of 1 point
+  And the next question concerns a promotion
   And Close the Gap and Match are adjacent in absolute price-gap order and differ by exactly 2 points of share, with every configured measure available and all other differences within their thresholds
   And Hold differs from both by more than 2 points of share
   When its Control plane admin Dana raises the threshold to 2 points within the permitted bounds at 14:00 UTC
   Then the next answer groups Close the Gap and Match together
   And the unit's audit detail shows Dana changed its simulated-share threshold from 1 point to 2 points at 14:00 UTC
+
+Scenario: The gap limit uses the larger gap and the index limit uses points.
+  Given North America Snacks uses a price-gap limit of 1% and a relative price index limit of 1 point
+  And a promotion compares Brand A at USD 198 with a competitor moving from USD 99 to USD 100
+  And all other simulated measures are available and within their limits
+  When a Query user opens the positioning options
+  Then Hold stands alone with a USD 98 gap
+  And Close the Gap and Match appear together with gaps of USD 99 and USD 100 and indices of 199 and 200
+
+Scenario: A tighter index limit separates the same pair despite an acceptable gap.
+  Given North America Snacks uses a price-gap limit of 1% and a relative price index limit of 1 point
+  And a promotion compares Brand A at USD 198 with a competitor moving from USD 99 to USD 100
+  And all other simulated measures are available and within their limits
+  When its Control plane admin reduces the index limit to 0.75 points
+  Then the next answer to that question shows Hold, Close the Gap and Match separately
+  And the index difference between Close the Gap and Match is 1 point
 
 Scenario: A threshold cannot be set outside the bounds Acme AI provides.
   Given Acme AI's default bounds allow North America Snacks' materiality threshold for simulated share to be no more than 2 points

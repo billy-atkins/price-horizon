@@ -11,7 +11,7 @@ If the system cannot record the question and any resulting answer, it saves and 
 
 For a successfully recorded forecast request that reaches a result or a calculation failure, use the last completed stage. A published forecast or an exact match to a stored live forecast counts as completed. Never substitute stale or placeholder figures for unavailable results. With each completed forecast show confidence and rationale. Keep the evidence for every displayed figure. Preserve the exact wording, labels, order and results for reopening under [`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes).
 
-Position and Simulate failures end the answer before grouping or narration. After simulation, grouping and narration each have their own retry limit. Individual options after grouping failure retain their original strategy labels in seed order. Successful grouping may itself produce only single options.
+Position and Simulate failures end the answer before grouping or narration. After simulation, grouping and narration each have their own retry limit. Successful grouping may produce only single options. When grouping exhausts its retries, tell the Query user that grouping is unavailable and keep the individual options with their original labels in the order listed in [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit § Options by Kind of Decision`](/specs/application/product/answer-engine/position.md#options-by-kind-of-decision). This notice survives narration failure.
 
 When a business unit’s Control plane admin opens a retained answer under [`specs/application/product/tenant-administration/audit-log-visibility.md § Audit Log Visibility`](/specs/application/product/tenant-administration/audit-log-visibility.md#audit-log-visibility), the admin can tell whether grouping was skipped, succeeded or exhausted its retries and can see the recorded reason for exhaustion even if narration failed. Where older records lack that evidence, show that the grouping history is unknown.
 
@@ -24,7 +24,7 @@ When a business unit’s Control plane admin opens a retained answer under [`spe
 |---|---|---|---|---|
 | None | - | - | Say the forecast could not be computed and invite retry without saving an answer | Predict, Position and Simulate |
 | Predict | - | - | Save and show the forecast with missing stages labeled | Position and Simulate |
-| Position | - | - | Save and show the forecast and individual options with the missing stage labeled | Simulate |
+| Position | - | - | Save and show the forecast and individual options in the order listed in [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit § Options by Kind of Decision`](/specs/application/product/answer-engine/position.md#options-by-kind-of-decision) with the missing stage labeled | Simulate |
 | Simulate | true | true | Save and show the narrative and figures with completed groups | None |
 | Simulate | true | false | Save and show labeled figures with completed groups and fallback text | None |
 | Simulate | false | true | Save and show the narrative and figures with individual options | None |
@@ -75,28 +75,57 @@ Scenario: An eligible published forecast survives failure of positioning.
   Then the user sees $4.20 with its original confidence and rationale
   And the saved answer identifies Position and Simulate as missing
 
+Scenario: A reused live forecast survives a later failure.
+  Given a Query user's nine-month Texas question exactly matches a committed live forecast of USD 4.20
+  When the user repeats the question and positioning exhausts its retries
+  Then the saved answer shows USD 4.20 with the original confidence, rationale and evidence
+  And it identifies Position and Simulate as missing
+
+Scenario: Narration explains the completed groups.
+  Given both brands remain at USD 10 and the tactical strategies have equal prices and complete identical simulated outcomes of 120 units each
+  And grouping combined Hold and Match and left Close the Gap separate
+  When narration succeeds and the Query user reopens the delivered answer
+  Then the narrative reports 120 units for each choice
+  And the first group opens to Hold and Match with their own figures and evidence
+  And the second choice shows Close the Gap with its evidence
+
+Scenario: Narration succeeds after grouping times out.
+  Given a tactical simulation projects 120 units for Hold, 115 for Match and 118 for Close the Gap
+  And every grouping attempt times out
+  When narration succeeds and the Query user reopens the delivered answer
+  Then the user sees the saved narrative and a notice that grouping was unavailable
+  And Hold, Match and Close the Gap appear separately in that order with 120, 115 and 118 units respectively and the evidence for each projection
+
+Scenario: The grouping notice survives narration failure.
+  Given a tactical simulation produced projections for Hold, Match and Close the Gap
+  And grouping and narration both exhausted their retries
+  When the Query user opens the delivered answer
+  Then the user sees the grouping-unavailable notice alongside the fallback text
+  And the three labeled projections and their evidence remain available in the original strategy order
+
 Scenario: Failed grouping and narration preserve the individual options.
-  Given a North America Snacks Query user receives simulated options for Brand A in Texas at $4.10 and $4.30 in that seed order
+  Given a North America Snacks Query user receives simulated options for Brand A in Texas at $4.00, $4.40 and $4.20 in that seed order
   And grouping exhausted its retries because each grouping attempt timed out
   And narration exhausted its retries
   When the unit's Control plane admin reopens the answer
-  Then the admin sees $4.10 followed by $4.30 with the original labels, simulated results, evidence and fallback text
+  Then the admin sees $4.00, $4.40 and $4.20 in order with the original labels, simulated results, evidence and fallback text
   And the admin sees that grouping exhausted its retries because of the timeout
 
-Scenario: Successful grouping can leave the same individual options.
-  Given a North America Snacks Query user receives simulated options for Brand A in Texas at $4.10 and $4.30
-  And grouping succeeded with one candidate per group in that order
+Scenario: Successful grouping can leave only individual options.
+  Given a North America Snacks Query user receives simulated options for Brand A in Texas at $4.00, $4.40 and $4.20 in seed order
+  And the competitor moves from $5.00 to $5.50 and all three projections differ beyond the configured limit
+  And grouping succeeded with one candidate per group in ascending gap order
   And narration exhausted its retries
   When the unit's Control plane admin reopens the answer
-  Then the admin sees $4.10 followed by $4.30 with the original labels, simulated results, evidence and fallback text
+  Then the admin sees $4.40, $4.20 and $4.00 in order with the original labels, simulated results, evidence and fallback text
   And the admin sees successful grouping without a grouping failure reason
 
 Scenario: Simulation failure leaves grouping marked as skipped.
-  Given a North America Snacks Query user received positioning options for Brand A in Texas at $4.10 and $4.30
-  And simulation failed before either option had an outcome
+  Given a North America Snacks Query user's Texas promotion question produced Hold at USD 4.00, Match at USD 4.40 and Close the Gap at USD 4.20
+  And simulation failed before any outcome was available
   When the unit's Control plane admin reopens the answer
-  Then the admin sees both options labeled as missing Simulate
-  And the grouping history shows that grouping was skipped
+  Then the admin sees Hold, Match and Close the Gap in that order with their prices and no simulated outcomes
+  And the answer identifies Simulate as missing and grouping as skipped
 
 Scenario: Missing historical evidence leaves grouping unknown.
   Given an older North America Snacks answer shows individual options for Brand A in Texas at $4.10 and $4.30

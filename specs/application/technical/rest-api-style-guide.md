@@ -42,37 +42,92 @@ Protected routes accept OAuth bearer access tokens in the `Authorization` header
 
 Return failures as RFC 9457 `application/problem+json`. Give each problem an absolute, stable type URI shared across producers. The `code` is its final identifier and remains stable across versions. Return type, title, status, detail, code and requestId. The status equals the HTTP status. A client branches on code or type. When validation can identify an invalid body member or query parameter, the problem includes an `errors` array of objects. Each has a string `code` and a `source` object containing exactly one string member: `pointer` for a JSON Pointer relative to the request body, or `parameter` for the decoded query parameter name. For example, `{"code":"out-of-range","source":{"parameter":"limit"}}` identifies an invalid page size. Clients ignore unknown extension members. The receiving service assigns a fresh opaque `requestId` to every HTTP request it receives, including a replay. It records that ID in request logs and returns it in the `X-Request-ID` response header. On failure the problem body carries the same value. Never echo credentials, raw claims or protected model inputs into diagnostics or telemetry.
 
+For a protected request, evaluate only the checks reached. A refusal ends processing before any business change. A continuation cannot disclose whether its snapshot still exists to a caller whose grant has been withdrawn. For example, a valid credential with a withdrawn grant and an expired snapshot yields 403. An unexpected server failure interrupts processing with 500 and safe detail.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+**Inputs:**
+  - Credential
+  - OAuth scope sufficient?
+  - Operation permitted?
+  - Malformed request?
+  - Unsupported query?
+  - Forbidden operand?
+  - Resource visible?
+  - Continuation?
+  - Cursor valid for request?
+  - Same effective scope?
+  - Snapshot available?
+  - State conflict?
+  - Processable?
+  - Dependency available?
+
+**Output:**
+  - Response
+
+**Runs When:**
+  - A protected HTTP request arrives
+
+| Step | Action |
+|---|---|
+| 1 | Run [`§ REST API Style Guide § Credentials and errors § Credential and grant checks`](#credential-and-grant-checks), giving Response |
+| 2 | If Response != "Continue", End; otherwise, continue |
+| 3 | Run [`§ REST API Style Guide § Credentials and errors § Request evaluation`](#request-evaluation), giving Response |
+| 4 | If Response != "Continue", End; otherwise, continue |
+| 5 | If Continuation?, Go to step 6; otherwise, Go to step 8 |
+| 6 | Run [`§ REST API Style Guide § Collections`](#collections), giving Response |
+| 7 | If Response != "Continue", End; otherwise, continue |
+| 8 | Run [`§ REST API Style Guide § Credentials and errors § Operation result`](#operation-result), giving Response |
+| 9 | End |
+
 #### Credential and grant checks
 
-For a protected operation, authenticate before checking its grant and looking up visible resources. An authenticated caller whose grant has been withdrawn receives a denial even when the request carries an expired cursor. For a valid credential with insufficient OAuth scope, include a Bearer challenge with `error="insufficient_scope"`.
+Check the token's OAuth scope against the operation's required scopes. Operation permission concerns the caller's current grant. A Bearer challenge goes in the `WWW-Authenticate` header.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Credential, Operation permitted?
+**Hit Policy:** First \
+**Conditions:** Credential, OAuth scope sufficient?, Operation permitted? \
+**Why:** Check the credential before the grant so an unauthenticated caller learns nothing about permissions.
 
-| Credential | Operation permitted? | Response |
-|---|---|---|
-| Absent | - | 401 with a bare Bearer challenge |
-| Invalid | - | 401 with a Bearer invalid_token challenge |
-| Valid | false | 403 |
-| Valid | true | Continue to request evaluation |
+| Credential | OAuth scope sufficient? | Operation permitted? | Response |
+|---|---|---|---|
+| Absent | - | - | 401 with a bare Bearer challenge |
+| Invalid | - | - | 401 with Bearer challenge `error="invalid_token"` |
+| - | false | - | 403 with Bearer challenge `error="insufficient_scope"` |
+| - | - | false | 403 |
+| - | - | - | Continue |
 
 #### Request evaluation
 
-Once authorized, validate request syntax and query options before resolving records in the visible scope. For a continuation, resolve the cursor before evaluating the business operation.
+Malformed requests include invalid body syntax. An unsupported query violates the operation's published parameters, value constraints or combinations. A forbidden operand is a documented field or relationship the caller may not use in a filter, sort, include or projection, including required fields. Check permission without evaluating the operand. Resource visibility concerns the addressed resource in the current authorized scope. An empty collection is visible.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Evaluation result
+**Hit Policy:** First \
+**Conditions:** Malformed request?, Unsupported query?, Forbidden operand?, Resource visible? \
+**Why:** Validate syntax and supported options first so unknown names disclose no permission information. Reject forbidden operands before looking up records to avoid revealing their existence.
 
-| Evaluation result | Response |
-|---|---|
-| Malformed request or unsupported query | 400 |
-| Forbidden field or relationship used by the query or representation | 403 |
-| Resource absent from visible scope | 404 |
-| Conflict with current resource state | 409 |
-| Valid request cannot be processed | 422 |
-| Dependency temporarily unavailable | 503 |
-| Unexpected server failure | 500 with safe detail |
-| Completed request | Return the documented success disposition |
+| Malformed request? | Unsupported query? | Forbidden operand? | Resource visible? | Response |
+|---|---|---|---|---|
+| true | - | - | - | 400 |
+| - | true | - | - | 400 |
+| - | - | true | - | 403 |
+| - | - | - | false | 404 |
+| - | - | - | - | Continue |
+
+#### Operation result
+
+An authorized request reaching the business operation can still fail against current state, business constraints or a required dependency.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Hit Policy:** First \
+**Conditions:** State conflict?, Processable?, Dependency available? \
+**Why:** Resolve current state conflicts before testing business inputs against that state. Check service availability only for an operation that can proceed.
+
+| State conflict? | Processable? | Dependency available? | Response |
+|---|---|---|---|
+| true | - | - | 409 |
+| - | false | - | 422 |
+| - | - | false | 503 |
+| - | - | - | Return the documented success disposition |
 
 For example, a valid local inference request with no fixture returns HTTP 422 and `application/problem+json`. The response body carries the diagnostic identifiers.
 
@@ -94,25 +149,33 @@ The input key is a safe identifier of the unmatched inputs that lets the develop
 
 ### Collections
 
-Each collection declares its supported filters as named OpenAPI query parameters. A filter names the business criterion, such as `businessUnit`. Its schema defines the accepted values and comparison. Each collection documents a first request using its defaults and a filtered request with representative values. A range uses separately named bounds with documented inclusivity. Distinct filters combine with AND. Reject unknown parameters, repeated scalar parameters, invalid values and unsupported combinations with 400. Before evaluating a query, authorize every field and relationship named by its filters or sort keys, even if the fieldset omits it. Return 403 when a documented operand is forbidden, without evaluating it or disclosing matching rows, counts or order. Apply allowed filters only inside the caller's row scope. List sort keys in precedence order, separated by commas. A bare key sorts ascending and a leading minus sorts descending. For example, `sort=businessUnit` orders report rows by business unit code. Each collection specifies a default order and ends every effective order with a unique stable tie-breaker.
+Each collection declares its supported filters as named OpenAPI query parameters. A filter names the business criterion, such as `businessUnit`. Its schema defines the accepted values and comparison. Each collection documents a first request using its defaults and a filtered request with representative values. A range uses separately named bounds with documented inclusivity. Distinct filters combine with AND.
 
-Use `limit` for page size. The first request omits `cursor`. To continue, follow the URL supplied by the service, including its opaque `cursor`. Default to 50 records and accept integers from 1 through 100. Return collection items in the `data` array. Return a complete, same-origin continuation URL in `links.next` when another page is available and null when traversal is complete. An authorized search with no matches returns 200 with `{"data":[],"links":{"next":null}}`. Clients can stop on a null link even when they cannot infer completion from the page size. Bind the opaque, tamper-resistant cursor to the principal, authorized scope, normalized query, projection, page size, order, tie-breaker and snapshot. Cursor bindings use the effective query for the original collection request, including defaults and excluding the continuation token itself. The report preserves the reading experience in [`specs/application/product/accuracy-governance.md § Tracking Forecast Accuracy`](/specs/application/product/accuracy-governance.md#tracking-forecast-accuracy). Authenticate and check the operation grant on every page. A cursor is valid for a request only if its integrity, principal and query bindings match. Check current scope before retrieving the snapshot. A snapshot is available only while its data may be retained. If an original request has lost its operation grant, the credential and grant checks resolve the request before the continuation decision.
+Unknown parameters, repeated scalar parameters, invalid values and unsupported combinations fail [`§ REST API Style Guide § Credentials and errors § Request evaluation`](#request-evaluation). Check all filters and sort keys even when the projection omits them. Apply authorized filters within the caller's row scope. A forbidden operand reveals no rows, counts or ordering.
+
+List sort keys in precedence order, separated by commas. A bare key sorts ascending. A leading minus sorts descending. For example, `sort=businessUnit` orders report rows by business unit code. Each collection specifies a default order. End every effective order with a unique stable tie-breaker.
+
+Use `limit` for page size, defaulting to 50 records. Accept integers from 1 through 100. The first request omits `cursor`. Return items in the `data` array. When another page exists, return a complete same-origin URL in `links.next`. Follow that URL with its opaque cursor to continue. On the final page return null in `links.next`. An authorized search with no matches returns 200 with `{"data":[],"links":{"next":null}}`.
+
+Bind the opaque, tamper-resistant cursor to the principal, authorized scope, normalized query, projection, page size, order, tie-breaker and snapshot. Cursor bindings use the effective query for the original collection request, including defaults and excluding the continuation token itself. The report preserves the reading experience in [`specs/application/product/accuracy-governance.md § Tracking Forecast Accuracy`](/specs/application/product/accuracy-governance.md#tracking-forecast-accuracy). Authenticate and check the operation grant on every page. A cursor is valid for a request only if its integrity, principal and query bindings match. Check current scope before retrieving the snapshot. Snapshot availability tests retention. A valid continuation proceeds to the operation checks. A temporary failure of the page reader returns 503 while the retained snapshot remains eligible. A successful continuation returns 200 with the next page from that snapshot.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Cursor valid for request?, Same effective scope?, Snapshot available?
+**Hit Policy:** First \
+**Conditions:** Cursor valid for request?, Same effective scope?, Snapshot available? \
+**Why:** Verify cursor integrity and bindings before trusting its scope. Check scope before testing snapshot availability so the caller cannot probe a lost scope.
 
-| Cursor valid for request? | Same effective scope? | Snapshot available? | Continuation result |
+| Cursor valid for request? | Same effective scope? | Snapshot available? | Response |
 |---|---|---|---|
 | false | - | - | 400 |
-| true | false | - | 409 with code `collection-scope-changed`. Restart from the first page |
-| true | true | false | 410. Restart from the first page |
-| true | true | true | 200 with the next page from the snapshot |
+| - | false | - | 409 with code `collection-scope-changed`. Restart from the first page |
+| - | - | false | 410. Restart from the first page |
+| - | - | - | Continue |
 
 For example, a Control plane admin requests Query's accuracy report with `GET /accuracy-reports?businessUnit=BU-A&limit=25`. The service first limits records to the authorized unit and applies the permitted filter and stable ordering at the report snapshot. Following `links.next` returns the next rows from that snapshot. For a Platform admin whose support permission was withdrawn after page one, the next privileged request returns 403 without report data, provided its access token remains valid.
 
 ### Partial representations
 
-A plain GET returns the documented default representation. Use `include` to add relationships by their published paths relative to the root. A nested include names each relationship in sequence, separated by dots, and includes the ancestors needed to reach it. Use `fields` to select optional values by their fully qualified paths. Both parameters accept comma-separated entries. Without `fields`, the root and included relationships use their documented default projections. With `fields`, only the selected optional values and their required context are returned within that shape. Each field path starts with the singular lower camel case name of the root entity, follows the published relationship names from that root in order, and ends with the field name. Use a dot between segments. A collection uses its item entity as the root. Each operation lists its supported paths and the explicit includes they require. A selection preserves the normal response shape. A bare field name, an unknown field path or a missing required include produces a 400 validation problem identifying `fields`. An unknown relationship path produces a 400 validation problem identifying `include`. Check permissions on every relationship in the path and on the field. Reject unknown names and unsupported combinations with 400. Return 403 for a caller who lacks permission to request a documented field or relationship. Restrict included records to those visible to the caller, throughout the requested relationships. Do not expose a forbidden value, its related record, or its existence through an include. Projecting a response cannot change the computation, provenance, committed business result or rules governing receipt of a complete delivery.
+A plain GET returns the documented default representation. Use `include` to add relationships by their published paths relative to the root. A nested include names each relationship in sequence, separated by dots, and includes the ancestors needed to reach it. Use `fields` to select optional values by their fully qualified paths. Both parameters accept comma-separated entries. Without `fields`, the root and included relationships use their documented default projections. With `fields`, only the selected optional values and their required context are returned within that shape. Each field path starts with the singular lower camel case name of the root entity, follows the published relationship names from that root in order, and ends with the field name. Use a dot between segments. A collection uses its item entity as the root. Each operation lists its supported paths and the explicit includes they require. A selection preserves the normal response shape. A bare field name, an unknown field path or a missing required include identifies `fields` as invalid. An unknown relationship path identifies `include`. Check permission on every relationship in the path and on the field under [`§ REST API Style Guide § Credentials and errors § Request evaluation`](#request-evaluation). Restrict included records to those visible to the caller, throughout the requested relationships. Do not expose a forbidden value, its related record, or its existence through an include. Projecting a response cannot change the computation, provenance, committed business result or rules governing receipt of a complete delivery.
 
 #### Field selection
 

@@ -6,23 +6,17 @@ This layer turns the evidence from [`specs/application/product/answer-engine/pre
 
 ### Price gap and relative price index, defined
 
-Price gap is the absolute difference between Brand A's price and the competitor's forecast price, in currency terms, at whatever geography and horizon the query specifies. Both sides are always the same geography's own price, in that geography's own resolved currency ([`specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § Geography`](/specs/application/technical/data-model.md#geography)). A cross-currency price gap never occurs. The comparison is never made across geographies.
-
-Relative price index is the same comparison expressed as a ratio: Brand A's price divided by the competitor's price, times 100. A value above 100 means Brand A sits at a premium, and a value below 100 means Brand A sits at a discount. Relative price index carries no currency at all. A ratio of two same-currency figures cancels the unit. This is a property of the number, not a feature built on it. Nothing in this design compares one geography's relative price index against another's.
-
-Both sides of the comparison are effective price, not list price. Comparing Brand A's list price against the competitor's forecast effective price would compare two different things, after all the work spent decomposing the competitor's side. Price gap and relative price index are both Position-stage outputs. The positioning engine computes both once per positioning candidate. Neither is then an asserted number. Both belong in the governed glossary alongside effective price. The plain-language rendering of both, for a business reader, is in [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit`](/specs/application/product/answer-engine/position.md#position-where-brand-a-should-sit).
-
-Report the comparison when the product and geography match is resolved. For example, 9 against 10 and 11 against 10 both yield a gap of 1. Their indices are 90 and 110. The treatment of a comparison awaiting review follows [`specs/application/technical/materialization-service/reconciliation.md § Open Questions [Name: Flagged Matches]`](/specs/application/technical/materialization-service/reconciliation.md#open-questions).
+Use the candidate's resulting effective price and the selected competitor forecast for the same geography, currency and horizon. Apply the availability rules and definitions in [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit`](/specs/application/product/answer-engine/position.md#position-where-brand-a-should-sit) before rounding for display. A match under review follows [`specs/application/technical/materialization-service/reconciliation.md § Open Questions [Name: Flagged Matches]`](/specs/application/technical/materialization-service/reconciliation.md#open-questions).
 
 ### Positioning engine
 
-The positioning engine takes the Predict output (the competitor's forecast move, its direction, confidence) together with the resolved origin effective prices, selected market and decision type. From them, the engine generates a bounded set of named Positioning Candidates ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Positioning Candidate`](/specs/application/technical/data-model.md#positioning-candidate)). The engine scores each candidate for price gap and relative price index at the granularity the query specifies. The candidate set is small and named, not the output of an optimizer picking a single "best" answer. The candidates are framed for the user's judgment, not decided for the user. Position returns the individual seeds. Simulate checks the eligibility of each seed before Option Consolidation compares their outcomes. Each member retains its own price, results and evidence even when it shares a displayed group.
+The engine pins Brand A's current price for this question and the selected forecast's competitor origin price for the same market. The competitor target comes from Predict. Generate a [`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Positioning Candidate`](/specs/application/technical/data-model.md#positioning-candidate) for each strategy eligible for the decision type. Pass individual candidates to simulation before grouping.
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Layer Composition`](/specs/application/technical/architecture.md#layer-composition) and [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § The Answer`](/specs/application/technical/architecture.md#the-answer) render this.
 
 #### Archetypes
 
-Use the competitor's percentage change from origin to target. Match preserves Brand A's starting index. Diverge moves one further increment of the same size, measured on Brand A's starting price, in the direction of its existing premium or discount. At parity its price coincides with Match. A zero move yields the current price for every eligible strategy.
+With a positive target, a priced Match preserves Brand A's starting index. A priced Diverge moves beyond Match by the absolute size of Brand A's move to Match, toward the original premium or discount, subject to the zero floor. At parity it coincides with Match.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** strategy name \
@@ -35,7 +29,7 @@ Use the competitor's percentage change from origin to target. Match preserves Br
 | "Close the Gap" | if own price = null or own price < 0 or match resolved? != true or competitor start = null or competitor start <= 0 or competitor target = null or competitor target < 0 then null else (own price + own price * competitor target / competitor start) / 2 |
 | "Diverge" | if own price = null or own price < 0 or match resolved? != true or competitor start = null or competitor start <= 0 or competitor target = null or competitor target < 0 then null else max([0, own price * competitor target / competitor start + (if own price > competitor start then 1 else if own price < competitor start then -1 else 0) * own price * abs(competitor target - competitor start) / competitor start]) |
 
-Prices are calculated before display rounding. The engine requires a resolved match and a positive competitor starting price before it evaluates a percentage-based strategy. Brand A's current price and the target price must be present and nonnegative. When the target is zero, Match and Close the Gap remain price calculations. A zero target allows a currency gap but leaves the relative index unavailable. A missing input, an invalid price or an unresolved match suppresses each dependent value and identifies the reason. An independently available Hold price remains visible. A match still in review follows [`specs/application/technical/materialization-service/reconciliation.md § Open Questions [Name: Flagged Matches]`](/specs/application/technical/materialization-service/reconciliation.md#open-questions). No unavailable comparison is used to merge two options. Candidate metrics use the resulting effective price and the selected competitor forecast for the same geography, currency and horizon.
+Calculate prices before display rounding. A zero target still supports the percentage move from a positive competitor starting price. Keep each candidate's availability reason under [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit § Strategy price availability`](/specs/application/product/answer-engine/position.md#strategy-price-availability). Apply [`§ Layered Output Synthesis (producing the answer) § Price gap and relative price index, defined`](#price-gap-and-relative-price-index-defined) to the resulting prices.
 
 #### Archetype seeds
 
@@ -54,7 +48,7 @@ The decision type the Question Intent carries ([`specs/application/technical/dat
 
 ### Option Consolidation
 
-Apply the business unit's pinned materiality settings after every eligible candidate has its outcome. Seed order resolves equal gaps. Place unavailable gaps last. In the field vector, express share as percentage points. The model's volume-share fraction of 0.2 is 20 points. Convert compared quantities to the same unit. Use absolute point differences for share and relative price index. Use the configured relative tolerance times the larger absolute value for a relative field. A pair at the threshold qualifies. For every configured measure, both members must supply a value. A missing value keeps the candidates separate even if every other difference is zero. The provisional defaults are in [`§ Open Questions [Name: Default Materiality Thresholds]`](#open-questions).
+Use the grouping priority in [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit § Option group membership`](/specs/application/product/answer-engine/position.md#option-group-membership) with the pinned unit settings. Convert compared quantities to the same unit. Express share as percentage points, so a volume fraction of 0.2 contributes 20 points. Apply the units in [`specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings`](/specs/application/product/tenant-administration/business-unit-settings.md#business-unit-settings). Convert a percentage limit to a fraction before multiplying. The provisional defaults are in [`§ Open Questions [Name: Default Materiality Thresholds]`](#open-questions).
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
 **Inputs:**
@@ -76,7 +70,7 @@ Apply the business unit's pinned materiality settings after every eligible candi
 | 5 | Set visible groups to if pair comparable? and (count(visible groups) > 1 or candidate.rank < count(ordered candidates)) then append(remove(visible groups, count(visible groups)), append(previous members, candidate)) else append(visible groups, [candidate]) |
 | 6 | End |
 
-Each displayed group carries its ordered member IDs, their delivered strategy labels and their original prices and outcome metrics. A member ID is the stable canonical archetype code scoped to this delivery. Show a common value once when it is identical. Where group members differ, show their labeled values on inspection. A group never averages away a difference or acquires a synthetic candidate price. A tied pair retained at the two-choice floor explicitly shows its equal results. A missing comparison keeps its candidate separate. If simulation fails before outcomes can be delivered, show the positioned candidates individually, in seed order, and record that Simulate is unavailable. The grouping pass reads the settings described in [`specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings`](/specs/application/product/tenant-administration/business-unit-settings.md#business-unit-settings).
+Each displayed group carries its ordered member IDs, their delivered strategy labels and their original prices and outcome metrics. A member ID is the stable canonical archetype code scoped to this delivery. Show a common value once when it is identical. Where group members differ, show their labeled values on inspection. A group never averages away a difference or acquires a synthetic candidate price. A tied pair retained at the two-choice floor explicitly shows its equal results. If simulation fails before outcomes can be delivered, show the positioned candidates individually, in seed order, and record that Simulate is unavailable. The grouping pass reads the settings described in [`specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings`](/specs/application/product/tenant-administration/business-unit-settings.md#business-unit-settings).
 
 #### A choice, never one option
 
@@ -119,8 +113,6 @@ For each eligible candidate, pin the forecast, category, market, period, busines
 
 Use actual historical total category volume from the pinned snapshot for the comparable prior-year period. The projection and its reference must have the same category coverage, geography, unit and seasonal duration. If that comparison is unavailable, record the missing input on category growth. Zero projected brand units and a positive volume share are incompatible. Mark implied category units and growth unavailable with that reason. A valid zero volume still yields zero revenue at a known price. An unavailable dependency affects only the outputs that require it. A delivery whose simulation stage fails as a whole follows the Question run's existing failure path. Calls for different candidates may run in parallel. Their identities and evidence stay attached to the correct outcomes.
 
-[`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Layer Composition`](/specs/application/technical/architecture.md#layer-composition) and [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § The Answer`](/specs/application/technical/architecture.md#the-answer) render this.
-
 Each model call identifies these inputs.
 - The question's business unit, brand, category, geography, forecast version and target period
 - The candidate ID and per-unit price
@@ -128,6 +120,8 @@ Each model call identifies these inputs.
 - The versioned demand, promotion and cost inputs required by that model's registry entry
 
 Share returns Brand A's fraction of category units. Volume returns Brand A units. Margin returns margin on the declared basis. Snapshot and call references travel with each result. A grouped answer exposes these same member records.
+
+[`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Layer Composition`](/specs/application/technical/architecture.md#layer-composition) and [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § The Answer`](/specs/application/technical/architecture.md#the-answer) render this.
 
 ### Confidence and rationale package, extended
 
@@ -318,12 +312,12 @@ Label a local estimate and show the basis for judging it. [`specs/application/pr
   - **Name:** own price \
     **Type:** number \
     **May Be Absent:** Yes \
-    **Means:** Brand A's effective price per unit at the forecast origin in the selected geography
+    **Means:** Brand A's current effective price per unit in the selected geography, captured for this question even on a published or reused forecast
 
   - **Name:** competitor start \
     **Type:** number \
     **May Be Absent:** Yes \
-    **Means:** the competitor's effective price at that same origin in the same currency and per-unit basis
+    **Means:** the competitor's effective price at the selected forecast's origin for the same geography, currency and per-unit basis
 
   - **Name:** competitor target \
     **Type:** number \
