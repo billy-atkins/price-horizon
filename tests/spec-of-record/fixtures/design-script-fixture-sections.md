@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** headed-quay \
-    **Holds:** a Test Fixtures section with a single quay record \
+    **Holds:** a quay record whose snippet uses tilde fences \
     **Snippet:**
 
       ````markdown
@@ -13,13 +13,13 @@
           **Holds:** one sentence naming the quay the ferry leaves from \
           **Snippet:**
 
-            ```markdown
+            ~~~markdown
             The ferry leaves from the north quay.
-            ```
+            ~~~
       ````
 
   - **Fixture:** headed-quay-and-prose \
-    **Holds:** a Test Fixtures section with prose after the quay record \
+    **Holds:** a quay record with tilde fences and prose after the record \
     **Snippet:**
 
       ````markdown
@@ -30,9 +30,9 @@
           **Holds:** one sentence naming the quay the ferry leaves from \
           **Snippet:**
 
-            ```markdown
+            ~~~markdown
             The ferry leaves from the north quay.
-            ```
+            ~~~
 
       A line written beside the fixtures.
       ````
@@ -97,6 +97,8 @@
                     **Snippet:**
 
                       ~~~~markdown
+                      ## Test Fixtures
+
                       # Invented Harbor
 
                       See `docs/guide.md § Invented Harbor`.
@@ -108,7 +110,7 @@
       `````
 
   - **Fixture:** nested-legacy \
-    **Holds:** a records list with a nested schedule and a later pier record \
+    **Holds:** a file without the Test Fixtures heading, with a nested schedule and a later pier record \
     **Snippet:**
 
       ``````text

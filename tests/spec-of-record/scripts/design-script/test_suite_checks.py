@@ -236,7 +236,7 @@ def test_tests_folder_in_order_passes(fixtures, work):
     pytest.param({}, ("index-listing-one-file",), QUAY_READ, "fixtures-index-lists-its-folder", TEST_FIXTURES + " holds no index.md",
          marks=pytest.mark.reports("--check-tests", "fixtures-index-lists-its-folder")),
     pytest.param({"fixture-file-holding-text-beside-its-fixture": TEST_FIXTURES + "/guide.md"}, (), QUAY_READ, "fixture-file-holds-fixtures-in-their-form",
-     TEST_FIXTURES + "/guide.md line 10: text that is no part of a fixture: A line written beside the fixtures.",
+     TEST_FIXTURES + "/guide.md line 12: text that is no part of a fixture: A line written beside the fixtures.",
          marks=[pytest.mark.reports("--check-tests", "fixture-file-holds-fixtures-in-their-form"),
          pytest.mark.reads("design-script-test-coverage.md", "fixture-file-holding-text-beside-its-fixture"),
          pytest.mark.reads("design-script-test-sets.md", "index-listing-one-file")]),
@@ -266,7 +266,7 @@ def test_tests_folder_out_of_order_is_reported(fixtures, work, placed, left_out,
 @pytest.mark.action("--check-tests")
 @pytest.mark.passes
 @pytest.mark.parametrize("key, line", [
-    pytest.param("fixture-file-of-one-line", 2, marks=pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line")),
+    pytest.param("fixture-file-of-one-line", 4, marks=pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line")),
     pytest.param("headed-quay", 4, marks=pytest.mark.reads("design-script-fixture-sections.md", "headed-quay")),
 ])
 def test_fixture_file_in_its_form_gives_each_fixture_its_snippet(fixtures, key, line):
@@ -323,9 +323,9 @@ def test_a_citation_requires_a_sound_collection_even_for_a_well_formed_record(fi
 def test_protected_section_keeps_nested_text_and_the_next_record(fixtures):
     legacy, old_errors = spec_text.fixtures_of(fixtures["nested-legacy"])
     headed, errors = spec_text.fixtures_of(fixtures["nested-protected"])
-    assert old_errors == errors == []
+    assert legacy == [] and old_errors == [(1, "expected ## Test Fixtures at the start of the file")]
+    assert errors == []
     assert [r["key"] for r in headed] == ["nested-quay", "after-quay"]
-    assert [r["snippet"] for r in headed] == [r["snippet"] for r in legacy]
     assert headed[0]["snippet"].endswith("After the schedule.\n")
     assert headed[1]["snippet"] == "Pier closed.\n"
 
@@ -336,12 +336,12 @@ def test_protected_section_keeps_nested_text_and_the_next_record(fixtures):
 @pytest.mark.parametrize("text, problem", [
     pytest.param(text, problem, marks=pytest.mark.reads("design-script-test-coverage.md", text))
     for text, problem in [
-        ("fixture-file-holding-text-beside-its-fixture", (10, "text that is no part of a fixture: A line written beside the fixtures.")),
-        ("fixture-file-whose-fixture-lacks-its-holds", (2, "the fixture quay-line lacks its Holds, what the snippet holds")),
-        ("fixture-file-whose-fixture-lacks-its-snippet", (2, "the fixture quay-line lacks its Snippet")),
-        ("fixture-file-whose-block-names-no-language", (6, "the fenced block of the fixture quay-line names no language")),
-        ("fixture-file-whose-key-is-not-hyphened-words", (2, "the fixture's key, Quay Line, is not lower-case words joined by hyphens")),
-        ("fixture-file-not-opening-with-its-records", (1, "the file does not open with **Records:**, so it holds no fixture in its form")),
+        ("fixture-file-holding-text-beside-its-fixture", (12, "text that is no part of a fixture: A line written beside the fixtures.")),
+        ("fixture-file-whose-fixture-lacks-its-holds", (5, "the fixture quay-line lacks its Holds, what the snippet holds")),
+        ("fixture-file-whose-fixture-lacks-its-snippet", (6, "the fixture quay-line lacks its Snippet")),
+        ("fixture-file-whose-block-names-no-language", (8, "the fenced block of the fixture quay-line names no language")),
+        ("fixture-file-whose-key-is-not-hyphened-words", (4, "the fixture's key, Quay Line, is not lower-case words joined by hyphens")),
+        ("fixture-file-not-opening-with-its-records", (1, "expected ## Test Fixtures at the start of the file")),
     ]
 ])
 def test_fixture_file_out_of_its_form_is_reported_on_its_line(fixtures, text, problem):

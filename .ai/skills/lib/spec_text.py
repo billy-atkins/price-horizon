@@ -931,16 +931,14 @@ def fixtures_of(text):
     found, problems, n = [], [], 0
     while n < len(lines) and not lines[n].strip():
         n += 1
-    headed = n < len(lines) and lines[n] == "## Test Fixtures"
-    if headed:
-        heading = n
+    if n == len(lines) or lines[n] != "## Test Fixtures":
+        return [], [(n + 1 if n < len(lines) else 1, "expected ## Test Fixtures at the start of the file")]
+    heading = n
+    n += 1
+    while n < len(lines) and not lines[n].strip():
         n += 1
-        while n < len(lines) and not lines[n].strip():
-            n += 1
-        if n == len(lines) or lines[n] != FIXTURE_RECORDS:
-            return [], [(n + 1 if n < len(lines) else heading + 1, "expected **Records:** after ## Test Fixtures")]
-    if n == len(lines) or lines[n].rstrip() != FIXTURE_RECORDS:
-        return found, [(n + 1 if n < len(lines) else 1, "the file does not open with %s, so it holds no fixture in its form" % FIXTURE_RECORDS)]
+    if n == len(lines) or lines[n] != FIXTURE_RECORDS:
+        return [], [(n + 1 if n < len(lines) else heading + 1, "expected **Records:** after ## Test Fixtures")]
     n += 1
     opening = re.compile(r"  - \*\*%s:\*\* (.+?) \\$" % FIXTURE_FIELDS[0])
     while n < len(lines):
@@ -965,55 +963,48 @@ def fixtures_of(text):
         fence = re.match(r" {%d}(`{3,}|~{3,})(\S*)\s*$" % FIXTURE_INDENT, lines[m]) if m < len(lines) else None
         if not holds or not named or not fence:
             fault = n + 1 if not holds else n + 2 if not named else m
-            location = min(fault + 1, len(lines)) if headed else at
+            location = min(fault + 1, len(lines))
             problems.append((location, "the fixture %s lacks %s" % (key, "its Holds, what the snippet holds" if not holds else
                                                              "its Snippet" if not named else "a fenced block holding its snippet")))
             n += 1
             continue
         if not fence.group(2):
             problems.append((m + 1, "the fenced block of the fixture %s names no language" % key))
-        if headed:
-            # Import here because the record reader uses this module's section reader.
-            import record_types
-            errors = []
-            # A sibling cannot be part of the payload. Bound the search for a close at its key.
-            limit = next((i for i in range(m + 1, len(lines)) if opening.fullmatch(lines[i])), len(lines))
-            item, following = record_types.read_item(lines, n, limit, errors)
-            fields = item["fields"] or []
-            blocks = fields[2]["blocks"] or [] if len(fields) >= 3 else []
-            if not blocks or blocks[0]["line"] != m:
-                problems.append((m + 1, "expected a snippet block for %s" % key))
-                n += 1
-                continue
-            block = blocks[0]
-            if not block["closed"]:
-                problems.append((m + 1, "the fenced block of the fixture %s is never closed" % key))
-                n = limit
-                continue
-            end = block["lines"][-1]
-            if not lines[end].startswith(" " * FIXTURE_INDENT + fence.group(1)):
-                problems.append((end + 1, "the fixture %s needs a longer outer fence around its snippet" % key))
-                break
-            after = next((i for i in range(end + 1, len(lines)) if lines[i].strip()), None)
-            if after is not None and lines[after].startswith(" " * FIXTURE_INDENT):
-                problems.append((end + 1, "the fixture %s needs a longer outer fence around its snippet" % key))
-                break
-            if errors or len(blocks) != 1 or [f["key"] for f in fields] != list(FIXTURE_FIELDS):
-                line = errors[0][1] + 1 if errors else at
-                problems.append((line, "expected one complete fixture record for %s" % key))
-                n = end + 1
-                continue
-            extra = next((i for i in range(end + 1, following) if lines[i].strip()), None)
-            if extra is not None:
-                problems.append((extra + 1, "text after the snippet of %s" % key))
-                n = following
-                continue
-        else:
-            closing = re.compile(r" {%d}%s{%d,}\s*$" % (FIXTURE_INDENT, re.escape(fence.group(1)[0]), len(fence.group(1))))
-            end = next((e for e in range(m + 1, len(lines)) if closing.match(lines[e])), None)
-            if end is None:
-                problems.append((m + 1, "the fenced block of the fixture %s is never closed" % key))
-                break
+        # Import here because the record reader uses this module's section reader.
+        import record_types
+        errors = []
+        # A sibling cannot be part of the payload. Bound the search for a close at its key.
+        limit = next((i for i in range(m + 1, len(lines)) if opening.fullmatch(lines[i])), len(lines))
+        item, following = record_types.read_item(lines, n, limit, errors)
+        fields = item["fields"] or []
+        blocks = fields[2]["blocks"] or [] if len(fields) >= 3 else []
+        if not blocks or blocks[0]["line"] != m:
+            problems.append((m + 1, "expected a snippet block for %s" % key))
+            n += 1
+            continue
+        block = blocks[0]
+        if not block["closed"]:
+            problems.append((m + 1, "the fenced block of the fixture %s is never closed" % key))
+            n = limit
+            continue
+        end = block["lines"][-1]
+        if not lines[end].startswith(" " * FIXTURE_INDENT + fence.group(1)):
+            problems.append((end + 1, "the fixture %s needs a longer outer fence around its snippet" % key))
+            break
+        after = next((i for i in range(end + 1, len(lines)) if lines[i].strip()), None)
+        if after is not None and lines[after].startswith(" " * FIXTURE_INDENT):
+            problems.append((end + 1, "the fixture %s needs a longer outer fence around its snippet" % key))
+            break
+        if errors or len(blocks) != 1 or [f["key"] for f in fields] != list(FIXTURE_FIELDS):
+            line = errors[0][1] + 1 if errors else at
+            problems.append((line, "expected one complete fixture record for %s" % key))
+            n = end + 1
+            continue
+        extra = next((i for i in range(end + 1, following) if lines[i].strip()), None)
+        if extra is not None:
+            problems.append((extra + 1, "text after the snippet of %s" % key))
+            n = following
+            continue
         body = lines[m + 1:end]
         shallow = [m + 2 + i for i, l in enumerate(body) if l.strip() and not l.startswith(" " * FIXTURE_INDENT)]
         if shallow:
@@ -1021,7 +1012,7 @@ def fixtures_of(text):
         found.append({"key": key, "holds": holds.group(1).strip(), "language": fence.group(2), "line": at,
                       "body_lines": (m + 1, end), "snippet": "".join(l[FIXTURE_INDENT:] + "\n" for l in body)})
         n = end + 1
-    if headed and not found and not problems:
+    if not found and not problems:
         problems.append((heading + 1, "the Test Fixtures section has no records"))
     return found, problems
 

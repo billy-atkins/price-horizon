@@ -2,10 +2,12 @@
 
 **Records:**
   - **Fixture:** fixture-file-holding-text-beside-its-fixture \
-    **Holds:** a fixture file holding one fixture, quay-line, whose snippet is one Markdown sentence naming the north quay, and after it, on its tenth line, a line of prose that is no part of a fixture \
+    **Holds:** a fixture file holding one fixture, quay-line, whose snippet is one Markdown sentence naming the north quay, and after it, on its twelfth line, a line of prose that is no part of a fixture \
     **Snippet:**
 
       ````markdown
+      ## Test Fixtures
+
       **Records:**
         - **Fixture:** quay-line \
           **Holds:** one sentence naming the quay the ferry leaves from \
@@ -19,10 +21,12 @@
       ````
 
   - **Fixture:** fixture-file-whose-fixture-lacks-its-holds \
-    **Holds:** a fixture file of one fixture, quay-line, opened on its second line, holding a Snippet and no Holds \
+    **Holds:** a fixture file of one fixture, quay-line, opened on its fourth line, holding a Snippet and no Holds \
     **Snippet:**
 
       ````markdown
+      ## Test Fixtures
+
       **Records:**
         - **Fixture:** quay-line \
           **Snippet:**
@@ -33,20 +37,25 @@
       ````
 
   - **Fixture:** fixture-file-whose-fixture-lacks-its-snippet \
-    **Holds:** a fixture file of one fixture, quay-line, opened on its second line, holding a Holds and no Snippet \
+    **Holds:** a fixture file of one fixture, quay-line, opened on its fourth line, holding a Holds and no Snippet \
     **Snippet:**
 
       ```markdown
+      ## Test Fixtures
+
       **Records:**
         - **Fixture:** quay-line \
           **Holds:** one sentence naming the quay the ferry leaves from \
+          **Example:** a sentence
       ```
 
   - **Fixture:** fixture-file-whose-block-names-no-language \
-    **Holds:** a fixture file of one fixture, quay-line, whose snippet's fenced block, opening on the file's sixth line, names no language \
+    **Holds:** a fixture file of one fixture, quay-line, whose snippet's fenced block, opening on the file's eighth line, names no language \
     **Snippet:**
 
       ````markdown
+      ## Test Fixtures
+
       **Records:**
         - **Fixture:** quay-line \
           **Holds:** one sentence naming the quay the ferry leaves from \
@@ -62,6 +71,8 @@
     **Snippet:**
 
       ````markdown
+      ## Test Fixtures
+
       **Records:**
         - **Fixture:** Quay Line \
           **Holds:** one sentence naming the quay the ferry leaves from \
@@ -94,6 +105,8 @@
     **Snippet:**
 
       ````markdown
+      ## Test Fixtures
+
       **Records:**
         - **Fixture:** quay-line \
           **Holds:** one sentence naming the quay the ferry leaves from \
