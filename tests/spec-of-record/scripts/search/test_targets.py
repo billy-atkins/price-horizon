@@ -317,6 +317,26 @@ def test_a_citation_of_a_fixture_file_s_section_names_no_place_among_the_operati
     assert not r.places and r.names_nothing == [search.NO_PLACE]
 
 
+@pytest.mark.action("--show-lines")
+@READS_HERON[0]
+@pytest.mark.parametrize("key, selector, expected", [
+    pytest.param(key, selector, expected, marks=[pytest.mark.reads("design-script-fixture-sections.md", key),
+                                                pytest.mark.passes if expected else pytest.mark.reports])
+    for key, selector, expected in [
+        ("quay-example", "quay-page", [(4, 19)]),
+        ("quay-example", "quay-line", []),
+        ("headed-quay-and-prose", "quay-line", []),
+        ("repeated-fixture-heading", "quay-line", []),
+    ]
+])
+def test_only_complete_fixture_files_resolve_their_outer_keys(fixtures, opened, work, key, selector, expected):
+    root = project(work / "project", fixtures, {**HERON, key: FIXTURE})
+    engine = opened(root, scratch=work / "index", target=search.CURRENT_FIXTURE)
+    result = engine.lines(FIXTURE + " § Test Fixtures [Fixture: " + selector + "]")
+    assert [(place.first, place.last) for place in result.places] == expected
+    assert result.names_nothing == ([] if expected else [search.NO_PLACE])
+
+
 @READS_HERON[0]
 @REEDS
 def test_a_search_of_the_operative_files_reads_no_fixture_file_added(fixtures, opened, work):

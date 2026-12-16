@@ -1,3 +1,5 @@
+## Test Fixtures
+
 **Records:**
   - **Fixture:** measure-a-search-by-meaning \
     **Holds:** a Python program taking the folder of the search's code, a project's root, a scratch folder, a JSON file of texts by path and a number of copies; it writes that many copies of the texts under the root, each copy's files under a folder of its own and each file followed by a sentence naming its copy and its path, searches them by meaning once, and prints the vectors the index then holds and the most memory the process held, in GB, as the system counts it \

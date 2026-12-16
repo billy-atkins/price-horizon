@@ -75,7 +75,7 @@ SCRATCH = ".ai/tmp/" + SKILL
 OLD_RESULTS = "results"  # the folder of the scratch space an earlier version wrote its results to, cleared as stale
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 DIMENSIONS = 384
-SCHEMA = "14"
+SCHEMA = "15"
 RANKED = 20       # the places a search by meaning gives where its caller asks for no part of its ranking
 CANDIDATES = 50   # the first tier of candidate passages from each ranking
 EMBED_RUN = 256   # the texts given the model in one run, their vectors written before the next
@@ -649,6 +649,9 @@ def find_part(rows, key, parts=None):
     pairs = [tuple(squeeze(x) for x in p.split(":", 1)) for p in key.split("; ") if ":" in p]
     if not pairs:
         return None
+    if rows and rows[0][1] == "## Test Fixtures":
+        span = spec_text.fixture_spans("\n".join(text for _, text in rows)).get(key)
+        return tuple(rows[i - 1][0] for i in span) if span else None
     items, tabled = parts or section_parts(rows)
     table = None
     if "." in pairs[0][0]:
@@ -681,6 +684,9 @@ def markdown_parts(texts, fenced, headings):
     names another: a key two parts of a section share names the first alone. Where two headings share a path, a
     citation of the path names what both hold together, so the parts under each are listed, and a key both hold names
     the first."""
+    if any(h[0] == "Test Fixtures" for h in headings):
+        return [("Test Fixtures", key, first, last)
+                for key, (first, last) in spec_text.fixture_spans("\n".join(texts)).items()]
     out, listed = [], set()
     for lineage, occurrence, _, start, own_end, subtree_end in headings:
         if not lineage:
@@ -2865,6 +2871,11 @@ class Search:
     def _part(self, path, head, key):
         """-> (first line, last line) of the keyed part a citation names within a section: a record, by its
         identifying fields, or a table's row, by the columns its key names."""
+        if head[0] == "Test Fixtures":
+            # Consult the complete file's index. A section slice would hide a second heading.
+            return self.db.execute("""
+                select p.line_start, p.line_end from parts p join files f on f.sha=p.sha
+                where f.path=? and p.lineage=? and p.key=?""", (path, head[0], key)).fetchone()
         return find_part(self._rows(path, head[3], head[5]), key)
 
     # -- where a term is used

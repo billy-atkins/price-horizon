@@ -12,7 +12,7 @@ from pathlib import PurePosixPath
 import constructs
 import layout
 import reading
-from spec_text import APPLICATION_SPECS, CORE_CANON, RECORD_SELECTOR, resolve, scope_folder, sections, strip_fences
+from spec_text import APPLICATION_SPECS, CORE_CANON, RECORD_SELECTOR, fixture_spans, resolve, scope_folder, sections, strip_fences
 
 CITATION = constructs.CITATION  # the form written once, in the construct module
 
@@ -215,7 +215,7 @@ def _fence(line):
 def _read_fenced(lines, k, end, consumed):
     """A fenced block of a field's value, opening with its fence at line k and closing
     at the first line after it that is a fence of the same character at least as long, or at `end` ->
-    ({"line", "lines", "info", "text"}, the line after it): its 0-based lines, its fences among them, the info string's
+    ({"line", "lines", "closed", "info", "text"}, the line after it): its 0-based lines, its fences among them, the info string's
     first word, and the lines between its fences dedented by the opening fence's indentation, the block read as the
     one reading reads one."""
     at = _indent(lines[k])
@@ -223,7 +223,7 @@ def _read_fenced(lines, k, end, consumed):
     close = min(k + block.closes - 1, end - 1)
     if consumed is not None:
         consumed.update(range(k, close + 1))
-    return {"line": k, "lines": list(range(k, close + 1)), "info": block.word, "text": block.content}, close + 1
+    return {"line": k, "lines": list(range(k, close + 1)), "closed": block.closed, "info": block.word, "text": block.content}, close + 1
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
@@ -894,6 +894,10 @@ def record_citation(sel, path, target, text_of, r, line, found):
     rule = "sourcing-and-citation/writing-a-citation.md § Writing a Citation"
     cited_value_findings(sel, r, line, found)
     title = target.split(" § ")[-1]
+    if target == "Test Fixtures":
+        if sel not in fixture_spans(text_of[path]):
+            found.append((rule, r, line, f"a record citation matches 0 records: § {target} [{sel}]"))
+        return
     spec = type_of(title, path)
     if not spec:
         part_citation(sel, path, target, text_of, r, line, found)

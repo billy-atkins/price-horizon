@@ -62,6 +62,20 @@ A flag setting how an action runs, rather than choosing one, is named for what i
 
 **Record what actually went wrong.** A skill earns its length by naming the failures that motivated it: the trap that only shows up at the wrong moment, and the fix that is not obvious from the symptom. Anything a reader can derive from the underlying tool's own documentation does not need to be in the skill.
 
+### Test Fixture
+
+A Test Fixture follows the [`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form). Each consumer specifies where its records stand and how a test takes them.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+**Plural Name:** Test Fixtures \
+**Reference Key:** Fixture
+
+| Field | Unique | Required | Default Value | Values | Holds |
+|---|---|---|---|---|---|
+| Fixture | yes | yes | | text | its key, by which a test takes it |
+| Holds | no | yes | | text | what the snippet holds, as plain fact, calling it neither right nor wrong and naming no test |
+| Snippet | no | yes | | text | what the tests read, Markdown or code or data of another language, in a fenced block naming its language, and only what the tests reading it need |
+
 ### Script Tests
 
 A script's tests ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) hold what the script does, so a change that breaks it is found by a run and not by the next design to use it. A script is its code together with each file of the canon it reads a form from as it runs, so a change to a form alone changes the script.
@@ -135,19 +149,9 @@ Each collected case earns credit for the action and rule it exercises. Cases sha
 
 #### Fixture
 
-A fixture ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) stands in a fixture file as an entry of this type, a record type ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)):
+Script tests store each fixture in a record of the [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture`](/specs/methodology/skills/authoring-a-skill.md#test-fixture) form.
 
-**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
-**Plural Name:** Fixtures \
-**Reference Key:** Fixture
-
-| Field | Unique | Required | Default Value | Values | Holds |
-|---|---|---|---|---|---|
-| Fixture | yes | yes | | text | its key, by which a test takes it |
-| Holds | no | yes | | text | what the snippet holds, as plain fact, calling it neither right nor wrong and naming no test |
-| Snippet | no | yes | | text | what the tests read, Markdown or code or data of another language, in a fenced block naming its language, and only what the tests reading it need |
-
-**The fixture files stand in one folder.** They stand under [`tests/spec-of-record/fixtures/`](/tests/spec-of-record/fixtures) and nowhere else. Each file there is a Markdown file of fixtures or the folder's index. A file of fixtures holds a `**Records:**` list of fixtures and no other text. A fixture's key is lower-case words joined by hyphens, and no two fixtures of one file share a key. Its Snippet's fenced block stands in from the fixture's fields as a record's block does, and a test is handed the block's text with that indent taken off.
+**The fixture files stand in one folder.** They stand under [`tests/spec-of-record/fixtures/`](/tests/spec-of-record/fixtures) and nowhere else. Each file there is a Markdown file of fixtures or the folder's index. A file of fixtures holds one `## Test Fixtures` section containing one `**Records:**` list and no other text. The opening heading and the list label each stand alone on their lines. Report a missing or incorrect heading on the first nonblank line (line one for an empty file) and an extra heading where it appears. In a section, a snippet containing a closing fence of its own needs an outer fence long enough to enclose it. An error anywhere in a fixture file prevents lookup and editing. Report the offending line. For a missing delimiter, report the unmatched opening line. A keyed edit must leave the complete file valid after all changes in its step. A fixture's key is lower-case words joined by hyphens, and no two fixtures of one file share a key. Its Snippet's fenced block stands in from the fixture's fields as a record's block does, and a test is handed the block's text with that indent taken off.
 
 **A fixture is governed by the tests it serves.** A scenario governs the test that carries it out the same way ([`specs/methodology/acceptance-scenarios.md`](/specs/methodology/acceptance-scenarios.md)). Its Holds says what the snippet holds and calls it neither right nor wrong. The test says how it uses the fixture and what it expects of it, so one fixture may serve one test as text a check passes and another as text a check reports. A snippet states nothing: no reader holds it to be true, and it may break a rule of the canon for a spec on purpose. A fixture holds only what the tests reading it need. No fixture is written into a test's code, and a variant a test needs is a fixture of its own ([`§ Authoring a Skill § Script Tests § A Script Test's Shape`](#a-script-tests-shape)).
 
@@ -340,7 +344,7 @@ Each scoped check lists its associated case identities, including an empty list 
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-tests`
 
   - **Name:** fixture-file-holds-fixtures-in-their-form \
-    **Tests:** each file standing in the tests' fixtures folder is the folder's index or a Markdown file holding fixtures and no other text, and each fixture holds its key, what it holds and its snippet in a fenced block naming its language, as the Fixture record type has a fixture \
+    **Tests:** each file standing in the tests' fixtures folder is the folder's index or a Markdown file holding one records list under exactly one opening `## Test Fixtures` heading with no other text, a missing, wrong or repeated heading and a premature closing fence are reported on the offending line, and each fixture holds its key, what it holds and its snippet in a fenced block naming its language, as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture`](/specs/methodology/skills/authoring-a-skill.md#test-fixture) and [`§ Authoring a Skill § Script Tests § Fixture`](#fixture) require \
     **Reads:**
       - `fixture-files`
 

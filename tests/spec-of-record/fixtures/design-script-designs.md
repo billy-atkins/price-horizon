@@ -1,3 +1,5 @@
+## Test Fixtures
+
 **Records:**
   - **Fixture:** design-retargeting-a-proving-check \
     **Holds:** a replacement proving check and code annotations citing the old and new keys \
@@ -243,6 +245,257 @@
 
                 ```markdown
                 | East | A | 4 |
+                ```
+
+            - **Place:** `docs/guide.md § Crossing` \
+              **Snippet:**
+
+                ```markdown
+                ## Crossing
+
+                The crossing uses `§ Routes [Routes.Island: East; Routes.Zone: A]`.
+                ```
+
+          **Objectives:**
+            - **Name:** current-information-published \
+              **Goals:**
+                - current-crossing-information
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The crossing cites the east route.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** route-table-broken-reference \
+    **Holds:** a structural change adding required service information and replacing a west route, leaving a stale crossing reference \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The crossing still points to the west route." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The crossing still points to the west route.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** current-crossing-information \
+          **Description:** The crossing cites the east route.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - current-crossing-information
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read `docs/guide.md § Routes`.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § Routes` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** update-the-published-guide \
+          **Goals:**
+            - current-crossing-information
+
+          **Description:** The crossing cites the east route.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - current-crossing-information
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** crossing-information-updated \
+          **What:** `docs/guide.md § Routes`, `docs/guide.md § Crossing` \
+          **Why:** The crossing still points to the west route. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `docs/guide.md § Routes` \
+              **Snippet:**
+
+                ```markdown
+                ## Routes
+
+                **Table Name:** Routes \
+                **Reference Key:** Island, Zone \
+                **Required:** Price, Service
+
+                | Island | Zone | Price | Service |
+                |---|---|---|---|
+                | `West Pier` | A | 9 | daily |
+                | `West  Pier` | B | 3 | daily |
+                | East | A | 4 | daily |
+                ```
+
+          **Objectives:**
+            - **Name:** current-information-published \
+              **Goals:**
+                - current-crossing-information
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The crossing cites the east route.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ````
+
+  - **Fixture:** route-table-repaired-reference \
+    **Holds:** a structural change adding required service information and replacing a west route, repairing the crossing reference in the same step \
+    **Snippet:**
+
+      ````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The crossing still points to the west route." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The crossing still points to the west route.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** current-crossing-information \
+          **Description:** The crossing cites the east route.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - current-crossing-information
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read `docs/guide.md § Routes`.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § Routes` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** update-the-published-guide \
+          **Goals:**
+            - current-crossing-information
+
+          **Description:** The crossing cites the east route.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - current-crossing-information
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** crossing-information-updated \
+          **What:** `docs/guide.md § Routes`, `docs/guide.md § Crossing` \
+          **Why:** The crossing still points to the west route. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `docs/guide.md § Routes` \
+              **Snippet:**
+
+                ```markdown
+                ## Routes
+
+                **Table Name:** Routes \
+                **Reference Key:** Island, Zone \
+                **Required:** Price, Service
+
+                | Island | Zone | Price | Service |
+                |---|---|---|---|
+                | `West Pier` | A | 9 | daily |
+                | `West  Pier` | B | 3 | daily |
+                | East | A | 4 | daily |
                 ```
 
             - **Place:** `docs/guide.md § Crossing` \
@@ -3699,7 +3952,7 @@
     **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its goals and frame as the design of the ferry's times holds them, and two steps: one whose Draft drafts the Constraint's definition whole, its Place `specs/methodology/modeling-constructs.md § Constructs § Constraint`, a table of fields adding a field Keeper and a Column | Holds table adding a column `Keeper`; and one whose Drafts create the guide's sections Crossing Rules, holding a Constraint whose Keeper field and Keeper column follow that Draft, and Facts \
     **Snippet:**
 
-      ```markdown
+      ````markdown
       # Design Document
 
       **Name:** ferry-times-in-the-guide \
@@ -3875,13 +4128,13 @@
       ## Out of Scope
 
       Nothing the research found is left out.
-      ```
+      ````
 
   - **Fixture:** ferry-design-drafting-a-constraints-keeper-using-a-warden \
     **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as ferry-design-drafting-a-constraints-keeper holds it, but its second step's Constraint giving a field Warden and a column Warden, which neither its first step's Draft nor the specs give \
     **Snippet:**
 
-      ```markdown
+      ````markdown
       # Design Document
 
       **Name:** ferry-times-in-the-guide \
@@ -4057,13 +4310,13 @@
       ## Out of Scope
 
       Nothing the research found is left out.
-      ```
+      ````
 
   - **Fixture:** ferry-design-drafting-the-tides \
     **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/guide.md` and `docs/tides/`, its goals and frame as the design of the ferry's times holds them, and two steps: one whose Drafts create a section Crossing Times beneath The Ferry in the guide and the file `docs/tides/tables.md`, its section Tide Tables, and one whose Draft creates a section Planning a Crossing beneath The Ferry citing `docs/guide.md § The Ferry § Crossing Times` and `docs/tides/tables.md § Tide Tables`, a file the project does not hold \
     **Snippet:**
 
-      ```markdown
+      ````markdown
       # Design Document
 
       **Name:** ferry-times-in-the-guide \
@@ -4205,13 +4458,13 @@
       ## Out of Scope
 
       Nothing the research found is left out.
-      ```
+      ````
 
   - **Fixture:** ferry-design-drafting-the-tides-citing-low-water \
     **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as ferry-design-drafting-the-tides holds it, but its second step's Draft also citing `docs/tides/tables.md § Low Water`, a heading no Draft creates \
     **Snippet:**
 
-      ```markdown
+      ````markdown
       # Design Document
 
       **Name:** ferry-times-in-the-guide \
@@ -4353,7 +4606,7 @@
       ## Out of Scope
 
       Nothing the research found is left out.
-      ```
+      ````
 
   - **Fixture:** design-drafting-a-fixture-catalog-quote \
     **Holds:** a step drafting a synthetic harbor notice and its catalog row, which quotes the sample and cites an independent operative rule \
@@ -4376,6 +4629,8 @@
               **Snippet:**
 
                 ````markdown
+                ## Test Fixtures
+
                 **Records:**
                   - **Fixture:** harbor-input \
                     **Holds:** a synthetic harbor notice \
@@ -4405,7 +4660,7 @@
       `````
 
   - **Fixture:** design-drafting-a-catalog-with-a-malformed-sibling \
-    **Holds:** a valid quoted notice sharing a fixture file with a record lacking its Snippet \
+    **Holds:** a quoted notice sharing a fixture file with a record lacking its Snippet \
     **Snippet:**
 
       `````markdown
@@ -4425,6 +4680,8 @@
               **Snippet:**
 
                 ````markdown
+                ## Test Fixtures
+
                 **Records:**
                   - **Fixture:** harbor-input \
                     **Holds:** a synthetic harbor notice \
@@ -4478,6 +4735,8 @@
               **Snippet:**
 
                 ````markdown
+                ## Test Fixtures
+
                 **Records:**
                   - **Fixture:** harbor-input \
                     **Holds:** a synthetic harbor notice \
@@ -4531,6 +4790,8 @@
               **Snippet:**
 
                 ````markdown
+                ## Test Fixtures
+
                 **Records:**
                   - **Fixture:** island-stops \
                     **Holds:** a guide to a harbor \
@@ -4572,6 +4833,8 @@
               **Snippet:**
 
                 ````markdown
+                ## Test Fixtures
+
                 **Records:**
                   - **Fixture:** island-stops \
                     **Holds:** a guide citing `docs/guide.md § Invented Harbor` \
@@ -4622,6 +4885,8 @@
               **Snippet:**
 
                 ````markdown
+                ## Test Fixtures
+
                 **Records:**
                   - **Fixture:** island-stops \
                     **Holds:** a guide to a harbor \
@@ -4663,6 +4928,8 @@
               **Snippet:**
 
                 ````markdown
+                ## Test Fixtures
+
                 **Records:**
                   - **Fixture:** island-stops \
                     **Holds:** a guide to a harbor \
@@ -4703,6 +4970,8 @@
               **Snippet:**
 
                 ````markdown
+                ## Test Fixtures
+
                 **Records:**
                   - **Fixture:** island-stops \
                     **Holds:** a guide citing `docs/guide.md § Invented Harbor` \
@@ -4744,6 +5013,8 @@
               **Snippet:**
 
                 ````markdown
+                ## Test Fixtures
+
                 **Records:**
                   - **Fixture:** island-stops \
                     **Holds:** a guide to a harbor \
@@ -4794,6 +5065,8 @@
               **Snippet:**
 
                 ````markdown
+                ## Test Fixtures
+
                 **Records:**
                   - **Fixture:** island-stops \
                     **Holds:** a guide to a harbor \
@@ -5345,7 +5618,7 @@
     **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step's Draft holding the guide's section The Ferry with a Decision Table written Unique, an outcome cell of its winter row opening with a citation's link \
     **Snippet:**
 
-      ```markdown
+      ````markdown
       # Design Document
 
       **Name:** ferry-times-in-the-guide \
@@ -5460,13 +5733,13 @@
       ## Out of Scope
 
       Nothing the research found is left out.
-      ```
+      ````
 
   - **Fixture:** ferry-design-drafting-crossings-collected-with-a-why \
     **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step's Draft holding the guide's section The Ferry with a Collect Decision Table of the crossings by season and day, stating its Why \
     **Snippet:**
 
-      ```markdown
+      ````markdown
       # Design Document
 
       **Name:** ferry-times-in-the-guide \
@@ -5589,13 +5862,13 @@
       ## Out of Scope
 
       Nothing the research found is left out.
-      ```
+      ````
 
   - **Fixture:** ferry-design-drafting-crossings-collected-without-a-why \
     **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step's Draft holding the guide's section The Ferry with a Collect Decision Table of the crossings by season and day, stating no Why \
     **Snippet:**
 
-      ```markdown
+      ````markdown
       # Design Document
 
       **Name:** ferry-times-in-the-guide \
@@ -5716,10 +5989,10 @@
       ## Out of Scope
 
       Nothing the research found is left out.
-      ```
+      ````
 
   - **Fixture:** ferry-design-drafting-the-fares \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/fares.md`, its goals as the design of the ferry's times holds them and its Assessed Areas the sections of `docs/fares.md` its steps change, and two steps: one whose three Drafts hold the sections Fare Stamp, Fares and Facts whole, the Fare Stamp Algorithm's Runs When citing `docs/crossing.md § Ferry Crossing`, the Fares Decision Table with its Name column and a child's fare of 1, and the Facts section with the record fare floor added; and one, depending on the first, whose Draft creates the section Fare Floor beneath Fares, a Constraint that fare is at least fare floor, declaring neither fact \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/fares.md`, its goals as the design of the ferry's times holds them and its Assessed Areas the sections of `docs/fares.md` its steps change, and two steps: one whose Drafts hold Fare Stamp and Fares whole and add one fact, the Fare Stamp Algorithm's Runs When citing `docs/crossing.md § Ferry Crossing`, the Fares Decision Table with its Name column and a child's fare of 1, and the added fare floor record; and one, depending on the first, whose Draft creates the section Fare Floor beneath Fares, a Constraint that fare is at least fare floor, declaring neither fact \
     **Snippet:**
 
       ````markdown
@@ -5843,27 +6116,11 @@
                 | Child Fare | "child" | 1 |
                 ```
 
-            - **Place:** `docs/fares.md § Facts` \
+            - **Place:** `docs/fares.md § Facts [Name: fare floor]` \
+              **Operation:** add \
               **Snippet:**
 
                 ```markdown
-                ## Facts
-
-                **Records:**
-                  - **Name:** sold at \
-                    **Type:** date and time \
-                    **May Be Absent:** Yes \
-                    **Means:** when the crossing's fares were taken
-
-                  - **Name:** age band \
-                    **Type:** string \
-                    **Values:** "adult", "child" \
-                    **Means:** whether the passenger crosses as an adult or a child
-
-                  - **Name:** fare \
-                    **Type:** number \
-                    **Means:** what the passenger pays to cross
-
                   - **Name:** fare floor \
                     **Type:** number \
                     **Means:** the least any passenger pays to cross
@@ -7943,7 +8200,7 @@
       ````
 
   - **Fixture:** ferry-design-drafting-the-facts-leaving-out-a-fact-the-fares-name \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its frame as the design drafting the fares holds it, its first step drafting Fares, its Decision Table testing age against majority, and Facts declaring age and majority, and its second drafting Facts holding part of what it held, majority left out, and Fares, its opening reworded and its table testing against majority still \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its frame as the design drafting the fares holds it, its first step drafting Fares, its Decision Table testing age against majority, and replacing age band with age and adding majority, and its second removing majority, and Fares, its opening reworded and its table testing against majority still \
     **Snippet:**
 
       ````markdown
@@ -8046,29 +8303,27 @@
                 | Child Fare | < majority | 2 |
                 ```
 
-            - **Place:** `docs/fares.md § Facts` \
+            - **Place:** `docs/fares.md § Facts [Name: age band]` \
+              **Operation:** remove
+
+            - **Place:** `docs/fares.md § Facts [Name: age]` \
+              **Operation:** add \
               **Snippet:**
 
                 ```markdown
-                ## Facts
-
-                **Records:**
-                  - **Name:** sold at \
-                    **Type:** date and time \
-                    **May Be Absent:** Yes \
-                    **Means:** when the crossing's fares were taken
-
                   - **Name:** age \
                     **Type:** number \
                     **Means:** the passenger's age in years
+                ```
 
+            - **Place:** `docs/fares.md § Facts [Name: majority]` \
+              **Operation:** add \
+              **Snippet:**
+
+                ```markdown
                   - **Name:** majority \
                     **Type:** number \
                     **Means:** the age from which a passenger pays the adult fare
-
-                  - **Name:** fare \
-                    **Type:** number \
-                    **Means:** what the passenger pays to cross
                 ```
 
           **Objectives:**
@@ -8106,26 +8361,8 @@
                 | Child Fare | < majority | 2 |
                 ```
 
-            - **Place:** `docs/fares.md § Facts` \
-              **Snippet:**
-
-                ```markdown
-                ## Facts
-
-                **Records:**
-                  - **Name:** sold at \
-                    **Type:** date and time \
-                    **May Be Absent:** Yes \
-                    **Means:** when the crossing's fares were taken
-
-                  - **Name:** age \
-                    **Type:** number \
-                    **Means:** the passenger's age in years
-
-                  - **Name:** fare \
-                    **Type:** number \
-                    **Means:** what the passenger pays to cross
-                ```
+            - **Place:** `docs/fares.md § Facts [Name: majority]` \
+              **Operation:** remove
 
           **Objectives:**
             - **Name:** facts-trimmed-done \
@@ -8635,3 +8872,186 @@
 
       Nothing the research found is left out.
       ````
+
+  - **Fixture:** two-piers \
+    **Holds:** two named piers with an example citation \
+    **Snippet:**
+
+      ``````markdown
+      ## Test Fixtures
+
+      **Records:**
+        - **Fixture:** old-pier \
+          **Holds:** old schedule \
+          **Snippet:**
+
+            ```markdown
+            See `tests/spec-of-record/fixtures/piers.md § Test Fixtures [Fixture: old-pier]`.
+            ```
+
+        - **Fixture:** new-pier \
+          **Holds:** new schedule \
+          **Snippet:**
+
+            ```markdown
+            See `tests/spec-of-record/fixtures/piers.md § Test Fixtures [Fixture: old-pier]`.
+            ```
+      ``````
+
+  - **Fixture:** crossing-uses-old-pier \
+    **Holds:** a description and a sample referring to the old pier \
+    **Snippet:**
+
+      ``````markdown
+      ## Test Fixtures
+
+      **Records:**
+        - **Fixture:** crossing \
+          **Holds:** a connection to `tests/spec-of-record/fixtures/piers.md § Test Fixtures [Fixture: old-pier]` \
+          **Snippet:**
+
+            ```markdown
+            See `tests/spec-of-record/fixtures/piers.md § Test Fixtures [Fixture: old-pier]`.
+            ```
+      ``````
+
+  - **Fixture:** pier-wrong-title \
+    **Holds:** a new file opening with a Piers title \
+    **Snippet:**
+
+      ``````markdown
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** update-piers \
+          **What:** `tests/spec-of-record/fixtures/piers.md`; `tests/spec-of-record/fixtures/added.md`; `tests/spec-of-record/fixtures/crossings.md` \
+          **Why:** The old pier is closed. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `tests/spec-of-record/fixtures/added.md` \
+              **Snippet:**
+
+                ````markdown
+                # Piers
+
+                **Records:**
+                  - **Fixture:** pier \
+                    **Holds:** a pier \
+                    **Snippet:**
+
+                      ```markdown
+                      See `tests/spec-of-record/fixtures/piers.md § Test Fixtures [Fixture: old-pier]`.
+                      ```
+                ````
+      ``````
+
+  - **Fixture:** pier-repeated-title \
+    **Holds:** a repeated heading in a file replacement \
+    **Snippet:**
+
+      ``````markdown
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** update-piers \
+          **What:** `tests/spec-of-record/fixtures/piers.md`; `tests/spec-of-record/fixtures/added.md`; `tests/spec-of-record/fixtures/crossings.md` \
+          **Why:** The old pier is closed. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `tests/spec-of-record/fixtures/piers.md` \
+              **Operation:** replace \
+              **Snippet:**
+
+                ````markdown
+                ## Test Fixtures
+
+                ## Test Fixtures
+
+                **Records:**
+                  - **Fixture:** pier \
+                    **Holds:** a pier \
+                    **Snippet:**
+
+                      ```markdown
+                      See `tests/spec-of-record/fixtures/piers.md § Test Fixtures [Fixture: old-pier]`.
+                      ```
+                ````
+      ``````
+
+  - **Fixture:** pier-missing-target \
+    **Holds:** a new file citing an absent pier \
+    **Snippet:**
+
+      ``````markdown
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** update-piers \
+          **What:** `tests/spec-of-record/fixtures/piers.md`; `tests/spec-of-record/fixtures/added.md`; `tests/spec-of-record/fixtures/crossings.md` \
+          **Why:** The old pier is closed. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `tests/spec-of-record/fixtures/added.md` \
+              **Snippet:**
+
+                ````markdown
+                ## Test Fixtures
+
+                **Records:**
+                  - **Fixture:** pier \
+                    **Holds:** a connection to `tests/spec-of-record/fixtures/piers.md § Test Fixtures [Fixture: absent]` \
+                    **Snippet:**
+
+                      ```markdown
+                      See `tests/spec-of-record/fixtures/piers.md § Test Fixtures [Fixture: old-pier]`.
+                      ```
+                ````
+      ``````
+
+  - **Fixture:** pier-removed \
+    **Holds:** a deletion leaving a live crossing citation \
+    **Snippet:**
+
+      ``````markdown
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** update-piers \
+          **What:** `tests/spec-of-record/fixtures/piers.md`; `tests/spec-of-record/fixtures/added.md`; `tests/spec-of-record/fixtures/crossings.md` \
+          **Why:** The old pier is closed. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `tests/spec-of-record/fixtures/piers.md § Test Fixtures [Fixture: old-pier]` \
+              **Operation:** remove
+      ``````
+
+  - **Fixture:** pier-retargeted \
+    **Holds:** a deletion with its live citation repaired and a sample left intact \
+    **Snippet:**
+
+      ``````markdown
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** update-piers \
+          **What:** `tests/spec-of-record/fixtures/piers.md`; `tests/spec-of-record/fixtures/added.md`; `tests/spec-of-record/fixtures/crossings.md` \
+          **Why:** The old pier is closed. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `tests/spec-of-record/fixtures/piers.md § Test Fixtures [Fixture: old-pier]` \
+              **Operation:** remove
+
+            - **Place:** `tests/spec-of-record/fixtures/crossings.md § Test Fixtures [Fixture: crossing]` \
+              **Operation:** replace \
+              **Snippet:**
+
+                ````markdown
+                  - **Fixture:** crossing \
+                    **Holds:** a connection to `tests/spec-of-record/fixtures/piers.md § Test Fixtures [Fixture: new-pier]` \
+                    **Snippet:**
+
+                      ```markdown
+                      See `tests/spec-of-record/fixtures/piers.md § Test Fixtures [Fixture: old-pier]`.
+                      ```
+                ````
+      ``````

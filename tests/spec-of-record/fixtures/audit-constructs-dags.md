@@ -1,3 +1,5 @@
+## Test Fixtures
+
 **Records:**
   - **Fixture:** morning-bake \
     **Holds:** a file on a bakery's morning bake: a DAG of three tasks, a dough mixed by an Algorithm and an oven heated outside the specs, free at once, then the loaves baked by an Algorithm once both are done; the two Algorithms, each run when the DAG runs; and a Facts section declaring the flour, the dough, the oven's heat and the loaves \

@@ -192,11 +192,11 @@ def test_retired_wording_is_found_in_a_fixture_file_within_the_steps_bound(fixtu
     root = holding_fixture_files(work, fixtures, "ferry-design-applying-retiring-the-north-quay-in-a-fixture-file")
     assert acted(monkeypatch, root, dd.show_reach, DESIGN) == 0
     out = capsys.readouterr().out
-    assert "3 lines" in out and "docs/guide.md:7  " + QUAY in out and "%s:7  %s" % (FIXTURE_FILE, QUAY) in out
+    assert "3 lines" in out and "docs/guide.md:7  " + QUAY in out and "%s:9  %s" % (FIXTURE_FILE, QUAY) in out
     assert "docs/notes.md:3  (outside the steps' bound)" in out and OTHER_FIXTURE_FILE not in out
     assert acted(monkeypatch, root, dd.check_retired_wording, DESIGN) == 1
     out = capsys.readouterr().out
-    assert "%s\n  line 7 holds north quay, retired for north pier: The ferry leaves from the north quay." % FIXTURE_FILE in out
+    assert "%s\n  line 9 holds north quay, retired for north pier: The ferry leaves from the north quay." % FIXTURE_FILE in out
     assert "docs/guide.md\n  line 7 holds north quay" in out and "2 problems" in out and OTHER_FIXTURE_FILE not in out
 
 

@@ -1944,9 +1944,18 @@ def keyed_edit(files, draft, bounds, tables):
     raise ValueError(f"unsupported Keyed Item Operations result: {result}")
 
 
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture
+def require_fixture_file(body):
+    """Reject edits through a malformed container or to an incomplete result."""
+    records, errors = fixtures_of(body)
+    if errors or not records:
+        line, reason = errors[0] if errors else (1, "expected a fixture")
+        raise ValueError("line %d: %s" % (line, reason))
+
+
 def stand_step(files, drafts):
     """Project each keyed group as one section edit, alongside ordinary file and section Drafts."""
-    from spec_text import canon_texts, sections
+    from spec_text import FIXTURES_INDEX, canon_texts, sections
     keyed = [d for d in drafts if d.get("selector")]
     if not keyed:
         return stand_whole_places(files, drafts)
@@ -1956,10 +1965,14 @@ def stand_step(files, drafts):
     groups = collections.defaultdict(list)
     for d in keyed:
         groups[d["path"], d["lineage"]].append(d)
+    fixture_paths = set()
     proxies, errors = [], {}
     for (path, section), members in groups.items():
         try:
             body = files.get(path, "")
+            if durable_kind(path) == FIXTURE and path != FIXTURES + "/" + FIXTURES_INDEX:
+                require_fixture_file(body)
+                fixture_paths.add(path)
             bounds = sections(body).get(section)
             if not bounds:
                 raise ValueError("its keyed collection does not exist before the step")
@@ -1994,6 +2007,12 @@ def stand_step(files, drafts):
     if errors:
         return files, {id(d): errors.get(id(d), "its step contains an invalid keyed change") for d in drafts}
     after, where = stand_whole_places(files, whole + [proxy for proxy, _ in proxies])
+    for path in sorted(fixture_paths):
+        try:
+            require_fixture_file(after[path])
+        except ValueError as exc:
+            return files, {id(d): str(exc) if d["path"] == path else "its step contains an invalid keyed change"
+                           for d in drafts}
     for proxy, members in proxies:
         placed = where.pop(id(proxy))
         where.update((id(d), placed) for d in members)
@@ -2091,6 +2110,8 @@ def stood_steps(text, root, source=None):
         return []
     source = Path(root) if source is None else source
     files = dict(spec_texts(source))
+    for fixture in (source / FIXTURES).glob("*.md"):
+        files[FIXTURES + "/" + fixture.name] = read(fixture)
     out = []
     for s in steps:
         what = str(record_types.value_of(s["fields"]["What"])) if "What" in s["fields"] else ""
@@ -2170,7 +2191,7 @@ def valid_fixture_records(text):
                                                     for line, _ in problems)]
 
 
-def fixture_examples(path, text, files, source):
+def fixture_examples(path, text, files, source, selected=None):
     """Yield the spans the canon classifies as test input, retaining per-citation decisions in a catalog row."""
     from spec_text import FIXTURES_INDEX
     decisions = fixture_citation_policy()
@@ -2181,8 +2202,16 @@ def fixture_examples(path, text, files, source):
         return
     if path != f"{FIXTURES}/{FIXTURES_INDEX}":
         after = 0
-        for record in valid_fixture_records(text):
+        body = text if selected is None else files[path]
+        for record in valid_fixture_records(body):
             first, end = record["body_lines"]
+            if selected is not None:
+                if record["key"] != selected:
+                    continue
+                # The Draft begins at this item, possibly after blank lines, rather than at the file heading.
+                _, lead = snippet_lines(text)
+                offset = record["line"] - 1 - lead
+                first, end = first - offset, end - offset
             if decisions["elsewhere", False] and after < first:
                 yield after, first, None
             if decisions["fixture Snippet", False]:
@@ -2217,7 +2246,7 @@ def fixture_examples(path, text, files, source):
 def heading_findings(files, spans, root):
     """-> a finding (rule, path, 1-based line, message) for each citation of a heading a Snippet in spans makes that
     the files, as the Drafts leave them, do not hold, a citation naming no file reading the file its Snippet stands in,
-    as check_citations resolves one, a record's or a part's selector set aside."""
+    as check_citations resolves one, including live selectors in fixture files."""
     out = []
     for _, (path, first, last, _) in spans:
         lines = files[path].split("\n")
@@ -2238,6 +2267,8 @@ def heading_findings(files, spans, root):
                 elif c.path not in lineages(body):
                     out.append((DRAFT_RULE, path, n + 1, "a citation naming a heading %s does not hold as its step "
                                 "leaves it: %s" % (cited, held)))
+                elif c.selector and (durable_kind(path) == FIXTURE or durable_kind(cited) == FIXTURE):
+                    record_types.record_citation(c.selector, cited, c.path, files, path, n + 1, out)
     return out
 
 
@@ -2269,12 +2300,101 @@ def annotation_findings(code, files, keyed_sections=(), source_path=""):
     return out
 
 
+def review_collections(path, body, section):
+    """For each eligible section, retain its structure and the complete items in source order."""
+    lines = body.split("\n")
+    tables = record_types.basic_tables(body)
+    result = {}
+    for owner, (first, last) in sections(body).items():
+        if section and section != owner:
+            continue
+        form = record_types.type_of(owner.split(" § ")[-1], path)
+        items, hidden = {}, set()
+        if form and form["identifying"]:
+            columns = form["identifying"]
+            n = next((i for i in range(first + 1, last) if lines[i] == "**Records:**"), None)
+            if n is not None:
+                n += 1
+                while n < last:
+                    if not lines[n].strip():
+                        hidden.add(n)
+                        n += 1
+                        continue
+                    if not lines[n].startswith("  - "):
+                        break
+                    item, end = record_types.read_item(lines, n, last)
+                    if not item["fields"]:
+                        break
+                    fields = values_of(item)
+                    key = tuple((k, record_types.value_of(fields[k])) for k in columns if k in fields)
+                    if len(key) != len(columns) or any(not isinstance(v, str) for _, v in key) or key in items:
+                        break
+                    items[key] = snippet_lines("\n".join(lines[n:end]))[0]
+                    hidden.update(range(n, end))
+                    n = end
+        for table in tables.get(owner, []):
+            if not table["key"] or not set(table["key"]) <= set(table["header"]):
+                continue
+            prefix = table["name"] + "." if table["name"] else ""
+            for line, cells in table["rows"]:
+                if len(cells) != len(table["header"]):
+                    continue
+                key = tuple((prefix + k, cells[table["header"].index(k)].strip()) for k in table["key"])
+                items[key] = [lines[line - 1]]
+                hidden.add(line - 1)
+        if items:
+            structure = [lines[i] for i in range(first, last) if i not in hidden]
+            result[owner] = snippet_lines("\n".join(structure))[0], items
+    return result
+
+
+def draft_targets(path, body, section):
+    """Enumerate citation identities even when a structural Draft has no item selector."""
+    return {(path, owner, tuple((tuple(column.split(".")), value) for column, value in key))
+            for owner, (_, items) in review_collections(path, body, section).items()
+            for key in items}
+
+
+def unnecessary_draft(draft, before, after):
+    """Compare with the input of this step without preventing validation of the projected files."""
+    path, section = draft["path"], draft["lineage"]
+    if path not in before or path not in after:
+        return None
+    if draft.get("selector"):
+        if draft["operation"] != "replace":
+            return None
+        body = before[path]
+        first, end, supplied, _ = keyed_edit(before, draft, sections(body)[section], record_types.basic_tables(body))
+        if body.split("\n")[first:end] == supplied:
+            return f"{draft['place']} replaces an unchanged item"
+        return None
+    old = review_collections(path, before[path], section)
+    if not old:
+        return None
+    new = review_collections(path, after[path], section)
+    values, rows, conditions = draft_decision_table("Wider Draft Review")
+    reports = []
+    for owner, (structure, source) in old.items():
+        current, result = new.get(owner, (None, {}))
+        unchanged = [", ".join(f"{c}: {v}" for c, v in key) for key in source if source[key] == result.get(key)]
+        facts = {"Same owner?": owner in new,
+                 "Same structure?": structure == current,
+                 "Same surviving order?": [k for k in source if k in result] == [k for k in result if k in source],
+                 "Repeats unchanged items?": bool(unchanged)}
+        decision = constructs.evaluate(values, rows, conditions, ["Result"], facts)["Result"]
+        if decision == "context":
+            continue
+        detail = ". Unchanged items: " + "; ".join(unchanged) if decision == "report place and keys" else ""
+        reports.append(f"{owner} needs only keyed item Drafts{detail}")
+    return draft["place"] + ": " + " / ".join(reports) if reports else None
+
+
 # @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
 def draft_problems(design, text, root):
     """Check each step in the files its Drafts would leave. File and section Drafts own findings on
     their Snippet lines. Keyed changes also own findings newly caused elsewhere in the resulting
     files, including references from surviving Markdown and code. Code Drafts supply annotations."""
-    from spec_text import spec_texts
+    from spec_text import FIXTURES_INDEX, spec_texts
     source = CommitTree(root) if is_applying(text) and last_commit(root) else Path(root)
     stood = stood_steps(text, root, source)
     if not stood:
@@ -2291,15 +2411,33 @@ def draft_problems(design, text, root):
         problems += ["design plan step %s's Draft, line %d: it stands nowhere: %s" % (name, d["line"] + 1, w)
                      for d, w in texts if isinstance(w, str)]
         spans = [(d, w) for d, w in texts if isinstance(w, tuple)]
+        for path in {d["path"] for d, _ in spans if not d.get("selector")}:
+            if durable_kind(path) == FIXTURE and path != FIXTURES + "/" + FIXTURES_INDEX:
+                for line, error in fixtures_of(files[path])[1]:
+                    problems.append(f"design plan step {name}: {path}, line {line}: {error}")
+        for draft, _ in spans:
+            reason = unnecessary_draft(draft, before, files)
+            if reason:
+                problems.append(f"design plan step {name}'s Draft, line {draft['line'] + 1}: {reason}")
         # a new operative Markdown file a Draft creates is checked as the files it joins are
         checked |= {w[0] for _, w in spans if w[0].endswith(".md") and durable_kind(w[0]) == OPERATIVE
                     and not is_working_file(w[0])}
         keyed = [(d, w) for d, w in spans if d.get("selector")]
         proposed_code = [d for d, _ in drafts if d["info"] != layout.MARKDOWN_INFO and not d.get("selector")]
-        if keyed:
+        prior_targets, projected_targets = set(), set()
+        for draft, _ in spans:
+            if draft.get("selector"):
+                continue
+            path, owner = draft["path"], draft["lineage"]
+            prior_targets.update(draft_targets(path, before.get(path, ""), owner))
+            projected_targets.update(draft_targets(path, files[path], owner))
+        compare_targets = bool(keyed or prior_targets != projected_targets)
+        if compare_targets:
             keyed_sections.update((d["path"], d["lineage"]) for d, _ in keyed)
-            removed = {(d["path"], d["lineage"], reading.parse_citation(d["place"]).part)
-                       for d, _ in keyed if d["operation"] == "remove"}
+            keyed_sections.update((path, owner) for path, owner, _ in prior_targets | projected_targets)
+            removed = prior_targets - projected_targets
+            removed.update((d["path"], d["lineage"], reading.parse_citation(d["place"]).part)
+                           for d, _ in keyed if d["operation"] == "remove")
             if removed:
                 if source_annotations is None:
                     from spec_checks import canon_spec_annotations
@@ -2323,7 +2461,7 @@ def draft_problems(design, text, root):
                                            if reading.ANNOTATION.match(line)]
         ordinary = [(d, w) for d, w in spans if not d.get("selector")]
         existing = collections.Counter()
-        if keyed:
+        if compare_targets:
             old, _, _ = constructs.run_checks({p: before[p] for p in checked if p in before}, definitions=definitions,
                                                citations=True)
             from spec_text import sections
@@ -2335,6 +2473,12 @@ def draft_problems(design, text, root):
                     first, end = sections(before[path])[section]
                     old_spans[path, section] = (draft, (path, first, end - 1, 0))
                     new_spans[path, section] = (draft, where)
+            # Include surviving descriptions outside the edited spans in both readings.
+            touched = {d["path"] for d, _ in spans}
+            for path in before:
+                if path not in touched and durable_kind(path) == FIXTURE and "[" in before[path]:
+                    span = (None, (path, 0, len(before[path].splitlines()) - 1, 0))
+                    old_spans[path, None] = new_spans[path, None] = span
             old += heading_findings(before, old_spans.values(), source)
             def identity(finding, state, cache):
                 rule, path, line, message = finding
@@ -2349,7 +2493,7 @@ def draft_problems(design, text, root):
         if spans:
             found, _, _ = constructs.run_checks({p: files[p] for p in checked if p in files}, definitions=definitions,
                                                 citations=True)
-            if keyed:
+            if compare_targets:
                 found += heading_findings(files, new_spans.values(), source)
                 on_snippet = []
                 for finding in found:
@@ -2694,8 +2838,12 @@ def draft_readings(text, root, head=None):
             first = min(d["lines"])
             skip = []
             if d["info"] == layout.MARKDOWN_INFO:
-                # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture
-                for start, end, literals in fixture_examples(d["path"], d["text"], after, head if head is not None else Path(root)):
+                # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture
+                selected = None
+                if isinstance(where, tuple) and d.get("selector") and d["lineage"] == "Test Fixtures":
+                    selected = reading.parse_citation(d["place"]).part[0][1]
+                source = head if head is not None else Path(root)
+                for start, end, literals in fixture_examples(d["path"], d["text"], after, source, selected):
                     begin = starts[first + 1 + start]
                     finish = starts[first + 1 + end]
                     if literals is None:

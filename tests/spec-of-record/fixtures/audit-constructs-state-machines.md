@@ -1,3 +1,5 @@
+## Test Fixtures
+
 **Records:**
   - **Fixture:** bakery-order \
     **Holds:** a file on a bakery's bread orders: a State Machine of an order recorded in a fact whose Values list its four states, two transitions from placed on one trigger guarded by a question and its negation, a move to ready running an Algorithm as its effect, the Algorithm, and a Facts section declaring the order's status, whether it is paid and when it was baked \
