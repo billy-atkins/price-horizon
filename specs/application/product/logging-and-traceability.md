@@ -76,11 +76,18 @@ Scenario: A diagnostic setting grants no log access.
 
 ### Answer Lineage
 
-A Query user can trace a number to the forecast actually used, whether it came from the published grid, a stored live forecast, or a live forecast computed for the question. Its evidence identifies the contributing sources and the versions of the models and rules that produced it. Answer lineage is how PriceHorizon backs up its guarantee that every number traces back to a named, versioned source ([`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes)). A Query user sees it directly, inside the answer, by opening the evidence behind any driver or option without leaving the analysis ([`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do`](/specs/application/product/answer-engine/predict.md#predict-what-will-the-competitor-do)). Opening that evidence grants no audit or diagnostic access.
+A Query user can trace a number to the forecast actually used, whether it came from the published grid, a stored live forecast, or a live forecast computed for the question. Its evidence identifies the contributing sources and the versions of the models and rules that produced it. A Query user can open evidence for drivers and options inside the answer under [`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes). For a driver, [`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do`](/specs/application/product/answer-engine/predict.md#predict-what-will-the-competitor-do) explains the contribution. For an option, [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit`](/specs/application/product/answer-engine/position.md#position-where-brand-a-should-sit) explains how the option inherits the forecast's confidence and rationale. Opening that evidence grants no audit or diagnostic access.
 
 #### Test Scenarios
 
 ```gherkin
+Scenario: A Query user follows an option back to the same forecast.
+  Given a North America Snacks Query user received a low-confidence Texas forecast with a Match option
+  And the forecast attributes a $0.20 increase to a tax filing
+  When the user opens the tax driver and the Match option's confidence in the answer
+  Then the driver identifies the filing and the $0.20 contribution
+  And Match shows the forecast's low confidence and the same rationale
+
 Scenario: A Query user traces a reused forecast after a version change.
   Given a North America Snacks Query user received a Texas answer based on a published forecast from model version 7 and rule version 3
   And the forecast includes a documented driver contributing $0.20

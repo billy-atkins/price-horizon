@@ -61,6 +61,13 @@ Scenario: No history remains for the interval.
   When the Platform admin reviews April
   Then both counts show zero retained only with no certified period
 
+Scenario: Delivery identifiers alone cannot confirm receipt.
+  Given a Platform admin reviews one committed forecast answer for North America Snacks with no receipt
+  When an acknowledgement matches its unit, question and delivery but has no authenticated recipient
+  Then a fresh report with complete history shows one commitment and zero confirmations
+  When the intended authenticated recipient acknowledges the same delivery twice
+  Then a fresh report shows one commitment and one confirmation
+
 Scenario Outline: A mismatched acknowledgement cannot confirm a delivery.
   Given one committed answer has no receipt and its history is fully retained
   When an authenticated acknowledgement differs only in the <field>

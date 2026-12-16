@@ -10,7 +10,7 @@ technical-specs:
 
 ## Tracking Forecast Accuracy
 
-An administrator reading a report over several pages sees the forecasts in the order and state they had when the report opened. New records appear on a fresh report. If access changes or the original records can no longer be retained, continuation stops. Opening the report again uses current access and retained records.
+An administrator reading a report over several pages sees the forecasts in the order and state they had when the report opened. New forecasts and later changes to existing forecasts appear on a fresh report. Reopening the report uses current access and retained records.
 
 Each forecast shows its original dates and evidence. A scored forecast contributes once to model accuracy even if no one requested it or several answers reused it. Pending and unevaluable forecasts remain visible with their reasons. A known signed error alone does not count as a verdict. The comparison informs model tuning and never grades or flags the answer a user acted on.
 
@@ -36,6 +36,21 @@ Sometimes a Control plane admin's review points to something that looks like the
 
 [`specs/application/product/architecture.md § Diagrams § Using and Administering`](/specs/application/product/architecture.md#using-and-administering) renders this.
 
+### Continuing a report
+
+When an administrator requests the next page, PriceHorizon checks whether the original report can continue.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Current permission?, Valid next-page link?, Same effective scope?, Original report still available?
+
+| Current permission? | Valid next-page link? | Same effective scope? | Original report still available? | Result for the reviewer |
+|---|---|---|---|---|
+| false | - | - | - | Access is denied. No report rows appear. |
+| true | false | - | - | The link is invalid. No report rows appear. |
+| true | true | false | - | The report stops because access changed. Start again with the current scope. |
+| true | true | true | false | The report stops because the original records can no longer be retained. Start again with retained records. |
+| true | true | true | true | The next page preserves the original order and state. |
+
 ### When a comparison is possible
 
 Use the original terms and target period before interpreting a move. Preserve the reason when there is no verdict.
@@ -53,7 +68,7 @@ Use the original terms and target period before interpreting a move. Preserve th
 
 ### Reading the verdict
 
-Once comparable actuals are available, the report shows the signed error and judges the observed move against the forecast's original band, direction and stable-price threshold. Both ends of the band count as inside. Outside the band, an unchanged price is stable. A nonzero move from a zero starting price has no percentage direction. Later settings changes leave the original judgment intact.
+The signed error is the predicted move minus the observed move in the same units. With comparable actuals, the report judges the observed move against the forecast's original band, direction and stable-price threshold. Both ends of the band count as inside. Outside the band, an unchanged price is stable. A nonzero move from a zero starting price has no percentage direction. Later settings changes leave the original judgment intact.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Observed move inside original band?, Observed direction relative to forecast \
@@ -150,6 +165,11 @@ Scenario: A zero starting price can yield a known error without a verdict.
   Then the first forecast is Right with signed error zero
   And the second has signed error −2 and explains that the zero starting price prevents a direction verdict
 
+Scenario: The predicted increase exceeds the observed increase.
+  Given a Control plane admin reviews a forecast of a price increase of 4 currency units
+  When the observed increase for that period is 2 currency units
+  Then the report shows a signed error of +2 currency units
+
 Scenario: Receipt status follows the selected delivery.
   Given a Control plane admin sees two committed deliveries of the same forecast in the unit
   And the client has acknowledged only the first delivery
@@ -158,12 +178,32 @@ Scenario: Receipt status follows the selected delivery.
   When the client acknowledges that delivery and the Control plane admin opens it again
   Then the second delivery shows confirmed receipt
 
-Scenario: A later forecast appears on a fresh report.
+Scenario: A changed next-page link cannot return records.
+  Given a Control plane admin opened a North America Snacks report with another page available
+  And access and retention remain unchanged
+  When the admin presents the next-page link with an altered continuation token
+  Then no report rows appear
+
+Scenario: An open report preserves both forecast order and scoring state.
   Given a Control plane admin has opened the first page of a report ordered by forecast date
-  And another forecast for the same unit would now appear on that page
+  And the Texas forecast on the second page was pending when the report opened
+  And the Texas forecast has since been scored Right and a new forecast would now appear on page one
   When the admin reads the remaining pages with the same access while the records are retained
   Then each forecast from the original report appears once in its original order
-  And the new forecast first appears when the admin opens a fresh report
+  And the second page still shows the Texas forecast as pending
+  And a fresh report shows both the new forecast and the Right verdict for Texas
+
+Scenario Outline: A scope change stops an open report before record availability is considered.
+  Given a Platform admin can still read reports but the installation's set of business units has changed since page one
+  And the original records are <availability>
+  When the admin follows the original next-page link
+  Then the admin receives no rows and learns that the scope changed
+  And a fresh report uses the current scope
+
+  Examples:
+    | availability |
+    | still retained |
+    | no longer retained |
 
 Scenario: A change in access stops an open report.
   Given a Platform admin has opened an accuracy report under the installation's support permission
