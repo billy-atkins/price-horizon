@@ -7,11 +7,40 @@ technical-specs:
 
 ## Decision Context
 
-PriceHorizon settles the decision an answer serves before the first question rather than guessing it from each one. Every answer is shaped by the decision it serves. When a Query user signs in, PriceHorizon asks what they are working on: a brand pricing decision, on list price or the brand's price position, or a retailer or promotional decision. Only units in which the person currently holds the Query user role are available for a question. At the same point, a Query user with access to more than one business unit picks the business unit they are working in. A Query user with access to a single business unit is never asked. Where the question does not say what they are working on, a Query user who skips the greeting and asks a question straight away is asked the same before anything is computed. Their answer counts for the session the same way. Where the question itself says what they are working on, they are not asked.
+At sign-in a Query user can choose a brand pricing decision (list price or price position) or a retailer or promotional decision. Only units where the user currently has Query access are available. A user with several units can select one at the greeting.
 
 The choices carry forward through the session while the selected unit remains authorized. Every answer shows the business unit and the kind of decision it was given for. The Query user can change either choice at any time from where it is shown. Changing it there offers the same choices as the greeting, with only the business units the Query user can access among them. The change holds from then on.
 
-A question can still say something different for itself. A decision word in it about Brand A's own decision, such as "promotion", "retailer", "list price" or "price position", applies that kind of decision to that question alone. A particular retailer's name does not. A word about the competitor's own price does not either. A brand or competitor belonging only to another unit in which the person currently holds the Query user role applies that business unit to that question alone. The session's choices stay as they were. A question using decision words of both kinds is asked about before anything is computed, rather than having one kind picked for it. The Query user's answer applies to that question alone. The options each kind of decision brings are in [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit § Options by Kind of Decision`](/specs/application/product/answer-engine/position.md#options-by-kind-of-decision).
+Resolve the unit and the decision separately before computing an answer. An unresolved choice pauses the question. When the user skipped a session choice, an answer to the prompt for that missing choice becomes the session default. A clarification of conflicting decision cues applies only to the current question. The options each kind of decision brings are in [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit § Options by Kind of Decision`](/specs/application/product/answer-engine/position.md#options-by-kind-of-decision).
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Authorized units, One unit identified by the question?, Session unit authorized?
+
+| Authorized units | One unit identified by the question? | Session unit authorized? | Unit for this question |
+|---|---|---|---|
+| 0 | - | - | Deny access |
+| 1 | - | - | Use the only authorized unit |
+| >= 2 | true | - | Use the unit identified by the brand or competitor for this question alone |
+| >= 2 | false | true | Use the session unit |
+| >= 2 | false | false | Ask the user to select an authorized unit |
+
+Resolve the decision under [`§ Decision Context § Decision for a question`](#decision-for-a-question).
+
+### Decision for a question
+
+Only words about Brand A's own decision count as cues. A retailer's name, the forecast horizon and references to the competitor's pricing do not count.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Mixed cues clarified?, Retailer or promotion cue?, Brand pricing cue?, Session decision set?
+
+| Mixed cues clarified? | Retailer or promotion cue? | Brand pricing cue? | Session decision set? | Decision for this question |
+|---|---|---|---|---|
+| true | - | - | - | Use the clarification |
+| false | true | true | - | Ask which decision the user means |
+| false | true | false | - | Use the retailer or promotional decision |
+| false | false | true | - | Use the brand pricing decision |
+| false | false | false | true | Use the session decision |
+| false | false | false | false | Ask for the missing session decision |
 
 ### Test Scenarios
 

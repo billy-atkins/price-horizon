@@ -19,7 +19,7 @@ Each Driver Signal feeds exactly one downstream consumer, which its event type d
 
 ### Baseline forecast
 
-Forecast materialization in [`specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization`](/specs/application/technical/materialization-service/forecast-materialization.md#forecast-materialization) computes the baseline across its configured grid. A live lookup miss runs the same baseline calculation. The baseline is an Algorithm. Both the scheduled cell and the live caller resolve rebate and surcharge separately from the same pinned commercial terms and dated observations. Each supplies the amount and evidence used for each adjustment. Steps 2 and 3 call the trend-and-seasonality baseline and the promotional depth cadence model, each a registered forecasting model documented in [`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry), with its own declared confidence interval and last-validated date.
+Forecast materialization in [`specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization`](/specs/application/technical/materialization-service/forecast-materialization.md#forecast-materialization) computes the baseline across its configured grid. A live lookup miss runs the same baseline calculation. The baseline is an Algorithm. Both the scheduled cell and the live caller resolve rebate and surcharge separately from the same pinned commercial terms and dated observations. Each supplies the amount and evidence used for each adjustment. The list-price and promotional-depth projections use the trend-and-seasonality baseline and the promotional depth cadence model, each a registered forecasting model documented in [`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry), with its own declared confidence interval and last-validated date.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
 **Inputs:**
@@ -99,17 +99,33 @@ Driver Attribution is an Algorithm that computes the correction and sizes each s
 | 12 | Set flagged conflicts to for sized in sized signals[list contains(triangulated signals, item.signal) and item.contribution != 0 and current effective price > 0 and abs(item.contribution) >= dead-zone threshold * current effective price and (if item.contribution > 0 then "increase" else "decrease") != baseline.direction] return {baseline direction: baseline.direction, signal: sized.signal, contribution: sized.contribution} |
 | 13 | End |
 
-Direct effects enter the correction in resolved currency per unit. Retain the source range, its unit and the pinned evidence for the conversion basis with each signal reference. Take the signed midpoint before conversion. For an amount already in resolved currency per unit the conversion factor is 1. For a percentage-point change the factor is the applicable documented monetary base per unit divided by 100. Convert foreign monetary amounts at the pinned reconciliation rate. Other units require a documented conversion into price per unit. A direct signal without an applicable basis remains in the existing review queue. The response model sizes an eligible competitor-plan trigger directly in resolved currency per unit. Driver weights are dimensionless and apply once to monetary effects.
+Before running the calculation, resolve each signal under [`§ Predict Computation § Driver Attribution § Sizing a signal`](#sizing-a-signal).
 
-Store the pinned component observations, terms and model versions with the baseline. Before summing a driver's corrections, retain each signal reference, model version when used, signed effect and effective weight. These records explain a zero total from offsetting effects.
+Store the pinned component observations, terms and model versions with the baseline. Before summing a driver's corrections, retain each signal reference, model version when used, signed effect and effective weight. Capture the signed amount from each model call or conversion at its original precision before assigning the six-decimal signed effect. Keep both amounts in the rationale. These records explain a zero total from offsetting effects.
 
-Each conflict records the signal's individually weighted, six-decimal effect used to test its direction and size against the baseline. For each driver, aggregate the original signed effects before weighting and rounding to six decimals. Thus independently rounded signal amounts can sum to a different value from the recorded driver contribution. The baseline move plus the driver contributions reconciles to the published forecast move. The pinned rubric identifies the weights used.
+Each conflict records the signal's individually weighted, six-decimal effect used to test its direction and size against the baseline. For each driver, sum the retained signed effects, then weight the sum and round the contribution to six decimals. Thus independently rounded signal amounts can sum to a different value from the recorded driver contribution. The baseline move plus the driver contributions reconciles to the published forecast move. The pinned rubric identifies the weights used.
 
 Elasticity's magnitude always comes from the named model alone. No document ever backs it. Competitor plans is different. The competitor price-response model estimates how this competitor has historically reacted to comparable triggers, trained and validated against [`specs/application/technical/materialization-service/forecast-materialization.md § Realized outcome check`](/specs/application/technical/materialization-service/forecast-materialization.md#realized-outcome-check) rather than asserted. Its recalibration is [`specs/application/technical/materialization-service/forecast-materialization.md § Open Questions [Name: Recalibration]`](/specs/application/technical/materialization-service/forecast-materialization.md#open-questions)'s subject. The model translates a Driver Signal's trigger into a magnitude. Without a signal to translate, it estimates no magnitude. Whenever competitor plans contributes anything, the signal and the model back it together. When no signal exists for competitor plans in this query, neither backs it, and it contributes zero. For a given driver, driver_evidence ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Rationale Record`](/specs/application/technical/data-model.md#rationale-record)) records a signal, a model, both together, or neither. The evidence a Query user sees for a driver ([`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do`](/specs/application/product/answer-engine/predict.md#predict-what-will-the-competitor-do)) is therefore the same source the computation used, never a description assembled after the fact.
 
+#### Sizing a signal
+
+Take the signed midpoint of a reported range before conversion. Retain the source range, unit and pinned evidence for the conversion basis. Express each effect in the forecast currency per unit. A usable basis includes any exchange rate required to reach that currency. Driver weights are dimensionless and apply once to the monetary effects.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Sizing source, Reported unit, Usable basis?
+
+| Sizing source | Reported unit | Usable basis? | Effect or conversion factor |
+|---|---|---|---|
+| "response model" | - | - | Use the competitor price response directly |
+| "report" | "forecast currency per unit" | - | Factor 1 |
+| "report" | "percentage points" | true | Documented monetary base per unit in forecast currency divided by 100 |
+| "report" | "foreign currency per unit" | true | Pinned reconciliation exchange rate |
+| "report" | "other" | true | Documented factor into forecast currency per unit |
+| "report" | not("forecast currency per unit") | false | Withhold the signal for review before sizing |
+
 ### Confidence and rationale package
 
-Rationale here means a Rationale Record ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Rationale Record`](/specs/application/technical/data-model.md#rationale-record)), the structured fields it defines rather than prose. With those fields, the answer can show how the number was built and why its confidence sits where it does. Nothing reaches the output layer unaccompanied by this record. confidence_score is a declared, versioned formula rather than a learned model, as the driver attribution weighting rubric is. There is no labeled history of real outcomes yet to train a calibrated model against ([`specs/application/technical/materialization-service/forecast-materialization.md § Open Questions [Name: Recalibration]`](/specs/application/technical/materialization-service/forecast-materialization.md#open-questions)). A declared formula is also explainable to a customer questioning a number, in a way a trained model is not. An Algorithm computes confidence_score.
+Rationale here means a Rationale Record ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Rationale Record`](/specs/application/technical/data-model.md#rationale-record)), the structured fields it defines rather than prose. With those fields, the answer can show how the number was built and why its confidence sits where it does. Nothing reaches the output layer unaccompanied by this record. confidence_score is a declared, versioned formula rather than a learned model, as the driver attribution weighting rubric is. The initial installation has no labeled outcome history for calibration. A declared formula is also explainable to a customer questioning a number, in a way a trained model is not. An Algorithm computes confidence_score.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
 **Inputs:**
@@ -174,7 +190,7 @@ A Query user reopening a forecast receives the assessment its original evidence 
 |---|---|---|
 | true | - | Retained assessment |
 | false | true | Result of [`§ Predict Computation § Confidence and rationale package § Forecast confidence warning`](#forecast-confidence-warning) on the original inputs |
-| false | false | Historical assessment unavailable |
+| false | false | Historical assessment unavailable. Identify the missing original score, threshold or both. |
 
 #### A flagged conflict's ceiling
 
@@ -289,7 +305,8 @@ A Constraint on the packaging Algorithm's output:
 
   - **Name:** signed effect \
     **Type:** number \
-    **Means:** the single signal's signed price effect before weighting
+    **Decimal Places:** 6 \
+    **Means:** the signal's signed price effect in market currency per unit, rounded half even before storage and weighting
 
   - **Name:** sized signal \
     **Type:** context<signal: context<signal reference: string, source_citation: string, entity type: string, entity code: string, reported unit: string, currency factors: list<number>, driver_category: string, event_type: string, direction: string, reported magnitudes: list<number>, effective_date: date, source_type: string, extraction_model_version: string, credibility_tier: string>, effect: number, contribution: number> \

@@ -5,8 +5,8 @@
 
 | File | Description |
 |---|---|
-| `predict.md` | What will the competitor do: how the forecast is built, its layers, and the evidence behind each driver and behind the confidence score |
+| `predict.md` | How the competitor’s effective price is forecast, when a forecast is available, what each layer shows, and what lies behind each driver’s contribution, the confidence band and the confidence score |
 | `position.md` | Where Brand A should sit: the positioning options, price gap, relative price index, and the forecast confidence each option carries |
 | `simulate.md` | What follows for the business: the projected share, category growth, volume, revenue, and margin trade-off between options, and what each outcome's confidence rests on |
 | `drill-down.md` | How users change granularity or metric at every stage, when the answer shows a forecast, a local estimate, a labeled regional reference or a reason a figure is unavailable, when the selected measure has a decomposition graph, and why the narrative explains only existing numbers |
-| `decision-context.md` | The business unit and kind of decision a Query user's questions are asked in, set at sign-in, shown with every answer, and changeable where shown |
+| `decision-context.md` | How each question’s business unit and kind of decision are resolved from the Query user's access, the question and the session defaults, when the user is asked to clarify, and how to change either choice where the answer shows it |
