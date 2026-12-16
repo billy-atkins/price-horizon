@@ -29,22 +29,28 @@ To verify attribution across sign-ins under [`specs/application/product/identity
 
 ## Platform admin access
 
-[`specs/application/product/roles.md § Roles`](/specs/application/product/roles.md#roles) defines this role's scope: Acme AI's own staff, never the client's business configuration. The role federates only through the client's own IdP, never through an identity service Acme AI runs. Reaching outbound to such a service would work against the residency and governed-access principles this design is built on. It would also be unavailable to any client whose network posture forbids it. Each customer's data stays inside their own environment by construction ([`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance`](/specs/application/technical/engineering-and-production-considerations.md#security-and-governance)). That same self-hosted topology puts network posture in the customer's hands, not Acme AI's. Both of this role's access paths then stay inside the customer's environment.
+[`specs/application/product/roles.md § Roles`](/specs/application/product/roles.md#roles) defines what Platform admins may do. Both support sign-in paths stay within the client's environment.
 
 A named Acme AI operator obtains the installation-wide Platform admin claim through the client's own identity provider. When that provider is unreachable, the operator authenticates locally with the installation's break-glass credential ([`specs/application/technical/secrets-management.md § Secrets management`](/specs/application/technical/secrets-management.md#secrets-management)). Both identities remain subject to the client's installation-wide support permission under [`specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md#deployment-topology).
 
-The client's infrastructure team alone can change this permission, using customer-controlled local administration even during an identity-provider outage. The installation durably advances the permission generation on withdrawal. Each service enforces the current permission and generation at sign-in and on every privileged operation, including operations through support tooling. Withdrawal also terminates live privileged streams before they can deliver further data. A service that cannot establish the current permission and generation denies access. Restoring support requires a fresh sign-in. Identity-provider recovery and installation restarts preserve the client's choice.
+The client's infrastructure team alone can change this permission, using customer-controlled local administration even during an identity-provider outage. The installation durably advances the permission generation on withdrawal. Each service enforces the current permission and generation at sign-in and on every privileged operation, including operations through support tooling. Withdrawal also terminates live privileged streams before they can deliver further data. Restoring support requires a fresh sign-in. Identity-provider recovery and installation restarts preserve the client's choice.
 
-Support permission is confirmed only when the installation can establish both the enabled setting and its current generation. For sign-in while the client's identity provider is reachable, evidence is valid when that provider authenticates the named operator. For sign-in while that provider is unreachable, evidence is valid when the installation verifies the vault credential. For a protected action, valid evidence is a live support session of the current generation.
+Support counts as enabled only when the service can confirm the client's enabled setting. The generation is known only when the service can establish the current value. For sign-in, authentication concerns the named operator at the client's provider. The role grant comes from the current mapping of the asserted claims. For a protected action, compare the live session's generation with the current permission generation.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Permission confirmed?, Action, Evidence valid?
+**Conditions:** Support enabled?, Generation known?, New sign-in?, Provider reachable?, Operator authenticated?, Platform admin granted?, Vault credential verified?, Session live?, Session generation matches?
 
-| Permission confirmed? | Action | Evidence valid? | Support access |
-|---|---|---|---|
-| false | - | - | Deny |
-| true | - | false | Deny |
-| true | New sign-in | true | Issue a support session for the current permission generation |
-| true | Protected action | true | Allow within the Platform admin scope |
+| Support enabled? | Generation known? | New sign-in? | Provider reachable? | Operator authenticated? | Platform admin granted? | Vault credential verified? | Session live? | Session generation matches? | Support access |
+|---|---|---|---|---|---|---|---|---|---|
+| false | - | - | - | - | - | - | - | - | Deny |
+| true | false | - | - | - | - | - | - | - | Deny |
+| true | true | true | true | false | - | - | - | - | Deny |
+| true | true | true | true | true | false | - | - | - | Deny |
+| true | true | true | true | true | true | - | - | - | Issue a support session for the current permission generation |
+| true | true | true | false | - | - | false | - | - | Deny |
+| true | true | true | false | - | - | true | - | - | Issue a support session for the current permission generation |
+| true | true | false | - | - | - | - | false | - | Deny |
+| true | true | false | - | - | - | - | true | false | Deny |
+| true | true | false | - | - | - | - | true | true | Allow within the Platform admin scope |
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Trust Boundaries`](/specs/application/technical/architecture.md#trust-boundaries) renders this.

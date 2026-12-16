@@ -3,30 +3,70 @@ technical-specs:
   - specs/application/technical/control-plane-service/control-plane.md
   - specs/application/technical/data-model.md
   - specs/application/technical/engineering-and-production-considerations.md
+  - specs/application/technical/query-service/evidence-and-accuracy-reporting.md
 ---
 
 ## Audit Log Visibility
 
-[`specs/application/product/logging-and-traceability.md § Logging and Traceability § Audit Log`](/specs/application/product/logging-and-traceability.md#audit-log) defines the audit log: what it is, and why it is kept separate from an application log or an answer's own lineage. This capability is how the Control plane admin and the Identity admin ([`specs/application/product/roles.md § Roles`](/specs/application/product/roles.md#roles)) see it.
+[`specs/application/product/logging-and-traceability.md § Logging and Traceability`](/specs/application/product/logging-and-traceability.md#logging-and-traceability) distinguishes the audit trail from diagnostics and answer lineage. The client reviews activity according to the roles in [`specs/application/product/roles.md § Roles`](/specs/application/product/roles.md#roles).
 
-A Control plane admin can see, at any time, who has done what within the admin's own business unit:
+Classify an entry as a change to a role or business unit grant, a question refused because the asker has no Query user grant in any unit, or other activity. An unresolved question has no business unit. An installation event concerns the installation as a whole.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Reader, Scope, Event \
+**Input Values:**
+  - Reader: "Control plane admin", "Identity admin"
+  - Scope: "Unit", "Installation", "Unresolved"
+  - Event: "Grant change", "No Query user grant", "Other activity"
+
+| Reader | Scope | Event | Visible entries |
+|---|---|---|---|
+| Control plane admin | Unit | - | Entries for the selected authorized unit |
+| Control plane admin | Installation | - | Installation-wide entries including retention purges, upgrades, Platform admin grant changes and external routing |
+| Control plane admin | Unresolved | - | None |
+| Identity admin | - | Grant change | All affected scopes |
+| Identity admin | - | No Query user grant | That refusal |
+| Identity admin | - | Other activity | None |
+
+A grant in another unit does not expand the selection. The selected unit's activity includes
 - Acme AI's access
-- every configuration change made to the business unit's settings, and who made it
+- configuration changes, including the setting and editor
 - the unit's questions and their outcomes, including the options, simulations and exact wording of each committed answer
 
-Opening a retained question shows its recorded outcome. If the service committed an answer, the detail shows its original wording, option labels and order, figures, evidence links and receipt status. A client disconnect can leave that delivery unconfirmed. A question that failed before a forecast completed has no delivery to display.
+Opening a retained question shows its recorded outcome. If the service committed an answer, the detail shows its original wording, option labels and order, figures, evidence links and receipt status. A client disconnect can leave that delivery unconfirmed. The first matching acknowledgement confirms receipt under [`specs/application/product/platform-and-compliance-operations/onboarding-verification.md § Onboarding Verification`](/specs/application/product/platform-and-compliance-operations/onboarding-verification.md#onboarding-verification). A question that failed before a forecast completed has no delivery to display.
 
-Every Control plane admin can see each installation-wide external routing change made by the client's infrastructure team. The audit entry identifies the call kinds, providers and dated versions authorized before and after the change, including a change of provider or version for an existing call kind ([`specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology § Frontier Models`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md#frontier-models)).
+The history preserves completed upgrades throughout the retention period under [`specs/application/product/platform-and-compliance-operations/versioned-upgrades.md § Versioned Upgrades`](/specs/application/product/platform-and-compliance-operations/versioned-upgrades.md#versioned-upgrades).
 
-An Identity admin sees, across the installation, every change to who is granted which business unit and role, and who made it. The Identity admin also sees every question refused because its asker holds the Query user role in no business unit. A change to access to a business unit is also among the changes that business unit's Control plane admin sees. A change to who holds the Platform admin role is seen by every Control plane admin.
+Each completed retention purge in installation history shows its run identifier and applied UTC cutoff. An interrupted run resumes under the same identifier. A retry after completion leaves the single entry intact. Distinct runs can share a cutoff. Where an older entry lacks evidence of the run identifier, the reviewer sees that it is unknown.
 
-This record never shows the underlying protected content beneath any of that. A competitor's pricing data, a document's content, or a credential never appears in the record itself.
+For each installation-wide external routing change made by the client's infrastructure team, the audit entry identifies the call kinds, providers and dated versions authorized before and after the change, including a change of provider or version for an existing call kind ([`specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology § Frontier Models`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md#frontier-models)).
 
-The record covers every access Acme AI takes through PriceHorizon's own systems. That includes Acme AI's engineers reading the application log in the observability viewer shipped alongside PriceHorizon, where a client runs no observability system of its own. A business unit may instead grant Acme AI a scoped credential into the business unit's own external observability platform, to triage a specific issue using application log detail forwarded there. That access happens entirely outside PriceHorizon and does not appear here. The same residency choice that keeps that data off Acme AI's infrastructure in the first place also puts the record of that access outside what this audit log can promise to cover. Scoping that grant to what the issue needs, rather than to a standing account, is the business unit's responsibility to hold. It is the same discipline the business unit would apply to its own workforce's access to its own tools.
+Each grant entry identifies the editor, affected role and scope. A Platform admin grant applies across the installation.
 
-Reviewing this record at scale means finding one entry, not reading every one. A Control plane admin narrows the record by who took the action, what kind of action it was, and a specific window of time. Competitor and geography filters select the unit's retained question deliveries by the competitor on the forecast and the geography originally requested. A delivery with unknown requested geography cannot match a specific geography. A filter matching nothing states so plainly, rather than looking broken or stuck loading. A day-by-day count of matching entries across the selected window surfaces a pattern, such as an unusual cluster of activity, before anyone has had to read a single row to notice it. Opening any entry shows its full detail without losing the current filter.
+### Values in the change history
 
-The filtered set, exactly the entries matching, can be exported to hand to a security or compliance reviewer of the client's own. That reviewer needs no PriceHorizon access to receive it. The export never carries the exact narrative wording or the positioning-and-simulation figures a Query user saw. Only the fact of what happened and a reference to the forecast behind it travel with the export. The wording and figures stay viewable in the product, never inside a file that leaves it.
+For changes visible to the reviewer, the recorded values depend on the setting.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Setting kind \
+**Input Values:**
+  - Setting kind: "Data source credential", "Role mapping", "Other setting"
+
+| Setting kind | Previous and new values shown |
+|---|---|
+| Data source credential | Neither value |
+| Role mapping | Only grants belonging to the entry's scope. A grant added to the scope has no previous value there. A grant removed from the scope has no new value there. |
+| Other setting | The values before and after the edit |
+
+### Reviewing audit activity
+
+A reviewer can open the committed answer within the authorized view. The activity record itself excludes underlying competitor pricing data, document contents and credentials.
+
+PriceHorizon records every access Acme AI makes through its systems, including support sessions and reads in the shipped observability viewer. The record identifies the actor, action and time. It excludes the content viewed during support. A business unit granting Acme AI access to its own external observability platform limits that credential to the issue under investigation. Reads made entirely through that external platform leave no PriceHorizon audit entry.
+
+The Control plane admin initially sees the last 30 days. Filters select the actor, action and time window. A reviewer can select configuration changes by the setting changed and search retained answer wording by keyword. Competitor and geography filters use the forecast competitor and the originally requested geography. An unknown historical geography cannot match a specific geography. The view shows matching counts by day, identifies an empty result and preserves the selection when an entry opens.
+
+The filtered set, exactly the entries matching, can be exported to hand to a security or compliance reviewer of the client's own. That reviewer needs no PriceHorizon access to receive it. The export never carries the exact narrative wording or the positioning-and-simulation figures a Query user saw. An exported question includes its delivery and forecast identifiers only when a delivery exists. The wording and figures stay viewable in the product, never inside a file that leaves it.
 
 A Control plane admin can read the installation's current retention period. An authorized Platform admin raises the period to meet the client's contractual requirement. From the moment the raise takes effect, it protects every still-retained entry within the longer period and its delivered answer. Previously removed history stays unavailable.
 
@@ -39,14 +79,39 @@ Scenario: A Control plane admin can see Acme AI's own access to their business u
   Then the admin sees who accessed it, what kind of action it was, and when
   And the admin does not see the content of what was viewed, since none is recorded
 
-Scenario: A Control plane admin can see which of their own Query users asked what, and what they were told.
-  Given a Query user for North America Snacks has asked where Competitor Brand's effective price will be in Texas in 6 months, and received an answer including positioning options and simulated outcomes
+Scenario: A Control plane admin can see which of their own Query users asked what, and what the client confirmed receiving.
+  Given a Query user for North America Snacks has asked where Competitor Brand's effective price will be in Texas in 6 months, and received and acknowledged an answer including positioning options and simulated outcomes
   When a Control plane admin for North America Snacks reviews the audit log
   Then the admin sees who asked, when, which forecast was actually returned, the positioning options and simulated outcomes actually shown, and the exact narrative text the Query user was shown
   And the underlying forecast's own substance is shown by a reference to that forecast, not a duplicate of its values
+  And the admin sees confirmed receipt for the acknowledged delivery
+
+Scenario: A reviewer distinguishes separate purges with the same cutoff.
+  Given purge R17 resumed after an interruption and completed with a cutoff of May 1 at 00:00 UTC
+  And a retry followed completion of R17
+  And purge R18 completed at the same cutoff without removing any entries
+  When a Control plane admin for North America Snacks reviews installation history
+  Then the admin sees one completion each for R17 and R18 with the same May 1 cutoff
+
+Scenario: A historical purge lacks its original identifier.
+  Given an older purge entry has a known cutoff but no recoverable run identity
+  When a Control plane admin reads the entry
+  Then the cutoff is visible and the run identifier is unknown
+
+Scenario: Credential rotation leaves the values private.
+  Given the North America Snacks Control plane admin replaced a data source credential
+  When that admin reviews the change
+  Then the entry identifies the editor and setting without either credential value
+
+Scenario: A grant changes business units.
+  Given an Identity admin moved a group's Query user grant from North America Snacks to Europe Beverages
+  When the Control plane admins review the change in their respective units
+  Then the Snacks entry shows the former Snacks grant with no new value
+  And the Beverages entry shows the new Beverages grant with no previous value
+  And neither entry discloses the other unit's grant
 
 Scenario: An administrator can trace a settings change within its business unit.
-  Given Dana changed North America Snacks' simulated-share materiality threshold from 1 point to 2 points at 14:00 UTC
+  Given Control plane admin Dana changed North America Snacks' simulated-share materiality threshold from 1 point to 2 points at 14:00 UTC
   When Control plane admins for North America Snacks and Europe Beverages review their respective audit records
   Then the North America Snacks admin sees Dana, the business unit, the setting, both values and 14:00 UTC
   And the admin scoped only to Europe Beverages cannot see the edit
@@ -131,4 +196,43 @@ Scenario: An administrator in another business unit sees a provider-only routing
   When the client's infrastructure team switches rendering to provider B at the same dated version
   Then the Control plane admin for Europe Beverages sees the change recorded as the client infrastructure team's
   And the entry shows rendering at provider A before the change and provider B after it, both at 2026-09-01
+
+Scenario: A disconnected client leaves a partial answer unconfirmed.
+  Given North America Snacks committed Query user Maya's Texas forecast with Match then Hold and their evidence links
+  And Simulate failed and the client disconnected before acknowledging the answer
+  When the unit's Control plane admin opens Maya's entry
+  Then the admin sees unconfirmed receipt and the original wording identifying Simulate as missing
+  And Match still precedes Hold with the original evidence links
+
+Scenario: A failed prediction leaves only the question outcome.
+  Given Query user Luis asked a Texas question for North America Snacks and Predict exhausted its retries
+  When the unit's Control plane admin opens the question
+  Then the admin sees the failed prediction without an answer, forecast or receipt
+
+Scenario: An exported question has no identifiers for a missing answer.
+  Given Query user Luis asked about Texas in North America Snacks and Predict failed before commitment
+  When the unit's Control plane admin exports that question
+  Then the row identifies Luis and the failure and omits both delivery and forecast identifiers
+
+Scenario: A reviewer searches only the selected unit.
+  Given a Control plane admin has grants for North America Snacks and Europe Beverages
+  And both units have retained answers containing "harvest" from yesterday
+  And Snacks has a matching answer from 45 days ago
+  When the admin opens the default Snacks view and searches for "harvest"
+  Then only yesterday's Snacks answer matches within the last 30 days
+  And its export identifies the delivery and forecast without the answer wording or figures
+
+Scenario: Review only changes to a selected setting.
+  Given a North America Snacks Control plane admin changed the stable-price threshold and another Control plane admin changed logging detail yesterday
+  When the unit's Control plane admin filters changes by the stable-price threshold
+  Then only the threshold edit appears
+
+Scenario: The same audit entries reach their authorized readers.
+  Given the client's infrastructure team completed an installation upgrade yesterday
+  And an Identity admin granted the North America Snacks Query user role to a group
+  And a person without any Query user grant was refused before unit resolution
+  When the North America Snacks and Europe Beverages Control plane admins and the Identity admin review yesterday's activity
+  Then both Control plane admins see the upgrade and neither sees the refusal
+  And only the North America Snacks Control plane admin and the Identity admin see the grant change
+  And the Identity admin sees the refusal and no upgrade
 ```

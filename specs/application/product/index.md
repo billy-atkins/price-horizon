@@ -6,12 +6,12 @@
 | File | Description |
 |---|---|
 | `vision.md` | The RGM vision: the narrative destination this product delivers |
-| `architecture.md` | The product as a whole: every domain PriceHorizon's capabilities are organized around and how they compose, and the diagrams of how the answer composes, how it is built from evidence, how using and administering stay apart, and what an answer shows when it falls short |
+| `architecture.md` | How PriceHorizon's capability domains fit together across business units and roles, with diagrams of how the answer takes shape, how evidence supports it, how using and administering stay apart, and what the user sees when an answer falls short |
 | `roles.md` | The roles PriceHorizon defines, distinguishing everyday use from administration, which every domain relies on and no domain holds |
 | `answer-engine/` | Predict, Position, Simulate, Drill-down, and the decision context they are asked in: the core answer capability. See `answer-engine/index.md`. |
-| `trust-and-explainability/` | The guarantees this answer engine makes, and what an answer shows when a stage cannot complete. See `trust-and-explainability/index.md`. |
-| `accuracy-governance.md` | How forecast accuracy is tracked against what actually happened, and reviewed in bulk by both a Platform admin and a Control plane admin |
-| `tenant-administration/` | The client's own self-service configuration, review, and record-visibility surface. See `tenant-administration/index.md`. |
+| `trust-and-explainability/` | The guarantees the answer engine makes, the ceiling on certainty across stages, and what PriceHorizon saves and shows when a stage fails, including what the user sees on reopening. See `trust-and-explainability/index.md`. |
+| `accuracy-governance.md` | How PriceHorizon compares forecasts with observed prices, why a verdict may be unavailable, and how a Platform admin across the installation or a Control plane admin for one authorized business unit at a time reviews forecast evidence, model accuracy, and separate counts and coverage for committed deliveries and confirmed receipts |
+| `tenant-administration/` | How the client manages business unit settings, reference data, and source connections, reruns scheduled forecasts, resolves review queues, reviews audit events by role, and requests more detailed application logging without gaining log access. See `tenant-administration/index.md`. |
 | `identity-and-access/` | How PriceHorizon keeps using and administering apart, uses customer sign-in and claim mappings to govern access, and decides who can reopen a saved answer. See `identity-and-access/index.md`. |
-| `platform-and-compliance-operations/` | Deployment, versioning, and onboarding verification. See `platform-and-compliance-operations/index.md`. |
-| `logging-and-traceability.md` | The different records PriceHorizon keeps about itself (audit log, application log, and answer lineage), what each answers and for whom, and why they are kept apart |
+| `platform-and-compliance-operations/` | Self-hosted deployment, data residency, client control of support access and upgrades, limits on what reaches frontier models, and how a Platform admin verifies forecast publication, answer commitment, and receipt during onboarding. See `platform-and-compliance-operations/index.md`. |
+| `logging-and-traceability.md` | Who can read each record, how the audit log tracks actions and outcomes, where application logs go for diagnosis, and how a Query user traces a figure to the forecast and evidence behind it |

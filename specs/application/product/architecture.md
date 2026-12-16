@@ -36,11 +36,11 @@ An answer a Query user can act on has to survive being questioned afterward: by 
 
 Trust & Explainability is a different concern from whether the models are drifting over time, which is [`§ Accuracy Governance`](#accuracy-governance). It is also a different concern from who accessed the system or how it executed a request, which is [`§ Logging & Traceability`](#logging--traceability). Trust & Explainability is specifically about whether the answer in front of a Query user right now can be trusted.
 
-Fallbacks hold those guarantees up at the edges. A question whose own terms cannot be resolved, or that leaves unclear which business unit or kind of decision it is about, returns a clarifying question rather than a guess. Nothing is computed for it. A forecast whose evidence falls below the confidence threshold is labeled as such rather than stated fluently. A stage that cannot complete after the answer is under way says so plainly and shows whatever earlier stages did complete. If grouping fails after simulation completes, the answer shows the individual candidates with their completed outcomes. If wording cannot be rendered, the completed figures and evidence remain available with the narrative marked unavailable. Where nothing completed, the answer states that outcome. In none of these cases is a stale or guessed figure substituted. [`§ Diagrams § When an Answer Falls Short`](#when-an-answer-falls-short) pictures this. Full detail: [`specs/application/product/trust-and-explainability/guarantees.md`](/specs/application/product/trust-and-explainability/guarantees.md), [`specs/application/product/trust-and-explainability/degraded-answer-behavior.md`](/specs/application/product/trust-and-explainability/degraded-answer-behavior.md), [`specs/application/product/answer-engine/predict.md`](/specs/application/product/answer-engine/predict.md), [`specs/application/product/answer-engine/simulate.md`](/specs/application/product/answer-engine/simulate.md).
+An unclear question prompts a request for clarification. A forecast with evidence below the confidence threshold carries a low-confidence label. PriceHorizon shows a forecast only after it records the question and answer together. If recording fails, the user sees no forecast and is asked to try again. A recorded partial answer shows the completed stages and names the missing ones. If grouping fails, individual candidates keep their simulated outcomes. If narration fails, the figures and evidence remain available with the narrative marked unavailable. When prediction fails, the user sees a retry notice without a stale or guessed figure. [`§ Diagrams § When an Answer Falls Short`](#when-an-answer-falls-short) pictures this. Full detail: [`specs/application/product/trust-and-explainability/guarantees.md`](/specs/application/product/trust-and-explainability/guarantees.md), [`specs/application/product/trust-and-explainability/degraded-answer-behavior.md`](/specs/application/product/trust-and-explainability/degraded-answer-behavior.md), [`specs/application/product/answer-engine/predict.md`](/specs/application/product/answer-engine/predict.md), [`specs/application/product/answer-engine/simulate.md`](/specs/application/product/answer-engine/simulate.md).
 
 ## Accuracy Governance
 
-Forecast accuracy is measured against the period and terms of each original prediction. The report shows the evidence, any verdict and signed error, and why a forecast is still pending or cannot be evaluated. A Platform admin uses patterns across business units to inform tuning. A Control plane admin can escalate a pattern or distinguish a committed answer from an acknowledged client receipt. [`specs/application/product/accuracy-governance.md § Tracking Forecast Accuracy`](/specs/application/product/accuracy-governance.md#tracking-forecast-accuracy) describes the review.
+Forecast accuracy is measured against the period and terms of each original prediction. The report shows the evidence, any verdict and signed error, and why a forecast is still pending or cannot be evaluated. A Platform admin uses patterns across business units to inform tuning. A Control plane admin can escalate a pattern for their unit. Both roles see separate coverage for commitments and confirmed receipts. Only confirmed receipts establish client use. [`specs/application/product/accuracy-governance.md § Tracking Forecast Accuracy`](/specs/application/product/accuracy-governance.md#tracking-forecast-accuracy) describes the review.
 
 ## Tenant Administration
 
@@ -62,9 +62,9 @@ The same self-service surface is where a Control plane admin sees, at any time, 
 - every change to who has access to it;
 - every change to who holds the Platform admin role;
 - each change to the call kinds, providers and dated model versions the client authorizes for external calls;
-- their own Query users' questions, and what they were told.
+- questions in the selected unit, their outcomes, any committed answer and whether the client confirmed receipt.
 
-There, too, a Control plane admin can temporarily raise how much debugging detail PriceHorizon's application logs capture for their own business unit, when they are experiencing an issue and want it resolved faster. The audit record can be searched by who acted, what kind of action, and when. It can be exported as exactly the filtered set, with the narrative wording and figures themselves left behind, so a compliance reviewer can be handed it without needing access of their own.
+A Control plane admin can request more diagnostic detail for their unit. A platform override takes precedence without extending the unit deadline. Audit review starts with the most recent 30 days. Filters cover actor, action, time, setting changed, competitor, requested geography and wording in retained answers. Export carries the matching events and references without answer wording or figures.
 
 What stays with Acme AI is the forecasting mechanism itself and the governed vocabulary, which change only through an application or model release. The bounds on every threshold stay with Acme AI too. So does how long the audit log is kept, which a Control plane admin can see but not change. Full detail: [`specs/application/product/tenant-administration/reference-data-management.md`](/specs/application/product/tenant-administration/reference-data-management.md), [`specs/application/product/tenant-administration/business-unit-settings.md`](/specs/application/product/tenant-administration/business-unit-settings.md), [`specs/application/product/tenant-administration/data-source-connections.md`](/specs/application/product/tenant-administration/data-source-connections.md), [`specs/application/product/tenant-administration/review-queues.md`](/specs/application/product/tenant-administration/review-queues.md), [`specs/application/product/tenant-administration/audit-log-visibility.md`](/specs/application/product/tenant-administration/audit-log-visibility.md), [`specs/application/product/tenant-administration/application-log-control.md`](/specs/application/product/tenant-administration/application-log-control.md).
 
@@ -78,17 +78,17 @@ PriceHorizon keeps using it and administering it on architecturally separate pat
 
 PriceHorizon deploys as a versioned, self-hosted installation inside each customer's own environment. The primary protection for competitively sensitive data is that the data never leaves the customer's own infrastructure, save what the client chooses to let a frontier model provider see. The customer's own identity provider sits inside that same environment. Every installation runs entirely within the customer's security boundary, air-gapped where the customer requires. An installation needs no connection outside that boundary unless the client lets some kinds of model call reach a frontier model provider. The client's own infrastructure team makes that choice, never Acme AI. A client raises a support case through Acme AI's own support portal, which PriceHorizon never connects to.
 
-Acme AI's own staff hold the Platform admin role, and with it the access needed to support, monitor, and upgrade an installation. That access is itself governed and recorded rather than a blank check. It is reached through an account the client provisions in its own identity provider or, only where that cannot be reached, through local break-glass credentials. The client can disable it entirely from their own side at any time, without Acme AI's cooperation. Every credential the installation holds lives in an isolated vault, never in the same database as ordinary configuration or reference data.
+Acme AI's own staff hold the Platform admin role, and with it the access needed to support, monitor, and upgrade an installation. That access is itself governed and recorded rather than a blank check. It is reached through an account the client provisions in its own identity provider or, only where that cannot be reached, through local break-glass credentials. On either path, the installation must confirm that support is enabled and establish the current version of that permission, called its generation. The client can withdraw permission at any time. Every credential the installation holds lives in an isolated vault, never in the same database as ordinary configuration or reference data.
 
-An upgrade is a discrete, versioned, customer-visible event, never a silent change underneath the customer. The client elects each upgrade; Acme AI never moves an installation to a version they have not. The application and its models upgrade independently of each other. An elected upgrade is either Acme AI-managed, where Acme AI's own staff execute it, or self-managed, where the client's own infrastructure team applies the release. The client can see at any time which versions are currently running. Incoming signals and produced forecasts verify production. A committed answer shows the service prepared a response to a real question. A matching authenticated client receipt verifies that the user received that delivery. Full detail: [`specs/application/product/platform-and-compliance-operations/deployment-topology.md`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md), [`specs/application/product/platform-and-compliance-operations/versioned-upgrades.md`](/specs/application/product/platform-and-compliance-operations/versioned-upgrades.md), [`specs/application/product/platform-and-compliance-operations/onboarding-verification.md`](/specs/application/product/platform-and-compliance-operations/onboarding-verification.md).
+An upgrade is a discrete, versioned, customer-visible event, never a silent change underneath the customer. The client elects each upgrade; Acme AI never moves an installation to a version they have not. The application and its models upgrade independently of each other. An elected upgrade is either Acme AI-managed, where Acme AI's own staff execute it, or self-managed, where the client's own infrastructure team applies the release. The client can see at any time which versions are currently running. A published forecast with its evidence and confidence verifies production. A committed answer shows the service prepared a response to a real question. A matching authenticated client receipt verifies that the user received that delivery. Full detail: [`specs/application/product/platform-and-compliance-operations/deployment-topology.md`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md), [`specs/application/product/platform-and-compliance-operations/versioned-upgrades.md`](/specs/application/product/platform-and-compliance-operations/versioned-upgrades.md), [`specs/application/product/platform-and-compliance-operations/onboarding-verification.md`](/specs/application/product/platform-and-compliance-operations/onboarding-verification.md).
 
 ## Logging & Traceability
 
 PriceHorizon keeps different kinds of record about itself, each answering a different question for a different audience. The kinds are never folded into one.
 
-The audit log records who did something and when, such as a Query user asking a question, an admin changing a setting, or Acme AI accessing an installation. It is a compliance record, kept for at least a year by default. A Control plane admin sees their own business unit's activity, and installation-wide events such as an upgrade or a change to who holds the Platform admin role. An Identity admin sees every change to who is granted access, and every question refused for lack of Query user access in every business unit. Acme AI sees its own installation's activity. The client sees its part through the self-service surface [`§ Tenant Administration`](#tenant-administration) describes.
+The audit record covers actions through PriceHorizon and lasts at least a year by default. [`specs/application/product/tenant-administration/audit-log-visibility.md § Audit Log Visibility`](/specs/application/product/tenant-administration/audit-log-visibility.md#audit-log-visibility) describes what each client role can see. Acme AI’s access to the shipped viewer appears in that record. Access granted entirely through a client’s external observability system remains outside it.
 
-The application log records how the software executed a request internally: which steps ran, how long each took, what failed. It is a debugging record for Acme AI's engineers, with no product screen, kept for weeks rather than years. It never carries the content of a forecast, a document, or a credential. It is forwarded to the client's own observability system or, where the client runs none, to an observability viewer shipped alongside PriceHorizon. It is never sent to anything Acme AI hosts, and never combined with another customer's. Acme AI's engineers see it in the client's system only through access the client grants, outside PriceHorizon and its audit log. In the viewer, they see it through their own governed access, which the audit log records.
+The application log records how the software executed a request internally: which steps ran, how long each took, what failed. It is a debugging record for operators authorized at the destination, kept for weeks rather than years. It never carries the content of a forecast, a document, or a credential. It is forwarded to the client's own observability system or, where the client runs none, to an observability viewer shipped alongside PriceHorizon. It is never sent to anything Acme AI hosts, and never combined with another customer's. Acme AI's engineers see it in the client's system only through access the client grants, outside PriceHorizon and its audit log. In the viewer, they see it through their own governed access, which the audit log records.
 
 An answer's own lineage records what one number is made of: which forecast, evidence, model and version produced it. A Query user sees the lineage inside the answer itself, by opening any figure to its why as [`§ Trust & Explainability`](#trust--explainability) describes, never in a log.
 
@@ -191,10 +191,10 @@ flowchart TD
     MAP -->|"Query user in granted units"| ANS
     MAP -->|"administrative grants"| ADM
     MAP -->|"mapped Platform admin"| SUPPORT["Installation support permission"]
-    SUPPORT -->|"enabled"| PLAT
+    SUPPORT -->|"enabled and current<br/>generation known"| PLAT
 ```
 
-**Caption:** Who uses PriceHorizon and who administers it. The customer's people sign in through the customer's own identity provider, and so, ordinarily, do Acme AI's staff, through an account the client provisions. Current claim mappings determine each person's roles and scope. Federated support also requires the client's installation support permission. Using and administering run on separate paths. The path that answers questions never holds the credentials to change configuration, so a problem in the far more widely used path cannot reach the more sensitive one. Acme AI's own staff administer as Platform admins, on access that is governed, recorded, and something the client can disable. \
+**Caption:** Who uses PriceHorizon and who administers it. The customer's people sign in through the customer's own identity provider, and so, ordinarily, do Acme AI's staff, through an account the client provisions. Current claim mappings determine each person's roles and scope. For federated support, the installation must also confirm that support is enabled and that it knows the current permission generation. Using and administering run on separate paths. The path that answers questions never holds the credentials to change configuration, so a problem in the far more widely used path cannot reach the more sensitive one. Acme AI's own staff administer as Platform admins, on access that is governed, recorded, and something the client can disable. \
 **Sources:**
   - [`specs/application/product/accuracy-governance.md § Tracking Forecast Accuracy`](/specs/application/product/accuracy-governance.md#tracking-forecast-accuracy)
   - [`specs/application/product/identity-and-access/identity-administration.md § Identity Administration`](/specs/application/product/identity-and-access/identity-administration.md#identity-administration)
@@ -212,27 +212,33 @@ config:
 ---
 flowchart TD
     Q(["An executive question"]) --> R{"Is the question clear?"}
-    R -->|"no"| CL(["A clarifying question,<br/>nothing computed"])
+    R -->|"no"| CL(["Ask for clarification"])
     R -->|"yes"| P["Predict"]
-    P -->|"cannot complete"| NF(["No forecast,<br/>and the answer says so"])
+    P -->|"cannot complete"| NF(["No forecast<br/>Invite retry"])
     P -->|"completes"| POS["Position"]
-    POS -->|"cannot complete"| NP(["The forecast, labeled as<br/>missing Position and Simulate"])
+    POS -->|"cannot complete"| NP["Forecast only<br/>Label Position and Simulate missing"]
     POS -->|"completes"| SIM["Simulate"]
-    SIM -->|"cannot complete"| NS(["The forecast and options,<br/>labeled as missing Simulate"])
+    SIM -->|"cannot complete"| NS["Forecast and options<br/>Label Simulate missing"]
     SIM -->|"grouping succeeds"| GROUP["Grouped options"]
-    SIM -->|"grouping unavailable"| IND["Individual options with completed outcomes"]
+    SIM -->|"grouping unavailable"| IND["Individual options<br/>with simulated outcomes"]
     GROUP --> NARR{"Narrative available?"}
     IND --> NARR
-    NARR -->|"yes"| FULL(["Figures and explanation"])
-    NARR -->|"no"| STRUCT(["Completed figures and evidence,<br/>narrative unavailable"])
+    NARR -->|"yes"| FULL["Figures and explanation"]
+    NARR -->|"no"| STRUCT["Figures and evidence<br/>Label narrative unavailable"]
+    NP --> SAVE{"Question and answer<br/>recorded together?"}
+    NS --> SAVE
+    FULL --> SAVE
+    STRUCT --> SAVE
+    SAVE -->|"yes"| SHOW(["Show recorded answer"])
+    SAVE -->|"no"| FAIL(["No answer saved or shown<br/>Invite retry"])
 
     classDef stop fill:#f4f4f4,stroke:#777,color:#222
     classDef done fill:#e8f2e8,stroke:#4a7,color:#222
-    class CL,NF,NP,NS stop
-    class FULL done
+    class CL,NF,FAIL stop
+    class SHOW done
 ```
 
-**Caption:** What an answer shows when it cannot be completed in full. A question whose terms do not resolve, or that leaves unclear which business unit or kind of decision it is about, gets a clarifying question. A stage that cannot complete leaves whatever earlier stages produced, labeled with what is missing. If only grouping fails, each candidate keeps its completed simulation. \
+**Caption:** An unclear question needs clarification. If Predict fails, the user sees a retry notice. After a forecast completes, the system prepares the available results and identifies missing stages. Only successful recording allows the user to see the answer. If recording fails, the system withholds the results and invites a retry. \
 **Sources:**
   - [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit`](/specs/application/product/answer-engine/position.md#position-where-brand-a-should-sit)
   - [`specs/application/product/trust-and-explainability/degraded-answer-behavior.md § Degraded Answer Behavior`](/specs/application/product/trust-and-explainability/degraded-answer-behavior.md#degraded-answer-behavior)
