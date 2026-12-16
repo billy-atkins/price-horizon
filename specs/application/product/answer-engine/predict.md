@@ -36,7 +36,7 @@ For each tracked competitor brand and grounded market, a business unit publishes
 
 Outside the grid, [`specs/application/product/answer-engine/drill-down.md § Drill-down: cross-cutting, available at every stage § What a granularity drill-down shows`](/specs/application/product/answer-engine/drill-down.md#what-a-granularity-drill-down-shows) determines whether the answer shows a local estimate, a regional reference or a reason the figure is unavailable. An untracked brand or a unit awaiting publication receives the reason. Positioning, simulation and the plain-language account are produced when the question is asked.
 
-The confidence band is a range around the forecast. Its width comes from the uncertainty each of the underlying list-price and promotional-depth models carries. The confidence score is a separate reading of the evidence behind the forecast. It weighs how credible the weakest source is. Better sources never average away one poorly sourced fact. It also weighs how current the data is, and whether the evidence agrees with itself. If no qualitative signal contributes, snapshot freshness alone sets the score. The explanation identifies source credibility and agreement as inapplicable.
+The confidence band is a range around the forecast. Its width comes from the uncertainty each of the underlying list-price and promotional-depth models carries. The confidence score is a separate reading of the evidence behind the forecast. It weighs how credible the weakest source is. Better sources never average away one poorly sourced fact. It also weighs how current the data is, and whether the evidence agrees with itself. The score uses the evidence available to the forecast.
 
 The two can diverge. A forecast can sit inside a narrow band and still carry a lower confidence score, when the models are precise but a driver rests on a weakly sourced or stale fact. That is not a contradiction. Each answers a different question about the same forecast, and the answer shows both without flagging either as an error. The confidence score opens to each of its reasons, as [`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes) requires. Here each reason opens to its evidence: the weakest source itself, how old the data is and when each fact took effect, and any disagreement big enough to count as a price move. When a document points to a change big enough to count as a price move on its own, in a direction the baseline does not show, the answer names both sides and shows that the disagreement is holding the score down.
 
@@ -57,6 +57,19 @@ A Query user can open each driver in the decomposition graph, and each qualitati
 Explain a zero under [`§ Predict: what will the competitor do § Zero contributions`](#zero-contributions).
 
 [`specs/application/product/architecture.md § Diagrams § The Answer`](/specs/application/product/architecture.md#the-answer) and [`specs/application/product/architecture.md § Diagrams § From Evidence to Answer`](/specs/application/product/architecture.md#from-evidence-to-answer) render this.
+
+### Forecast confidence score
+
+For weighted evidence, multiply each component score by its effective weight and add the products. A flagged disagreement requires a contributing signal.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Qualitative signal contributes?, Disagreement flagged?
+
+| Qualitative signal contributes? | Disagreement flagged? | Confidence score |
+|---|---|---|
+| false | - | Snapshot freshness alone. Mark source credibility and agreement inapplicable |
+| true | false | Weighted evidence score |
+| true | true | The lower of the weighted evidence score and the configured conflict ceiling |
 
 ### Event Type Taxonomy
 
@@ -205,6 +218,14 @@ Scenario: Evidence that disagrees holds the confidence score down, and is shown 
   When a Query user asks where Competitor Brand's effective price will be in Texas in 6 months
   Then opening the confidence score shows the disagreement as a reason it is held down
   And it names the tax document on one side and the stable baseline on the other
+
+Scenario: A flagged tax correction limits confidence and explains the business effect.
+  Given a Texas tax correction raises the competitor forecast by USD 0.20 per unit from an unchanged baseline of USD 10
+  And the correction is flagged and the weighted score is 0.80 with a conflict ceiling of 0.60
+  And Brand A's current price is USD 10 per unit
+  When a Query user opens the forecast
+  Then the score is 0.60 and the explanation identifies the ceiling
+  And the narrative explains that Brand A would be USD 0.20 per unit cheaper if its price stays unchanged
 
 Scenario: A competitor's product launch is used without a stated size.
   Given a document records Competitor Brand's launch of a new product in Texas taking effect within 6 months, without stating any price effect

@@ -16,7 +16,7 @@ Report the comparison when the product and geography match is resolved. For exam
 
 ### Positioning engine
 
-The positioning engine takes the Predict output (the competitor's forecast move, its direction, confidence) together with the resolved origin effective prices, selected market and decision type. From them, the engine generates a bounded set of named Positioning Candidates ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Positioning Candidate`](/specs/application/technical/data-model.md#positioning-candidate)). The engine scores each candidate for price gap and relative price index at the granularity the query specifies. The candidate set is small and named, not the output of an optimizer picking a single "best" answer. The candidates are framed for the user's judgment, not decided for the user. Position returns the individual seeds. Simulate evaluates each seed before Option Consolidation compares their outcomes. Each member retains its own price, results and evidence even when it shares a displayed group.
+The positioning engine takes the Predict output (the competitor's forecast move, its direction, confidence) together with the resolved origin effective prices, selected market and decision type. From them, the engine generates a bounded set of named Positioning Candidates ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Positioning Candidate`](/specs/application/technical/data-model.md#positioning-candidate)). The engine scores each candidate for price gap and relative price index at the granularity the query specifies. The candidate set is small and named, not the output of an optimizer picking a single "best" answer. The candidates are framed for the user's judgment, not decided for the user. Position returns the individual seeds. Simulate checks the eligibility of each seed before Option Consolidation compares their outcomes. Each member retains its own price, results and evidence even when it shares a displayed group.
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Layer Composition`](/specs/application/technical/architecture.md#layer-composition) and [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § The Answer`](/specs/application/technical/architecture.md#the-answer) render this.
 
@@ -91,6 +91,8 @@ A completed strategic or tactical presentation retains at least two options even
 
 ### Simulation engine
 
+A seed with no resulting price remains visible with its comparison status and reason. Skip its price-dependent calls and leave its outcome absent. A known zero candidate price remains eligible. Missing comparison inputs such as last year's category volume do not prevent independent projections. Only actual calls supply versions for the shared assessment.
+
 For each eligible candidate, pin the forecast, category, market, period, business-unit settings, model versions and input snapshot. Run the registered share-response, volume and margin models for that candidate with its resulting price and the market and cost inputs declared by the pinned model versions. Save each call's inputs, unit, version and result under that candidate's identity. The share used here is volume share. Convert a percentage output to a fraction and convert physical volumes to a common per-unit basis before doing arithmetic. Margin is the registered margin model's margin result with its declared unit. Report that unit alongside its value.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
@@ -119,13 +121,19 @@ Use actual historical total category volume from the pinned snapshot for the com
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Layer Composition`](/specs/application/technical/architecture.md#layer-composition) and [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § The Answer`](/specs/application/technical/architecture.md#the-answer) render this.
 
-Each model call identifies the question's business unit, brand, category, geography, forecast version and target period; the candidate ID and per-unit price; the competitor forecast effective price; and the versioned demand, promotion and cost inputs required by that model's registry entry. Share returns Brand A's fraction of category units, volume returns Brand A units, and margin returns margin on the declared basis. Snapshot and call references travel with each result. A grouped answer exposes these same member records.
+Each model call identifies these inputs.
+- The question's business unit, brand, category, geography, forecast version and target period
+- The candidate ID and per-unit price
+- The competitor forecast effective price
+- The versioned demand, promotion and cost inputs required by that model's registry entry
+
+Share returns Brand A's fraction of category units. Volume returns Brand A units. Margin returns margin on the declared basis. Snapshot and call references travel with each result. A grouped answer exposes these same member records.
 
 ### Confidence and rationale package, extended
 
 The Rationale Record ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Rationale Record`](/specs/application/technical/data-model.md#rationale-record)) described in [`specs/application/technical/predict-computation.md § Predict Computation § Confidence and rationale package`](/specs/application/technical/predict-computation.md#confidence-and-rationale-package) for the Predict output attaches to every Position option. Each option carries that same record, copied individually rather than recomputed. Positioning applies a fixed archetype rule to the forecast. It therefore introduces no new source of uncertainty the Predict-stage packaging could have missed. The candidate inherits forecast confidence. Its availability separately reflects whether the matched prices support the calculation. If the underlying Predict confidence is low, every option downstream carries that same flag rather than presenting false certainty at a later stage.
 
-Each Simulated Outcome carries the rationale computed for its question. The share-response, volume and margin models run for each candidate. Their versions, confidence intervals and validation dates are shared across the question. The live simulation stage therefore computes the rationale once and attaches it to every outcome. The model registry supplies the inputs ([`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry)). A Query user can open the rationale from any outcome ([`specs/application/product/answer-engine/simulate.md § Simulate: what follows for the business`](/specs/application/product/answer-engine/simulate.md#simulate-what-follows-for-the-business)).
+Each Simulated Outcome carries the rationale computed for its question. The share-response, volume and margin models run for each eligible candidate. Their versions, confidence intervals and validation dates are shared across the question. The live simulation stage therefore computes the rationale once and attaches it to every outcome. The model registry supplies the inputs ([`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry)). A Query user can open the rationale from any outcome ([`specs/application/product/answer-engine/simulate.md § Simulate: what follows for the business`](/specs/application/product/answer-engine/simulate.md#simulate-what-follows-for-the-business)).
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
 **Inputs:**
@@ -143,8 +151,8 @@ Each Simulated Outcome carries the rationale computed for its question. The shar
 
 | Step | Action |
 |---|---|
-| 1 | Set confidence input issues to for entry in model registry entries return {name: entry.name, version: entry.version, reason: if entry.confidence_interval_lower = null or entry.confidence_interval_upper = null or entry.confidence_interval_upper < entry.confidence_interval_lower then "invalid interval" else if entry.calibration version = null or entry.reference width = null or entry.reference width <= 0 then "missing or invalid calibration" else if entry.coverage = null or entry.coverage <= 0 or entry.coverage > 1 or entry.reference coverage != entry.coverage then "coverage mismatch" else if entry.interval unit = null or entry.reference unit != entry.interval unit or entry.interval period = null or entry.reference period != entry.interval period then "unit or period mismatch" else if entry.last_validated = null then "missing validation date" else if scoring date != null and entry.last_validated > scoring date then "validation postdates scoring date" else ""} |
-| 2 | If count(model registry entries) = 0 or scoring date = null or parent confidence score = null or (some issue in confidence input issues satisfies issue.reason != ""), Go to step 15; otherwise, continue |
+| 1 | Set confidence input issues to flatten(for entry in model registry entries return [if entry.confidence_interval_lower = null then [{name: entry.name, version: entry.version, reason: "missing lower endpoint"}] else [], if entry.confidence_interval_upper = null then [{name: entry.name, version: entry.version, reason: "missing upper endpoint"}] else [], if entry.confidence_interval_lower != null and entry.confidence_interval_upper != null and entry.confidence_interval_upper < entry.confidence_interval_lower then [{name: entry.name, version: entry.version, reason: "inverted interval"}] else [], if entry.calibration version = null then [{name: entry.name, version: entry.version, reason: "missing calibration version"}] else [], if entry.reference width = null then [{name: entry.name, version: entry.version, reason: "missing reference width"}] else [], if entry.reference width != null and entry.reference width <= 0 then [{name: entry.name, version: entry.version, reason: "nonpositive reference width"}] else [], if entry.coverage = null then [{name: entry.name, version: entry.version, reason: "missing interval coverage"}] else [], if entry.reference coverage = null then [{name: entry.name, version: entry.version, reason: "missing reference coverage"}] else [], if entry.coverage != null and (entry.coverage <= 0 or entry.coverage > 1) then [{name: entry.name, version: entry.version, reason: "invalid interval coverage"}] else [], if entry.reference coverage != null and (entry.reference coverage <= 0 or entry.reference coverage > 1) then [{name: entry.name, version: entry.version, reason: "invalid reference coverage"}] else [], if entry.coverage != null and entry.reference coverage != null and entry.coverage != entry.reference coverage then [{name: entry.name, version: entry.version, reason: "coverage mismatch"}] else [], if entry.interval unit = null then [{name: entry.name, version: entry.version, reason: "missing interval unit"}] else [], if entry.reference unit = null then [{name: entry.name, version: entry.version, reason: "missing reference unit"}] else [], if entry.interval unit != null and entry.reference unit != null and entry.interval unit != entry.reference unit then [{name: entry.name, version: entry.version, reason: "unit mismatch"}] else [], if entry.interval period = null then [{name: entry.name, version: entry.version, reason: "missing interval period"}] else [], if entry.reference period = null then [{name: entry.name, version: entry.version, reason: "missing reference period"}] else [], if entry.interval period != null and entry.reference period != null and entry.interval period != entry.reference period then [{name: entry.name, version: entry.version, reason: "period mismatch"}] else [], if entry.last_validated = null then [{name: entry.name, version: entry.version, reason: "missing validation date"}] else [], if entry.last_validated != null and scoring date != null and entry.last_validated > scoring date then [{name: entry.name, version: entry.version, reason: "validation postdates scoring date"}] else []]) |
+| 2 | If count(model registry entries) = 0 or scoring date = null or parent confidence score = null or count(confidence input issues) > 0, Go to step 15; otherwise, continue |
 | 3 | Set model confidence scores to for entry in model registry entries return model confidence score((entry.confidence_interval_upper - entry.confidence_interval_lower) / entry.reference width) |
 | 4 | Set model freshness scores to for entry in model registry entries return model freshness score(entry.last_validated, scoring date) |
 | 5 | Set model confidence component to min(model confidence scores) |
@@ -155,16 +163,16 @@ Each Simulated Outcome carries the rationale computed for its question. The shar
 | 10 | Set Simulate confidence score to min(Simulate confidence score, parent confidence score) |
 | 11 | Set limiting confidence models to model registry entries[model confidence score((item.confidence_interval_upper - item.confidence_interval_lower) / item.reference width) = model confidence component] |
 | 12 | Set limiting freshness models to model registry entries[model freshness score(item.last_validated, scoring date) = model freshness component] |
-| 13 | Set rationale on every Simulated Outcome to {scoring date: scoring date, unavailable reason: "", input issues: [], confidence_score: Simulate confidence score, confidence_components: {model confidence: model confidence component, model freshness: model freshness component, confidence evidence: limiting confidence models, freshness evidence: limiting freshness models, cap lowered: cap lowered?}, retrieval_trace: retrieval trace} |
+| 13 | Set rationale on every Simulated Outcome to {scoring date: scoring date, checked entries: model registry entries, parent score: parent confidence score, scoring rubric: simulate confidence weighting rubric, unavailable reason: [], input issues: [], confidence_score: Simulate confidence score, confidence_components: {model confidence: model confidence component, model freshness: model freshness component, confidence evidence: limiting confidence models, freshness evidence: limiting freshness models, cap lowered: cap lowered?}, retrieval_trace: retrieval trace} |
 | 14 | End |
-| 15 | Set rationale on every Simulated Outcome to {scoring date: scoring date, unavailable reason: if count(model registry entries) = 0 then "no invoked model versions" else if scoring date = null then "missing scoring date" else if parent confidence score = null then "missing parent confidence" else "model evidence unavailable", input issues: confidence input issues[item.reason != ""], confidence_score: null, confidence_components: null, retrieval_trace: retrieval trace} |
+| 15 | Set rationale on every Simulated Outcome to {scoring date: scoring date, checked entries: model registry entries, parent score: parent confidence score, scoring rubric: simulate confidence weighting rubric, unavailable reason: concatenate(if count(model registry entries) = 0 then ["no invoked model versions"] else [], if scoring date = null then ["missing scoring date"] else [], if parent confidence score = null then ["missing parent confidence"] else [], if count(confidence input issues) > 0 then ["model evidence unavailable"] else []), input issues: confidence input issues, confidence_score: null, confidence_components: null, retrieval_trace: retrieval trace} |
 | 16 | End |
 
 This Rationale Record carries none of the Predict computation's own fields ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Rationale Record`](/specs/application/technical/data-model.md#rationale-record)). category_growth and revenue inherit this same confidence_score by construction. Both derive from the same models' outputs rather than from a model call of their own ([`specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Simulation engine`](/specs/application/technical/query-service/layered-output-synthesis.md#simulation-engine)). Simulate uses the validation dates of the models it invoked. The treatment of validation dates in Predict is governed by [`specs/application/technical/model-registry.md § Open Questions [Name: Model Freshness in Predict]`](/specs/application/technical/model-registry.md#open-questions).
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § The Answer`](/specs/application/technical/architecture.md#the-answer) renders this.
 
-Each invoked model version supplies a positive calibration reference width from a fixed validation population at the same coverage probability as its declared interval. Both widths use the same output unit and aggregation period. Divide the interval width by that model's reference width before scoring. Changing the representation from units to thousands scales both widths together. The calibration version, reference width, unit, interval endpoints, coverage and scoring-rubric version are evidence for the answer. A missing or invalid width, interval, coverage match, validation date or calibration for an invoked model makes the shared score unavailable with the model and reason recorded. The scoring procedure also records an unavailable result for an empty model set or a missing parent score. A failed input remains visible in the explanation. All candidates retain their individual model-call traces.
+Each invoked model version supplies a positive calibration reference width from a fixed validation population at the same coverage probability as its declared interval. Both widths use the same output unit and aggregation period. Divide the interval width by that model's reference width before scoring. Changing the representation from units to thousands scales both widths together. The calibration version, reference width, unit, interval endpoints, coverage and scoring-rubric version are evidence for the answer. Retain the input values used by each check, including absent values and the original validation date. Preserve the invoked name and version even if the registry lacks the requested evidence. Use the UTC date of the forecast's pinned data snapshot for Simulate. Replay reads the retained assessment and its original evidence. All candidates retain their individual model-call traces.
 
 #### A Simulated Outcome's ceiling
 
@@ -175,7 +183,7 @@ A Constraint on the Algorithm's output:
 
 | Constraint | Applies To | Enforced By |
 |---|---|---|
-| rationale on every Simulated Outcome.confidence_score = null or rationale on every Simulated Outcome.confidence_score <= parent confidence score | after [`§ Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended`](#confidence-and-rationale-package-extended) | [`§ Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended [Step: 10]`](#confidence-and-rationale-package-extended) |
+| rationale on every Simulated Outcome.confidence_score = null or rationale on every Simulated Outcome.confidence_score <= parent confidence score | after [`§ Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended`](#confidence-and-rationale-package-extended) | [`§ Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended [Step: 10]`](#confidence-and-rationale-package-extended) and [`§ Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended [Step: 15]`](#confidence-and-rationale-package-extended) |
 
 [`specs/application/technical/predict-computation.md § Predict Computation § Confidence and rationale package`](/specs/application/technical/predict-computation.md#confidence-and-rationale-package)'s flagged-conflict ceiling applies the same discipline one stage earlier.
 
@@ -187,7 +195,7 @@ Save the exact rendered wording, displayed order, membership and delivered label
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Layer Composition`](/specs/application/technical/architecture.md#layer-composition) renders this.
 
-The rendering call uses the input defined in [`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry). The installation composes the Position and Simulate clauses locally from the delivered fields and evidence references, then saves the assembled wording. After exhausted grouping retries it delivers completed outcomes with each candidate individually in canonical seed order and records why grouping was unavailable. Save the grouping status and any failure reason on the [`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Delivered Answer`](/specs/application/technical/data-model.md#delivered-answer) independently of narrative success. If rendering exhausts retries, save the labeled figures, evidence links and fallback wording in the same delivered order.
+The rendering call uses the input defined in [`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry). The installation composes the Position and Simulate clauses locally from the delivered fields and evidence references, then saves the assembled wording. After exhausted grouping retries it delivers candidates individually in canonical seed order with their prices or reasons and any completed outcomes and records why grouping was unavailable. Save the grouping status and any failure reason on the [`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Delivered Answer`](/specs/application/technical/data-model.md#delivered-answer) independently of narrative success. If rendering exhausts retries, save the labeled figures, evidence links and fallback wording in the same delivered order.
 
 ### Drill-down mechanics
 
@@ -220,18 +228,19 @@ Label a local estimate and show the basis for judging it. [`specs/application/pr
 **Records:**
   - **Name:** confidence input issues \
     **Type:** list<context<name: string, version: string, reason: string>> \
-    **Means:** one check per invoked model version, with its identity and the first unusable calibration input as its reason. A usable version's reason is empty
+    **Means:** one issue for each failed check on each invoked model version. A usable version adds no issues. Display each recorded reason on inspection and replay
 
   - **Name:** model registry entries \
     **Type:** list<context<name: string, version: string, confidence_interval_lower: number, confidence_interval_upper: number, reference width: number, interval unit: string, calibration version: string, coverage: number, reference coverage: number, reference unit: string, interval period: string, reference period: string, last_validated: date>> \
-    **Means:** the distinct name/version pairs actually used for this question, joined from the per-candidate call trace to the pinned registry entries
+    **Means:** the distinct name/version pairs actually used for this question, joined from the per-candidate call trace to the pinned registry entries. Keep each invoked pair even when its registry evidence is missing. Missing evidence fields are null
 
   - **Name:** simulate confidence weighting rubric \
-    **Type:** context<model confidence: number, model freshness: number> \
+    **Type:** context<version: string, model confidence: number, model freshness: number> \
     **Means:** the versioned rubric's weights for Simulate's model-confidence and model-freshness components
 
   - **Name:** parent confidence score \
     **Type:** number \
+    **May Be Absent:** Yes \
     **Means:** the parent Positioning Candidate's confidence score, inherited from its forecast, which caps every Simulated Outcome
 
   - **Name:** model confidence score \
@@ -245,6 +254,7 @@ Label a local estimate and show the basis for judging it. [`specs/application/pr
 
   - **Name:** scoring date \
     **Type:** date \
+    **May Be Absent:** Yes \
     **Means:** UTC calendar date of computed_at on the forecast's pinned Data Vintage, retained on the simulation confidence evidence and used again at replay
 
   - **Name:** model freshness score \
@@ -293,8 +303,8 @@ Label a local estimate and show the basis for judging it. [`specs/application/pr
     **Means:** each actual candidate call, identified by candidate, model, version and supplied input values
 
   - **Name:** rationale on every Simulated Outcome \
-    **Type:** context<scoring date: date, unavailable reason: string, input issues: list<context<name: string, version: string, reason: string>>, confidence_score: number, confidence_components: context<model confidence: number, model freshness: number, confidence evidence: list<context<name: string, version: string, confidence_interval_lower: number, confidence_interval_upper: number, reference width: number, interval unit: string, calibration version: string, coverage: number, reference coverage: number, reference unit: string, interval period: string, reference period: string, last_validated: date>>, freshness evidence: list<context<name: string, version: string, confidence_interval_lower: number, confidence_interval_upper: number, reference width: number, interval unit: string, calibration version: string, coverage: number, reference coverage: number, reference unit: string, interval period: string, reference period: string, last_validated: date>>, cap lowered: boolean>, retrieval_trace: list<context<candidate: string, name: string, version: string, inputs: context>>> \
-    **Means:** the shared rationale with the limiting registry entries and all actual candidate calls
+    **Type:** context<scoring date: date, checked entries: list<context<name: string, version: string, confidence_interval_lower: number, confidence_interval_upper: number, reference width: number, interval unit: string, calibration version: string, coverage: number, reference coverage: number, reference unit: string, interval period: string, reference period: string, last_validated: date>>, parent score: number, scoring rubric: context<version: string, model confidence: number, model freshness: number>, unavailable reason: list<string>, input issues: list<context<name: string, version: string, reason: string>>, confidence_score: number, confidence_components: context<model confidence: number, model freshness: number, confidence evidence: list<context<name: string, version: string, confidence_interval_lower: number, confidence_interval_upper: number, reference width: number, interval unit: string, calibration version: string, coverage: number, reference coverage: number, reference unit: string, interval period: string, reference period: string, last_validated: date>>, freshness evidence: list<context<name: string, version: string, confidence_interval_lower: number, confidence_interval_upper: number, reference width: number, interval unit: string, calibration version: string, coverage: number, reference coverage: number, reference unit: string, interval period: string, reference period: string, last_validated: date>>, cap lowered: boolean>, retrieval_trace: list<context<candidate: string, name: string, version: string, inputs: context>>> \
+    **Means:** the shared rationale with the limiting registry entries and all actual candidate calls. The scoring date, score and components can be null. Retain the original registry inputs and parent score alongside the trace for replay
 
   - **Name:** match resolved? \
     **Type:** boolean \
@@ -307,42 +317,52 @@ Label a local estimate and show the basis for judging it. [`specs/application/pr
 
   - **Name:** own price \
     **Type:** number \
+    **May Be Absent:** Yes \
     **Means:** Brand A's effective price per unit at the forecast origin in the selected geography
 
   - **Name:** competitor start \
     **Type:** number \
+    **May Be Absent:** Yes \
     **Means:** the competitor's effective price at that same origin in the same currency and per-unit basis
 
   - **Name:** competitor target \
     **Type:** number \
+    **May Be Absent:** Yes \
     **Means:** the forecast target effective price on the selected forecast, including its signed move
 
   - **Name:** candidate price \
     **Type:** number \
+    **May Be Absent:** Yes \
     **Means:** the candidate's full-precision effective price per unit. It is unavailable if a required input is unavailable
 
   - **Name:** unit volume \
     **Type:** number \
+    **May Be Absent:** Yes \
     **Means:** the projected number of Brand A units for this candidate and target period in the pinned volume unit
 
   - **Name:** unit share \
     **Type:** number \
+    **May Be Absent:** Yes \
     **Means:** projected Brand A volume divided by total category volume, a fraction in (0,1] for a valid category projection
 
   - **Name:** reference category volume \
     **Type:** number \
+    **May Be Absent:** Yes \
     **Means:** positive historical category units in the comparable prior-year period of the same length, seasonal alignment, category, geography and unit, from the pinned snapshot
 
   - **Name:** projected category units \
     **Type:** number \
+    **May Be Absent:** Yes \
     **Means:** the implied target-period units for the whole category. It is null when its inputs are unavailable
 
   - **Name:** category volume growth \
     **Type:** number \
+    **May Be Absent:** Yes \
     **Means:** percentage change in physical category volume relative to the comparable historical period. It is null when unavailable
 
   - **Name:** projected revenue \
     **Type:** number \
+    **May Be Absent:** Yes \
     **Means:** candidate effective price per unit times projected units on the same unit basis, in local currency for the period
 
   - **Name:** ordered candidates \

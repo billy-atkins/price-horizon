@@ -86,7 +86,7 @@ Resolve each authorized request against its captured publication. A drill-down u
 | true | true | true | - | false | true | true | true | true | "stored live" |
 | true | true | true | - | false | true | true | true | false | "compute live" |
 
-[`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Layer Composition`](/specs/application/technical/architecture.md#layer-composition) shows how a published cell, an exact live match and a newly computed forecast reach synthesis.
+[`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Layer Composition`](/specs/application/technical/architecture.md#layer-composition) shows how a published cell, an exact live match and a newly computed forecast reach synthesis. [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § The Answer`](/specs/application/technical/architecture.md#the-answer) shows how a selected forecast enters the answer.
 
 #### Live forecast inputs
 
