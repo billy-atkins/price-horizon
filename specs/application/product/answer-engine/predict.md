@@ -16,9 +16,9 @@ Effective price is the net price realized per unit over the period asked about: 
 
 The forecast gives the direction and size of the competitor's likely move in effective price. It is built from a baseline and a set of corrections, and the answer keeps both visible, as [`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes) requires. The baseline is the move the competitor's own price trend and usual promotional calendar point to by the horizon, adjusted for any price change or promotion the competitor has already announced. Each driver in the decomposition graph then adds a correction, sized by the evidence behind it and by the driver's weight in a versioned weighting rubric. The forecast is exactly the baseline plus those corrections. The decomposition graph shows each one. The chart then accounts for how the number was built instead of explaining it afterward. The baseline opens to what it was built from: the price history as of when it was taken, the forecasting models that carried it forward and when each was last validated, and any announcement that adjusted it.
 
-Most of that evidence exists before anyone asks. As documents arrive, the system reads the facts in them that bear on price, such as a tax change or a competitor's stated plan. It tags each fact with how credible its type of source is, and records it. A regulator's filing ranks above licensed third-party commentary. Licensed third-party commentary ranks above an internal analyst note. A fact is used only once it is complete enough to size: when it takes effect, which way it pushes, and by how much. For a competitor's product launch or capacity change, it needs only enough for the model of the competitor's past reactions to judge. A stated range is used at its midpoint and shown as the range. [`specs/application/product/tenant-administration/review-queues.md § Review Queues`](/specs/application/product/tenant-administration/review-queues.md#review-queues) covers a fact that is not complete enough.
+Most of that evidence exists before anyone asks. As documents arrive, the system reads the facts in them that bear on price, such as a tax change or a competitor's stated plan. It tags each fact with how credible its type of source is, and records it. A regulator's filing ranks above licensed third-party commentary. Licensed third-party commentary ranks above an internal analyst note. See [`§ Predict: what will the competitor do § Evidence admission`](#evidence-admission) for the conditions on using a fact.
 
-An event specific to one brand affects only that brand. A source explicitly covering several brands can affect each of them during its effective period. A tax rate without a documented taxable base per unit cannot be converted to a price effect and goes to review.
+An event specific to one brand affects only that brand. A source explicitly covering several brands can affect each of them during its effective period.
 
 For each tracked competitor brand and grounded market, a business unit publishes forecasts at 1, 3, 6 and 12 months. A question at one of those horizons reads its published forecast. For another lead time, such as nine months, the result depends on the target period, model support and availability of a matching forecast. The required models are those that forecast list price and promotional depth for the published data.
 
@@ -57,6 +57,24 @@ A Query user can open each driver in the decomposition graph, and each qualitati
 Explain a zero under [`§ Predict: what will the competitor do § Zero contributions`](#zero-contributions).
 
 [`specs/application/product/architecture.md § Diagrams § The Answer`](/specs/application/product/architecture.md#the-answer) and [`specs/application/product/architecture.md § Diagrams § From Evidence to Answer`](/specs/application/product/architecture.md#from-evidence-to-answer) render this.
+
+### Evidence admission
+
+An event needs a clear governed type, effective date, direction and resolved product scope. Only competitor product launches and capacity changes require a price-response estimate from the model of past reactions. A reported quantity cannot replace that estimate. An estimate of zero counts. In this table, inability to size an event means insufficient evidence. An operational model failure follows the Predict failure rules.
+
+For a direct rate the source must document the conversion base per unit, such as the taxable amount for a tax rate. For a stated range use the midpoint and show the range.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Event details clear?, Response estimate required?, Response model can size event?, Required conversion basis missing?, Reported amount available?
+
+| Event details clear? | Response estimate required? | Response model can size event? | Required conversion basis missing? | Reported amount available? | Use in the forecast |
+|---|---|---|---|---|---|
+| false | - | - | - | - | Withhold for review |
+| true | true | false | - | - | Withhold for review |
+| true | true | true | - | - | Use the response estimate |
+| true | false | - | true | - | Withhold the rate for review |
+| true | false | - | false | false | Withhold for review |
+| true | false | - | false | true | Use the reported amount |
 
 ### Forecast confidence score
 
@@ -171,7 +189,8 @@ Scenario: A supported nine-month forecast is built on a miss.
 
 Scenario: The requested lead time exceeds a required model's support.
   Given a Query user asks for tracked Competitor Brand in grounded Texas at eighteen months with one target period
-  And the list-price model supports eighteen months and the promotional-depth model declares only six and nine months
+  And both published models support every standard horizon
+  And the list-price model supports eighteen months and the promotional-depth model excludes eighteen months
   When the user opens the answer
   Then the forecast is unavailable because the promotional-depth model excludes eighteen months
 
@@ -227,6 +246,14 @@ Scenario: A flagged tax correction limits confidence and explains the business e
   Then the score is 0.60 and the explanation identifies the ceiling
   And the narrative explains that Brand A would be USD 0.20 per unit cheaper if its price stays unchanged
 
+Scenario: A reported capacity increase cannot supply a missing price estimate.
+  Given a document reports a 10% capacity increase for Competitor Brand's product in Texas taking effect next month
+  And the model of past reactions lacks enough detail to estimate the price effect
+  And the next scheduled run includes that event in its pinned inputs for Competitor Brand in Texas
+  When that run publishes the six-month forecast and a Query user opens it
+  Then the unit's extraction review queue contains one item for that event
+  And that publication excludes the event from the price correction and confidence score
+
 Scenario: A competitor's product launch is used without a stated size.
   Given a document records Competitor Brand's launch of a new product in Texas taking effect within 6 months, without stating any price effect
   When a Query user asks where Competitor Brand's effective price will be in Texas in 6 months
@@ -254,8 +281,9 @@ Scenario: A contributing source changes confidence for live forecasts.
   And the second scores 0.74 and identifies the licensed source
 
 Scenario: The evidence view distinguishes all three source ranks.
-  Given three otherwise identical forecasts with one contributing signal each
-  And the signal comes from a regulatory filing, licensed commentary or an internal analyst note
+  Given three forecasts each rely on one signal for the same tax increase in Texas
+  And the first cites a regulatory filing, the second licensed commentary and the third an internal analyst note
+  And the signals have the same timing, amount and taxable base
   When the Query user opens each source's credibility assessment
   Then the filing ranks above the commentary and the commentary ranks above the note
 
@@ -299,6 +327,7 @@ Scenario: Scheduled forecasts remain available when fresh computation is unavail
 
 Scenario: A supported live forecast remains reusable during a model outage.
   Given the Query user received a committed nine-month forecast whose published baseline models both declare support for nine months
+  And the original publication is still current and the requested target period and basis are unchanged
   And the published data, models, application and applicable settings have stayed the same
   When the forecast models become unavailable and the user repeats the question
   Then the nine-month forecast and its original rationale are still available

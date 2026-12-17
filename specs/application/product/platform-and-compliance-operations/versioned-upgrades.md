@@ -9,7 +9,7 @@ technical-specs:
 
 ## Versioned Upgrades
 
-An integration using a supported interface version can continue sending its accepted requests and relying on its published response behavior through compatible upgrades. When a change breaks either promise, the integration owner can migrate to a new major interface version. The existing integration keeps working on the old version while that version is supported.
+An integration using a supported interface version can continue sending its accepted requests and relying on its published response behavior through compatible upgrades. When a change breaks either promise, the integration owner receives migration instructions for the new major interface version, including any newly required request fields. The existing integration keeps working on the old version while that version is supported.
 
 An upgrade is a discrete, chosen event rather than a silent change underneath a customer. The installation's versioning makes it one. Versioning also makes the repeatable-answer guarantee in [`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes) durable over time, not only within a single session. A customer can identify exactly which version produced a given answer. The customer can also know that the answer would reproduce again if nothing has changed since. The application and its underlying models are upgraded independently of each other. A customer can then take one without the other changing underneath them.
 
@@ -37,6 +37,7 @@ Scenario: The application and its models upgrade independently.
 Scenario: Successive upgrades by different operators remain distinguishable in installation history.
   Given the client elected application 4.3 for Acme AI to apply with forecast model F7 and rendering model R2
   And Acme AI applied 4.3 before the client separately elected its own team to activate forecast model F8 on 4.3
+  And the client’s team successfully activated F8 while the application was at 4.3 and rendering remained at R2
   When the client's infrastructure team applies the next elected release 4.4 with rendering still at R2
   Then the client sees three upgrade events: Acme AI applied 4.3 with F7 and R2, the client applied F8 with 4.3 and R2, and the client applied 4.4 with F8 and R2
   And reading the first upgrade after the second still shows its original versions

@@ -102,7 +102,7 @@ On an eligible live miss, use the captured forecast key for each read. The relat
 | read signal candidates | none, leaving signals read succeeded? | none |
 | complete input reads | [`§ Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live input readiness`](#live-input-readiness) | read observations, read commercial terms, read signal candidates |
 
-Each store read ends when its store returns a result or reports failure for this attempt. A successful empty result is distinct from a failed read. If live inputs are not ready, skip computation and staging for this attempt. Retry the failed read under [`specs/application/technical/engineering-and-production-considerations.md § Open Questions [Name: Retry Policy]`](/specs/application/technical/engineering-and-production-considerations.md#open-questions). On exhaustion, follow the retrieval failure transition in [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run`](/specs/application/technical/engineering-and-production-considerations.md#question-run). When ready, resolve each adjustment independently from its effective term and source or, for an unspecified future term, its latest observed per-unit amount and observation date. Apply the same adjustment selection to scheduled inputs.
+Each store read ends when its store returns a result or reports failure for this attempt. A successful empty result is distinct from a failed read. If live inputs are not ready, skip computation and staging for this attempt. Retry the failed read under [`specs/application/technical/engineering-and-production-considerations.md § Open Questions [Name: Retry Policy]`](/specs/application/technical/engineering-and-production-considerations.md#open-questions). On exhaustion, follow the retrieval failure transition in [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run`](/specs/application/technical/engineering-and-production-considerations.md#question-run). For scheduled and live forecasts, select the rebate under [`specs/application/technical/predict-computation.md § Facts [Name: rebate at horizon]`](/specs/application/technical/predict-computation.md#facts). For both forecast paths, select the surcharge under [`specs/application/technical/predict-computation.md § Facts [Name: surcharge at horizon]`](/specs/application/technical/predict-computation.md#facts). Retain the observation date and source for each carried amount.
 
 #### Live input readiness
 
@@ -121,18 +121,35 @@ Decide whether the captured inputs can pass to live computation on this attempt.
 
 #### Signal eligibility
 
-Match a Competitor code to the requested competitor and a Business Unit code to the resolved unit. For each candidate on both scheduled and live paths, require the captured unit namespace, applicable geography and effective window. A product match requires the resolved brand in the recorded set or explicit coverage of the applicable portfolio or market. An unresolved product scope never matches. Only eligible signals enter [`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Event Type Taxonomy`](/specs/application/product/answer-engine/predict.md#event-type-taxonomy).
+Match a Competitor code to the requested competitor and a Business Unit code to the resolved unit. Apply [`§ Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Product coverage`](#product-coverage) to each candidate on both scheduled and live paths. Only eligible signals enter [`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Event Type Taxonomy`](/specs/application/product/answer-engine/predict.md#event-type-taxonomy).
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Market window and unit match?, Product matches?, Entity type, Entity code matches?
+**Conditions:** Unit matches?, Geography applies?, Effective window applies?, Product matches?, Entity type, Entity code matches?
 
-| Market window and unit match? | Product matches? | Entity type | Entity code matches? | Eligibility |
+| Unit matches? | Geography applies? | Effective window applies? | Product matches? | Entity type | Entity code matches? | Eligibility |
+|---|---|---|---|---|---|---|
+| false | - | - | - | - | - | Exclude |
+| true | false | - | - | - | - | Exclude |
+| true | true | false | - | - | - | Exclude |
+| true | true | true | false | - | - | Exclude |
+| true | true | true | true | - | false | Exclude |
+| true | true | true | true | "Competitor" | true | Include for the requested competitor |
+| true | true | true | true | "Business Unit" | true | Include for the resolved business unit |
+
+#### Product coverage
+
+Use the recorded scope of the source for the requested brand and market.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Scope resolved?, Brand in recorded set?, Applicable portfolio explicitly covered?, Applicable market explicitly covered?
+
+| Scope resolved? | Brand in recorded set? | Applicable portfolio explicitly covered? | Applicable market explicitly covered? | Product matches? |
 |---|---|---|---|---|
-| false | - | - | - | Exclude |
-| true | false | - | - | Exclude |
-| true | true | "Competitor" | true | Include for the requested competitor |
-| true | true | "Business Unit" | true | Include for the resolved business unit |
-| true | true | - | false | Exclude |
+| false | - | - | - | false |
+| true | true | - | - | true |
+| true | false | true | - | true |
+| true | false | false | true | true |
+| true | false | false | false | false |
 
 ## Facts
 

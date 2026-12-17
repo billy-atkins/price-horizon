@@ -12,16 +12,32 @@ technical-specs:
 
 ## Reference Data Management
 
-The Control plane admin role ([`specs/application/product/roles.md § Roles`](/specs/application/product/roles.md#roles)) manages the day-to-day realities Acme AI should not need to be paged for:
-- Registering a new business unit when the client has granted the separate installation-level creation permission.
+[`specs/application/product/roles.md § Roles`](/specs/application/product/roles.md#roles) governs who can register a business unit and who can access it afterward.
+
+A Control plane admin manages reference data within the permissions of that role.
+- Registering a business unit. PriceHorizon records the creation in the audit history.
 - Retiring a competitor no longer worth tracking.
-- Renaming a competitor for every brand tracked in this unit while preserving its pricing history.
-- Registering an incoming code for an existing geography. The registration applies to future observations from that source in the admin's business unit. Registering the same mapping again preserves it. If the code already identifies a different geography for that unit and source, PriceHorizon rejects the correction and keeps the original mapping. Earlier answers keep their original geography.
+- Renaming a competitor for every brand tracked in this unit while preserving its pricing history. A rename changes only this unit's configuration version and appears in its audit history. Earlier answers keep their original wording.
+- Registering an incoming code for an existing geography under [`§ Reference Data Management § Geography registration`](#geography-registration).
 - Registering the business unit's own alternate phrasing for an already-established term in PriceHorizon's governed vocabulary, such as effective price. The business unit's analysts' internal jargon then resolves the same way the term's canonical phrasing already does.
 
-Registering a unit grants its creator no access to its data or administration. Retirement takes effect for a unit when its first complete forecast publication excludes the competitor. Until then, including after a failed refresh, new requests still use that unit's current published membership. Historical deliveries remain available by identifier.
+Retirement takes effect for a unit when its first complete forecast publication excludes the competitor. Until then, including after a failed refresh, new requests still use that unit's current published membership. Historical deliveries remain available by identifier.
 
 The underlying mechanism stays with Acme AI: the archetype price-setting rules, the model versions, the weighting rubrics behind every forecast, and the governed vocabulary itself. The mechanism changes only through an application or model release. The day-to-day facts stay with the business unit: who competes with whom, and what the business unit's own analysts happen to call something they already track.
+
+### Geography registration
+
+Look up the incoming code within the administrator's business unit and source. A successful registration applies to future observations from that source. Earlier answers keep their original geography.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Shadows another geography code?, Code registered?, Same geography?
+
+| Shadows another geography code? | Code registered? | Same geography? | Registration result |
+|---|---|---|---|
+| true | - | - | Reject the correction and keep any existing mapping |
+| false | false | - | Register the requested mapping |
+| false | true | true | Keep the existing mapping |
+| false | true | false | Reject the correction and keep the existing mapping |
 
 ### Test Scenarios
 
@@ -41,6 +57,7 @@ Scenario: Recording a rebrand preserves the competitor's pricing history.
   Given West's Control plane admin manages two brands of Northern Rival and East tracks the same competitor
   When West's Control plane admin renames Northern Rival to Northern Group
   Then new West answers show Northern Group for both brands and retain the competitor's pricing history
+  And West has a new configuration version
   And East keeps its previous label and configuration version
   And the rename appears in West's audit history and earlier deliveries keep their original wording
 
@@ -61,7 +78,8 @@ Scenario: A glossary alias can only be registered for an already-established ter
 
 Scenario: A creator can register a business unit without gaining access.
   Given a client Control plane admin can administer East and lacks installation-level creation permission
-  Then a request to register West is denied
+  When that admin requests registration of West
+  Then PriceHorizon denies the request and West remains unregistered
   When the same admin with explicit creation permission successfully registers West
   Then West exists and the creation is auditable
   And the creator cannot read or administer West through that action
@@ -86,4 +104,9 @@ Scenario: Two units correct the same source code independently.
   Then the existing mapping remains in effect and a new observation still resolves to Dallas
   When the North America Snacks admin attempts to register METRO from that vendor for Boston
   Then the conflicting correction is rejected and the North America Snacks mapping still resolves to Dallas
+
+Scenario: A source code cannot hide a different canonical geography.
+  Given DAL is the canonical code of Dallas in West
+  When West’s Control plane admin tries to register DAL for Boston from a new vendor
+  Then the registration is rejected and DAL still identifies Dallas
 ```

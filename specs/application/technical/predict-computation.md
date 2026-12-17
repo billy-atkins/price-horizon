@@ -6,7 +6,9 @@ Predict computation is the mechanism that turns retrieved evidence into a foreca
 
 ### Signal route
 
-Each Driver Signal feeds exactly one downstream consumer, which its event type decides. Each consumer reads a signal's magnitude signed by its direction, and a bracket at its midpoint. [`specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path`](/specs/application/technical/control-plane-service/control-plane.md#configuration-change-path) decides who may change the routing rule. The complete membership is the closed set in the [`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Event Type Taxonomy`](/specs/application/product/answer-engine/predict.md#event-type-taxonomy). This table applies the route.
+For both scheduled and live forecasts, apply [`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Evidence admission`](/specs/application/product/answer-engine/predict.md#evidence-admission) to each eligible signal before routing. For a competitor launch or capacity change, obtain the price-response estimate from the pinned model even when the document reports a quantity. If the evidence is insufficient, use the unit's existing extraction review queue and withhold the signal from routing, conflict checks and confidence scoring. Preserve the review disposition for repeated evidence. If the model fails to run, the calculation fails. Retain a successful estimate, including zero, as the value of `competitor price response` for this signal throughout the calculation.
+
+Each admitted Driver Signal feeds exactly one downstream consumer, which its event type decides. For reported effects the consumer applies the direction and uses the midpoint of a bracket. [`specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path`](/specs/application/technical/control-plane-service/control-plane.md#configuration-change-path) decides who may change the routing rule. The complete membership is the closed set in the [`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Event Type Taxonomy`](/specs/application/product/answer-engine/predict.md#event-type-taxonomy). This table applies the route.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** States a fact about what is forecast? \
@@ -48,7 +50,7 @@ Forecast materialization in [`specs/application/technical/materialization-servic
 | 3 | Set promotional depth to promotional depth cadence forecast(component price observations, forecast window, signals routed here[item.event_type = "promotional calendar change"]) | |
 | 4 | Set baseline forecast effective price to baseline list price.forecast list price - promotional depth.promotional depth + net commercial adjustment | |
 | 5 | Set baseline move to baseline forecast effective price - current effective price | |
-| 6 | Set baseline direction to if baseline move = 0 then "stable" else if current effective price > 0 and abs(baseline move) < dead-zone threshold * current effective price then "stable" else if baseline move > 0 then "increase" else "decrease" | |
+| 6 | Set baseline direction to movement direction(baseline move, current effective price, dead-zone threshold) | |
 | 7 | Set baseline interval offsets to {lower bound offset: baseline list price.lower bound offset + promotional depth.upper bound offset, upper bound offset: baseline list price.upper bound offset + promotional depth.lower bound offset} | Promotional depth is a deduction from the list price: the deepest promotion gives the lowest net price, and the shallowest the highest. Rebate and surcharge are fixed for this calculation, and add no uncertainty to it. Both models' offsets are in the forecast geography's resolved currency. Neither model's registry entry declares its underlying distribution. Summing the offsets assumes none, and bounds the combined uncertainty conservatively, where a statistical convolution would need a distribution neither model declares. |
 | 8 | End | |
 
@@ -93,10 +95,10 @@ Driver Attribution is an Algorithm that computes the correction and sizes each s
 | 6 | Set driver contribution to {contribution: weighted per-unit contribution(magnitude, driver weight(driver attribution weighting rubric, driver)), magnitude: magnitude, driver: driver} |
 | 7 | Set total correction to sum(for contribution in driver contributions return contribution.contribution) |
 | 8 | Set forecast move to baseline.move + total correction |
-| 9 | Set forecast direction to if forecast move = 0 then "stable" else if current effective price > 0 and abs(forecast move) < dead-zone threshold * current effective price then "stable" else if forecast move > 0 then "increase" else "decrease" |
+| 9 | Set forecast direction to movement direction(forecast move, current effective price, dead-zone threshold) |
 | 10 | Set forecast magnitude to abs(forecast move) |
 | 11 | Set forecast band to {lower: forecast move - baseline.interval offsets.lower bound offset, upper: forecast move + baseline.interval offsets.upper bound offset} |
-| 12 | Set flagged conflicts to for sized in sized signals[list contains(triangulated signals, item.signal) and item.contribution != 0 and (current effective price <= 0 or abs(item.contribution) >= dead-zone threshold * current effective price) and (if item.contribution > 0 then "increase" else "decrease") != baseline.direction] return {baseline direction: baseline.direction, signal: sized.signal, contribution: sized.contribution} |
+| 12 | Set flagged conflicts to for sized in sized signals[list contains(triangulated signals, item.signal) and movement direction(item.contribution, current effective price, dead-zone threshold) != "stable" and movement direction(item.contribution, current effective price, dead-zone threshold) != baseline.direction] return {baseline direction: baseline.direction, signal: sized.signal, contribution: sized.contribution} |
 | 13 | End |
 
 Before running the calculation, resolve each signal under [`§ Predict Computation § Driver Attribution § Sizing a signal`](#sizing-a-signal).
@@ -237,6 +239,11 @@ A Constraint on the packaging Algorithm's output:
   - **Name:** signals routed here \
     **Type:** list<context<signal reference: string, source_citation: string, entity type: string, entity code: string, reported unit: string, currency factors: list<number>, driver_category: string, event_type: string, direction: string, reported magnitudes: list<number>, effective_date: date, source_type: string, extraction_model_version: string, credibility_tier: string>> \
     **Means:** the routed Driver Signals, each retaining its durable record reference in the business unit namespace and source_citation pointing to the supporting chunk. Sizing and conflict records carry that same signal. Entity type and code identify the subject. For a direct effect the singleton currency factors list stores resolved currency per unit per reported unit. A model-sized trigger needs no conversion factor. A stated magnitude is a singleton list containing its signed value, including [0]. A qualifying competitor-plan trigger with no magnitude has an empty list. Only the model-sized route admits that absence. Other unsized events remain in review.
+
+  - **Name:** movement direction \
+    **Type:** function<number, number, number> -> string \
+    **Derivation:** function(move amount, starting price, threshold share) if move amount = 0 then "stable" else if starting price > 0 and abs(move amount) < threshold share * starting price then "stable" else if move amount > 0 then "increase" else "decrease" \
+    **Means:** direction of a signed effective price move at the unit's threshold under [`specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings § Stable price or movement`](/specs/application/product/tenant-administration/business-unit-settings.md#stable-price-or-movement)
 
   - **Name:** dead-zone threshold \
     **Type:** number \

@@ -39,7 +39,7 @@ Each configuration surface has one change path. A product role can edit a self-s
 | The installation-wide audit log retention_period | Governed | The control plane service ([`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Service boundaries`](/specs/application/technical/engineering-and-production-considerations.md#service-boundaries)), by Platform admin access ([`specs/application/technical/identity-and-access.md § Platform admin access`](/specs/application/technical/identity-and-access.md#platform-admin-access)) | |  |
 
 Each self-service operation has a defined scope:
-- **Reference data.** The admin can add or disable tracked reference data and change the display labels in their unit. A competitor rename writes the [`specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § Business unit competitor label`](/specs/application/technical/data-model.md#business-unit-competitor-label) for the authorized unit and shared competitor. Every tracked brand of that competitor in the unit uses this label at the effective configuration version. A code locks at first use by ingested data. For a later source-code correction, register an alias against the existing row under [`specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § Entity Alias`](/specs/application/technical/data-model.md#entity-alias). Geography registration uses the unit covered by the admin's claim. A new Geography entry below the country level specifies its parent in the hierarchy. A new country-level entry, with no parent, specifies its own currency, for the reason the currency field of [`specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § Geography`](/specs/application/technical/data-model.md#geography) gives.
+- **Reference data.** The admin can add or disable tracked reference data and change the display labels in their unit. A competitor rename writes the [`specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § Business unit competitor label`](/specs/application/technical/data-model.md#business-unit-competitor-label) for the authorized unit and shared competitor. Every tracked brand of that competitor in the unit uses this label at the effective configuration version. Apply the code lock in [`specs/application/technical/data-model.md § Core Data Model § Harmonized quantitative foundation`](/specs/application/technical/data-model.md#harmonized-quantitative-foundation). For a later source-code correction, register an alias against the existing row under [`specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § Entity Alias`](/specs/application/technical/data-model.md#entity-alias). Geography registration uses the unit covered by the admin's claim. A new Geography entry below the country level specifies its parent in the hierarchy. A new country-level entry, with no parent, specifies its own currency, for the reason the currency field of [`specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § Geography`](/specs/application/technical/data-model.md#geography) gives.
 - **Materiality and dead-zone thresholds.** These thresholds are set within bounds Acme AI provides as defaults ([`specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings`](/specs/application/product/tenant-administration/business-unit-settings.md#business-unit-settings); for the materiality thresholds, [`specs/application/technical/query-service/layered-output-synthesis.md § Open Questions [Name: Default Materiality Thresholds]`](/specs/application/technical/query-service/layered-output-synthesis.md#open-questions)).
 - **The application log threshold.** A Control plane admin can temporarily lower the threshold for the unit's own traffic ([`specs/application/product/tenant-administration/application-log-control.md § Application Log Control`](/specs/application/product/tenant-administration/application-log-control.md#application-log-control)).
 
@@ -67,7 +67,21 @@ The applicable baseline is the current installation default for that unit.
 
 The client's infrastructure team records each accepted change as a durable, monotonically numbered installation configuration revision containing the complete set of (call kind, provider, dated model version) tuples, sorted by call kind. Only the client can write these revisions. It retains each one until the audit store acknowledges it, including a withdrawal to an empty set. The control plane service reads this configuration at startup and reconciles pending revisions in order. [`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry) defines the eligible calls and the input each may send.
 
-The installation compares complete sets, including the empty set. Outside migration, it first takes the prior state from its durable checkpoint. At migration, it takes the prior state from the most recent retained effective record in installation order. Confirmed first use supplies a known empty prior. A record with missing provider identities preserves the known kinds and dates and marks each absent provider unknown. Where prior evidence is missing and first use cannot be established, the entire prior state is unknown. An empty state observed after withdrawal supersedes every older nonempty state.
+Compare complete route sets. A recorded withdrawal counts as an observed empty set even if an older revision names destinations. Keep the known call kinds and dates when a provider identity is missing. Mark that provider unknown.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Migrating?, Checkpoint available?, Effective history available?, First use confirmed?
+
+| Migrating? | Checkpoint available? | Effective history available? | First use confirmed? | Prior routing evidence |
+|---|---|---|---|---|
+| false | true | - | - | Durable checkpoint |
+| false | false | - | true | Known empty set |
+| false | false | - | false | Unknown prior set |
+| true | - | true | - | Most recent retained effective record in installation order |
+| true | - | false | true | Known empty set |
+| true | - | false | false | Unknown prior set |
+
+Use the selected evidence in [`§ Control Plane § External model routing changes § Routing revision history`](#routing-revision-history).
 
 #### Routing revision history
 
@@ -99,3 +113,5 @@ An air-gapped installation uses local models even when its last acknowledged con
 | false | true | true | Send only the input permitted for this call kind |
 
 The Control plane admin can view the permitted call kinds.
+
+[`specs/application/technical/architecture.md § Architecture Overview § Diagrams § Trust Boundaries`](/specs/application/technical/architecture.md#trust-boundaries) shows the permission check.
