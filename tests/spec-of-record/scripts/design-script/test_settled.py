@@ -3,7 +3,7 @@ the builder's parts to their form and the cold agent's to their fingerprints, an
 counts from the stamped report, each called over a project of fixtures."""
 import pytest
 
-from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, git, held, project
+from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, git, held, plans_linked, project
 
 REVIEW, SECOND, RESEARCH = REPORTS + "/adversarial-review/1.md", REPORTS + "/adversarial-review/2.md", REPORTS + "/handed-off-judgment/1.md"
 ENTRY = [DESIGN, "adversarial-review", "Model=a model", "Effort=medium", "Led To=validating"]
@@ -734,6 +734,19 @@ def test_observations_kept_in_their_form_pass_and_stand_last(fixtures, work, mon
     text = (root / DESIGN).read_text(encoding="utf-8")
     assert "- **Entry:** plan-change-2" in text and text.index("## Out of Scope") < text.index("## Observations")
     assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 0
+
+
+# @canon-spec specs/methodology/working-files/main.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+@pytest.mark.action("--check-design-form")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-settled.md", SIFTED, KEEPING)
+def test_observations_of_a_design_read_through_a_linked_plans_folder_find_their_projects_reports(fixtures, work, monkeypatch, capsys):
+    root = kept_in_the_design(work, fixtures, KEEPING)
+    plans_linked(root)
+    assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 0
+    assert "== check-design-form ferry-times-in-the-guide\n0 problems" in capsys.readouterr().out
 
 
 # @canon-spec specs/methodology/working-files/main.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]

@@ -7,6 +7,8 @@ file of the canon or a copy of the skills' code: the script reads each form from
 stands in, and what it checks from the project. A test file takes these names by `from design_script_set import ...`,
 the name this file is registered under as the runner reads it.
 """
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -80,6 +82,23 @@ def held(root, under="."):
     """-> {path: bytes} of each file under a folder of a project, to compare before and after an action."""
     base = Path(root) / under
     return {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(base.rglob("*")) if p.is_file()}
+
+
+def plans_linked(root):
+    """Move a project's `.ai/plans` into another checkout beside it and link it back, as a linked worktree's plans
+    folder is linked into the main checkout's -> the other checkout's root; the test is skipped where no link can be
+    made."""
+    other = Path(root).parent / "main-checkout"
+    (other / ".ai").mkdir(parents=True)
+    shutil.move(str(Path(root) / ".ai/plans"), str(other / ".ai/plans"))
+    try:
+        os.symlink(other / ".ai/plans", Path(root) / ".ai/plans", target_is_directory=True)
+    except OSError:
+        if sys.platform != "win32":
+            pytest.skip("no link can be made here")
+        import _winapi
+        _winapi.CreateJunction(str(other / ".ai/plans"), str(Path(root) / ".ai/plans"))
+    return other
 
 
 def entry_run(root, *args, skill="design-specs"):

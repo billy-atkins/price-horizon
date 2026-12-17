@@ -985,8 +985,8 @@ def observation_problems(design, text):
     if not items:
         return ["Observations holds no record" if items is not None else "Observations has no Records field"]
     given, problems, seen = triages(), [], set()
-    root = Path(design).resolve().parents[3]
-    folder = rel_to(report_file(Path(design).resolve(), "x", 1).parents[2], root)
+    root = as_given(design).parents[3]
+    folder = rel_to(report_file(as_given(design), "x", 1).parents[2], root)
     logged = {"%s-%d" % (k, n) for k, n, _ in log_entries(text)}
     for it in items:
         keys = [f["key"] for f in record_types.record_fields(it)]
@@ -1782,7 +1782,7 @@ def check_form(design):
     # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
     # each step's Drafts: each Place against its step's What, and each Draft read where it stands
     # the project the design stands in, whose specs a Draft is checked among
-    base = Path(design).resolve().parents[3]
+    base = as_given(design).parents[3]
     problems += draft_problems(design, text, base if (base / ".ai/plans").is_dir() else repo_root())
     return 1, [(name, p) for p in problems]
 
@@ -3657,7 +3657,7 @@ def archive_design(value):
     design = design_file(value)
     if design is None:
         return 2
-    design = design.resolve()
+    design = as_given(design)
     if not is_plans_folder(design.parent):
         return report("archive-design, not archived", [(design.stem, NO_PLANS_FOLDER)])
     status = dict(read_design(design)[1]).get("Status", "")
@@ -4217,11 +4217,20 @@ def report_file(design, kind, n):
     return design.parents[2] / "tmp" / design.parent.name / design.stem / "reports" / kind / ("%d.md" % n)
 
 
+def as_given(path):
+    """-> a path made absolute as it was given, no link along it resolved, so a design read through a link into
+    another checkout's plans folder stays in the project it was given in, its folder of working files that project's."""
+    return Path(os.path.abspath(path))
+
+
 def rel_to(path, root):
-    try:
-        return Path(path).resolve().relative_to(Path(root).resolve()).as_posix()
-    except ValueError:
-        return Path(path).as_posix()
+    """-> path relative to root, read first as each was given and only then as each resolves; else path as it is."""
+    for there, base in ((as_given(path), as_given(root)), (Path(path).resolve(), Path(root).resolve())):
+        try:
+            return there.relative_to(base).as_posix()
+        except ValueError:
+            pass
+    return Path(path).as_posix()
 
 
 def report_parts():
