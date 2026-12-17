@@ -17,7 +17,17 @@ A Control plane admin sets the unit's materiality thresholds for comparing simul
 
 The admin can also rename how the positioning options are labeled for their own analysts, without changing the rule each option stands for ([`specs/application/product/answer-engine/position.md § Position: where Brand A should sit § The Strategies`](/specs/application/product/answer-engine/position.md#the-strategies)).
 
-A change to the materiality thresholds or the labels reaches the business unit's very next answer. Positioning is worked out when a question is asked. A change to the stable-price threshold reaches the very next answer too, for a forecast built when asked, outside the standard horizons. A scheduled forecast picks up a stable-price threshold change only when that forecast is next computed. So the admin can ask for the business unit's scheduled forecasts to be computed again, rather than waiting for the next run the schedule or a data refresh would start.
+A Control plane admin can request a new publication for the business unit. A failed refresh leaves the preceding publication in effect. Stored forecasts retain their original stable-price threshold, including when a new answer uses one.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Setting changed, Scheduled forecast?
+
+| Setting changed | Scheduled forecast? | First use of the change |
+|---|---|---|
+| "Materiality thresholds" | - | Next answer |
+| "Option labels" | - | Next answer |
+| "Stable-price threshold" | false | Next forecast computed on request |
+| "Stable-price threshold" | true | Next successful publication computed with the new setting |
 
 Changes to these settings appear in the business unit's own audit record ([`specs/application/product/tenant-administration/audit-log-visibility.md § Audit Log Visibility`](/specs/application/product/tenant-administration/audit-log-visibility.md#audit-log-visibility)). The forecasting mechanism these settings tune stays with Acme AI, as [`specs/application/product/tenant-administration/reference-data-management.md § Reference Data Management`](/specs/application/product/tenant-administration/reference-data-management.md#reference-data-management) describes. Each business unit's settings are its own, per [`specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md#deployment-topology).
 
@@ -56,6 +66,12 @@ Scenario: A stable-price threshold change waits for a scheduled forecast's next 
   Given Competitor Brand's scheduled forecast for Texas in 6 months shows a 0.8% move as an increase
   And a Control plane admin for North America Snacks has since raised the stable-price threshold from 0.5% to 1% of today's price
   When a Query user in North America Snacks asks where Competitor Brand's effective price will be in Texas in 6 months, before that forecast is computed again
+  Then the answer still shows the 0.8% move as an increase
+
+Scenario: An unsuccessful refresh keeps the published threshold in effect.
+  Given North America Snacks has a six-month Texas forecast for Competitor Brand showing a 0.8% increase at a 0.5% stable-price threshold
+  And the unit's Control plane admin raises the threshold to 1%
+  When the requested refresh fails and a Query user asks for that forecast
   Then the answer still shows the 0.8% move as an increase
 
 Scenario: Computing scheduled forecasts again applies a stable-price threshold change.
