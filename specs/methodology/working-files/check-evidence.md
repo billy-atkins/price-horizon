@@ -1,10 +1,10 @@
 ## Check Evidence
 
-A record accounts for one required judgment for the revision and scope named by the report. The inventory supplies the required judgments before results are reconciled. The applied self-review carries the common records in a Check Evidence Records section. Checking and stamping the report both reconcile those records against the change-scoped obligations. A pre-apply review has its own existing evidence requirements. The builder keeps its own checks under Builder Checks. A common evidence record can be referenced from that report without duplicating the judgment.
+A record accounts for one required judgment for the revision and scope named by the report. The inventory supplies the required judgments before results are reconciled. The applied self-review carries the common records in a Check Evidence Records section. A pre-apply review has its own existing evidence requirements. The builder keeps its own checks under Builder Checks. A common evidence record can be referenced from that report without duplicating the judgment.
 
 Before the reading, its coordinator records the revision, scope and required judgments in the report's Check Inventory. Each judgment identifies its governing method, the places due and each required comparison. The completed records refer to the same identifiers. An assignment across several readers keeps one inventory. A builder coordinating its own check takes each return in as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in. The coordinator reconciles every return against it, including comparisons spanning assignments. A conflicting return or an open judgment requires further reading.
 
-For an applied self-review, the builder prepares the assignment from the changed files and the comparisons their reading methods require. For an audit, the audit script derives the initial assignment from the selected scope, source relationships and declared cases. Its coordinator adds any comparisons the reading methods require beyond those identified by the script.
+For an applied self-review and each of its passes, the design script's `--prepare-assignment` prepares the assignment from the units [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](/specs/methodology/design-workflow/design-refactor-refine.md#the-scope-a-check-runs-over) gives the reading, with the pairs a comparing reading owes. The report's evidence is held to its units as [`§ Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]`](#script-checks) has it. For an audit, the audit script derives the initial assignment from the selected scope, source relationships and declared cases. Its coordinator adds any comparisons the reading methods require beyond those identified by the script.
 
 Before either reading starts, save its assignment beside the report. Replace the report’s final extension with `.assignment.json`. The file holds the same revision, scope and judgments as the planned inventory. Give scope membership its own judgment named `Scope membership`. Keep the assignment with the report so the checker can identify an omitted unit even when all readers omitted it from their returns.
 
@@ -59,6 +59,27 @@ Tell a standalone user the report path. If work stops before hand-back, report t
       - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--check-report`
       - [`.ai/skills/audit-spec-implementation/`](/.ai/skills/audit-spec-implementation) `--check-report`
 
+  - **Name:** applied-evidence-holds-its-units \
+    **Tests:** as an applied self-review's or a pass's report is checked and stamped, its evidence answers each judgment its independent assignment gives the units it owes, and the stamped report keeps for each unit the digest it had as the reading read it, as [`specs/methodology/working-files/main.md § A Check's Report § A Report's Stamp`](/specs/methodology/working-files/main.md#a-reports-stamp) has it, so a change made since the reading read a unit, its own settling's fix or an edit, is the next reading's \
+    **Reads:**
+      - `spec-of-record`
+      - `fixture-files`
+      - `working-files`
+
+    **Carried Out By:**
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`, `--stamp-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`, `--stamp-settled-report`
+
+  - **Name:** applied-assignment-owes-its-units \
+    **Tests:** the independent assignment of an applied self-review, and of each of its passes, owes the judgments and comparisons of the units of its reading's work and of no other unit, the work and its units as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](/specs/methodology/design-workflow/design-refactor-refine.md#the-scope-a-check-runs-over) gives them \
+    **Reads:**
+      - `spec-of-record`
+      - `working-files`
+
+    **Carried Out By:**
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--prepare-assignment`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--prepare-assignment`
+
 ### Check Inventory
 
 The report’s `## Check Inventory` holds a fenced JSON object. Encode the field names in lowercase.
@@ -69,8 +90,8 @@ The report’s `## Check Inventory` holds a fenced JSON object. Encode the field
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Revision | no | yes | | text | hexadecimal SHA-256 digest of the operative and fixture files in path order, including the follow-up file when the reading covers it. Each UTF-8 path and its content are preceded by their respective eight-byte big-endian lengths. UTF-8 text without a null byte uses LF endings |
-| Scope | no | yes | | text | JSON array of the selected sub-scopes or applied self-review paths, sorted by name. A specification audit started without sub-scopes includes `working-files`. A pass proving fixes takes its paths from its Reads |
+| Revision | no | yes | | text | For an audit, the hexadecimal SHA-256 digest of the operative and fixture files in path order, including the follow-up file when the reading covers it, each UTF-8 path and its content preceded by their respective eight-byte big-endian lengths, UTF-8 text without a null byte using LF endings. For an applied self-review and each of its passes, a JSON object keyed by each of its units' citations. Each unit's value is its digest as its assignment was prepared: the first sixteen hexadecimal digits of the SHA-256 of its text. A unit no longer standing has null |
+| Scope | no | yes | | text | JSON array of the selected sub-scopes, or of the paths of the files holding an applied self-review's or a pass's units, sorted by name. A specification audit started without sub-scopes includes `working-files` |
 | Judgments | no | yes | | text | JSON object mapping each prescribed reading’s table name to the distinct units and comparisons it requires. Additional judgments use distinct keys |
 | Cases | no | in an audit’s independent assignment only | | text | JSON object mapping each judgment to its case identities under [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage § Audit Coverage Reconciliation`](/specs/methodology/skills/authoring-a-skill.md#audit-coverage-reconciliation) |
 
