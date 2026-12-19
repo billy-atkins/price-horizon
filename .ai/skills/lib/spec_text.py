@@ -2,7 +2,7 @@
 which files are in scope, by the skills registry, and their texts. Where a line stands, in a fenced block or under a
 heading, and the form a citation takes are the one reading's, which each function here gives in the
 shape its callers read.
-audit-specs, design-specs, implement-specs and verify-spec-implementation read a spec through it, each reading this
+audit-specs, design-specs, implement-specs and audit-spec-implementation read a spec through it, each reading this
 one copy."""
 import fnmatch
 import os
@@ -365,7 +365,7 @@ CODE_READING_CHECKS = "specs/methodology/code-reading-checks.md"
 # Each skill is responsible only for its own methodology table.
 OWNED_CHECK_TABLES = {
     "audit-specs": ("specs/methodology/audit-script-checks.md", "Audit Script Checks"),
-    "verify-spec-implementation": (CODE_READING_CHECKS, "Code Reading Checks"),
+    "audit-spec-implementation": (CODE_READING_CHECKS, "Code Reading Checks"),
 }
 
 REGISTRY = "specs/methodology/skills/registered-skills.md"

@@ -6,7 +6,7 @@ import runpy
 
 import pytest
 
-from design_script_set import DESIGN, NAME, acted, committed, design_documents as dd, git, held, project
+from design_script_set import DESIGN, NAME, TRIAGE, acted, committed, design_documents as dd, git, held, project
 
 GUIDE = {"island-guide": "docs/guide.md"}
 
@@ -182,7 +182,7 @@ def test_audit_run_or_bypassed_since_the_apply_passes(fixtures, work, monkeypatc
 def test_audit_reconciles_the_report_against_its_inventory(fixtures, work, monkeypatch, capsys, case, expected, report, assignment, trial):
     root = project(work, fixtures, {**GUIDE, "ferry-design-applying-its-audit-run": DESIGN,
                    "ferry-reading-catalog": dd.READING_UNITS_HOME,
-                   "ferry-coverage-triage": ".ai/tmp/design-specs/" + NAME + "/reports/audit-specs/1.md",
+                   "ferry-coverage-triage": TRIAGE,
                    "ferry-eval-case": "tests/spec-of-record/evals/ferry-time.json"})
     folder = root / ".ai/tmp/audit-specs"
     folder.mkdir(parents=True)
@@ -218,7 +218,7 @@ def test_audit_acceptance_rereads_the_writers_saved_evidence(fixtures, work, mon
     status = int(diagnostic is not None)
     root = project(work, fixtures, {**GUIDE, "ferry-design-applying-its-audit-run": DESIGN,
                    "ferry-reading-catalog": dd.READING_UNITS_HOME,
-                   "ferry-coverage-triage": ".ai/tmp/design-specs/" + NAME + "/reports/audit-specs/1.md",
+                   "ferry-coverage-triage": TRIAGE,
                    "ferry-eval-case": "tests/spec-of-record/evals/ferry-time.json"})
     run = root / ".ai/tmp/audit-specs/ferry.md"
     run.parent.mkdir(parents=True)

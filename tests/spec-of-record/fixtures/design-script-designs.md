@@ -3025,7 +3025,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-its-audit-run \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, a log of six entries ending in apply and an audit-specs entry at version 1.0.1 \
+    **Holds:** the ferry design applying with a requested, completed and triaged specs audit over documentation \
     **Snippet:**
 
       ```markdown
@@ -3131,7 +3131,21 @@
           **Timestamp:** 2026-01-01T00:00:04Z \
           **Design Version:** 1.0.1
 
-        - **Entry:** audit-specs-1 \
+        - **Entry:** audit-requested-1 \
+          **Timestamp:** 2026-01-01T00:00:05Z \
+          **Design Version:** 1.0.1 \
+          **Audit:** specs \
+          **Audit Report:** .ai/tmp/audit-specs/ferry.md \
+          **Settled Sub-scopes:** documentation
+
+        - **Entry:** audit-completed-1 \
+          **Timestamp:** 2026-01-01T00:00:05Z \
+          **Design Version:** 1.0.1 \
+          **Audit:** specs \
+          **Audit Report:** .ai/tmp/audit-specs/ferry.md \
+          **Request:** audit-requested-1
+
+        - **Entry:** audit-triaged-1 \
           **Timestamp:** 2026-01-01T00:00:05Z \
           **Design Version:** 1.0.1 \
           **Model:** a model \
@@ -3141,7 +3155,9 @@
           **Nits:** 0 \
           **Dropped:** 0 \
           **Led To:** validating \
-          **Settled Sub-scopes:** documentation
+          **Audit:** specs \
+          **Audit Report:** .ai/tmp/audit-specs/ferry.md \
+          **Request:** audit-requested-1
 
       ## Out of Scope
 
