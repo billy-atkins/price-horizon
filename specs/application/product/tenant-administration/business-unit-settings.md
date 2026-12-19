@@ -3,6 +3,7 @@ technical-specs:
   - specs/application/technical/control-plane-service/control-plane.md
   - specs/application/technical/data-model.md
   - specs/application/technical/materialization-service/forecast-materialization.md
+  - specs/application/technical/model-registry.md
   - specs/application/technical/predict-computation.md
   - specs/application/technical/query-service/layered-output-synthesis.md
 ---
@@ -13,7 +14,7 @@ A Control plane admin ([`specs/application/product/roles.md § Roles`](/specs/ap
 
 The stable-price threshold is a share of today's price. Use the movement test for the forecast and for each individual signal's weighted price effect. A driver can combine several signals. Its combined amount does not decide whether an individual signal disagrees.
 
-A Control plane admin sets the unit's materiality thresholds for comparing simulated options. The admin sets limits in percentage points for share and in index points for relative price index. For price gap, physical volume, category growth, revenue and margin, the admin sets a percentage of the larger magnitude in the pair. [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit § Option group membership`](/specs/application/product/answer-engine/position.md#option-group-membership) determines which options appear together.
+A Control plane admin sets the unit's materiality thresholds for comparing simulated options. [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit § Option group membership`](/specs/application/product/answer-engine/position.md#option-group-membership) determines which options appear together. See [`§ Business Unit Settings § Materiality units`](#materiality-units) for the unit of each threshold.
 
 The admin can also rename how the positioning options are labeled for their own analysts, without changing the rule each option stands for ([`specs/application/product/answer-engine/position.md § Position: where Brand A should sit § The Strategies`](/specs/application/product/answer-engine/position.md#the-strategies)).
 
@@ -30,6 +31,21 @@ A Control plane admin can request a new publication for the business unit. A fai
 | "Stable-price threshold" | true | Next successful publication computed with the new setting |
 
 Changes to these settings appear in the business unit's own audit record ([`specs/application/product/tenant-administration/audit-log-visibility.md § Audit Log Visibility`](/specs/application/product/tenant-administration/audit-log-visibility.md#audit-log-visibility)). The forecasting mechanism these settings tune stays with Acme AI, as [`specs/application/product/tenant-administration/reference-data-management.md § Reference Data Management`](/specs/application/product/tenant-administration/reference-data-management.md#reference-data-management) describes. Each business unit's settings are its own, per [`specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md#deployment-topology).
+
+### Materiality units
+
+Compare the absolute difference between two projected values using the unit for that measure.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Measure \
+**Input Values:**
+  - Measure: "share", "relative price index", "price gap", "volume", "category growth", "revenue", "margin"
+
+| Measure | Threshold unit |
+|---|---|
+| "share" | Percentage points |
+| "relative price index" | Index points |
+| "price gap", "volume", "category growth", "revenue", "margin" | Percentage of the larger absolute value in the pair |
 
 ### Stable price or movement
 

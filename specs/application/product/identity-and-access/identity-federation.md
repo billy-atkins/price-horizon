@@ -7,7 +7,7 @@ technical-specs:
 
 Access follows the customer's own identity system rather than a separate one PriceHorizon maintains. The installation federates with the customer's identity provider using OIDC or SAML, whichever the customer already runs. So integration adds no new login system for the customer's users to learn, and no new identity infrastructure for the customer's team to stand up.
 
-The provider authenticates the person and supplies their claims. PriceHorizon uses the Identity admin's current mappings to determine which roles and business units those claims grant. A person who works across units receives the combined grants. Federated Acme AI support also requires installation support permission, as [`specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md#deployment-topology) describes.
+The provider authenticates the person and supplies their claims. [`specs/application/product/identity-and-access/identity-administration.md § Identity Administration`](/specs/application/product/identity-and-access/identity-administration.md#identity-administration) determines access from the current mappings. Federated Acme AI support also requires installation support permission, as [`specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md#deployment-topology) describes.
 
 SAML onboarding verifies that the same trusted provider supplies the same pairwise identifier for the writer across sign-ins. An attributed change through SAML requires that identifier. If the installation cannot identify the writer, it rejects the change and preserves the previous audit stamp.
 
@@ -58,5 +58,9 @@ Scenario: An authenticated administrator receives the role in the current mappin
   Given the provider authenticates a person and asserts a group mapped to Control plane admin for North America Snacks
   When the person opens the control plane
   Then they have that role in North America Snacks
-  And authenticating with only unmapped claims grants no role
+
+Scenario: Authentication with no mapped claims grants no access.
+  Given the provider asserts only claims with no current mapping
+  When the authenticated person attempts to open the control plane
+  Then the installation denies access and grants no PriceHorizon role
 ```

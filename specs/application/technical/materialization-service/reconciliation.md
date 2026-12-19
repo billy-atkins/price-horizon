@@ -23,7 +23,7 @@ Match the syndicated product to Brand A's catalog. Both matchers inspect the sam
 | 5 | Set product match to {competitor: competitor product.id, brand: candidate.id, method: method, matcher version: if method = "semantic matching" then candidate.matcher version else null, confidence: candidate.confidence, status: if candidate.confidence < review threshold then "flagged" else "accepted"} |
 | 6 | Persist the result for this product and vintage. End |
 
-The disposition of a comparison awaiting review follows [`§ Open Questions [Name: Flagged Matches]`](#open-questions). A whitespace result retains the competitor product even though it has no Brand A counterpart. Independently grounded prices remain available in either case. Assortment decisions remain outside the product scope. Each match is recorded as a Product and Geography Match ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Product and Geography Match`](/specs/application/technical/data-model.md#product-and-geography-match)).
+The disposition of a comparison awaiting review follows [`specs/application/technical/model-registry.md § Open Questions [Name: Flagged Matches]`](/specs/application/technical/model-registry.md#open-questions). A whitespace result retains the competitor product even though it has no Brand A counterpart. Independently grounded prices remain available in either case. Assortment decisions remain outside the product scope. Each match is recorded as a Product and Geography Match ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Product and Geography Match`](/specs/application/technical/data-model.md#product-and-geography-match)).
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § From Evidence to Answer`](/specs/application/technical/architecture.md#from-evidence-to-answer) renders this.
 
@@ -35,7 +35,7 @@ A comparison or simulation that depends on a Brand A match requires both product
 
 ### Source geography review
 
-During ingestion resolve the source observation at its reported level under [`specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § Entity Alias`](/specs/application/technical/data-model.md#entity-alias). A unique, reliable mapping supports that level for eligible evidence. A dismissal excludes that observation even when a later mapping resolves the same code for new evidence. An unknown or ambiguous mapping enters the observation's unit review queue. A request below the source's reported coverage follows the drill-down rule and creates no review item. An independently grounded parent can still support comparisons at the parent level.
+During ingestion resolve the source observation at its reported level under [`specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § Entity Alias`](/specs/application/technical/data-model.md#entity-alias). A unique, reliable mapping supports that level for eligible evidence. A dismissal excludes that observation even when a later mapping resolves the same code for new evidence. An unknown or ambiguous mapping enters the observation's unit review queue. Apply [`specs/application/product/tenant-administration/review-queues.md § Review Queues`](/specs/application/product/tenant-administration/review-queues.md#review-queues) to retries, conflicts and dismissals. A request below the source's reported coverage follows the drill-down rule and creates no review item. An independently grounded parent can still support comparisons at the parent level.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Reliable mapping at reported level?, Other required inputs exist?, Review disposition \
@@ -98,11 +98,3 @@ A normalized observation retains its source reference and data vintage. A foreca
   - **Name:** semantic match \
     **Type:** function<context, list<context>> -> context \
     **Means:** the registered semantic matcher's candidate, confidence and actual invoked registry version from product names. It is null when no candidate is found
-
-## Open Questions
-
-**Records:**
-  - **Name:** Flagged Matches \
-    **Open Question:** What does a match flagged for review ([`§ Product and Geography Reconciliation [Step: 5]`](#product-and-geography-reconciliation)) do to a price gap or comparison before a reviewer resolves it? What catches a match that is wrong but scored as confident? \
-    **Provisional Answer:** A flagged match is held back from every price gap, relative price index and comparison until a reviewer resolves it. The comparison is shown as unavailable rather than computed on the flagged match. Nothing catches a wrong match scored as confident. \
-    **Impacts:** the flag [`§ Product and Geography Reconciliation [Step: 5]`](#product-and-geography-reconciliation) sets; the price gap and relative price index ([`specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Price gap and relative price index, defined`](/specs/application/technical/query-service/layered-output-synthesis.md#price-gap-and-relative-price-index-defined)); and the review queue a flagged match goes to ([`specs/application/product/tenant-administration/review-queues.md § Review Queues`](/specs/application/product/tenant-administration/review-queues.md#review-queues)).

@@ -3,6 +3,7 @@ technical-specs:
   - specs/application/technical/data-model.md
   - specs/application/technical/engineering-and-production-considerations.md
   - specs/application/technical/materialization-service/forecast-materialization.md
+  - specs/application/technical/model-registry.md
   - specs/application/technical/predict-computation.md
   - specs/application/technical/query-service/evidence-and-accuracy-reporting.md
   - specs/application/technical/rest-api-style-guide.md
@@ -30,9 +31,9 @@ For the requested question dates, split each retained total between the certifie
 | false | true | Dates with continuous question history | Dates with continuous question history |
 | false | false | Dates with continuous question history | Intersection of both continuous histories within the request |
 
-The pattern across every business unit, not just one, is the feedback Acme AI tunes the platform's archetype rules, model versions, and weighting rubrics against. Acme AI delivers that tuning through the next application or model release. The pattern is diagnostic input to that engineering work. It is not a conversation with any Query user. [`specs/application/product/identity-and-access/using-and-administering-kept-apart.md § Using and Administering Kept Apart`](/specs/application/product/identity-and-access/using-and-administering-kept-apart.md#using-and-administering-kept-apart) keeps the same separation between using the product and administering it.
+The pattern across all business units is the feedback Acme AI tunes the platform's archetype rules, model versions, and weighting rubrics against. Acme AI delivers that tuning through the next application or model release. The pattern is diagnostic input to that engineering work. It is not a conversation with any Query user. [`specs/application/product/identity-and-access/using-and-administering-kept-apart.md § Using and Administering Kept Apart`](/specs/application/product/identity-and-access/using-and-administering-kept-apart.md#using-and-administering-kept-apart) keeps the same separation between using the product and administering it.
 
-Sometimes a Control plane admin's review points to something that looks like the platform itself rather than their own business unit. That review lands in the same accuracy view: a Platform admin looks at that business unit's own records inside the view the Platform admin already has. These are the same underlying facts the Control plane admin was looking at, rather than a secondhand description of them.
+A Control plane admin who suspects a problem with PriceHorizon can escalate the pattern to a Platform admin. The Platform admin inspects the same records for that unit in the installation’s accuracy view.
 
 [`specs/application/product/architecture.md § Diagrams § Using and Administering`](/specs/application/product/architecture.md#using-and-administering) renders this.
 
@@ -68,19 +69,17 @@ Use the original terms and target period before interpreting a move. Preserve th
 
 ### Reading the verdict
 
-The signed error is the predicted move minus the observed move in the same units. With comparable actuals, the report judges the observed move against the forecast's original band, direction and stable-price threshold. Both ends of the band count as inside. Outside the band, an unchanged price is stable. A nonzero move from a zero starting price has no percentage direction. Later settings changes leave the original judgment intact.
+The signed error is the predicted move minus the observed move in the same units. With comparable actuals, the report judges the observed move against the forecast's original band, direction and stable-price threshold. Both ends of the band count as inside. Outside the band, an unchanged price is stable. A nonzero move from a zero starting price has no percentage direction. For a defined direction, classify the observed move from the forecast’s starting price using its original stable-price threshold. Compare that direction with the one stored for the forecast. Later settings changes leave the original judgment intact.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Observed move inside original band?, Observed direction relative to forecast \
-**Input Values:**
-  - Observed direction relative to forecast: "matches", "differs", "undefined"
+**Conditions:** Observed move inside original band?, Observed direction defined?, Direction matches forecast?
 
-| Observed move inside original band? | Observed direction relative to forecast | What the report shows |
-|---|---|---|
-| true | - | Right |
-| false | "matches" | Right direction |
-| false | "differs" | Wrong |
-| false | "undefined" | No verdict. The report explains that the zero starting price prevents a direction comparison. |
+| Observed move inside original band? | Observed direction defined? | Direction matches forecast? | What the report shows |
+|---|---|---|---|
+| true | - | - | Right |
+| false | false | - | No verdict. The report explains that the zero starting price prevents a direction comparison. |
+| false | true | true | Right direction |
+| false | true | false | Wrong |
 
 ### Test Scenarios
 
@@ -182,7 +181,7 @@ Scenario: A changed next-page link cannot return records.
   Given a Control plane admin opened a North America Snacks report with another page available
   And access and retention remain unchanged
   When the admin presents the next-page link with an altered continuation token
-  Then no report rows appear
+  Then the report identifies the link as invalid and shows no rows
 
 Scenario: An open report preserves both forecast order and scoring state.
   Given a Control plane admin has opened the first page of a report ordered by forecast date
@@ -215,6 +214,7 @@ Scenario: An expired report cannot serve a retained copy of a removed record.
   Given an authorized Control plane admin has opened a report for the unit
   When retention removes a record needed for the original report before the admin continues
   Then the open report stops and returns no further rows
+  And it tells the admin to start again with retained records
   And a fresh report includes only records still retained for the admin's permitted unit
 
 Scenario: The period has not ended and another forecast lacks its original terms.

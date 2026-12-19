@@ -1,5 +1,6 @@
 ---
 technical-specs:
+  - specs/application/technical/architecture.md
   - specs/application/technical/data-model.md
   - specs/application/technical/engineering-and-production-considerations.md
   - specs/application/technical/query-service/intent-and-retrieval.md
@@ -54,7 +55,7 @@ Scenario: A session starts by asking what kind of decision the Query user is wor
 Scenario: Administrative access does not add a unit to query choices.
   Given a person holds the Query user role in East and only the Control plane admin role in West, and their session previously selected West
   When they skip the greeting and ask about a brand found only in West
-  Then the question uses East as its only eligible unit and asks for clarification about the unknown brand without offering West
+  Then East is the only eligible unit for the question and West is absent from the choices
   When an Identity admin removes their East query access and they ask again
   Then the question is denied
 
@@ -79,7 +80,8 @@ Scenario: A Query user who skips the greeting is not asked when the question say
   Given a Query user whose access holds only North America Snacks has signed in and not answered the greeting
   When they ask where Competitor Brand's effective price will be in Texas in 6 months, for Brand A's next promotion
   Then that answer is given, and shown, as a retailer or promotional decision, without asking
-  And their next question without a decision word is asked about
+  When they ask another question without a decision cue
+  Then the system asks which decision they mean
 
 Scenario: The session's choices hold and are shown with every answer.
   Given a Query user's session is set to North America Snacks and a brand pricing decision

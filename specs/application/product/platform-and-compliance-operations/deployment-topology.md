@@ -207,6 +207,7 @@ A Control plane admin can see the permitted kinds. [`specs/application/product/t
 ```gherkin
 Scenario Outline: A local forecast makes no outbound model call attempts.
   Given North America Snacks runs <installation>
+  And the question requires fresh reasoning and narration without a cached result
   When a Query user asks where Competitor Brand's effective price will be in Texas in 6 months
   Then the user receives the forecast
   And every model call for the answer runs inside the customer's infrastructure
@@ -220,23 +221,27 @@ Scenario Outline: A local forecast makes no outbound model call attempts.
 Scenario: Air-gapped operation overrides a previously confirmed destination.
   Given North America Snacks authorized reasoning at Atlas for version 2026-06-01
   And the installation confirmed all changes and retained that configuration
+  And the question requires fresh reasoning without a cached result
   When the installation runs air-gapped and a Query user asks for Brand B's six-month forecast in Texas
   Then the installation answers using local models
   And it makes zero attempts to contact Atlas or any other external model provider
 
 Scenario: Reasoning discloses only the question and its cited inputs.
   Given North America Snacks permits only reasoning at Atlas for version 2026-06-01 and all changes are confirmed
+  And the question requires fresh reasoning without a cached result
   When a user asks "How does Brand A's Texas target compare with Brand B's six-month price forecast?"
   And the comparison cites Brand A's $4.00 target and Brand B's $4.20 forecast
   Then Atlas version 2026-06-01 receives only that question, the Texas target and the forecast
 
 Scenario: Reading one document discloses only that document and its codes.
   Given North America Snacks permits only qualitative reading at Atlas for version 2026-06-01 and all changes are confirmed
+  And Brand B has competitor code BRAND-B and Texas has geography code US-TX
   When the installation reads the May Texas shelf report about Brand B
-  Then Atlas version 2026-06-01 receives only that report and the resolved codes BRAND_B and US-TX
+  Then Atlas version 2026-06-01 receives only that report and the resolved codes BRAND-B and US-TX
 
 Scenario: Only the kinds of model call the client names reach a frontier model provider.
   Given North America Snacks' installation configuration names only rendering an explanation for a frontier model provider
+  And the question requires fresh narration without a cached result
   When a Query user asks where Competitor Brand's effective price will be in Texas in 6 months
   And the answer includes grouped candidates and simulated figures
   Then only the rationale being explained reaches the frontier model provider
@@ -245,7 +250,9 @@ Scenario: Only the kinds of model call the client names reach a frontier model p
 
 Scenario: Searching the qualitative corpus never reaches a frontier model provider.
   Given North America Snacks' installation configuration names every kind of model call it can for a frontier model provider
-  When a Query user asks where Competitor Brand's effective price will be in Texas in 6 months
+  And the current publication supports a nine-month forecast for Competitor Brand in Texas with one resolved target period
+  And no matching live forecast has been committed
+  When a Query user asks where Competitor Brand's effective price will be in Texas in 9 months
   Then the search of the qualitative corpus for it runs inside the customer's own infrastructure
 
 Scenario: Matching product catalogs never reaches a frontier model provider.
@@ -255,11 +262,13 @@ Scenario: Matching product catalogs never reaches a frontier model provider.
 
 Scenario: Forecasts are computed inside the installation whatever the client names.
   Given North America Snacks' installation configuration names every kind of model call it can for a frontier model provider
-  When a Query user asks where Competitor Brand's effective price will be in Texas in 6 months
+  And both models support nine months, with no stored forecast for that target period
+  When a Query user asks for a nine-month Texas forecast for Competitor Brand with supported positioning and simulation inputs
   Then the forecast, its confidence, and the simulated outcomes are computed inside the installation
 
 Scenario: An answer shows which frontier model served it.
   Given North America Snacks' installation configuration names rendering an explanation for a frontier model provider, pinned to one model version
+  And the question requires fresh narration without a cached result
   When a Query user asks where Competitor Brand's effective price will be in Texas in 6 months
   Then the record of how the answer was built names that model version
 
