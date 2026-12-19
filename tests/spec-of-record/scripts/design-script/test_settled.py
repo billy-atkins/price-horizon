@@ -3,7 +3,8 @@ the builder's parts to their form and the cold agent's to their fingerprints, an
 counts from the stamped report, each called over a project of fixtures."""
 import pytest
 
-from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, git, held, project
+from design_script_set import (DESIGN, NAME, REPORTS, SPECS_RUN, TRIAGE, acted, committed, design_documents as dd,
+                               git, held, project, returned_audit)
 
 REVIEW, SECOND, RESEARCH = REPORTS + "/adversarial-review/1.md", REPORTS + "/adversarial-review/2.md", REPORTS + "/handed-off-judgment/1.md"
 ENTRY = [DESIGN, "adversarial-review", "Model=a model", "Effort=medium", "Led To=validating"]
@@ -659,7 +660,6 @@ def test_earlier_round_can_disprove_its_own_finding_for_a_cause(fixtures, work, 
 
 
 SIFTED, KEEPING = "review-taken-up-keeping-a-review-observation", "observations-keeping-the-cafe-hours"
-AUDIT, RUN = REPORTS + "/audit-specs/1.md", ".ai/tmp/audit-specs/ferry-guide-2026-01-01.md"
 
 
 def kept_in_the_design(work, fixtures, observations=None, settlement=None):
@@ -775,12 +775,12 @@ def test_observations_are_left_out_of_the_designs_stamp(fixtures):
         marks=[pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing"),
                pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")]),
 ])
-@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_audit_triage_holding_each_of_its_runs_observations_passes(fixtures, work, monkeypatch, capsys, triage, run):
-    root = settled(work, fixtures, triage, AUDIT, **{run: RUN})
-    assert acted(monkeypatch, root, dd.check_settled_report, AUDIT) == 0
-    assert "== check-settled-report %s\n0 problems" % AUDIT in capsys.readouterr().out
+    root = returned_audit(work, fixtures, monkeypatch, triage, run)
+    assert acted(monkeypatch, root, dd.check_settled_report, TRIAGE) == 0
+    assert "== check-settled-report %s\n0 problems" % TRIAGE in capsys.readouterr().out
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: audit-observations-carried]
@@ -788,27 +788,27 @@ def test_audit_triage_holding_each_of_its_runs_observations_passes(fixtures, wor
 @pytest.mark.reports
 @pytest.mark.parametrize("triage, run, said", [
     pytest.param("audit-report-finding-nothing", "audit-run-noticing-the-cafe-hours",
-        "the triage leaves out review observation cafe-hours-stale of %s, which it holds as a Finding of its own under its key" % RUN,
+        "the triage leaves out review observation cafe-hours-stale of %s, which it holds as a Finding of its own under its key" % SPECS_RUN,
         marks=[pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing"),
                pytest.mark.reads("design-script-settled.md", "audit-run-noticing-the-cafe-hours")]),
     pytest.param("audit-report-finding-nothing", "audit-run-writing-its-observations-as-notes",
-        "%s holds no Review Observations part, which every audit run's report holds, `none` where it noticed none" % RUN,
+        "%s holds no Review Observations part, which every audit run's report holds, `none` where it noticed none" % SPECS_RUN,
         marks=[pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing"),
                pytest.mark.reads("design-script-settled.md", "audit-run-writing-its-observations-as-notes")]),
     pytest.param("audit-report-finding-nothing", "audit-run-writing-its-observations-as-prose",
-        "%s's Review Observations part holds neither `none` nor records in a Finding's form" % RUN,
+        "%s's Review Observations part holds neither `none` nor records in a Finding's form" % SPECS_RUN,
         marks=[pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing"),
                pytest.mark.reads("design-script-settled.md", "audit-run-writing-its-observations-as-prose")]),
     pytest.param("audit-triage-naming-no-run", "audit-run-noticing-nothing",
         "the triage names in its Reads no report of the audit run it triages, one under .ai/tmp/audit-specs/",
         marks=pytest.mark.reads("design-script-settled.md", "audit-triage-naming-no-run", "audit-run-noticing-nothing")),
 ])
-@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_audit_triage_leaving_out_its_runs_observations_is_reported(fixtures, work, monkeypatch, capsys, triage, run, said):
-    root = settled(work, fixtures, triage, AUDIT, **{run: RUN})
+    root = returned_audit(work, fixtures, monkeypatch, triage, run)
     before = held(root)
-    assert acted(monkeypatch, root, dd.check_settled_report, AUDIT) == 1
+    assert acted(monkeypatch, root, dd.check_settled_report, TRIAGE) == 1
     assert said in capsys.readouterr().out and held(root) == before
 
 

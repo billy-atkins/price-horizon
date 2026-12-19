@@ -47,6 +47,34 @@ ENTRY = {skill: PROJECT_FILES / ".ai" / "skills" / skill / "scripts" / (skill + 
 NAME = "ferry-times-in-the-guide"
 DESIGN = ".ai/plans/design-specs/%s.md" % NAME
 REPORTS = ".ai/tmp/design-specs/%s/reports" % NAME
+TRIAGE = REPORTS + "/audit-triaged/1.md"
+SPECS_RUN = ".ai/tmp/audit-specs/ferry-guide-2026-01-01.md"
+CODE_RUN = ".ai/tmp/audit-spec-implementation/run.md"
+
+
+def request_audit(audit="specs", path=SPECS_RUN, scope="documentation"):
+    fields = [DESIGN, "audit-requested", "Audit=" + audit, "Audit Report=" + path]
+    if audit == "specs":
+        fields.append("Settled Sub-scopes=" + scope)
+    return fields
+
+
+def audit_response(kind, request=1):
+    fields = [DESIGN, kind, "Request=audit-requested-%d" % request]
+    if kind == "audit-triaged":
+        fields.extend(["Model=a model", "Effort=medium", "Led To=validating"])
+    return fields
+
+
+def returned_audit(work, fixtures, monkeypatch, triage, run="audit-run-noticing-nothing"):
+    """Log the request before placing the auditor's report, then hand it back for the builder's triage."""
+    root = project(work, fixtures, {"island-guide": "docs/guide.md", "ferry-design-applying": DESIGN})
+    if acted(monkeypatch, root, design_documents.log_entry, request_audit()):
+        pytest.fail("could not set up the audit request")
+    project(work, fixtures, {run: SPECS_RUN, triage: TRIAGE})
+    if acted(monkeypatch, root, design_documents.log_entry, audit_response("audit-completed")):
+        pytest.fail("could not set up the audit hand-back")
+    return root
 
 
 def project(work, fixtures, placed):

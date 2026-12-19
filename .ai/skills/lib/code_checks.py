@@ -1,4 +1,4 @@
-"""The script check and candidate list of the code, one copy of each, that .ai/skills/verify-spec-implementation/ runs
+"""The script check and candidate list of the code, one copy of each, that .ai/skills/audit-spec-implementation/ runs
 over the application's code and .ai/skills/design-specs/' and .ai/skills/implement-specs/' scripts run over a design's
 work: the app-spec annotations checked against the canon's rule for citing the specs from code and the form it cites,
 and places listed for the reading to look.
