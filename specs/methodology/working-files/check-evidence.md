@@ -25,6 +25,26 @@ The evidence record lists unit identifiers in Required Evidence and Examined as 
 | Result | no | yes | | "satisfied", "finding", "open" | the disposition of the required judgment |
 | Basis | no | yes | | text | the evidence supporting the judgment, or what still needs examination or decision |
 
+### Audit Hand-Back
+
+The auditor uses the caller's exact repository-relative report path. For a standalone run without a supplied path, choose a fresh Markdown file in the skill's scratch space. Preserve earlier reports and assignments under [`specs/methodology/working-files/main.md § The Working Files`](/specs/methodology/working-files/main.md#the-working-files).
+
+If assignment preparation fails, stop and tell the caller why. Save the report and its evidence at the assigned destination. Run the skill's `--check-report` under [`§ Check Evidence § Script Checks [Name: audit-report-matches-assignment]`](#script-checks). Use the result to decide whether to return the report.
+- **Same revision?** Does the assignment still cover the revision being audited?
+- **Check passed?** Did the saved report pass the check against its assignment, regardless of findings?
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Same revision?, Check passed? \
+**Why:** A report cannot establish coverage of a different revision even when its inventory is complete.
+
+| Same revision? | Check passed? | Action |
+|---|---|---|
+| false | - | end the attempt and notify the caller. Obtain a fresh assignment for a new run |
+| true | false | correct the gaps against the original assignment and repeat the check |
+| true | true | confirm hand-back to the caller |
+
+Tell a standalone user the report path. If work stops before hand-back, report the stop or failure to the caller.
+
 ### Script Checks
 
 **Records:**
@@ -37,6 +57,7 @@ The evidence record lists unit identifiers in Required Evidence and Examined as 
 
     **Carried Out By:**
       - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--check-report`
+      - [`.ai/skills/audit-spec-implementation/`](/.ai/skills/audit-spec-implementation) `--check-report`
 
   - **Name:** applied-evidence-holds-its-units \
     **Tests:** as an applied self-review's or a pass's report is checked and stamped, its evidence answers each judgment its independent assignment gives the units it owes, and the stamped report keeps for each unit the digest it had as the reading read it, as [`specs/methodology/working-files/main.md § A Check's Report § A Report's Stamp`](/specs/methodology/working-files/main.md#a-reports-stamp) has it, so a change made since the reading read a unit, its own settling's fix or an edit, is the next reading's \

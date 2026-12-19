@@ -31,7 +31,7 @@ So every agent searching in a design's work writes in a folder of its own, a col
 
 A report not in the form [`§ A Check's Report`](#a-checks-report) gives whose entry is not yet appended sits in the design's `scratch/`, and its check is run again in the form, the design taken up afresh as the user directs.
 
-**A skill's scratch space is `.ai/tmp/<skill-name>/`.** The skill creates the directory if it is not there. Each skill has a directory of its own, so one skill's output is never mistaken for another's. The directory sits under `.ai/tmp/`, so none of it is ever committed. A skill does not delete its output when it finishes. The output is usually the whole point, and something downstream, an agent or a person, is about to read it. What a skill should clean is its *stale* output: a file left behind from a previous run that no longer corresponds to anything, because a reader has no way to tell such a file from a current one.
+**A skill's scratch space is `.ai/tmp/<skill-name>/`.** The skill creates the directory if it is not there. Each skill has a directory of its own, so one skill's output is never mistaken for another's. The directory sits under `.ai/tmp/`, so none of it is ever committed. A skill does not delete its output when it finishes. The output is usually the whole point, and something downstream, an agent or a person, is about to read it. What a skill should clean is its *stale* output: a file left behind from a previous run that no longer corresponds to anything, because a reader has no way to tell such a file from a current one. Clear a superseded audit report together with its assignment and evidence only once no work needs the run.
 
 **A skill's serving process keeps its files in `.ai/tmp/<skill-name>-process/`.** A skill whose script runs one process serving the project's callers keeps the files that process is found and reached by in that folder: its lock, its address, and what it records of its own state. The folder is apart from the skill's scratch space, so the process holds no file of the scratch space open while it serves nothing, and never blocks the scratch space from being deleted while no work runs. Like the scratch space, it sits under `.ai/tmp/` and is never committed.
 
@@ -659,7 +659,7 @@ A design changing code starts from applied specs, rather than from a problem in 
 | Scope | `code` |
 | Design Plan Steps | its steps' Objectives state, by their meaning, what the applied code does for the specs it carries out and what its tests check, as [`§ Design Plan Step § Step Objective`](#step-objective) has an Objective state an outcome. The builder writes at the apply the units of governed code, the app-spec annotations each carries ([`specs/methodology/code.md § Citing the Specs From Code`](/specs/methodology/code.md#citing-the-specs-from-code)), the wiring that connects the units ([`specs/methodology/code.md § Governed Code and Wiring Code`](/specs/methodology/code.md#governed-code-and-wiring-code)) and the tests that check the specs ([`specs/methodology/code.md § Tests`](/specs/methodology/code.md#tests)), as a design changing the specs writes its constructs there |
 
-The audit in its apply is the one [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) has a design run, [`.ai/skills/verify-spec-implementation/`](/.ai/skills/verify-spec-implementation)'s full run for its code, beside a run over the sub-scopes the user settles, where the user settles any.
+The audit in its apply is the one [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) has a design run, [`.ai/skills/audit-spec-implementation/`](/.ai/skills/audit-spec-implementation)'s full run for its code, beside a run over the sub-scopes the user settles, where the user settles any.
 
 #### One Product Module
 
@@ -995,10 +995,14 @@ A design's log sits in its record section of this type, a record type ([`specs/m
 | Cuts Short | no | no | none | text | an old log's field, which no entry appended holds: in a log written before a check's report stated how it ended, the Entry of each check a `steer` or `reassessment` entry cut short, read only for a report holding no such statement ([`§ A Check's Report § The Reading and the Settlement`](#the-reading-and-the-settlement)) |
 | Running Work | no | no | none | text | each researcher and reviewer still working as the set closed or the step back was reached, and the user's call on it, `stopped` or `continued`, or `cut short` where a run reaching its length cut it short, separated by semicolons: a check named by the Entry it takes, and work stopped before it handed anything back by its kind and its brief |
 | Choice | no | where its kind gives it | | "keep revising", "feedback", "good enough" | the user's choice after passes that did not converge, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has it made |
-| Settled Sub-scopes | no | where its kind gives it | | text | each sub-scope settled for the audit, by the user or the autopilot, a sub-scope [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) has a run given, separated by semicolons |
-| Audit | no | where its kind gives it | | "specs", "code" | the audit the user bypassed: `specs` for [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs), `code` for [`.ai/skills/verify-spec-implementation/`](/.ai/skills/verify-spec-implementation) |
+| Settled Sub-scopes | no | on a specs request or a historical specs triage only | | text | each sub-scope settled for the audit, by the user or the autopilot, a sub-scope [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) has a run given, separated by semicolons |
+| Audit | no | where its kind gives it | | "specs", "code" | which audit the event concerns |
+| Audit Report | no | where its kind gives it | | text | the repository-relative path chosen under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: an audit]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles), spelled identically throughout the run. A specs path starts with `.ai/tmp/audit-specs/`. A code path starts with `.ai/tmp/audit-spec-implementation/` |
+| Request | no | where its kind gives it | | text | the Entry of the request for this run, such as `audit-requested-1` |
 | Words | no | where its kind gives it | | text | the user's words enabling or disabling the autopilot, quoted |
 | Call | no | where its kind gives it | | text | the call the user answered while the autopilot was enabled, at a stop or on the user's own word, named as exactly as the call itself: its kind, a value of The call in the table of [`specs/methodology/autopilot.md § Autopilot § The Design Workflow's Calls`](/specs/methodology/autopilot.md#the-design-workflows-calls), a colon, and what it was made of, the key of each Finding it settles with the report holding it where the call is a finding's, or the part of the design or the state it was answered at otherwise |
+
+The audit run's report belongs to its skill. Audit Report identifies it even before the file exists. Only `audit-triaged` names a check report for the run, the separate triage the builder writes. The design script takes Audit and Audit Report from the named request for each later event. In earlier logs `audit-specs` and `verify-spec-implementation` remain triages with their original fields, numbering, report directories and Reads. Neither kind can be appended. A request after a bypass starts a new attempt for that type. A completion still awaiting triage must be settled before that type can be bypassed or retried.
 
 The kinds of entry, each with the fields it gives beside Entry, Timestamp and Design Version, the report it names, and when it is appended:
 
@@ -1012,8 +1016,11 @@ The kinds of entry, each with the fields it gives beside Entry, Timestamp and De
 | `handed-off-judgment` | Model, Effort, Design Flaws, Implementation Flaws, Nits, Dropped | the builder's own report | as the settling of a judgment the builder handed off ends: for research, as the builder takes its Read Assessments in; for one settled with a round, as the round's settling ends ([`§ A Check's Report § A Judgment Settled with a Round`](#a-judgment-settled-with-a-round)) |
 | `adversarial-review` | Model, Effort, Design Flaws, Implementation Flaws, Nits, Dropped, Led To, Settled Judgments | a review's report | as the round's settling ends |
 | `post-apply-review` | Model, Effort, Design Flaws, Implementation Flaws, Nits, Dropped, Led To, Settled Judgments | a review's report | as the round's settling ends |
-| `audit-specs` | Model, Effort, Design Flaws, Implementation Flaws, Nits, Dropped, Led To, Settled Sub-scopes | the builder's triage of an audit | as the settling of an [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) run ends |
-| `verify-spec-implementation` | Model, Effort, Design Flaws, Implementation Flaws, Nits, Dropped, Led To | the builder's triage of an audit | as the settling of a [`.ai/skills/verify-spec-implementation/`](/.ai/skills/verify-spec-implementation) run ends |
+| `audit-requested` | Audit, Audit Report, Settled Sub-scopes | none | when the builder commissions one run, with its destination chosen, before dispatch or assignment preparation |
+| `audit-completed` | Audit, Audit Report, Request | none | when [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § Audit Outcome`](/specs/methodology/design-workflow/design-refactor-refine.md#audit-outcome) selects `audit-completed` |
+| `audit-failed` | Audit, Audit Report, Request | none | when [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § Audit Outcome`](/specs/methodology/design-workflow/design-refactor-refine.md#audit-outcome) selects `audit-failed` |
+| `audit-interrupted` | Audit, Audit Report, Request | none | when [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § Audit Outcome`](/specs/methodology/design-workflow/design-refactor-refine.md#audit-outcome) selects `audit-interrupted` |
+| `audit-triaged` | Model, Effort, Design Flaws, Implementation Flaws, Nits, Dropped, Led To, Audit, Audit Report, Request | the builder's triage of an audit | as the builder finishes settling the completed run |
 | `entered` | Reason | none | as the design enters in-progress |
 | `goals-agreed` | none | none | as the user agrees to the goals of a major version |
 | `plan-change` | none | none | as the builder's revision of the steps at drafting or changing ends, before its Design, Refactor, Refine pass and its self-review |
@@ -1027,12 +1034,90 @@ The kinds of entry, each with the fields it gives beside Entry, Timestamp and De
 | `passes-choice` | Choice | none | as the user chooses to keep revising, gives feedback at the choice, or chooses to accept the last pass's fixes as good enough |
 | `apply` | none | none | as applying begins |
 | `direct-edit` | Places | none | in any state of the apply, as the direct edit is made |
-| `audit-bypass` | Audit | none | as the user gives the word bypassing that audit, never brought by the builder, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has it given, one entry for each audit bypassed |
+| `audit-bypass` | Audit | none | as the user gives the word bypassing that audit, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has it given, one entry for each audit bypassed |
 | `autopilot-enabled` | Words | none | as the user enables the autopilot, once the goals and the frame of the design's current major version are agreed |
 | `autopilot-disabled` | Words | none | as the user disables the autopilot. A design reassessment, which disables it as [`specs/methodology/autopilot.md § Autopilot § Enabling and Disabling`](/specs/methodology/autopilot.md#enabling-and-disabling) has it, takes none, its `design-reassessment` entry standing for it |
 | `autopilot-user-answer` | Call | none | as the autopilot stops the work for the user at a call, whether the call has no action in the autopilot's table or its action cannot be taken within the goals and the frame, as [`specs/methodology/autopilot.md § Autopilot § What the Autopilot Leaves to the User`](/specs/methodology/autopilot.md#what-the-autopilot-leaves-to-the-user) has a call stop the work, or as the user answers on the user's own word, while the autopilot is enabled, a call its table answers |
 
 So the log alone tells which calls the autopilot settled: each call settled after an `autopilot-enabled` entry and before the next `autopilot-disabled` or `design-reassessment` entry is the autopilot's, but for each call an `autopilot-user-answer` entry names, which the user answered.
+
+### Admission of an Audit Request
+
+For a well-formed request of a named audit type, `--log-entry` checks whether the request can start a new attempt.
+- **Applying?** Is the design in an apply?
+- **Pending?** Does this type already have an unanswered request or a completion awaiting triage in this apply?
+- **Open?** Has the apply remained open to new runs without a set of steers closing?
+- **Valid path?** Does Audit Report name a file under the designated audit directory without a path alias?
+- **Available?** Are the report and its assignment unused across requests and absent on disk, with no file in the way?
+- **Scope covered?** Does the request include every required sub-scope? Code alone has no sub-scope choice and meets this condition.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Applying?, Pending?, Open?, Valid path?, Available?, Scope covered? \
+**Why:** Only an accepted request can start a history. A refused request must leave any earlier attempt intact.
+
+| Applying? | Pending? | Open? | Valid path? | Available? | Scope covered? | Disposition |
+|---|---|---|---|---|---|---|
+| false | - | - | - | - | - | refuse outside an apply |
+| true | true | - | - | - | - | refuse overlapping attempts |
+| true | false | false | - | - | - | refuse after a set of steers closes |
+| true | false | true | false | - | - | refuse the path |
+| true | false | true | true | false | - | refuse the unavailable destination |
+| true | false | true | true | true | false | refuse the incomplete scope |
+| true | false | true | true | true | true | append the request |
+
+### An Audit Attempt
+
+An `audit-requested` entry starts one attempt. Read its state from the subsequent entries naming that request in log order. A forced reassessment applies to all outstanding attempts in the apply under [`specs/methodology/working-files/main.md § A Design Document § What Blocks What § Freeing a Design`](/specs/methodology/working-files/main.md#freeing-a-design). Each retry starts a separate history. Neither a bypass nor a change to the evidence rewrites a recorded outcome.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
+**Protocol:** Yes \
+**Table Name:** States
+
+| State | Description | Initial | Terminal |
+|---|---|---|---|
+| requested | the outcome is unknown | Yes | No |
+| returned | the report awaits triage | No | No |
+| settled | the completed attempt has a triage | No | Yes |
+| failed | the attempt ended in failure | No | Yes |
+| interrupted | the attempt ended by a confirmed stop | No | Yes |
+| unanswered at exit | the outcome remains unknown in the former apply | No | Yes |
+| returned at exit | the former apply retains the completion without a triage | No | Yes |
+
+**Table Name:** Transitions
+
+| From | To | Trigger |
+|---|---|---|
+| requested | returned | the builder records `audit-completed` |
+| requested | failed | the builder records `audit-failed` |
+| requested | interrupted | the builder records `audit-interrupted` |
+| requested | unanswered at exit | the builder frees the design |
+| returned | settled | the builder records `audit-triaged` |
+| returned | returned at exit | the builder frees the design |
+
+### Audit Credit
+
+For each owed type `--check-audits` takes the latest request, historical triage or explicit bypass since the last apply. A historical triage provides its own scope and report.
+- **Decision.** Which decision governs this type? Use "missing" for no decision and "bypass" for an explicit bypass. A request starts as "requested". Its outcome is "completed", "failed" or "interrupted". Its triage or a historical triage yields "settled".
+- **Scope covered?** Does the settled scope cover the scope required today?
+- **Current evidence?** Does the saved report meet [`specs/methodology/working-files/check-evidence.md § Check Evidence`](/specs/methodology/working-files/check-evidence.md#check-evidence) for the current revision and its assigned scope?
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Decision, Scope covered?, Current evidence? \
+**Input Values:**
+  - Decision: "missing", "bypass", "requested", "completed", "failed", "interrupted", "settled"
+
+**Why:** A settled history survives a change to the audited files even though the earlier evidence no longer proves coverage.
+
+| Decision | Scope covered? | Current evidence? | Result |
+|---|---|---|---|
+| "missing" | - | - | no credit, first run needed |
+| "bypass" | - | - | credit for this type |
+| "requested" | - | - | no credit, outcome unknown |
+| "completed" | - | - | no credit, awaiting triage |
+| "failed", "interrupted" | - | - | no credit, awaiting a retry decision |
+| "settled" | false | - | no credit, a fresh run is needed |
+| "settled" | true | false | no credit, a fresh run is needed |
+| "settled" | true | true | credit for this type |
 
 ### When an Entry Is Appended
 
@@ -1040,7 +1125,7 @@ Each entry is appended when [`§ Design Log Entry`](#design-log-entry)'s kinds t
 
 **What the appending reads.** Appending an entry reads the design's header, log and steering decisions. From the report it takes the validated stamp, the counts and the version in the Reading. For a review round it also selects the eligible judgments under [`§ A Check's Report § A Judgment Settled with a Round`](#a-judgment-settled-with-a-round). It reads the candidate reports to identify the judgments and research. It uses the same selected contents to verify the stamp and records the corresponding keys, or `none` for an empty selection. For each other file the stamp covers, the appending reads its contents to verify the hash. The other refusals kept with the appending read only what bears on that entry, so a design whose other parts do not parse still takes one. Appending runs no test.
 
-No check's entry is appended before the `goals-agreed` entry of its major version, since no check's report stands before the agreement of the goals it is judged against ([`§ A Design Document § The Design's Version`](#the-designs-version)). Whatever moves the work on while a check runs or is settled, the user's approval, a set of steers, a send-back, the step back or a design reassessment among them, the builder settles each of the check's findings in its report before the check's entry is appended. Each Settlement says what became of its findings ([`§ A Check's Report § Settlement`](#settlement)). Where the report owes the statement, its Settlement states how the check ended ([`§ A Check's Report § Check Ending`](#check-ending)). The entry's Led To is the state the work went into. So every check that handed back a report has its entry, and no entry is appended while its report holds a finding it does not settle. Work stopped before it handed anything back takes no entry of its own: the Running Work of the set's `steer` entry or of the `step-back` entry records the call, or the cut a run's length made, so the log shows the work ran and was stopped. The `step-back` entry is appended as the step back is reached, whatever the user then decides there, so an approval given at the step back is a `plan-approval` entry after it.
+No check's entry is appended before the `goals-agreed` entry of its major version, since no check's report stands before the agreement of the goals it is judged against ([`§ A Design Document § The Design's Version`](#the-designs-version)). Whatever moves the work on while a check runs or is settled, the user's approval, a set of steers, a send-back, the step back or a design reassessment among them, the builder settles each of the check's findings in its report before the check's entry is appended. Each Settlement says what became of its findings ([`§ A Check's Report § Settlement`](#settlement)). Where the report owes the statement, its Settlement states how the check ended ([`§ A Check's Report § Check Ending`](#check-ending)). The entry's Led To is the state the work went into. So every check that handed back a report has its entry, and no entry is appended while its report holds a finding it does not settle. No stop by itself yields a check report or a check entry. For work stopped by a set or at the step back, the Running Work of the set's `steer` entry or of the `step-back` entry records the call, or the cut a run's length made, so the log shows the work ran and was stopped. The `step-back` entry is appended as the step back is reached, whatever the user then decides there, so an approval given at the step back is a `plan-approval` entry after it.
 
 ### The Report an Entry Names
 
@@ -1097,7 +1182,7 @@ Each count of a check's entry is taken from its report, never given by the build
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-design`
 
   - **Name:** settled-sub-scopes-keep-what-changed \
-    **Tests:** sub-scopes settled for a design's audit hold each of the design's sub-scopes, read as [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit`](/specs/methodology/design-workflow/designs-reviews.md#the-sub-scopes-of-a-designs-audit) has them read, whoever settles them: `--show-audit-choice` given the settled sub-scopes refuses them before the audit's run starts, and `--log-entry` refuses, as it is appended, an entry whose Settled Sub-scopes drop one or where the scope its run's evidence under [`specs/methodology/working-files/check-evidence.md § Check Evidence`](/specs/methodology/working-files/check-evidence.md#check-evidence) records leaves one out; the design's check never reads it, since the changes then stand no longer once the design commits \
+    **Tests:** sub-scopes settled for a design's audit hold each of the design's sub-scopes, read as [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles § The Sub-scopes of a Design's Audit`](/specs/methodology/design-workflow/designs-reviews.md#the-sub-scopes-of-a-designs-audit) has them read, whoever settles them. Both `--show-audit-choice` and `--log-entry` at a specs request refuse a choice that drops a required sub-scope. At hand-back, if an assignment exists, `--log-entry` requires its scope to match the request exactly. For specs the assignment must name the settled sub-scopes. For code it must name code alone. An unreadable or mismatched scope leaves the request open. At triage the scope is the request's. The scope required today is checked again at the commit. \
     **Reads:**
       - `canon-specs`
       - `working-files`
@@ -1109,7 +1194,7 @@ Each count of a check's entry is taken from its report, never given by the build
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
 
   - **Name:** audits-run-or-bypassed \
-    **Tests:** before the builder brings the user the commit, or, where the project has no version control, before the design becomes applied, each audit owed since the last apply has current, complete evidence under [`specs/methodology/working-files/check-evidence.md § Check Evidence`](/specs/methodology/working-files/check-evidence.md#check-evidence) or an explicit `audit-bypass` entry naming it: the specs audit where the design changed a file lying in a sub-scope [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) has a run of it given, and the code audit where it changed code, its changes read as [`§ A Design Document § Applying and Committing`](#applying-and-committing) has them read: `--check-audits` refuses a design lacking one, naming each audit neither run nor bypassed, and nothing reads the log once the design has committed \
+    **Tests:** before the builder brings the user the commit, or, where the project has no version control, before the design becomes applied, each audit owed since the last apply has current, complete evidence under [`specs/methodology/working-files/check-evidence.md § Check Evidence`](/specs/methodology/working-files/check-evidence.md#check-evidence) or an explicit `audit-bypass` entry naming it. The specs audit is owed where the design changed a file lying in a sub-scope [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) has a run of it given. The code audit is owed where the design changed code. Read the changes as [`§ A Design Document § Applying and Committing`](#applying-and-committing) has them read. The command applies [`§ Design Log Entry § Audit Credit`](#audit-credit) to each owed type. The script reports each missing or inadequate audit with the run and outcome where known. No gate reads a committed design. \
     **Reads:**
       - `spec-of-record`
       - `fixture-files`
@@ -1166,6 +1251,16 @@ Each count of a check's entry is taken from its report, never given by the build
   - **Name:** autopilot-entries-where-the-log-allows \
     **Tests:** each autopilot entry is appended with its fields only where the log allows it, the autopilot enabled from an `autopilot-enabled` entry until the next `autopilot-disabled` or `design-reassessment` entry, as [`§ Design Log Entry`](#design-log-entry)'s kinds table has them appended: `--log-entry` refuses an `autopilot-enabled` entry standing before the `goals-agreed` entry of the design's current major version or while the autopilot is enabled, and an `autopilot-disabled` or `autopilot-user-answer` entry while it is not \
     **Reads:**
+      - `working-files`
+
+    **Carried Out By:**
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--log-entry`
+
+  - **Name:** audit-events-identify-one-run \
+    **Tests:** at dispatch `--log-entry` checks [`§ Design Log Entry § Admission of an Audit Request`](#admission-of-an-audit-request). The script checks the order of events for each request under [`§ Design Log Entry § An Audit Attempt`](#an-audit-attempt). Triage reads the completed request's exact report. A response with conflicting type or report is refused. A confirmed hand-back must have a report. A pending run must be answered before bypass of its type or ordinary exit from its apply. A forced exit under [`specs/methodology/working-files/main.md § A Design Document § What Blocks What § Freeing a Design`](/specs/methodology/working-files/main.md#freeing-a-design) preserves the last recorded state of each run. An unanswered request remains unknown. No attempt from that apply remains active or supplies credit in the next one. A bypass needs no request and leaves held feedback intact. Reading the log checks order and identities without requiring historical files to remain. Old triage kinds are read only. \
+    **Reads:**
+      - `canon-specs`
       - `working-files`
 
     **Carried Out By:**
@@ -1439,7 +1534,7 @@ Of a round's settlement:
 Of each Settlement, its two indicators:
 - what requires its findings: its Justifying Goals and its Justifying Rules held as its Required By names them, each goal one the design holds, and, at whatever order it stands, its User Decision `approved under its goal` only where its Required By names the goals, the fix made under a goal its Justifying Goals name, and `fix approved` only where its Required By names none, so each fix approved as it is settled records whether a goal of the design requires it;
 - whose authority their fix is, held only where its Verdict is other than dropped, since a finding The Test drops has no fix: its User Decision held where its Fix Authority is the user's, and its Fix Authority the user's where the report or its entry shows [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Whose Fix It Is`](/specs/methodology/design-workflow/design-refactor-refine.md#whose-fix-it-is) giving the user the call, which it shows where:
-  - the report is the builder's triage of an audit, its entry's kind `audit-specs` or `verify-spec-implementation`;
+  - the report is the builder's triage of an audit, its entry's kind `audit-triaged` or a historical audit triage kind under [`§ Design Log Entry`](#design-log-entry);
   - its Verdict is a design flaw, a review observation, set aside or not caused;
   - the Verdict of a finding it settles is a review observation, set aside or not caused, or is a design flaw for which its Confirmed By names no research report confirming another verdict;
   - its Lies In, or the Lies In of a finding it settles, is the plan or handed on;
@@ -2111,7 +2206,7 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
 
   - **Name:** audit-observations-carried \
-    **Tests:** as its entry is appended, the builder's triage of an audit names in its Reads the report of the audit run it triages, and, while that report stands, holds as a Finding of its own, under its key, each Finding whose Verdict is a review observation in that report; that report holds a `## Review Observations` part that is `none` or records each in a Finding's form, and a triage whose audit run's report lacks the part or holds it out of that form fails \
+    **Tests:** the settled report check applies during validation before stamping and when checking the triage for entry. Reads names the audit report being settled. While that report stands, it must have a `## Review Observations` part containing `none` or records in a Finding's form. The triage carries every review observation as a Finding with its original key \
     **Reads:**
       - `working-files`
 

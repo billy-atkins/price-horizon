@@ -139,7 +139,7 @@ def test_sections_a_table_enforces_are_read_of_each_registered_skill_whose_entry
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-three-skills", "project-code-checks", "project-audit-checks")
 @pytest.mark.parametrize("owner, expected", [
     ("audit-specs", "specs/methodology/audit-script-checks.md § Audit Script Checks § Workflow"),
-    ("verify-spec-implementation", "specs/methodology/glossary/glossary.md § Glossary"),
+    ("audit-spec-implementation", "specs/methodology/glossary/glossary.md § Glossary"),
 ])
 def test_methodology_tables_supply_only_the_owning_scripts_checks(fixtures, work, owner, expected):
     root = project(work, fixtures, {

@@ -390,9 +390,29 @@ A finding over applied work lies in the design plan or in the applied work, or i
 
 ### An Audit
 
-An audit is a run of its skill, [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs)'s, or for code [`.ai/skills/verify-spec-implementation/`](/.ai/skills/verify-spec-implementation)'s, made as [`§ Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: an audit]`](#check-roles) has it. [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) sets the sub-scopes a run is given and what it reads over them. The audit role's Runs lists the checks of both skills. For a Script Check in that list, Carried Out By identifies the audit skill that runs it ([`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check)). It has a design's audit run over the sub-scopes the user settles. It sizes the audit's effort by the design's Scope. An audit is never narrowed to a design's changes. It names no design, so it cannot tell which change wrote what it reads. Where a rule reaches only what a change writes, the audit reports each breach of it wherever it finds one. Its criteria are the complete specs, by the rules the audit is instructed to check. It reports each finding as its skill reports one. It reports anything else it would want different as a review observation.
+An audit is a run of its skill, [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs)'s, or for code [`.ai/skills/audit-spec-implementation/`](/.ai/skills/audit-spec-implementation)'s, made as [`§ Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: an audit]`](#check-roles) has it. [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) sets the sub-scopes a run is given and what it reads over them. The audit role's Runs lists the checks of both skills. For a Script Check in that list, Carried Out By identifies the audit skill that runs it ([`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check)). It has a design's audit run over the sub-scopes the user settles. It sizes the audit's effort by the design's Scope. An audit is never narrowed to a design's changes. It names no design, so it cannot tell which change wrote what it reads. Where a rule reaches only what a change writes, the audit reports each breach of it wherever it finds one. Its criteria are the complete specs, by the rules the audit is instructed to check. It reports each finding as its skill reports one. It reports anything else it would want different as a review observation.
 
 Run by the user, an audit's report is the user's to read. Run by the builder in a design's apply, once the user approves the applied result, its report is the builder's. The builder knows what it changed and why. It takes the report in as [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](#receiving-feedback) has feedback taken in. The builder confirms each finding's quoted evidence before acting on it, as [`§ Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Group`](#group) has a round's confirmed. It reads each finding against the diff of the files the apply altered, as [`§ Design, Refactor, Refine § Who Checks What and Why § Whose a Finding Is`](#whose-a-finding-is) has a finding read. The builder's triage tells what the design wrote from what it left as it stood. It triages each finding as caused by the design or not. It sifts each review observation the run's report holds apart from its findings, as [`specs/methodology/working-files/main.md § A Check's Report § Settlement § Sifts`](/specs/methodology/working-files/main.md#sifts) has one sifted. It never triages one as caused or not. It marks each finding the design caused as the post-apply review marks its own, a design flaw, an implementation flaw or a nit. It places each as [`§ Design, Refactor, Refine § The Post-Apply Review § Placing a Finding`](#placing-a-finding) has it. Each finding is settled as [`specs/methodology/working-files/main.md § A Design Document § Changes After Approval`](/specs/methodology/working-files/main.md#changes-after-approval) has it.
+
+Both auditors follow [`specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back`](/specs/methodology/working-files/check-evidence.md#audit-hand-back) for the report destination, validation and return.
+
+#### Audit Outcome
+
+The builder takes the auditor's response in under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback). For each request record the indicated entry immediately under [`specs/methodology/working-files/main.md § Design Log Entry`](/specs/methodology/working-files/main.md#design-log-entry).
+- **Handed back?** Has the auditor confirmed hand-back?
+- **Stopped?** Has a stop before hand-back been confirmed, including cancellation before dispatch?
+- **Failed?** Has preparation or execution ended without a usable report?
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Handed back?, Stopped?, Failed? \
+**Why:** A stop can leave no usable report. Distinguishing it from failure preserves the caller's decision to stop.
+
+| Handed back? | Stopped? | Failed? | Entry |
+|---|---|---|---|
+| true | - | - | `audit-completed` |
+| false | true | - | `audit-interrupted` |
+| false | false | true | `audit-failed` |
+| false | false | false | none, await confirmation |
 
 ### Converging, or Not
 
@@ -975,7 +995,7 @@ A Check Role is one check a design or its work goes through: who makes it, where
       - The builder runs the affected tests and the changed script's differential test during the build. The design script runs the changed script's tests and comparison when validating the builder's self-review.
 
   - **Check:** an audit \
-    **Made By:** a cold agent, given nothing but the skill's name and, in a design's apply, the sub-scopes the user settled, as [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles`](/specs/methodology/design-workflow/designs-reviews.md#the-sub-scopes-a-design-settles) has them settled \
+    **Made By:** a cold agent given the skill's name. For a design audit the caller also supplies a unique report destination that reveals no design identity or change details. For a specs audit in the apply the caller includes the sub-scopes the user settled, as [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles`](/specs/methodology/design-workflow/designs-reviews.md#the-sub-scopes-a-design-settles) has them settled \
     **Work:**
       - [`§ Design, Refactor, Refine § An Audit`](#an-audit)
       - [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage`](/specs/methodology/skills/authoring-a-skill.md#test-selection-and-audit-coverage)

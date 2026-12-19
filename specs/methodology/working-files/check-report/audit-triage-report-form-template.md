@@ -1,7 +1,7 @@
 # Check's Report
 
 **Design:** {the design's Name ([`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report))} \
-**Entry:** {the log entry naming the report, its kind and its count, as `audit-specs-1` ([`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report))}
+**Entry:** {the shared triage entry for either audit type, numbered by settlement order independently of the request number, as `audit-triaged-1` ([`specs/methodology/working-files/main.md § Design Log Entry`](/specs/methodology/working-files/main.md#design-log-entry))}
 
 ## Reading
 

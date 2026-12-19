@@ -5282,7 +5282,7 @@
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** audit-specs-1
+      **Entry:** audit-triaged-1
 
       ## Reading
 
@@ -5326,7 +5326,7 @@
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** audit-specs-1
+      **Entry:** audit-triaged-1
 
       ## Reading
 

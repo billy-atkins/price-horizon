@@ -44,6 +44,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 import citation_links
@@ -481,9 +482,17 @@ def goal_type():
     return tuple(row[0] for row in rows), problems
 
 
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+REQUEST, TRIAGE, BYPASS = "audit-requested", "audit-triaged", "audit-bypass"
+AUDIT_OUTCOMES = ("audit-completed", "audit-failed", "audit-interrupted")
+HISTORICAL_TRIAGES = {"audit-specs": "specs", "verify-spec-implementation": "code"}
+AUDITS = (TRIAGE, *HISTORICAL_TRIAGES)
+AUDIT_SKILLS = {"specs": "audit-specs", "code": "audit-spec-implementation"}
+
+
 def log_type():
     """The Design Log Entry type as its declaration gives it -> ({field: its quoted values, or () for any text},
-    {field: whether it holds a count}, {kind: its fields beside Entry and Timestamp, in the type's order}, problems
+    {field: whether it holds a count}, {kind: its fields beside Entry and Timestamp, in the kinds table's order}, problems
     with the declaration). A count's Holds opens "the count"."""
     rows, problems = declared_type(LOG_HOME, LOG, key="Entry")
     values = {row[0]: tuple(re.findall(r'"([^"]+)"', row[4])) for row in rows if len(row) > 5}
@@ -494,7 +503,14 @@ def log_type():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if line.startswith("| `") and len(cells) == 4:
             given = [] if cells[1] == "none" else [f.strip() for f in cells[1].split(",")]
-            kinds[cells[0].strip("`")] = tuple(f for f in values if f in given)
+            kind = cells[0].strip("`")
+            problems.extend((LOG_HOME[0], f"{kind} names an undeclared log field: {key}") for key in given if key not in values)
+            kinds[kind] = tuple(given)
+    # Earlier triages keep their original check fields and independent report sequences.
+    if TRIAGE in kinds:
+        check = tuple(key for key in kinds[TRIAGE] if key not in ("Audit", "Audit Report", "Request"))
+        for kind, audit in HISTORICAL_TRIAGES.items():
+            kinds[kind] = check + (("Settled Sub-scopes",) if audit == "specs" else ())
     if not kinds:
         problems.append((LOG_HOME[0], "the Design Log Entry type gives no table of its kinds"))
     return values, counts, kinds, problems
@@ -1501,15 +1517,154 @@ def sub_scope_problems(an, kind, field, value):
             for item in (s.strip() for s in value.split(";")) if item not in given]
 
 
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+@dataclass
+class Attempt:
+    entry: str
+    audit: str
+    path: str | None
+    scope: tuple[str, ...]
+    outcome: str | None = None
+    triage: int | None = None
+
+    @property
+    def pending(self):
+        return self.triage is None and self.outcome in (None, "audit-completed")
+
+    @property
+    def kind(self):
+        return TRIAGE if self.path else self.entry.rsplit("-", 1)[0]
+
+    # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+    def answer(self, kind, number, audit, path):
+        entry = f"{kind}-{number}"
+        if (audit, path) != (self.audit, self.path):
+            raise ValueError(f"{entry} conflicts with the Audit or Audit Report of {self.entry}")
+        if kind == TRIAGE:
+            if self.outcome != "audit-completed" or self.triage is not None:
+                raise ValueError(f"{entry} requires a completed request awaiting triage: {self.entry}")
+            self.triage = number
+        elif self.outcome:
+            raise ValueError(f"{self.entry} already has an outcome: {self.outcome}")
+        else:
+            self.outcome = kind
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+@dataclass(frozen=True)
+class Bypass:
+    entry: str
+    audit: str
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+def report_destinations(skill, path):
+    """The report and its companion, checked without consulting the filesystem during replay."""
+    folder = ".ai/tmp/%s/" % skill
+    if not path.startswith(folder) or any(
+            part in ("", ".", "..") or part.endswith(".") or re.search(r'[\\:*?"<>|\x00-\x20\x60]', part)
+            for part in path.split("/")):
+        raise ValueError("Audit Report must name a repository-relative file under %s: %s" % (folder, path))
+    report_path = PurePosixPath(path)
+    return report_path, report_path.with_suffix(".assignment.json")
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+def audit_destination(root, skill, path, fresh=False):
+    """Verify the live destination at dispatch, hand-back or use. An alias cannot redirect either file."""
+    root = Path(root).resolve()
+    report_path, assignment = report_destinations(skill, path)
+    for relative in (report_path, assignment):
+        target = root / relative
+        if target.resolve() != target:
+            raise ValueError("audit destination aliases another path: " + str(relative))
+        if fresh and os.path.lexists(target):
+            raise ValueError("audit report or assignment already exists: " + str(relative))
+        if fresh and any(os.path.lexists(p) and not p.is_dir() for p in target.parents):
+            raise ValueError("audit destination is not writable under a file: " + str(relative))
+    if not fresh and not (root / report_path).is_file():
+        raise ValueError("missing audit run " + path)
+    return root / report_path
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+def audit_history(entries, *, finished=False):
+    """Replay the log alone. Keep every decision by entry and the current apply's latest one per type."""
+    attempts, latest, occupied = {}, {}, set()
+    applying = closed = False
+    counts = collections.Counter()
+    for kind, number, fields in entries:
+        entry = f"{kind}-{number}"
+        if kind in ("apply", "entered") or starts_major((kind, number, fields)):
+            forced = kind == DESIGN_REASSESSMENT and (read_cause(fields.get(CAUSE, "")) or ("",))[0] == CHANGED_FOUNDATION
+            if not forced:
+                for run in latest.values():
+                    if isinstance(run, Attempt) and run.pending:
+                        raise ValueError(f"{entry} cannot leave the apply with {run.entry} outstanding")
+            latest, applying, closed = {}, kind == "apply", False
+            continue
+        if kind == "steer" and applying:
+            closed = True
+        if kind not in AUDIT_OUTCOMES + AUDITS + (REQUEST, BYPASS):
+            continue
+        if not applying:
+            raise ValueError(f"{entry} stands outside an apply")
+        counts[kind] += 1
+        if number != counts[kind]:
+            raise ValueError(f"{entry} is out of sequence, expected {kind}-{counts[kind]}")
+        audit = HISTORICAL_TRIAGES.get(kind, fields.get("Audit"))
+        if audit not in AUDIT_SKILLS:
+            raise ValueError(f"{entry} must name a specs or code Audit")
+        current = latest.get(audit)
+        path = fields.get("Audit Report", "")
+        if kind in AUDIT_OUTCOMES or kind == TRIAGE:
+            request = fields.get("Request", "")
+            run = attempts.get(request)
+            if not isinstance(run, Attempt) or not run.path or latest.get(run.audit) is not run:
+                raise ValueError(f"{entry} names no current Request in this apply: {request}")
+            run.answer(kind, number, audit, path)
+            continue
+        if isinstance(current, Attempt) and current.pending:
+            raise ValueError(f"{entry} cannot replace outstanding {current.entry} for {audit}")
+        if kind == BYPASS:
+            attempts[entry] = latest[audit] = Bypass(entry, audit)
+            continue
+        scope = tuple(settled_list(fields.get("Settled Sub-scopes", "")))
+        if (audit == "specs" and not scope) or (audit == "code" and "Settled Sub-scopes" in fields):
+            raise ValueError(f"{entry} requires Settled Sub-scopes for specs only")
+        scope = scope if audit == "specs" else (CODE,)
+        if kind in HISTORICAL_TRIAGES:
+            run = Attempt(entry, audit, None, scope, triage=number)
+        else:
+            if closed:
+                raise ValueError(f"{entry} cannot start another audit after a set of steers closed")
+            destinations = report_destinations(AUDIT_SKILLS[audit], path)
+            keys = {str(p).casefold() for p in destinations}
+            if occupied.intersection(keys):
+                raise ValueError(f"{entry} reuses an audit request, report or assignment: {path}")
+            occupied.update(keys)
+            run = Attempt(entry, audit, path, scope)
+        attempts[entry] = latest[audit] = run
+    if finished:
+        for run in latest.values():
+            if isinstance(run, Attempt) and run.pending:
+                raise ValueError(f"cannot finish the apply with {run.entry} outstanding")
+        latest = {}
+    return attempts, latest
+
+
 def entry_problems(kind, fields, values, counts, kinds, logged=False):
     """-> problems with one log entry's kind and its fields beside Entry and Timestamp, [(field, value)]: a kind the
-    table does not give, its fields other than the kind gives, in the type's order, a `design-reassessment` entry's
+    table does not give, its fields other than the kind gives, in the kind's order, a `design-reassessment` entry's
     those its Cause gives it, and a value outside its field's Values, a Cause in neither of its forms, a count not a
     whole number, or an empty value."""
     if kind not in kinds:
         return ["a log entry's kind is not one of %s: %s" % (", ".join(kinds), kind)]
     keys, an = [k for k, _ in fields], "an" if kind[0] in "aeiou" else "a"
     given = cause_fields(dict(fields), kinds[kind]) if kind == DESIGN_REASSESSMENT else kinds[kind]
+    if kind == REQUEST and dict(fields).get("Audit") == "code":
+        given = [key for key in given if key != "Settled Sub-scopes"]
     # a field the type requires of no entry, Cuts Short among them, is held only where it is given
     optional = optional_entry_fields()
     if logged and kind in REVIEWS and SETTLED_JUDGMENTS not in keys:
@@ -1535,7 +1690,8 @@ def entry_problems(kind, fields, values, counts, kinds, logged=False):
     return problems
 
 
-def check_log(body):
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+def check_log(body, finished=False):
     """-> problems with a Design Log Entries section: a Records field, and each entry its kind's fields, its Entry
     its kind and its count among its kind from 1 in the order the entries stand, and its Timestamp a UTC time no
     earlier than the one before it."""
@@ -1547,7 +1703,7 @@ def check_log(body):
     values, counts, kinds, declared = log_type()
     if not kinds:
         return [p for _, p in declared]
-    problems, seen, last = [], {}, ""
+    problems, seen, last, history = [], {}, "", []
     for fields in entries:
         if [k for k, _ in fields[:2]] != ["Entry", "Timestamp"]:
             problems.append("a log entry does not open with Entry and Timestamp: " + ", ".join(k for k, _ in fields))
@@ -1571,6 +1727,11 @@ def check_log(body):
         rest = [(k, v.strip()) for k, v in fields[2:]]
         rest = rest[1:] if rest and rest[0][0] == VERSIONED else rest
         problems += ["log entry %s: %s" % (entry, p) for p in entry_problems(kind, rest, values, counts, kinds, logged=True)]
+        history.append((kind, seen[kind], dict(rest)))
+    try:
+        audit_history(history, finished=finished)
+    except ValueError as error:
+        problems.append(str(error))
     return problems
 
 
@@ -1729,7 +1890,9 @@ def check_form(design):
     # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
     # read over the whole log
     problems += gate_problems(entries, checks)
-    problems += check_log(section(text, LOG)) if section(text, LOG) is not None else []
+    log = section(text, LOG)
+    if log is not None:
+        problems += check_log(log, finished=values.get("Status") in FINISHED)
     problems += check_retired(section(text, RETIRED)) if section(text, RETIRED) is not None else []
     want = sections_owed(sections, values)
     if sections != want:
@@ -3974,7 +4137,8 @@ def log_entry(value):
     if declared or kind not in kinds:
         return report("log-entry, not logged", [(design.stem, p) for p in
                                                      [p for _, p in declared] + entry_problems(kind, fields, values, counts, kinds)])
-    # the old entry and the old field, read only in a log written before them, are written in no entry now
+    if kind in HISTORICAL_TRIAGES:
+        return report("log-entry, not logged", [(LOG_RULE, f"{kind} is a read-only historical triage, use {TRIAGE}")])
     if kind == OLD_REASSESSMENT:
         return report("log-entry, not logged", [(LOG_RULE, "a `reassessment` entry, written in no entry now: the step "
                                                  "back takes a `step-back` entry, and a design reassessment a "
@@ -4012,7 +4176,8 @@ def log_entry(value):
     text = raw.replace("\r\n", "\n")
     # an autopilot entry only where the log allows it, by whether the autopilot stands enabled as it is appended
     # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
-    refused = autopilot_problems(log_entries(text), kind)
+    so_far = log_entries(text)
+    refused = autopilot_problems(so_far, kind)
     if refused:
         return report("log-entry, not logged", [(AUTOPILOT_RULE, p) for p in refused])
     # each kept observation held to its form as each entry is appended, through the apply as before it
@@ -4021,6 +4186,31 @@ def log_entry(value):
     if kept:
         return report("log-entry, not logged", [(OBSERVATION_RULE, p) for p in kept])
     count = next_count(text, kind)
+    # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+    if kind in AUDIT_OUTCOMES + (REQUEST, TRIAGE, BYPASS):
+        if not is_applying(text):
+            return report("log-entry, not logged", [(LOG_RULE, f"{kind} stands outside an apply")])
+        if len(held) != len(fields) or any("\n" in v or "\r" in v for _, v in fields):
+            return report("log-entry, not logged", [(LOG_RULE, "duplicate or multiline audit field")])
+        if kind in AUDIT_OUTCOMES + (TRIAGE,):
+            request = held.get("Request", "")
+            origin = next((f for k, n, f in so_far if k == REQUEST and f"{k}-{n}" == request), None)
+            if not origin:
+                return report("log-entry, not logged", [(LOG_RULE, "unknown audit Request: " + request)])
+            for key in ("Audit", "Audit Report"):
+                held.setdefault(key, origin.get(key, ""))
+        fields = [(k, held[k]) for k in kinds[kind] if k in held] + [(k, v) for k, v in fields if k not in kinds[kind]]
+    try:
+        _, current = audit_history(so_far + [(kind, count, dict(fields))])
+        if kind in (REQUEST, "audit-completed"):
+            run = current[held["Audit"]]
+            path = audit_destination(repo_root(), AUDIT_SKILLS[run.audit], run.path, fresh=kind == REQUEST)
+            if kind == "audit-completed":
+                mismatch = assignment_scope_problems(path, run.scope)
+                if mismatch:
+                    raise ValueError(mismatch[0] + ". Record audit-failed for a confirmed unusable return.")
+    except (ValueError, OSError, RuntimeError) as error:
+        return report("log-entry, not logged", [(LOG_RULE, str(error))])
     # a check's entry, one holding a Model, names its report, which stands in the design's folder before the entry does
     read_version = None
     if "Model" in kinds[kind]:
@@ -4032,7 +4222,6 @@ def log_entry(value):
         # no check's entry before the agreement of its major version's goals, the major version its report's Reading
         # records, or, where the Reading records none, the design's current one
         # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
-        so_far = log_entries(text)
         if not agreed_before(so_far + [(kind, count, {})], len(so_far), report_version(load_report(design, kind, count))):
             return report("log-entry, not logged", [(GOALS_AGREED_RULE, "a check's entry with no goals-agreed entry "
                                                      "before it in its major version, the one its report's Reading "
@@ -4056,7 +4245,7 @@ def log_entry(value):
                                                      "version the design's log never held"
                                                      % (rel_to(report_path, root), version_text(read_version)))])
         taken = report_counts(found)
-        # the kind's fields in the type's order, each count the report's; a field the kind does not give kept, so it
+        # the kind's fields in their declared order, each count the report's; a field the kind does not give kept, so it
         # is refused as one out of its type
         fields = [(k, str(taken[k])) if counts.get(k) else (k, dict(fields)[k]) for k in kinds[kind]
                   if counts.get(k) or k in dict(fields)] + [(k, v) for k, v in fields if k not in kinds[kind]]
@@ -4074,18 +4263,20 @@ def log_entry(value):
         reasons = fact_values("entry reason")
         if dict(fields).get("Reason") not in reasons:
             problems.append("an entered entry's Reason is not one of %s: %s" % (", ".join(reasons), dict(fields).get("Reason")))
-    # the Settled Sub-scopes keep each of the design's sub-scopes, and so does the scope the evidence of the audit's
-    # run records, read as the entry is appended, since the changes then stand no longer once the design commits
+    # The request covers the design at dispatch. A triage answers that request even if the work has changed since.
     # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
     settled = dict(fields).get("Settled Sub-scopes")
-    if settled and not problems:
+    if kind == REQUEST and settled and not problems:
         required = required_sub_scopes(repo_root(), text)
         dropped = left_out(required, settled_list(settled))
         problems += ["the %s entry's Settled Sub-scopes drop %s, each one of the design's sub-scopes, which its audit requires"
                      % (kind, ", ".join(dropped))] if dropped else []
-        unrun = run_scope_left_out(repo_root(), design, count, required) if kind == "audit-specs" and not dropped else []
-        problems += ["the %s entry's run leaves out %s, each one of the design's sub-scopes, by the scope its evidence "
-                     "records, so the run is made again over them" % (kind, ", ".join(unrun))] if unrun else []
+    if kind == TRIAGE and not problems:
+        run = current[held["Audit"]]
+        try:
+            triaged_report(root, found, run)
+        except (ValueError, OSError, RuntimeError) as error:
+            problems.append(str(error))
     if problems:
         return report("log-entry, not logged", [(design.stem, p) for p in problems])
     # the version after this entry raises it, written to the header, and stamped on the entry, a check's at the
@@ -4121,9 +4312,6 @@ FRAME_COMPARISON, FRAME_JUDGMENTS = "Frame Comparison", "Frame Judgments"
 COMPARED_FRAME = "compared with reviewed frame"
 REVIEWS = ("adversarial-review", "post-apply-review")
 JUDGMENT = "handed-off-judgment"
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
-# the kinds of the entry naming the builder's triage of an audit
-AUDITS = ("audit-specs", "verify-spec-implementation")
 # the Reading's fields: the version of the design the check read, first, written by whoever writes the Reading; then a
 # review's field or every other report's; and the Settlement's fields, in their order
 READ_VERSION = "Design Version"
@@ -4984,48 +5172,71 @@ def audit_carried_problems(rep, ctx):
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: audit-observations-carried]
-# the folders an audit run writes its report to, by the kind of the entry triaging it, and the part holding its
-# review observations
-AUDIT_RUNS = {kind: ".ai/tmp/%s/" % kind for kind in AUDITS}
 RUN_OBSERVATIONS = "Review Observations"
 
 
-def audit_observation_problems(rep, ctx):
-    """-> [message]: the builder's triage of an audit naming in its Reads no report of the audit run it triages, one
-    under the folder its run writes to; and, while that report stands, its Review Observations part missing, or holding
-    other than `none` or records each a Finding, its Verdict a review observation, with its Description and Rationale;
-    and each such Finding the triage does not hold as a Finding of its own under its key."""
-    reads = [p for f in rep["blocks"].get("Reading", []) if f["key"] == "Reads"
-             for p in place_list(record_types.value_of(f))]
-    runs = [p[0] for p in reads if p[0].startswith(AUDIT_RUNS[ctx["kind"]])]
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: audit-observations-carried]
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+def triage_read(rep):
+    """Identify exactly one audit report across all current and historical report directories."""
+    folders = tuple(".ai/tmp/%s/" % name for name in {*AUDIT_SKILLS.values(), *HISTORICAL_TRIAGES})
+    runs = [p for f in rep["blocks"].get("Reading", []) if f["key"] == "Reads"
+            for p, *_ in place_list(record_types.value_of(f)) if p.startswith(folders)]
     if not runs:
-        return ["the triage names in its Reads no report of the audit run it triages, one under %s" % AUDIT_RUNS[ctx["kind"]]]
-    held, out = {f.get("Finding", "") for f in rep["records"]["Findings"]}, []
-    root = Path(ctx.get("root") or repo_root())
-    for run in runs:
-        path = root / run
-        if not path.is_file():
-            continue
+        raise ValueError("the triage names in its Reads no report of the audit run it triages, one under "
+                         + " or ".join(".ai/tmp/%s/" % name for name in AUDIT_SKILLS.values()))
+    if len(runs) != 1:
+        raise ValueError("the triage must identify one audit run in its Reads")
+    return runs[0]
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+def triaged_report(root, rep, run):
+    path = triage_read(rep)
+    if run.path and path != run.path:
+        raise ValueError(f"the triage must read the exact Audit Report of {run.entry}: {run.path}")
+    skill = AUDIT_SKILLS[run.audit] if run.path else run.kind
+    return audit_destination(root, skill, path)
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: audit-observations-carried]
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+def audit_observation_problems(rep, ctx):
+    """Match the next shared triage by its Reads before the builder supplies the request at append."""
+    if ctx["kind"] in HISTORICAL_TRIAGES:
+        return ["a historical audit triage is read only"]
+    entries = ctx["entries"]
+    try:
+        run = triage_read(rep)
+        _, latest = audit_history(entries)
+        if ctx["entry"] != f"{TRIAGE}-{1 + sum(k == TRIAGE for k, _, _ in entries)}":
+            return ["the report must name the next audit-triaged entry"]
+        attempt = next((r for r in latest.values() if isinstance(r, Attempt) and r.path == run), None)
+        if not attempt or not attempt.pending or attempt.outcome != "audit-completed":
+            return ["the triage must read the exact Audit Report of a completed request awaiting triage: " + run]
+        path = audit_destination(ctx["root"], AUDIT_SKILLS[attempt.audit], run)
         body = section(read(path).replace("\r\n", "\n"), RUN_OBSERVATIONS)
-        if body is None:
-            out.append("%s holds no %s part, which every audit run's report holds, `none` where it noticed none"
-                       % (run, RUN_OBSERVATIONS))
-            continue
-        if body.strip() == "none":
-            continue
-        items = records_read(body)
-        if not items:
-            out.append("%s's %s part holds neither `none` nor records in a Finding's form" % (run, RUN_OBSERVATIONS))
-            continue
-        for it in items:
-            values = {f["key"]: str(record_types.value_of(f)).strip() for f in it["fields"] or []}
-            key = values.get("Finding", "")
-            if not key or values.get("Verdict") != "review observation" or not {"Description", "Rationale"} <= set(values):
-                out.append("%s's %s part holds a record out of a Finding's form, its key, its Verdict review "
-                           "observation, its Description and its Rationale: %s" % (run, RUN_OBSERVATIONS, key or "no key"))
-            elif key not in held:
-                out.append("the triage leaves out review observation %s of %s, which it holds as a Finding of its own "
-                           "under its key" % (key, run))
+    except (OSError, ValueError, RuntimeError) as error:
+        return [str(error)]
+    if body is None:
+        return ["%s holds no %s part, which every audit run's report holds, `none` where it noticed none"
+                % (run, RUN_OBSERVATIONS)]
+    if body.strip() == "none":
+        return []
+    items = records_read(body)
+    if not items:
+        return ["%s's %s part holds neither `none` nor records in a Finding's form" % (run, RUN_OBSERVATIONS)]
+    held, out = {f.get("Finding", "") for f in rep["records"]["Findings"]}, []
+    for it in items:
+        values = {f["key"]: str(record_types.value_of(f)).strip() for f in it["fields"] or []}
+        key = values.get("Finding", "")
+        if not key or values.get("Verdict") != "review observation" or not {"Description", "Rationale"} <= set(values):
+            out.append("%s's %s part holds a record out of a Finding's form, its key, its Verdict review "
+                       "observation, its Description and its Rationale: %s" % (run, RUN_OBSERVATIONS, key or "no key"))
+        elif key not in held:
+            out.append("the triage leaves out review observation %s of %s, which it holds as a Finding of its own "
+                       "under its key" % (key, run))
     return out
 
 
@@ -6182,13 +6393,13 @@ def prepare_audit_assignment(root, scope, report_path):
     """Write the initial independent assignment beside a new report, leaving an existing assignment intact."""
     import search
     import tempfile
-    root, report_path = Path(root).resolve(), Path(report_path).resolve()
-    assignment = report_path.with_suffix(".assignment.json")
-    if assignment.exists():
-        print("assignment already exists: " + str(assignment))
-        return 1
+    root = Path(root).resolve()
     scope = sorted(set(scope))
     try:
+        relative = (root / report_path).relative_to(root).as_posix()
+        skill = AUDIT_SKILLS["code" if scope == [CODE] else "specs"]
+        report_path = audit_destination(root, skill, relative, fresh=True)
+        assignment = report_path.with_suffix(".assignment.json")
         revision = evidence_revision(root, scope)
         needed = prescribed_readings(root, scope, require_catalog=True)
         judgments = independent_readings(root, scope)
@@ -6231,7 +6442,7 @@ def prepare_audit_assignment(root, scope, report_path):
                 os.link(temporary, assignment)
         finally:
             temporary.unlink(missing_ok=True)
-    except (OSError, ValueError, search.CannotSearch, search.MissingRequirements) as error:
+    except (OSError, ValueError, RuntimeError, search.CannotSearch, search.MissingRequirements) as error:
         print("could not prepare assignment: " + str(error))
         return 1
     print(str(assignment))
@@ -6339,21 +6550,18 @@ def case_evidence_gaps(report_path, text, manifest, script_cases=(), eval_cases=
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
-def audit_run(root, design, kind, number):
-    """-> (the audit run an audit's triage report reads, or None, and the problems finding it): the one report of the
-    audit's run among the triage's Reads, standing in the audit's report directory."""
-    triage = report_file(design, kind, number)
+def audit_run(root, design, run):
+    """Resolve the settled report from the entry's own sequence and directory."""
+    triage = report_file(design, run.kind, run.triage)
     if not triage.is_file():
         return None, ["missing audit triage " + rel_to(triage, root)]
-    fields = read_report(read(triage))["blocks"].get("Reading", [])
-    runs = [p for f in fields if f["key"] == "Reads" for p, *_ in place_list(record_types.value_of(f))
-            if p.startswith(AUDIT_RUNS[kind])]
-    if len(runs) != 1:
-        return None, ["the triage must identify one audit run"]
-    run = (root / runs[0]).resolve()
-    if not run.is_relative_to((root / AUDIT_RUNS[kind]).resolve()):
-        return None, ["audit run outside its report directory"]
-    return (run, []) if run.is_file() else (None, ["missing audit run " + runs[0]])
+    try:
+        rep = read_report(read(triage))
+        if rep["title"].get("Entry", ("",))[0] != f"{run.kind}-{run.triage}":
+            return None, ["wrong audit triage Entry in " + rel_to(triage, root)]
+        return triaged_report(root, rep, run), []
+    except (OSError, ValueError, RuntimeError) as error:
+        return None, [str(error)]
 
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
@@ -6366,59 +6574,69 @@ def audit_report_gaps(root, run, scope):
     return assigned_evidence(root, run, evidence, sorted(set(scope)), audit=True)
 
 
-def audit_run_gaps(root, design, kind, number, scope):
-    run, problems = audit_run(root, design, kind, number)
-    return problems or audit_report_gaps(root, run, scope)
-
-
-def run_scope_left_out(root, design, number, required):
-    """-> the required sub-scopes the scope recorded by the evidence of the specs audit's run its triage reads leaves
-    out, read as its entry is appended; none where no run or no assignment stands, whose evidence --check-audits reads
-    whole."""
-    run, _ = audit_run(root, design, "audit-specs", number)
-    assignment = run.with_suffix(".assignment.json") if run else None
-    if assignment is None or not assignment.is_file():
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+def assignment_scope_problems(path, requested):
+    """At hand-back compare the recorded scope, leaving evidence completeness and currency to the gate."""
+    assignment = path.with_suffix(".assignment.json")
+    if not assignment.is_file():
         return []
     try:
-        scope = json.loads(assignment.read_text(encoding="utf-8")).get("scope")
-    except (ValueError, AttributeError):
-        return []
-    return left_out(required, scope) if isinstance(scope, list) else []
+        actual = json.loads(assignment.read_text(encoding="utf-8"), object_pairs_hook=unique_evidence_fields).get("scope")
+    except (OSError, ValueError, AttributeError) as error:
+        return ["cannot read audit assignment scope: " + str(error)]
+    if actual != sorted(set(requested)):
+        return ["audit assignment does not match the requested scope: " + ", ".join(requested)]
+    return []
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+def audit_run_gaps(root, design, run, required):
+    if run.outcome in ("audit-failed", "audit-interrupted"):
+        return [run.outcome + ", awaiting a retry decision"]
+    if run.triage is None:
+        return ["audit-completed, awaiting triage" if run.outcome else "outcome unknown, awaiting hand-back"]
+    problems = []
+    if run.audit == "specs" and left_out(required, run.scope):
+        problems.append("missing required sub-scope: " + ", ".join(left_out(required, run.scope)))
+    path, gaps = audit_run(root, design, run)
+    return problems + (gaps or audit_report_gaps(root, path, run.scope))
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def check_audits(value):
-    """--check-audits DESIGN: reconciles the latest report for each required audit with its scope and revision, or the
-    user's bypass of an audit the design must run, the specs audit where it changed a file of a sub-scope a run of it
-    is given and the code audit where it changed code; -> 0, or 1 naming each audit missing."""
+    """--check-audits DESIGN: report each outstanding attempt and each missing or stale audit owed in this apply."""
     design = design_file(value)
     if design is None:
         return 2
-    text = design.read_bytes().decode("utf-8").replace("\r\n", "\n")
+    heading = "check-audits " + design.stem
+    _, fields, _, text = read_design(design)
+    if dict(fields).get("Status") in FINISHED:
+        return report(heading, [(design.stem, "a finished design has no current apply")])
+    try:
+        _, latest = audit_history(log_entries(text))
+    except ValueError as error:
+        return report(heading, [(design.stem, str(error))])
     root = repo_root()
     tree = scope_tree(root)
     changed = {s for p in design_changes(root, text) if not is_working_file(p)
                for s in tree.sub_scopes_of(p, design_scope_of(text) or OTHER)}
     required = required_sub_scopes(root, text, tree)
     owed = ({"specs"} if changed & set(run_sub_scopes()) else set()) | ({"code"} if CODE in changed else set())
-    entries = log_entries(text)
-    applies = [i for i, e in enumerate(entries) if e[0] == "apply"]
-    after = entries[applies[-1] + 1:] if applies else []
-    ran = {"audit-specs": "specs", "verify-spec-implementation": "code"}
-    bypassed = {f.get("Audit") for k, _, f in after if k == "audit-bypass"}
-    latest = {ran[k]: (k, n, f) for k, n, f in after if k in ran}
-    names = {"specs": "the specs audit, .ai/skills/audit-specs/", "code": "the code audit, .ai/skills/verify-spec-implementation/"}
+    pending = {audit for audit, run in latest.items() if isinstance(run, Attempt) and run.pending}
     problems = []
-    for audit in sorted(owed - bypassed):
-        if audit not in latest:
-            problems.append((design.stem, "neither run nor bypassed since the last apply entry: " + names[audit]))
-            continue
-        kind, number, fields = latest[audit]
-        scope = set(settled_list(fields.get("Settled Sub-scopes", ""))) & set(run_sub_scopes()) if audit == "specs" else {CODE}
-        if audit == "specs" and left_out(required, scope):
-            problems.append((design.stem, "missing required sub-scope: " + ", ".join(left_out(required, scope))))
-        problems.extend((design.stem, gap) for gap in audit_run_gaps(root, design, kind, number, scope))
-    return report("check-audits " + design.stem, problems)
+    for audit in sorted(owed | pending):
+        run = latest.get(audit)
+        name = f"the {audit} audit, .ai/skills/{AUDIT_SKILLS[audit]}/"
+        if run is None:
+            problems.append((design.stem, "neither run nor bypassed since the last apply entry: " + name))
+        elif isinstance(run, Attempt):
+            label = f"{name} {run.entry}"
+            if run.path:
+                label += " " + run.path
+            if run.triage and run.path:
+                label += f" audit-completed, {TRIAGE}-{run.triage}"
+            problems.extend((design.stem, label + ": " + gap) for gap in audit_run_gaps(root, design, run, required))
+    return report(heading, problems)
 
 
 TEST_RUN_RULE = "specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run"
@@ -7274,7 +7492,7 @@ def carried_reports(entries, design=None):
         if later is not None and any(e[0] == REVIEWS[1] for e in entries[later + 1:]):
             continue
         out += [(kk, n) for i, (kk, n, _) in enumerate(entries) if a < i < back and i in held
-                and kk in REVIEWS + (JUDGMENT, "audit-specs", "verify-spec-implementation")]
+                and kk in REVIEWS + (JUDGMENT,) + AUDITS]
     return out
 
 
@@ -9293,6 +9511,9 @@ def stamp_settled_report(value):
         return 2
     design, kind, n = found
     path = Path(value)
+    if kind in HISTORICAL_TRIAGES:
+        sys.stderr.write(f"--stamp-settled-report cannot change a read-only historical triage: {value}\n")
+        return 2
     text = read(design).replace("\r\n", "\n")
     entries = log_entries(text)
     if any(k == kind and m == n for k, m, _ in entries):
@@ -9994,7 +10215,7 @@ def check_work(value):
     print("\n" + heading % (len(reported), "" if len(reported) == 1 else "s"))
     listed = [(h, rows) for h, rows in candidates if rows]
     if code_candidates:
-        listed.append(("Candidates for verify-spec-implementation's reading, on a file the change added or changed or "
+        listed.append(("Candidates for audit-spec-implementation's reading, on a file the change added or changed or "
                        "new against the last commit: places to read, not findings",
                        [(p, n, "", what) for p, n, what in code_candidates]))
     if listed:
@@ -10038,7 +10259,7 @@ FLAGS = (
     ("--show-audit-choice", "DESIGN [SUB-SCOPE ...]", show_audit_choice,
      "show a design's audit choice, its sub-scopes read from the files its steps' What names and, once its apply has begun, the files its apply changed: Changed, each sub-scope holding such a file with its count; Required; and the lettered Options, A the default; given sub-scopes, the choice as settled, refused where it leaves out a required sub-scope; writes no file; -> 0, 1 where the settled sub-scopes leave one out, 2 for a usage error"),
     ("--log-entry", "DESIGN KIND [FIELD=VALUE ...]", log_entry,
-     "append an entry to a design document's log, its count among its kind and the UTC time it is appended, refusing a kind, a field or a value out of the Design Log Entry type, a design-reassessment entry holding no Cause, an entry --free-design alone appends, any entry to a design standing in no plans folder, whose Status is no state, or naming a finished or gone design and not yet freed, an entry that begins or continues work past the frame to a design naming an unfinished design, and any entry while a record of the design's Observations stands out of its form; for a check's entry, refusing it until its report at reports/<kind>/{n}.md in the design's folder holds a stamp --stamp-settled-report wrote, current with the report and the files it takes in, and taking the entry's counts and its version from the report, refusing any count the builder gives; it reads the design's header and log, checks the report no further and runs no test; the builder appends every entry through it"),
+     "append a design log entry with its sequence number, UTC time and version. Checks take counts and version from their stamped reports at reports/<kind>/{n}.md. For audit-requested supply Audit, an unused Audit Report and, for specs, Settled Sub-scopes. For audit-completed, audit-failed, audit-interrupted and audit-triaged supply Request=audit-requested-N. The script takes Audit and Audit Report from that request. A triage also takes Model, Effort and Led To. For audit-bypass supply Audit. Refuses invalid fields, out-of-order audit events, stale report stamps, malformed observations and work blocked by the design's state or dependencies. Runs no tests"),
     ("--check-handed-back", "REPORT", check_handed_back,
      "check a review's report at its path in a design's folder before its settlement, or a handed-off judgment's before the builder takes it in: the cold agent's part, its title, its Reading, its Findings, its Searches and its Read Assessments, held to the form working-files/main.md § A Check's Report gives it and to its layout, its values holding places in their form, each Search run again, each place it read lying within a Read Assessment's Area and each area it assesses again naming a cause that counts where it holds Read Assessments, and each marked Finding naming the parts of the design it bears on, or the rules it breaks; writes no file; the cold agent runs it before handing the report back, and the builder as settling starts"),
     ("--take-up-report", "REPORT", take_up_report,
@@ -10054,7 +10275,7 @@ FLAGS = (
     ("--check-changed-files", "DESIGN", check_changed_files,
      "list each file changed against the last commit outside the working files and the steps' bound, marking the user's edits and the direct edits the log names; the builder runs it at its self-review before the post-apply review"),
     ("--check-audits", "DESIGN", check_audits,
-     "refuse a design until each audit owed since its last apply has complete, current evidence or an explicit user bypass, the specs audit where it changed a file of a sub-scope a run of it is given and the code audit where it changed code, its changes read as working-files/main.md § A Design Document § Applying and Committing has them read; writes no file; the builder runs it before it brings the user the commit, or, with no version control, before the design becomes applied"),
+     "before commit or application, check each audit owed since the last apply. Report outstanding requests, triages and retry decisions. For each type use its latest request, historical triage or explicit user bypass. A request needs its own completion and triage. Check settled evidence against the required scope and current revision. Writes no file"),
     ("--prepare-assignment", "REPORT", prepare_assignment,
      "write an applied self-review's or a pass's independent assignment beside its report from the units it owes: those "
      "the apply touched for the first self-review, and for each pass the units whose digest differs from the one the "
