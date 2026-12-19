@@ -10,7 +10,22 @@ A resource ID is the immutable UUIDv4 used to reference an entity through the AP
 
 For reference data shared across environments, use the domain’s reference code as the lookup key. Expose it as `code` on the reference resource. For example, `/business-units/BU-A` selects the same Business Unit in each environment where that code is defined. The [`specs/application/technical/data-model.md § Core Data Model`](/specs/application/technical/data-model.md#core-data-model) defines code normalization and when a code locks.
 
-GET reads without changing business state. POST submits an operation or creates a subordinate resource. PUT replaces an addressed resource. PATCH applies the partial update defined by the operation. DELETE removes the addressed resource. Offer only methods the resource supports. Document the success disposition for each operation.
+Offer only the operations the resource supports. Document the success disposition for each operation.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Operation
+
+| Operation | HTTP method |
+|---|---|
+| Read without a business change | GET |
+| Submit an operation or create a subordinate resource | POST |
+| Replace an addressed resource | PUT |
+| Apply a defined partial update | PATCH |
+| Remove an addressed resource | DELETE |
+
+#### Successful response
+
+Use the operation’s documented success disposition to choose the response.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Success disposition
@@ -24,7 +39,7 @@ GET reads without changing business state. POST submits an operation or creates 
 
 #### Retry decision
 
-An interruption can leave the outcome unknown. Treat a retryable response as transient only when the operation contract identifies it. For operations that promise duplicate handling by operation identifier, the caller supplies `Idempotency-Key` once per logical operation. Every retry uses the same key, authenticated identity and original operation contents. The operation documents its key scope and retention window. Within that window, the service checks current authority before returning a recorded result. Concurrent identical requests share one business effect. Reusing the key with different operation contents returns 409. A repeated delivery acknowledgement returns its recorded confirmation. Forecast reuse alone gives a question submission no duplicate-handling guarantee. Apply the retry budget and honor `Retry-After` when present.
+An interruption can leave the outcome unknown. Treat a response as transient only when the operation contract identifies it. Apply the retry budget and honor `Retry-After` when present. Forecast reuse alone gives a question submission no duplicate-handling guarantee. For delivery acknowledgements apply [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance`](/specs/application/technical/engineering-and-production-considerations.md#security-and-governance).
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Transient failure?, Idempotent operation?, Duplicate handling guaranteed?
@@ -35,6 +50,21 @@ An interruption can leave the outcome unknown. Treat a retryable response as tra
 | true | true | - | Retry within budget |
 | true | false | true | Replay the original request within budget |
 | true | false | false | Check the outcome before resubmitting |
+
+#### Operation replay
+
+For operations promising duplicate handling, supply one `Idempotency-Key` per logical operation. Retain the original identity and contents on every retry. The contract defines the key scope and retention window. Match a key within the authenticated identity and operation scope. A key outside its window offers no replay guarantee. Serialize identical concurrent submissions so only one takes effect. Wait for an in-flight attempt to settle before returning its result or retrying a rolled-back attempt.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Currently authorized?, Key retained in scope?, Same contents?, Committed result exists?
+
+| Currently authorized? | Key retained in scope? | Same contents? | Committed result exists? | Service action |
+|---|---|---|---|---|
+| false | - | - | - | Deny access |
+| true | false | - | - | Handle as a new submission |
+| true | true | false | - | Return 409 |
+| true | true | true | true | Return the original result |
+| true | true | true | false | Attempt the operation once |
 
 ### Credentials and errors
 

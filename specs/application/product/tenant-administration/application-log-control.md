@@ -8,7 +8,7 @@ technical-specs:
 
 [`specs/application/product/logging-and-traceability.md § Logging and Traceability`](/specs/application/product/logging-and-traceability.md#logging-and-traceability) explains the separation between diagnostics, audit events and answer evidence. Increasing detail gives no additional permission to read logs.
 
-A Control plane admin can request more logging detail for their own unit. The administrator sees the end time, 30 minutes after activation. A restart or retry never extends the window. Continuing requires a new authorized request. The window has time remaining only before the displayed deadline. If an override ends during that window, the unit receives only the remaining time.
+A Control plane admin can request more logging detail for their own unit. The administrator sees the end time, 30 minutes after activation. The limit keeps a troubleshooting session from leaving verbose logging on indefinitely. A restart or retry never extends the window. Continuing requires a new authorized request. The window has time remaining only before the displayed deadline. If an override ends during that window, the unit receives only the remaining time.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Platform admin override active?, Unit window has time remaining?

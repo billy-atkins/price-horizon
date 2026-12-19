@@ -5,9 +5,7 @@ technical-specs:
 
 ## Using and Administering Kept Apart
 
-PriceHorizon keeps using it and administering it on architecturally separate paths, rather than relying on a permissions setting alone. The path that answers questions never holds the credentials to change configuration. So a problem in the far more widely used query path has no way to reach the far more sensitive administrative one.
-
-A security-conscious buyer can know who can ask a pricing question, and who can change what a competitor's code means or edit a threshold. The buyer can also know that those two are never the same path by accident, even for a person holding both the Query user and Control plane admin roles. Every role holds to this separation, and so does every technical service boundary built to enforce it.
+PriceHorizon separates answering questions from changing configuration. The query path has no credentials to change thresholds or reference data. Even a person who holds both roles must use the administrative path to change a setting.
 
 [`specs/application/product/architecture.md § Diagrams § Using and Administering`](/specs/application/product/architecture.md#using-and-administering) renders this.
 

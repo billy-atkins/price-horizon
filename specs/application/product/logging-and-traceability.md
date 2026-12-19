@@ -11,7 +11,7 @@ Use the audit log to check who acted and when, the application log to diagnose e
 
 ### Audit Log
 
-PriceHorizon retains this compliance record for at least a year by default. Acme AI can review its access and installation activity through its engineering tools. The client's Control plane and Identity admins see the events permitted by [`specs/application/product/tenant-administration/audit-log-visibility.md § Audit Log Visibility`](/specs/application/product/tenant-administration/audit-log-visibility.md#audit-log-visibility). A recorded question has an outcome even if prediction failed and there is no answer. A committed answer may still have unconfirmed receipt.
+PriceHorizon retains this compliance record for at least a year by default so a reviewer can inspect a complete annual cycle. Acme AI can review its access and installation activity through its engineering tools. The client's Control plane and Identity admins see the events permitted by [`specs/application/product/tenant-administration/audit-log-visibility.md § Audit Log Visibility`](/specs/application/product/tenant-administration/audit-log-visibility.md#audit-log-visibility). A recorded question has an outcome even if prediction failed and there is no answer. A committed answer may still have unconfirmed receipt.
 
 #### Test Scenarios
 
@@ -36,7 +36,7 @@ Scenario: A disconnect after commitment leaves activity to review.
 
 ### Application Log
 
-The application log records execution steps, duration, failures and retries. The client grants access at its own destination. In the shipped viewer a Platform admin uses the governed support access path and PriceHorizon audits the read. The Query user, Control plane admin and Identity admin roles provide no application log viewer. Operational traces and logs are kept for weeks to diagnose recent issues. They exclude forecast values, document contents, credentials and raw identity claims.
+The application log records execution steps, duration, failures and retries. The client grants access at its own destination. In the shipped viewer a Platform admin uses the governed support access path. [`specs/application/product/tenant-administration/audit-log-visibility.md § Audit Log Visibility § Reviewing audit activity`](/specs/application/product/tenant-administration/audit-log-visibility.md#reviewing-audit-activity) defines which reads the installation records. The Query user, Control plane admin and Identity admin roles provide no application log viewer. Operational traces and logs are kept for weeks to diagnose recent issues. They exclude forecast values, document contents, credentials and raw identity claims.
 
 A scheduled job identifies its service, run, application version and business unit where applicable. An administrator-initiated job also identifies the authorized initiator.
 
@@ -49,8 +49,10 @@ The self-service capability, how much detail is captured and who can raise it, i
 ```gherkin
 Scenario: A client with its own observability system diagnoses a scheduled refresh.
   Given the scheduled North America Snacks refresh R17 failed under application version 3.2
+  And its source read timed out after two seconds and its only retry failed after three seconds
   When an operator authorized at the client's separately hosted observability destination opens the forwarded trace
   Then the trace identifies the refresh service, North America Snacks, R17 and version 3.2 without assigning the run to a Query user
+  And the trace shows the failed source read lasting two seconds and the failed retry lasting three seconds
   And the trace excludes forecast values, document contents, credentials and raw identity claims
   And no copy goes to Acme AI or another customer
 

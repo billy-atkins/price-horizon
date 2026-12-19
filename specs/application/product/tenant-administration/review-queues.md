@@ -4,6 +4,7 @@ technical-specs:
   - specs/application/technical/data-model.md
   - specs/application/technical/materialization-service/driver-signal-extraction.md
   - specs/application/technical/materialization-service/reconciliation.md
+  - specs/application/technical/model-registry.md
 ---
 
 ## Review Queues
@@ -14,7 +15,7 @@ A source observation whose geography cannot be reliably identified at its report
 
 A figure a reviewer supplies or corrects from a document cites the document that states it. A figure a reviewer supplies or corrects from the admin's own market knowledge is recorded as an internal analyst note. So a Query user always sees where the figure came from, and the figure is weighed at that source's credibility. A document with no bearing on price is not flagged at all, and nothing it contains reaches a forecast.
 
-The review queues sit alongside the same role's other self-service work ([`specs/application/product/tenant-administration/reference-data-management.md`](/specs/application/product/tenant-administration/reference-data-management.md)). Resolving a flagged case is a different kind of review, not a routine configuration change.
+The review queues sit alongside the same role's other self-service work ([`specs/application/product/tenant-administration/reference-data-management.md`](/specs/application/product/tenant-administration/reference-data-management.md)). The reviewer resolves the flagged evidence for the affected unit.
 
 ### Test Scenarios
 

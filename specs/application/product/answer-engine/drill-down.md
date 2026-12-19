@@ -1,5 +1,6 @@
 ---
 technical-specs:
+  - specs/application/technical/architecture.md
   - specs/application/technical/data-model.md
   - specs/application/technical/materialization-service/forecast-materialization.md
   - specs/application/technical/materialization-service/reconciliation.md
@@ -19,7 +20,7 @@ Throughout every stage ([`specs/application/product/answer-engine/predict.md § 
 
 ### What a granularity drill-down shows
 
-Reported coverage includes the markets that licensed and ingested competitor data both reports and reliably identifies. Finer Brand A data alone cannot extend it. A missing Brand A match leaves competitor coverage intact. A matched Position or Simulate value also requires reliable product and geography alignment at the selected level. When alignment is unresolved, the answer shows the available sourced facts and explains which dependent value is unavailable. Below reported coverage, the parent is the nearest grounded market. The local basis for allocating a quantity is a supported weight for that location. For a rate, the basis is a set of compatible local components. A local estimate has no separate numeric confidence score or driver decomposition. A parent price forecast can be available while the requested parent measure is missing. The user can still inspect the forecast and its evidence.
+Reported coverage includes the markets that licensed and ingested competitor data both reports and reliably identifies. Finer Brand A data alone cannot extend it. A missing Brand A match leaves competitor coverage intact. A matched Position or Simulate value also requires reliable product and geography alignment at the selected level. When alignment is unresolved, the answer shows the available sourced facts and explains which dependent value is unavailable. Below reported coverage, the parent is the nearest grounded market. The local basis for allocating a quantity is a supported weight for that location. For a rate, the basis is a set of compatible local components. The answer labels a local estimate as an estimate and identifies its basis. It has no separate numeric confidence score or driver decomposition. A parent price forecast can be available while the requested parent measure is missing. The user can still inspect the forecast and its evidence.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Within reported coverage?, Attribution computed?, Parent forecast available?, Additive quantity?, Local basis available?, Parent measure available? \
@@ -42,6 +43,13 @@ Reported coverage includes the markets that licensed and ingested competitor dat
 ### Test Scenarios
 
 ```gherkin
+Scenario: Finer Brand A observations cannot establish competitor coverage.
+  Given a Query user has county observations for Brand A in Travis County
+  And Competitor Brand is reported only for Texas with no compatible local price components
+  When the user drills down to Travis County for the competitor price
+  Then the county price is unavailable and the Texas price is labeled as a regional reference
+  And Brand A’s county observation does not appear as a competitor forecast
+
 Scenario: Drilling down within the licensed range stays consistent and keeps the decomposition graph.
   Given a Query user has an existing Predict answer for Competitor Brand's effective price in Texas in 6 months, at the state or province granularity
   And the published metro price forecast includes computed driver attribution
@@ -110,7 +118,7 @@ Scenario: A state price is the nearest available reference.
   When the Query user asks for the county price
   Then the answer identifies the price as the Texas reference and marks the county price unavailable
 
-Scenario: A share of regional volume cannot establish a county price.
+Scenario: A share of regional population cannot establish a county price.
   Given a Query user sees a regional price of USD 10 per unit and the county has 10 percent of the regional population
   When the Query user asks for the county price
   Then the answer labels USD 10 per unit as the regional reference and the county price as unavailable

@@ -8,7 +8,7 @@ This file gathers in one place the structures that the query service, the materi
 
 Field tables define the stored data. Event routing belongs to [`specs/application/technical/predict-computation.md § Predict Computation § Signal route`](/specs/application/technical/predict-computation.md#signal-route), unit resolution to [`specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Business unit`](/specs/application/technical/query-service/intent-and-retrieval.md#business-unit), and candidate grouping to [`specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Option Consolidation`](/specs/application/technical/query-service/layered-output-synthesis.md#option-consolidation).
 
-These structures live in separate stores, not one. The Driver Signal lives in the vector database ([`§ Core Data Model § Vector Database Schema`](#vector-database-schema)). The vector database is partitioned into one namespace per business unit, keyed by the Business Unit's stable code. A query against it is scoped by the namespace the connection reaches, not by a filter applied after the fact to a shared index. Every other structure lives in the structured database this section describes: Signal Routing Rule, Rationale Record, Positioning Candidate, Simulated Outcome, Product and Geography Match, Effective Price Forecast, Realized Outcome, Answer Provenance, Delivered Answer, and Review Queue Item. These need exact-key lookups and aggregation rather than similarity search. A Rationale Record cites Driver Signals by reference instead of duplicating them, and that reference is the one place the two stores meet. The Question Intent is the exception to both stores. Each request resolves its own authorized intent. A short-lived cache may reuse the parsing result under the isolation rules in [`specs/application/technical/guarantees-mechanics.md § How the Guarantees Are Achieved Mechanically`](/specs/application/technical/guarantees-mechanics.md#how-the-guarantees-are-achieved-mechanically), and neither store persists it.
+These structures live in separate stores. The Driver Signal lives in the vector database ([`§ Core Data Model § Vector Database Schema`](#vector-database-schema)). The vector database is partitioned into one namespace per business unit, keyed by the Business Unit's stable code. A query against it is scoped by the namespace the connection reaches, not by a filter applied after the fact to a shared index. Every other structure lives in the structured database this section describes: Signal Routing Rule, Rationale Record, Positioning Candidate, Simulated Outcome, Product and Geography Match, Effective Price Forecast, Realized Outcome, Answer Provenance, Delivered Answer, and Review Queue Item. These need exact-key lookups and aggregation rather than similarity search. A Rationale Record cites Driver Signals by reference instead of duplicating them, and that reference is the one place the two stores meet. The Question Intent is the exception to both stores. Each request resolves its own authorized intent. A short-lived cache may reuse the parsing result under the isolation rules in [`specs/application/technical/guarantees-mechanics.md § How the Guarantees Are Achieved Mechanically`](/specs/application/technical/guarantees-mechanics.md#how-the-guarantees-are-achieved-mechanically), and neither store persists it.
 
 Business Unit, Geography and Competitor each have a sequential integer id for structured joins and a stable code for cross-store references. The vector store uses the code because it cannot join against the structured database. The code also identifies the entity to readers. Each entity's code field specifies how to choose that code.
 
@@ -24,7 +24,7 @@ The [`specs/application/technical/database-table-style-guide.md`](/specs/applica
 
 Row writer attribution follows [`specs/application/technical/database-table-style-guide.md § Audit stamps`](/specs/application/technical/database-table-style-guide.md#audit-stamps). Domain event attribution, including a deployment principal, a mapped role or a fixed system identity, follows [`§ Core Data Model § Audit Log § Audit Log Entry § Audit attribution`](#audit-attribution).
 
-The forecast owns its retained rationale; a delivery owns its candidates, their retained copies of the forecast rationale and their optional simulated outcomes, and its answer provenance. Candidate identifiers are unique within the owning delivery and remain meaningful across retries of that delivery. An absent simulated outcome records unavailability; it never defaults its metrics to zero. The receipt is the mutable part of an otherwise retained delivery. Question Intent is request-local. Driver Signal uses the vector-store contract.
+The forecast owns its retained rationale. A delivery owns its candidates, their retained copies of the forecast rationale and their optional simulated outcomes, and its answer provenance. Candidate identifiers are unique within the owning delivery and remain meaningful across retries of that delivery. An absent simulated outcome records unavailability. It never defaults its metrics to zero. The receipt is the mutable part of an otherwise retained delivery. Question Intent is request-local. Driver Signal uses the vector-store contract.
 
 The product match and geography crosswalk use source identities in their reconciliation scope. A source product identifier need not be a local product foreign key. A missing counterpart and an unknown matcher version retain the distinct meanings of their fields. Glossary aliases reference an existing governed term and business unit. A unit and spelling resolve to at most one term under the glossary's matching rules. Claim mapping retains separate uniqueness for unit and installation grants.
 
@@ -51,10 +51,12 @@ Produced by extraction in [`specs/application/technical/materialization-service/
 
 | Field | Description |
 |---|---|
+| signal_id | Stable identifier of one extracted event within the business-unit namespace. Assign once at ingestion and preserve on retry and replay. Events from the same source chunk have distinct identifiers. Use the namespace and signal_id as the durable signal reference. |
 | source_type | One of the bounded types: regulatory filing, licensed third-party commentary, or internal analyst note. The ingestion path the document arrived through sets it |
 | credibility_tier | Derived directly from source_type, in the order [`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do`](/specs/application/product/answer-engine/predict.md#predict-what-will-the-competitor-do) states, and never judged per document |
 | driver_category | One of the qualitative drivers Driver Attribution scores: tax, competitor plans, input costs, or discretionary spending. Elasticity has no qualitative counterpart |
-| entity | The competitor or business unit the signal concerns, by code. It is neither free text nor an internal id. This record lives in the vector database |
+| entity_type | Competitor or Business Unit, identifying the code space used by entity |
+| entity | Code of the entity identified by entity_type |
 | product_scope | The products covered by the source for this event. Where the source names brands, record their resolved brand codes. Where the source says it covers the entire competitor portfolio or business-unit market, record that coverage explicitly. An unresolved scope is held for review |
 | geography | The location the signal concerns, by code |
 | business_unit | The Business Unit code this signal is scoped to. Retrieval then never crosses business units sharing one installation |
@@ -99,10 +101,10 @@ A reference table, with one row per geography the harmonized foundation or the m
 | Field | Description |
 |---|---|
 | id | Generated integer primary key |
-| code | ISO 3166-1 for a country. ISO 3166-2 for a state or province. An assigned code for the metro level. No public standard applies at that level |
+| code | ISO 3166-1 for a country. ISO 3166-2 for a state or province. A unique stable assigned code for each metro and county |
 | name | Display name |
-| currency | ISO 4217 currency code. A geography with a value here resolves to that value. A geography with no value here resolves to its nearest ancestor's. A country-level row, one with no parent_geography_id, always has a non-null currency, enforced when the row is created ([`specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path`](/specs/application/technical/control-plane-service/control-plane.md#configuration-change-path)). The walk up the hierarchy then always terminates. In the ordinary case, a whole country shares one currency, set once at the country row and inherited by everything beneath it. The rare country that uses more than one currency across its regions overrides it at whichever level needs one. [`specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics`](/specs/application/technical/query-service/layered-output-synthesis.md#drill-down-mechanics) states how a below-grid drill-down allocation's currency is set |
-| parent_geography_id | Self-referencing foreign key. A metro references its state. A state references its country. A country has no parent |
+| currency | ISO 4217 currency code. A geography with a value here resolves to that value. A geography with no value here resolves to its nearest ancestor's. The Geography table rejects a row with a null parent_geography_id and a null currency on insert or update. The walk up the hierarchy then always terminates. In the ordinary case, a whole country shares one currency, set once at the country row and inherited by everything beneath it. The rare country that uses more than one currency across its regions overrides it at whichever level needs one. [`specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics`](/specs/application/technical/query-service/layered-output-synthesis.md#drill-down-mechanics) states how a below-grid drill-down allocation's currency is set |
+| parent_geography_id | Self-referencing foreign key. A county references its containing metro where one is mapped and otherwise its state. A metro references its state. A state references its country. A country has no parent |
 
 #### Competitor
 
@@ -233,12 +235,12 @@ For a grant with a business unit, require a unique (claim value, role, business 
 |---|---|
 | claim_value | The claim or group value the client's IdP asserts |
 | business_unit_id | Foreign key to Business Unit. Null for installation-scoped grants ([`specs/application/technical/identity-and-access.md § Business unit access, federated`](/specs/application/technical/identity-and-access.md#business-unit-access-federated), [`specs/application/technical/identity-and-access.md § Platform admin access`](/specs/application/technical/identity-and-access.md#platform-admin-access)) |
-| role | query_user, control_plane_admin, identity_admin, or platform_admin |
+| role | One of the roles in [`specs/application/product/roles.md § Roles`](/specs/application/product/roles.md#roles). Stored values are query_user, control_plane_admin, identity_admin, or platform_admin |
 | installation_permission | For a unit creation grant, register_business_unit with control_plane_admin and a null business_unit_id. Absent for ordinary unit grants |
 
 Identity admin is the role that can edit this table. An Identity admin claim is scoped as [`specs/application/technical/identity-and-access.md § Business unit access, federated`](/specs/application/technical/identity-and-access.md#business-unit-access-federated) states. Self-service management of that claim belongs to the client's identity team, not to any single business unit's data steward.
 
-A claim value may grant the same role in several business units. Each unit requires its own mapping. A person may also present several claims. Resolve the grants in force under [`specs/application/technical/identity-and-access.md § Business unit access, federated`](/specs/application/technical/identity-and-access.md#business-unit-access-federated) and restrict each operation to its authorized scope. Even a Query user with access to every existing business unit needs a new mapping for a newly added unit under [`specs/application/product/identity-and-access/identity-administration.md § Identity Administration`](/specs/application/product/identity-and-access/identity-administration.md#identity-administration).
+Each claim needs a mapping for each unit it grants access to. Combine the person’s claims under [`specs/application/product/identity-and-access/identity-administration.md § Identity Administration`](/specs/application/product/identity-and-access/identity-administration.md#identity-administration). Even access to every existing unit excludes a newly created unit until a mapping grants access under [`specs/application/technical/identity-and-access.md § Business unit access, federated`](/specs/application/technical/identity-and-access.md#business-unit-access-federated).
 
 ### Pipeline and Answer Artifacts
 
@@ -246,7 +248,7 @@ Structures the query and materialization services produce as they compute and pa
 
 #### Signal Routing Rule
 
-Declared as a governed table, not per-instance data, with one entry per bounded event type in the [`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Event Type Taxonomy`](/specs/application/product/answer-engine/predict.md#event-type-taxonomy). The product section is the complete membership and routing contract; this schema states only the fields each stored rule carries.
+Declared as a governed table, not per-instance data, with one entry per bounded event type in the [`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Event Type Taxonomy`](/specs/application/product/answer-engine/predict.md#event-type-taxonomy). The product section is the complete membership and routing contract. This schema states only the fields each stored rule carries.
 
 **Reference Key:** Field \
 **Required:** Description
@@ -318,7 +320,7 @@ The positioning engine ([`specs/application/technical/query-service/layered-outp
 | price_gap | Absolute difference in the geography's currency when the comparison is available |
 | relative_price_index | Unitless candidate index when the forecast denominator supports it |
 | rationale | Forecast Rationale Record attached unchanged so the reader can inspect the original confidence and drivers on the candidate ([`specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended`](/specs/application/technical/query-service/layered-output-synthesis.md#confidence-and-rationale-package-extended)) |
-| simulated_outcome | A Simulated Outcome specific to this candidate. Absent for an unpriced candidate, with the reason in comparison_status. Also null when simulation did not complete for this answer, the outcome [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run [States.State: simulate_failed]`](/specs/application/technical/engineering-and-production-considerations.md#question-run). The forecast and this candidate still stand on their own in that case |
+| simulated_outcome | A Simulated Outcome specific to this candidate. Leave it null for every candidate ineligible under [`specs/application/product/answer-engine/simulate.md § Simulate: what follows for the business`](/specs/application/product/answer-engine/simulate.md#simulate-what-follows-for-the-business). Preserve the missing price or unresolved match reason in comparison_status even when other candidates finish. Also null when simulation did not complete for this answer, the outcome [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run [States.State: simulate_failed]`](/specs/application/technical/engineering-and-production-considerations.md#question-run). The forecast and this candidate still stand on their own in that case |
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § The Answer`](/specs/application/technical/architecture.md#the-answer) renders this.
 
@@ -415,10 +417,11 @@ The query service commits each Delivered Answer with its question audit entry, p
 | id | Generated bigint primary key |
 | resource_id | Required unique immutable UUIDv4 for this answer, exposed as `resourceId` under the [`specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Requests and retries`](/specs/application/technical/rest-api-style-guide.md#requests-and-retries) identity convention |
 | effective_price_forecast_id | Bigint foreign key to the Effective Price Forecast ([`§ Core Data Model § Pipeline and Answer Artifacts § Effective Price Forecast`](#effective-price-forecast)) this answer was built on. Always populated. A Delivered Answer exists only once Predict has completed |
+| brand_a_price_observation | The question’s own Brand A price as displayed, currency, unit, observation date and immutable source reference, or the recorded reason the price was unavailable. Retain this independently of candidates and narrative, including on forecast reuse. Absence on a legacy delivery means unknown evidence |
 | positioning_candidates | The set of Positioning Candidates ([`§ Core Data Model § Pipeline and Answer Artifacts § Positioning Candidate`](#positioning-candidate)) generated, each already carrying its own Rationale Record per the Positioning Candidate definition. A candidate's `simulated_outcome` field is null when the outcome was [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run [States.State: simulate_failed]`](/specs/application/technical/engineering-and-production-considerations.md#question-run). This whole field is empty when the outcome was [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run [States.State: position_failed]`](/specs/application/technical/engineering-and-production-considerations.md#question-run) |
 | decision_type | The kind of decision this answer was given for, the session's or the question's. It is shown with the answer under [`specs/application/product/answer-engine/decision-context.md § Decision Context`](/specs/application/product/answer-engine/decision-context.md#decision-context) and is the one the answer's candidates were seeded by |
 | client_received_at | First accepted authenticated receipt for this delivery. Nullable timestamptz. Under [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance`](/specs/application/technical/engineering-and-production-considerations.md#security-and-governance), a null time means unconfirmed, including for historical deliveries. Repetition preserves the first receipt time and produced_at. [`specs/application/product/platform-and-compliance-operations/onboarding-verification.md § Onboarding Verification`](/specs/application/product/platform-and-compliance-operations/onboarding-verification.md#onboarding-verification) uses this time to verify receipt |
-| requested_geography_id / allocation_basis | Requested geography, grounded parent, and the basis for each local quantity or ratio. Preserve numerator, denominator, sources and units for estimated rates, and identify values shown solely as parent references. Mark an unknown legacy scope unavailable |
+| requested_geography_id / allocation_basis | Foreign key to the originally requested Geography, including a county. Retain the grounded parent, and the basis for each local quantity or ratio. Preserve numerator, denominator, sources and units for estimated rates, and identify values shown solely as parent references. Mark an unknown legacy scope unavailable |
 | submitted_question | The text the Query user submitted for this delivery. The linked `question_asked` audit entry supplies the original actor and business unit used by [`specs/application/technical/identity-and-access.md § Business unit access, federated § Reopening a retained answer`](/specs/application/technical/identity-and-access.md#reopening-a-retained-answer) to check Query access. Purge the text with that answer. For an older delivery without this field, show that the original wording is unavailable |
 | rendered_narrative | Exact assembled wording with the missing-stage labels or fallback text specified by [`specs/application/product/trust-and-explainability/degraded-answer-behavior.md § Degraded Answer Behavior`](/specs/application/product/trust-and-explainability/degraded-answer-behavior.md#degraded-answer-behavior) |
 | grouping_status | Recorded result of option consolidation for this delivery, independent of narration |
@@ -450,7 +453,7 @@ Use the evidence retained for this delivery when reporting grouping history unde
 
 #### Realized Outcome
 
-The immutable scored comparison is produced by [`specs/application/technical/materialization-service/forecast-materialization.md § Realized outcome check`](/specs/application/technical/materialization-service/forecast-materialization.md#realized-outcome-check). Pending and unevaluable comparisons use the separately retained check disposition. Its optional signed error records a known difference even when no verdict can be assigned. Where an older disposition has no recorded error, that value is unknown. [`specs/application/product/accuracy-governance.md § Tracking Forecast Accuracy`](/specs/application/product/accuracy-governance.md#tracking-forecast-accuracy) displays the verdict for a scored comparison. It displays the reason when a forecast cannot be evaluated.
+The immutable scored comparison is produced by [`specs/application/technical/materialization-service/forecast-materialization.md § Realized outcome check`](/specs/application/technical/materialization-service/forecast-materialization.md#realized-outcome-check). After a check, pending and unevaluable comparisons use the separately retained check disposition. Its optional signed error records a known difference even when no verdict can be assigned. Where an older disposition has no recorded error, that value is unknown. [`specs/application/product/accuracy-governance.md § Tracking Forecast Accuracy`](/specs/application/product/accuracy-governance.md#tracking-forecast-accuracy) displays the verdict for a scored comparison. It displays the reason when a forecast cannot be evaluated. Before the first check, [`specs/application/technical/query-service/evidence-and-accuracy-reporting.md § Bulk Evidence and Accuracy Report § Initial comparison`](/specs/application/technical/query-service/evidence-and-accuracy-reporting.md#initial-comparison) supplies the report state without creating a check record.
 
 **Reference Key:** Field \
 **Required:** Description
@@ -538,7 +541,7 @@ All are governed the same way, per [`specs/application/technical/engineering-and
 | actor_role | The responsible role paired with actor by [`§ Core Data Model § Audit Log § Audit Log Entry § Audit attribution`](#audit-attribution). |
 | purge_run_id | The installation's durable string identifier for a completed `retention_purge`. Require it on every new purge entry and enforce uniqueness among recorded run identifiers. Other actions leave it null. Preserve a historical run identifier only when supported by the original completion evidence. A missing historical link stays null and cannot be inferred from the event ID or cutoff. |
 | purge_cutoff | The UTC cutoff applied by this `retention_purge` run ([`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance § Audit log purge`](/specs/application/technical/engineering-and-production-considerations.md#audit-log-purge)). Reports read the greatest applied cutoff and retained activity at one consistent snapshot |
-| action_type | A closed, governed set, not an extensible category: onboarding, upgrade, diagnostic support session, diagnostic log access, pinned_versions_viewed, question_asked, configuration_changed, retention_purge, frontier_models_changed, nothing else. pinned_versions_viewed is a Platform admin's read of the installation's pinned versions ([`specs/application/technical/control-plane-service/control-plane.md § Control Plane`](/specs/application/technical/control-plane-service/control-plane.md#control-plane)). frontier_models_changed is an installation's record of a change to effective call kinds, providers or dated versions, or its first provider-qualified baseline after migration ([`specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes § Routing revision history`](/specs/application/technical/control-plane-service/control-plane.md#routing-revision-history)). |
+| action_type | Allowed actions include only onboarding, upgrade, diagnostic support session, diagnostic log access, pinned_versions_viewed, accuracy_report_viewed, question_asked, configuration_changed, retention_purge, frontier_models_changed. pinned_versions_viewed is a Platform admin's read of the installation's pinned versions ([`specs/application/technical/control-plane-service/control-plane.md § Control Plane`](/specs/application/technical/control-plane-service/control-plane.md#control-plane)). accuracy_report_viewed records a Platform admin’s read of the installation report under [`specs/application/product/accuracy-governance.md § Tracking Forecast Accuracy`](/specs/application/product/accuracy-governance.md#tracking-forecast-accuracy). frontier_models_changed is an installation's record of a change to effective call kinds, providers or dated versions, or its first provider-qualified baseline after migration ([`specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes § Routing revision history`](/specs/application/technical/control-plane-service/control-plane.md#routing-revision-history)). |
 | business_unit_id | Business Unit foreign key or null as determined by [`§ Core Data Model § Audit Log § Audit Log Entry § Audit scope`](#audit-scope) |
 | occurred_at | When the action took place |
 | outcome | Result under [`§ Core Data Model § Audit Log § Audit Log Entry § Question outcomes and deliveries`](#question-outcomes-and-deliveries) |
@@ -564,6 +567,7 @@ Choose the responsible identity independently of the process that writes the row
 | frontier_models_changed | - | - | Fixed system identity | client_infrastructure |
 | question_asked | - | true | Authenticated identity | null |
 | question_asked | - | false | Authenticated identity | Mapped role used for the request |
+| accuracy_report_viewed | - | - | Authenticated named Platform admin | platform_admin |
 | "onboarding", "diagnostic support session", "diagnostic log access", "pinned_versions_viewed", "configuration_changed" | - | - | Identity asserted by the authorized access path | Role used for the action |
 
 ##### Question outcomes and deliveries
@@ -571,17 +575,18 @@ Choose the responsible identity independently of the process that writes the row
 Use the terminal state from [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run`](/specs/application/technical/engineering-and-production-considerations.md#question-run) for each question. A link identifies the [`§ Core Data Model § Pipeline and Answer Artifacts § Delivered Answer`](#delivered-answer) committed with this entry. Receipt is recorded separately.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Question asked?, Terminal state
+**Conditions:** Question asked?, Terminal state \
+**Computed:** outcome, delivered_answer_id
 
 | Question asked? | Terminal state | outcome | delivered_answer_id |
 |---|---|---|---|
-| true | "answer_produced", "position_failed", "simulate_failed" | Terminal state | Committed delivery key |
-| true | "query_denied", "clarification_needed", "predict_failed" | Terminal state | null |
-| false | - | success or failure of the action | null |
+| true | "answer_produced", "position_failed", "simulate_failed" | terminal state | committed delivery key |
+| true | "query_denied", "clarification_needed", "predict_failed" | terminal state | null |
+| false | - | action result | null |
 
 ##### Audit scope
 
-For an IdP claim mapping, collect the distinct scopes of the grants present before or after the edit. A grant naming a business unit contributes that unit. A grant with a null unit contributes the installation. An absent grant contributes nothing. A move between a unit and the installation therefore creates two entries. For other actions use the scope of the action, including the resolved unit for a question. A denial before resolution has no unit.
+For an IdP claim mapping, collect the distinct scopes of the grants present before or after the edit. A grant naming a business unit contributes that unit. A grant with a null unit contributes the installation. An absent grant contributes nothing. A move between a unit and the installation therefore creates two entries. For other actions use the scope of the action, including the resolved unit for a question. A denial before resolution has no unit. A Platform admin’s accuracy report read covers the installation and has no unit.
 
 For a mapping edit apply the decision once per distinct scope.
 
@@ -610,4 +615,19 @@ Store the route tuples and prior evidence defined in [`specs/application/technic
 | configuration_changed | IdP claim mapping | Edited setting | Scoped mapping before and after |
 | configuration_changed | Other | Edited setting | Setting before and after |
 | frontier_models_changed | - | null | Prior and effective routing |
-| "onboarding", "upgrade", "diagnostic support session", "diagnostic log access", "pinned_versions_viewed", "question_asked", "retention_purge" | - | null | Both null |
+| "onboarding", "upgrade", "diagnostic support session", "diagnostic log access", "pinned_versions_viewed", "accuracy_report_viewed", "question_asked", "retention_purge" | - | null | Both null |
+
+## Facts
+
+**Records:**
+  - **Name:** terminal state \
+    **Type:** string \
+    **Means:** the question run's actual terminal state
+
+  - **Name:** committed delivery key \
+    **Type:** number \
+    **Means:** the primary key of the Delivered Answer committed with the question
+
+  - **Name:** action result \
+    **Type:** string \
+    **Means:** the recorded success or failure of the non-question action

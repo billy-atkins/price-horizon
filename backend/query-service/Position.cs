@@ -15,7 +15,7 @@ internal static class Position
 {
     // @app-spec specs/application/product/answer-engine/position.md § Position: where Brand A should sit § The Strategies
     // @app-spec specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings
-    // @app-spec specs/application/technical/materialization-service/reconciliation.md § Open Questions
+    // @app-spec specs/application/technical/model-registry.md § Open Questions
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Positioning engine § Archetype seeds
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Positioning engine § Archetypes
