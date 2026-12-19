@@ -5,4 +5,4 @@
 
 | File | Description |
 |---|---|
-| `control-plane.md` | The self-service configuration surface and its governance table, and the read-only views of the installation's pinned versions, audit retention and frontier model choice |
+| `control-plane.md` | Configuration change paths, temporary business-unit logging, audit retention changes, external model routing history and call authorization, and read-only views of the installation's pinned versions, audit retention and permitted external call kinds |

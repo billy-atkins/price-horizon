@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from design_script_set import DESIGN, NAME, acted, design_documents as dd, held, project, workstack
+from design_script_set import DESIGN, NAME, acted, design_documents as dd, held, plans_linked, project, workstack
 
 PLANS, CODE_PLANS = ".ai/plans/design-specs", ".ai/plans/implement-specs"
 CODE_DESIGN = "%s/%s.md" % (CODE_PLANS, NAME)
@@ -277,6 +277,21 @@ def test_finished_design_is_archived_and_its_folder_deleted(fixtures, work, monk
     assert after == before and not folder.exists() and (root / ".ai/tmp/design-specs").is_dir()
     out = capsys.readouterr().out
     assert "== archive-design %s [%s]" % (name, status) in out and "its folder .ai/tmp/design-specs/%s deleted" % name in out
+
+
+@pytest.mark.action("--archive-design")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
+def test_design_read_through_a_linked_plans_folder_has_its_own_projects_folder_deleted(fixtures, work, monkeypatch, capsys):
+    root = workstack(work, fixtures)
+    other = plans_linked(root)
+    folder, elsewhere = with_folder(root, "pier-closed"), other / ".ai/tmp/design-specs/pier-closed"
+    elsewhere.mkdir(parents=True)
+    assert acted(monkeypatch, root, dd.archive_design, PLANS + "/pier-closed.md") == 0
+    assert not folder.exists() and elsewhere.is_dir() and (other / PLANS / "archive/pier-closed.md").is_file()
+    assert "its folder .ai/tmp/design-specs/pier-closed deleted" in capsys.readouterr().out
 
 
 @pytest.mark.action("--archive-design")

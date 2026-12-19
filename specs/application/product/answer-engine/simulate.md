@@ -6,23 +6,60 @@ technical-specs:
 
 ## Simulate: what follows for the business
 
-Each Position option ([`specs/application/product/answer-engine/position.md § Position: where Brand A should sit`](/specs/application/product/answer-engine/position.md#position-where-brand-a-should-sit)) carries its own projected outcome: share, volume, category growth, revenue, and margin implications. The outcomes are shown side by side. The trade-off between options is then visible before a decision is made, not discovered afterward.
+A Position option needs a supported price for simulation. An unpriced option stays visible with its reason and no projections. Other options remain eligible if their prices are supported. Each eligible Position option ([`specs/application/product/answer-engine/position.md § Position: where Brand A should sit`](/specs/application/product/answer-engine/position.md#position-where-brand-a-should-sit)) shows the projections its inputs support for share, volume, category growth, revenue and margin. A missing input leaves the dependent figure unavailable with its reason. A measured zero remains visible. The outcomes are shown side by side. The trade-off between options is then visible before a decision is made, not discovered afterward.
 
-Every simulated outcome shows its confidence figure when the inputs to confidence are available. Missing calibration or other required confidence evidence yields an unavailable figure and names the missing input. The figure is drawn from the models that produced the outcome rather than inherited unchanged from the forecast. Projecting a business outcome introduces uncertainty the forecast never carried. [`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes) holds the figure to never being shown as more certain than the forecast behind it.
+A simulated outcome shows how much confidence the models that produced it support. The assessment uses the UTC date of the forecast's data snapshot. [`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes) limits the score to the forecast's confidence.
 
 The confidence figure opens the same way a forecast's confidence does, as [`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes) requires. Opened, it shows how confident and how recently validated the models behind the outcome are, naming whichever model set each. It also shows whether the figure was held down to the forecast's own confidence. Changing the display from units to thousands leaves the confidence score and the models identified in its explanation unchanged when the interval and its calibration are expressed in the same new unit.
 
 A margin-protecting option and a share-protecting option should look visibly different here. That difference is the point of this stage. Each outcome carries its own brief explanation of what is driving it, not just the figures side by side.
 
+Share is Brand A's share of category volume in the market and period asked about. Revenue is the candidate price times projected units. Zero units give zero revenue at a known price. Prices, projected results and the inputs explaining each candidate stay distinct.
+
 [`specs/application/product/architecture.md § Diagrams § The Answer`](/specs/application/product/architecture.md#the-answer) and [`specs/application/product/architecture.md § Diagrams § From Evidence to Answer`](/specs/application/product/architecture.md#from-evidence-to-answer) render this.
 
-Share is Brand A's share of category volume in the market and period asked about. Category growth compares total projected category units with observed units for the comparable prior-year period in that market. If that historical reference or a usable volume share is missing, the category-growth field opens to the reason. All outcomes in a question share the confidence assessment of the simulation models used and the same ceiling from Predict. Prices, projected results and the inputs explaining each candidate stay distinct.
+### Confidence availability
+
+All completed outcomes share one assessment. If any check fails, keep the projections visible and show every applicable reason in place of the score. Identify each affected model and version. A validation on the snapshot date qualifies. A later date fails only when the snapshot date is known and the comparison can be made.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Order:** any \
+**Hit Policy:** Collect \
+**Conditions:** Snapshot date missing?, Forecast confidence missing?, No invoked versions?, Invalid interval?, Calibration unusable?, Validation date missing?, Validation after snapshot? \
+**Why:** Several inputs can fail together, including different checks on one model version.
+
+| Snapshot date missing? | Forecast confidence missing? | No invoked versions? | Invalid interval? | Calibration unusable? | Validation date missing? | Validation after snapshot? | Assessment or reason |
+|---|---|---|---|---|---|---|---|
+| true | - | - | - | - | - | - | Missing snapshot date |
+| - | true | - | - | - | - | - | Missing forecast confidence |
+| - | - | true | - | - | - | - | No model versions to assess |
+| - | - | - | true | - | - | - | Missing or inverted uncertainty interval |
+| - | - | - | - | true | - | - | Identify each missing or invalid calibration input and each coverage, unit or period mismatch |
+| - | - | - | - | - | true | - | Missing validation date |
+| - | - | - | - | - | - | true | Validation after the forecast snapshot |
+| false | false | false | false | false | false | false | Show the shared score subject to the forecast ceiling |
+
+### Category growth
+
+Compare projected category units with observed category units for the comparable prior-year period in the same market. A usable share is positive and at most 100%. The reference must cover the same category and duration in comparable units.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Positive projected brand volume?, Usable volume share?, Positive comparable reference?
+
+| Positive projected brand volume? | Usable volume share? | Positive comparable reference? | Category growth |
+|---|---|---|---|
+| false | - | - | Unavailable. Identify the missing or nonpositive volume |
+| true | false | - | Unavailable. Identify the missing or unusable share |
+| true | true | false | Unavailable. Identify the missing or unusable comparison period or volume |
+| true | true | true | Show the percentage change and the units behind it |
 
 ### Test Scenarios
 
 ```gherkin
-Scenario: Every option's outcome is projected and shown side by side.
+Scenario: Fully supported outcomes appear side by side.
   Given a Query user has generated positioning options for Competitor Brand's effective price in Texas in 6 months
+  And all options have supported prices and complete model inputs
+  And each has positive projected volume and a valid positive volume share with a positive comparable prior-year category volume
   When the options are simulated
   Then each option shows its own projected share, volume, category growth, revenue, and margin implications
   And all options' outcomes are shown side by side
@@ -35,7 +72,8 @@ Scenario: Different strategies produce visibly different outcomes.
 
 Scenario: Simulated outcomes with valid calibration carry a confidence figure.
   Given a Query user has simulated outcomes for Competitor Brand's effective price in Texas in 6 months, for a brand pricing decision, across the Hold, Match, Close the Gap, and Diverge options
-  And every invoked version has a usable interval, matching calibration and validation date, and the parent forecast has a score
+  And every invoked version has a usable interval and matching calibration and the parent forecast has a score
+  And the snapshot date and every validation date are November 1 UTC
   When the outcomes are shown
   Then every outcome shows a confidence figure alongside its projected share, volume, category growth, revenue, and margin
   And that figure is the same for every option in this answer, since the same models produced all of them
@@ -87,4 +125,54 @@ Scenario: Missing calibration leaves the projections visible.
   Given a Query user has a candidate with simulated volume of 120 units and the volume model has no registered calibration for its interval
   When the Query user opens the outcome
   Then the answer shows 120 units and identifies the volume model and missing calibration in place of a confidence figure
+
+Scenario: A missing calibration version and a nonpositive width remain separate reasons.
+  Given the volume model V2 projects 120 units with no calibration version and a reference width of zero
+  When a Query user reopens the outcome
+  Then the projection shows 120 units without a confidence score
+  And the explanation names V2 and identifies both the missing calibration version and the nonpositive reference width
+
+Scenario: A calibration reference differs from the model interval in several ways.
+  Given the volume model V3 projects 120 units with a monthly interval in units at 90% coverage
+  And its calibration reference is quarterly in cases at 95% coverage
+  When a Query user opens the outcome
+  Then the projection still shows 120 units without a confidence score
+  And the explanation identifies the coverage, unit and period mismatches for V3
+
+Scenario: Two failures in one model remain visible together.
+  Given the volume model version V2 projects 120 units but its confidence interval is inverted and its validation date is missing
+  When a Query user opens the outcome
+  Then the 120 units remain visible without a confidence score
+  And the explanation names V2 and both the invalid interval and missing validation date
+
+Scenario: A later validation cannot support an earlier snapshot.
+  Given the forecast snapshot is dated November 1 UTC and a model used for the outcome was validated on November 2 UTC
+  When a Query user reopens the simulation on November 3
+  Then the completed projections remain visible without a score
+  And the explanation identifies the model and the validation after the snapshot
+
+Scenario: No invoked model versions are available to assess.
+  Given a retained simulation shows 120 units but its evidence identifies no invoked model versions
+  And the forecast score and snapshot date are available
+  When a Query user opens the outcome
+  Then the 120 units remain visible without a simulation confidence score
+  And the explanation says there are no model versions to assess
+
+Scenario: A missing scoring date and a missing forecast score remain distinguishable.
+  Given a retained simulation has neither the original snapshot date nor the parent forecast score
+  When a Query user opens the outcome
+  Then the explanation names both missing inputs and shows no simulation score
+
+Scenario: An unavailable Match price leaves Hold available.
+  Given Brand A starts at USD 9 per unit and the matched competitor starts at zero
+  And all inputs for simulating Hold are available
+  When a Query user compares Hold with Match
+  Then Hold shows its projections at USD 9 per unit
+  And Match shows no projections and explains that the competitor's starting price cannot support a percentage change
+
+Scenario: Zero volume leaves revenue known.
+  Given the candidate price is USD 9 per unit and projected volume is zero units with a share of 0.2
+  When a Query user compares outcomes
+  Then projected revenue is USD 0
+  And category growth is unavailable because zero units cannot establish the category total
 ```

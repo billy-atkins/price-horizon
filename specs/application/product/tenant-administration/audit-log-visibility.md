@@ -198,11 +198,12 @@ Scenario: An administrator in another business unit sees a provider-only routing
   And the entry shows rendering at provider A before the change and provider B after it, both at 2026-09-01
 
 Scenario: A disconnected client leaves a partial answer unconfirmed.
-  Given North America Snacks committed Query user Maya's Texas forecast with Match then Hold and their evidence links
-  And Simulate failed and the client disconnected before acknowledging the answer
+  Given Simulate failed after positioning on Query user Maya's Texas promotional question
+  And North America Snacks committed the answer with Hold, Match and Close the Gap in that order
+  And the client disconnected before acknowledging the answer
   When the unit's Control plane admin opens Maya's entry
   Then the admin sees unconfirmed receipt and the original wording identifying Simulate as missing
-  And Match still precedes Hold with the original evidence links
+  And the admin sees Hold, Match and Close the Gap in that order with the original evidence links
 
 Scenario: A failed prediction leaves only the question outcome.
   Given Query user Luis asked a Texas question for North America Snacks and Predict exhausted its retries

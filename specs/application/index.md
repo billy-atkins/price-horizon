@@ -5,5 +5,5 @@
 
 | File | Description |
 |---|---|
-| `product/` | How users explore competitor forecasts, compare pricing options and trace answers to evidence, what answers guarantee, and how clients govern access, review forecast accuracy and delivery, and administer a self-hosted installation. See `product/index.md`. |
-| `technical/` | How PriceHorizon's services, data, and models turn evidence into forecasts and layered answers, enforce the product's guarantees, and support administration, and how the system is built, tested, deployed, and operated. See `technical/index.md`. |
+| `product/` | How users forecast competitors' effective prices, explore pricing options, compare projected outcomes and trace figures to evidence. Covers answer guarantees and limits, how clients govern access and administer a self-hosted installation, and how administrators review forecast accuracy, committed deliveries and confirmed receipts. See `product/index.md`. |
+| `technical/` | How PriceHorizon's services use shared data and models to produce scheduled and live forecasts, simulate pricing options and deliver layered answers. Covers access controls, answer guarantees, forecast accuracy, delivery and receipt records, and how engineers build, test, deploy and operate the system. See `technical/index.md`. |

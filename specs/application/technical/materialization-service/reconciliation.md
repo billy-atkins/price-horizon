@@ -12,7 +12,7 @@ Match the syndicated product to Brand A's catalog. Both matchers inspect the sam
   - product match
 
 **Runs When:**
-  - the reconciliation service matches a competitor product from an incoming data vintage against Brand A's catalog
+  - the materialization service matches a competitor product from an incoming data vintage against Brand A's catalog
 
 | Step | Action |
 |---|---|
@@ -35,22 +35,25 @@ A comparison or simulation that depends on a Brand A match requires both product
 
 ### Source geography review
 
-During ingestion resolve the source observation at its reported level under [`specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § Entity Alias`](/specs/application/technical/data-model.md#entity-alias). A unique, reliable mapping supports that level. An unknown or ambiguous mapping enters the observation's unit review queue. A request below the source's reported coverage follows the drill-down rule and creates no review item. An independently grounded parent can still support comparisons at the parent level.
+During ingestion resolve the source observation at its reported level under [`specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § Entity Alias`](/specs/application/technical/data-model.md#entity-alias). A unique, reliable mapping supports that level for eligible evidence. A dismissal excludes that observation even when a later mapping resolves the same code for new evidence. An unknown or ambiguous mapping enters the observation's unit review queue. A request below the source's reported coverage follows the drill-down rule and creates no review item. An independently grounded parent can still support comparisons at the parent level.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Reliable mapping at reported level?, Other required inputs exist?, Review disposition \
 **Input Values:**
-  - Review disposition: "new", "open", "dismissed"
+  - Review disposition: "new", "open", "resolved", "dismissed"
 
 | Reliable mapping at reported level? | Other required inputs exist? | Review disposition | Comparison at this level | Review action |
 |---|---|---|---|---|
-| true | true | - | Eligible | Use the reliable mapping |
-| true | false | - | Unavailable | Use the reliable mapping |
+| - | - | "dismissed" | Unavailable | Keep the dismissal |
+| - | - | "open" | Unavailable | Keep the existing item open |
 | false | - | "new" | Unavailable | Flag the affected source record once in its unit |
-| false | - | "open" | Unavailable | Keep the existing item |
-| false | - | "dismissed" | Unavailable | Keep the decision for this evidence |
+| false | - | "resolved" | Unavailable | Preserve the resolution without inferring a mapping |
+| true | false | "new", "resolved" | Unavailable | Use the reliable mapping |
+| true | true | "new", "resolved" | Eligible | Use the reliable mapping |
 
-Key a geography review item by unit, source, code, source observation identifier and vintage. Concurrent deliveries or retries of the same evidence reuse that item. A reviewer can confirm a reliable mapping or register a correction under the scoped registration rule. Resolve the item only when the mapping succeeds. A conflicting correction leaves the original mapping and the open item intact. Dismissal keeps this evidence unused at the unresolved level. Future eligible computations use a successful resolution when they next read the evidence. A published result changes only on subsequent publication, and earlier deliveries retain their original geography.
+Key a geography review item by unit, source, code, source observation identifier and vintage. Concurrent deliveries or retries of the same evidence reuse that item. A reviewer can confirm a reliable mapping or register a correction under [`specs/application/product/tenant-administration/reference-data-management.md § Reference Data Management § Geography registration`](/specs/application/product/tenant-administration/reference-data-management.md#geography-registration). A retry preserves the item's current state, including resolution or dismissal. Resolve the item only when the mapping succeeds. A conflicting correction leaves the original mapping and the open item intact. Dismissal keeps this evidence unused at the unresolved level. Future eligible computations use a successful resolution when they next read the evidence. A published result changes only on subsequent publication, and earlier deliveries retain their original geography.
+
+[`specs/application/technical/architecture.md § Architecture Overview § Diagrams § From Evidence to Answer`](/specs/application/technical/architecture.md#from-evidence-to-answer) shows the review path.
 
 ### Currency normalization
 
@@ -90,7 +93,7 @@ A normalized observation retains its source reference and data vintage. A foreca
 
   - **Name:** structured match \
     **Type:** function<context, list<context>> -> context \
-    **Means:** the reconciliation service's candidate and confidence from comparable structured attributes. It is null when no candidate is found
+    **Means:** the materialization service's candidate and confidence from comparable structured attributes. It is null when no candidate is found
 
   - **Name:** semantic match \
     **Type:** function<context, list<context>> -> context \
