@@ -752,8 +752,112 @@
       | Placement | `canon-specs` | Ferry placement rules |
       ```
 
+  - **Fixture:** ferry-fares-guide \
+    **Holds:** a guide holding a logic construct, a decision table of fares, and a collection of entries, a keyed table of stops, each in a section of its own \
+    **Snippet:**
+
+      ```markdown
+      ## Ferry Fares
+
+      ### Fare by Day
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** Day
+
+      | Day | Fare |
+      |---|---|
+      | "weekday" | 4 |
+      | "weekend" | 6 |
+
+      ### Ferry Stops
+
+      **Reference Key:** Stop \
+      **Required:** Opens
+
+      | Stop | Opens |
+      |---|---|
+      | Harbour | 06:00 |
+      | Point | 07:00 |
+      ```
+
+  - **Fixture:** ferry-fares-guide-opening-the-harbour-earlier \
+    **Holds:** the guide of fares and stops, the Harbour stop opening at half past five \
+    **Snippet:**
+
+      ```markdown
+      ## Ferry Fares
+
+      ### Fare by Day
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** Day
+
+      | Day | Fare |
+      |---|---|
+      | "weekday" | 4 |
+      | "weekend" | 6 |
+
+      ### Ferry Stops
+
+      **Reference Key:** Stop \
+      **Required:** Opens
+
+      | Stop | Opens |
+      |---|---|
+      | Harbour | 05:30 |
+      | Point | 07:00 |
+      ```
+
+  - **Fixture:** ferry-fares-guide-raising-the-weekday-fare \
+    **Holds:** the guide of fares and stops, its weekday fare raised to 5 \
+    **Snippet:**
+
+      ```markdown
+      ## Ferry Fares
+
+      ### Fare by Day
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** Day
+
+      | Day | Fare |
+      |---|---|
+      | "weekday" | 5 |
+      | "weekend" | 6 |
+
+      ### Ferry Stops
+
+      **Reference Key:** Stop \
+      **Required:** Opens
+
+      | Stop | Opens |
+      |---|---|
+      | Harbour | 06:00 |
+      | Point | 07:00 |
+      ```
+
+  - **Fixture:** unit-table-giving-an-entry-its-whole-section \
+    **Holds:** the table of what a change's unit is, as the canon's A Unit gives it but for a changed entry of a collection, given its whole section \
+    **Snippet:**
+
+      ```markdown
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** Where the change lies \
+      **Input Values:**
+        - Where the change lies: "a part of a collection of entries", "a part of a logic construct", "a section's own text outside its parts", "a file's text before its first heading", "a unit of code the search reads", "any other file"
+
+      | Where the change lies | The Unit |
+      |---|---|
+      | "a part of a collection of entries" | the whole section |
+      | "a part of a logic construct" | the whole construct |
+      | "a section's own text outside its parts" | that text |
+      | "a file's text before its first heading" | that text |
+      | "a unit of code the search reads" | that unit of code |
+      | "any other file" | the whole file |
+      ```
+
   - **Fixture:** ferry-guide-assignment \
-    **Holds:** the self-review assignment covering the guide \
+    **Holds:** the self-review assignment covering the guide in the form written before an assignment held each unit's digest, its revision one placeholder for the whole scope's \
     **Snippet:**
 
       ```json
@@ -761,7 +865,7 @@
       ```
 
   - **Fixture:** ferry-guide-review \
-    **Holds:** the applied self-review recording its examination of the guide \
+    **Holds:** the applied self-review recording its examination of the guide, its Check Inventory in the form written before an assignment held each unit's digest, its revision one placeholder for the whole scope's \
     **Snippet:**
 
       ```markdown

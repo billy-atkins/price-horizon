@@ -43,6 +43,46 @@
       The first ferry leaves at seven.
       ```
 
+  - **Fixture:** guide-giving-the-first-ferry-from-the-south-quay \
+    **Holds:** the guide giving the hour the first ferry leaves, its ferry leaving from the south quay \
+    **Snippet:**
+
+      ```markdown
+      # The Island Guide
+
+      A visitor reaches the island by water.
+
+      ## The Ferry
+
+      The ferry leaves from the south quay.
+
+      ## The Lighthouse
+
+      The lighthouse stands at the western point, and its keeper trims the lamp at dusk.
+
+      The first ferry leaves at seven.
+      ```
+
+  - **Fixture:** guide-giving-the-first-ferry-from-the-south-quay-its-keeper-at-dawn \
+    **Holds:** the guide giving the hour the first ferry leaves, its ferry leaving from the south quay and its lighthouse keeper trimming the lamp at dawn \
+    **Snippet:**
+
+      ```markdown
+      # The Island Guide
+
+      A visitor reaches the island by water.
+
+      ## The Ferry
+
+      The ferry leaves from the south quay.
+
+      ## The Lighthouse
+
+      The lighthouse stands at the western point, and its keeper trims the lamp at dawn.
+
+      The first ferry leaves at seven.
+      ```
+
   - **Fixture:** guide-holding-the-hours-table \
     **Holds:** a guide to an island whose section The Ferry holds a Decision Table of the ferry's hours by season, written Unique, a row for winter and a row for every other season \
     **Snippet:**

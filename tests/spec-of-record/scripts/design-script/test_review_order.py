@@ -1,5 +1,7 @@
-"""--check-self-review: a post-apply review starts, the first round or a further one, only once the log, after its last
-apply entry, holds a self-review whose report's stamp is current with the applied work as it stands. Most projects are
+"""What an applied self-review reads and when the work goes on: --prepare-assignment owes a reading the units changed
+since the last reading read them; --stamp-settled-report keeps each unit's digest as it was read and holds the evidence
+to those units; and --check-self-review lets a post-apply review start, the first round or a further one, only while a
+self-review after the last apply entry still stands over the applied work as it stands. Most projects are
 a ferry design applied to the guide, with the guide's set of tests, committed, then the guide changed and the
 self-review's report given; a further round's is a design whose log holds a post-apply round and a pass."""
 import pytest
@@ -84,7 +86,7 @@ def test_review_start_is_refused_where_the_work_changed_after_its_self_review(fi
     project(work, fixtures, {"island-guide": "docs/guide.md"})
     capsys.readouterr()
     assert acted(monkeypatch, root, dd.check_self_review, DESIGN) == 1
-    assert "the applied work changed after its last self-review, self-review-" in capsys.readouterr().out
+    assert "the applied work holds changes no reading has read since its last self-review, self-review-" in capsys.readouterr().out
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]
@@ -108,4 +110,272 @@ def test_further_round_starts_after_the_pass_proving_its_fixes(fixtures, work, m
 def test_further_round_is_refused_where_the_work_changed_after_its_pass(fixtures, work, monkeypatch, capsys):
     root = after_a_round(work, fixtures, monkeypatch, stale=[PASS])
     assert acted(monkeypatch, root, dd.check_self_review, DESIGN) == 1
-    assert "the applied work changed after its last self-review, self-review-2" in capsys.readouterr().out
+    assert "the applied work holds changes no reading has read since its last self-review, self-review-2" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: commit-offered-after-the-last-reading]
+@pytest.mark.action("--check-self-review")
+@pytest.mark.passes
+@reading_the_applied_work
+def test_the_commit_is_offered_once_the_last_stamp_holds_the_work(fixtures, work, monkeypatch, capsys):
+    root = self_reviewed(work, fixtures, monkeypatch)
+    capsys.readouterr()
+    assert acted(monkeypatch, root, dd.check_self_review, DESIGN) == 0
+    assert "== check-self-review %s\n0 problems" % NAME in capsys.readouterr().out
+
+
+def owing_its_units(work, fixtures, monkeypatch):
+    """-> the root of the applied project once the self-review's assignment is prepared from the units it touched."""
+    root = applied(work, fixtures)
+    (root / SELF).with_suffix(".assignment.json").unlink()
+    assert acted(monkeypatch, root, dd.prepare_assignment, [SELF]) == 0
+    return root
+
+
+GUIDE = "docs/guide.md"
+SOUTH_QUAY = "guide-giving-the-first-ferry-from-the-south-quay"
+KEEPER_AT_DAWN = "guide-giving-the-first-ferry-from-the-south-quay-its-keeper-at-dawn"
+READS_SOUTH_QUAY = pytest.mark.reads("design-script-pages-changed.md", SOUTH_QUAY)
+
+
+def guide_unit(root, title):
+    """-> the unit of the guide whose section the title ends."""
+    return next(unit for unit in dd.units_of(root, GUIDE) if unit.endswith(" § " + title))
+
+
+def guide_becomes(work, fixtures, name):
+    """Place the guide the fixture of that name holds."""
+    project(work, fixtures, {name: GUIDE})
+
+
+def now(root):
+    """-> {unit: digest} of the guide as it stands."""
+    return {unit: digest for unit, (digest, _) in dd.units_of(root, GUIDE).items()}
+
+
+def with_inventory(text, manifest):
+    """-> the report's text with its Check Inventory holding the manifest given."""
+    import json
+    start = text.index("~~~json\n", text.index("## Check Inventory")) + len("~~~json\n")
+    return text[:start] + json.dumps(manifest, ensure_ascii=False) + text[text.index("\n~~~", start):]
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.passes
+@reading_the_applied_work
+def test_evidence_answering_its_assignments_units_is_held_complete(fixtures, work, monkeypatch):
+    import json
+    root = owing_its_units(work, fixtures, monkeypatch)
+    manifest = json.loads((root / SELF).with_suffix(".assignment.json").read_text(encoding="utf-8"))
+    # the report's inventory holds the assignment the script prepared, a revision no fixture can know beforehand
+    text = with_inventory((root / SELF).read_text(encoding="utf-8"), manifest)
+    gaps = dd.assigned_evidence(root, root / SELF, text, [GUIDE])
+    assert manifest["revision"] and gaps == []
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.reports
+@reading_the_applied_work
+def test_evidence_leaving_out_a_unit_its_assignment_owes_is_reported(fixtures, work, monkeypatch):
+    import json
+    root = owing_its_units(work, fixtures, monkeypatch)
+    manifest = json.loads((root / SELF).with_suffix(".assignment.json").read_text(encoding="utf-8"))
+    reading, units = next((key, units) for key, units in sorted(manifest["judgments"].items()) if units)
+    # the report's inventory drops a unit the change owes that reading
+    shown = dict(manifest, judgments=dict(manifest["judgments"], **{reading: units[1:]}))
+    text = with_inventory((root / SELF).read_text(encoding="utf-8"), shown)
+    gaps = dd.assigned_evidence(root, root / SELF, text, [GUIDE])
+    assert "%s: inventory missing %s" % (reading, units[0]) in gaps
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
+@pytest.mark.action("--stamp-settled-report")
+@pytest.mark.passes
+@reading_the_applied_work
+def test_the_stamp_keeps_each_units_digest(fixtures, work, monkeypatch):
+    root = self_reviewed(work, fixtures, monkeypatch)
+    kept = dd.stamped_units_of((root / SELF).read_text(encoding="utf-8"))
+    assert kept and kept == now(root)
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
+@pytest.mark.action("--stamp-settled-report")
+@pytest.mark.passes
+@reading_the_applied_work
+@READS_SOUTH_QUAY
+def test_the_stamp_keeps_what_the_reading_read_so_its_own_fix_is_unread(fixtures, work, monkeypatch):
+    root = owing_its_units(work, fixtures, monkeypatch)
+    ferry = guide_unit(root, "The Ferry")
+    read = now(root)
+    guide_becomes(work, fixtures, SOUTH_QUAY)
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    kept = dd.stamped_digests(root, root / DESIGN, text, dd.log_entries(text), root / SELF)
+    assert kept[ferry] == read[ferry] != now(root)[ferry]
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
+@pytest.mark.action("--prepare-assignment", "--stamp-settled-report")
+@pytest.mark.passes
+@reading_the_applied_work
+@READS_SOUTH_QUAY
+@pytest.mark.reads("design-script-pages-changed.md", KEEPER_AT_DAWN)
+def test_a_unit_edited_during_a_pass_keeps_its_earlier_digest(fixtures, work, monkeypatch):
+    root = self_reviewed(work, fixtures, monkeypatch)
+    ferry, lighthouse = guide_unit(root, "The Ferry"), guide_unit(root, "The Lighthouse")
+    before = now(root)
+    guide_becomes(work, fixtures, SOUTH_QUAY)
+    assert acted(monkeypatch, root, dd.prepare_assignment, [PASS]) == 0
+    guide_becomes(work, fixtures, KEEPER_AT_DAWN)
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    kept = dd.stamped_digests(root, root / DESIGN, text, dd.log_entries(text), root / PASS)
+    assert kept[ferry] == now(root)[ferry] != before[ferry]
+    assert kept[lighthouse] == before[lighthouse] != now(root)[lighthouse]
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: commit-offered-after-the-last-reading]
+@pytest.mark.action("--check-self-review")
+@pytest.mark.reports
+@reading_the_applied_work
+@READS_SOUTH_QUAY
+def test_a_unit_changed_since_it_was_read_is_named_under_both_gates_rules(fixtures, work, monkeypatch, capsys):
+    root = self_reviewed(work, fixtures, monkeypatch)
+    ferry, lighthouse = guide_unit(root, "The Ferry"), guide_unit(root, "The Lighthouse")
+    guide_becomes(work, fixtures, SOUTH_QUAY)
+    capsys.readouterr()
+    assert acted(monkeypatch, root, dd.check_self_review, DESIGN) == 1
+    out = capsys.readouterr().out
+    assert "changed since it was read: " + ferry in out and lighthouse not in out
+    assert dd.ORDER_RULE in out and dd.COMMIT_RULE in out
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]
+@pytest.mark.action("--check-self-review")
+@pytest.mark.passes
+@reading_the_applied_work
+@READS_SOUTH_QUAY
+def test_fixes_accepted_as_good_enough_stand_until_the_work_moves_on(fixtures, work, monkeypatch):
+    root = self_reviewed(work, fixtures, monkeypatch)
+    ferry = guide_unit(root, "The Ferry")
+    # the reading read the ferry before its own settling fixed it: its stamped report keeps the earlier digest
+    read = dict(dd.stamped_units_of((root / SELF).read_text(encoding="utf-8")), **{ferry: "0" * 16})
+    monkeypatch.setattr(dd, "stamped_units_of", lambda text: read)
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    entries = dd.log_entries(text)
+    accepted = entries + [("passes-choice", 1, {"Choice": "good enough"})]
+    assert dd.changed_since_stamp(root, root / DESIGN, text, entries) == {ferry}
+    assert dd.changed_since_stamp(root, root / DESIGN, text, accepted) == set()
+    guide_becomes(work, fixtures, SOUTH_QUAY)
+    assert ferry in dd.changed_since_stamp(root, root / DESIGN, text, accepted)
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+@reading_the_applied_work
+@READS_SOUTH_QUAY
+def test_a_pass_owes_each_unit_changed_since_it_was_read_and_no_other(fixtures, work, monkeypatch):
+    import json
+    root = self_reviewed(work, fixtures, monkeypatch)
+    ferry = guide_unit(root, "The Ferry")
+    guide_becomes(work, fixtures, SOUTH_QUAY)
+    assert acted(monkeypatch, root, dd.prepare_assignment, [PASS]) == 0
+    manifest = json.loads((root / PASS).with_suffix(".assignment.json").read_text(encoding="utf-8"))
+    assert manifest["revision"] == {ferry: now(root)[ferry]} and manifest["scope"] == [GUIDE]
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+@reading_the_applied_work
+@READS_SOUTH_QUAY
+def test_a_pass_without_version_control_owes_each_unit_changed_since_it_was_read(fixtures, work, monkeypatch):
+    import json
+    import os
+    import shutil
+    import stat
+    root = self_reviewed(work, fixtures, monkeypatch)
+    shutil.rmtree(root / ".git", onerror=lambda func, path, _: (os.chmod(path, stat.S_IWRITE), func(path)))
+    ferry = guide_unit(root, "The Ferry")
+    guide_becomes(work, fixtures, SOUTH_QUAY)
+    assert acted(monkeypatch, root, dd.prepare_assignment, [PASS]) == 0
+    manifest = json.loads((root / PASS).with_suffix(".assignment.json").read_text(encoding="utf-8"))
+    assert set(manifest["revision"]) == {ferry}
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+def test_a_self_review_owes_of_an_audits_readings_only_the_units_it_touched():
+    audit = {"Scope membership": {"docs/guide.md", "docs/fares.md"},
+             "Principles held": {"docs/guide.md", "docs/fares.md"},
+             "Placement": {"docs/ -> docs/guide.md", "docs/ -> docs/tides.md"},
+             "Skill form": {"docs/guide.md § The Ferry", "docs/guide.md § The Ferry § Times", "docs/guide.md § Piers",
+                            "docs/guide.md § The Ferry [Stop: Point]", "docs/fares.md § Fare by Day [Day: weekday]"},
+             "Whether the home holds the fact": {"docs/guide.md:4 -> docs/fares.md § Ferry Fares", "docs/map.md:2 -> docs/map.md § Piers"}}
+    owed = {"docs/guide.md § The Ferry", "docs/guide.md § The Ferry [Stop: Harbour]", "docs/tides.md", "docs/fares.md § Fare by Day"}
+    sized = dd.owed_obligations(audit, owed, {"docs/tides.md"}, {"docs/fares.md § Fare by Day"})
+    assert sized["Scope membership"] == audit["Scope membership"]
+    assert sized["Placement"] == {"docs/ -> docs/tides.md"}
+    assert sized["Principles held"] == {"docs/guide.md § The Ferry", "docs/guide.md § The Ferry [Stop: Harbour]", "docs/fares.md § Fare by Day"}
+    assert sized["Skill form"] == {"docs/guide.md § The Ferry", "docs/fares.md § Fare by Day [Day: weekday]"}
+    assert sized["Whether the home holds the fact"] == {"docs/guide.md:4 -> docs/fares.md § Ferry Fares"}
+    assert audit["Principles held"] == {"docs/guide.md", "docs/fares.md"}
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+def test_a_comparing_reading_owes_the_pairs_its_touched_units_give():
+    readings = {"Directory summary currency": {"docs/index.md -> docs/tides.md", "docs/index.md -> docs/guide.md",
+                                               "docs/architecture.md -> docs/guide.md", "docs/architecture.md -> docs/map.md"},
+                "Diagram currency": {"docs/charts.md:12", "docs/charts.md:12 -> docs/tides.md", "docs/charts.md:40"},
+                "Counterpart currency": {"docs/product/ferry.md -> docs/technical/ferry.md",
+                                         "docs/product/map.md -> docs/technical/map.md"}}
+    spans = {"docs/index.md § Pages [Page: `tides.md`]": ({5}, "| `tides.md` | the tides of the island |"),
+             "docs/architecture.md § Ferries": ({3, 4}, "The ferry stands in `docs/guide.md § The Ferry`."),
+             "docs/charts.md § Crossing": ({10, 11, 12, 13}, "```mermaid\nflowchart LR\n```"),
+             "docs/technical/ferry.md § Times": ({2}, "The ferry runs hourly.")}
+    sized = dd.owed_obligations(readings, set(spans), spans=spans)
+    assert sized["Directory summary currency"] == {"docs/index.md -> docs/tides.md", "docs/architecture.md -> docs/guide.md"}
+    assert sized["Diagram currency"] == {"docs/charts.md:12", "docs/charts.md:12 -> docs/tides.md"}
+    assert sized["Counterpart currency"] == {"docs/product/ferry.md -> docs/technical/ferry.md"}
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+def test_a_self_review_owes_the_fixture_comparisons_of_the_units_it_touched():
+    fixtures = "tests/spec-of-record/fixtures/ferry.md"
+    comparisons = {fixtures + " [Fixture: harbour] -> scripts.guide.test_times::test_first_sailing[early]",
+                   fixtures + " [Fixture: harbour] -> scripts.guide.test_times::test_last_sailing",
+                   fixtures + " [Fixture: piers] -> scripts.guide.test_piers::test_each_pier",
+                   fixtures + " [Fixture: tides] -> scripts.guide.test_tides::test_high_water"}
+    owed = {"tests/spec-of-record/scripts/guide/test_times.py::test_first_sailing",
+            fixtures + " § Fixtures [Fixture: piers]"}
+    assert dd.owed_script_comparisons(comparisons, owed) == {
+        fixtures + " [Fixture: harbour] -> scripts.guide.test_times::test_first_sailing[early]",
+        fixtures + " [Fixture: piers] -> scripts.guide.test_piers::test_each_pier"}
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: traces-name-their-paths]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.passes
+def test_a_self_review_after_the_first_of_an_apply_is_a_pass():
+    assert not dd.is_pass([("apply", 1, {})])
+    assert dd.is_pass([("apply", 1, {}), ("self-review", 1, {})])
+    assert dd.is_pass([("apply", 1, {}), ("self-review", 1, {}), ("user-edit", 1, {})])
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.reports
+@reading_the_applied_work
+def test_an_assignment_is_written_only_for_a_self_review_over_the_applied_work(fixtures, work, monkeypatch, capsys):
+    root = self_reviewed(work, fixtures, monkeypatch)
+    other = REPORTS + "/adversarial-review/1.md"
+    capsys.readouterr()
+    assert acted(monkeypatch, root, dd.prepare_assignment, [other]) == 1
+    assert "takes a self-review's report" in capsys.readouterr().out
+    assert not (root / other).with_suffix(".assignment.json").exists()

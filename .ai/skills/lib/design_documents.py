@@ -22,7 +22,7 @@ A design document must hold the form the canon sets for it, and the workstack it
 together. Its actions are flags, as a skill's script takes them. The exit status is 0 when
 every check passes, 1 when one finds a problem, and 2 for a usage error.
 
-Standard library only, git aside, which --show-refactor-and-refine-of-existing-specs and --check-work read through, and run by
+Standard library only, git aside, which the actions reading a design's changes against the last commit read through, and run by
 no agent directly: each skill writing design documents calls main from its own entry script with its own plans
 folder, as a skill's shared code is called.
 """
@@ -37,6 +37,7 @@ import hashlib
 import io
 import json
 import os
+import posixpath
 import re
 import shutil
 import stat
@@ -2180,7 +2181,11 @@ def fixture_citation_policy():
     return decisions
 
 
-class FixtureCitationTableError(ValueError):
+class CanonTableError(ValueError):
+    """A table of the canon the script runs as it checks gives no decision the script can carry out."""
+
+
+class FixtureCitationTableError(CanonTableError):
     """The canon supplies no usable decision for a draft citation."""
 
 
@@ -5758,10 +5763,12 @@ def unique_evidence_fields(pairs):
     return fields
 
 
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
-def evidence_gaps(root, text, scope, obligations=None, no_units=(), assignment=None):
-    """Reconcile the inventory established before reading with each returned judgment."""
+def evidence_gaps(root, text, scope, obligations=None, no_units=(), assignment=None, revision=None):
+    """Reconcile the inventory established before reading with each returned judgment, its revision the one given,
+    an applied self-review's units' digests, or else the digest evidence_revision gives the scope."""
     import json
     body = section(text, "Check Inventory") or ""
     block = re.fullmatch(r"\s*(`{3,}|~{3,})json\s*\n(.*?)\n\1\s*", body, re.S)
@@ -5771,7 +5778,7 @@ def evidence_gaps(root, text, scope, obligations=None, no_units=(), assignment=N
         inventory = None
     if not isinstance(inventory, dict):
         return ["missing or malformed Check Inventory"]
-    if inventory.get("revision") != evidence_revision(root, scope):
+    if inventory.get("revision") != (evidence_revision(root, scope) if revision is None else revision):
         return ["Check Inventory describes another revision"]
     if inventory.get("scope") != sorted(scope):
         return ["Check Inventory scope differs from " + ", ".join(sorted(scope))]
@@ -5837,9 +5844,13 @@ def evidence_gaps(root, text, scope, obligations=None, no_units=(), assignment=N
 READING_UNITS_HOME = "specs/methodology/semantic-check-methods/main.md"
 
 
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
-def independent_readings(root, scope):
-    """Scope membership and citation comparisons never come from a submitted report."""
+def independent_readings(root, scope, owed=None):
+    """Scope membership and citation comparisons never come from a submitted report. With `owed` given, for an
+    applied self-review or a pass, every reading owes of its audit's obligations those owed_obligations keeps for
+    those units, whatever unit Reading Units gives its audit; without it, for an audit, each reading owes its audit's
+    unit."""
     files, comparisons = scoped_evidence_sources(root, scope)
     import code_checks
     import search
@@ -5897,9 +5908,108 @@ def independent_readings(root, scope):
             obligations[method] = code_units.get(method, sources)
     if "Whether the home holds the fact" in prescribed_readings(root, scope):
         obligations["Whether the home holds the fact"] = comparisons
-    return obligations
+    if owed is None:
+        return obligations
+    commit = last_commit(root)
+    if commit:
+        placed = set(subprocess.run(["git", "diff", "--name-only", "--diff-filter=ADR", commit], capture_output=True,
+                                    text=True, cwd=root, **NO_WINDOW).stdout.split())
+        placed |= set(subprocess.run(["git", "ls-files", "--others", "--exclude-standard"], capture_output=True,
+                                     text=True, cwd=root, **NO_WINDOW).stdout.split())
+    else:
+        # with no last commit, what the work added, moved or removed cannot be told from what it changed
+        placed = set(scope)
+    # a section owed whole is one whose parts text_units gives no unit of their own, a logic construct
+    wholes, spans = set(), {}
+    for path in {unit_file(u) for u in owed}:
+        units = units_of(root, path)
+        wholes |= {u for u in owed if u in units and " [" not in u and unit_file(u) != u
+                   and not any(v.startswith(u + " [") for v in units)}
+        full = root / path
+        lines = full.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n").split("\n") if full.is_file() else []
+        spans.update({u: (nums, "\n".join(lines[n - 1] for n in sorted(nums) if 0 < n <= len(lines)))
+                      for u, (_, nums) in units.items() if u in owed})
+    return owed_obligations(obligations, owed, placed, wholes, spans)
 
 
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+def owed_obligations(obligations, owed, placed=frozenset(), wholes=frozenset(), spans=None):
+    """-> the obligations an applied self-review or a pass owes of an audit's: each whole-file obligation becoming the
+    owed units its file holds; a section, a keyed part or a state kept where it is an owed unit or holds one, or is a
+    part of a section owed whole, a logic construct, those `wholes` holds; a comparison or a pair kept where either side
+    does, a side naming a line related where an owed unit holds that line; a pair of a summary with a file it covers
+    kept where that file is related or an owed unit of the summary names it, by a row naming it or a citation of
+    it; Placement kept only for a file the work added, moved or removed, those `placed` holds; and
+    Scope membership as it is. `spans` gives each owed unit's lines and text; without it a line or a summary is related
+    wherever its file holds an owed unit."""
+    by_file = {}
+    for unit in owed:
+        by_file.setdefault(unit_file(unit), set()).add(unit)
+
+    def related(side):
+        side = side.strip().strip("`")
+        line = re.fullmatch(r"(.+?):(\d+)(?:-(\d+))?", side)
+        if line:
+            if spans is None:
+                return line.group(1) in by_file
+            wanted = set(range(int(line.group(2)), int(line.group(3) or line.group(2)) + 1))
+            return any(wanted & spans.get(u, (set(), ""))[0] for u in by_file.get(line.group(1), ()))
+        path = unit_file(side)
+        if side == path:
+            return path in by_file
+        return any(u == side or u.startswith(side + " § ") or u.startswith(side + " [")
+                   or (u in wholes and side.startswith(u + " [")) for u in by_file.get(path, ()))
+
+    def names(summary, source):
+        if spans is None:
+            return summary in by_file
+        rel = posixpath.relpath(source, posixpath.dirname(summary))
+        named = (source, "`" + rel + "`", "`" + rel.removesuffix("index.md") + "`")
+        return any(any(n in spans.get(u, (set(), ""))[1] for n in named) for u in by_file.get(summary, ()))
+    out = {}
+    for method, items in obligations.items():
+        if method == "Scope membership":
+            out[method] = set(items)
+            continue
+        if method == "Placement":
+            out[method] = {item for item in items if item.split(" -> ")[-1] in placed}
+            continue
+        kept = set()
+        for item in items:
+            if item in by_file:
+                kept |= by_file[item]
+            elif method == "Directory summary currency" and " -> " in item:
+                summary, source = item.split(" -> ", 1)
+                if related(source) or names(summary, source):
+                    kept.add(item)
+            elif " -> " in item:
+                if any(related(side) for side in item.split(" -> ")):
+                    kept.add(item)
+            elif related(item):
+                kept.add(item)
+        out[method] = kept
+    return out
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+def owed_script_comparisons(comparisons, owed):
+    """-> the fixture-to-test comparisons, each `FIXTURE-FILE [Fixture: KEY] -> TEST-ID`, an applied self-review or a
+    pass owes: those whose fixture is an owed unit, its keyed part, or whose test is, the test's code unit
+    `TEST-FILE::NAME` read from its id, its parameters dropped."""
+    owed = set(owed)
+    kept = set()
+    for item in comparisons:
+        fixture, _, test = item.partition(" -> ")
+        path, _, key = fixture.partition(" [")
+        module, _, name = test.partition("::")
+        unit = "%s/%s.py::%s" % (TEST_FOLDER, module.replace(".", "/"), name.split("[")[0])
+        if unit in owed or any(unit_file(u) == path and u.endswith(" [" + key) for u in owed):
+            kept.add(item)
+    return kept
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def assigned_evidence(root, report_path, text, scope, audit=False):
@@ -5910,7 +6020,14 @@ def assigned_evidence(root, report_path, text, scope, audit=False):
         manifest = json.loads(assignment.read_text(encoding="utf-8"), object_pairs_hook=unique_evidence_fields)
     except (OSError, ValueError):
         return ["missing or unreadable independent assignment " + rel_to(assignment, root)]
-    if not isinstance(manifest, dict) or manifest.get("revision") != evidence_revision(root, scope) or manifest.get("scope") != sorted(scope):
+    revision = manifest.get("revision") if isinstance(manifest, dict) else None
+    units = None
+    if isinstance(revision, dict) and not audit:
+        # an applied self-review's or a pass's units: its evidence answers them, and the stamp keeps the digest each had
+        # as they were read, so a change made since is the next reading's
+        scope = manifest.get("scope") if isinstance(manifest.get("scope"), list) else sorted(scope)
+        units = set(revision)
+    elif not isinstance(manifest, dict) or revision != evidence_revision(root, scope) or manifest.get("scope") != sorted(scope):
         return ["independent assignment belongs to another scope or revision"]
     authoritative = manifest.get("judgments")
     if not isinstance(authoritative, dict) or not authoritative:
@@ -5919,7 +6036,10 @@ def assigned_evidence(root, report_path, text, scope, audit=False):
     try:
         if audit:
             prescribed_readings(root, scope, require_catalog=True)
-        obligations = independent_readings(root, scope)
+        # an applied self-review's or a pass's assignment, its units held to their digests above, is its obligations:
+        # recomputing them from the files as they stand would count its own settling's fixes as work it owed
+        obligations = ({key: set(ids) for key, ids in authoritative.items() if isinstance(ids, list)} if units is not None
+                       else independent_readings(root, scope))
     except (ValueError, OSError, search.CannotSearch, search.MissingRequirements) as error:
         return ["cannot establish required evidence: " + str(error)]
     no_units = {key for key, units in obligations.items() if not units}
@@ -5930,7 +6050,8 @@ def assigned_evidence(root, report_path, text, scope, audit=False):
             return ["repeated assignment unit: " + key]
         obligations.setdefault(key, set()).update(ids)
     gaps = []
-    if not audit and "Skill form" in obligations:
+    # an applied self-review's or a pass's assignment already holds the fixture comparisons its units owe
+    if not audit and units is None and "Skill form" in obligations:
         _, comparisons, issue = scoped_script_cases(root, report_path, scope)
         if issue:
             gaps.append(issue)
@@ -5953,7 +6074,8 @@ def assigned_evidence(root, report_path, text, scope, audit=False):
                      for case in cases if isinstance(case, str)}
             gaps.extend("undeclared audit case: " + case for case in sorted(named - script_cases.keys() - eval_cases))
         gaps.extend(case_evidence_gaps(report_path, text, manifest, script_cases, eval_cases))
-    return gaps + evidence_gaps(root, text, scope, obligations, no_units, authoritative)
+    return gaps + evidence_gaps(root, text, scope, obligations, no_units, authoritative,
+                                revision if units is not None else None)
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
@@ -6302,16 +6424,322 @@ def check_audits(value):
 TEST_RUN_RULE = "specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run"
 ORDER_RULE = ("specs/methodology/working-files/main.md § Design Log Entry § Script Checks "
               "[Name: post-apply-review-started-after-the-self-review]")
+# the rule of the same check made as the commit is offered or approved
+COMMIT_RULE = ("specs/methodology/working-files/main.md § Design Log Entry § Script Checks "
+               "[Name: commit-offered-after-the-last-reading]")
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § When to Use Which § Logic Constructs
+def logic_constructs():
+    """-> the names of the logic constructs, read from the canon's Logic Constructs table, so a touched part of one
+    stands for its whole construct."""
+    import spec_checks
+    from spec_text import own_files
+    home = own_files() / "specs/methodology/modeling-constructs.md"
+    table = spec_checks.first_table(read(home), "Logic Constructs", "Construct", level=3) if home.is_file() else None
+    return {m.group(1).strip() for cells in (table[1] if table else []) for m in [re.search(r"§ Constructs § ([^`\]]+)", cells[0])] if m}
+
+
+# a section's declaration of the construct it holds
+CONSTRUCT_DECLARED = re.compile(r"^\*\*Construct:\*\*\s*`[^`]*§ Constructs § ([^`]+)`")
+
+UNIT_HOME = "specs/methodology/design-workflow/design-refactor-refine.md"
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
+# where a change lies, as the table's input values name it, and the unit text_units gives it
+UNITS_CARRIED_OUT = {"a part of a collection of entries": "that part alone",
+                     "a part of a logic construct": "the whole construct",
+                     "a section's own text outside its parts": "that text",
+                     "a file's text before its first heading": "that text",
+                     "a unit of code the search reads": "that unit of code",
+                     "any other file": "the whole file"}
+
+
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
+@functools.lru_cache(maxsize=None)
+def unit_table_held(body=None):
+    """A Unit's table, read in place from the canon or from the section text given, run for each place a change can
+    lie; raises CanonTableError where the table names a place text_units does not carry out, leaves out one it does,
+    or gives a place a unit other than the one text_units carries out, so the code holds no reading of the table of
+    its own."""
+    body = (section_at_level(canon_texts()[UNIT_HOME], "A Unit", 5) or "") if body is None else body
+    for _, kind, fields, tables, _ in constructs.declarations(body, {}):
+        if kind == "Decision Table" and tables:
+            values = {key: value for _, key, value in fields}
+            conditions = [key.strip() for key in values["Conditions"].split(",")]
+            places = re.findall(r'"([^"]*)"', values.get("Input Values", ""))
+            if sorted(places) != sorted(UNITS_CARRIED_OUT):
+                raise CanonTableError(f"{UNIT_HOME} § A Unit names the places {', '.join(places)}, where the script carries "
+                                      f"out {', '.join(UNITS_CARRIED_OUT)}")
+            header = tables[0]["header"]
+            rows = [dict(zip(header, cells)) for _, cells in tables[0]["rows"]]
+            for where, unit in UNITS_CARRIED_OUT.items():
+                given = constructs.evaluate(values, rows, conditions, [header[-1]], {conditions[0]: where})[header[-1]].strip()
+                if given != unit:
+                    raise CanonTableError(f"{UNIT_HOME} § A Unit gives {where} {given}, where the script carries out {unit}")
+            return True
+    raise CanonTableError(f"{UNIT_HOME} § A Unit: missing Decision Table")
+
+
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+def text_units(path, text, logic=None):
+    """-> {unit: (digest, lines)} for each unit of a file's text, a unit as the scope a check runs over has one: in
+    Markdown, each keyed part of a collection of entries alone, a section's own text outside its parts, a section
+    holding a logic construct whole with its parts, and the file's text before its first heading; in code of a
+    language the search parses, each unit of code standing at the top of the file, as the search reads it, named
+    `path::name`, and the rest of the module; any other file whole. Each digest
+    is the first sixteen hexadecimal digits of the SHA-256 of the unit's lines; A Unit's table is read in place first."""
+    import search
+    unit_table_held()
+    lines = text.replace("\r\n", "\n").split("\n")
+
+    def digest(nums):
+        return hashlib.sha256("\n".join(lines[n - 1] for n in sorted(nums) if 0 < n <= len(lines)).encode("utf-8")).hexdigest()[:16]
+    every = set(range(1, len(lines) + 1))
+    out = {}
+    if path.endswith(".md"):
+        logic = logic_constructs() if logic is None else logic
+        rows = search.markdown_lines("\n".join(lines))
+        heads = search.markdown_headings(rows)
+        parts = {}
+        for title, key, first, last in search.markdown_parts([r[0] for r in rows], [r[1] for r in rows], heads):
+            parts.setdefault(title, []).append((key, set(range(first, last + 1))))
+        owns = {}
+        for title, _, _, start, own_end, _ in heads:
+            owns.setdefault(title, set()).update(range(start, own_end))
+        for title, own in owns.items():
+            name = "%s § %s" % (path, title) if title else path
+            declared = {m.group(1).strip() for n in own if 0 < n <= len(lines)
+                        for m in [CONSTRUCT_DECLARED.match(lines[n - 1])] if m}
+            if declared & logic:
+                out[name] = (digest(own), own)
+                continue
+            inner = set()
+            for key, span in parts.get(title, []):
+                out["%s [%s]" % (name, key)] = (digest(span), span)
+                inner |= span
+            out[name] = (digest(own - inner), own - inner)
+    elif PurePosixPath(path).suffix in search.LANGUAGES:
+        # the units of code the search reads, in each language it parses, those standing at the top of the file
+        language, stem, joined = search.LANGUAGES[PurePosixPath(path).suffix], PurePosixPath(path).stem, "\n".join(lines)
+        found = (search.read_python(joined, stem) if language == "python" else search.read_tree_sitter(joined, stem, language))[0]
+        # a constant the search names stays in the rest of the module, which holds what no definition does
+        held = [(name, first, last) for name, kind, first, last in found if kind not in ("module", "file", "constant")]
+        spans, inner = {}, set()
+        for name, first, last in held:
+            # a unit standing inside another is part of that unit, whatever name the search gives it
+            if not any(f <= first and last <= l and (f, l) != (first, last) for _, f, l in held):
+                spans.setdefault(name, set()).update(range(first, last + 1))
+        for name, span in spans.items():
+            out["%s::%s" % (path, name)] = (digest(span), span)
+            inner |= span
+        out[path] = (digest(every - inner), every - inner)
+    else:
+        out[path] = (digest(every), every)
+    return out
+
+
+def units_of(root, path, commit=None):
+    """-> text_units of a file as it stands, or as a commit held it; {} for a file not there."""
+    if commit is None:
+        full = root / path
+        if not full.is_file():
+            return {}
+        text = full.read_text(encoding="utf-8", errors="replace")
+    else:
+        shown = subprocess.run(["git", "show", "%s:%s" % (commit, path)], capture_output=True, cwd=root, **NO_WINDOW)
+        if shown.returncode != 0:
+            return {}
+        text = shown.stdout.decode("utf-8", errors="replace")
+    return text_units(path, text)
+
+
+def unit_file(unit):
+    """-> the path of the file a unit lies in."""
+    return unit.split(" § ")[0].split("::")[0].split(" [")[0]
+
+
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+def touched_units(root, design_text=None):
+    """-> {path: units} the apply touched against the last commit, for the first self-review over the applied work and
+    for the post-apply review, each unit as text_units decides it: those whose lines the diff touched, a file removed
+    standing for itself; with no version control, each unit of each file the places declared_design_changes gives."""
+    commit = last_commit(root)
+    if commit is None:
+        out = {}
+        for path in sorted(declared_design_changes(design_text or "")):
+            out[path] = set(units_of(root, path)) or {path}
+        return out
+    out = {}
+    for path, changed in work_changes(root, commit)[0].items():
+        units = units_of(root, path)
+        hit = {u for u, (_, span) in units.items() if span & changed}
+        out[path] = hit or {path}
+    removed = subprocess.run(["git", "diff", "--name-only", "--diff-filter=D", commit], capture_output=True, text=True,
+                             cwd=root, **NO_WINDOW).stdout.split()
+    for path in removed:
+        if not is_working_file(path):
+            out[path] = {path}
+    return out
+
+
+# the line opening the stamped units' digests in a self-review's Script Output
+STAMPED_UNITS = "$ --stamped-units"
+
+
+def stamped_units_of(report_text):
+    """-> {unit: digest} a self-review's Script Output keeps for the units its stamp takes in, or None where it keeps
+    none, a report stamped before the digests were kept."""
+    body = section(report_text.replace("\r\n", "\n"), "Script Output") or ""
+    lines = body.split("\n")
+    for i, line in enumerate(lines):
+        if line.strip() == STAMPED_UNITS and i + 1 < len(lines):
+            try:
+                found = json.loads(lines[i + 1])
+            except ValueError:
+                return None
+            return found if isinstance(found, dict) else None
+    return None
+
+
+def applied_self_reviews(design, entries):
+    """-> [(index, report path)] of each self-review entry after the design's last apply entry, in log order."""
+    applies = [i for i, e in enumerate(entries) if e[0] == "apply"]
+    if not applies:
+        return []
+    return [(i, report_file(design, "self-review", e[1])) for i, e in enumerate(entries)
+            if e[0] == "self-review" and i > applies[-1]]
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § A Report's Stamp
+def changed_since_stamp(root, design, design_text, entries):
+    """-> the units no reading has read as they stand, or None where no self-review after the last apply keeps its
+    units' digests: each unit of the design's changes, and of the files the last stamp took in, whose digest differs
+    from the one the last self-review's Script Output keeps, the digest it had as that reading read it, a unit added or
+    removed since among them, so a fix the reading's own settling made and an edit made while it ran or since are named
+    alike. Where the user accepted the last pass's fixes as good enough after it and nothing changed since its stamp,
+    none is named. The same with or without version control."""
+    reviews = applied_self_reviews(design, entries)
+    if not reviews or not reviews[-1][1].is_file():
+        return None
+    index, path = reviews[-1]
+    stamped = stamped_units_of(path.read_text(encoding="utf-8"))
+    if stamped is None:
+        return None
+    accepted = any(kind == "passes-choice" and fields.get("Choice") == "good enough" for kind, _, fields in entries[index + 1:])
+    if accepted and not stamp_problems(root, design_text, "self-review", entries[:index], path):
+        return set()
+    files = {p for p in design_changes(root, design_text) if not is_working_file(p)} | {unit_file(u) for u in stamped}
+    current = {}
+    for file in files:
+        current.update({u: d for u, (d, _) in units_of(root, file).items()})
+    return {u for u, d in current.items() if stamped.get(u) != d} | (stamped.keys() - current.keys())
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § A Report's Stamp
+def stamped_digests(root, design, design_text, entries, report_path):
+    """-> {unit: digest} for each unit of each file a self-review's stamp takes in, written into the report's Script
+    Output by --stamp-settled-report, each the digest the unit had as this reading read it: for a unit its assignment
+    owed, the digest its Revision holds; for any other, its digest as it stands where it did not change while the
+    reading ran, and otherwise the digest the last stamp kept, or the last commit held for the first self-review over
+    the applied work, none for a unit new since. So a fix the reading's own settling made, and a change made while it
+    ran, are named at the next check as unread; no copy of the files is kept and nothing is written to the version
+    control."""
+    files = report_stamp_files(root, design_text, "self-review", entries)
+    reviews = applied_self_reviews(design, entries)
+    prior = stamped_units_of(reviews[-1][1].read_text(encoding="utf-8")) if reviews and reviews[-1][1].is_file() else None
+    try:
+        manifest = json.loads(report_path.with_suffix(".assignment.json").read_text(encoding="utf-8"))
+        revision = manifest.get("revision") if isinstance(manifest, dict) else None
+    except (OSError, ValueError):
+        revision = None
+    current = {}
+    for path in files:
+        current.update({u: d for u, (d, _) in units_of(root, path).items()})
+    if not isinstance(revision, dict):
+        # an assignment of the whole changed files, written before units were owed, read them all as they stand
+        return current
+    commit = last_commit(root) if prior is None else None
+    base = prior
+    if prior is None and commit is not None:
+        base = {}
+        for path in files:
+            base.update({u: d for u, (d, _) in units_of(root, path, commit).items()})
+    out = {}
+    for unit in set(current) | set(revision):
+        if unit in revision:
+            if revision[unit] is not None:
+                out[unit] = revision[unit]
+        elif base is None or base.get(unit) == current[unit]:
+            out[unit] = current[unit]
+        elif unit in base:
+            out[unit] = base[unit]
+    return out
+
+
+# @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply
+def is_pass(before):
+    """-> whether a self-review over the applied work is a pass, given the entries of its apply standing before it: one
+    standing after an earlier self-review of the same apply, whatever sent the work to proving the fixes, a check's
+    settling, a check of the stamp or the user's word, so the traces and the builder checks its report owes are those
+    of its own Reads."""
+    return any(kind == "self-review" for kind, _, _ in before)
+
+
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over
+# @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+def prepare_assignment(value):
+    """--prepare-assignment REPORT: writes an applied self-review's or a pass's independent assignment beside its
+    report, its Revision the digest of each of its units, its Scope the files holding them and its Judgments the units
+    independent_readings gives, with the fixture comparisons owed_script_comparisons keeps of them under Skill form:
+    touched_units for the first self-review over the applied work, and for each pass after it the units
+    changed_since_stamp names, those no reading has read as they stand. Leaves an assignment already written as it is;
+    -> 0, 1 where the report is no self-review over applied work."""
+    report_path = Path(value[0] if isinstance(value, (list, tuple)) else value)
+    root = repo_root()
+    found = report_of(str(report_path))
+    if found is None or found[1] != "self-review":
+        return report("prepare-assignment " + str(report_path), [(str(report_path), "takes a self-review's report at its path in a design's folder")])
+    design, _, _ = found
+    text = read(design).replace("\r\n", "\n")
+    entries = log_entries(text)
+    if not over_applied(entries):
+        return report("prepare-assignment " + rel_to(report_path, root), [(design.stem, "the design's apply has not begun: a self-review before it reads the plan")])
+    assignment = report_path.with_suffix(".assignment.json")
+    if assignment.is_file():
+        print("== prepare-assignment %s\nkept as written: %s" % (rel_to(report_path, root), rel_to(assignment, root)))
+        return 0
+    changed = changed_since_stamp(root, design, text, entries) if applied_self_reviews(design, entries) else None
+    owed = changed if changed is not None else {u for units in touched_units(root, text).values() for u in units}
+    revision = {}
+    for path in sorted({unit_file(u) for u in owed}):
+        here = {u: d for u, (d, _) in units_of(root, path).items()}
+        revision.update({u: here.get(u) for u in owed if unit_file(u) == path})
+    scope = sorted({unit_file(u) for u in owed})
+    judgments = independent_readings(root, scope, set(owed))
+    if "Skill form" in judgments:
+        _, comparisons, issue = scoped_script_cases(root, report_path.resolve(), scope)
+        if issue:
+            return report("prepare-assignment " + rel_to(report_path, root), [(design.stem, issue)])
+        judgments["Skill form"] |= owed_script_comparisons(comparisons, owed)
+    judgments = {key: sorted(units) for key, units in judgments.items()}
+    manifest = {"revision": revision, "scope": scope, "judgments": judgments}
+    assignment.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print("== prepare-assignment %s\nwrote %s: %d units in %d files" % (rel_to(report_path, root), rel_to(assignment, root), len(owed), len(scope)))
+    return 0
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: commit-offered-after-the-last-reading]
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]
 def check_self_review(value):
-    """--check-self-review DESIGN: run before the builder starts each post-apply review's cold agent, as the apply's
-    writing ends or for another round the user asks for; refuses the start where the design's log, after its last apply
-    entry, holds no self-review entry whose report's stamp is current with the applied work as it stands, so no review
-    started as the method has it reads work no self-review read: a change after the self-review, the builder's or the
-    user's, owes a fresh one, and a further round reads the last self-review, a pass proving its fixes among them. No
-    other action reads the order; writes no file; -> 0, 1 where it refuses, 2 where the design is not found."""
+    """--check-self-review DESIGN: run before a post-apply review starts, as awaiting the commit is entered and as the
+    user's approval of the commit is acted on; refuses where the design's log, after its last apply entry, holds no
+    self-review entry, or where the work as it stands holds a unit no reading has read, a fix no pass read or the
+    user's edit, naming each unit changed_since_stamp gives, so the work goes to the passes first; writes no file;
+    -> 0, 1 where it refuses, 2 where the design is not found."""
     design = design_file(value)
     if design is None:
         return 2
@@ -6319,19 +6747,23 @@ def check_self_review(value):
     text = design.read_bytes().decode("utf-8").replace("\r\n", "\n")
     entries = log_entries(text)
     applies = [i for i, e in enumerate(entries) if e[0] == "apply"]
-    reviews = [i for i, e in enumerate(entries) if e[0] == "self-review" and applies and i > applies[-1]]
+    reviews = applied_self_reviews(design, entries)
+    problems = []
     if not applies:
-        problem = "its log holds no apply entry, so there is no applied work for a post-apply review to read"
+        problems.append("its log holds no apply entry, so there is no applied work for a post-apply review to read")
     elif not reviews:
-        problem = ("its log holds no self-review entry after its last apply entry: make the self-review of the applied "
-                   "work before the post-apply review starts")
+        problems.append("its log holds no self-review entry after its last apply entry: make the self-review of the "
+                        "applied work before the post-apply review starts")
     else:
-        i = reviews[-1]
-        path = report_file(design, "self-review", entries[i][1])
-        stale = not path.is_file() or stamp_problems(root, text, "self-review", entries[:i], path)
-        problem = ("the applied work changed after its last self-review, self-review-%d, whose stamp no longer holds it: "
-                   "make a fresh self-review before the post-apply review starts" % entries[i][1]) if stale else None
-    return report("check-self-review " + design.stem, [(design.stem, "%s (%s)" % (problem, ORDER_RULE))] if problem else [])
+        i, path = reviews[-1]
+        changed = changed_since_stamp(root, design, text, entries) or set()
+        if changed or not path.is_file() or stamp_problems(root, text, "self-review", entries[:i], path):
+            problems.append("the applied work holds changes no reading has read since its last self-review, "
+                            "self-review-%d: prove them by passes at proving the fixes before going on" % entries[i][1])
+            problems.extend("changed since it was read: " + u for u in sorted(changed))
+    # one action makes the check before the post-apply review and before the commit; the refusal names both rules
+    rules = "%s; %s" % (ORDER_RULE, COMMIT_RULE)
+    return report("check-self-review " + design.stem, [(design.stem, "%s (%s)" % (p, rules)) for p in problems])
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § What the Design Script Checks
@@ -7397,8 +7829,9 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
             "design_text": design_text, "steps": step_lines(design_text), "report_rel": rel_to(path, root),
             "folder": rel_to(path.parents[1], root) + "/",
             "trace_outcome": kind == "self-review" and not applied and not approvals,
-            # a pass proving the fixes: a self-review standing after a post-apply-review entry of the apply
-            "proving": kind == "self-review" and applied and any(e[0] == REVIEWS[1] for e in entries[start:own]),
+            # a pass: a self-review over the applied work standing after an earlier self-review of the same apply,
+            # whatever sent the work to proving the fixes, as is_pass reads it
+            "proving": kind == "self-review" and applied and is_pass(entries[start:own]),
             "judgment_settlements": [],
             "ground": search_ground(root, rel_to(design, root), design_text, sorted(step_places(design_text)), kept),
             "kept": bool(kept),
@@ -8843,6 +9276,7 @@ def write_report_stamp(path, value):
         path.write_bytes((new.replace("\n", "\r\n") if "\r\n" in raw else new).encode("utf-8"))
 
 
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § A Report's Stamp
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
 def stamp_settled_report(value):
     """--stamp-settled-report REPORT: every check of the settled report, the research binding the design read together
@@ -8872,6 +9306,8 @@ def stamp_settled_report(value):
         if over_applied(entries):
             test_output, unpassed, compared = tests_run(root, set(files))
             output += "$ --check-tests\n" + test_output
+            # the units' digests the next check names a change against, written before the stamp is taken
+            output += "%s\n%s\n" % (STAMPED_UNITS, json.dumps(stamped_digests(root, design, text, entries, path), sort_keys=True))
     problems, rep = entry_report_problems(root, design, text, kind, n, compared=compared,
                                           judgments=judgments, script_output=output)
     if output is not None:
@@ -9619,8 +10055,12 @@ FLAGS = (
      "list each file changed against the last commit outside the working files and the steps' bound, marking the user's edits and the direct edits the log names; the builder runs it at its self-review before the post-apply review"),
     ("--check-audits", "DESIGN", check_audits,
      "refuse a design until each audit owed since its last apply has complete, current evidence or an explicit user bypass, the specs audit where it changed a file of a sub-scope a run of it is given and the code audit where it changed code, its changes read as working-files/main.md § A Design Document § Applying and Committing has them read; writes no file; the builder runs it before it brings the user the commit, or, with no version control, before the design becomes applied"),
+    ("--prepare-assignment", "REPORT", prepare_assignment,
+     "write an applied self-review's or a pass's independent assignment beside its report from the units it owes: those "
+     "the apply touched for the first self-review, and for each pass the units whose digest differs from the one the "
+     "last self-review's stamp keeps, those no reading has read as they stand"),
     ("--check-self-review", "DESIGN", check_self_review,
-     "refuse to let a post-apply review start where the design's log, after its last apply entry, holds no self-review entry whose report's stamp is current with the applied work as it stands, as working-files/main.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review] has it; writes no file; the builder runs it before each post-apply review starts, as the apply's writing ends or for another round, and starts the round only once it reports no problem"),
+     "refuse to let a post-apply review start, or the commit be offered or made, where the design's log, after its last apply entry, holds no self-review entry, or where the applied work holds a unit no reading has read as it stands, naming each, as working-files/main.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review] and [Name: commit-offered-after-the-last-reading] have it; writes no file; the builder runs it before each post-apply review starts, as awaiting the commit is entered and as it acts on the user's approval of the commit"),
     ("--check-work", "DESIGN", check_work,
      "run the specs' and the code's script checks over the design's work, the files changed against the last commit, whatever they touch: each finding the scope holds now that it did not hold then, each tree by the checks as they stood in it, matched by its rule, its file and its message, its repeats counted, a matched finding on a line the change added reported too; then, apart, each candidate in the reach the builder zooms out to from what the change wrote, the places citing it found by the search the skills share; with no version control, every finding the scope holds; writes no file; the builder runs it at its self-review, and the post-apply review runs it"),
     ("--check-tests", "[FILE ...]", check_tests,
@@ -9666,7 +10106,7 @@ def main(argv, plans=PLANS):
         return 2
     try:
         return max(run(value) for run, value in chosen)
-    except FixtureCitationTableError as error:
+    except CanonTableError as error:
         print(error, file=sys.stderr)
         return 1
 
