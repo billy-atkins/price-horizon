@@ -404,7 +404,7 @@ A Constraint on the packaging Algorithm's output:
 
   - **Name:** source credibility score \
     **Type:** number \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** the rubric score for the weakest contributing source. It is absent when no Driver Signal contributed
 
   - **Name:** data freshness score \
@@ -413,7 +413,7 @@ A Constraint on the packaging Algorithm's output:
 
   - **Name:** triangulation agreement score \
     **Type:** number \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** the agreement score for a forecast using Driver Signals. It is absent when none contributed
 
   - **Name:** confidence component weights \

@@ -479,7 +479,7 @@ Read the two records together under [`specs/application/technical/guarantees-mec
 |---|---|
 | application_version | The orchestration and logic version that produced this answer |
 | model_versions | The version of every model invoked whose output is part of the numeric-determinism contract, one entry per model called. The narrative rendering model's version is recorded in language_model_versions instead. That model's prose is not required to be identical across calls |
-| language_model_versions | The provider and dated version of each language model that served this answer, one entry per kind of call it made, reasoning over the question and narrative rendering among them. Each is Acme AI's own hosted model or a frontier provider's ([`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry)). Kept apart from model_versions. These calls' output is not part of the numeric-determinism contract. Kept apart, the record shows which model served an answer without making its prose a repeatability promise |
+| language_model_versions | The provider and dated version of each language model that served this answer, one entry per kind of call it made, reasoning over the question and narrative rendering among them ([`specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology § Frontier Models`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md#frontier-models)). Each is Acme AI's own hosted model or a frontier provider's ([`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry)). Kept apart from model_versions. These calls' output is not part of the numeric-determinism contract. Kept apart, the record shows which model served an answer without making its prose a repeatability promise |
 | business_unit_configuration_version | The version of this business unit's settings that shape an answer, keyed by business unit code for legibility in an audit trail, and raised as [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance`](/specs/application/technical/engineering-and-production-considerations.md#security-and-governance) describes. The installation-wide governed vocabulary and archetype rules change only with application_version ([`specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path`](/specs/application/technical/control-plane-service/control-plane.md#configuration-change-path)) |
 | data_vintage_id | Foreign key to the Data Vintage dimension ([`§ Core Data Model § Reference and Master Data § Data Vintage`](#data-vintage)), the snapshot used by the computation this record describes |
 
@@ -494,10 +494,10 @@ Enforce one item per unit, review kind and evidence key, including concurrent de
 
 | State | Description | Initial | Terminal |
 |---|---|---|---|
-| flagged | The producer found an uncertain product match, an unresolved source geography, or an ambiguous or incomplete extraction. The item awaits its unit reviewer. | Yes | No |
-| under_review | A Control plane admin has opened the item | No | No |
-| resolved | A reviewer has confirmed the underlying record needed no change, corrected it, or supplied the figure it was missing. The record is used | No | Yes |
-| dismissed | A reviewer has found the underlying record cannot be made usable, such as an incomplete extraction whose missing fact no source states. The record stays unused | No | Yes |
+| flagged | The producer found an uncertain product match, an unresolved source geography, or an ambiguous or incomplete extraction. The item awaits its unit reviewer. | true | false |
+| under_review | A Control plane admin has opened the item | false | false |
+| resolved | A reviewer has confirmed the underlying record needed no change, corrected it, or supplied the figure it was missing. The record is used | false | true |
+| dismissed | A reviewer has found the underlying record cannot be made usable, such as an incomplete extraction whose missing fact no source states. The record stays unused | false | true |
 
 **Table Name:** Transitions
 
@@ -572,7 +572,7 @@ Choose the responsible identity independently of the process that writes the row
 
 ##### Question outcomes and deliveries
 
-Use the terminal state from [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run`](/specs/application/technical/engineering-and-production-considerations.md#question-run) for each question. A link identifies the [`§ Core Data Model § Pipeline and Answer Artifacts § Delivered Answer`](#delivered-answer) committed with this entry. Receipt is recorded separately.
+Use the terminal state from [`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run`](/specs/application/technical/engineering-and-production-considerations.md#question-run) to record each question’s outcome, even when no answer is delivered ([`specs/application/product/logging-and-traceability.md § Logging and Traceability § Audit Log`](/specs/application/product/logging-and-traceability.md#audit-log)). A link identifies the [`§ Core Data Model § Pipeline and Answer Artifacts § Delivered Answer`](#delivered-answer) committed with this entry. Receipt is recorded separately.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Question asked?, Terminal state \

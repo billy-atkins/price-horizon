@@ -80,7 +80,7 @@ A normalized observation retains its source reference and data vintage. A foreca
 
   - **Name:** candidate \
     **Type:** context<id: string, confidence: number, matcher version: string> \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** the chosen catalog product and confidence returned by the matcher. It is absent on a miss
 
   - **Name:** method \

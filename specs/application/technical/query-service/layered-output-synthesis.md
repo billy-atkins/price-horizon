@@ -166,7 +166,7 @@ This Rationale Record carries none of the Predict computation's own fields ([`sp
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § The Answer`](/specs/application/technical/architecture.md#the-answer) renders this.
 
-Read each invoked version’s interval and calibration evidence under [`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry). Divide the interval width by that model's reference width before scoring. Changing the representation from units to thousands scales both widths together. The calibration version, reference width, unit, interval endpoints, coverage and scoring-rubric version are evidence for the answer. Retain the input values used by each check, including absent values and the original validation date. Preserve the invoked name and version even if the registry lacks the requested evidence. Use the UTC date of the forecast's pinned data snapshot for Simulate. Replay reads the retained assessment and its original evidence. All candidates retain their individual model-call traces.
+Read each invoked version’s interval and calibration evidence under [`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry). Changing the representation from units to thousands scales the interval width and reference width together, leaving their ratio unchanged. The calibration version, reference width, unit, interval endpoints, coverage and scoring-rubric version are evidence for the answer. Retain the input values used by each check, including absent values and the original validation date. Preserve the invoked name and version even if the registry lacks the requested evidence. Use the UTC date of the forecast's pinned data snapshot for Simulate. Replay reads the retained assessment and its original evidence. All candidates retain their individual model-call traces.
 
 #### A Simulated Outcome's ceiling
 
@@ -234,7 +234,7 @@ Label a local estimate and show the basis for judging it. [`specs/application/pr
 
   - **Name:** parent confidence score \
     **Type:** number \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** the parent Positioning Candidate's confidence score, inherited from its forecast, which caps every Simulated Outcome
 
   - **Name:** model confidence score \
@@ -248,7 +248,7 @@ Label a local estimate and show the basis for judging it. [`specs/application/pr
 
   - **Name:** scoring date \
     **Type:** date \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** UTC calendar date of computed_at on the forecast's pinned Data Vintage, retained on the simulation confidence evidence and used again at replay
 
   - **Name:** model freshness score \
@@ -311,52 +311,52 @@ Label a local estimate and show the basis for judging it. [`specs/application/pr
 
   - **Name:** own price \
     **Type:** number \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** Brand A's current effective price per unit in the selected geography, captured for this question even on a published or reused forecast
 
   - **Name:** competitor start \
     **Type:** number \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** the competitor's effective price at the selected forecast's origin for the same geography, currency and per-unit basis
 
   - **Name:** competitor target \
     **Type:** number \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** the forecast target effective price on the selected forecast, including its signed move
 
   - **Name:** candidate price \
     **Type:** number \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** the candidate's full-precision effective price per unit. It is unavailable if a required input is unavailable
 
   - **Name:** unit volume \
     **Type:** number \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** the projected number of Brand A units for this candidate and target period in the pinned volume unit
 
   - **Name:** unit share \
     **Type:** number \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** projected Brand A volume divided by total category volume, a fraction in (0,1] for a valid category projection
 
   - **Name:** reference category volume \
     **Type:** number \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** positive historical category units in the comparable prior-year period of the same length, seasonal alignment, category, geography and unit, from the pinned snapshot
 
   - **Name:** projected category units \
     **Type:** number \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** the implied target-period units for the whole category. It is null when its inputs are unavailable
 
   - **Name:** category volume growth \
     **Type:** number \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** percentage change in physical category volume relative to the comparable historical period. It is null when unavailable
 
   - **Name:** projected revenue \
     **Type:** number \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** candidate effective price per unit times projected units on the same unit basis, in local currency for the period
 
   - **Name:** ordered candidates \

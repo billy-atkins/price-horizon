@@ -45,8 +45,8 @@ Choose a boolean default according to what omission means for the domain fact.
 
 | Domain Meaning of Omission | Column Behavior |
 |---|---|
-| True | Use a required boolean with DEFAULT TRUE. |
-| False | Use a required boolean with DEFAULT FALSE. |
+| Omission means `true` | Use a required boolean with DEFAULT TRUE. |
+| Omission means `false` | Use a required boolean with DEFAULT FALSE. |
 | Unspecified for a required two-state fact | Require the writer to supply a boolean value. |
 | Unknown is a valid state | Define its representation and how readers interpret it. |
 
