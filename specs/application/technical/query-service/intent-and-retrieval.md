@@ -180,12 +180,12 @@ Use the recorded scope of the source for the requested brand and market.
 
   - **Name:** granted business unit \
     **Type:** string \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** the sole queryable business unit when exactly one qualifies
 
   - **Name:** glossary business unit \
     **Type:** string \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** the unique queryable business unit whose glossary resolves the question's brand or competitor, where exactly one does
 
   - **Name:** resolves against one glossary? \
@@ -218,19 +218,19 @@ Use the recorded scope of the source for the requested brand and market.
 
   - **Name:** session business unit \
     **Type:** string \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** the business unit chosen for the session, where one has been chosen
 
   - **Name:** question kind of decision \
     **Type:** string \
     **Values:** "Strategic", "Tactical" \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** the kind of decision chosen for this question alone, where one has been chosen
 
   - **Name:** session kind of decision \
     **Type:** string \
     **Values:** "Strategic", "Tactical" \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** the kind of decision chosen for the session, where one has been chosen
 
   - **Name:** decision type \

@@ -209,25 +209,25 @@ config:
 ---
 flowchart TD
     Q(["An executive question"]) --> R{"Is the question clear?"}
-    R -->|"no"| CL(["Ask for clarification"])
-    R -->|"yes"| P["Predict"]
+    R -->|"false"| CL(["Ask for clarification"])
+    R -->|"true"| P["Predict"]
     P -->|"cannot complete"| NF(["No forecast<br/>Invite retry"])
     P -->|"completes"| POS["Position"]
     POS -->|"cannot complete"| NP["Forecast only<br/>Label Position and Simulate missing"]
     POS -->|"completes"| SIM["Simulate"]
     SIM -->|"cannot complete"| NS["Forecast and options<br/>Label Simulate missing"]
     SIM -->|"grouping succeeds"| GROUP["Grouping complete<br/>Options may all be singletons"]
-    SIM -->|"retries exhausted"| IND["Grouping unavailable notice<br/>Options in strategy order<br/>with simulated outcomes"]
+    SIM -->|"grouping retries exhausted"| IND["Grouping unavailable notice<br/>Options in strategy order<br/>with simulated outcomes"]
     GROUP --> NARR{"Narrative available?"}
     IND --> NARR
-    NARR -->|"yes"| FULL["Figures and explanation"]
-    NARR -->|"no"| STRUCT["Figures and evidence<br/>Fallback text"]
+    NARR -->|"true"| FULL["Figures and explanation"]
+    NARR -->|"false"| STRUCT["Figures and evidence<br/>Fallback text"]
     NP --> SAVE{"Question and answer<br/>recorded together?"}
     NS --> SAVE
     FULL --> SAVE
     STRUCT --> SAVE
-    SAVE -->|"yes"| SHOW(["Show recorded answer"])
-    SAVE -->|"no"| FAIL(["No answer saved or shown<br/>Invite retry"])
+    SAVE -->|"true"| SHOW(["Show recorded answer"])
+    SAVE -->|"false"| FAIL(["No answer saved or shown<br/>Invite retry"])
 
     classDef stop fill:#f4f4f4,stroke:#777,color:#222
     classDef done fill:#e8f2e8,stroke:#4a7,color:#222

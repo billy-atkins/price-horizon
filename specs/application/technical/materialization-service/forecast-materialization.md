@@ -41,9 +41,9 @@ Serialize transitions for each business unit. Retain the active run identity, pi
 
 | State | Description | Initial | Terminal |
 |---|---|---|---|
-| idle | No active or waiting run | Yes | No |
-| running | One active run with pinned inputs | No | No |
-| waiting | One active run and one request covering all later triggers so far | No | No |
+| idle | No active or waiting run | true | false |
+| running | One active run with pinned inputs | false | false |
+| waiting | One active run and one request covering all later triggers so far | false | false |
 
 **Table Name:** Transitions
 
@@ -166,7 +166,7 @@ Resolve the observation state for each forecast without an existing outcome, usi
 
   - **Name:** observed price \
     **Type:** number \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** the comparable effective price for the whole target window from the selected actuals vintage. It is present whenever it is ready.
 
   - **Name:** actual move \
@@ -184,7 +184,7 @@ Resolve the observation state for each forecast without an existing outcome, usi
 
   - **Name:** existing comparison \
     **Type:** context<state: string, reason: string, move: number, error: number, verdict: string> \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** the immutable scored result already stored for this forecast ID. It is null when no scored result is stored.
 
   - **Name:** comparison result \

@@ -174,8 +174,8 @@ flowchart TD
     CP -->|"writes application-managed<br/>reference data and settings"| SDB
     QS -.-> GATE{"Connected installation,<br/>changes acknowledged and<br/>destination authorized now?"}
     MS -.-> GATE
-    GATE -->|"yes: permitted input only"| FRONT(["Frontier provider"])
-    GATE -->|"no"| BLOCK(["No external call"])
+    GATE -->|"true: permitted input only"| FRONT(["Frontier provider"])
+    GATE -->|"false"| BLOCK(["No external call"])
 ```
 
 **Caption:** The customer administers support permission inside its environment. The installation checks that permission on federated and emergency support access, including actions in existing sessions. Current mappings turn the identity provider's claims into roles and scope. Unit reads filter by authorized unit. Service credentials confine vector retrieval to authorized namespaces. The control plane writes application-managed reference data and settings. The client controls support permission and external model destinations. Both outbound services block dispatch in air-gapped installations, during reconciliation gaps or without permission for the exact call kind, provider and dated version. Platform admins govern installation logging and retention. \
@@ -252,8 +252,8 @@ flowchart TD
     PC -.->|"candidate IDs and prices or reasons"| PREP
     SO -.->|"completed outcomes and evidence"| PREP
     PREP --> TX{"Shared commit succeeds?"}
-    TX -->|"no"| FAIL(["No new delivery or forecast<br/>Existing forecasts preserved"])
-    TX -->|"yes"| BUNDLE["Stored together in the structured database<br/>Delivered Answer and provenance<br/>Question audit entry<br/>Any new live forecast and rationale"]
+    TX -->|"false"| FAIL(["No new delivery or forecast<br/>Existing forecasts preserved"])
+    TX -->|"true"| BUNDLE["Stored together in the structured database<br/>Delivered Answer and provenance<br/>Question audit entry<br/>Any new live forecast and rationale"]
 ```
 
 **Caption:** A forecast can support a full or partial answer. The structured database stores the Delivered Answer and its provenance together with the question audit entry and any new live forecast bundle in one commit. If the commit fails, no new delivery or forecast survives. \
