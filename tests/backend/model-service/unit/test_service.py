@@ -28,6 +28,8 @@ def identity():
             "iss": ISSUER,
             "aud": AUDIENCE,
             "sub": "test-workload",
+            "azp": "query-inference",
+            "inference_workload": "query-inference",
             "exp": int(time.time()) + 300,
             "scope": PERMISSION,
             **overrides,
@@ -40,7 +42,7 @@ def identity():
 
 @pytest.fixture(scope="module")
 def client(identity):
-    with TestClient(create_app(issuer=ISSUER, get_keys=lambda: [identity[0]])) as http:
+    with TestClient(create_app(issuer=ISSUER, workloads={"query-inference"}, get_keys=lambda: [identity[0]])) as http:
         yield http
 
 
@@ -146,7 +148,7 @@ def test_readiness_and_precedence(tmp_path, identity, state, diagnostic):
             "{" if state == "broken" else json.dumps(pairs), encoding="utf-8"
         )
     with TestClient(
-        create_app(path, issuer=ISSUER, get_keys=lambda: [identity[0]])
+        create_app(path, issuer=ISSUER, workloads={"query-inference"}, get_keys=lambda: [identity[0]])
     ) as client:
         response = client.get("/ready")
         if diagnostic:
@@ -171,6 +173,9 @@ def test_credentials_checked_before_request(client, identity):
         ({"iss": "another"}, 401),
         ({"exp": 0}, 401),
         ({"scope": ""}, 403),
+        ({"inference_workload": None}, 403),
+        ({"azp": "interactive"}, 403),
+        ({"azp": "other", "inference_workload": "other"}, 403),
         ({}, 400),
     ]:
         headers = identity[1](**overrides) if overrides is not None else {}

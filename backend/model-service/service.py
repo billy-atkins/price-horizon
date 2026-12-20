@@ -109,7 +109,16 @@ def require_workload(
             challenge='Bearer error="invalid_token"',
         ) from None
     scope = claims.get("scope")
-    if not isinstance(scope, str) or PERMISSION not in scope.split():
+    caller = claims.get("azp")
+    if (
+        not isinstance(scope, str)
+        or PERMISSION not in scope.split()
+        or not isinstance(caller, str)
+        or not caller
+        or caller not in request.app.state.workloads
+        or claims.get("inference_workload") != caller
+        or not claims["sub"].strip()
+    ):
         raise Problem(
             403,
             "insufficient-scope",
@@ -231,12 +240,15 @@ class Ready(BaseModel):
 
 
 # @app-spec specs/application/technical/environments.md § Environments § Local § Local fixture readiness
-def create_app(path=LOCAL_FIXTURES, *, issuer=None, get_keys=None):
+def create_app(path=LOCAL_FIXTURES, *, issuer=None, get_keys=None, workloads=None):
     @asynccontextmanager
     async def lifespan(app):
         app.state.issuer = issuer or os.environ["MODEL_ISSUER"]
         app.state.get_keys = get_keys or key_source(
             os.environ["MODEL_JWKS_URL"], os.getenv("MODEL_LOCAL_IDENTITY_ORIGIN")
+        )
+        app.state.workloads = frozenset(
+            workloads if workloads is not None else os.getenv("MODEL_WORKLOADS", "").split(",")
         )
         app.state.diagnostic_key = secrets.token_bytes(32)
         try:

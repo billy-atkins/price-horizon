@@ -25,11 +25,13 @@ internal sealed class QuestionInterpreter(HttpClient client, IConfiguration conf
 {
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Open Questions
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
     public async Task<Interpretation?> InterpretAsync(string question, UnitGlossary[] units, CancellationToken ct,
-        string? entityClarification = null)
+        string? entityClarification = null, Func<CancellationToken, Task>? authorize = null)
     {
         for (var attempt = 0; ; attempt++)
         {
+            if (authorize != null) await authorize(ct);
             try { return await ReadAsync(question, entityClarification, units, ct); }
             catch (Exception error) when (!ct.IsCancellationRequested && error is HttpRequestException
                 or JsonException or KeyNotFoundException or InvalidOperationException or TaskCanceledException)

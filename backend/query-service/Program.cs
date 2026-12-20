@@ -9,6 +9,10 @@ using PriceHorizon.Query;
 var builder = WebApplication.CreateBuilder(args);
 string Setting(string key) => builder.Configuration[key] ?? throw new InvalidOperationException($"Missing {key}.");
 // @app-spec specs/application/technical/stack.md § Technical Stack § Web transport
+using var vault = new PriceHorizon.Predict.InstallationVault("query", Environment.GetEnvironmentVariable);
+var databasePassword = await vault.StartupAsync("database");
+var intakePassword = await vault.StartupAsync("intake");
+var inferenceSecret = await vault.StartupAsync("inference");
 var issuer = new Uri(Setting("QUERY_ISSUER"));
 var keys = new Uri(Setting("QUERY_JWKS_URL"));
 var local = builder.Environment.IsDevelopment() && issuer.IsLoopback &&
@@ -36,19 +40,19 @@ var connection = new NpgsqlConnectionStringBuilder
     Port = int.Parse(Setting("DB_PORT")),
     Database = "pricehorizon",
     Username = "scheduled_query",
-    Password = Setting("DB_PASSWORD")
+    Password = databasePassword
 };
 builder.Services.AddKeyedSingleton<NpgsqlDataSource>("scheduled", (_, _) => NpgsqlDataSource.Create(connection.ConnectionString));
 var intakeConnection = new NpgsqlConnectionStringBuilder(connection.ConnectionString)
 {
-    Username = "intake_query", Password = Setting("INTAKE_DB_PASSWORD")
+    Username = "intake_query", Password = intakePassword
 };
 builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(intakeConnection.ConnectionString));
 builder.Services.AddHostedService<ScheduledWorker>();
 builder.Services.AddHttpClient("inference").ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddSingleton<PriceHorizon.Predict.IModelInference>(services => new PriceHorizon.Predict.ModelClient(
     services.GetRequiredService<IHttpClientFactory>().CreateClient("inference"),
-    new Uri(Setting("TOKEN_URL")), new Uri(Setting("INFERENCE_URL")), Setting("QUERY_INFERENCE_SECRET"),
+    new Uri(Setting("TOKEN_URL")), new Uri(Setting("INFERENCE_URL")), inferenceSecret,
     local ? new Uri(Setting("LOCAL_IDENTITY_ORIGIN")) : null, local ? new Uri(Setting("LOCAL_MODEL_ORIGIN")) : null, "query-inference"));
 // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
 builder.Services.AddHttpClient("corpus", client =>

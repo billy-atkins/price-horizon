@@ -9,6 +9,8 @@ using Temporalio.Client;
 var builder = WebApplication.CreateBuilder(args);
 string Setting(string key) => builder.Configuration[key] ?? throw new InvalidOperationException($"Missing {key}.");
 // @app-spec specs/application/technical/stack.md § Technical Stack § Web transport
+using var vault = new PriceHorizon.Predict.InstallationVault("control", Environment.GetEnvironmentVariable);
+var databasePassword = await vault.StartupAsync("database");
 var issuer = new Uri(Setting("CONTROL_ISSUER"));
 var keys = new Uri(Setting("CONTROL_JWKS_URL"));
 var local = builder.Environment.IsDevelopment() && issuer.IsLoopback &&
@@ -33,10 +35,19 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 builder.Services.AddSingleton(NpgsqlDataSource.Create(new NpgsqlConnectionStringBuilder
 {
     Host = Setting("DB_HOST"), Port = int.Parse(Setting("DB_PORT")), Username = Setting("DB_USER"),
-    Password = Setting("DB_PASSWORD"), Database = "pricehorizon"
+    Password = databasePassword, Database = "pricehorizon"
 }.ConnectionString));
 builder.Services.AddSingleton<ITemporalClient>(await TemporalClient.ConnectAsync(new(Setting("TEMPORAL_ADDRESS"))));
 builder.Services.AddSingleton(new RefreshAuthorization(Setting("CONTROL_PERSON_CLIENT"), Setting("CONTROL_GROUP_CLAIM")));
+var introspection = new Uri(Setting("CONTROL_INTROSPECTION"));
+if (introspection.Scheme != "https" && !(local && introspection.GetLeftPart(UriPartial.Authority) == Setting("LOCAL_IDENTITY_ORIGIN").TrimEnd('/')))
+    throw new InvalidOperationException("Provider verification requires trusted transport.");
+using var provider = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
+    { BaseAddress = introspection, Timeout = TimeSpan.FromSeconds(5) };
+using var emergency = new PriceHorizon.Predict.InstallationVault("emergency", Environment.GetEnvironmentVariable);
+await emergency.VerifyIsolationAsync();
+builder.Services.AddSingleton(services => new InstallationAccess(services.GetRequiredService<NpgsqlDataSource>(),
+    builder.Configuration, provider, vault, emergency));
 var app = builder.Build();
 // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
 // @app-spec specs/application/technical/stack.md § Technical Stack § Web transport
@@ -76,6 +87,8 @@ app.UseAuthentication();
 app.MapGet("/ready", () => Results.Ok());
 app.MapGet("/openapi.json", () => Results.File(Path.Combine(app.Environment.ContentRootPath, "openapi.json"), "application/json"));
 app.MapMethods("/business-units/{unit}/forecast-refresh", ["POST", "GET"], RefreshApi.Handle);
+app.MapPost("/support/sessions", (HttpContext context, InstallationAccess access, CancellationToken ct) => access.SignIn(context, ct));
+app.MapGet("/installation/versions", (HttpContext context, InstallationAccess access, CancellationToken ct) => access.Versions(context, ct));
 app.Run();
 
 internal sealed class SigningKeys(string issuer) : IConfigurationRetriever<OpenIdConnectConfiguration>
