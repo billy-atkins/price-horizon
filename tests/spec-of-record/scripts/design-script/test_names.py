@@ -131,6 +131,40 @@ def test_design_naming_several_has_each_finished_and_gone_name_reported(fixtures
 
 @pytest.mark.action("--show-workstack")
 @pytest.mark.passes
+@pytest.mark.reads("design-script-workstack.md", "design-first-naming-second", "design-second-spawned-by-first",
+                   "ferry-design-drafted-naming-an-unfinished-design", "quay-rebuilt-in-progress")
+def test_workstacks_follow_spawning_while_dependencies_order_work(fixtures, work):
+    placed = {"design-first-naming-second": PLANS + "/first.md", "design-second-spawned-by-first": PLANS + "/second.md"}
+    root = project(work, fixtures, {**placed, "ferry-design-drafted-naming-an-unfinished-design": DESIGN,
+                                    "quay-rebuilt-in-progress": PLANS + "/quay-rebuilt.md"})
+    project(work, fixtures, {key: path.replace(PLANS, CODE_PLANS) for key, path in placed.items()})
+    lines = dd.check_stack(root / PLANS)[0]
+    assert lines[:lines.index("Work next:")] == [
+        "Workstack: first",
+        "  first [in-progress, blocked by second]",
+        "    second [in-progress], blocks first",
+        "Workstack: implement-specs/first",
+        "  implement-specs/first [in-progress, blocked by implement-specs/second]",
+        "    implement-specs/second [in-progress], blocks implement-specs/first",
+        "Standalone designs:",
+        "  %s [in-progress, blocked by quay-rebuilt]" % NAME,
+        "  quay-rebuilt [in-progress]",
+    ]
+
+
+@pytest.mark.action("--show-workstack")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-workstack.md", "design-first-naming-second", "design-second-spawned-by-first")
+def test_archived_parent_leaves_its_child_standalone(fixtures, work):
+    root = project(work, fixtures, {"design-first-naming-second": PLANS + "/archive/first.md",
+                                    "design-second-spawned-by-first": PLANS + "/second.md"})
+    lines = dd.check_stack(root / PLANS)[0]
+    assert lines[:lines.index("Work next:")] == [
+        "Workstacks:", "  none", "Standalone designs:", "  second [in-progress]"]
+
+
+@pytest.mark.action("--show-workstack")
+@pytest.mark.passes
 @pytest.mark.parametrize("key, drawn, listed", [
     pytest.param("ferry-design-drafted-naming-an-unfinished-design", "[in-progress, blocked by quay-rebuilt]", "frame or wait: ",
         marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-drafted-naming-an-unfinished-design")),
