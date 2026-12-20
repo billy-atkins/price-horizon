@@ -56,6 +56,13 @@ builder.Services.AddHttpClient("corpus", client =>
     client.BaseAddress = CorpusEndpoint.Resolve(local, builder.Configuration["LOCAL_EMBEDDING_ORIGIN"]);
     client.Timeout = TimeSpan.FromSeconds(20);
 }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false });
+// @app-spec specs/application/technical/model-registry.md § Model registry
+// @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Narrative rendering
+builder.Services.AddHttpClient("narrative", client =>
+{
+    client.BaseAddress = CorpusEndpoint.Resolve(local, builder.Configuration["LOCAL_EMBEDDING_ORIGIN"]);
+    client.Timeout = TimeSpan.FromSeconds(15);
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false });
 builder.Services.AddHttpClient<QuestionInterpreter>(client =>
 {
     client.BaseAddress = new Uri(Setting("INTERPRETER_URL"));
@@ -65,6 +72,8 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
     policy.WithOrigins(Setting("WEB_ORIGIN")).WithMethods("POST", "GET").WithHeaders("Authorization", "Content-Type")));
 var app = builder.Build();
 app.UseCors();
+// @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
+// @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Operation result
 app.Use(async (context, next) =>
 {
     context.TraceIdentifier = Guid.NewGuid().ToString();
@@ -76,7 +85,10 @@ app.Use(async (context, next) =>
     catch (Exception error) when (!context.Response.HasStarted)
     {
         app.Logger.LogError("Question request {RequestId} failed with {Error}", context.TraceIdentifier, error.GetType().Name);
-        await IntakeApi.Problem(context, 503, "intake-unavailable", "Question service unavailable").ExecuteAsync(context);
+        var unavailable = error is NpgsqlException { IsTransient: true } or TimeoutException;
+        await (unavailable
+            ? IntakeApi.Problem(context, 503, "intake-unavailable", "Question service unavailable. Please try again.")
+            : IntakeApi.Problem(context, 500, "internal-error", "The request could not be completed.")).ExecuteAsync(context);
     }
     finally { app.Logger.LogInformation("HTTP request finished with status {Status}", context.Response.StatusCode); }
 });
@@ -86,6 +98,8 @@ app.UseAuthentication();
 app.MapGet("/ready", () => Results.Ok());
 app.MapGet("/question-context", IntakeApi.Context);
 app.MapPost("/questions", IntakeApi.Submit);
+app.MapGet("/delivered-answers/{resourceId}", IntakeApi.Reopen);
+app.MapPost("/delivered-answers/{resourceId}/receipt", IntakeApi.Confirm);
 app.MapGet("/openapi.json", () => Results.File(Path.Combine(app.Environment.ContentRootPath, "openapi.json"), "application/json"));
 app.Run();
 

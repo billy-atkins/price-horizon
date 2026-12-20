@@ -12,6 +12,7 @@ for (const market of ["demo-market-1", "district", "ungrounded"]) {
       brand: "Demo-Brand", market: market.toUpperCase(), leadTime: { amount, unit }, strategic: true, tactical: false });
   }
 }
+let narrationCalls = 0;
 createServer(async (req, res) => {
   let body = "";
   for await (const chunk of req) body += chunk;
@@ -25,6 +26,14 @@ createServer(async (req, res) => {
     res.end(JSON.stringify({ model: request.model, embeddings: [[1, 0]] }));
     return;
   }
+  // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Narrative rendering
+  if (request.format?.properties?.lead) {
+    const rationale = JSON.parse(request.messages.at(-1).content);
+    const valid = Object.keys(rationale).join(",") === "baseline,final,correction,contributions";
+    res.writeHead(valid && ++narrationCalls <= Number(process.env.NARRATION_LIMIT ?? Infinity) ? 200 : 503, { "content-type": "application/json" });
+    res.end(JSON.stringify({ model: "served-narrator-v3", message: { content: JSON.stringify({ lead: "price", driver: Object.keys(rationale.contributions)[0] }) } }));
+    return;
+  }
   const content = request.messages.at(-1).content;
   const question = content.split("\nQuestion: ")[1]?.split("\n")[0];
   const [base, measure] = question.split(" measuring ");
@@ -32,5 +41,5 @@ createServer(async (req, res) => {
   const clarified = content.split("\nUser clarification: ")[1];
   const answer = measure && result ? { ...result, measures: [clarified ?? measure] } : result;
   res.writeHead(result ? 200 : 404, { "content-type": "application/json" });
-  res.end(JSON.stringify({ message: { content: JSON.stringify(answer) } }));
+  res.end(JSON.stringify({ model: "served-interpreter-v2", message: { content: JSON.stringify(answer) } }));
 }).listen(11434, "0.0.0.0");

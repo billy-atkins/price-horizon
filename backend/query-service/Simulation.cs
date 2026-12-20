@@ -28,6 +28,7 @@ public static class Simulation
 {
     private static readonly string[] Models = ["share-response", "volume", "margin"];
 
+    // @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Positioning Candidate
     // @app-spec specs/application/technical/model-registry.md § Model registry
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Simulation engine
     public static async Task<SimulationResult> Project(IModelInference inference, ForecastRequest question,
@@ -42,6 +43,7 @@ public static class Simulation
         var results = new List<CandidateOutcome>();
         foreach (var candidate in selection.Candidates!)
         {
+            if (candidate.EffectivePrice.Value is null) continue;
             var calls = new List<SimulationCall>();
             var start = basis.WindowStart;
             var end = basis.WindowEnd;
@@ -221,6 +223,7 @@ public static class Simulation
         };
         bool Comparable(PositionCandidate a, PositionCandidate b)
         {
+            if (!outcomes.ContainsKey(a.CandidateId) || !outcomes.ContainsKey(b.CandidateId)) return false;
             foreach (var field in fields)
             {
                 if (Value(a,field) is not decimal x || Value(b,field) is not decimal y) return false;

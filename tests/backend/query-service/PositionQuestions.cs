@@ -174,9 +174,11 @@ public sealed class PositionQuestions
                 unit = "position-" + portfolio.Name,
                 question = "Where will Competitor Brand's effective price be in Texas in 6 months for Brand A?",
                 questionDecision = portfolio.Decision }, TestContext.Current.CancellationToken);
-            var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
-            Assert.Equal("delivery-unavailable", problem.GetProperty("code").GetString());
-            var result = await temporal.GetWorkflowHandle(problem.GetProperty("requestId").GetString()!).GetResultAsync<SelectionResult>();
+            var answer = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+            Assert.True(response.IsSuccessStatusCode, answer.ToString());
+            Assert.Equal("answer", answer.GetProperty("code").GetString());
+            Assert.NotEmpty(answer.GetProperty("candidates").EnumerateArray());
+            var result = await temporal.GetWorkflowHandle(answer.GetProperty("requestId").GetString()!).GetResultAsync<SelectionResult>();
             CheckPortfolio(portfolio, result, "Texas");
             if (portfolio.Name == "discount")
             {

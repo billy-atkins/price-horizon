@@ -34,7 +34,12 @@ internal sealed class QuestionConfiguration(IConfiguration configuration, string
 
 public sealed record ForecastRequest(string Unit, string Competitor, string Brand, string Market,
     LeadTime Lead, DateOnly ScoringDate = default, string ApplicationVersion = "", QuestionSettings? Settings = null,
-    string? Decision = null);
+    string? Decision = null)
+{
+    // Region reads and collision retries use the question's original capture.
+    public PublicationSnapshot? RetryCapture { get; init; }
+}
+public sealed record Narration(string Model, bool RangeFirst, string Driver);
 public sealed record BrandInputs(OriginPrice Observation, decimal[] MarginTargets);
 public sealed record PublicationSnapshot(Guid Id, JsonElement Manifest, string[] ConflictedModels,
     string ApplicationVersion, QuestionSettings? Settings, DateOnly ScoringDate, BrandInputs[] Prices);
@@ -70,17 +75,23 @@ public sealed record SelectionResult(string Source, string? Reason = null, Forec
     Guid? ForecastId = null, JsonElement? Forecast = null, LiveForecastKey? Key = null,
     PositionCandidate[]? Candidates = null, string? PositionFailure = null,
     SimulationResult? Simulation = null, OptionGroup[]? Groups = null,
-    string? SimulationFailure = null, string? GroupingFailure = null, QuestionPrice? Price = null, ForecastRequest? Question = null);
+    string? SimulationFailure = null, string? GroupingFailure = null, QuestionPrice? Price = null, ForecastRequest? Question = null,
+    PublicationSnapshot? PrivateCapture = null, string? Currency = null, Narration? Narrative = null,
+    SelectionResult[]? Regions = null, Dictionary<string,string>? MarketParents = null,
+    JsonElement? LocalComponents = null, decimal? LocalRate = null);
 
 // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
 // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source
 [Workflow]
 public sealed class ForecastSelectionWorkflow
 {
+    // @app-spec specs/application/product/trust-and-explainability/degraded-answer-behavior.md § Degraded Answer Behavior
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Open Questions
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live forecast inputs
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live input readiness
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Narrative rendering
     [WorkflowRun]
     public async Task<SelectionResult> RunAsync(ForecastRequest request)
     {
@@ -93,11 +104,11 @@ public sealed class ForecastSelectionWorkflow
         var failure = "The published forecast inputs could not be read. Please try again.";
         try
         {
-            var publication = await Workflow.ExecuteActivityAsync((SelectionActivities a) => a.Capture(request.Unit, request.Brand), options);
+            var publication = request.RetryCapture ?? await Workflow.ExecuteActivityAsync((SelectionActivities a) => a.Capture(request.Unit, request.Brand), options);
             if (publication is null) return new("awaiting-publication", "This business unit is awaiting its first publication.");
             request = request with
             {
-                ScoringDate = publication.ScoringDate,
+                RetryCapture = null, ScoringDate = publication.ScoringDate,
                 ApplicationVersion = publication.ApplicationVersion,
                 Settings = publication.Settings
             };
@@ -134,8 +145,44 @@ public sealed class ForecastSelectionWorkflow
                 var price = QuestionPrice.Resolve(publication.Prices.SingleOrDefault(p => p.Observation.Market == market),
                     basis, evidence.GetProperty("Currency").GetString()!);
                 var selected = new SelectionResult(source, Basis: basis, ForecastId: id, Forecast: forecast, Key: key,
-                    Price: price, Question: request);
+                    Price: price, Question: request, Currency: evidence.GetProperty("Currency").GetString(),
+                    PrivateCapture: source == "private-live" ? publication : null);
                 if (request.Decision is not ("Strategic" or "Tactical")) return selected;
+                if (Workflow.Patched("reported-regions-v1"))
+                {
+                    var parents = root.TryGetProperty("marketParents", out var links)
+                        ? links.Deserialize<Dictionary<string,string>>() ?? [] : new Dictionary<string,string>();
+                    // Each regional read uses the same selector with no Position or Simulate work.
+                    async Task<SelectionResult> Regional(string name)
+                    {
+                        var local = request with { Market = name, Decision = null, RetryCapture = publication };
+                        var region = await RunAsync(local);
+                        return region with { Question = region.Question ?? local with { RetryCapture = null }, PrivateCapture = null };
+                    }
+                    var others = await Task.WhenAll(members.Select(m => m.GetProperty("Market").GetString()!)
+                        .Where(name => name != market).Order(StringComparer.Ordinal).Select(Regional));
+                    selected = selected with { Regions = others, MarketParents = parents,
+                        PrivateCapture = source == "private-live" || others.Any(r => r.Source == "private-live") ? publication : null };
+                    if (request.Market != market && root.TryGetProperty("localPrices", out var prices) && prices.ValueKind == JsonValueKind.Array)
+                    {
+                        var matches = prices.EnumerateArray().Where(p => p.GetProperty("Market").GetString() == request.Market &&
+                            p.GetProperty("Brand").GetString() == request.Brand && p.GetProperty("Competitor").GetString() == request.Competitor &&
+                            p.GetProperty("WindowStart").Deserialize<DateOnly>() == basis.WindowStart && p.GetProperty("WindowEnd").Deserialize<DateOnly>() == basis.WindowEnd &&
+                            p.GetProperty("Currency").GetString() == selected.Currency && p.GetProperty("PriceBasis").GetString() == basis.Metric &&
+                            !string.IsNullOrWhiteSpace(p.GetProperty("RevenueSource").GetString()) &&
+                            !string.IsNullOrWhiteSpace(p.GetProperty("UnitsSource").GetString()) &&
+                            p.GetProperty("Units").GetDecimal() > 0 && p.GetProperty("Revenue").GetDecimal() >= 0).ToArray();
+                        if (matches is [var components])
+                        {
+                            try
+                            {
+                                var rate = components.GetProperty("Revenue").GetDecimal() / components.GetProperty("Units").GetDecimal();
+                                selected = selected with { LocalComponents = components, LocalRate = rate };
+                            }
+                            catch (OverflowException) { /* The local rate is outside the supported range. */ }
+                        }
+                    }
+                }
                 var labels = request.Settings?.PositionLabels;
                 try
                 {
@@ -163,11 +210,22 @@ public sealed class ForecastSelectionWorkflow
                 {
                     var groups = await Workflow.ExecuteActivityAsync((SelectionActivities a) =>
                         a.Consolidate(selected.Candidates!, selected.Simulation!, limits), options);
-                    return selected with { Groups = groups };
+                    selected = selected with { Groups = groups };
                 }
                 catch (ActivityFailureException) when (!Workflow.CancellationToken.IsCancellationRequested)
                 {
-                    return selected with { GroupingFailure = "Grouping is unavailable. Individual simulated outcomes are available in seed order." };
+                    selected = selected with { GroupingFailure = "Grouping is unavailable. Individual simulated outcomes are available in seed order." };
+                }
+                if (!Workflow.Patched("answer-narration-v1")) return selected;
+                try
+                {
+                    var wording = await Workflow.ExecuteActivityAsync((SelectionActivities a) =>
+                        a.Narrate(forecast.GetProperty("Rationale")), options);
+                    return selected with { Narrative = wording };
+                }
+                catch (ActivityFailureException) when (!Workflow.CancellationToken.IsCancellationRequested)
+                {
+                    return selected;
                 }
             }
             if (months > 0)
@@ -249,6 +307,46 @@ public sealed class ForecastSelectionWorkflow
 public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDataSource queryDb, IModelInference inference,
     IConfiguration configuration, IHttpClientFactory clients)
 {
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
+    // @app-spec specs/application/technical/model-registry.md § Model registry
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Narrative rendering
+    [Activity]
+    public Task<Narration> Narrate(JsonElement rationale) => PublishedForecasts.WithHeartbeat(async ct =>
+    {
+        // Constrain the model to verified clauses. Only the installation fills in the figures.
+        var model = configuration["INTERPRETER_MODEL"] ?? throw new InvalidOperationException("Missing narrative model.");
+        var final = rationale.GetProperty("final");
+        var input = new { baseline = rationale.GetProperty("baseline"), final,
+            correction = rationale.GetProperty("correction"), contributions = rationale.GetProperty("contributions") };
+        var drivers = input.contributions.EnumerateObject().Select(d => d.Name).ToArray();
+        var payload = new
+        {
+            model, stream = false, options = new { temperature = 0, num_predict = 80 },
+            format = new { type = "object", required = new[] { "lead", "driver" },
+                properties = new { driver = new { type = "string", @enum = drivers }, lead = new { type = "string", @enum = new[] { "range", "price" } } } },
+            messages = new[]
+            {
+                new { role = "system", content = "Select the driver that best explains the correction to the baseline and the opening clause for this forecast rationale. Lead with range for greater uncertainty, price otherwise." },
+                new { role = "user", content = JsonSerializer.Serialize(input) }
+            }
+        };
+        using var client = clients.CreateClient("narrative");
+        using var response = await client.PostAsJsonAsync("api/chat", payload, ct);
+        response.EnsureSuccessStatusCode();
+        var reply = await response.Content.ReadFromJsonAsync<JsonElement>(ct);
+        var served = reply.GetProperty("model").GetString();
+        if (string.IsNullOrWhiteSpace(served)) throw new InvalidDataException("Missing narrative model version.");
+        using var choice = JsonDocument.Parse(reply.GetProperty("message").GetProperty("content").GetString()!);
+        var driver = choice.RootElement.GetProperty("driver").GetString();
+        if (driver is null || !drivers.Contains(driver)) throw new InvalidDataException("Unknown explanation driver.");
+        return choice.RootElement.GetProperty("lead").GetString() switch
+        {
+            "range" => new Narration(served, true, driver),
+            "price" => new Narration(served, false, driver),
+            _ => throw new InvalidDataException("Invalid narrative structure.")
+        };
+    });
+
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Simulation engine
     [Activity]
     public Task<SimulationResult> Simulate(ForecastRequest question, SelectionResult selected, JsonElement member) =>

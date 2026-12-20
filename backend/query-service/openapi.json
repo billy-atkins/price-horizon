@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "PriceHorizon question intake",
+    "title": "PriceHorizon questions and delivered answers",
     "version": "1.0"
   },
   "paths": {
@@ -63,6 +63,16 @@
               }
             }
           },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "503": {
             "description": "Dependency or delivery unavailable",
             "content": {
@@ -73,18 +83,28 @@
               }
             }
           }
-        }
+        },
+        "x-credential-audience": "pricehorizon-query-service",
+        "x-required-permission": "Authenticated interactive person, limited to currently granted units",
+        "x-query-parameters": "none"
       }
     },
     "/questions": {
       "post": {
         "responses": {
           "200": {
-            "description": "Context required to resolve the submitted question",
+            "description": "Clarification or a committed complete or partial answer. A new submission creates a separate question.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Clarification"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Clarification"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Answer"
+                    }
+                  ]
                 }
               }
             }
@@ -119,8 +139,18 @@
               }
             }
           },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "503": {
-            "description": "Dependency or delivery unavailable",
+            "description": "Dependency unavailable, calculation failed or recording unavailable. Do not automatically resubmit.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -139,7 +169,230 @@
               }
             }
           }
-        }
+        },
+        "x-credential-audience": "pricehorizon-query-service",
+        "x-required-permission": "Current Query user",
+        "x-query-parameters": "none"
+      }
+    },
+    "/delivered-answers/{resourceId}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "resourceId",
+            "in": "path",
+            "required": true,
+            "description": "Committed delivery UUIDv4 scoped to its original asker and unit.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Original saved answer and evidence.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetainedAnswer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unsupported parameter",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Interactive access token required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Required permission denied",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching visible answer",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Required dependency unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-credential-audience": "pricehorizon-query-service",
+        "x-required-permission": "Original asker and current Query user in the original business unit",
+        "x-query-parameters": "none"
+      }
+    },
+    "/delivered-answers/{resourceId}/receipt": {
+      "post": {
+        "parameters": [
+          {
+            "name": "resourceId",
+            "in": "path",
+            "required": true,
+            "description": "Committed delivery UUIDv4 scoped to its original asker and unit.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "First confirmed receipt time in UTC, including on duplicate acknowledgements.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "resourceId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "confirmedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "resourceId",
+                    "confirmedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or unsupported parameter",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Interactive access token required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Required permission denied",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching visible answer",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Required dependency unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "questionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "questionId",
+                  "unit"
+                ]
+              }
+            }
+          }
+        },
+        "description": "Acknowledge only after complete receipt. Duplicate matching requests return the first confirmation.",
+        "x-credential-audience": "pricehorizon-query-service",
+        "x-required-permission": "Original asker and current Query user in the original business unit",
+        "x-query-parameters": "none"
       }
     }
   },
@@ -173,7 +426,10 @@
             ]
           },
           "entityClarification": {
-            "type": ["string", "null"]
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "questionDecision": {
             "enum": [
@@ -241,25 +497,6 @@
           "requestId": {
             "type": "string"
           },
-          "selection": {
-            "type": "object",
-            "description": "Forecast basis for a completed selection while answer delivery is unavailable.",
-            "properties": {
-              "source": { "enum": ["published-cell", "stored-live", "private-live"] },
-              "basis": {
-                "type": "object",
-                "properties": {
-                  "publicationId": { "type": "string", "format": "uuid" },
-                  "market": { "type": "string" },
-                  "origin": { "type": "string", "format": "date" },
-                  "target": { "type": "string", "format": "date" },
-                  "windowStart": { "type": "string", "format": "date" },
-                  "windowEnd": { "type": "string", "format": "date" },
-                  "metric": { "type": "string" }
-                }
-              }
-            }
-          },
           "errors": {
             "type": "array",
             "items": {
@@ -286,6 +523,654 @@
           "detail",
           "code",
           "requestId"
+        ]
+      },
+      "Basis": {
+        "type": "object",
+        "properties": {
+          "publicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "market": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string",
+            "format": "date"
+          },
+          "target": {
+            "type": "string",
+            "format": "date"
+          },
+          "windowStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "windowEnd": {
+            "type": "string",
+            "format": "date"
+          },
+          "metric": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "publicationId",
+          "market",
+          "origin",
+          "target",
+          "windowStart",
+          "windowEnd",
+          "metric"
+        ],
+        "description": "UTC calendar dates. The target window includes its start and excludes its end. The market is the grounded geography."
+      },
+      "Forecast": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "format": "date"
+          },
+          "startingPrice": {
+            "type": "number",
+            "description": "Amount per unit in the answer currency."
+          },
+          "effectivePrice": {
+            "type": "number",
+            "description": "Amount per unit in the answer currency."
+          },
+          "lower": {
+            "type": "number",
+            "description": "Amount per unit in the answer currency."
+          },
+          "upper": {
+            "type": "number",
+            "description": "Amount per unit in the answer currency."
+          },
+          "direction": {
+            "type": "string"
+          },
+          "move": {
+            "type": "number",
+            "description": "Amount per unit in the answer currency."
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "rationale": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "target",
+          "startingPrice",
+          "effectivePrice",
+          "lower",
+          "upper",
+          "direction",
+          "move",
+          "confidence",
+          "rationale"
+        ]
+      },
+      "Measure": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "value",
+          "reason"
+        ]
+      },
+      "Candidate": {
+        "type": "object",
+        "properties": {
+          "candidateId": {
+            "type": "string"
+          },
+          "displayLabel": {
+            "type": "string"
+          },
+          "tradeOff": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "effectivePrice": {
+            "$ref": "#/components/schemas/Measure"
+          },
+          "priceGap": {
+            "$ref": "#/components/schemas/Measure"
+          },
+          "relativePriceIndex": {
+            "$ref": "#/components/schemas/Measure"
+          },
+          "confidence": {
+            "type": "number"
+          },
+          "lowConfidenceWarning": {
+            "type": "boolean"
+          },
+          "rationale": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "candidateId",
+          "displayLabel",
+          "tradeOff",
+          "currency",
+          "effectivePrice",
+          "priceGap",
+          "relativePriceIndex",
+          "confidence",
+          "lowConfidenceWarning",
+          "rationale"
+        ]
+      },
+      "Answer": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/RetainedAnswer"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "submittedQuestion": {
+                "type": "string",
+                "minLength": 1
+              },
+              "forecast": {
+                "$ref": "#/components/schemas/Forecast"
+              }
+            },
+            "required": [
+              "code",
+              "resourceId",
+              "questionId",
+              "requestId",
+              "unit",
+              "brand",
+              "competitor",
+              "requestedMarket",
+              "decisionType",
+              "basis",
+              "currency",
+              "price",
+              "forecastId",
+              "source",
+              "forecast",
+              "candidates",
+              "groups",
+              "simulation",
+              "positionFailure",
+              "simulationFailure",
+              "groupingFailure",
+              "groupingStatus",
+              "renderedNarrative",
+              "narrativeEvidence",
+              "fallback",
+              "provenance",
+              "submittedQuestion",
+              "regions",
+              "marketParents",
+              "localRate",
+              "localComponents"
+            ]
+          }
+        ]
+      },
+      "RetainedAnswer": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "const": "answer"
+          },
+          "resourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "questionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "submittedQuestion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "competitor": {
+            "type": "string"
+          },
+          "requestedMarket": {
+            "type": "string"
+          },
+          "decisionType": {
+            "enum": [
+              "Strategic",
+              "Tactical"
+            ]
+          },
+          "basis": {
+            "$ref": "#/components/schemas/Basis"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "price": {
+            "type": "object",
+            "properties": {
+              "observation": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "productId": {
+                    "type": "string"
+                  },
+                  "origin": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "priceBasis": {
+                    "type": "string"
+                  },
+                  "effectivePrice": {
+                    "type": "number",
+                    "description": "Amount per unit in the answer currency."
+                  },
+                  "source": {
+                    "type": "string"
+                  },
+                  "market": {
+                    "type": "string"
+                  }
+                }
+              },
+              "unavailableReason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "marginTargets": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "observation",
+              "unavailableReason",
+              "marginTargets"
+            ]
+          },
+          "forecastId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "source": {
+            "enum": [
+              "published-cell",
+              "new-live",
+              "stored-live"
+            ]
+          },
+          "forecast": {
+            "$ref": "#/components/schemas/RetainedForecast"
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Candidate"
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "memberIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "memberIds"
+              ]
+            }
+          },
+          "simulation": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "outcomes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "candidateId": {
+                      "type": "string"
+                    },
+                    "metrics": {
+                      "type": "object"
+                    },
+                    "calls": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  },
+                  "required": [
+                    "candidateId",
+                    "metrics",
+                    "calls"
+                  ]
+                }
+              },
+              "confidence": {
+                "type": "object"
+              }
+            }
+          },
+          "positionFailure": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "simulationFailure": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "groupingFailure": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "groupingStatus": {
+            "enum": [
+              "not_attempted",
+              "succeeded",
+              "retries_exhausted"
+            ]
+          },
+          "renderedNarrative": {
+            "type": "string"
+          },
+          "narrativeEvidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "wording": {
+                  "type": "string"
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "wording",
+                "fields"
+              ]
+            }
+          },
+          "fallback": {
+            "type": "boolean"
+          },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "applicationVersion": {
+                "type": "string"
+              },
+              "configurationVersion": {
+                "type": "string"
+              },
+              "scoringDate": {
+                "type": "string",
+                "format": "date"
+              },
+              "producedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "interpreterModel": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "narrativeModel": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "vintage": {
+                "type": "string"
+              },
+              "predictionModels": {
+                "type": "object"
+              },
+              "predictionInvoked": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "applicationVersion",
+              "configurationVersion",
+              "scoringDate",
+              "producedAt",
+              "interpreterModel",
+              "narrativeModel",
+              "vintage",
+              "predictionModels",
+              "predictionInvoked"
+            ]
+          },
+          "marketParents": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "market",
+                "source",
+                "forecastId",
+                "forecast",
+                "reason",
+                "basis",
+                "currency"
+              ],
+              "properties": {
+                "market": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "forecastId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "forecast": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Forecast"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "basis": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Basis"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "currency": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "localRate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "localComponents": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "resourceId",
+          "questionId",
+          "requestId",
+          "unit",
+          "brand",
+          "competitor",
+          "decisionType",
+          "basis",
+          "currency",
+          "forecastId",
+          "source",
+          "forecast",
+          "candidates",
+          "groups",
+          "simulation",
+          "positionFailure",
+          "simulationFailure",
+          "groupingFailure",
+          "groupingStatus",
+          "fallback",
+          "provenance"
+        ]
+      },
+      "RetainedForecast": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "format": "date"
+          },
+          "startingPrice": {
+            "type": "number",
+            "description": "Amount per unit in the answer currency."
+          },
+          "effectivePrice": {
+            "type": "number",
+            "description": "Amount per unit in the answer currency."
+          },
+          "lower": {
+            "type": "number",
+            "description": "Amount per unit in the answer currency."
+          },
+          "upper": {
+            "type": "number",
+            "description": "Amount per unit in the answer currency."
+          },
+          "direction": {
+            "type": "string"
+          },
+          "move": {
+            "type": "number",
+            "description": "Amount per unit in the answer currency."
+          },
+          "confidence": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "rationale": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "target",
+          "startingPrice",
+          "effectivePrice",
+          "lower",
+          "upper",
+          "direction",
+          "move",
+          "rationale"
         ]
       }
     }
