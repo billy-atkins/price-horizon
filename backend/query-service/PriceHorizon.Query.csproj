@@ -7,8 +7,10 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Query.Tests" />
     <ProjectReference Include="../predict/PriceHorizon.Predict.csproj" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.0" />
-    <PackageReference Include="Npgsql" Version="10.0.1" />
-    <PackageReference Include="Temporalio" Version="1.22.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+    <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.25.0" />
+    <PackageReference Include="Npgsql" Version="11.0.0" />
+    <PackageReference Include="Temporalio" Version="1.23.0" />
   </ItemGroup>
 </Project>
