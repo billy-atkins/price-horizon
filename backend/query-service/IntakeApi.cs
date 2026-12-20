@@ -72,6 +72,7 @@ internal static class IntakeApi
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
     // @app-spec specs/application/technical/glossary-and-grounding.md § Guaranteed grounding
+    // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Business unit
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Decision type
@@ -124,7 +125,20 @@ internal static class IntakeApi
         if (invalidMembers.Count != 0)
             return Problem(ctx, 400, "invalid-question", "Supply a question and valid decision choices",
                 invalidMembers.Select(pointer => new { code = "invalid-value", source = new { pointer } }));
-        var intent = await interpreter.InterpretAsync(input.Question, units, ct, input.EntityClarification);
+        var expires = long.Parse(p.FindFirst("exp")!.Value, System.Globalization.CultureInfo.InvariantCulture);
+        async Task VerifyUnits(CancellationToken token)
+        {
+            var current = await Units(p, db, token);
+            if (expires <= DateTimeOffset.UtcNow.ToUnixTimeSeconds() || units.Any(u => !current.Any(t => t.Code == u.Code)))
+                throw new AccessLostException();
+        }
+        Interpretation? intent;
+        try { intent = await interpreter.InterpretAsync(input.Question, units, ct, input.EntityClarification, VerifyUnits); }
+        catch (AccessLostException)
+        {
+            unit = null;
+            return await End("query_denied", Problem(ctx, 403, "query-denied", "Query access denied"));
+        }
         if (intent is null) return await End("predict_failed", Problem(ctx, 503, "predict-failed", "Question interpretation unavailable"));
         // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling
         string? ResolveLabel(UnitGlossary glossary, string? label)
@@ -158,7 +172,11 @@ internal static class IntakeApi
             return await End("query_denied", Problem(ctx, 403, "query-denied", "Query access denied"));
         }
         var request = new ForecastRequest(unit.Code, competitor, brand, market,
-            intent.RequestedDuration!, Decision: decision);
+            intent.RequestedDuration!, Decision: decision)
+        {
+            Authority = new(unit.Code, p.FindFirst("iss")!.Value, p.FindFirst("sub")!.Value,
+                p.FindAll("groups").Select(g => g.Value).ToArray(), expires)
+        };
         var id = ctx.TraceIdentifier;
         var rpc = new RpcOptions { CancellationToken = ct };
         TemporalClient? temporal = null;
@@ -194,6 +212,11 @@ internal static class IntakeApi
         {
             selection = new("predict-failed", "The forecast workflow is unavailable. Please try again.");
         }
+        if (selection.Source == "query-denied")
+        {
+            unit = null;
+            return await End("query_denied", Problem(ctx, 403, "query-denied", "Query access denied"));
+        }
         if (selection.Reason is { } reason)
             return await End("predict_failed", Problem(ctx, 503, selection.Source, reason));
         try
@@ -208,6 +231,7 @@ internal static class IntakeApi
                 var retry = request with { RetryCapture = selection.PrivateCapture! };
                 current = await temporal!.ExecuteWorkflowAsync((ForecastSelectionWorkflow w) => w.RunAsync(retry),
                     new(id + "-committed-" + attempt, ScheduledForecastWorkflow.Queue) { ExecutionTimeout = TimeSpan.FromMinutes(4), Rpc = rpc });
+                if (current.Source == "query-denied") throw new AccessLostException();
                 if (current.Reason is not null) break;
             }
             return await End("predict_failed", Problem(ctx, 503, "predict-failed", "Forecast unavailable. Please try again."));
@@ -368,7 +392,9 @@ internal static class IntakeApi
             result.SimulationFailure is not null ? "simulate_failed" : "answer_produced");
         save.Parameters.AddWithValue(result.Question!.Unit);
         save.Parameters.AddWithValue(person.FindAll("groups").Select(c => c.Value).ToArray());
-        if (await save.ExecuteNonQueryAsync(ct) != 1) throw new AccessLostException();
+        if (await save.ExecuteNonQueryAsync(ct) != 1 ||
+            result.Question.Authority is not { } authority || authority.Expires <= DateTimeOffset.UtcNow.ToUnixTimeSeconds())
+            throw new AccessLostException();
         await tx.CommitAsync(ct);
         return Results.Text(body, "application/json");
     }

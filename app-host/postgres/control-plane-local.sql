@@ -13,3 +13,13 @@ SELECT grants.claim_value, grants.role, u.id, 'local-installation', 'system', 'l
 FROM (VALUES ('local-forecast-admins', 'control_plane_admin', 'demo-unit'),
              ('local-forecast-readers', 'query_user', 'other-unit')) AS grants(claim_value, role, code)
 JOIN control_plane.business_unit u ON u.code=grants.code;
+
+-- @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane
+-- @app-spec specs/application/technical/identity-and-access.md § Platform admin access
+INSERT INTO control_plane.support_permission(enabled,generation,operator_group)
+VALUES (false, 12, 'local-platform-operators');
+INSERT INTO control_plane.installed_versions(application_version,models)
+VALUES ('local-query-1', '{"list-price":"v1","promotion-depth":"v1","elasticity":"v2","competitor-price-response":"v1","volume":"v1","margin":"v1","share-response":"v1"}'::jsonb);
+GRANT SELECT ON control_plane.support_permission, control_plane.installed_versions TO control_plane_reader;
+GRANT SELECT, INSERT ON control_plane.support_session TO control_plane_reader;
+GRANT INSERT, SELECT (id, generation) ON control_plane.support_audit TO control_plane_reader;

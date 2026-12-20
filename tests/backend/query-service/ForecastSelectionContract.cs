@@ -14,6 +14,18 @@ using Xunit;
 
 public sealed class ForecastSelectionContract
 {
+    private sealed class CountingInference : IModelInference
+    {
+        public int Calls { get; private set; }
+        public bool Refuse { get; set; }
+        public Task<JsonElement> InvokeAsync(string model, string version, object inputs, CancellationToken ct)
+        {
+            Calls++;
+            if (Refuse) throw new HttpRequestException("Forbidden", null, System.Net.HttpStatusCode.Forbidden);
+            return Task.FromResult(JsonSerializer.SerializeToElement(new { volume = 10 }));
+        }
+    }
+
     // @app-spec specs/application/product/answer-engine/drill-down.md § Drill-down: cross-cutting, available at every stage § Test Scenarios
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics
     [Fact]
@@ -101,6 +113,7 @@ public sealed class ForecastSelectionContract
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance § Delivery confirmation
     // @app-spec specs/application/technical/glossary-and-grounding.md § Guaranteed grounding
+    // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
     // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated § Reopening a retained answer
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source
@@ -551,7 +564,7 @@ public sealed class ForecastSelectionContract
             var scheduled = history.Where(e => e.ActivityTaskScheduledEventAttributes is not null).ToArray();
             string[] expected = activity switch
             {
-                "ReadCell" => ["CaptureForecastSelection", "ReadCell"],
+                "ReadAuthorizedCell" => ["CaptureForecastSelection", "ReadAuthorizedCell"],
                 "ReadTerms" => ["CaptureForecastSelection", "FindCommitted", "ReadObservations", "ReadTerms", "ReadSignals"],
                 _ => ["CaptureForecastSelection", "FindCommitted", "ReadObservations", "ReadTerms", "ReadSignals", "Compute"]
             };
@@ -564,7 +577,7 @@ public sealed class ForecastSelectionContract
             Assert.Equal(last.EventId, failure.ScheduledEventId);
             Assert.Equal(Temporalio.Api.Enums.V1.RetryState.MaximumAttemptsReached, failure.RetryState);
             Assert.Equal(3, history.Single(e => e.EventId == failure.StartedEventId).ActivityTaskStartedEventAttributes.Attempt);
-            if (activity == "ReadCell")
+            if (activity == "ReadAuthorizedCell")
                 Assert.Equal(live.Basis.PublicationId, JsonSerializer.Deserialize<Guid>(
                     last.ActivityTaskScheduledEventAttributes.Input.Payloads_[1].Data.ToStringUtf8()));
         }
@@ -643,6 +656,40 @@ public sealed class ForecastSelectionContract
         await CheckSignalRole("vector_other-unit", "other-unit");
         await CheckSignalRole("scheduled_query", null);
         await CheckFailedRequest("31 day", "Missing pinned signal confidence mapping", "Compute");
+        // Hold capture after acceptance, then withdraw before the scheduled read.
+        var deliveredBeforeWithdrawal = await DeliveryCount();
+        await using (var pending = await gate.BeginTransactionAsync(ct))
+        {
+            await using (var block = new NpgsqlCommand(
+                "LOCK TABLE query_intake.brand_position IN ACCESS EXCLUSIVE MODE", gate, pending))
+                await block.ExecuteNonQueryAsync(ct);
+            var accepted = Ask(grid.Market, "1 month", "query-denied", "Strategic");
+            await using var blocked = db.CreateCommand("""
+                SELECT EXISTS (SELECT FROM pg_locks WHERE relation='query_intake.brand_position'::regclass
+                    AND NOT granted)
+                """);
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(25));
+            while (await blocked.ExecuteScalarAsync(timeout.Token) is not true)
+                await Task.Delay(50, timeout.Token);
+            await using (var withdraw = new NpgsqlCommand("""
+                UPDATE control_plane.unit_claim_mapping SET claim_value='temporarily-withdrawn'
+                WHERE role='query_user' AND claim_value='local-intake-readers'
+                """, gate, pending))
+                Assert.True(await withdraw.ExecuteNonQueryAsync(ct) > 0);
+            await pending.CommitAsync(ct);
+            var denied = await accepted;
+            var history = await temporal.GetWorkflowHandle(denied.GetProperty("requestId").GetString()!).FetchHistoryAsync();
+            Assert.DoesNotContain(history.Events, e =>
+                e.ActivityTaskScheduledEventAttributes?.ActivityType.Name is "Compute" or "Simulate" or "Narrate");
+            Assert.Contains(history.Events, e => e.ActivityTaskFailedEventAttributes is not null);
+            Assert.Equal(deliveredBeforeWithdrawal, await DeliveryCount());
+            await using var restore = db.CreateCommand("""
+                UPDATE control_plane.unit_claim_mapping SET claim_value='local-intake-readers'
+                WHERE role='query_user' AND claim_value='temporarily-withdrawn'
+                """);
+            await restore.ExecuteNonQueryAsync(ct);
+        }
         var stopped = await app.ResourceCommands.ExecuteCommandAsync("model-service", KnownResourceCommands.StopCommand, ct);
         Assert.True(stopped.Success, stopped.Message);
         await app.ResourceNotifications.WaitForResourceAsync("model-service", KnownResourceStates.TerminalStates, ct);
@@ -732,7 +779,7 @@ public sealed class ForecastSelectionContract
         }
         await using var removeCell = db.CreateCommand("DELETE FROM forecast_bundle WHERE horizon=1");
         await removeCell.ExecuteNonQueryAsync(ct);
-        await CheckFailedRequest("1 month", "scheduled", "ReadCell");
+        await CheckFailedRequest("1 month", "scheduled", "ReadAuthorizedCell");
 
         await using var lastAudit = db.CreateCommand("SELECT max(id) FROM query_intake.question_audit");
         var previousId = (long)(await lastAudit.ExecuteScalarAsync(ct))!;
@@ -751,8 +798,22 @@ public sealed class ForecastSelectionContract
         Assert.True(outageRows.IsDBNull(1));
         Assert.False(await outageRows.ReadAsync(ct));
         await outageRows.CloseAsync();
+        var grant = new QueryAuthority(grid.Unit, "local", "reader", ["local-intake-readers"],
+            DateTimeOffset.UtcNow.AddMinutes(1).ToUnixTimeSeconds());
+        var counting = new CountingInference();
+        var delegated = new DelegatedInference(counting, db, grid.Unit, grant);
+        await delegated.InvokeAsync("volume", "v1", new {}, ct);
+        var refused = new DelegatedInference(new CountingInference { Refuse = true }, db, grid.Unit, grant);
+        var forbidden = await Assert.ThrowsAsync<Temporalio.Exceptions.ApplicationFailureException>(
+            () => refused.InvokeAsync("volume", "v1", new {}, ct));
+        Assert.Equal("query-denied", forbidden.ErrorType);
+        Assert.True(forbidden.NonRetryable);
         await using var revoke = db.CreateCommand("DELETE FROM control_plane.unit_claim_mapping WHERE role='query_user'");
         await revoke.ExecuteNonQueryAsync(ct);
+        var lost = await Assert.ThrowsAsync<Temporalio.Exceptions.ApplicationFailureException>(
+            () => delegated.InvokeAsync("volume", "v1", new {}, ct));
+        Assert.Equal("query-denied", lost.ErrorType);
+        Assert.Equal(1, counting.Calls);
         Assert.Equal(System.Net.HttpStatusCode.Forbidden, (await http.GetAsync(retainedPath, ct)).StatusCode);
         using var malformed = new StringContent("{", System.Text.Encoding.UTF8, "application/json");
         Assert.Equal(System.Net.HttpStatusCode.Forbidden, (await http.PostAsync("/questions?unknown=true", malformed, ct)).StatusCode);
