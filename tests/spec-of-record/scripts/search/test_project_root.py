@@ -4,26 +4,31 @@ from pathlib import Path
 
 import pytest
 
-from search_set import HERON, PROJECT_FILES, READS_HERON, SKILL_FOLDER, git, places_in, project, run_entry, search
+from search_set import HERON, PROJECT_FILES, READS_HERON, SKILL_FOLDER, places_in, project, run_entry, search
 
 
-@pytest.fixture
-def folders(fixtures, work):
-    """-> (a project's root under git, a copy of its files version control made among its working files, and the
-    root of a project under no version control)."""
-    root = project(work / "main", fixtures, HERON)
-    git(root, "init", "-q")
-    git(root, "add", "-A")
-    git(root, "commit", "-q", "-m", "a project made for a test")
+@pytest.fixture(params=["the-project-root", "a-copy-version-control-made", "under-no-version-control"])
+def folders(work, request):
+    """The folder under test and the project it belongs to, using Git's on-disk layout."""
+    root = work / "main"
+    root.mkdir(parents=True)
+    if request.param == "under-no-version-control":
+        return root, root
+    (root / ".git").mkdir()
+    if request.param == "the-project-root":
+        return root, root
     second = root / ".ai" / "tmp" / "worktrees" / "second"
-    git(root, "worktree", "add", "-q", "--detach", str(second), "HEAD")
-    return root, second, project(work / "loose", fixtures, HERON)
+    second.mkdir(parents=True)
+    metadata = root / ".git" / "worktrees" / "second"
+    metadata.mkdir(parents=True)
+    (second / ".git").write_text(f"gitdir: {metadata.as_posix()}\n", encoding="utf-8")
+    (metadata / "commondir").write_text("../..\n", encoding="utf-8")
+    return second, root
 
 
-@READS_HERON[0]
-@pytest.mark.parametrize("which, main", [(0, 0), (1, 0), (2, 2)], ids=["the-project-root", "a-copy-version-control-made", "under-no-version-control"])
-def test_the_project_root_of_a_folder_is_the_one_holding_its_repository_or_the_folder_itself(folders, which, main):
-    assert search.project_root_of(folders[which]) == folders[main].resolve()
+def test_the_project_root_of_a_folder_is_the_one_holding_its_repository_or_the_folder_itself(folders):
+    folder, expected = folders
+    assert search.project_root_of(folder) == expected.resolve()
 
 
 def test_the_default_model_location_is_project_scratch_until_a_generation_is_selected(work, monkeypatch):
