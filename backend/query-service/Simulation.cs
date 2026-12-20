@@ -15,10 +15,12 @@ public sealed record CandidateOutcome(string CandidateId, ForecastBasis Basis, G
     string Unit, string Brand, string Competitor, string Category, string Vintage, string Source,
     decimal? CandidatePrice, decimal CompetitorPrice, SimulationCall[] Calls, Dictionary<string, Projection> Metrics);
 // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended
+public sealed record SimulationIssue(string Name, string Version, string Reason);
+// @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended
 public sealed record SimulationConfidence(decimal? Score, decimal? ModelConfidence, decimal? ModelFreshness,
     decimal? ParentScore, bool Capped, string[] LimitingConfidence, string[] LimitingFreshness,
-    DateOnly ScoringDate, SimulationRubric Rubric, Dictionary<string,string> Issues,
-    Dictionary<string, SimulationVersion> Evidence);
+    DateOnly? ScoringDate, SimulationRubric Rubric, Dictionary<string,string> Issues,
+    Dictionary<string, SimulationVersion> Evidence, SimulationIssue[]? InputIssues = null, string[]? UnavailableReasons = null);
 // @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Simulated Outcome
 public sealed record SimulationResult(CandidateOutcome[] Outcomes, SimulationConfidence Confidence);
 // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Option Consolidation
@@ -159,9 +161,10 @@ public static class Simulation
     }
 
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended
-    public static SimulationConfidence Score(IEnumerable<CandidateOutcome> outcomes, SimulationRubric rubric, DateOnly date, decimal? parent)
+    public static SimulationConfidence Score(IEnumerable<CandidateOutcome> outcomes, SimulationRubric rubric, DateOnly? date, decimal? parent)
     {
-        var issues = new Dictionary<string, string>();
+        if (date == default(DateOnly)) date = null;
+        var failures = new List<SimulationIssue>();
         var confidence = new Dictionary<string,decimal>();
         var freshness = new Dictionary<string,decimal>();
         var evidence = new Dictionary<string, SimulationVersion>();
@@ -170,12 +173,34 @@ public static class Simulation
             var v = call.Declaration;
             var id = call.Model + "/" + v.Version;
             evidence[id] = v;
-            string? reason = v.Lower is null || v.Upper is null || v.Upper < v.Lower ? "invalid interval"
-                : string.IsNullOrWhiteSpace(v.Calibration) || v.ReferenceWidth is null or <= 0 ? "missing or invalid calibration"
-                : v.Coverage is null or <= 0 or > 1 || v.Coverage != v.ReferenceCoverage ? "coverage mismatch"
-                : string.IsNullOrWhiteSpace(v.Unit) || v.Unit != v.ReferenceUnit || string.IsNullOrWhiteSpace(v.Period) || v.Period != v.ReferencePeriod ? "unit or period mismatch"
-                : v.Validated is null || v.Validated > date ? "missing or invalid validation date" : null;
-            if (reason is not null) { issues[id] = reason; continue; }
+            var before = failures.Count;
+            void Check(bool invalid, string reason)
+            {
+                if (invalid) failures.Add(new(call.Model, v.Version, reason));
+            }
+            Check(v.Lower is null, "missing lower endpoint");
+            Check(v.Upper is null, "missing upper endpoint");
+            Check(v.Upper < v.Lower, "inverted interval");
+            Check(string.IsNullOrWhiteSpace(v.Calibration), "missing calibration version");
+            Check(v.ReferenceWidth is null, "missing reference width");
+            Check(v.ReferenceWidth <= 0, "nonpositive reference width");
+            Check(v.Coverage is null, "missing interval coverage");
+            Check(v.ReferenceCoverage is null, "missing reference coverage");
+            Check(v.Coverage is <= 0 or > 1, "invalid interval coverage");
+            Check(v.ReferenceCoverage is <= 0 or > 1, "invalid reference coverage");
+            Check(v.Coverage.HasValue && v.ReferenceCoverage.HasValue && v.Coverage != v.ReferenceCoverage, "coverage mismatch");
+            void Compare(string? interval, string? reference, string field)
+            {
+                Check(string.IsNullOrWhiteSpace(interval), "missing interval " + field);
+                Check(string.IsNullOrWhiteSpace(reference), "missing reference " + field);
+                Check(!string.IsNullOrWhiteSpace(interval) && !string.IsNullOrWhiteSpace(reference) &&
+                    interval != reference, field + " mismatch");
+            }
+            Compare(v.Unit, v.ReferenceUnit, "unit");
+            Compare(v.Period, v.ReferencePeriod, "period");
+            Check(v.Validated is null, "missing validation date");
+            Check(v.Validated > date, "validation postdates scoring date");
+            if (failures.Count != before || date is null) continue;
             try
             {
                 confidence[id] = (v.Upper!.Value - v.Lower!.Value) / v.ReferenceWidth!.Value <= rubric.WidthLimit
@@ -183,18 +208,24 @@ public static class Simulation
             }
             catch (OverflowException)
             {
-                issues[id] = "normalized interval exceeds the supported numeric range";
+                Check(true, "normalized interval exceeds the supported numeric range");
                 continue;
             }
-            freshness[id] = date.DayNumber - v.Validated!.Value.DayNumber <= rubric.FreshDays ? rubric.FreshScore : rubric.StaleScore;
+            freshness[id] = date.Value.DayNumber - v.Validated!.Value.DayNumber <= rubric.FreshDays ? rubric.FreshScore : rubric.StaleScore;
         }
-        if (confidence.Count == 0 && issues.Count == 0) issues["models"] = "no invoked model versions";
-        if (parent is null) issues["forecast"] = "missing parent confidence";
-        if (issues.Count > 0) return new(null, null, null, parent, false, [], [], date, rubric, issues, evidence);
+        var reasons = new List<string>();
+        if (evidence.Count == 0) reasons.Add("no invoked model versions");
+        if (date is null) reasons.Add("missing scoring date");
+        if (parent is null) reasons.Add("missing parent confidence");
+        if (failures.Count > 0) reasons.Add("model evidence unavailable");
+        var issues = failures.GroupBy(i => i.Name + "/" + i.Version)
+            .ToDictionary(g => g.Key, g => string.Join(", ", g.Select(i => i.Reason)));
+        if (reasons.Count > 0) return new(null, null, null, parent, false, [], [], date, rubric, issues, evidence,
+            failures.ToArray(), reasons.ToArray());
         decimal c = confidence.Values.Min(), f = freshness.Values.Min();
         var raw = c * rubric.ConfidenceWeight + f * rubric.FreshnessWeight;
         return new(Math.Min(parent!.Value,raw), c, f, parent, raw > parent, confidence.Where(p => p.Value == c).Select(p => p.Key).ToArray(),
-            freshness.Where(p => p.Value == f).Select(p => p.Key).ToArray(), date, rubric, issues, evidence);
+            freshness.Where(p => p.Value == f).Select(p => p.Key).ToArray(), date, rubric, issues, evidence, [], []);
     }
 
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Option Consolidation

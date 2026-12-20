@@ -5,7 +5,10 @@ using Xunit;
 
 public sealed class SimulationViewTests
 {
+    // @app-spec specs/application/product/answer-engine/drill-down.md § Drill-down: cross-cutting, available at every stage § Test Scenarios
     // @app-spec specs/application/product/answer-engine/simulate.md § Simulate: what follows for the business § Test Scenarios
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics
     [Fact]
     [Trait("Category", "simulate")]
     public async Task AnalystCanInspectTheSelectedMembersGrowthAndConfidence()
@@ -33,7 +36,33 @@ public sealed class SimulationViewTests
             await page.EvaluateAsync("json => simulationHarness.render(json)",
                 JsonSerializer.Serialize(result, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
         }
+        var saved = await SimulationExample.Run(fixture, units: 1000);
+        var wire = JsonSerializer.Serialize(new
+        {
+            saved.Candidates, saved.Groups, saved.Simulation, saved.Basis, requestedMarket = "county",
+            localMeasures = new[] { new { candidateId = "Hold", metric = "volume", market = "county",
+                unit = "units", estimate = 100, parentSource = "volume/v1", evidence = new { Allocation = new
+                    { Weight = .1m, Source = "county census" } } } }
+        }, JsonSerializerOptions.Web);
+        var requests = new List<string>();
+        page.Request += (_, request) => requests.Add(request.Url);
+        await page.EvaluateAsync("json => simulationHarness.render(json)", wire);
+        await page.GetByRole(AriaRole.Button, new() { Name = "Volume", Exact = true }).ClickAsync();
+        await Assertions.Expect(page.GetByText("county · Local estimate · 100 units", new() { Exact = true })).ToBeVisibleAsync();
+        await page.GetByText("Local basis · Hold · volume").ClickAsync();
+        await Assertions.Expect(page.GetByText("Regional source · volume/v1")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByText("county census", new() { Exact = false })).ToBeVisibleAsync();
         await Render(true);
+        var selected = page.GetByRole(AriaRole.Region, new() { Name = "Selected measure" });
+        foreach (var (metric, figure) in new[] { ("Volume", "120 units"), ("Margin", "3 USD/unit"),
+                     ("Share", "0.2 fraction"), ("Price", "9 USD/unit") })
+        {
+            await page.GetByRole(AriaRole.Button, new() { Name = metric, Exact = true }).ClickAsync();
+            await Assertions.Expect(selected).ToContainTextAsync(figure);
+            await Assertions.Expect(selected).ToContainTextAsync("Match");
+            if (metric != "Price") await Assertions.Expect(selected).ToContainTextAsync("No attribution");
+        }
+        Assert.Empty(requests);
         var comparison = page.GetByRole(AriaRole.Table, new() { Name = "Projected outcomes by pricing option" });
         await Assertions.Expect(comparison.GetByRole(AriaRole.Row, new() { Name = "Revenue 1080 USD 1080 USD" })).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByText("Both choices have equal projected results.")).ToBeVisibleAsync();
@@ -53,7 +82,7 @@ public sealed class SimulationViewTests
         await Assertions.Expect(member.GetByText("Capped by forecast confidence · 0.7")).ToBeVisibleAsync();
         await Assertions.Expect(member.GetByText("Limiting freshness ·",new(){Exact=false})).ToContainTextAsync("volume/v1");
         await Render(false);
-        await Assertions.Expect(member.GetByText("margin/v1 · missing or invalid calibration")).ToBeVisibleAsync();
+        await Assertions.Expect(member.GetByText("margin/v1 · missing reference width")).ToBeVisibleAsync();
         await Assertions.Expect(member.GetByText("Revenue · 1080 USD")).ToBeVisibleAsync();
         await Render(true, preciseMargins: true);
         await Assertions.Expect(comparison.GetByRole(AriaRole.Row, new() { Name = "Margin Varies by member 3.0000000000000001 USD/unit" })).ToBeVisibleAsync();

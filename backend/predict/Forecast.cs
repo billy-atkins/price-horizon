@@ -159,6 +159,7 @@ public sealed class ForecastComputer(IModelInference inference)
     public Task<ForecastResult> ComputeAsync(ForecastGrid grid, int horizon, DateOnly scoringDate, CancellationToken ct) =>
         ComputeAsync(grid, new LeadTime(horizon, "month"), scoringDate, ct);
 
+    // @app-spec specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Zero contributions
     // @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Rationale Record
     // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Forecast period
     // @app-spec specs/application/technical/model-registry.md § Model registry
@@ -275,7 +276,8 @@ public sealed class ForecastComputer(IModelInference inference)
         var baseline = list.GetProperty("point").GetDecimal() - promo.GetProperty("point").GetDecimal()
             + e.Surcharge - e.Rebate;
         var magnitude = elastic.GetProperty("effect").GetDecimal();
-        var sized = new List<(DriverSignal Signal, decimal Effect, decimal Weighted)>();
+        static decimal RoundEffect(decimal amount) => decimal.Round(amount, 6, MidpointRounding.ToEven);
+        var sized = new List<(DriverSignal Signal, decimal Original, decimal Effect, decimal Weighted)>();
         var baselineMove = baseline - e.StartingPrice;
         var baselineDirection = DirectionOf(baselineMove, e.StartingPrice, grid.DeadZone);
         foreach (var signal in signals.Where(s => s.Route != "list-price" && s.Route != "promotion-depth"))
@@ -298,10 +300,28 @@ public sealed class ForecastComputer(IModelInference inference)
             }
             else
                 effect = signal.MonetaryEffect();
-            sized.Add((signal, effect, decimal.Round(effect * grid.DriverWeights[signal.Route!], 6, MidpointRounding.ToEven)));
+            var retained = RoundEffect(effect);
+            sized.Add((signal, effect, retained, RoundEffect(retained * grid.DriverWeights[signal.Route!])));
         }
-        var contributions = drivers.ToDictionary(d => d, d => decimal.Round(grid.DriverWeights[d] *
-            (d == "elasticity" ? magnitude : sized.Where(s => s.Signal.Route == d).Sum(s => s.Effect)), 6, MidpointRounding.ToEven));
+        var totals = drivers.ToDictionary(d => d, d => d == "elasticity" ? RoundEffect(magnitude)
+            : sized.Where(s => s.Signal.Route == d).Sum(s => s.Effect));
+        var contributions = drivers.ToDictionary(d => d, d => RoundEffect(grid.DriverWeights[d] * totals[d]));
+        string[] ExplainZero(string driver)
+        {
+            if (contributions[driver] != 0) return [];
+            decimal[] originals = driver == "elasticity" ? [magnitude]
+                : sized.Where(s => s.Signal.Route == driver).Select(s => s.Original).ToArray();
+            if (originals.Length == 0) return ["No qualifying signal."];
+            var reasons = new List<string>();
+            if (originals.Contains(0m)) reasons.Add("The recorded effect was zero.");
+            if (originals.Any(x => x != 0 && RoundEffect(x) == 0))
+                reasons.Add("A nonzero amount rounded to zero before weighting.");
+            if (totals[driver] == 0 && originals.Any(x => RoundEffect(x) != 0))
+                reasons.Add("The signed effects canceled each other.");
+            if (grid.DriverWeights[driver] == 0) reasons.Add("The evidence received zero weight.");
+            else if (totals[driver] != 0) reasons.Add("The contribution rounded to zero after weighting.");
+            return reasons.ToArray();
+        }
         var conflicts = sized.Where(s => e.StartingPrice > 0 && DirectionOf(s.Weighted, e.StartingPrice, grid.DeadZone) is var direction
             && direction != "stable" && direction != baselineDirection)
             .Select(s => new { signal = s.Signal, contribution = s.Weighted, baselineDirection }).ToArray();
@@ -365,8 +385,10 @@ public sealed class ForecastComputer(IModelInference inference)
             {
                 modelVersion = driver == "elasticity" ? grid.Models.Elasticity
                     : driver == "competitor plans" && sized.Any(s => s.Signal.Route == driver) ? grid.Models.CompetitorPriceResponse : null,
-                effects = sized.Where(s => s.Signal.Route == driver).Select(s => new { signal = s.Signal, signedEffect = s.Effect, contribution = s.Weighted }),
-                signedEffect = driver == "elasticity" ? magnitude : sized.Where(s => s.Signal.Route == driver).Sum(s => s.Effect),
+                effects = sized.Where(s => s.Signal.Route == driver).Select(s => new { signal = s.Signal, originalAmount = s.Original, signedEffect = s.Effect, contribution = s.Weighted }),
+                originalAmount = driver == "elasticity" ? (decimal?)magnitude : null,
+                signedEffect = totals[driver],
+                zeroReasons = ExplainZero(driver),
                 weight = grid.DriverWeights[driver],
                 contribution = contributions[driver],
                 source = driver == "elasticity" ? "model" : sized.Any(s => s.Signal.Route == driver) ? "contributing signal" : "no contributing signal"

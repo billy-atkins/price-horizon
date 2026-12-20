@@ -373,9 +373,56 @@ function MarketMap({ answer: a }: { answer: AnswerView["answer"] }) {
   );
 }
 
+// @app-spec specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Zero contributions
+// @app-spec specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution
+function DriverExplanation({
+  amount,
+  evidence,
+}: {
+  amount: string;
+  evidence: unknown;
+}) {
+  const d = evidence as {
+    source?: string;
+    modelVersion?: string;
+    originalAmount?: string;
+    signedEffect?: string;
+    weight?: string;
+    zeroReasons?: string[];
+    effects?: {
+      signal: { Reference: string; SourceCitation: string };
+      originalAmount?: string;
+      signedEffect: string;
+    }[];
+  };
+  if (!/^-?0(\.0+)?$/.test(amount)) return null;
+  return (
+    <>
+      {d.zeroReasons?.length ? (
+        d.zeroReasons.map((reason) => <p key={reason}>{reason}</p>)
+      ) : (
+        <p>Zero contribution reason unavailable in this saved forecast.</p>
+      )}
+      <p>
+        {d.source} {d.modelVersion} · Signed effect{" "}
+        {d.signedEffect ?? "unavailable"} · Weight {d.weight ?? "unavailable"}
+      </p>
+      {d.originalAmount != null && <p>Original amount {d.originalAmount}</p>}
+      {d.effects?.map(({ signal, originalAmount, signedEffect }, index) => (
+        <p key={index}>
+          {signal.Reference} · {signal.SourceCitation} · Original amount{" "}
+          {originalAmount ?? "unavailable"} · Signed effect {signedEffect}
+        </p>
+      ))}
+    </>
+  );
+}
+
+// @app-spec specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Zero contributions
 // @app-spec specs/application/product/trust-and-explainability/degraded-answer-behavior.md § Degraded Answer Behavior
 // @app-spec specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes
 // @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Delivered Answer
+// @app-spec specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution
 // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Narrative rendering
 export function AnswerPanel({ view }: { view: AnswerView }) {
   const { answer: a, wire } = view;
@@ -488,6 +535,10 @@ export function AnswerPanel({ view }: { view: AnswerView }) {
             <summary>
               {driver} · {amount}
             </summary>
+            <DriverExplanation
+              amount={amount}
+              evidence={r.driverEvidence[driver]}
+            />
             <pre>{JSON.stringify(r.driverEvidence[driver], null, 2)}</pre>
           </details>
         ))}

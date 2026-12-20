@@ -95,7 +95,7 @@ public sealed class SimulationQuestions
         var simulation = (await SimulationExample.Run(Publication)).Simulation!;
         var confidence = simulation.Confidence;
         var candidate = simulation.Outcomes[0];
-        var date = confidence.ScoringDate;
+        var date = confidence.ScoringDate!.Value;
         var calls = candidate.Calls.Select(c => c with { Declaration = c.Declaration with
             { Validated = date.AddDays(c.Model == "volume" ? -31 : -30) } }).ToArray();
         var sample = candidate with { Calls = calls };
@@ -114,7 +114,18 @@ public sealed class SimulationQuestions
         calls[volume] = calls[volume] with { Declaration = calls[volume].Declaration with { ReferenceWidth = null } };
         var unavailable = Simulation.Score([sample], confidence.Rubric, date, 1);
         Assert.Null(unavailable.Score);
-        Assert.Contains("calibration", unavailable.Issues["volume/v1"]);
+        Assert.Equal("missing reference width", unavailable.Issues["volume/v1"]);
+        Assert.Equal(0m, Simulation.Score([candidate], confidence.Rubric, date, 0m).Score);
+        calls[volume] = calls[volume] with { Declaration = calls[volume].Declaration with
+            { ReferenceWidth = 1m, Lower = 2m, Validated = date.AddDays(1) } };
+        var invalid = Simulation.Score([sample, sample], confidence.Rubric, date, null);
+        Assert.Null(invalid.ModelConfidence);
+        Assert.Null(invalid.ModelFreshness);
+        Assert.Equal(["missing parent confidence", "model evidence unavailable"], invalid.UnavailableReasons!);
+        Assert.Equal([new SimulationIssue("volume", "v1", "inverted interval"),
+            new SimulationIssue("volume", "v1", "validation postdates scoring date")], invalid.InputIssues!);
+        var absent = Simulation.Score([], confidence.Rubric, null, null);
+        Assert.Equal(["no invoked model versions", "missing scoring date", "missing parent confidence"], absent.UnavailableReasons!);
     }
 
     // @app-spec specs/application/technical/evaluation-and-monitoring.md § Evaluation and monitoring § Position and Simulate golden questions

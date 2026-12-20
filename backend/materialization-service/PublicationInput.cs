@@ -5,13 +5,26 @@ using PriceHorizon.Predict;
 namespace PriceHorizon.Materialization;
 
 // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics
+public sealed record Allocation(string Kind, DateOnly AsOf, string Version, decimal Weight, string Source);
+
+// @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics
+public sealed record LocalComponent(decimal Value, string Unit, string Source);
+
+// @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics
+public sealed record LocalMeasureInput(string Competitor, string Brand, string Category, string ParentMarket,
+    string Market, string Population, DateOnly WindowStart, DateOnly WindowEnd, string CandidateId, string Metric,
+    ComparableMatch Match, Allocation? Allocation = null, LocalComponent? Numerator = null, LocalComponent? Denominator = null);
+
+// @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics
 public sealed record LocalPriceComponents(string Competitor, string Brand, string Market, DateOnly WindowStart,
     DateOnly WindowEnd, string Currency, string PriceBasis, decimal Revenue, decimal Units,
     string RevenueSource, string UnitsSource);
 
 // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
+// @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics
 public sealed record PublicationInput(ForecastGrid[] Grids, MembershipKey[]? RetiredBrands = null, ForecastGrid? UnitSnapshot = null,
-    Dictionary<string, string>? MarketParents = null, LocalPriceComponents[]? LocalPrices = null)
+    Dictionary<string, string>? MarketParents = null, LocalPriceComponents[]? LocalPrices = null,
+    LocalMeasureInput[]? LocalMeasures = null)
 {
     public static readonly IReadOnlyList<int> Horizons = Array.AsReadOnly(new[] { 1, 3, 6, 12 });
 

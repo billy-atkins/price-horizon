@@ -214,4 +214,64 @@ public sealed class PinnedForecast
             TestContext.Current.CancellationToken);
         Assert.Empty(JsonSerializer.SerializeToElement(zeroResult.Rationale).GetProperty("conflicts").EnumerateArray());
     }
+
+    // @app-spec specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Zero contributions
+    // @app-spec specs/application/technical/evaluation-and-monitoring.md § Evaluation and monitoring § Forecast golden questions
+    // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution
+    [Fact]
+    public async Task RetainedEffectsDistinguishZerosOnReplay()
+    {
+        var grid = Grid();
+        var ct = TestContext.Current.CancellationToken;
+        foreach (var (amount, weight, reason) in new[]
+        {
+            (.0000004m, 1m, "before weighting"), (0m, 1m, "recorded effect"),
+            (.000001m, .5m, "after weighting"), (0m, 0m, "zero weight")
+        })
+        {
+            grid.DriverWeights["elasticity"] = weight;
+            var models = new MonetaryModels(amount);
+            var result = await new ForecastComputer(models).ComputeAsync(grid, 1, grid.Evidence.Snapshot, ct);
+            var calls = models.Calls.Count;
+            using var saved = JsonDocument.Parse(JsonSerializer.Serialize(result));
+            var driver = saved.RootElement.GetProperty("Rationale").GetProperty("driverEvidence").GetProperty("elasticity");
+            Assert.Equal(amount, driver.GetProperty("originalAmount").GetDecimal());
+            Assert.Equal(0m, driver.GetProperty("contribution").GetDecimal());
+            var reasons = driver.GetProperty("zeroReasons").EnumerateArray().Select(r => r.GetString()).ToArray();
+            Assert.Contains(reasons, r => r!.Contains(reason));
+            Assert.Equal(amount == 0, reasons.Any(r => r!.Contains("recorded effect")));
+            Assert.Equal(weight == 0 ? 2 : 1, reasons.Length);
+            Assert.Equal(calls, models.Calls.Count);
+        }
+        grid.DriverWeights["elasticity"] = .75m;
+        var compute = new ForecastComputer(new MonetaryModels(.12345651m));
+        foreach (var result in new[] { await compute.ComputeAsync(grid, 1, grid.Evidence.Snapshot, ct),
+            await compute.ComputeAsync(grid, new LeadTime(1, "month"), grid.Evidence.Snapshot, ct) })
+        {
+            var driver = JsonSerializer.SerializeToElement(result.Rationale).GetProperty("driverEvidence").GetProperty("elasticity");
+            Assert.Equal(.123457m, driver.GetProperty("signedEffect").GetDecimal());
+            Assert.Equal(.092593m, driver.GetProperty("contribution").GetDecimal());
+        }
+    }
+
+    // @app-spec specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Zero contributions
+    // @app-spec specs/application/technical/evaluation-and-monitoring.md § Evaluation and monitoring § Forecast golden questions
+    // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution
+    [Fact]
+    public async Task CancellationRetainsBothSourcesAndZeroWeight()
+    {
+        var grid = Grid();
+        var tax = new DriverSignal("tax-1", "filing-1", "regulatory filing", grid.Evidence.Snapshot,
+            grid.Evidence.Snapshot.AddDays(1), grid.Competitor, [grid.Brand], false, grid.Market,
+            "tax change", "decrease", 4m, 6m, 1m, null, "Competitor", grid.Unit, "extract-v1", "USD/unit", "filing-1:tax-table");
+        grid.DriverWeights["tax"] = 0m;
+        grid = grid with { Evidence = grid.Evidence with { Signals = [JsonSerializer.SerializeToElement(tax),
+            JsonSerializer.SerializeToElement(tax with { Reference = "tax-2", SourceCitation = "filing-2", Direction = "increase" })] } };
+        var result = await new ForecastComputer(new MonetaryModels()).ComputeAsync(grid, 1, grid.Evidence.Snapshot,
+            TestContext.Current.CancellationToken);
+        var drivers = JsonSerializer.SerializeToElement(result.Rationale).GetProperty("driverEvidence");
+        Assert.Equal(2, drivers.GetProperty("tax").GetProperty("effects").GetArrayLength());
+        Assert.Equal(2, drivers.GetProperty("tax").GetProperty("zeroReasons").GetArrayLength());
+        Assert.Contains(drivers.EnumerateObject(), d => d.Value.GetProperty("zeroReasons").ToString().Contains("No qualifying signal"));
+    }
 }

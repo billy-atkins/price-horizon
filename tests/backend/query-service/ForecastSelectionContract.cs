@@ -14,6 +14,45 @@ using Xunit;
 
 public sealed class ForecastSelectionContract
 {
+    // @app-spec specs/application/product/answer-engine/drill-down.md § Drill-down: cross-cutting, available at every stage § Test Scenarios
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics
+    [Fact]
+    public async Task AllocationsRequireBothSourcesAndRatesNeverUsePopulationWeights()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "first-publication.json");
+        var grid = JsonSerializer.Deserialize<ForecastGrid>(await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken))!;
+        var result = await SimulationExample.Run(path, units: 1000m);
+        var basis = result.Basis!;
+        result = result with { Price = new(grid.OwnBrandOrigin, null, []), Currency = "USD",
+            Question = new(grid.Unit, grid.Competitor, grid.Brand, "county", new(1, "month"),
+                grid.Evidence.Snapshot, "demo", null, "Strategic") };
+        var row = new LocalMeasureInput(grid.Competitor, grid.Brand, grid.Simulation!.Category, grid.Market,
+            "county", "county residents", basis.WindowStart, basis.WindowEnd, "Hold", "volume",
+            grid.PositionMatch! with { Market = "county" }, new("population", basis.Origin, "v1", .1m, "census"));
+        LocalMeasure Resolve(LocalMeasureInput input) => ForecastSelectionWorkflow.ResolveLocal(result,
+            JsonSerializer.SerializeToElement(grid), JsonSerializer.SerializeToElement(new { localMeasures = new[] { input } }))
+            .Single(r => r.CandidateId == "Hold" && r.Metric == input.Metric);
+        var quantity = Resolve(row);
+        Assert.Equal(100m, quantity.Estimate);
+        Assert.Equal("units", quantity.Unit);
+        Assert.Equal("volume/v1", quantity.ParentSource);
+        Assert.Equal("census", quantity.Evidence!.Value.GetProperty("Allocation").GetProperty("Source").GetString());
+        Assert.Null(Resolve(row with { Allocation = row.Allocation! with { AsOf = basis.Origin.AddDays(1) } }).Estimate);
+        var rate = row with { Metric = "share" };
+        Assert.Null(Resolve(rate).Estimate);
+        Assert.Equal(.2m, Resolve(rate).ParentValue);
+        var metrics = result.Simulation!.Outcomes[0].Metrics;
+        foreach (var key in new[] { "share", "volume" })
+            metrics[key] = metrics[key] with { Value = null, Reason = "No projection." };
+        Assert.Contains("Parent volume unavailable", Resolve(row).Reason);
+        var absent = Resolve(rate);
+        Assert.Null(absent.ParentValue);
+        Assert.Contains("Parent share unavailable", absent.Reason);
+        Assert.Contains("local components", absent.Reason);
+        Assert.Equal(.25m, Resolve(rate with { Allocation = null, Numerator = new(1, "units", "brand"),
+            Denominator = new(4, "units", "category") }).Estimate);
+    }
+
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
     // @app-spec specs/application/technical/stack.md § Technical Stack § Web transport
     [Fact]
@@ -48,6 +87,7 @@ public sealed class ForecastSelectionContract
         Assert.Equal("east-2", captured.Settings!.Version);
     }
 
+    // @app-spec specs/application/product/answer-engine/drill-down.md § Drill-down: cross-cutting, available at every stage § Test Scenarios
     // @app-spec specs/application/product/answer-engine/position.md § Position: where Brand A should sit § Test Scenarios
     // @app-spec specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Test Scenarios
     // @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Audit Log
@@ -66,6 +106,7 @@ public sealed class ForecastSelectionContract
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live forecast inputs
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live input readiness
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Narrative rendering
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
@@ -143,9 +184,20 @@ public sealed class ForecastSelectionContract
             Assert.False(clarification.TryGetProperty("selection", out _));
         }
         var window = ForecastWindow.Resolve(grid.Evidence, new(1, "month"))!;
+        var local = new LocalMeasureInput(grid.Competitor, grid.Brand, grid.Simulation!.Category, grid.Market,
+            "district", "district households", window.Start, window.End, "Hold", "volume",
+            grid.PositionMatch! with { Market = "district" }, new("population", grid.Evidence.Snapshot, "v1", .1m, "census"));
+        grid.Simulation.Registry["volume"] = grid.Simulation.Registry["volume"] with
+            { Lower = 140m, Validated = grid.Evidence.Snapshot.AddDays(1) };
         var input = new PublicationInput([grid], null, grid, new() { ["district"] = grid.Market },
             [new(grid.Competitor, grid.Brand, "district", window.Start, window.End, grid.Evidence.Currency,
-                grid.Evidence.PriceBasis, 80m, 10m, "district sales", "district volume")]);
+                grid.Evidence.PriceBasis, 80m, 10m, "district sales", "district volume")],
+            [local, local with { WindowStart = window.Start.AddDays(1) },
+             local with { Metric = "share", Allocation = null, Numerator = new(2, "units", "brand sales"),
+                 Denominator = new(10, "units", "category sales") },
+             local with { Metric = "margin", Allocation = null, Numerator = new(2, "USD", "profit"),
+                 Denominator = new(0, "units", "sales") },
+             local with { CandidateId = "Match", Match = local.Match with { Status = "flagged" } }]);
         Assert.True(await temporal.ExecuteWorkflowAsync((GridPublicationWorkflow w) => w.RunAsync(input),
             new(Guid.NewGuid().ToString(), PublicationWorkflow.Queue)));
         // @app-spec specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings
@@ -217,6 +269,22 @@ public sealed class ForecastSelectionContract
             Assert.Equal("answer", (await Measure(comparison)).GetProperty("code").GetString());
         var ancestor = await Ask("district", "1 month", "answer");
         await CheckPosition(ancestor, "published-cell", true);
+        JsonElement MeasureFor(string id, string metric) => ancestor.GetProperty("localMeasures").EnumerateArray()
+            .Single(m => m.GetProperty("candidateId").GetString() == id && m.GetProperty("metric").GetString() == metric);
+        var volume = MeasureFor("Hold", "volume");
+        Assert.Equal(volume.GetProperty("parentValue").GetDecimal() * .1m, volume.GetProperty("estimate").GetDecimal());
+        Assert.Equal("census", volume.GetProperty("evidence").GetProperty("Allocation").GetProperty("Source").GetString());
+        Assert.Equal("volume/v1", volume.GetProperty("parentSource").GetString());
+        Assert.Equal(.2m, MeasureFor("Hold", "share").GetProperty("estimate").GetDecimal());
+        Assert.Equal(JsonValueKind.Null, MeasureFor("Hold", "margin").GetProperty("estimate").ValueKind);
+        Assert.Contains("positive denominator", MeasureFor("Hold", "margin").GetProperty("reason").GetString());
+        Assert.Contains("match", MeasureFor("Match", "volume").GetProperty("reason").GetString());
+        Assert.Equal(JsonValueKind.Null, MeasureFor("Match", "volume").GetProperty("estimate").ValueKind);
+        Assert.Contains("allocation weight", MeasureFor("Close the Gap", "volume").GetProperty("reason").GetString());
+        var assessment = ancestor.GetProperty("simulation").GetProperty("confidence");
+        Assert.Equal(JsonValueKind.Null, assessment.GetProperty("score").ValueKind);
+        Assert.Equal(["inverted interval", "validation postdates scoring date"], assessment.GetProperty("inputIssues")
+            .EnumerateArray().Where(i => i.GetProperty("name").GetString() == "volume").Select(i => i.GetProperty("reason").GetString()));
         Assert.Equal(8m, ancestor.GetProperty("localRate").GetDecimal());
         Assert.Equal("district sales", ancestor.GetProperty("localComponents").GetProperty("RevenueSource").GetString());
         Assert.Equal(grid.Market, ancestor.GetProperty("basis").GetProperty("market").GetString());
@@ -264,6 +332,9 @@ public sealed class ForecastSelectionContract
             restore.Parameters.AddWithValue(questionId);
             await restore.ExecuteNonQueryAsync(ct);
         }
+        await using (var changeInputs = db.CreateCommand(
+            "UPDATE forecast_publication SET manifest = manifest - 'localMeasures'"))
+            await changeInputs.ExecuteNonQueryAsync(ct);
         await VerifyReceipt(ancestor);
         await Ask("ungrounded", "1 month", "no-grounded-market");
         await Ask(grid.Market, "18 month", "unresolved-observation-window");

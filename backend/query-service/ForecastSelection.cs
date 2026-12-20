@@ -71,6 +71,12 @@ public sealed record ForecastBasis(Guid PublicationId, string Market, DateOnly O
     DateOnly WindowStart, DateOnly WindowEnd, string Metric);
 public sealed record LiveForecastKey(string Unit, string Competitor, string Brand, ForecastBasis Basis, string Duration,
     string Vintage, ModelPins Models, string ApplicationVersion, string ConfigurationVersion, string PublicationConfigurationVersion);
+// @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics
+public sealed record LocalMeasure(string CandidateId, string Metric, string Market, string ParentMarket,
+    DateOnly Start, DateOnly End, string Unit, decimal? Estimate, string? Reason,
+    decimal? ParentValue, string? ParentSource, JsonElement? Evidence);
+
+// @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics
 public sealed record SelectionResult(string Source, string? Reason = null, ForecastBasis? Basis = null,
     Guid? ForecastId = null, JsonElement? Forecast = null, LiveForecastKey? Key = null,
     PositionCandidate[]? Candidates = null, string? PositionFailure = null,
@@ -78,13 +84,90 @@ public sealed record SelectionResult(string Source, string? Reason = null, Forec
     string? SimulationFailure = null, string? GroupingFailure = null, QuestionPrice? Price = null, ForecastRequest? Question = null,
     PublicationSnapshot? PrivateCapture = null, string? Currency = null, Narration? Narrative = null,
     SelectionResult[]? Regions = null, Dictionary<string,string>? MarketParents = null,
-    JsonElement? LocalComponents = null, decimal? LocalRate = null);
+    JsonElement? LocalComponents = null, decimal? LocalRate = null, LocalMeasure[]? LocalMeasures = null);
 
 // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
 // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source
 [Workflow]
 public sealed class ForecastSelectionWorkflow
 {
+    // @app-spec specs/application/product/answer-engine/drill-down.md § Drill-down: cross-cutting, available at every stage § What a granularity drill-down shows
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics
+    internal static LocalMeasure[] ResolveLocal(SelectionResult selected, JsonElement member, JsonElement manifest)
+    {
+        var basis = selected.Basis!;
+        var market = selected.Question!.Market;
+        var match = member.TryGetProperty("PositionMatch", out var position) ? position.Deserialize<ComparableMatch>() : null;
+        JsonElement[] inputs = manifest.TryGetProperty("localMeasures", out var rows) && rows.ValueKind == JsonValueKind.Array
+            ? rows.EnumerateArray().ToArray() : [];
+        var results = new List<LocalMeasure>();
+        foreach (var outcome in selected.Simulation!.Outcomes)
+        foreach (var metric in new[] { "volume", "margin", "share" })
+        {
+            var parent = outcome.Metrics[metric];
+            var unit = parent.Unit;
+            var additive = metric == "volume" || metric == "margin" && unit == selected.Currency;
+            var source = parent.Value.HasValue && !string.IsNullOrWhiteSpace(parent.Calculation) ? parent.Calculation : null;
+            var value = source == null ? null : parent.Value;
+            var scoped = inputs.Where(p => p.GetProperty("Market").GetString() == market &&
+                p.GetProperty("ParentMarket").GetString() == basis.Market &&
+                p.GetProperty("Brand").GetString() == outcome.Brand && p.GetProperty("Competitor").GetString() == outcome.Competitor &&
+                p.GetProperty("Category").GetString() == outcome.Category && p.GetProperty("CandidateId").GetString() == outcome.CandidateId &&
+                p.GetProperty("Metric").GetString() == metric && p.GetProperty("WindowStart").Deserialize<DateOnly>() == basis.WindowStart &&
+                p.GetProperty("WindowEnd").Deserialize<DateOnly>() == basis.WindowEnd &&
+                !string.IsNullOrWhiteSpace(p.GetProperty("Population").GetString())).ToArray();
+            var reasons = new List<string>();
+            decimal? estimate = null;
+            JsonElement? evidence = null;
+            var local = scoped.Length == 1 ? scoped[0].GetProperty("Match").Deserialize<ComparableMatch>() : null;
+            if (local?.Status != "accepted" || local.Market != market || match?.Status != "accepted" ||
+                match.Market != basis.Market || string.IsNullOrWhiteSpace(local.OwnProductId) ||
+                string.IsNullOrWhiteSpace(local.CompetitorProductId) || local.OwnProductId != match.OwnProductId ||
+                local.CompetitorProductId != match.CompetitorProductId || local.OwnProductId != selected.Price?.Observation?.ProductId)
+                reasons.Add("Local product or geography match is unresolved. Local comparisons and dependent simulations are unavailable.");
+            try
+            {
+                if (additive)
+                {
+                    var allocation = scoped.Length == 1 ? scoped[0].GetProperty("Allocation") : default;
+                    if (allocation.ValueKind == JsonValueKind.Object && allocation.GetProperty("Kind").GetString() is "population" or "retail-footprint" &&
+                        allocation.GetProperty("AsOf").Deserialize<DateOnly>() is var date && date != default && date <= basis.Origin &&
+                        !string.IsNullOrWhiteSpace(allocation.GetProperty("Version").GetString()) &&
+                        !string.IsNullOrWhiteSpace(allocation.GetProperty("Source").GetString()) &&
+                        allocation.GetProperty("Weight").GetDecimal() is var weight && weight is >= 0 and <= 1)
+                    {
+                        evidence = scoped[0];
+                        if (reasons.Count == 0) estimate = value * weight;
+                    }
+                    else reasons.Add("A dated, versioned population or retail-footprint allocation weight is missing or incompatible.");
+                }
+                else
+                {
+                    var n = scoped.Length == 1 ? scoped[0].GetProperty("Numerator") : default;
+                    var d = scoped.Length == 1 ? scoped[0].GetProperty("Denominator") : default;
+                    var perUnit = unit == selected.Currency + "/unit";
+                    var numeratorUnit = metric == "share" ? "units" : selected.Currency;
+                    var denominatorUnit = metric == "share" || perUnit ? "units" : selected.Currency;
+                    if ((perUnit || unit is "fraction" or "percent") && n.ValueKind == JsonValueKind.Object && d.ValueKind == JsonValueKind.Object &&
+                        n.GetProperty("Unit").GetString() == numeratorUnit && d.GetProperty("Unit").GetString() == denominatorUnit &&
+                        !string.IsNullOrWhiteSpace(n.GetProperty("Source").GetString()) && !string.IsNullOrWhiteSpace(d.GetProperty("Source").GetString()) &&
+                        d.GetProperty("Value").GetDecimal() is var denominator && denominator > 0 &&
+                        n.GetProperty("Value").GetDecimal() is var numerator && (metric != "share" || numerator >= 0 && numerator <= denominator))
+                    {
+                        evidence = scoped[0];
+                        if (reasons.Count == 0) estimate = numerator / denominator * (unit == "percent" ? 100 : 1);
+                    }
+                    else reasons.Add("Compatible local components with a positive denominator are unavailable.");
+                }
+            }
+            catch (OverflowException) { reasons.Add("The local estimate exceeds the supported numeric range."); }
+            if (estimate is null && value is null) reasons.Add($"Parent {metric} unavailable. {parent.Reason}");
+            results.Add(new(outcome.CandidateId, metric, market, basis.Market, basis.WindowStart, basis.WindowEnd, unit,
+                estimate, reasons.Count == 0 ? null : string.Join(" ", reasons), value, source, evidence));
+        }
+        return results.ToArray();
+    }
+
     // @app-spec specs/application/product/trust-and-explainability/degraded-answer-behavior.md § Degraded Answer Behavior
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Open Questions
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
@@ -205,6 +288,8 @@ public sealed class ForecastSelectionWorkflow
                 {
                     return selected with { SimulationFailure = "Simulation is unavailable. The positioned options are available." };
                 }
+                if (request.Market != market && Workflow.Patched("local-measures-v1"))
+                    selected = selected with { LocalMeasures = ResolveLocal(selected, member, root) };
                 var limits = request.Settings?.Materiality;
                 try
                 {

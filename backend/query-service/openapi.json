@@ -699,6 +699,23 @@
               },
               "forecast": {
                 "$ref": "#/components/schemas/Forecast"
+              },
+              "simulation": {
+                "properties": {
+                  "confidence": {
+                    "required": [
+                      "inputIssues",
+                      "unavailableReasons",
+                      "scoringDate",
+                      "score",
+                      "issues",
+                      "evidence"
+                    ]
+                  }
+                },
+                "required": [
+                  "confidence"
+                ]
               }
             },
             "required": [
@@ -732,7 +749,8 @@
               "regions",
               "marketParents",
               "localRate",
-              "localComponents"
+              "localComponents",
+              "localMeasures"
             ]
           }
         ]
@@ -907,7 +925,55 @@
                 }
               },
               "confidence": {
-                "type": "object"
+                "type": "object",
+                "properties": {
+                  "scoringDate": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "inputIssues": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "version": {
+                          "type": "string"
+                        },
+                        "reason": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "version",
+                        "reason"
+                      ]
+                    }
+                  },
+                  "unavailableReasons": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "score": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "issues": {
+                    "type": "object"
+                  },
+                  "evidence": {
+                    "type": "object"
+                  }
+                }
               }
             }
           },
@@ -1093,6 +1159,86 @@
               "object",
               "null"
             ]
+          },
+          "localMeasures": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "candidateId": {
+                  "type": "string"
+                },
+                "metric": {
+                  "enum": [
+                    "volume",
+                    "margin",
+                    "share"
+                  ]
+                },
+                "market": {
+                  "type": "string"
+                },
+                "parentMarket": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "string"
+                },
+                "end": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "estimate": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "parentValue": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "parentSource": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "evidence": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "candidateId",
+                "metric",
+                "market",
+                "parentMarket",
+                "start",
+                "end",
+                "unit",
+                "estimate",
+                "reason",
+                "parentValue",
+                "parentSource",
+                "evidence"
+              ]
+            }
           }
         },
         "required": [

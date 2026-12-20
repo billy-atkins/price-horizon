@@ -59,10 +59,26 @@ interface Confidence {
   capped: boolean;
   limitingConfidence: string[];
   limitingFreshness: string[];
-  scoringDate: string;
+  scoringDate: string | null;
+  inputIssues?: { name: string; version: string; reason: string }[];
+  unavailableReasons?: string[];
   issues: Record<string, string>;
 }
 interface SimulationViewData {
+  basis?: { market: string; windowStart: string; windowEnd: string };
+  requestedMarket?: string;
+  localMeasures?:
+    | {
+        candidateId: string;
+        metric: string;
+        market: string;
+        unit: string;
+        estimate: string | null;
+        reason: string | null;
+        parentSource: string | null;
+        evidence: unknown;
+      }[]
+    | null;
   candidates: Candidate[];
   groups?: { memberIds: string[] }[] | null;
   simulation?: { outcomes: Outcome[]; confidence: Confidence } | null;
@@ -136,10 +152,17 @@ function contributingCalls(outcome: Outcome, field: string) {
     sources.has(call.model + "/" + call.declaration.version),
   );
 }
+// @app-spec specs/application/product/answer-engine/drill-down.md § Drill-down: cross-cutting, available at every stage § What a granularity drill-down shows
 // @app-spec specs/application/product/answer-engine/simulate.md § Simulate: what follows for the business
 // @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Simulated Outcome
+// @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended
+// @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics
 export function SimulationView({ json }: { json: string }) {
   const result = React.useMemo(() => readSimulation(json), [json]);
+  const [metric, setMetric] = React.useState("price");
+  const basis = result.basis;
+  const belowGrid =
+    result.requestedMarket && result.requestedMarket !== basis?.market;
   const candidates = new Map(result.candidates.map((c) => [c.candidateId, c]));
   const outcomes = new Map(
     result.simulation?.outcomes.map((o) => [o.candidateId, o]),
@@ -184,6 +207,97 @@ export function SimulationView({ json }: { json: string }) {
   return (
     <section aria-label="Pricing options">
       <h2>Pricing options</h2>
+      {basis && (
+        <p>
+          Options for {basis.market} · {basis.windowStart} to {basis.windowEnd}
+        </p>
+      )}
+      <fieldset>
+        <legend>Inspect a saved measure</legend>
+        {["price", "volume", "margin", "share"].map((key) => (
+          <button
+            type="button"
+            aria-pressed={metric === key}
+            key={key}
+            onClick={() => setMetric(key)}
+          >
+            {key[0].toUpperCase() + key.slice(1)}
+          </button>
+        ))}
+      </fieldset>
+      <section aria-label="Selected measure" aria-live="polite">
+        {metric !== "price" && (
+          <p>
+            No attribution was computed for this measure. The original price
+            explanation remains under Forecast rationale.
+          </p>
+        )}
+        {result.candidates.map((candidate) => {
+          const id = candidate.candidateId;
+          const projection = outcomes.get(id)?.metrics[metric];
+          const local = result.localMeasures?.find(
+            (row) => row.candidateId === id && row.metric === metric,
+          );
+          return (
+            <div key={id}>
+              <strong>
+                {candidate.displayLabel} · {id}
+              </strong>
+              <p>
+                {belowGrid &&
+                  projection?.value != null &&
+                  metric !== "volume" &&
+                  projection.unit !== candidate.currency &&
+                  "Regional reference · "}
+                {basis?.market} ·{" "}
+                {metric === "price"
+                  ? amount(
+                      candidate.effectivePrice,
+                      candidate.currency + "/unit",
+                    )
+                  : projection
+                    ? amount(projection, projection.unit)
+                    : (candidate.effectivePrice.reason ??
+                      result.simulationFailure ??
+                      "Measure unavailable. A new calculation requires a new question.")}{" "}
+                {projection?.value != null && <>· {projection.calculation}</>}
+              </p>
+              {belowGrid &&
+                metric !== "price" &&
+                (local ? (
+                  <>
+                    <p>
+                      {local.market} ·{" "}
+                      {local.estimate != null
+                        ? "Local estimate · " +
+                          local.estimate +
+                          " " +
+                          local.unit
+                        : "Local estimate unavailable. " + local.reason}
+                    </p>
+                    {local.evidence != null && (
+                      <details>
+                        <summary>
+                          Local basis · {id} · {metric}
+                        </summary>
+                        <p>
+                          Regional source ·{" "}
+                          {local.parentSource ?? "Unavailable"}
+                        </p>
+                        <pre>{JSON.stringify(local.evidence, null, 2)}</pre>
+                      </details>
+                    )}
+                  </>
+                ) : (
+                  <p>
+                    Local {metric} unavailable. No local evidence was retained
+                    for this option.
+                  </p>
+                ))}
+            </div>
+          );
+        })}
+      </section>
       {result.simulationFailure && <p>{result.simulationFailure}</p>}
       {result.groupingFailure && <p>{result.groupingFailure}</p>}
       {result.simulation && (
@@ -286,65 +400,76 @@ export function SimulationView({ json }: { json: string }) {
                         ))}
                       </details>
                     ))}
-                    {confidence && (
-                      <details>
-                        <summary>
-                          Simulation confidence ·{" "}
-                          {confidence.score ?? "Unavailable"}
-                        </summary>
-                        <p>Scored on {confidence.scoringDate}</p>
-                        {confidence.score != null && (
-                          <>
-                            <p>
-                              Limiting model confidence ·{" "}
-                              {confidence.limitingConfidence.join(", ")}
+                  </>
+                )}
+                {confidence && (
+                  <details>
+                    <summary>
+                      Simulation confidence ·{" "}
+                      {confidence.score ?? "Unavailable"}
+                    </summary>
+                    <p>
+                      Scoring date · {confidence.scoringDate ?? "Unavailable"}
+                    </p>
+                    {confidence.score != null && (
+                      <>
+                        <p>
+                          Limiting model confidence ·{" "}
+                          {confidence.limitingConfidence.join(", ")}
+                        </p>
+                        <p>
+                          Limiting freshness ·{" "}
+                          {confidence.limitingFreshness.join(", ")}
+                        </p>
+                        <p>
+                          Model confidence {confidence.modelConfidence} · Model
+                          freshness {confidence.modelFreshness}
+                        </p>
+                        <p>
+                          {confidence.capped
+                            ? "Capped by forecast confidence"
+                            : "Forecast confidence ceiling"}{" "}
+                          · {confidence.parentScore}
+                        </p>
+                      </>
+                    )}
+                    {Object.entries(confidence.evidence).map(
+                      ([id, version]) => (
+                        <details key={id}>
+                          <summary>{id} calibration evidence</summary>
+                          <p>
+                            Interval {version.lower ?? "Unknown"} to{" "}
+                            {version.upper ?? "Unknown"} {version.unit}
+                          </p>
+                          <p>
+                            Reference width{" "}
+                            {version.referenceWidth ?? "Unknown"}{" "}
+                            {version.referenceUnit} ·{" "}
+                            {version.calibration ?? "Unknown calibration"}
+                          </p>
+                          <p>Last validated {version.validated ?? "Unknown"}</p>
+                        </details>
+                      ),
+                    )}
+                    {confidence.unavailableReasons?.map((reason) => (
+                      <p key={reason}>{reason}</p>
+                    ))}
+                    {confidence.inputIssues
+                      ? confidence.inputIssues.map(
+                          ({ name, version, reason }) => (
+                            <p key={name + "/" + version + reason}>
+                              {name}/{version} · {reason}
                             </p>
-                            <p>
-                              Limiting freshness ·{" "}
-                              {confidence.limitingFreshness.join(", ")}
-                            </p>
-                            <p>
-                              Model confidence {confidence.modelConfidence} ·
-                              Model freshness {confidence.modelFreshness}
-                            </p>
-                            <p>
-                              {confidence.capped
-                                ? "Capped by forecast confidence"
-                                : "Forecast confidence ceiling"}{" "}
-                              · {confidence.parentScore}
-                            </p>
-                          </>
-                        )}
-                        {Object.entries(confidence.evidence).map(
-                          ([id, version]) => (
-                            <details key={id}>
-                              <summary>{id} calibration evidence</summary>
-                              <p>
-                                Interval {version.lower ?? "Unknown"} to{" "}
-                                {version.upper ?? "Unknown"} {version.unit}
-                              </p>
-                              <p>
-                                Reference width{" "}
-                                {version.referenceWidth ?? "Unknown"}{" "}
-                                {version.referenceUnit} ·{" "}
-                                {version.calibration ?? "Unknown calibration"}
-                              </p>
-                              <p>
-                                Last validated {version.validated ?? "Unknown"}
-                              </p>
-                            </details>
                           ),
-                        )}
-                        {Object.entries(confidence.issues).map(
+                        )
+                      : Object.entries(confidence.issues).map(
                           ([model, issue]) => (
                             <p key={model}>
                               {model} · {issue}
                             </p>
                           ),
                         )}
-                      </details>
-                    )}
-                  </>
+                  </details>
                 )}
               </details>
             );

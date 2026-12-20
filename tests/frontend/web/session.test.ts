@@ -38,11 +38,34 @@ describe("answer delivery", () => {
     inputs: [],
     calculation: "projection",
   };
+  const declaration = {
+    version: "v1",
+    lower: 9,
+    upper: 11,
+    referenceWidth: 4,
+    coverage: 0.9,
+    referenceCoverage: 0.9,
+    unit: "units",
+    referenceUnit: "units",
+    period: "month",
+    referencePeriod: "month",
+    calibration: "validation-v1",
+    validated: "2026-11-01",
+  };
+  const absent = {
+    source: "no contributing signal",
+    weight: 1,
+    signedEffect: 0,
+    contribution: 0,
+    effects: [],
+    zeroReasons: ["No qualifying signal."],
+  };
   const complete = {
     code: "answer",
     regions: [],
     marketParents: {},
     localRate: null,
+    localMeasures: null,
     localComponents: null,
     positionFailure: null,
     simulationFailure: null,
@@ -66,6 +89,7 @@ describe("answer delivery", () => {
       marginTargets: [],
       unavailableReason: null,
       observation: {
+        productId: "own",
         effectivePrice: 11,
         origin: "2026-12-01",
         source: "observations",
@@ -104,8 +128,40 @@ describe("answer delivery", () => {
       direction: "up",
       rationale: {
         lowConfidenceWarning: false,
-        contributions: { cost: 1 },
-        driverEvidence: { cost: { source: "cost series" } },
+        contributions: {
+          elasticity: 0,
+          "input costs": 1,
+          "competitor plans": 0,
+          "discretionary spending": 0,
+          tax: 0,
+        },
+        driverEvidence: {
+          elasticity: {
+            ...absent,
+            source: "model",
+            modelVersion: "v1",
+            originalAmount: 0,
+            zeroReasons: ["The recorded effect was zero."],
+          },
+          "input costs": {
+            source: "cost series",
+            weight: 1,
+            signedEffect: 1,
+            contribution: 1,
+            effects: [
+              {
+                signal: { Reference: "cost", SourceCitation: "cost series" },
+                originalAmount: 1,
+                signedEffect: 1,
+                contribution: 1,
+              },
+            ],
+            zeroReasons: [],
+          },
+          "competitor plans": absent,
+          "discretionary spending": absent,
+          tax: absent,
+        },
         sourceCredibilityReason: "Verified",
         triangulationReason: "Aligned",
       },
@@ -138,17 +194,53 @@ describe("answer delivery", () => {
             share: metric,
             revenue: metric,
           },
-          calls: [],
+          category: "food",
+          calls: [
+            {
+              model: "volume",
+              declaration,
+              inputs: {},
+              outputs: { volume: 10 },
+            },
+          ],
         },
       ],
       confidence: {
         score: 0.5,
-        evidence: {},
+        parentScore: 0.6,
+        modelConfidence: 0.5,
+        modelFreshness: 0.5,
+        capped: false,
+        rubric: {
+          version: "v1",
+          widthLimit: 1,
+          narrowScore: 0.5,
+          wideScore: 0.3,
+          freshDays: 30,
+          freshScore: 0.5,
+          staleScore: 0.2,
+          confidenceWeight: 0.5,
+          freshnessWeight: 0.5,
+        },
+        evidence: { "volume/v1": declaration },
         issues: {},
-        limitingConfidence: [],
-        limitingFreshness: [],
+        inputIssues: [],
+        unavailableReasons: [],
+        scoringDate: "2026-11-01",
+        limitingConfidence: ["volume/v1"],
+        limitingFreshness: ["volume/v1"],
       },
     },
+  };
+  const unscored = {
+    ...complete.simulation.confidence,
+    score: null,
+    modelConfidence: null,
+    modelFreshness: null,
+    evidence: {},
+    limitingConfidence: [],
+    limitingFreshness: [],
+    unavailableReasons: ["no invoked model versions"],
   };
   it.each([false, true])(
     "displays the original response before acknowledging a partial or full answer (%s)",
@@ -185,6 +277,8 @@ describe("answer delivery", () => {
       expect(ack).toHaveBeenCalledTimes(1);
     },
   );
+  // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution
+  // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended
   it("does not acknowledge clarification, interrupted or incomplete content", async () => {
     const display = vi.fn(),
       ack = vi.fn();
@@ -204,6 +298,31 @@ describe("answer delivery", () => {
     for (const invalid of [
       { forecast: { ...complete.forecast, rationale: {} } },
       { simulation: null },
+      ...[undefined, {}, { elasticity: 0 }].map((contributions) => ({
+        forecast: {
+          ...complete.forecast,
+          rationale: { ...complete.forecast.rationale, contributions },
+        },
+      })),
+      ...[
+        "parentScore",
+        "rubric",
+        "modelConfidence",
+        "modelFreshness",
+        "evidence",
+      ].map((key) => ({
+        simulation: {
+          ...complete.simulation,
+          confidence: { ...complete.simulation.confidence, [key]: undefined },
+        },
+      })),
+      {
+        simulation: {
+          ...complete.simulation,
+          outcomes: [{ ...complete.simulation.outcomes[0], calls: [] }],
+          confidence: { ...complete.simulation.confidence, evidence: {} },
+        },
+      },
       ...Object.keys(complete.provenance).map((key) => ({
         provenance: { ...complete.provenance, [key]: undefined },
       })),
@@ -226,6 +345,150 @@ describe("answer delivery", () => {
     }
     expect(display).not.toHaveBeenCalled();
     expect(ack).not.toHaveBeenCalled();
+  });
+  // @app-spec specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Zero contributions
+  // @app-spec specs/application/technical/evaluation-and-monitoring.md § Evaluation and monitoring § Forecast golden questions
+  // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution
+  // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended
+  it("reopens the recorded zero causes and every issue without reconstructing them", async () => {
+    for (const original of [0.0000004, 0, undefined]) {
+      const reason =
+        original === 0
+          ? "The recorded effect was zero."
+          : "A nonzero amount rounded to zero before weighting.";
+      const saved = {
+        ...complete,
+        forecast: {
+          ...complete.forecast,
+          rationale: {
+            ...complete.forecast.rationale,
+            contributions: { elasticity: 0 },
+            driverEvidence: {
+              elasticity: {
+                source: "model",
+                weight: 1,
+                modelVersion: "v1",
+                originalAmount: original,
+                signedEffect: 0,
+                zeroReasons: original === undefined ? undefined : [reason],
+              },
+            },
+          },
+        },
+        simulation: {
+          ...complete.simulation,
+          confidence: {
+            ...complete.simulation.confidence,
+            score: null,
+            issues: { "volume/v1": "legacy reason" },
+            inputIssues:
+              original === undefined
+                ? undefined
+                : [
+                    "inverted interval",
+                    "validation postdates scoring date",
+                  ].map((reason) => ({
+                    name: "volume",
+                    version: "v1",
+                    reason,
+                  })),
+            unavailableReasons: ["model evidence unavailable"],
+          },
+        },
+      };
+      await consumeQuestion(
+        new Response(JSON.stringify(saved).replace("4e-7", "0.0000004")),
+        (view) => {
+          const html = renderToStaticMarkup(AnswerPanel({ view }));
+          if (original === undefined) {
+            expect(html).toContain("Zero contribution reason unavailable");
+            expect(html).toContain("legacy reason");
+          } else {
+            expect(html).toContain(reason);
+            expect(html).toContain(
+              original === 0
+                ? "Original amount 0"
+                : "Original amount 0.0000004",
+            );
+            expect(html).toContain("volume/v1 · inverted interval");
+            expect(html).toContain(
+              "volume/v1 · validation postdates scoring date",
+            );
+          }
+        },
+      );
+    }
+  });
+  // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended
+  it("shows all assessment reasons even without any priced outcomes", async () => {
+    const reasons = [
+      "no invoked model versions",
+      "missing scoring date",
+      "missing parent confidence",
+    ];
+    const saved = {
+      ...complete,
+      candidates: [
+        {
+          ...complete.candidates[0],
+          effectivePrice: { value: null, reason: "No price" },
+        },
+      ],
+      simulation: {
+        outcomes: [],
+        confidence: {
+          ...unscored,
+          parentScore: null,
+          scoringDate: null,
+          unavailableReasons: reasons,
+        },
+      },
+    };
+    const display = (view: AnswerView) => {
+      const html = renderToStaticMarkup(AnswerPanel({ view }));
+      for (const reason of reasons) expect(html).toContain(reason);
+    };
+    const ack = vi.fn();
+    await consumeQuestion(Response.json(saved), display, ack);
+    expect(ack).toHaveBeenCalledOnce();
+    await consumeQuestion(Response.json(saved), display);
+  });
+
+  // @app-spec specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Zero contributions
+  // @app-spec specs/application/technical/evaluation-and-monitoring.md § Evaluation and monitoring § Forecast golden questions
+  // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution
+  // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended
+  it("requires retained evidence for zero contributions and invoked versions before confirmation", async () => {
+    const ack = vi.fn(),
+      display = vi.fn();
+    const zero = {
+      ...complete.forecast,
+      rationale: {
+        ...complete.forecast.rationale,
+        driverEvidence: {
+          ...complete.forecast.rationale.driverEvidence,
+          elasticity: {},
+        },
+      },
+    };
+    const outcome = {
+      ...complete.simulation.outcomes[0],
+      calls: [{ model: "volume", declaration: { version: "v1" } }],
+    };
+    for (const partial of [
+      { ...complete, forecast: zero },
+      {
+        ...complete,
+        simulation: { ...complete.simulation, outcomes: [outcome] },
+      },
+    ]) {
+      await expect(
+        consumeQuestion(Response.json(partial), display, ack),
+      ).rejects.toThrow("incomplete");
+      await consumeQuestion(Response.json(partial), display);
+    }
+    expect(ack).not.toHaveBeenCalled();
+    expect(display).toHaveBeenCalledTimes(2);
   });
   it("recovers the original warning and labels missing retained evidence", async () => {
     for (const threshold of [0.6, undefined]) {
@@ -300,6 +563,19 @@ describe("answer delivery", () => {
       ...complete,
       requestedMarket: "district",
       localRate: 8,
+      localMeasures: ["volume", "margin", "share"].map((metric) => ({
+        candidateId: "a",
+        metric,
+        market: "district",
+        parentMarket: "east",
+        start: complete.basis.windowStart,
+        end: complete.basis.windowEnd,
+        unit: "units",
+        parentValue: 10,
+        parentSource: "projection",
+        estimate: null,
+        reason: "Missing local inputs",
+      })),
       localComponents: {
         Market: "district",
         Brand: complete.brand,
@@ -337,6 +613,56 @@ describe("answer delivery", () => {
     }
     expect(display).not.toHaveBeenCalled();
     expect(ack).not.toHaveBeenCalled();
+    const volume = local.localMeasures[0];
+    const Match = {
+      OwnProductId: "own",
+      CompetitorProductId: "other",
+      Market: "district",
+      Status: "accepted",
+    };
+    const Allocation = {
+      Kind: "population",
+      Version: "v1",
+      Weight: 0.1,
+      AsOf: complete.basis.origin,
+      Source: "census",
+    };
+    const basis = {
+      Market: "district",
+      ParentMarket: "east",
+      Category: "food",
+      Population: "residents",
+      CandidateId: "a",
+      Metric: "volume",
+      Brand: complete.brand,
+      Competitor: complete.competitor,
+      WindowStart: volume.start,
+      WindowEnd: volume.end,
+      Match,
+      Allocation,
+    };
+    const estimated = (evidence: unknown) =>
+      Response.json({
+        ...local,
+        localMeasures: [
+          { ...volume, estimate: 1, reason: null, evidence },
+          ...local.localMeasures.slice(1),
+        ],
+      });
+    for (const evidence of [
+      { ...basis, Match: { ...Match, OwnProductId: undefined } },
+      { ...basis, Match: { ...Match, CompetitorProductId: " " } },
+      { ...basis, Allocation: { ...Allocation, Source: " " } },
+      { ...basis, Allocation: { ...Allocation, Version: " " } },
+    ]) {
+      await expect(
+        consumeQuestion(estimated(evidence), display, ack),
+      ).rejects.toThrow("incomplete");
+    }
+    expect(ack).not.toHaveBeenCalled();
+    const confirmEstimate = vi.fn();
+    await consumeQuestion(estimated(basis), display, confirmEstimate);
+    expect(confirmEstimate).toHaveBeenCalledOnce();
     await consumeQuestion(Response.json(local), display, ack);
     expect(ack).toHaveBeenCalledOnce();
     await consumeQuestion(Response.json(local), (v) => {
@@ -380,7 +706,7 @@ describe("answer delivery", () => {
           relativePriceIndex: unavailable,
         },
       ],
-      simulation: { ...complete.simulation, outcomes: [] },
+      simulation: { confidence: unscored, outcomes: [] },
     };
     const ack = vi.fn();
     await consumeQuestion(

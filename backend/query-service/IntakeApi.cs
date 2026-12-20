@@ -227,6 +227,8 @@ internal static class IntakeApi
     // @app-spec specs/application/product/trust-and-explainability/degraded-answer-behavior.md § Degraded Answer Behavior
     // @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Delivered Answer
     // @app-spec specs/application/technical/model-registry.md § Model registry
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Narrative rendering
     private static string Represent(SelectionResult result, Guid delivery, Guid questionId, Guid forecastId,
         string question, string? interpreterModel, bool predictionInvoked)
@@ -287,7 +289,7 @@ internal static class IntakeApi
             source = result.Source == "private-live" ? "new-live" : result.Source,
             regions = (result.Regions ?? []).Select(r => new { r.Question!.Market, source = r.Source == "private-live" ? "new-live" : r.Source, r.ForecastId, r.Basis, r.Currency,
                 r.Reason, forecast = r.Forecast?.Deserialize<ForecastResult>() }),
-            result.MarketParents, result.LocalRate, result.LocalComponents,
+            result.MarketParents, result.LocalRate, result.LocalComponents, result.LocalMeasures,
             forecast, candidates, groups, simulation, result.PositionFailure, result.SimulationFailure, result.GroupingFailure,
             groupingStatus = simulation is null ? "not_attempted" : result.GroupingFailure is null ? "succeeded" : "retries_exhausted",
             renderedNarrative = text, narrativeEvidence = claims, fallback,
