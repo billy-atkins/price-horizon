@@ -72,6 +72,17 @@ public sealed class ForecastSelectionContract
         var input = new PublicationInput([grid], null, grid, new() { ["district"] = grid.Market });
         Assert.True(await temporal.ExecuteWorkflowAsync((GridPublicationWorkflow w) => w.RunAsync(input),
             new(Guid.NewGuid().ToString(), PublicationWorkflow.Queue)));
+        // @app-spec specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings
+        // @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Positioning Candidate
+        // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
+        // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source
+        // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended
+        // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Option Consolidation
+        // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Positioning engine
+        // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Positioning engine § Archetype seeds
+        // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Positioning engine § Archetypes
+        // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Price gap and relative price index, defined
+        // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Simulation engine
         async Task CheckPosition(JsonElement response, string source, bool strategic)
         {
             Assert.False(response.GetProperty("selection").TryGetProperty("candidates", out _));

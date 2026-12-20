@@ -10,7 +10,10 @@ CREATE TABLE query_intake.glossary (
     business_unit_id integer PRIMARY KEY REFERENCES control_plane.business_unit(id),
     entities text[] NOT NULL
 );
--- @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log
+-- @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry
+-- @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Audit attribution
+-- @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Audit scope
+-- @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Question outcomes and deliveries
 CREATE TABLE query_intake.question_audit (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     resource_id uuid NOT NULL UNIQUE DEFAULT gen_random_uuid(),
