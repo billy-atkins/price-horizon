@@ -9521,3 +9521,859 @@
 
       Nothing the research found is left out.
       ```
+
+  - **Fixture:** draft-decision-roles \
+    **Holds:** presence and uniqueness declarations for a ferry register \
+    **Snippet:**
+
+      ```markdown
+      ## Fields
+
+      **Reference Key:** Role \
+      **Required:** True, False
+
+      | Role | True | False |
+      |---|---|---|
+      | Field.Required | true | false |
+      | Record.Unique | true | false |
+      ```
+
+  - **Fixture:** draft-inherited-obligations \
+    **Holds:** a vessel identifier inherited by a ferry, a conditional berth and a sailing list \
+    **Snippet:**
+
+      ```markdown
+      ## Vessel
+
+      Each vessel has a register identifier.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Plural Name:** Vessels \
+      **Modifier:** Abstract \
+      **Reference Key:** Identifier
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Identifier | true | true | | text | the vessel identifier |
+
+      ## Ferry
+
+      A moored ferry has an assigned berth.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Extends:** `§ Vessel` \
+      **Plural Name:** Ferries
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Berth | false | where moored | | text | the mooring |
+
+      ## Ferries
+
+      **Records:**
+        - **Identifier:** Sloop
+
+        - **Identifier:** Swift
+
+      ## Departures
+
+      **Reference Key:** Island \
+      **Required:** Time
+
+      | Island | Time |
+      |---|---|
+      | Skye | noon |
+      ```
+
+  - **Fixture:** draft-displaced-requirement \
+    **Holds:** a field declared with the earlier required marker and an empty default \
+    **Snippet:**
+
+      ```markdown
+      ## Pier
+
+      Each pier has a measured depth.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Plural Name:** Piers \
+      **Reference Key:** Name
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Name | true | true | | text | the pier |
+      | Depth | false | yes | | text | the measured depth |
+      ```
+
+  - **Fixture:** draft-local-headings \
+    **Holds:** a quay outside two examples, a local quay and a second example referring to a quay it lacks \
+    **Snippet:**
+
+      ````markdown
+      ## Quay
+
+      See `§ Quay`.
+
+      ### Example of a ferry register
+
+      #### Example Introductions
+
+      **Records:**
+        - **Name:** ferry-register \
+          **Purpose:** Example to follow \
+          **Expected Behavior:** A route identifies its quay.
+
+      #### Worked Example
+
+      ```markdown
+      ## Route
+
+      See `§ Quay [Name: West]` and `specs/methodology/modeling-constructs.md § Fields`.
+
+      ## Quay
+
+      **Reference Key:** Name
+
+      | Name | Depth |
+      |---|---|
+      | West | 12 |
+      ```
+
+      ### Example of an incomplete register
+
+      #### Example Introductions
+
+      **Records:**
+        - **Name:** missing-quay \
+          **Purpose:** Issue to recognize \
+          **Expected Behavior:** A route identifies its quay. \
+          **Warning Sign:** The register has no quay. \
+          **Consequence:** The skipper cannot find the berth.
+
+      #### Worked Example
+
+      ```markdown
+      ## Route
+
+      See `§ Quay`.
+      ```
+      ````
+
+  - **Fixture:** draft-prior-roles \
+    **Holds:** a register before the presence change, with the Record Form heading \
+    **Snippet:**
+
+      ```markdown
+      ## Constructs
+
+      ### Record Form
+
+      ## Fields
+
+      **Reference Key:** Role \
+      **Required:** True, False
+
+      | Role | True | False |
+      |---|---|---|
+      | Field.Required | yes | no |
+      | Record.Unique | true | false |
+      ```
+
+  - **Fixture:** draft-presence-row \
+    **Holds:** the replacement keyed presence declaration \
+    **Snippet:**
+
+      ```markdown
+      | Field.Required | true | false |
+      ```
+
+  - **Fixture:** draft-whole-roles \
+    **Holds:** a replacement Fields section explaining both roles \
+    **Snippet:**
+
+      ```markdown
+      ## Fields
+
+      Presence and uniqueness use the same answers.
+
+      **Reference Key:** Role \
+      **Required:** True, False
+
+      | Role | True | False |
+      |---|---|---|
+      | Field.Required | true | false |
+      | Record.Unique | true | false |
+      ```
+
+  - **Fixture:** draft-current-register \
+    **Holds:** a register using the installed presence and uniqueness markers \
+    **Snippet:**
+
+      ```markdown
+      ## Vessel
+
+      Each vessel has a register identifier.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Plural Name:** Vessels \
+      **Modifier:** Abstract \
+      **Reference Key:** Identifier
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Identifier | yes | yes | | text | the vessel identifier |
+
+      ## Ferry
+
+      A moored ferry has an assigned berth.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Extends:** `§ Vessel` \
+      **Plural Name:** Ferries
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Berth | no | where moored | | text | the mooring |
+
+      ## Ferries
+
+      **Records:**
+        - **Identifier:** Sloop
+
+        - **Identifier:** Swift
+
+      ## Departures
+
+      **Reference Key:** Island \
+      **Required:** Time
+
+      | Island | Time |
+      |---|---|
+      | Skye | noon |
+      ```
+
+  - **Fixture:** draft-invalid-presence \
+    **Holds:** a berth with a misspelled presence marker \
+    **Snippet:**
+
+      ```markdown
+      ## Vessel
+
+      Each vessel has a register identifier.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Plural Name:** Vessels \
+      **Modifier:** Abstract \
+      **Reference Key:** Identifier
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Identifier | true | true | | text | the vessel identifier |
+
+      ## Ferry
+
+      A moored ferry has an assigned berth.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Extends:** `§ Vessel` \
+      **Plural Name:** Ferries
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Berth | false | treu | | text | the mooring |
+
+      ## Ferries
+
+      **Records:**
+        - **Identifier:** Sloop
+
+        - **Identifier:** Swift
+
+      ## Departures
+
+      **Reference Key:** Island \
+      **Required:** Time
+
+      | Island | Time |
+      |---|---|
+      | Skye | noon |
+      ```
+
+  - **Fixture:** draft-old-presence \
+    **Holds:** a berth with the former presence marker \
+    **Snippet:**
+
+      ```markdown
+      ## Vessel
+
+      Each vessel has a register identifier.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Plural Name:** Vessels \
+      **Modifier:** Abstract \
+      **Reference Key:** Identifier
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Identifier | true | true | | text | the vessel identifier |
+
+      ## Ferry
+
+      A moored ferry has an assigned berth.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Extends:** `§ Vessel` \
+      **Plural Name:** Ferries
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Berth | false | yes | | text | the mooring |
+
+      ## Ferries
+
+      **Records:**
+        - **Identifier:** Sloop
+
+        - **Identifier:** Swift
+
+      ## Departures
+
+      **Reference Key:** Island \
+      **Required:** Time
+
+      | Island | Time |
+      |---|---|
+      | Skye | noon |
+      ```
+
+  - **Fixture:** draft-duplicate-ferry \
+    **Holds:** two ferries sharing an identifier \
+    **Snippet:**
+
+      ```markdown
+      ## Vessel
+
+      Each vessel has a register identifier.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Plural Name:** Vessels \
+      **Modifier:** Abstract \
+      **Reference Key:** Identifier
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Identifier | true | true | | text | the vessel identifier |
+
+      ## Ferry
+
+      A moored ferry has an assigned berth.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Extends:** `§ Vessel` \
+      **Plural Name:** Ferries
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Berth | false | where moored | | text | the mooring |
+
+      ## Ferries
+
+      **Records:**
+        - **Identifier:** Sloop
+
+        - **Identifier:** Sloop
+
+      ## Departures
+
+      **Reference Key:** Island \
+      **Required:** Time
+
+      | Island | Time |
+      |---|---|
+      | Skye | noon |
+      ```
+
+  - **Fixture:** draft-missing-identifier \
+    **Holds:** a ferry without the inherited identifier \
+    **Snippet:**
+
+      ```markdown
+      ## Vessel
+
+      Each vessel has a register identifier.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Plural Name:** Vessels \
+      **Modifier:** Abstract \
+      **Reference Key:** Identifier
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Identifier | true | true | | text | the vessel identifier |
+
+      ## Ferry
+
+      A moored ferry has an assigned berth.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Extends:** `§ Vessel` \
+      **Plural Name:** Ferries
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Berth | false | where moored | | text | the mooring |
+
+      ## Ferries
+
+      **Records:**
+        - **Identifier:** Sloop
+
+        - **Berth:** West
+
+      ## Departures
+
+      **Reference Key:** Island \
+      **Required:** Time
+
+      | Island | Time |
+      |---|---|
+      | Skye | noon |
+      ```
+
+  - **Fixture:** draft-bare-domain \
+    **Holds:** an unrelated berth with a bare pair in Values \
+    **Snippet:**
+
+      ```markdown
+      ## Vessel
+
+      Each vessel has a register identifier.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Plural Name:** Vessels \
+      **Modifier:** Abstract \
+      **Reference Key:** Identifier
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Identifier | true | true | | text | the vessel identifier |
+
+      ## Ferry
+
+      A moored ferry has an assigned berth.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Extends:** `§ Vessel` \
+      **Plural Name:** Ferries
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Berth | false | where moored | | true, false | the mooring |
+
+      ## Ferries
+
+      **Records:**
+        - **Identifier:** Sloop
+
+        - **Identifier:** Swift
+
+      ## Departures
+
+      **Reference Key:** Island \
+      **Required:** Time
+
+      | Island | Time |
+      |---|---|
+      | Skye | noon |
+      ```
+
+  - **Fixture:** draft-unknown-role \
+    **Holds:** an unknown role \
+    **Snippet:**
+
+      ```markdown
+      ## Fields
+
+      **Reference Key:** Role \
+      **Required:** True, False
+
+      | Role | True | False |
+      |---|---|---|
+      | Other | true | false |
+      ```
+
+  - **Fixture:** draft-duplicate-role \
+    **Holds:** two rows for one role \
+    **Snippet:**
+
+      ```markdown
+      ## Fields
+
+      **Reference Key:** Role \
+      **Required:** True, False
+
+      | Role | True | False |
+      |---|---|---|
+      | Record.Unique | true | false |
+      | Record.Unique | true | false |
+      ```
+
+  - **Fixture:** draft-extra-cell \
+    **Holds:** a role declaration with a fourth cell \
+    **Snippet:**
+
+      ```markdown
+      ## Fields
+
+      **Reference Key:** Role \
+      **Required:** True, False
+
+      | Role | True | False |
+      |---|---|---|
+      | Field.Required | true | false | extra |
+      ```
+
+  - **Fixture:** draft-missing-required-list \
+    **Holds:** a declaration table missing its Required list \
+    **Snippet:**
+
+      ```markdown
+      ## Fields
+
+      **Reference Key:** Role
+
+      | Role | True | False |
+      |---|---|---|
+      | Field.Required | true | false |
+      ```
+
+  - **Fixture:** draft-unbound-protocol \
+    **Holds:** a changed protocol domain with no declaration \
+    **Snippet:**
+
+      ```markdown
+      ## Constructs
+
+      ### State Machine
+
+      | Field | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|
+      | Protocol | no | false | "true", "false" | whether the machine is a protocol |
+      ```
+
+  - **Fixture:** draft-bound-protocol \
+    **Holds:** a protocol with a matching quoted domain and role \
+    **Snippet:**
+
+      ```markdown
+      ## Fields
+
+      **Reference Key:** Role \
+      **Required:** True, False
+
+      | Role | True | False |
+      |---|---|---|
+      | Field.Required | true | false |
+      | State Machine.Protocol | true | false |
+
+      ## Constructs
+
+      ### State Machine
+
+      | Field | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|
+      | Protocol | false | false | "true", "false" | whether the machine is a protocol |
+      ```
+
+  - **Fixture:** draft-unquoted-protocol \
+    **Holds:** a protocol with a bare domain \
+    **Snippet:**
+
+      ```markdown
+      ## Fields
+
+      **Reference Key:** Role \
+      **Required:** True, False
+
+      | Role | True | False |
+      |---|---|---|
+      | Field.Required | true | false |
+      | State Machine.Protocol | true | false |
+
+      ## Constructs
+
+      ### State Machine
+
+      | Field | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|
+      | Protocol | false | false | true, false | whether the machine is a protocol |
+      ```
+
+  - **Fixture:** draft-unknown-quay \
+    **Holds:** a missing local key \
+    **Snippet:**
+
+      ````markdown
+      ## Quay
+
+      See `§ Quay`.
+
+      ### Example of a ferry register
+
+      #### Example Introductions
+
+      **Records:**
+        - **Name:** ferry-register \
+          **Purpose:** Example to follow \
+          **Expected Behavior:** A route identifies its quay.
+
+      #### Worked Example
+
+      ```markdown
+      ## Route
+
+      See `§ Quay [Name: East]` and `specs/methodology/modeling-constructs.md § Fields`.
+
+      ## Quay
+
+      **Reference Key:** Name
+
+      | Name | Depth |
+      |---|---|
+      | West | 12 |
+      ```
+
+      ### Example of an incomplete register
+
+      #### Example Introductions
+
+      **Records:**
+        - **Name:** missing-quay \
+          **Purpose:** Issue to recognize \
+          **Expected Behavior:** A route identifies its quay. \
+          **Warning Sign:** The register has no quay. \
+          **Consequence:** The skipper cannot find the berth.
+
+      #### Worked Example
+
+      ```markdown
+      ## Route
+
+      See `§ Quay`.
+      ```
+      ````
+
+  - **Fixture:** draft-external-route \
+    **Holds:** a named file lacking the cited Route \
+    **Snippet:**
+
+      ````markdown
+      ## Quay
+
+      See `§ Quay`.
+
+      ### Example of a ferry register
+
+      #### Example Introductions
+
+      **Records:**
+        - **Name:** ferry-register \
+          **Purpose:** Example to follow \
+          **Expected Behavior:** A route identifies its quay.
+
+      #### Worked Example
+
+      ```markdown
+      ## Route
+
+      See `§ Quay [Name: West]` and `specs/methodology/modeling-constructs.md § Route`.
+
+      ## Quay
+
+      **Reference Key:** Name
+
+      | Name | Depth |
+      |---|---|
+      | West | 12 |
+      ```
+
+      ### Example of an incomplete register
+
+      #### Example Introductions
+
+      **Records:**
+        - **Name:** missing-quay \
+          **Purpose:** Issue to recognize \
+          **Expected Behavior:** A route identifies its quay. \
+          **Warning Sign:** The register has no quay. \
+          **Consequence:** The skipper cannot find the berth.
+
+      #### Worked Example
+
+      ```markdown
+      ## Route
+
+      See `§ Quay`.
+      ```
+      ````
+
+  - **Fixture:** draft-outside-route \
+    **Holds:** an enclosing file citing a heading private to the example \
+    **Snippet:**
+
+      ````markdown
+      ## Quay
+
+      See `§ Route`.
+
+      ### Example of a ferry register
+
+      #### Example Introductions
+
+      **Records:**
+        - **Name:** ferry-register \
+          **Purpose:** Example to follow \
+          **Expected Behavior:** A route identifies its quay.
+
+      #### Worked Example
+
+      ```markdown
+      ## Route
+
+      See `§ Quay [Name: West]` and `specs/methodology/modeling-constructs.md § Fields`.
+
+      ## Quay
+
+      **Reference Key:** Name
+
+      | Name | Depth |
+      |---|---|
+      | West | 12 |
+      ```
+
+      ### Example of an incomplete register
+
+      #### Example Introductions
+
+      **Records:**
+        - **Name:** missing-quay \
+          **Purpose:** Issue to recognize \
+          **Expected Behavior:** A route identifies its quay. \
+          **Warning Sign:** The register has no quay. \
+          **Consequence:** The skipper cannot find the berth.
+
+      #### Worked Example
+
+      ```markdown
+      ## Route
+
+      See `§ Quay`.
+      ```
+      ````
+
+  - **Fixture:** draft-renamed-ledger \
+    **Holds:** a specimen under a different sibling title \
+    **Snippet:**
+
+      ````markdown
+      ## Quay
+
+      See `§ Quay`.
+
+      ### Example of a ferry register
+
+      #### Example Introductions
+
+      **Records:**
+        - **Name:** ferry-register \
+          **Purpose:** Example to follow \
+          **Expected Behavior:** A route identifies its quay.
+
+      #### Ferry ledger
+
+      ```markdown
+      ## Route
+
+      See `§ Quay [Name: West]` and `specs/methodology/modeling-constructs.md § Fields`.
+
+      ## Quay
+
+      **Reference Key:** Name
+
+      | Name | Depth |
+      |---|---|
+      | West | 12 |
+      ```
+
+      ### Example of an incomplete register
+
+      #### Example Introductions
+
+      **Records:**
+        - **Name:** missing-quay \
+          **Purpose:** Issue to recognize \
+          **Expected Behavior:** A route identifies its quay. \
+          **Warning Sign:** The register has no quay. \
+          **Consequence:** The skipper cannot find the berth.
+
+      #### Ferry ledger
+
+      ```markdown
+      ## Route
+
+      See `§ Quay`.
+      ```
+      ````
+
+  - **Fixture:** draft-empty-ledger \
+    **Holds:** a specimen with no heading to supply a local target \
+    **Snippet:**
+
+      ````markdown
+      ## Quay
+
+      See `§ Quay`.
+
+      ### Example of a ferry register
+
+      #### Example Introductions
+
+      **Records:**
+        - **Name:** ferry-register \
+          **Purpose:** Example to follow \
+          **Expected Behavior:** A route identifies its quay.
+
+      #### Worked Example
+
+      ```markdown
+
+
+      See `§ Quay [Name: West]` and `specs/methodology/modeling-constructs.md § Fields`.
+
+      ## Quay
+
+      **Reference Key:** Name
+
+      | Name | Depth |
+      |---|---|
+      | West | 12 |
+      ```
+
+      ### Example of an incomplete register
+
+      #### Example Introductions
+
+      **Records:**
+        - **Name:** missing-quay \
+          **Purpose:** Issue to recognize \
+          **Expected Behavior:** A route identifies its quay. \
+          **Warning Sign:** The register has no quay. \
+          **Consequence:** The skipper cannot find the berth.
+
+      #### Worked Example
+
+      ```markdown
+
+
+      See `§ Quay`.
+      ```
+      ````

@@ -340,8 +340,8 @@ def derive(spec, holds=None):
     (the type's Plural Name, whether the field holds a list) or None."""
     spec["fields"] = [f for f, _, _, _, _ in spec["table"]]
     spec["identifying"] = list(spec["key"])
-    spec["unique"] = [f for f, unique, _, _, _ in spec["table"] if unique == "yes"]
-    spec["required"] = [f for f, _, req, _, _ in spec["table"] if req == "yes"]
+    spec["unique"] = [f for f, unique, _, _, _ in spec["table"] if unique == constructs.answers("Record.Unique")[0]]
+    spec["required"] = [f for f, _, req, _, _ in spec["table"] if req == constructs.answers("Field.Required")[0]]
     spec["defaults"] = {f: d for f, _, _, d, _ in spec["table"] if d}
     # a field's values, where its Values cell lists them
     spec["values"] = {f: constructs.quoted_values(v) for f, _, _, _, v in spec["table"]
@@ -356,7 +356,7 @@ def derive(spec, holds=None):
     spec["cited"] = {f: v for f, _, _, _, v in spec["table"] if constructs.CITED_SET.fullmatch(v) and f not in spec["holds"]}
     # its section fields, each row's Field, Required, Default Value and Values
     sec = spec.get("section_table", ())
-    spec["section_required"] = [f for f, req, _, _ in sec if req == "yes"]
+    spec["section_required"] = [f for f, req, _, _ in sec if req == constructs.answers("Field.Required")[0]]
     spec["section_defaults"] = {f: d for f, _, d, _ in sec if d}
     spec["section_values"] = {f: constructs.quoted_values(v) for f, _, _, v in sec if constructs.quoted_values(v) is not None}
     return spec
@@ -471,7 +471,7 @@ def _resolve_types(raw, out, report=True):
         spec["key"] = next((own[t][2] for t in reversed(types) if own[t][2]), [])
         required = {row[0]: row[2] for row in spec["table"]}
         for k in spec["key"] if len(types) > 1 else []:
-            if required.get(k) != "yes" and report:
+            if required.get(k) != constructs.answers("Field.Required")[0] and report:
                 out.append((RECORD_FORM, *spec["declared"], f"a Reference Key naming a field the type does not give or does not require: {k}"))
         spec["section_table"] = tuple(row for t in types for row in own[t][1])
         spec["section_fields"] = [row[0] for row in spec["section_table"]]

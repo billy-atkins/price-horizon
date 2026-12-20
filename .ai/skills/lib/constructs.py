@@ -154,6 +154,20 @@ SPECIFIED_BY = {
 }
 
 
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+INSTALLED = {
+    "Field.Required": ("yes", "no"), "Record.Unique": ("yes", "no"),
+    "State.Initial": ("Yes", "No"), "State.Terminal": ("Yes", "No"),
+    "State Machine.Protocol": ("Yes", "No"), "Fact.May Be Absent": ("Yes", "No"),
+    "Task.Tolerated": ("Yes", "No"),
+}
+_conventions = {}
+
+
+def answers(role):
+    return _conventions.get(role, INSTALLED[role])
+
+
 def _derive():
     """Each constant worked out from FIELD_TABLES and SPECIFIED_BY, set as the module's own: run once as the module
     loads, and again by drafted_copy as a design's Drafts leave the copy and as it is restored."""
@@ -177,7 +191,7 @@ def _derive():
     ROOT_FIELDS = tuple(f for f, _, _, _ in FIELD_TABLES["Constructs § Construct"])
     OWN_FIELDS = {c: tuple(f for i in DEFINITIONS[c][2] for f, who in SPECIFIED.get(i, {}).items() if who == "Instance" and f != "Construct")
                   + tuple(f for f, fc, _, _ in FIELD_TABLE if fc == c and f not in ROOT_FIELDS) + ROOT_FIELDS for c in NAMES}
-    REQUIRED = {c: tuple(f for f, fc, req, _ in FIELD_TABLE if fc == c and req == "yes") for c in NAMES}
+    REQUIRED = {c: tuple(f for f, fc, req, _ in FIELD_TABLE if fc == c and req == answers("Field.Required")[0]) for c in NAMES}
     # each field with the section defining it, and with its Values cell
     FIELD_RULE = {f: "modeling-constructs.md § " + title.split(" #")[0] for title, rows in FIELD_TABLES.items() for f, _, _, _ in rows}
     FIELD_VALUES = {f: v for rows in FIELD_TABLES.values() for f, _, _, v in rows}
@@ -992,9 +1006,9 @@ def _record_type(r, line, fields, tables, found):
             if not cell["Field"] or cell["Field"] in seen:
                 found.append((rule, r, ln, f"a field unnamed, or named twice: {cell['Field']}"))
             seen.add(cell["Field"])
-            if "Unique" in cell and cell["Unique"] not in ("yes", "no"):
-                found.append((rule, r, ln, f"a Unique cell neither yes nor no: {cell['Field']}"))
-            if not cell["Required"] or (cell["Default Value"] == "") != (cell["Required"] != "no"):
+            if "Unique" in cell and cell["Unique"] not in answers("Record.Unique"):
+                found.append((rule, r, ln, f"a Unique cell neither {' nor '.join(answers('Record.Unique'))}: {cell['Field']}"))
+            if not cell["Required"] or (cell["Default Value"] == "") != (cell["Required"] != answers("Field.Required")[1]):
                 found.append((rule, r, ln, f"a Default Value given where its field is required, or left empty where it is not: {cell['Field']}"))
             if not values_form(cell["Values"]):
                 found.append((CONSTRUCT, r, ln, f"a Values cell in none of its forms: {cell['Values']}"))
@@ -1007,12 +1021,12 @@ def _record_type(r, line, fields, tables, found):
     unique = {row[0]: row[1] for row in rec}
     if key and extends(fields):
         found.append((rule, r, line, "a Reference Key on a type extending another, which takes its base's"))
-    if len(key) == 1 and unique.get(key[0]) == "no":
+    if len(key) == 1 and unique.get(key[0]) == answers("Record.Unique")[1]:
         found.append((rule, r, line, f"a one-field Reference Key whose field is not marked Unique: {key[0]}"))
     if not key and not extends(fields):
         found.append((rule, r, line, "a record type with no Reference Key"))
     for k in key:
-        if k in own and own[k] != "yes" or k not in own and not extends(fields):
+        if k in own and own[k] != answers("Field.Required")[0] or k not in own and not extends(fields):
             found.append((rule, r, line, f"a Reference Key naming a field the type does not give or does not require: {k}"))
 
 
@@ -1085,7 +1099,7 @@ def _machine(r, line, name, fields, tables, found, facts=None):
             if all(i < len(row) and row[i] == NONE_CELL for _, row in transitions["rows"]):
                 found.append((rule, r, transitions["line"], f"a{'n' if col == 'Effect' else ''} {col} column every cell of which is none"))
     # a protocol machine runs no effect and takes no transition with no trigger
-    if dict((k, v) for _, k, v in fields).get("Protocol") == "Yes":
+    if dict((k, v) for _, k, v in fields).get("Protocol") == answers("State Machine.Protocol")[0]:
         if "Effect" in transitions["header"]:
             found.append((rule, r, transitions["line"], "a protocol machine with an Effect column"))
         at = 1 if transitions["header"][:1] == ["Name"] else 0
@@ -1096,12 +1110,14 @@ def _machine(r, line, name, fields, tables, found, facts=None):
     for ln, row in states["rows"]:
         if SEPARATOR.search(row[0]):
             found.append((f"{RULE} § State Machine", r, ln, f"a state's name holding a comma or the word and: {row[0]}"))
-        if row[2] not in ("Yes", "No") or row[3] not in ("Yes", "No"):
-            found.append((rule, r, ln, f"a state's initial or terminal neither Yes nor No: {row[0]}"))
+        if row[2] not in answers("State.Initial") or row[3] not in answers("State.Terminal"):
+            pair = answers("State.Initial")
+            issue = f"neither {' nor '.join(pair)}" if pair == answers("State.Terminal") else "outside the declared answers"
+            found.append((rule, r, ln, f"a state's initial or terminal {issue}: {row[0]}"))
     if len(set(names)) != len(names):
         found.append((rule, r, states["line"], "two states sharing a name"))
-    initial = [row[0] for _, row in states["rows"] if row[2] == "Yes"]
-    terminal = {row[0] for _, row in states["rows"] if row[3] == "Yes"}
+    initial = [row[0] for _, row in states["rows"] if row[2] == answers("State.Initial")[0]]
+    terminal = {row[0] for _, row in states["rows"] if row[3] == answers("State.Terminal")[0]}
     if len(initial) != 1:
         found.append((rule, r, states["line"], f"{'no initial state' if not initial else 'more than one initial state'}"))
     known = set(names)
@@ -1384,7 +1400,7 @@ def submachine_findings(text_of, found, sections, strip_fences, citation, resolv
     for r, body in text_of.items():
         for line, name, fields, tables, lineage in declarations(strip_fences(body), sections(body)):
             if name == "State Machine" and len(tables) == 2 and not extends(fields):
-                protocol = dict((k, v) for _, k, v in fields).get("Protocol") == "Yes"
+                protocol = dict((k, v) for _, k, v in fields).get("Protocol") == answers("State Machine.Protocol")[0]
                 machines[(r, lineage)] = (protocol, tables)
     governs = {}
     for (r, lineage), (protocol, (states, transitions)) in machines.items():
@@ -1419,10 +1435,10 @@ def submachine_findings(text_of, found, sections, strip_fences, citation, resolv
                 found.append((SUBMACHINE, r, ln, f"a state governed by more than one machine: {row[0]}"))
             gov = governing[0]
             governs.setdefault((r, lineage), set()).add(gov)
-            if row[3] == "Yes":
+            if row[3] == answers("State.Terminal")[0]:
                 found.append((SUBMACHINE, r, ln, f"a governed state that is terminal: {row[0]}"))
                 continue
-            exits = {s[0] for _, s in machines[gov][1][0]["rows"] if len(s) > 3 and s[3] == "Yes"}
+            exits = {s[0] for _, s in machines[gov][1][0]["rows"] if len(s) > 3 and s[3] == answers("State.Terminal")[0]}
             # its machine's end: the transitions with no trigger; one with a trigger is a group Transition
             ends = [(tl, t) for tl, t in rows if t[off] == row[0] and t[off + 2] == NONE_CELL]
             in_join = any(row[0] in t[off].split(" and ") for _, t in rows if " and " in t[off])
@@ -1566,7 +1582,7 @@ def occurrence_findings(text_of, found, sections, strip_fences, citation, resolv
             kinds = _kinds(with_reads(scopes.get(r, {}), read))
             transitions = tables[1]
             off = 1 if transitions["header"][:1] == ["Name"] else 0
-            protocol = values.get("Protocol") == "Yes"
+            protocol = values.get("Protocol") == answers("State Machine.Protocol")[0]
             taken = {}
             for ln, row in transitions["rows"]:
                 if off + 2 >= len(row):
@@ -1852,7 +1868,7 @@ def absent_of(header, idx, domains, facts):
     """-> for each condition column, whether its values hold an absent one: its values matching null, or its
     Facts record saying its fact may be absent. The rule checks and the evaluator read `-` against it alike."""
     return [bool(domains.get(header[k]) and matches(domains[header[k]], NULL))
-            or header[k] in facts and facts[header[k]][2] == "Yes" for k in idx]
+            or header[k] in facts and facts[header[k]][2] == answers("Fact.May Be Absent")[0] for k in idx]
 
 
 def as_read(x):
@@ -2053,7 +2069,7 @@ def fact_records(body, sections):
 
 def facts_of(records):
     """The facts a file's Facts records declare -> {name: (Type, Values, May Be Absent)}."""
-    return {n: (d.get("Type", ""), d.get("Values", "none"), d.get("May Be Absent", "No")) for _, n, d in records}
+    return {n: (d.get("Type", ""), d.get("Values", "none"), d.get("May Be Absent", answers("Fact.May Be Absent")[1])) for _, n, d in records}
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
@@ -2064,7 +2080,7 @@ def checked_facts(records):
     -> {name: (Type, Values, May Be Absent)}."""
     broken = {ln for ln, _ in fact_record_findings(records)} | {ln for ln, _, d in records if not d.get("Type")}
     facts = facts_of(records)
-    return {n: ("", "none", "No") if ln in broken else facts[n] for ln, n, _ in records}
+    return {n: ("", "none", answers("Fact.May Be Absent")[1]) if ln in broken else facts[n] for ln, n, _ in records}
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
@@ -2185,7 +2201,7 @@ def domains_of(header, idx, values, facts):
             dom = domains.get(h) or (feel(fvalues) if fvalues != "none" else None)
             if dom and symbolic(dom):
                 dom = None  # Values in a form the checks do not read give the column none
-            if dom and absent == "Yes":
+            if dom and absent == answers("Fact.May Be Absent")[0]:
                 dom = (dom[0], dom[1] + [("null",)])
             if dom:
                 domains[h] = dom
@@ -2316,7 +2332,7 @@ def _decision_table(r, line, name, fields, tables, found, facts=None):
     domains = {h: d for h, d in domains_of(header, idx, values, facts).items() if not symbolic(d)}
     for k in idx:
         h = header[k]
-        ftype, _, absent = facts.get(h, ("", "none", "No"))
+        ftype, _, absent = facts.get(h, ("", "none", answers("Fact.May Be Absent")[1]))
         want = "boolean" if h.endswith("?") else TYPE_KINDS.get(ftype)
         d = domains.get(h)
         # a column's values, or, where it gives none, its cells, of one kind
@@ -2330,7 +2346,7 @@ def _decision_table(r, line, name, fields, tables, found, facts=None):
             ends = [(f, known[f]) for t in c[1] if t[0] == "sym" for f in t[2] if col and known.get(f) and known[f] != col]
             if d and outside(c, d):
                 found.append((rule, r, ln, f"a cell outside its column's values: {h}"))
-            elif not d and ftype and any(t[0] == "null" for t in c[1]) and absent != "Yes":
+            elif not d and ftype and any(t[0] == "null" for t in c[1]) and absent != answers("Fact.May Be Absent")[0]:
                 found.append((rule, r, ln, f"a cell outside its column's values, a null its fact may not hold: {h}"))
             elif not d and want and got and got != {want}:
                 found.append((rule, r, ln, f"a cell outside its column's values, testing a {', '.join(sorted(got))} where its fact is a {ftype}: {h}"))
@@ -2477,7 +2493,7 @@ def _dag(r, line, name, fields, tables, found, facts=None):
     di = header.index("Depends On")
     known = {f: kind_of_type(t) for f, (t, _, _) in (facts or {}).items()}
     # a Guard, a Timeout or a Tolerated column is written only where some cell of it is not none, or No
-    for col, blank in (("Guard", "none"), ("Timeout", "none"), ("Tolerated", "No")):
+    for col, blank in (("Guard", "none"), ("Timeout", "none"), ("Tolerated", answers("Task.Tolerated")[1])):
         if col in header:
             i = header.index(col)
             if all(row[i] == blank for _, row in rows if i < len(row)):
@@ -2511,8 +2527,8 @@ def _dag(r, line, name, fields, tables, found, facts=None):
                     found.append((rule, r, ln, f"a timeout that is no duration, a {_kind_name(kind)}: {cell}"))
             elif known.get(cell) not in DURATION_KINDS[1:]:
                 found.append((rule, r, ln, f"a timeout that is neither a FEEL duration literal nor a declared fact of a duration type: {cell}"))
-        if "Tolerated" in header and header.index("Tolerated") < len(row) and row[header.index("Tolerated")] not in ("Yes", "No"):
-            found.append((rule, r, ln, f"a tolerated that is neither Yes nor No: {row[header.index('Tolerated')]}"))
+        if "Tolerated" in header and header.index("Tolerated") < len(row) and row[header.index("Tolerated")] not in answers("Task.Tolerated"):
+            found.append((rule, r, ln, f"a tolerated that is neither {' nor '.join(answers('Task.Tolerated'))}: {row[header.index('Tolerated')]}"))
     for t in names:
         if t in _reach_from(graph, t):
             found.append((rule, r, table["line"], f"a task that depends on itself, directly or through others: {t}"))
@@ -2603,7 +2619,7 @@ def dag_findings(text_of, found, sections, strip_fences, citation, resolve):
                 "work": key if target and "[" not in work else None,
                 "kind": target[1] if target and "[" not in work else None,
                 "guarded": cell("Guard", "none") != "none", "timed": cell("Timeout", "none") != "none",
-                "tolerated": cell("Tolerated", "No") == "Yes", "guard_reads": set(guard_reads),
+                "tolerated": cell("Tolerated", answers("Task.Tolerated")[1]) == answers("Task.Tolerated")[0], "guard_reads": set(guard_reads),
             }
         dags[(r, lineage)] = (line, tables[0]["line"], tasks)
 
@@ -2754,7 +2770,7 @@ def dag_findings(text_of, found, sections, strip_fences, citation, resolve):
                 if givers and not any((f in sure[b] and b not in crossed) or f in inout_of(tasks[b]["work"]) for b in givers):
                     # the fact's record, in the DAG's file or the file of the work reading it
                     record = dag_facts.get(key, facts_in[key[0]]).get(f) or (facts_in.get(tasks[a]["work"][0], {}).get(f) if tasks[a]["work"] else None)
-                    if record and record[2] != "Yes":
+                    if record and record[2] != answers("Fact.May Be Absent")[0]:
                         found.append((rule, key[0], tline, f"a task reading a fact no task before it gives surely, whose record does not say it may be absent: {a} reads {f}, which {', '.join(sorted(givers))} gives"))
 
     # what runs a DAG: a DAG whose task's work cites it, and a State Machine whose state's description cites it
@@ -4108,19 +4124,22 @@ def column_tables_of(text):
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
 @contextlib.contextmanager
-def drafted_copy(drafted):
+def drafted_copy(drafted, conventions=None):
     """The script's copy of the definitions as `drafted` leaves them, {a definition's key in FIELD_TABLES: {"fields", "columns"}}:
     FIELD_TABLES and every constant derived from it, OWN_FIELDS, REQUIRED, FIELD_RULE, FIELD_VALUES and DEFAULTS,
     record_types' FIELD_KEYS and FORM_FIELD_KEYS among them, and FORMS, a drafted table of columns taking the place of
     the form it stands for, a Name column and the copy's optional columns left out of it as OPTIONAL_COLUMNS holds them,
     each worked out again from the joined copy, and restored on leaving."""
     import record_types
-    if not drafted:
+    global _conventions
+    previous = _conventions
+    if not drafted and not conventions and not previous:
         yield
         return
     tables, forms = dict(FIELD_TABLES), {k: list(v) for k, v in FORMS.items()}
     keys, form_keys = dict(record_types.FIELD_KEYS), dict(record_types.FORM_FIELD_KEYS)
     try:
+        _conventions = conventions or {}
         for lineage, d in drafted.items():
             if d.get("fields"):
                 FIELD_TABLES[lineage] = tuple(d["fields"])
@@ -4136,6 +4155,7 @@ def drafted_copy(drafted):
         record_types.FIELD_KEYS.update(record_types.FORM_FIELD_KEYS)
         yield
     finally:
+        _conventions = previous
         FIELD_TABLES.clear()
         FIELD_TABLES.update(tables)
         FORMS.clear()
@@ -4147,7 +4167,89 @@ def drafted_copy(drafted):
         record_types.FORM_FIELD_KEYS.update(form_keys)
 
 
-def run_checks(text_of, definitions=None, citations=False):
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+DRAFT_CHECK = "working-files/main.md § A Design Document § The Record's Checks [Check: Drafts]"
+
+
+def draft_conventions(home):
+    """Read only the Role table owned by Fields in the projected definitions."""
+    import record_types
+    from spec_text import sections, strip_fences
+    bindings, errors = {}, []
+    start, end = sections(home).get("Fields", (0, 0))
+    lines = strip_fences(home).split("\n")
+    tables = {t["line"]: t for t in record_types.basic_tables(home).get("Fields", [])}
+    seen = False
+    for index in range(start + 1, end):
+        if not lines[index].startswith("|") or lines[index - 1].startswith("|"):
+            continue
+        table = tables.get(index + 1, {})
+        if "Role" not in _cells(lines[index]) and table.get("key") != ["Role"]:
+            continue
+        if (seen or not table.get("order") or table.get("key") != ["Role"] or table.get("header") != ["Role", "True", "False"]
+                or table.get("required") != ["True", "False"] or not table.get("rows")):
+            errors.append((DRAFT_CHECK, HOME, index + 1, "expected one Role table requiring True and False"))
+        seen = True
+        for line, cells in table.get("rows", []):
+            if (len(cells) != 3 or cells[0] not in INSTALLED or cells[0] in bindings
+                    or cells[1] == cells[2] or not all(word.isalpha() for word in cells[1:])):
+                errors.append((DRAFT_CHECK, HOME, line, f"invalid or repeated decision declaration: {cells}"))
+            else:
+                bindings[cells[0]] = tuple(cells[1:])
+    return bindings, errors
+
+
+def field_role(path, owner, field):
+    """Only these two declarations give a binary decision its Values and default."""
+    if path == HOME:
+        if owner == "Constructs § State Machine" and field == "Protocol":
+            return "State Machine.Protocol"
+        if owner == "Defining Constructs § Declaring a Construct § Fact" and field == "May Be Absent":
+            return "Fact.May Be Absent"
+    return None
+
+
+def check_decisions(path, body, found):
+    """Check the presence column of declarations, distinct from a table's Required list."""
+    from spec_text import sections, strip_fences
+    live = strip_fences(body)
+    owners = sections(body)
+    lines = live.split("\n")
+    for h, heading in enumerate(lines):
+        if not heading.startswith(("| Field |", "| Part |")) or " Required |" not in heading:
+            continue
+        header = _cells(heading)
+        if "Default Value" not in header and header[0] != "Part":
+            continue
+        owner = next((title for title, (start, end) in owners.items() if start < h < end), None)
+        for i in range(h + 2, len(lines)):
+            if not lines[i].startswith("|"):
+                break
+            cell = dict(zip(header, _cells(lines[i])))
+            marker = cell.get("Required", "")
+            if marker not in answers("Field.Required") and (
+                    (marker.isalpha() and "Field.Required" not in _conventions)
+                    or "Field.Required" in _conventions and not re.fullmatch(
+                        r"(?:where|when|for|once|in|unless|while|until|on|if) +\S.*", marker)):
+                found.append((DRAFT_CHECK, path, i + 1, f"invalid Required marker: {marker}"))
+            default = cell.get("Default Value")
+            if default is None:
+                continue
+            if "Field.Required" in _conventions and (default != "") != (marker == answers("Field.Required")[1]):
+                found.append((DRAFT_CHECK, path, i + 1, "Default Value conflicts with Required"))
+            values = cell.get("Values", "")
+            role = field_role(path, owner, cell.get("Field"))
+            if role:
+                if quoted_values(values) != list(answers(role)) or default != answers(role)[1]:
+                    found.append((DRAFT_CHECK, path, i + 1, f"definition conflicts with {role}"))
+    if "Fact.May Be Absent" not in _conventions:
+        return
+    for line, name, fields in fact_records(live, owners):
+        if "May Be Absent" in fields and fields["May Be Absent"] not in answers("Fact.May Be Absent"):
+            found.append((DRAFT_CHECK, path, line, f"invalid May Be Absent for {name}"))
+
+
+def run_checks(text_of, definitions=None, citations=False, draft=False):
     """The construct checks whole, over the specs' texts by their paths, citations' links stripped ->
     (findings, warnings, candidates). The setup they read runs fresh first: the record types, facts and closed sets
     the specs declare, each construct's Reference Key, and the parts a citation names; no state of an earlier call is
@@ -4156,8 +4258,17 @@ def run_checks(text_of, definitions=None, citations=False):
     the place of the script's copy of each definition's table of fields and of its tables of columns it names, for
     this call alone, as a design's Drafts leave them, and the copy stands again after it. `citations`, where true, keeps
     the findings of the audit-specs script's check that a citation of a part matches exactly one part."""
-    with drafted_copy(definitions or {}):
-        return _run_checks(text_of, citations)
+    conventions, errors = draft_conventions(text_of.get(HOME, "")) if draft else ({}, [])
+    with drafted_copy(definitions or {}, conventions):
+        found, warnings, candidates = _run_checks(text_of, citations)
+        if draft:
+            from spec_checks import record_findings
+            for path, body in text_of.items():
+                if conventions or "| Required |" in body:
+                    check_decisions(path, body, found)
+                if conventions and "**Records:**" in body:
+                    record_findings(path, body, found)
+        return errors + found, warnings, candidates
 
 
 def _run_checks(text_of, citations=False):
@@ -4174,7 +4285,8 @@ def _run_checks(text_of, citations=False):
     canon = {r: body for r, body in canon_texts().items() if not record_types.is_form_template(r)}
     setup = dict(canon, **text_of)
     declared = dict(canon, **{r: body for r, body in text_of.items() if r not in canon or declarations(strip_fences(body), sections(body))})
-    for state in (record_types.TYPES, record_types._TEXT_OF, record_types.CONSTRUCT_KEYS, record_types.NAME_CITED):
+    for state in (record_types.TYPES, record_types.BLOCK_TYPES, record_types._TEXT_OF,
+                  record_types.CONSTRUCT_KEYS, record_types.NAME_CITED):
         state.clear()
     found, warned = [], []
     found += record_types.declared_types(declared)

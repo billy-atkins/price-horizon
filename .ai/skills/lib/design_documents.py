@@ -1972,20 +1972,21 @@ def check_form(design):
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
-def drafted_definitions(drafts):
-    """-> {definition: {"fields": its table of fields, "columns": its Column | Holds tables} as the Drafts leave them}:
-    each Draft of text whose Place cites a construct's definition's section, the root Construct's among them, its
-    Snippet read for the table of fields and the Column | Holds tables it holds, as the root construct gives a table of
-    fields and the tabular construct a table's columns; each drafted table whole, as a Draft holds its section's own
-    text whole, so it takes the place of the script's copy of that table and a table it holds none of stands as the
-    specs hold it."""
+def projected_definitions(home):
+    """Read complete tables after standing the step, including individual row changes."""
+    from spec_text import sections, strip_fences
+    lines = strip_fences(home).split("\n")
     drafted = {}
-    for d in drafts:
-        if drafts_a_definition(d):
-            fields = constructs.field_table_of(d["text"])
-            columns = constructs.column_tables_of(d["text"])
-            if fields or columns:
-                drafted[d["lineage"]] = {"fields": fields, "columns": columns}
+    for title, (h, end) in sections(home).items():
+        if title not in constructs.FIELD_TABLES:
+            continue
+        own = lines[h + 1:end]
+        drafted[title] = {"columns": constructs.column_tables_of("\n".join(own))}
+        for index, head in enumerate(constructs._field_table_heads(own), 1):
+            key = title if index == 1 else f"{title} #{index}"
+            rows, _ = constructs._field_rows(own, head)
+            if key in constructs.FIELD_TABLES and all(len(row) == 4 for _, row in rows):
+                drafted.setdefault(key, {})["fields"] = tuple(row for _, row in rows)
     return drafted
 
 
@@ -2144,7 +2145,9 @@ def stand_step(files, drafts):
     if not keyed:
         return stand_whole_places(files, drafts)
     record_types.TYPES.clear()
-    record_types.declared_types({**canon_texts(), **files})
+    home = files.get(constructs.HOME, "")
+    with constructs.drafted_copy(projected_definitions(home), constructs.draft_conventions(home)[0]):
+        record_types.declared_types({**canon_texts(), **files})
     whole = [d for d in drafts if not d.get("selector")]
     groups = collections.defaultdict(list)
     for d in keyed:
@@ -2430,6 +2433,17 @@ def fixture_examples(path, text, files, source, selected=None):
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft
+def specimen_blocks(body):
+    """A worked Markdown file owns its own heading tree inside its fence."""
+    from spec_text import sections
+    titles = list(sections(body).items())
+    cases = [span for (intro, _), (title, span) in zip(titles, titles[1:])
+             if intro.endswith(" § Example Introductions")
+             and intro.rpartition(" § ")[0] == title.rpartition(" § ")[0]]
+    return [block for block in reading.blocks(body) if block.closed and block.word == "markdown"
+            and any(h < block.opens - 1 < end for h, end in cases)]
+
+
 def heading_findings(files, spans, root):
     """-> a finding (rule, path, 1-based line, message) for each citation of a heading a Snippet in spans makes that
     the files, as the Drafts leave them, do not hold, a citation naming no file reading the file its Snippet stands in,
@@ -2438,6 +2452,7 @@ def heading_findings(files, spans, root):
     for _, (path, first, last, _) in spans:
         lines = files[path].split("\n")
         examples = list(fixture_examples(path, files[path], files, root))
+        specimens = specimen_blocks(files[path])
         for n in range(first, last + 1):
             for _, held in reading.spans(lines[n]):
                 if any(start <= n < end and (literals is None or held in literals)
@@ -2448,14 +2463,18 @@ def heading_findings(files, spans, root):
                     continue
                 cited = (c.file or path).lstrip("/")
                 body = held_text(cited, files)
+                specimen = next((b for b in specimens if b.opens <= n < b.closes - 1), None)
+                if specimen and not c.file:
+                    cited = record_types.block_path(path, specimen.opens - 1)
+                    body = specimen.content
                 if body is None:
                     out.append((DRAFT_RULE, path, n + 1, "a citation naming a file no file holds as its step leaves "
                                 "them: " + held))
                 elif c.path not in lineages(body):
                     out.append((DRAFT_RULE, path, n + 1, "a citation naming a heading %s does not hold as its step "
                                 "leaves it: %s" % (cited, held)))
-                elif c.selector and (durable_kind(path) == FIXTURE or durable_kind(cited) == FIXTURE):
-                    record_types.record_citation(c.selector, cited, c.path, files, path, n + 1, out)
+                elif c.selector and (specimen or durable_kind(path) == FIXTURE or durable_kind(cited) == FIXTURE):
+                    record_types.record_citation(c.selector, cited, c.path, {**files, cited: body}, path, n + 1, out)
     return out
 
 
@@ -2652,7 +2671,7 @@ def draft_problems(design, text, root):
         existing = collections.Counter()
         if compare_targets:
             old, _, _ = constructs.run_checks({p: before[p] for p in checked if p in before}, definitions=definitions,
-                                               citations=True)
+                                               citations=True, draft=True)
             from spec_text import sections
             old_spans = {}
             new_spans = {}
@@ -2678,10 +2697,11 @@ def draft_problems(design, text, root):
                 return rule, path, message, source_line
             old_lines, new_lines = {}, {}
             existing.update(identity(f, before, old_lines) for f in old)
-        definitions.update(drafted_definitions([d for d, _ in spans if not d.get("selector")]))
+        if any(w[0] == constructs.HOME for _, w in spans):
+            definitions = projected_definitions(files[constructs.HOME])
         if spans:
             found, _, _ = constructs.run_checks({p: files[p] for p in checked if p in files}, definitions=definitions,
-                                                citations=True)
+                                                citations=True, draft=True)
             if compare_targets:
                 found += heading_findings(files, new_spans.values(), source)
                 on_snippet = []
