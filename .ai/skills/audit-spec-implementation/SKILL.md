@@ -23,7 +23,7 @@ Read the code roots the technical specs' stack document, `stack.md` or the files
 
 Use the caller's exact `REPORT` path or, for a standalone run without one, choose a fresh Markdown file in this skill's scratch space as `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back` directs. For a design audit, `REPORT` belongs under `.ai/tmp/audit-spec-implementation/` per `specs/methodology/working-files/main.md § Design Log Entry`.
 
-Run `--prepare-assignment REPORT` for the full code audit to prepare the inventory under `specs/methodology/working-files/check-evidence.md § Check Evidence`. Handle preparation failure under `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back`. Assign the inventory's readings under `specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment`.
+For a targeted code audit add `--base REVISION` to the assignment command and use the change since that revision. Run `--prepare-assignment REPORT` for the full code audit to prepare the inventory under `specs/methodology/working-files/check-evidence.md § Check Evidence`. Handle preparation failure under `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back`. Assign the inventory's readings under `specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment`.
 
 `scripts/audit-spec-implementation.py --check-annotations` reports each annotation in the code roots that does not follow `specs/methodology/code.md § Citing the Specs From Code`, or the form `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code` gives it:
 - a malformed line;

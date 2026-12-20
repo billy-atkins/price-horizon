@@ -1,7 +1,9 @@
 ---
 technical-specs:
+  - specs/application/technical/architecture.md
   - specs/application/technical/data-model.md
   - specs/application/technical/materialization-service/reconciliation.md
+  - specs/application/technical/model-registry.md
   - specs/application/technical/predict-computation.md
   - specs/application/technical/query-service/intent-and-retrieval.md
   - specs/application/technical/query-service/layered-output-synthesis.md
@@ -11,7 +13,7 @@ technical-specs:
 
 Position gives the Query user named options at the requested level of detail. Each explains the trade-off and leaves the choice to the user. Each carries the forecast's confidence and rationale unchanged. Opening the score shows the forecast's reasons under [`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes).
 
-Compare each candidate's effective price with the forecast effective price from [`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do`](/specs/application/product/answer-engine/predict.md#predict-what-will-the-competitor-do) in the same market and period. The gap is the absolute difference in that market's currency. Keep each country's gap in its own currency. The unitless index is the candidate price divided by the competitor forecast, times 100. Above 100 indicates a premium. Below 100 indicates a discount. A price of 9 against 10 gives a gap of 1 and an index of 90. A price of 11 gives the same gap and an index of 110.
+Compare each candidate's effective price with the forecast effective price for the same market and period under [`specs/application/product/answer-engine/predict.md § Predict: what will the competitor do`](/specs/application/product/answer-engine/predict.md#predict-what-will-the-competitor-do). The gap is the absolute difference in that market's currency. Keep each country's gap in its own currency. The unitless index is the candidate price divided by the competitor forecast, times 100. Above 100 indicates a premium. Below 100 indicates a discount. A price of 9 against 10 gives a gap of 1 and an index of 90. A price of 11 gives the same gap and an index of 110.
 
 A price is usable when present and nonnegative. Keep a supported Hold price even when a percentage move cannot be calculated. Each unavailable figure shows the reason, including a product or geographic match still under review.
 
@@ -71,7 +73,7 @@ Scenario: Each option carries its own trade-off explanation.
   Then each option includes its own brief explanation of the trade-off it represents, not just its price gap and relative price index
 
 Scenario: Options with the same outcome are consolidated, but never down to one.
-  Given a Query user has a strategic decision where the competitor price stays unchanged and all four candidates have identical prices and complete, identical projected outcomes
+  Given a Query user has a brand pricing decision where the competitor price stays unchanged and all four candidates have identical prices and complete, identical projected outcomes
   When the Query user opens the positioning choices
   Then Hold, Match and Close the Gap appear as members of the first option in that order
   And Diverge appears separately with its equal figures as the second option
@@ -90,7 +92,7 @@ Scenario: Choices kept at the floor can have equal outcomes.
   Then the figures are equal and all four original strategy labels and their member prices are accessible
 
 Scenario: Missing growth alone prevents a merge.
-  Given a tactical answer with both brands staying at USD 10 and all three strategy prices at USD 10
+  Given a retailer or promotional answer with both brands staying at USD 10 and all three strategy prices at USD 10
   And the unit compares category growth but the prior-year category volume is unavailable
   And all other configured measures are present and identical across the three options
   When the Query user opens the options
@@ -103,7 +105,7 @@ Scenario: The system frames the choice without making it.
   Then no option is marked as the system's own recommendation
   And the choice among the options is left to the Query user
 
-Scenario: Price gap stays in the geography's own local currency; relative price index has no currency to leak in the first place.
+Scenario: Only the price gap carries the geography's local currency when compared with the relative price index.
   Given a Query user has Predict forecasts for Competitor Brand's effective price in both Texas, in US dollars, and Ontario, in Canadian dollars, within the same business unit
   When the Query user generates positioning options for the Ontario forecast
   Then each option's price gap is expressed in Canadian dollars
@@ -124,16 +126,31 @@ Scenario: A reused competitor forecast keeps today's Hold price.
 
 Scenario: A flagged comparison remains unavailable.
   Given the product match for a proposed price comparison awaits review
-  When a Query user opens Position
+  And Brand A’s independently sourced current price is USD 9 per unit
+  And the competitor price moves from USD 10 to USD 11 in the forecast
+  When a Query user opens Position for a brand pricing decision
   Then the price gap and relative price index show that the match awaits review
-  And the current Hold price remains visible if its own evidence is available
+  And Hold shows USD 9 per unit
+  And Match, Close the Gap and Diverge each withhold the strategy price because the match awaits review
+
+Scenario: A negative current price cannot support a candidate.
+  Given Brand A’s current effective price is reported as USD -1 per unit
+  And the matched competitor starts at USD 10 per unit with a forecast of USD 11 per unit
+  When a Query user opens Position for a brand pricing decision
+  Then each strategy shows its price as unavailable because Brand A’s current price is negative
+  And no option shows a gap or relative price index
 
 Scenario: The original grouping survives a settings change.
-  Given a delivered tactical answer grouped Hold and Match at USD 10.00 each ahead of Close the Gap at USD 10.00
+  Given a delivered retailer or promotional answer grouped Hold and Match at USD 10.00 each ahead of Close the Gap at USD 10.00
   And a Control plane admin later renamed Hold and tightened the thresholds
   When an authorized reader reopens the original answer
   Then the first group still lists Hold at USD 10.00 followed by Match at USD 10.00
   And Close the Gap remains the second choice
+
+Scenario: A unit label identifies the original strategy.
+  Given a Control plane admin has named Close the Gap "Narrow the Spread" for North America Snacks
+  When a Query user opens the members of a group containing Close the Gap in a new answer for that unit
+  Then the member appears as "Narrow the Spread" with the price and trade-off for Close the Gap
 
 Scenario: The requested geography supplies the positioned comparison.
   Given a resolved state comparison with a candidate price of 12 against 10
@@ -142,7 +159,7 @@ Scenario: The requested geography supplies the positioned comparison.
   Then the option shows the metro gap of 1 in its local currency and identifies its metro forecast
 
 Scenario: Failure to group completed outcomes preserves each result.
-  Given a Query user's simulation completed for all three tactical options and grouping retries were exhausted
+  Given a Query user's simulation completed for all three retailer or promotional options and grouping retries were exhausted
   When the Query user opens the delivered answer
   Then it shows Hold, Match and Close the Gap separately in that order with their completed projections
   And it identifies grouping as unavailable
@@ -154,30 +171,32 @@ Scenario: A zero target preserves the gap and withholds the index.
   And the index is unavailable because the target denominator is zero
 
 Scenario: Unavailable comparisons follow the priced option.
-  Given a tactical question with Brand A at USD 9 and a matched competitor starting at zero with a forecast of USD 10
+  Given a retailer or promotional question with Brand A at USD 9 and a matched competitor starting at zero with a forecast of USD 10
   When the Query user opens the options after simulation
   Then Hold comes first with a gap of USD 1 and an index of 90
   And Match followed by Close the Gap shows neither a gap nor an index because neither strategy has a price
 
 Scenario: A missing local forecast withholds both comparisons.
   Given a Query user opens a local market with a known Hold price of USD 9 and a resolved match
+  And the local competitor price starts at USD 10
   And only the parent market has a competitor price forecast and no supported local estimate exists
-  When the user inspects the local Hold option
+  When the user opens Position for a local brand pricing decision
   Then the user sees USD 9 and the parent reference identified separately
   And both the local gap and index are unavailable because the local competitor forecast is missing
+  And Match, Close the Gap and Diverge each withhold the strategy price because the local competitor forecast is missing
 
 Scenario: A missing Brand A price leaves even Hold unpriced.
   Given Brand A has no current effective price in Texas
   And the matched competitor's effective price in Texas is forecast to move from USD 10 to USD 11
-  When a Query user asks for strategic positioning in Texas
+  When a Query user asks for brand pricing positioning in Texas
   Then Hold, Match, Close the Gap and Diverge each identify the missing Brand A price
   And none shows a strategy price, gap or index
 
 Scenario: A zero starting competitor price leaves the independent Hold price visible.
   Given a Query user has a forecast where Brand A starts at 9 and the matched competitor starts at zero and is forecast to reach 10
-  When the Query user opens a strategic positioning answer
+  When the Query user opens a brand pricing positioning answer
   Then Hold shows 9 with a gap of 1 and an index of 90
-  And Match, Close the Gap and Diverge show that the starting competitor price cannot support a percentage move
+  And Match, Close the Gap and Diverge each withhold the strategy price and explain that the starting competitor price cannot support a percentage move
 ```
 
 ### Options by Kind of Decision
@@ -215,7 +234,7 @@ Scenario: A retailer or promotional decision excludes Diverge.
   Then the answer shows three options: Hold, Match, and Close the Gap
   And Diverge is not offered
 
-Scenario: A short horizon keeps every eligible strategic option.
+Scenario: A short horizon keeps every eligible brand pricing option.
   Given a Query user has a Predict forecast for Competitor Brand's effective price in Texas in 1 month
   And the decision is a brand pricing decision for Brand A
   And the eligible options have materially different outcomes
@@ -291,13 +310,13 @@ Scenario: Close the Gap splits the difference between Hold and Match.
 
 Scenario: At parity Diverge has the same price as Match.
   Given both brands start at 10 and the competitor is forecast to reach 11
-  When a Query user asks a strategic pricing question
+  When a Query user asks a brand pricing question
   Then Match and Diverge each have a candidate price of 11 before grouping
 
 Scenario: Diverge increases a starting premium.
   Given Brand A's current Texas price is USD 6.00
   And the selected six-month forecast moves the competitor from USD 5.00 to USD 5.10
-  When the Query user inspects the strategic choices
+  When the Query user inspects the brand pricing choices
   Then Diverge shows USD 6.24 compared with USD 6.12 for Match
   And its index exceeds the starting index of 120
 

@@ -348,7 +348,7 @@ def test_no_baseline_checks_the_current_review_evidence(fixtures, work, monkeypa
     root = reviewed(work, fixtures, "applied-ferry-review-owing-the-season-table",
                     design="ferry-design-applying", guide="guide-holding-the-hours-table")
     monkeypatch.setattr(dd, "last_commit", lambda root: None)
-    monkeypatch.setattr(dd, "tests_run", lambda *args: ("", [], None))
+    monkeypatch.setattr(dd, "tests_run", lambda *args, **kwargs: ("", []))
     for action in (dd.check_settled_report, dd.stamp_settled_report):
         assert acted(monkeypatch, root, action, SELF) == 1
         assert "no Trace of the Decision Table at " + FERRY in capsys.readouterr().out
@@ -369,7 +369,9 @@ def test_partial_selection_and_verbatim_command_output_survive_append(fixtures, 
     report = root / SELF
     applied_evidence(root, SELF, fixtures["ferry-season-assignment"])
     output = fixtures["historical-field-in-command-output"]
-    monkeypatch.setattr(dd, "tests_run", lambda *args: (output, [], None))
+    # Isolate the trace and append contract from unrelated project checks.
+    monkeypatch.setattr(dd, "self_review_output", lambda *args: "exit 0\n")
+    monkeypatch.setattr(dd, "tests_run", lambda *args, **kwargs: (output, []))
     appended(root, monkeypatch, capsys)
     stamped = (root / SELF).read_text(encoding="utf-8")
     assert '"complete": false' in stamped and output in stamped

@@ -17,7 +17,6 @@ public sealed class IntakeSteps
     private readonly string password = Guid.NewGuid().ToString("N");
     private const string Question = "Where will Competitor Brand's effective price be in Texas in 6 months for Brand A?";
 
-    // @app-spec specs/application/product/answer-engine/decision-context.md § Decision Context
     [Given("a signed-in Query user skips the greeting")]
     public async Task SignIn()
     {
@@ -49,6 +48,7 @@ public sealed class IntakeSteps
         await page.GetByLabel("Your question").WaitForAsync();
     }
 
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
     [When("the user asks an ambiguous pricing question")]
     public async Task Ask()
     {
@@ -59,6 +59,8 @@ public sealed class IntakeSteps
         Assert.True(response.Ok, $"Question returned HTTP {response.Status}: {await response.TextAsync()}");
     }
 
+    // @app-spec specs/application/product/answer-engine/decision-context.md § Decision Context § Test Scenarios
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Business unit
     [Then("the browser offers the two authorized units")]
     public async Task Units()
     {
@@ -67,6 +69,7 @@ public sealed class IntakeSteps
         await Audit("clarification_needed", 1);
     }
 
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Decision type
     [When("the user selects one of those units")]
     public async Task ChooseUnit()
     {
@@ -79,6 +82,8 @@ public sealed class IntakeSteps
         Assert.True(result.RootElement.GetProperty("field").GetString() == "decision", body);
     }
 
+    // @app-spec specs/application/product/answer-engine/decision-context.md § Decision Context § Test Scenarios
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Decision type
     [Then("Query asks which decision the question concerns")]
     public async Task Decision()
     {
@@ -95,6 +100,8 @@ public sealed class IntakeSteps
         await page.GetByRole(AriaRole.Button, new(){Name="Strategic"}).ClickAsync();
     }
 
+    // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Question outcomes and deliveries
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Business unit
     [Then("the resubmission is denied and audited")]
     public async Task Denied()
     {
@@ -102,6 +109,7 @@ public sealed class IntakeSteps
         await Audit("query_denied", 1);
     }
 
+    // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Question outcomes and deliveries
     private async Task Audit(string outcome, long count)
     {
         await using var cmd = db.CreateCommand("SELECT count(*) FROM query_intake.question_audit WHERE outcome=$1");

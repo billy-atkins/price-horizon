@@ -1,6 +1,8 @@
 ---
 technical-specs:
+  - specs/application/technical/architecture.md
   - specs/application/technical/data-model.md
+  - specs/application/technical/engineering-and-production-considerations.md
   - specs/application/technical/glossary-and-grounding.md
   - specs/application/technical/materialization-service/driver-signal-extraction.md
   - specs/application/technical/materialization-service/forecast-materialization.md
@@ -38,14 +40,14 @@ Outside the grid, [`specs/application/product/answer-engine/drill-down.md § Dri
 
 The confidence band is a range around the forecast. Its width comes from the uncertainty each of the underlying list-price and promotional-depth models carries. The confidence score is a separate reading of the evidence behind the forecast. It weighs how credible the weakest source is. Better sources never average away one poorly sourced fact. It also weighs how current the data is, and whether the evidence agrees with itself. The score uses the evidence available to the forecast.
 
-The two can diverge. A forecast can sit inside a narrow band and still carry a lower confidence score, when the models are precise but a driver rests on a weakly sourced or stale fact. That is not a contradiction. Each answers a different question about the same forecast, and the answer shows both without flagging either as an error. The confidence score opens to each of its reasons, as [`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes) requires. Here each reason opens to its evidence: the weakest source itself, how old the data is and when each fact took effect, and any disagreement big enough to count as a price move. When a document points to a change big enough to count as a price move on its own, in a direction the baseline does not show, the answer names both sides and shows that the disagreement is holding the score down.
+The two can diverge. A forecast can sit inside a narrow band and still carry a lower confidence score, when the models are precise but a driver rests on a weakly sourced or stale fact. The confidence score opens to each of its reasons, as [`specs/application/product/trust-and-explainability/guarantees.md § Guarantees This Answer Engine Makes`](/specs/application/product/trust-and-explainability/guarantees.md#guarantees-this-answer-engine-makes) requires. Here each reason opens to its evidence: the weakest source itself, how old the data is and when each fact took effect, and any disagreement big enough to count as a price move. Classify the movement of each signal’s weighted effect under [`specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings § Stable price or movement`](/specs/application/product/tenant-administration/business-unit-settings.md#stable-price-or-movement). Determine whether that movement conflicts with the baseline under [`specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings § Disagreement with the baseline`](/specs/application/product/tenant-administration/business-unit-settings.md#disagreement-with-the-baseline). When a signal conflicts with the baseline, the answer names both sides and explains how the conflict limits confidence.
 
 **Reference Key:** Layer \
 **Required:** What It Shows
 
 | Layer | What It Shows |
 |---|---|
-| Scorecard / heatmap | Competitor Brand's probabilistic price forecast, with a confidence band around it and a confidence score beside it, and Brand A's current price shown as a reference point, not yet a computed comparison |
+| Scorecard / heatmap | Competitor Brand's probabilistic price forecast, with a confidence band around it and a confidence score beside it, and Brand A's current price retrieved separately for each delivery with its source, including when Position fails. Predict shows this price only as a reference. Position supplies the price gap and relative price index under [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit`](/specs/application/product/answer-engine/position.md#position-where-brand-a-should-sit) |
 | Plain-language narrative | The expected impact and its KPI implications in business language, with the rationale behind the forecast, not just a score |
 | Geographic visualization | A map from country to state or province to major metro, matching how the competitor's own pricing data is reported, showing how the top-line figure breaks down by region |
 | Decomposition graph | The baseline and a chart of the underlying drivers (the competitor's own demand sensitivity, input cost, competitor strategy, consumer spending trends, and tax), with how much each contributes to the forecast |
@@ -137,10 +139,11 @@ Scenario: A sized competitor plan outside the governed event types awaits review
 
 Scenario: A resolvable question returns a confidence-scored forecast.
   Given a Query user asks where Competitor Brand's effective price will be in Texas in 6 months
+  And the competitor reports US pricing by state and by major metro in Texas
   When the question is answered
   Then the answer includes a forecast direction and magnitude for Competitor Brand's effective price, a confidence score, and a plain-language rationale stating what is driving the forecast
   And the answer includes a confidence band around the forecast
-  And the answer includes a geographic breakdown of that forecast, down to the granularity the competitor's own pricing data supports
+  And a map shows how the forecast breaks down from the United States through Texas to the major metros where the competitor reports prices
   And the answer includes a decomposition of the named drivers behind the forecast
 
 Scenario: A confidence band and a confidence score can diverge without contradicting each other.
@@ -152,6 +155,7 @@ Scenario: A confidence band and a confidence score can diverge without contradic
 
 Scenario: The forecast moves with effective price, not list price, when only promotional depth changes.
   Given Competitor Brand's list price in Texas is not expected to change within the 6-month horizon, but a promotional depth change is documented within it
+  And the current published six-month Texas forecast for Competitor Brand included the promotional change in its baseline inputs
   When a Query user asks where Competitor Brand's effective price will be in Texas in 6 months
   Then the forecast reflects the promotional depth change even though list price itself is unchanged
   And opening the baseline shows the promotional change as what adjusted it, not a list price change
@@ -176,6 +180,7 @@ Scenario: The forecast is exactly its baseline plus each driver's correction.
 
 Scenario: The baseline opens to what it was built from.
   Given Competitor Brand has announced a list price increase in Texas taking effect within 6 months
+  And the current published six-month Texas forecast for Competitor Brand used that eligible announcement for the baseline
   When a Query user opens the baseline behind a Predict answer for Competitor Brand's effective price in Texas in 6 months
   Then the answer shows the price history the baseline was carried forward from, and as of when
   And it names the forecasting models that carried it forward, and when each was last validated
@@ -214,12 +219,14 @@ Scenario: The confidence score opens to the reasons behind it, naming the weakes
 
 Scenario: A stated range is used at its midpoint and shown as the range.
   Given a Query user's evidence includes a Texas filing raising the snacks tax by 1 to 2 percentage points within six months and a documented taxable base of USD 20 per unit
+  And the current published six-month Texas forecast for Competitor Brand admitted the filing with that taxable base
   When a Query user opens the tax driver behind a Predict answer for Competitor Brand's effective price in Texas in 6 months
   Then it shows the range the filing states
   And the driver evidence shows a midpoint increase of 1.5 percentage points and an effect of +USD 0.30 per unit before weighting
 
 Scenario: A tax change with no stated size is held out of the forecast.
   Given a Query user's unit has a filing that says the Texas sales tax on snacks will rise within six months and gives no rate
+  And the current published six-month Texas forecast for Competitor Brand processed the filing with no other evidence of the rate
   When a Query user asks where Competitor Brand's effective price will be in Texas in 6 months
   Then the tax driver shows no contribution from the filing
   When the unit's Control plane admin opens the review queue
@@ -227,13 +234,16 @@ Scenario: A tax change with no stated size is held out of the forecast.
 
 Scenario: A stated tax rate without a usable conversion stays in review.
   Given a Query user's unit has a filing that gives the applicable in-horizon Texas tax rate while the taxable base per unit is unavailable
+  And the current published six-month Texas forecast for Competitor Brand processed the filing without a conversion basis
   When a Query user opens the forecast rationale
   Then the forecast shows no contribution from the filing
   When the unit's Control plane admin opens the review item
   Then the item identifies the missing taxable base per unit
 
 Scenario: Evidence that disagrees holds the confidence score down, and is shown rather than averaged away.
-  Given Competitor Brand's price history in Texas points to a stable effective price, but a documented tax increase large enough to move it takes effect within the 6-month horizon
+  Given Competitor Brand's baseline in Texas is stable and a documented tax increase takes effect within six months
+  And the tax signal alone raises the price by 4% after weighting against a stable-price threshold of 2%
+  And the current published six-month Texas forecast for Competitor Brand used this weighted signal and threshold
   When a Query user asks where Competitor Brand's effective price will be in Texas in 6 months
   Then opening the confidence score shows the disagreement as a reason it is held down
   And it names the tax document on one side and the stable baseline on the other
@@ -256,6 +266,7 @@ Scenario: A reported capacity increase cannot supply a missing price estimate.
 
 Scenario: A competitor's product launch is used without a stated size.
   Given a document records Competitor Brand's launch of a new product in Texas taking effect within 6 months, without stating any price effect
+  And the published six-month Texas forecast admitted that launch and used a nonzero estimate from the pinned competitor price-response model
   When a Query user asks where Competitor Brand's effective price will be in Texas in 6 months
   Then competitor strategy contributes a correction sized by the model of Competitor Brand's past reactions
   And opening that driver shows both the document and the model
@@ -311,12 +322,22 @@ Scenario: Brand A's current price is a reference in Predict.
   Then each shows its own Brand A reference price alongside the same competitor forecast
   And neither Predict scorecard reports a computed price gap or relative price index
 
+Scenario: A reused forecast keeps the reference for each delivery when Position fails.
+  Given a Query user received a Texas forecast alongside Brand A’s current price of USD 4 per unit
+  And a new observation puts Brand A’s Texas price at USD 5 per unit
+  When the user receives the same competitor forecast again and Position exhausts its retries
+  Then the partial answer shows USD 5 per unit with its source
+  And reopening the earlier answer shows USD 4 per unit with the original source
+
 Scenario: A brand-specific promotion does not alter a sibling brand's forecast.
   Given a competitor sells two brands in the same market
   And it announces deeper promotions only for the first brand
+  And the selected six-month publication evaluated the announcement for both brands in its effective period
   When the Query user opens each brand's baseline evidence for that period
   Then only the first brand's baseline cites the promotion
-  And a later announcement explicitly covering both brands appears in both baselines for its effective period
+  When a replacement publication uses a later announcement explicitly covering both brands
+  And the user opens both replacement baselines for its effective period
+  Then both baselines cite that later announcement
 
 Scenario: Scheduled forecasts remain available when fresh computation is unavailable.
   Given the business unit published forecasts for two tracked competitors, their two brands each, two geographies and the 1-, 3-, 6- and 12-month horizons
@@ -385,12 +406,14 @@ Scenario: A zero weight leaves the measured effect visible.
 Scenario: Reopening distinguishes a rounded response from a model estimate of zero.
   Given a product launch is the only competitor plans signal and its driver weight is 1
   And the response model returned USD 0.0000004 per unit for one forecast and exactly zero for another
+  And the first effect rounds to zero at six decimal places before the weight is applied
   When a Query user reopens both forecasts
   Then the first shows USD 0.0000004 per unit and explains that it rounded to zero before weighting
   And the second shows the model estimate of zero without attributing it to rounding
 
 Scenario: A small weighted correction can round to zero.
   Given the only Texas spending effect is USD 0.000001 per unit with a weight of 0.1
+  And the effect survives six-decimal rounding before weighting but its weighted value of USD 0.0000001 rounds to zero
   When a Query user opens its zero contribution
-  Then the explanation shows the effect and weight and identifies rounding as the cause
+  Then the explanation shows the effect and weight and identifies rounding after weighting as the cause
 ```

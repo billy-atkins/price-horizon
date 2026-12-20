@@ -10,7 +10,7 @@ The coordinator fills the [audit assignment template](/specs/methodology/design-
 | Field | Description |
 |---|---|
 | Audit and revision | The audit kind, audited revision and report |
-| Scope | The selected scope and its governing reading methods |
+| Scope | For a targeted audit, the change its run reads, from the revision its Base Revision names, with the reach each check declares; for a full audit, the selected sub-scopes. Either way, the reading methods governing its checks |
 | Assignment | The units and judgments the reader owns |
-| Shared comparisons | The relationships the reader judges or supplies evidence for |
+| Shared comparisons | The relationships the reader judges or supplies evidence for, a compared check's matches in one section among them |
 | Return | The place for results, evidence and outstanding judgments |

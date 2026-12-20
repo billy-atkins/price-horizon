@@ -66,13 +66,23 @@ Serialize transitions for each business unit. Retain the active run identity, pi
 | The active run fails | The active run finishes |
 | The active run is superseded | The active run finishes |
 
-Further requests while waiting extend the waiting interval without starting another run.
+### Refresh request intake
+
+Process each refresh request under the same business unit serialization as [`§ Forecast materialization § Unit refresh`](#unit-refresh). Check for a waiting request before dispatch. Commit the interval update and any resulting state change together. A single trigger has the same start and end time.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Waiting request exists?
+
+| Waiting request exists? | Coverage and dispatch |
+|---|---|
+| false | Record the incoming interval on the new request and dispatch the refresh to the unit state machine |
+| true | Set the waiting interval to the earlier start and later end of the waiting and incoming intervals. Keep the waiting request and skip dispatch |
 
 On restart resume the retained state. Resume interrupted work under its original run identity. Reconcile due ticks against recorded coverage, including work already active or waiting. Submit one catch-up request for the uncovered interval and record its bounds, covering run and disposition. A late tick already covered requires no work.
 
 ### Forecast period
 
-Persist the origin date, horizon, target date, measurement basis, inclusive window start and exclusive end with both scheduled and live forecasts. Resolve a relative month horizon by adding calendar months to the UTC date of the data vintage, clipping to the destination month's last day. Preserve the requested unit for other supported horizons. The target measurement interval is the single declared observation period for that forecast's effective-price series that contains the target date. Use the pinned source calendar and price basis for that series. An ambiguous or unsupported basis makes that forecast unavailable. Do not average prices over the whole lead time. A daily series with a March 1 origin and a six-month horizon has window [September 1, September 2); a monthly series has [September 1, October 1). Both computation and comparison take those exact boundaries.
+Persist the origin date, horizon, target date, measurement basis, inclusive window start and exclusive end with both scheduled and live forecasts. Resolve a relative month horizon by adding calendar months to the UTC date of the data vintage, clipping to the destination month's last day. Preserve the requested unit for other supported horizons. The target measurement interval is the single declared observation period for that forecast's effective-price series that contains the target date. Use the pinned source calendar and price basis for that series. An ambiguous or unsupported basis makes that forecast unavailable. Do not average prices over the whole lead time. A daily series with a March 1 origin and a six-month horizon has window [September 1, September 2). A monthly series has [September 1, October 1). Both computation and comparison take those exact boundaries.
 
 ## Realized outcome check
 
@@ -109,7 +119,7 @@ Only a scored result creates a Realized Outcome. In one transaction insert again
 | 7 | Set comparison result to {state: "scored", reason: null, move: actual move, error: signed error, verdict: if forecast comparison.lower <= actual move and actual move <= forecast comparison.upper then "Right" else if forecast comparison.direction = actual direction then "Right direction" else "Wrong"} |
 | 8 | End |
 
-Accumulated Realized Outcomes supply evidence for evaluating the driver weights in [`specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution`](/specs/application/technical/predict-computation.md#driver-attribution). They also inform evaluation of the confidence weights in [`specs/application/technical/predict-computation.md § Predict Computation § Confidence and rationale package`](/specs/application/technical/predict-computation.md#confidence-and-rationale-package). Acme AI uses the outcomes to train and validate the competitor price-response model. [`§ Open Questions [Name: Recalibration]`](#open-questions) records how Acme AI responds to that evidence.
+Accumulated Realized Outcomes supply evidence for evaluating the driver weights in [`specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution`](/specs/application/technical/predict-computation.md#driver-attribution). They also inform evaluation of the confidence weights in [`specs/application/technical/predict-computation.md § Predict Computation § Confidence and rationale package`](/specs/application/technical/predict-computation.md#confidence-and-rationale-package). Acme AI uses the outcomes to train and validate the competitor price-response model. [`specs/application/technical/model-registry.md § Open Questions [Name: Recalibration]`](/specs/application/technical/model-registry.md#open-questions) records how Acme AI responds to that evidence.
 
 ### Comparison eligibility
 
@@ -180,11 +190,3 @@ Resolve the observation state for each forecast without an existing outcome, usi
   - **Name:** comparison result \
     **Type:** context<state: string, reason: string, move: number, error: number, verdict: string> \
     **Means:** the comparison disposition. Where the forecast was scored, it also carries the numerical values. Where a zero starting price left a move's direction uncompared, it also carries the actual move and the forecast's error.
-
-## Open Questions
-
-**Records:**
-  - **Name:** Recalibration \
-    **Open Question:** What trend in Realized Outcomes counts as drift worth acting on, and how are the driver attribution weighting rubric, the confidence scoring weighting rubric, and the competitor price-response model recalibrated against them, once enough Realized Outcomes have accumulated to judge? \
-    **Provisional Answer:** No trend in Realized Outcomes is defined as drift. Nothing is recalibrated automatically. Acme AI judges the pattern a Platform admin sees across business units. Each rubric and model stays at the version the installation pins until a model release replaces it. \
-    **Impacts:** what accumulated Realized Outcomes are for, in [`§ Realized outcome check`](#realized-outcome-check); the competitor price-response model's training and validation, in [`specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution`](/specs/application/technical/predict-computation.md#driver-attribution); the declared confidence scoring rubric ([`specs/application/technical/predict-computation.md § Predict Computation § Confidence and rationale package`](/specs/application/technical/predict-computation.md#confidence-and-rationale-package)); a recalibrated model reaching a customer without an application upgrade ([`specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations`](/specs/application/technical/engineering-and-production-considerations.md#engineering-and-production-considerations)); drift monitoring's watch on the trend in forecast_error ([`specs/application/technical/evaluation-and-monitoring.md § Evaluation and monitoring`](/specs/application/technical/evaluation-and-monitoring.md#evaluation-and-monitoring)); and how the pattern a Platform admin sees reaches the platform ([`specs/application/product/accuracy-governance.md § Tracking Forecast Accuracy`](/specs/application/product/accuracy-governance.md#tracking-forecast-accuracy)).

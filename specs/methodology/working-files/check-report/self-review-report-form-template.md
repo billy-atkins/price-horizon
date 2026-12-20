@@ -135,6 +135,20 @@
 
     **Result:** {what it found, a miss's question with the answer the work gave it ([`specs/methodology/working-files/main.md § A Check's Report § Builder Check`](/specs/methodology/working-files/main.md#builder-check))}
 
+## Delivery Records
+
+{include this section only in the first applied self-review: one record for each goal, step Objective and Frame Outcome of the design ([`specs/methodology/working-files/main.md § A Check's Report § Delivery Record`](/specs/methodology/working-files/main.md#delivery-record))}
+
+{the builder's part ([`specs/methodology/working-files/main.md § A Check's Report § Who Writes Each Part`](/specs/methodology/working-files/main.md#who-writes-each-part)): this note removed with its braces once the part is written}
+
+**Records:**
+  - **Delivers:** {the Name of the goal, step Objective or Frame Outcome ([`specs/methodology/working-files/main.md § A Check's Report § Delivery Record`](/specs/methodology/working-files/main.md#delivery-record))} \
+    **Kind:** {`goal`, `step Objective` or `Frame Outcome` ([`specs/methodology/working-files/main.md § A Check's Report § Delivery Record`](/specs/methodology/working-files/main.md#delivery-record))} \
+    **Places:**
+      - {a place in the applied work that delivers it, a list as the section A Value Holding Places has a value holding places written ([`specs/methodology/working-files/main.md § A Check's Report § Delivery Record`](/specs/methodology/working-files/main.md#delivery-record))}
+
+    **Account:** {how those places deliver it ([`specs/methodology/working-files/main.md § A Check's Report § Delivery Record`](/specs/methodology/working-files/main.md#delivery-record))}
+
 ## Script Output
 
 {the output `--stamp-settled-report` writes as the report is validated, never written by hand ([`specs/methodology/working-files/main.md § A Check's Report § Who Writes Each Part`](/specs/methodology/working-files/main.md#who-writes-each-part)): this note and its heading left out until the report is validated}

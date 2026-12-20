@@ -50,7 +50,7 @@ Choose a boolean default according to what omission means for the domain fact.
 | Unspecified for a required two-state fact | Require the writer to supply a boolean value. |
 | Unknown is a valid state | Define its representation and how readers interpret it. |
 
-Leave optional foreign keys null when absent. Use timestamptz for instants and date for calendar dates. A write-time default can supply creation time. Source event time and the forecast's vintage come from their domain sources.
+Use timestamptz for instants and date for calendar dates. A write-time default can supply creation time. Source event time and the forecast's vintage come from their domain sources.
 
 ## Uniqueness and performance indexes
 

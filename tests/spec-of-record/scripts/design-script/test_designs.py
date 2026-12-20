@@ -146,14 +146,30 @@ def test_a_run_is_given_the_leaves_but_code():
     assert dd.run_sub_scopes() == ["core-canon", "skills", "application-specs", "documentation", "working-files", "other"]
 
 
+# the targeted audit is shown first, recommended, reading the change since the last commit, and the full audit beside
+# it, its options in the canon's form
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--show-audit-choice")
+@pytest.mark.passes
+def test_audit_choice_recommends_the_targeted_audit(fixtures, work, monkeypatch, capsys):
+    root = committed(project(work, fixtures, {"island-guide": "docs/guide.md", "ferry-design-applying": DESIGN}))
+    before = held(root)
+    assert acted(monkeypatch, root, dd.show_audit_choice, [DESIGN]) == 0
+    out = capsys.readouterr().out
+    assert ("== show-audit-choice %s\nTargeted specs audit (Recommended): the change since %s, the last commit\n"
+            "Full audit, beside it:\nChanged:" % (NAME, dd.last_commit(root))) in out
+    assert "- A. Required only (Default)" in out and held(root) == before
+
+
 @pytest.mark.reads("design-script-designs.md", "application-design-targeting-the-architecture")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.action("--show-audit-choice")
 @pytest.mark.passes
 def test_audit_choice_places_an_overview_an_application_design_names_in_the_application_specs(fixtures, work, monkeypatch, capsys):
     out = audit_choice_shown(work, fixtures, monkeypatch, capsys, "application-design-targeting-the-architecture")
-    assert ("== show-audit-choice %s\nChanged:\n- application-specs: 1 file\nRequired: application-specs\nOptions:\n"
-            "- A. Required only (Default)\n" % NAME) in out and "core-canon" not in out
+    assert ("Full audit, beside it:\nChanged:\n- application-specs: 1 file\nRequired: application-specs\nOptions:\n"
+            "- A. Required only (Default)\n") in out and "core-canon" not in out
 
 
 @pytest.mark.reads("design-script-designs.md", "canon-design-targeting-the-index")
@@ -162,8 +178,8 @@ def test_audit_choice_places_an_overview_an_application_design_names_in_the_appl
 @pytest.mark.passes
 def test_audit_choice_places_an_overview_a_canon_design_names_in_the_core_canon(fixtures, work, monkeypatch, capsys):
     out = audit_choice_shown(work, fixtures, monkeypatch, capsys, "canon-design-targeting-the-index")
-    assert ("== show-audit-choice %s\nChanged:\n- core-canon: 1 file\nRequired: core-canon\nOptions:\n"
-            "- A. Required only (Default)\n" % NAME) in out
+    assert ("Full audit, beside it:\nChanged:\n- core-canon: 1 file\nRequired: core-canon\nOptions:\n"
+            "- A. Required only (Default)\n") in out
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
@@ -190,8 +206,8 @@ def test_audit_choice_adds_the_core_canon_once_the_users_edit_changes_an_overvie
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "user-edit", "Places=specs/index.md"]) == 0
     capsys.readouterr()
     assert acted(monkeypatch, root, dd.show_audit_choice, [DESIGN]) == 0
-    assert ("== show-audit-choice %s\nChanged:\n- core-canon: 1 file\n- documentation: 1 file\nRequired: core-canon, documentation\n"
-            "Options:\n- A. Required only (Default)\n" % NAME) in capsys.readouterr().out
+    assert ("Full audit, beside it:\nChanged:\n- core-canon: 1 file\n- documentation: 1 file\nRequired: core-canon, documentation\n"
+            "Options:\n- A. Required only (Default)\n") in capsys.readouterr().out
 
 
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
@@ -506,7 +522,25 @@ def test_applied_fixture_creation_is_checked_in_the_pre_apply_tree(fixtures, wor
     assert acted(monkeypatch, root, dd.check_cited_headings, DESIGN) == 0
 
 
-@pytest.mark.action("--check-cited-headings")
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+@pytest.mark.action("--check-design-form")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "in-progress-design-creating-a-quoted-fixture")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_sent_back_design_stands_its_drafts_in_the_last_commit_while_its_changes_are_kept(fixtures, work):
+    key = "in-progress-design-creating-a-quoted-fixture"
+    design = fixtures[key]
+    root = committed(project(work, fixtures, {key: DESIGN, "island-guide": "docs/guide.md"}))
+    for step in dd.read_steps(design):
+        for draft in step["drafts"]:
+            path = root / draft["path"]
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(draft["text"], encoding="utf8")
+    assert dd.kept_changes(root, design)
+    assert dd.draft_problems(DESIGN, design, root) == []
+
+
+@pytest.mark.action("--check-design-form", "--check-cited-headings")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "design-drafting-a-catalog-with-a-malformed-sibling")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")

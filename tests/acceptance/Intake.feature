@@ -1,5 +1,6 @@
 @decision-context
 Feature: Question clarification
+  # @app-spec specs/application/product/answer-engine/decision-context.md § Decision Context § Test Scenarios
   Scenario: An ambiguous question is resubmitted with a current business unit
     Given a signed-in Query user skips the greeting
     When the user asks an ambiguous pricing question

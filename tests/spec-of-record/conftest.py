@@ -1,9 +1,7 @@
 """What every test of Spec of Record's scripts is given.
 
-A run writes only within its one folder among the working files, .ai/tmp/tests/ of the project, or, for a run
-another run started, the folder that run names for it. The same clean-up runs before and after each test, over the
-test's own folder, and before and after the run, after which the folder holds the run's report and the turn's file
-alone.
+Standalone runs share the project turn with runs in design folders. Each child writes in the
+folder its caller assigned. Cleanup preserves completed reports, evidence and the turn file.
 
 A test is handed:
   work       its own folder within the run's folder, empty as the test starts and removed as it ends
@@ -69,17 +67,56 @@ def pytest_configure(config):
     TURN.append(turn)
     if NAMED:
         spec_text.clear_run(RUN, keep=(spec_text.TEST_RUN_TURN,))
-    if not config.option.xmlpath:
-        config.option.xmlpath = str(RUN / spec_text.TEST_REPORT)
+    destination = RUN / spec_text.TEST_REPORT
+    if not NAMED and (not config.option.xmlpath or Path(config.option.xmlpath).resolve() == destination):
+        config.option.xmlpath = str(RUN / "manual.pending.xml")
+    elif not config.option.xmlpath:
+        config.option.xmlpath = str(destination)
     if not config.option.basetemp:
         config.option.basetemp = str(RUN / "runner")
+
+
+FINISHED_ITEMS = pytest.StashKey[set]()
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport(item, call):
+    report = yield
+    # Even a failed teardown ends the item. JUnit can emit several records for it.
+    if not NAMED and call.when == "teardown":
+        item.session.stash.setdefault(FINISHED_ITEMS, set()).add(item)
+    return report
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_runtest_protocol(item):
+    """Invalidate an older pass before a manual case begins, including setup."""
+    if NAMED:
+        return
+    source = Path(item.path).resolve().relative_to(PROJECT_FILES).as_posix()
+    path = spec_text.manual_attempt(PROJECT_FILES, source, item.nodeid)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pending = path.with_suffix(".pending")
+    pending.write_bytes(os.urandom(32))
+    pending.replace(path)
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_sessionfinish(session, exitstatus):
+    result = yield
+    staged = RUN / "manual.pending.xml"
+    if (not NAMED and not session.config.option.collectonly and not session.config.option.setuponly
+            and session.config.option.xmlpath == str(staged)):
+        spec_text.publish_manual_report(staged, RUN / spec_text.TEST_REPORT, session.items,
+                                        session.stash.get(FINISHED_ITEMS, set()), exitstatus)
+    return result
 
 
 def pytest_unconfigure(config):
     if not TURN:
         # a run that took no turn clears nothing, its folder another run's
         return
-    spec_text.clear_run(RUN, keep=(spec_text.TEST_REPORT, spec_text.TEST_RUN_TURN))
+    spec_text.clear_run(RUN, keep=(spec_text.TEST_REPORT, spec_text.TEST_RUN_TURN, "evidence"))
     while TURN:
         TURN.pop().free()
 
@@ -122,9 +159,11 @@ def pytest_collection_modifyitems(config, items):
     if links:
         # every test found, the ones a choice by action or by Script Check leaves out among them: what the tests hold
         # is read of them all
-        rows = [{"test": item.nodeid, "file": Path(str(item.path)).resolve().relative_to(PROJECT_FILES).as_posix(),
+        rows = [{"test": item.nodeid, "selection": str(Path(item.path).resolve().relative_to(PROJECT_FILES).as_posix())
+                 + "::" + item.nodeid.split("::", 1)[1], "file": Path(str(item.path)).resolve().relative_to(PROJECT_FILES).as_posix(),
                  "actions": names(item, "action"), "script_checks": script_checks(item),
                  "ways": {way: names(item, way) for way in WAYS if item.get_closest_marker(way) is not None},
+                 "repository": getattr(item.module, "REPOSITORY_INPUTS", ()),
                  "reads": read_fixtures(item)} for item in items]
         Path(links).parent.mkdir(parents=True, exist_ok=True)
         Path(links).write_text(json.dumps(rows, indent=1), encoding="utf-8")

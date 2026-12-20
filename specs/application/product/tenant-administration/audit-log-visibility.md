@@ -64,7 +64,7 @@ A reviewer can open the committed answer within the authorized view. The activit
 
 PriceHorizon records every access Acme AI makes through its systems, including support sessions and reads in the shipped observability viewer. The record identifies the actor, action and time. It excludes the content viewed during support. A business unit granting Acme AI access to its own external observability platform limits that credential to the issue under investigation. Reads made entirely through that external platform leave no PriceHorizon audit entry.
 
-The Control plane admin initially sees the last 30 days. Filters select the actor, action and time window. A reviewer can select configuration changes by the setting changed and search retained answer wording by keyword. Competitor and geography filters use the forecast competitor and the originally requested geography. An unknown historical geography cannot match a specific geography. The view shows matching counts by day, identifies an empty result and preserves the selection when an entry opens.
+The Control plane admin initially sees the last 30 days. The initial range makes recent activity visible without loading the entire retained history. Filters select the actor, action and time window. A reviewer can select configuration changes by the setting changed and search retained answer wording by keyword. Competitor and geography filters use the forecast competitor and the originally requested geography. An unknown historical geography cannot match a specific geography. The view shows matching counts by day, identifies an empty result and preserves the selection when an entry opens.
 
 The filtered set, exactly the entries matching, can be exported to hand to a security or compliance reviewer of the client's own. That reviewer needs no PriceHorizon access to receive it. The export never carries the exact narrative wording or the positioning-and-simulation figures a Query user saw. An exported question includes its delivery and forecast identifiers only when a delivery exists. The wording and figures stay viewable in the product, never inside a file that leaves it.
 
@@ -143,9 +143,9 @@ Scenario: Filtering narrows the audit log to a specific actor and time window.
   Then only entries matching both the actor and the time range are shown
 
 Scenario: A cluster of activity is visible before reading individual entries.
-  Given a Control plane admin for North America Snacks lowered several configuration settings within the same hour last week
-  When a Control plane admin for North America Snacks reviews the audit log for that week
-  Then the day-by-day view shows that hour's cluster of configuration_changed entries as a visible spike
+  Given North America Snacks recorded six configuration changes on Wednesday and one on each other day of the week
+  When its Control plane admin filters that week to configuration changes
+  Then the daily counts show six on Wednesday and one on each other day
   And the admin does not need to open each entry individually to notice the cluster
 
 Scenario: Requested geography and competitor filters survive opening a delivery.
@@ -170,7 +170,7 @@ Scenario: Exporting the audit log produces exactly the filtered rows, not a samp
 Scenario: Exporting the audit log never carries the protected content it references.
   Given a Query user for North America Snacks asked a question and received an answer with narrative text and positioning and simulation figures
   When a Control plane admin for North America Snacks exports that entry as part of a filtered audit log
-  Then the export includes who asked, when, and a reference to the forecast returned
+  Then the export includes who asked, when, and the delivery identifier and the forecast identifier
   And the export does not include the narrative text or the positioning and simulation figures themselves
 
 Scenario: A longer retention period protects an answer still present when the change takes effect.

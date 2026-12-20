@@ -63,6 +63,33 @@
       }
       ```
 
+  - **Fixture:** ledger-typescript-returning-a-copy \
+    **Holds:** the TypeScript ledger of ledger-typescript with appendEntry returning a copy of the receipt \
+    **Snippet:**
+
+      ```typescript
+      interface Auditable {
+        audit(): void;
+      }
+
+      class Base {}
+
+      // @app-spec specs/target.md § Target
+      export class Ledger extends Base implements Auditable {
+        post(entry: Entry): Receipt {
+          const text = "new Fake() and callsInAString()"; // callsInAComment()
+          const receipt = new Receipt(entry);
+          return appendEntry(receipt);
+        }
+
+        audit(): void {}
+      }
+
+      function appendEntry(receipt: Receipt): Receipt {
+        return receipt.copy();
+      }
+      ```
+
   - **Fixture:** ledger-csharp \
     **Holds:** a C# file with a class Ledger extending Base and implementing IAuditable, a method that constructs a Receipt and calls AppendEntry, a different constructor and call inside a string and another call inside a comment, and an app-spec annotation of `specs/target.md` over the class \
     **Snippet:**

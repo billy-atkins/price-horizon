@@ -6,7 +6,7 @@ This layer turns the evidence from [`specs/application/product/answer-engine/pre
 
 ### Price gap and relative price index, defined
 
-Use the candidate's resulting effective price and the selected competitor forecast for the same geography, currency and horizon. Apply the availability rules and definitions in [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit`](/specs/application/product/answer-engine/position.md#position-where-brand-a-should-sit) before rounding for display. A match under review follows [`specs/application/technical/materialization-service/reconciliation.md § Open Questions [Name: Flagged Matches]`](/specs/application/technical/materialization-service/reconciliation.md#open-questions).
+Use the candidate's resulting effective price and the selected competitor forecast for the same geography, currency and horizon. Apply the availability rules and definitions in [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit`](/specs/application/product/answer-engine/position.md#position-where-brand-a-should-sit) before rounding for display. A match under review follows [`specs/application/technical/model-registry.md § Open Questions [Name: Flagged Matches]`](/specs/application/technical/model-registry.md#open-questions).
 
 ### Positioning engine
 
@@ -48,7 +48,7 @@ The decision type the Question Intent carries ([`specs/application/technical/dat
 
 ### Option Consolidation
 
-Use the grouping priority in [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit § Option group membership`](/specs/application/product/answer-engine/position.md#option-group-membership) with the pinned unit settings. Convert compared quantities to the same unit. Express share as percentage points, so a volume fraction of 0.2 contributes 20 points. Apply the units in [`specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings`](/specs/application/product/tenant-administration/business-unit-settings.md#business-unit-settings). Convert a percentage limit to a fraction before multiplying. The provisional defaults are in [`§ Open Questions [Name: Default Materiality Thresholds]`](#open-questions).
+Use the grouping priority in [`specs/application/product/answer-engine/position.md § Position: where Brand A should sit § Option group membership`](/specs/application/product/answer-engine/position.md#option-group-membership) with the pinned unit settings. Convert compared quantities to the same unit. Express share as percentage points, so a volume fraction of 0.2 contributes 20 points. Apply the units in [`specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings`](/specs/application/product/tenant-administration/business-unit-settings.md#business-unit-settings). Convert a percentage limit to a fraction before multiplying. The provisional defaults are in [`specs/application/technical/model-registry.md § Open Questions [Name: Default Materiality Thresholds]`](/specs/application/technical/model-registry.md#open-questions).
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
 **Inputs:**
@@ -85,7 +85,7 @@ A completed strategic or tactical presentation retains at least two options even
 
 ### Simulation engine
 
-A seed with no resulting price remains visible with its comparison status and reason. Skip its price-dependent calls and leave its outcome absent. A known zero candidate price remains eligible. Missing comparison inputs such as last year's category volume do not prevent independent projections. Only actual calls supply versions for the shared assessment.
+Apply simulation eligibility under [`specs/application/product/answer-engine/simulate.md § Simulate: what follows for the business`](/specs/application/product/answer-engine/simulate.md#simulate-what-follows-for-the-business) before calling any model for a candidate. Skip all simulation calls for an ineligible candidate and retain its reason. Missing comparison inputs such as last year's category volume do not prevent independent projections. Only actual calls supply versions for the shared assessment.
 
 For each eligible candidate, pin the forecast, category, market, period, business-unit settings, model versions and input snapshot. Run the registered share-response, volume and margin models for that candidate with its resulting price and the market and cost inputs declared by the pinned model versions. Save each call's inputs, unit, version and result under that candidate's identity. The share used here is volume share. Convert a percentage output to a fraction and convert physical volumes to a common per-unit basis before doing arithmetic. Margin is the registered margin model's margin result with its declared unit. Report that unit alongside its value.
 
@@ -166,7 +166,7 @@ This Rationale Record carries none of the Predict computation's own fields ([`sp
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § The Answer`](/specs/application/technical/architecture.md#the-answer) renders this.
 
-Each invoked model version supplies a positive calibration reference width from a fixed validation population at the same coverage probability as its declared interval. Both widths use the same output unit and aggregation period. Divide the interval width by that model's reference width before scoring. Changing the representation from units to thousands scales both widths together. The calibration version, reference width, unit, interval endpoints, coverage and scoring-rubric version are evidence for the answer. Retain the input values used by each check, including absent values and the original validation date. Preserve the invoked name and version even if the registry lacks the requested evidence. Use the UTC date of the forecast's pinned data snapshot for Simulate. Replay reads the retained assessment and its original evidence. All candidates retain their individual model-call traces.
+Read each invoked version’s interval and calibration evidence under [`specs/application/technical/model-registry.md § Model registry`](/specs/application/technical/model-registry.md#model-registry). Divide the interval width by that model's reference width before scoring. Changing the representation from units to thousands scales both widths together. The calibration version, reference width, unit, interval endpoints, coverage and scoring-rubric version are evidence for the answer. Retain the input values used by each check, including absent values and the original validation date. Preserve the invoked name and version even if the registry lacks the requested evidence. Use the UTC date of the forecast's pinned data snapshot for Simulate. Replay reads the retained assessment and its original evidence. All candidates retain their individual model-call traces.
 
 #### A Simulated Outcome's ceiling
 
@@ -378,11 +378,3 @@ Label a local estimate and show the basis for judging it. [`specs/application/pr
   - **Name:** pair comparable? \
     **Type:** boolean \
     **Means:** whether the candidate and every member of the last group have all required values within their field thresholds
-
-## Open Questions
-
-**Records:**
-  - **Name:** Default Materiality Thresholds \
-    **Open Question:** What default materiality threshold, and what bounds, does Acme AI provide for each decision-facing field of a positioning option, until real data calibrates them? \
-    **Provisional Answer:** The default threshold is 1 point for share and for relative_price_index. For every other decision-facing field (price_gap, volume, category_growth, revenue and margin), the default threshold is 1% of the larger magnitude of the two values compared. A Control plane admin may set each anywhere from zero to twice its default. A field whose two values are identical never keeps a pair apart. Its delta of zero is at or under any threshold. \
-    **Impacts:** [`§ Layered Output Synthesis (producing the answer) § Option Consolidation [Step: 4]`](#option-consolidation), and the false-choice failure mode that section avoids; options with essentially the same outcome shown as one ([`specs/application/product/answer-engine/position.md § Position: where Brand A should sit`](/specs/application/product/answer-engine/position.md#position-where-brand-a-should-sit)); the bounds a Control plane admin sets each threshold within ([`specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings`](/specs/application/product/tenant-administration/business-unit-settings.md#business-unit-settings)); and the control plane's self-service bounds for materiality thresholds ([`specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path`](/specs/application/technical/control-plane-service/control-plane.md#configuration-change-path)).

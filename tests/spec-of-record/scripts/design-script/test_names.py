@@ -131,6 +131,40 @@ def test_design_naming_several_has_each_finished_and_gone_name_reported(fixtures
 
 @pytest.mark.action("--show-workstack")
 @pytest.mark.passes
+@pytest.mark.reads("design-script-workstack.md", "design-first-naming-second", "design-second-spawned-by-first",
+                   "ferry-design-drafted-naming-an-unfinished-design", "quay-rebuilt-in-progress")
+def test_workstacks_follow_spawning_while_dependencies_order_work(fixtures, work):
+    placed = {"design-first-naming-second": PLANS + "/first.md", "design-second-spawned-by-first": PLANS + "/second.md"}
+    root = project(work, fixtures, {**placed, "ferry-design-drafted-naming-an-unfinished-design": DESIGN,
+                                    "quay-rebuilt-in-progress": PLANS + "/quay-rebuilt.md"})
+    project(work, fixtures, {key: path.replace(PLANS, CODE_PLANS) for key, path in placed.items()})
+    lines = dd.check_stack(root / PLANS)[0]
+    assert lines[:lines.index("Work next:")] == [
+        "Workstack: first",
+        "  first [in-progress, blocked by second]",
+        "    second [in-progress], blocks first",
+        "Workstack: implement-specs/first",
+        "  implement-specs/first [in-progress, blocked by implement-specs/second]",
+        "    implement-specs/second [in-progress], blocks implement-specs/first",
+        "Standalone designs:",
+        "  %s [in-progress, blocked by quay-rebuilt]" % NAME,
+        "  quay-rebuilt [in-progress]",
+    ]
+
+
+@pytest.mark.action("--show-workstack")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-workstack.md", "design-first-naming-second", "design-second-spawned-by-first")
+def test_archived_parent_leaves_its_child_standalone(fixtures, work):
+    root = project(work, fixtures, {"design-first-naming-second": PLANS + "/archive/first.md",
+                                    "design-second-spawned-by-first": PLANS + "/second.md"})
+    lines = dd.check_stack(root / PLANS)[0]
+    assert lines[:lines.index("Work next:")] == [
+        "Workstacks:", "  none", "Standalone designs:", "  second [in-progress]"]
+
+
+@pytest.mark.action("--show-workstack")
+@pytest.mark.passes
 @pytest.mark.parametrize("key, drawn, listed", [
     pytest.param("ferry-design-drafted-naming-an-unfinished-design", "[in-progress, blocked by quay-rebuilt]", "frame or wait: ",
         marks=pytest.mark.reads("design-script-workstack.md", "ferry-design-drafted-naming-an-unfinished-design")),
@@ -270,8 +304,14 @@ def with_folder(root, name):
 def test_finished_design_is_archived_and_its_folder_deleted(fixtures, work, monkeypatch, capsys, name, status):
     root = workstack(work, fixtures)
     folder = with_folder(root, name)
+    for parent in (folder / "tests", root / ".ai/tmp/tests", folder.parent / "other/tests"):
+        parent.mkdir(parents=True, exist_ok=True)
+        (parent / "report.xml").write_bytes(b"original")
     before = held(root, PLANS)
     assert acted(monkeypatch, root, dd.archive_design, "%s/%s.md" % (PLANS, name)) == 0
+    assert (root / ".ai/tmp/tests/report.xml").read_bytes() == b"original"
+    assert (root / ".ai/tmp/tests/turn.lock").exists()
+    assert (folder.parent / "other/tests/report.xml").read_bytes() == b"original"
     after = held(root, PLANS)
     assert after.pop("%s/archive/%s.md" % (PLANS, name)) == before.pop("%s/%s.md" % (PLANS, name))
     assert after == before and not folder.exists() and (root / ".ai/tmp/design-specs").is_dir()
@@ -311,6 +351,7 @@ def test_deletion_cut_short_leaves_the_design_in_its_plans_folder_and_a_second_r
     monkeypatch.setattr(dd.shutil, "rmtree", cut_short)
     assert acted(monkeypatch, root, dd.archive_design, PLANS + "/harbor-dredged.md") == 1
     assert (root / PLANS / "harbor-dredged.md").is_file() and not (root / PLANS / "archive/harbor-dredged.md").exists()
+    assert (root / ".ai/tmp/tests/turn.lock").exists()
     assert folder.is_dir() and "its design document stays in its plans folder" in capsys.readouterr().out
     monkeypatch.setattr(dd.shutil, "rmtree", deleting)
     assert acted(monkeypatch, root, dd.archive_design, PLANS + "/harbor-dredged.md") == 0

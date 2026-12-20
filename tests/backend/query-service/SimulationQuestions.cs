@@ -1,11 +1,11 @@
 using PriceHorizon.Query;
 using Xunit;
 
-// @app-spec specs/application/technical/evaluation-and-monitoring.md § Evaluation and monitoring § Position and Simulate golden questions
 public sealed class SimulationQuestions
 {
     private static string Publication => Path.Combine(AppContext.BaseDirectory, "first-publication.json");
 
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Simulation engine
     [Fact]
     public async Task MissingDeclaredInputWithholdsOnlyTheModelThatRequiresIt()
     {
@@ -19,6 +19,7 @@ public sealed class SimulationQuestions
         }
     }
 
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Simulation engine
     [Fact]
     public async Task LeapYearReferenceMustSpanTheProjectedDuration()
     {
@@ -29,6 +30,7 @@ public sealed class SimulationQuestions
         Assert.Equal(600m, metrics["category_units"].Value);
     }
 
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Simulation engine
     [Fact]
     public async Task ModelRequestsDistinguishDailyWindowsWithinTheSameMonth()
     {
@@ -40,6 +42,7 @@ public sealed class SimulationQuestions
         }
     }
 
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Simulation engine
     [Fact]
     public async Task GrowthRequiresTraceableHistoricalEvidence()
     {
@@ -51,6 +54,8 @@ public sealed class SimulationQuestions
         Assert.Equal(1080m, metrics["revenue"].Value);
     }
 
+    // @app-spec specs/application/technical/evaluation-and-monitoring.md § Evaluation and monitoring § Position and Simulate golden questions
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Simulation engine
     [Theory]
     [InlineData(20, 120, true, 600, 20)]
     [InlineData(0, 120, true, null, null)]
@@ -81,6 +86,9 @@ public sealed class SimulationQuestions
         }
     }
 
+    // @app-spec specs/application/technical/evaluation-and-monitoring.md § Evaluation and monitoring § Position and Simulate golden questions
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Confidence and rationale package, extended § A Simulated Outcome's ceiling
     [Fact]
     public async Task CalibrationUsesComparableUnitsAndThePinnedScoringDate()
     {
@@ -109,6 +117,9 @@ public sealed class SimulationQuestions
         Assert.Contains("calibration", unavailable.Issues["volume/v1"]);
     }
 
+    // @app-spec specs/application/technical/evaluation-and-monitoring.md § Evaluation and monitoring § Position and Simulate golden questions
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Option Consolidation
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Option Consolidation § A choice, never one option
     [Fact]
     public async Task GroupingRequiresEveryPairAndKeepsAtLeastTwoChoices()
     {

@@ -2,7 +2,7 @@
 
 This check looks for a rule in the wrong file and for a rule stated in two places. Both need the same pass, so they are one check.
 
-**One pass over every statement of a rule.** The reader makes one pass over every statement of a rule in the files given. The reader reads each statement against those files and against the files that state the rules, [`specs/AGENTS.md`](/specs/AGENTS.md) and [`specs/methodology/`](/specs/methodology).
+**One pass over every statement of a rule.** The reader makes one pass over every statement of a rule in what it is given, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has a check read: the files given, or, where that table has a canon-wide check judge only what bears on each unit the change rewrote, the statements in its share of each rule such a unit states. It lists every statement before it judges any, and reads each against the files it is given and against the files that state the rules, [`specs/AGENTS.md`](/specs/AGENTS.md) and [`specs/methodology/`](/specs/methodology).
 
 **List first, then compare.** The reader lists every statement of a rule, in the files given and in the files that state the rules, before judging any of them. Whether a rule already has a home cannot be answered about the first file until the last file has been read. A pass that judges as it goes ends up sampling.
 

@@ -1,5 +1,6 @@
 ---
 technical-specs:
+  - specs/application/technical/architecture.md
   - specs/application/technical/data-model.md
   - specs/application/technical/engineering-and-production-considerations.md
   - specs/application/technical/query-service/layered-output-synthesis.md
@@ -90,7 +91,7 @@ Scenario: Narration explains the completed groups.
   And the second choice shows Close the Gap with its evidence
 
 Scenario: Narration succeeds after grouping times out.
-  Given a tactical simulation projects 120 units for Hold, 115 for Match and 118 for Close the Gap
+  Given a simulation for a retailer or promotional decision projects 120 units for Hold, 115 for Match and 118 for Close the Gap
   And every grouping attempt times out
   When narration succeeds and the Query user reopens the delivered answer
   Then the user sees the saved narrative and a notice that grouping was unavailable
