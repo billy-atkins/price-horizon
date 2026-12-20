@@ -79,6 +79,55 @@
           return holds
       ```
 
+  - **Fixture:** ferry-departures \
+    **Holds:** five parameterized departures that share the same source file \
+    **Snippet:**
+
+      ```python
+      import pytest
+
+
+      @pytest.mark.action("--show-guide")
+      @pytest.mark.passes
+      @pytest.mark.parametrize("hour", [8, 9, 10, 11, 12])
+      def test_departure(hour):
+          assert 8 <= hour <= 12
+      ```
+
+  - **Fixture:** ferry-return \
+    **Holds:** one return case with its own source file \
+    **Snippet:**
+
+      ```python
+      import pytest
+
+
+      @pytest.mark.action("--show-guide")
+      @pytest.mark.passes
+      def test_return():
+          assert 9 < 12
+      ```
+
+  - **Fixture:** ferry-teardown \
+    **Holds:** a passing assertion followed by a teardown error \
+    **Snippet:**
+
+      ```python
+      import pytest
+
+
+      @pytest.fixture
+      def crossing():
+          yield "quay"
+          raise RuntimeError("late arrival")
+
+
+      @pytest.mark.action("--show-guide")
+      @pytest.mark.reports
+      def test_return(crossing):
+          assert crossing == "quay"
+      ```
+
   - **Fixture:** guide-set-tests-one-failing \
     **Holds:** a file of two tests written for pytest, each naming the action `--show-guide`: one marked passes, reading the fixture quay-line of the fixture file guide.md and checking that it names a quay, and one marked reports, checking that two and two make five \
     **Snippet:**

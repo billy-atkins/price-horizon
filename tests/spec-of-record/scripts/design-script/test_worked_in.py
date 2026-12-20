@@ -129,11 +129,11 @@ def test_audit_run_or_bypassed_since_the_apply_passes(fixtures, work, monkeypatc
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.reads("design-script-test-runs.md", "test-report-of-two-tests")
 @pytest.mark.parametrize("revision, expected", [
-    pytest.param("pytest", [], marks=[pytest.mark.passes, pytest.mark.reads("audit-case-evidence.md", "quay-assignment-pytest", "quay-results-pytest-xml")]),
+    pytest.param("pytest", ["execution evidence disagrees or is missing"], marks=[pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "quay-assignment-pytest", "quay-results-pytest-xml")]),
     pytest.param("next", ["execution evidence disagrees or is missing"], marks=[pytest.mark.reports, pytest.mark.reads(
         "audit-case-evidence.md", "quay-assignment-next", "quay-results-next-xml")]),
 ])
-def test_audit_reads_the_result_from_the_runner_on_the_audited_revision(fixtures, work, revision, expected):
+def test_audit_requires_execution_proof_even_for_xml_naming_the_audited_revision(fixtures, work, revision, expected):
     import json
     case = "scripts.guide.test_guide::test_the_quay_is_named"
     (work / "run.xml").write_text(fixtures["test-report-of-two-tests"], encoding="utf-8")

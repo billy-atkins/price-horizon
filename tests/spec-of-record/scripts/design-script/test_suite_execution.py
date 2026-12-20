@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 import pytest
 
 from design_script_set import (GUIDE_SET, GUIDE_TESTS, TEST_FOLDER, TEST_FIXTURES, TEST_RUN, acted, committed, design_documents as dd,
-                               held, make_test_set, project, spec_text)
+                               git, held, make_test_set, project, spec_text)
 import search
 
 TIDES = {"tides-script": "tools/tides.py", "tides-set-conftest": TEST_FOLDER + "/scripts/tides/conftest.py",
@@ -44,7 +44,10 @@ def test_tests_of_each_script_a_change_holds_a_file_of_are_run_and_no_others(fix
     assert problems == []
     assert ran_for(output) == run
     assert "the checks of %s as a whole were made\n" % TEST_FOLDER in output
-    assert output.count("  2 tests, 0 failed\n") == len(run)
+    if changed == [TEST_FIXTURES + "/guide.md"]:
+        assert "  1 test, 0 failed" in output
+    else:
+        assert output.count("  2 tests, 0 failed\n") == len(run)
 
 
 @pytest.mark.action("--check-tests")
@@ -69,9 +72,13 @@ def test_change_holding_no_file_of_a_set_runs_no_test_and_says_so(fixtures, work
 @pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing", "test-runner-conftest", "test-runner-settings")
 @pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "index-listing-one-file")
 def test_failing_test_is_named_with_what_it_reported_from_the_report(fixtures, work):
-    output, problems = dd.tests_run(make_test_set(work, fixtures, tests="guide-set-tests-one-failing"), ["docs/guide.md"])
+    root = make_test_set(work, fixtures, tests="guide-set-tests-one-failing")
+    output, problems = dd.tests_run(root, ["docs/guide.md"])
+    retry, failures = dd.tests_run(root, ["docs/guide.md"])
+    assert failures == problems and "1 executed, 1 reused" in retry
     assert "  2 tests, 1 failed\n  FAILED %s\n" % FAILED in output and "two and two make four" in output
-    assert "test_the_quay_is_named" not in output
+    assert "FAILED scripts.guide.test_guide::test_the_quay_is_named" not in output
+    assert "passed scripts/guide/test_guide.py::test_the_quay_is_named" in output
     assert problems == [(dd.TESTS_RULE, "%s holds a test that fails: %s" % (GUIDE_TESTS, FAILED))]
 
 
@@ -136,26 +143,326 @@ def test_run_leaves_one_report_in_the_registered_schema_holding_each_test_with_i
 @pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
 @pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "index-listing-one-file")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
-def test_run_writes_within_its_folder_and_leaves_its_report_and_the_turns_file_there_alone(fixtures, work, tests):
+def test_run_keeps_evidence_report_and_turn_in_its_own_folder(fixtures, work, tests):
     # what a run cut off left in the run's folder, which the next run clears as it starts
     root = make_test_set(work, fixtures, {"walkers-notes": TEST_RUN + "/work/cut-off/notes.md"}, tests=tests)
     before = {path: text for path, text in held(root).items() if not path.startswith(TEST_RUN + "/")}
     dd.tests_run(root, ["docs/guide.md"])
     assert {path: text for path, text in held(root).items() if not path.startswith(TEST_RUN + "/")} == before
-    assert sorted(p.name for p in (root / TEST_RUN).iterdir()) == ["report.xml", spec_text.TEST_RUN_TURN]
+    assert sorted(p.name for p in (root / TEST_RUN).iterdir()) == ["evidence", "report.xml", spec_text.TEST_RUN_TURN]
 
 
 # the runs of one project root taking turns at its run folder: each given a project of the guide's set of tests
-TURNS = [pytest.mark.action("--check-tests"), pytest.mark.passes,
+TURNS = [pytest.mark.action("--check-tests"),
          pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings"),
          pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest",
                            "guide-set-tests", "index-listing-one-file")]
 
 
 def turns(test):
+    return turn_inputs(pytest.mark.passes(test))
+
+
+def turn_inputs(test):
     for mark in reversed(TURNS):
         test = mark(test)
     return test
+
+
+@turns
+def test_empty_selection_and_reuse_preserve_the_completed_report(fixtures, work, monkeypatch):
+    root = make_test_set(work, fixtures)
+    run = root / TEST_RUN
+    first, errors = dd.tests_run(root, ["docs/guide.md"])
+    assert not errors and "2 executed, 0 reused" in first
+    original = (run / "report.xml").read_bytes()
+    monkeypatch.setenv("TRACE_TOOL_CALL_ID", "second-invocation")
+    monkeypatch.setenv("TRACE_THREAD_ID", "reviewer")
+    monkeypatch.setenv("TRACE_SESSION_ID", "other-session")
+    assert dd.tests_run(root, ["docs/notes.md"])[1] == []
+    retry, errors = dd.tests_run(root, ["docs/guide.md"])
+    assert not errors and "0 executed, 2 reused" in retry
+    assert (run / "report.xml").read_bytes() == original
+
+
+@turns
+def test_manual_attempt_invalidates_only_its_case_across_design_folders(fixtures, work):
+    root = make_test_set(work, fixtures)
+    designs = [root / ".ai/plans/design-specs" / name for name in ("guide.md", "return.md")]
+    for design in designs:
+        assert not dd.tests_run(root, [GUIDE_TESTS], design=design)[1]
+    node = next(iter(dd.read_results(dd.design_folder(designs[0]) / "tests")))
+    marker = spec_text.manual_attempt(root, GUIDE_TESTS, node)
+    marker.parent.mkdir(parents=True, exist_ok=True)
+    marker.write_bytes(b"interrupted")
+    for design in designs:
+        output, errors = dd.tests_run(root, [GUIDE_TESTS], design=design)
+        assert not errors and "1 executed, 1 reused" in output
+
+
+@turns
+def test_pending_case_alone_runs_again(fixtures, work):
+    root = make_test_set(work, fixtures)
+    run = root / TEST_RUN
+    assert not dd.tests_run(root, ["docs/guide.md"])[1]
+    state = dd.read_results(run)
+    node = next(iter(state))
+    state[node]["status"] = "pending"
+    dd.write_results(run, state)
+    retry, errors = dd.tests_run(root, ["docs/guide.md"])
+    assert not errors and "1 executed, 1 reused" in retry
+
+
+@turns
+def test_reused_outcomes_match_a_fresh_run(fixtures, work):
+    root = make_test_set(work, fixtures)
+    run = root / TEST_RUN
+    assert not dd.tests_run(root, ["docs/guide.md"])[1]
+    output, errors = dd.tests_run(root, ["docs/guide.md"])
+    assert not errors and "0 executed, 2 reused" in output
+    actual = {node: record["status"] for node, record in dd.read_results(run).items()}
+    fresh, errors = dd.tests_run(root, ["docs/guide.md"], full=True)
+    assert not errors and "2 executed, 0 reused" in fresh
+    assert actual == {node: record["status"] for node, record in dd.read_results(run).items()}
+
+
+@turns
+def test_design_results_do_not_leak_into_other_runs(fixtures, work):
+    root = make_test_set(work, fixtures)
+    plans = root / ".ai/plans/design-specs"
+    first, second = plans / "first.md", plans / "second.md"
+    for design in (first, second):
+        output, errors = dd.tests_run(root, ["docs/guide.md"], design=design)
+        assert not errors and "2 executed, 0 reused" in output
+        assert (dd.design_folder(design) / "tests/report.xml").is_file()
+    assert not (root / TEST_RUN / "report.xml").exists()
+    assert not (root / TEST_RUN / "evidence").exists()
+    assert (root / TEST_RUN / spec_text.TEST_RUN_TURN).is_file()
+
+
+@pytest.mark.action("--check-tests")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing", "test-runner-conftest", "test-runner-settings")
+@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "index-listing-one-file")
+def test_audit_preserves_both_completed_siblings_when_one_fails(fixtures, work):
+    root = make_test_set(work, fixtures, tests="guide-set-tests-one-failing")
+    report = root / ".ai/tmp/audit-specs/guide.md"
+    report.parent.mkdir(parents=True)
+    passed = "scripts.guide.test_guide::test_the_quay_is_named"
+    manifest = {"revision": "current", "judgments": {"guide": []}, "cases": {"guide": [passed, FAILED]}}
+    assignment = report.with_suffix(".assignment.json")
+    assignment.write_text(json.dumps(manifest), encoding="utf8")
+    audit = {"wanted": {passed, FAILED}, "manifest": manifest, "report": report,
+             "assignment": dd.file_digest(assignment)}
+    _, errors = dd.tests_run(root, [], audit=audit)
+    assert errors and FAILED in errors[0][1]
+    bundle = report.with_suffix(".cases.json").read_text(encoding="utf8")
+    cases = json.loads(bundle)["cases"]
+    assert {name: row["status"] for name, row in cases.items()} == {passed: "passed", FAILED: "failed"}
+    evidence = "## Case Results\n\n```json\n" + bundle + "\n```\n"
+    gaps = dd.case_evidence_gaps(report, evidence, manifest, {passed, FAILED}, root=root)
+    assert gaps == ["guide: failed cases require a finding: " + FAILED]
+
+
+@turns
+def test_audit_checks_the_original_pass_against_current_inputs(fixtures, work):
+    root = make_test_set(work, fixtures)
+    run = root / TEST_RUN
+    assert not dd.tests_run(root, ["docs/guide.md"])[1]
+    state = dd.read_results(run)
+    node = next(iter(state))
+    case = dd.runner_identity(node)
+    report = root / ".ai/tmp/audit-specs/guide.md"
+    report.parent.mkdir(parents=True, exist_ok=True)
+    assignment = report.with_suffix(".assignment.json")
+    assignment.write_text("{}", encoding="utf8")
+    audit = {"wanted": {case}, "manifest": {"revision": "later"}, "report": report,
+             "assignment": dd.file_digest(assignment)}
+    output, errors = dd.tests_run(root, [], audit=audit)
+    assert not errors and "0 executed, 1 reused" in output
+    bundle = json.loads(report.with_suffix(".cases.json").read_text(encoding="utf8"))
+    row = bundle["cases"][case]
+    assert bundle["revision"] == "later"
+    inputs = {node: (state[node]["inputs"], set())}
+    assert dd.audit_proof_matches(root, report, case, row, inputs, state, run, {})
+    assert not dd.audit_proof_matches(root, report, case, row, {node: ("changed", set())}, state, run, {})
+    assignment.write_text("changed", encoding="utf8")
+    assert not dd.audit_proof_matches(root, report, case, row, inputs, state, run, {})
+
+
+@turns
+def test_changed_fixture_reaches_its_reader_and_corrupt_evidence_cannot_pass(fixtures, work):
+    root = make_test_set(work, fixtures)
+    assert not dd.tests_run(root, ["docs/guide.md"])[1]
+    state = dd.read_results(root / TEST_RUN)
+    result = next(iter(state.values()))
+    (root / TEST_RUN / "evidence" / (result["xml"] + ".xml")).write_bytes(b"broken")
+    output, errors = dd.tests_run(root, [TEST_FIXTURES + "/guide.md"])
+    assert not errors and "1 executed, 0 reused" in output
+
+
+@turns
+@pytest.mark.reads("design-script-test-runs.md", "ferry-departures", "ferry-return", "ferry-teardown", "guide-set-tests-one-failing")
+def test_two_review_fixes_then_one_audit_fix_and_fresh_equivalence(work, fixtures):
+    second = GUIDE_SET + "/test_second.py"
+    last = GUIDE_SET + "/test_return.py"
+    root = make_test_set(work, fixtures, {"ferry-departures": GUIDE_SET + "/test_departures.py",
+                                          "guide-set-tests-one-failing": second, "ferry-teardown": last})
+    design = root / ".ai/plans/design-specs/guide.md"
+    run = dd.design_folder(design) / "tests"
+    for rel, count, variant in ((GUIDE_TESTS, 2, None), (second, 2, "guide-set-tests"), (last, 1, "ferry-return")):
+        if variant:
+            project(work, fixtures, {variant: rel})
+        before = dd.read_results(run)
+        output, problems = dd.tests_run(root, [rel], design=design)
+        assert not problems and "%d executed" % count in output
+        after = dd.read_results(run)
+        changed = {key for key in after if after[key] != before.get(key)}
+        assert len(changed) == count and all(rel.endswith(k.split("::")[0]) for k in changed)
+    output, problems = dd.tests_run(root, [], design=design, full=True)
+    assert not problems and "10 executed, 0 reused" in output
+    baseline = dd.read_results(run)
+    assert all(baseline[k]["status"] == v["status"] for k, v in after.items())
+    output, problems = dd.tests_run(root, [last], design=design)
+    assert not problems and "0 executed, 10 reused" in output
+
+
+@turn_inputs
+@pytest.mark.reports
+@pytest.mark.reads("design-script-test-runs.md", "ferry-teardown")
+def test_teardown_error_cannot_establish_pass(work, fixtures):
+    root = make_test_set(work, fixtures, {"ferry-teardown": GUIDE_SET + "/test_return.py"})
+    run = root / TEST_RUN
+    _, problems = dd.tests_run(root, ["docs/guide.md"])
+    assert problems
+    state = dd.read_results(run)
+    assert all(r["status"] != "passed" for node, r in state.items() if "test_return.py" in node)
+
+
+@turns
+def test_edited_lookup_cannot_establish_pass(work, fixtures):
+    root = make_test_set(work, fixtures)
+    run = root / TEST_RUN
+    assert not dd.tests_run(root, [GUIDE_TESTS])[1]
+    state = dd.read_results(run)
+    state[next(iter(state))]["inputs"] = "changed"
+    (run / "evidence/index.json").write_text(json.dumps(state), encoding="utf8")
+    assert not dd.read_results(run)
+
+
+@turn_inputs
+@pytest.mark.reports
+@pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing")
+def test_input_changed_as_runner_finished_is_not_credited(work, fixtures, monkeypatch):
+    root = make_test_set(work, fixtures)
+    invoke = dd.run_pytest
+    def amend(root, folder, args, *rest):
+        result = invoke(root, folder, args, *rest)
+        if "--junitxml" in args:
+            project(work, fixtures, {"guide-set-tests-one-failing": GUIDE_TESTS})
+        return result
+    monkeypatch.setattr(dd, "run_pytest", amend)
+    _, problems = dd.tests_run(root, [GUIDE_TESTS])
+    assert any("inputs changed" in reason for _, reason in problems)
+    assert {r["status"] for r in dd.read_results(root / TEST_RUN).values()} == {"pending"}
+
+
+@turn_inputs
+@pytest.mark.reports
+@pytest.mark.parametrize("rename", [False, True])
+def test_lost_suite_reports_each_missing_action_outcome(work, fixtures, rename):
+    root = committed(make_test_set(work, fixtures))
+    declaration = GUIDE_SET + "/conftest.py"
+    if rename:
+        git(root, "mv", declaration, GUIDE_SET + "/disabled.py")
+    else:
+        for path in (declaration, GUIDE_TESTS):
+            (root / path).unlink()
+    changed = dd.uncommitted_changes(root)
+    assert declaration in changed and declaration in dd.design_changes(root, "")
+    _, problems = dd.tests_run(root, changed)
+    assert {why for _, why in problems if "--show-guide" in why} == {
+        "the action --show-guide of guide is held by no test where it passes",
+        "the action --show-guide of guide is held by no test where it reports"}
+
+
+@turns
+@pytest.mark.parametrize("change", ["tracked paths", "skill scripts"])
+def test_repository_reader_depends_on_its_inventory(work, fixtures, change, monkeypatch):
+    root = make_test_set(work, fixtures)
+    sets = dd.script_test_suites(root)
+    rows = [{"file": GUIDE_TESTS, "test": GUIDE_TESTS + "::reader", "reads": [],
+             "script_checks": [], "repository": [change]}]
+    tracked = {GUIDE_TESTS}
+    monkeypatch.setattr(spec_text, "tracked", lambda root: tracked)
+    before = dd.case_inputs(root, sets, rows)
+    if change == "tracked paths":
+        tracked.add("tools/guide.py")
+    else:
+        project(work, fixtures, {"guide-script": ".ai/skills/other/scripts/guide.py"})
+    assert before != dd.case_inputs(root, sets, rows)
+
+
+@turn_inputs
+@pytest.mark.reports
+@pytest.mark.reads("design-script-test-sets.md", "tides-set-conftest")
+def test_edited_declaration_cannot_drop_surviving_actions(work, fixtures):
+    root = committed(make_test_set(work, fixtures))
+    declaration = GUIDE_SET + "/conftest.py"
+    project(work, fixtures, {"tides-set-conftest": declaration})
+    gaps = dd.lost_coverage(root, [declaration], dd.script_test_suites(root), None)
+    assert len(gaps) == 2 and all("--show-guide" in message for _, message in gaps)
+
+
+@turns
+@pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing")
+def test_no_commit_uses_the_changed_child_in_the_apply_copy(work, fixtures, monkeypatch):
+    root = make_test_set(work, fixtures)
+    design = root / ".ai/plans/design-specs/guide.md"
+    monkeypatch.setattr(dd, "last_commit", lambda root: None)
+    monkeypatch.setattr(dd, "revision_paths", lambda root, scope: [GUIDE_TESTS, "tools/guide.py"])
+    dd.keep_files(root, dd.design_folder(design) / dd.APPLYING_COPY, "initial")
+    project(work, fixtures, {"guide-set-tests-one-failing": GUIDE_TESTS})
+    files = dd.report_stamp_files(root, "", "self-review", [("apply", 1, {})], design)
+    assert files == [GUIDE_TESTS]
+
+
+@turns
+@pytest.mark.reads("design-script-test-sets.md", "tides-script", "tides-set-conftest", "tides-set-tests")
+@pytest.mark.parametrize("original, replacement", [("tides-set-conftest", "guide-set-conftest"),
+                                                   ("tides-set-tests", "guide-set-tests")])
+def test_scope_reader_tracks_other_suites_even_without_a_path_change(work, fixtures, original, replacement):
+    root = make_test_set(work, fixtures, TIDES)
+    rows = [{"file": GUIDE_TESTS, "test": GUIDE_TESTS + "::reader", "reads": [],
+             "script_checks": [], "repository": ["test placement"]}]
+    before = dd.case_inputs(root, dd.script_test_suites(root), rows)
+    project(work, fixtures, {replacement: TIDES[original]})
+    assert before != dd.case_inputs(root, dd.script_test_suites(root), rows)
+
+
+@pytest.mark.reads("design-script-test-runs.md", "test-report-of-two-tests")
+@pytest.mark.parametrize("selected, finished, status, publish", [
+    ([], set(), 0, False),
+    ([1], {1}, 2, False),
+    ([1, 2], {1}, 1, False),
+    ([1], {1}, 1, True),
+    ([1, 2], {1, 2}, 0, True),
+])
+def test_manual_publication_preserves_prior_output_until_completion(fixtures, work, selected, finished, status, publish):
+    staged, report = work / "pending.xml", work / "report.xml"
+    staged.write_text(fixtures["test-report-of-two-tests"], encoding="utf8")
+    report.write_bytes(b"previous")
+    new = staged.read_bytes()
+    assert spec_text.publish_manual_report(staged, report, selected, finished, status) is publish
+    assert report.read_bytes() == (new if publish else b"previous")
+
+
+@pytest.mark.action("--stamp-settled-report")
+@pytest.mark.passes
+def test_failure_evidence_preserves_literal_parameter_escapes():
+    issue = r"test_crossing[quay-\xa7] failed"
+    findings = [{"Evidence": [{"Description": issue}]}]
+    assert issue in list(dd.finding_texts(findings))
 
 
 class Running(threading.Thread):
@@ -199,7 +506,8 @@ def test_runs_of_one_project_root_started_at_once_each_give_what_it_gives_alone(
     both = [Running(lambda: dd.tests_run(root, ["docs/guide.md"])) for _ in range(2)]
     for running in both:
         running.join(300)
-    assert [running.result for running in both] == [alone, alone]
+    assert alone[1] == []
+    assert all(not r.result[1] and "0 executed, 2 reused" in r.result[0] for r in both)
     assert ET.parse(root / TEST_RUN / "report.xml").getroot() is not None
 
 

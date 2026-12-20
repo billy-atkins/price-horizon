@@ -2132,9 +2132,8 @@ def held_text(path, files):
 
 # @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
 @functools.lru_cache(maxsize=2)
-def draft_decision_table(title):
-    home = "specs/methodology/working-files/main.md"
-    body = section_at_level(canon_texts()[home], title, 5) or ""
+def draft_decision_table(title, home="specs/methodology/working-files/main.md", level=5):
+    body = section_at_level(canon_texts()[home], title, level) or ""
     for _, kind, fields, tables, _ in constructs.declarations(body, {}):
         if kind == "Decision Table" and tables:
             values = {key: value for _, key, value in fields}
@@ -3717,19 +3716,21 @@ def archive_design(value):
     print("== archive-design %s [%s]" % (design.stem, status))
     # the folder goes first: a deletion cut short leaves the design in its plans folder, so the action run again
     # finishes it, and no document is archived while any of its folder stands
-    if folder.exists():
-        try:
-            shutil.rmtree(folder, **{"onexc" if sys.version_info >= (3, 12) else "onerror": _clear_read_only})
-        except OSError as e:
-            print("its folder %s could not be deleted whole: %s\nits design document stays in its plans folder, "
-                  "so run --archive-design again once nothing holds the folder open\n" % (shown(folder), e))
-            return 1
-        print("its folder %s deleted" % shown(folder))
-    else:
-        print("it had no folder under .ai/tmp/, so none was deleted")
-    archived.parent.mkdir(exist_ok=True)
-    os.replace(design, archived)
-    print("its design document moved to %s\n" % shown(archived))
+    with contextlib.ExitStack() as locks:
+        locks.callback(spec_text.take_run_turn(folder / "tests", project=design.parents[3], clean=False).free)
+        if folder.exists():
+            try:
+                shutil.rmtree(folder, **{"onexc" if sys.version_info >= (3, 12) else "onerror": _clear_read_only})
+            except OSError as e:
+                print("its folder %s could not be deleted whole: %s\nits design document stays in its plans folder, "
+                      "so run --archive-design again once nothing holds the folder open\n" % (shown(folder), e))
+                return 1
+            print("its folder %s deleted" % shown(folder))
+        else:
+            print("it had no folder under .ai/tmp/, so none was deleted")
+        archived.parent.mkdir(exist_ok=True)
+        os.replace(design, archived)
+        print("its design document moved to %s\n" % shown(archived))
     return 0
 
 
@@ -3993,7 +3994,8 @@ def log_entry(value):
     entry to a design standing in no plans folder, whose Status is no state, or naming a finished or gone design and
     not yet freed; an entry of
     work past the frame to a design naming an unfinished design, as held_back gives them; and a check's entry until
-    its report stands in the design's folder holding a stamp current with it, its counts and the version its Reading
+    its report holds a current stamp or a verified failure receipt for a completed unsuccessful pass proving fixes
+    with a counted finding. The counts and the version its Reading
     holds taken from the report. It reads the design's header and log, for a steer the names of its steering
     decisions, for an entry naming sub-scopes the canon's table of them, and for a refusal guarding the workflow what
     that refusal reads, and checks the report no further and runs no test. Appending the `apply` entry in a project
@@ -4082,6 +4084,12 @@ def log_entry(value):
         # running a test
         judgments = round_judgments(design, so_far) if kind in REVIEWS else None
         problems = stamp_problems(root, text, kind, so_far, report_path, judgments)
+        if problems and kind == "self-review" and proving_fixes(so_far):
+            negative = report_path.with_suffix(".unsuccessful")
+            files = report_stamp_files(root, text, kind, so_far, design)
+            if (negative.is_file() and report_stamp(read(report_path)) is None
+                    and negative.read_bytes() == report_hash(root, read(report_path), files).encode()):
+                problems = []
         if problems:
             return report("log-entry, not logged", problems)
         if judgments is not None:
@@ -5039,7 +5047,10 @@ def audit_observation_problems(rep, ctx):
     and each such Finding the triage does not hold as a Finding of its own under its key."""
     reads = [p for f in rep["blocks"].get("Reading", []) if f["key"] == "Reads"
              for p in place_list(record_types.value_of(f))]
-    runs = [p[0] for p in reads if p[0].startswith(AUDIT_RUNS[ctx["kind"]])]
+    prefixes = (AUDIT_RUNS[ctx["kind"]],)
+    if ctx.get("design_rel"):
+        prefixes += (design_folder(Path(ctx["design_rel"])).as_posix() + "/" + ctx["kind"] + "/",)
+    runs = [p[0] for p in reads if p[0].startswith(prefixes)]
     if not runs:
         return ["the triage names in its Reads no report of the audit run it triages, one under %s" % AUDIT_RUNS[ctx["kind"]]]
     held, out = {f.get("Finding", "") for f in rep["records"]["Findings"]}, []
@@ -5485,13 +5496,9 @@ def design_changes(root, design_text):
     commit, a file added, edited or removed, the untracked files among them; with none, the files and directories its
     steps' What names, a directory read in place of the files created under it, and the places its direct-edit and
     user-edit entries log."""
-    try:
-        runs = [subprocess.run(args, capture_output=True, text=True, cwd=root, **NO_WINDOW)
-                for args in (["git", "diff", "--name-only", "HEAD"], ["git", "ls-files", "--others", "--exclude-standard"])]
-    except FileNotFoundError:
-        runs = []
-    if runs and all(run.returncode == 0 for run in runs):
-        return {p.strip() for run in runs for p in run.stdout.splitlines() if p.strip()}
+    changed = git_change_paths(root)
+    if changed is not None:
+        return set(changed)
     return declared_design_changes(design_text)
 
 
@@ -6062,7 +6069,7 @@ def assigned_evidence(root, report_path, text, scope, code=False):
         named = {case for cases in assigned_cases.values() if isinstance(cases, list)
                  for case in cases if isinstance(case, str)}
         gaps.extend("undeclared audit case: " + case for case in sorted(named - script_cases.keys() - eval_cases))
-    gaps.extend(case_evidence_gaps(report_path, text, manifest, script_cases, eval_cases))
+    gaps.extend(case_evidence_gaps(report_path, text, manifest, script_cases, eval_cases, root=root))
     return gaps + evidence_gaps(root, text, scope, obligations, no_units, authoritative)
 
 
@@ -6126,10 +6133,7 @@ def collected_script_cases(root, report_path, reading_scope=None):
     owners = {path: suite["actions_in"] or suite["folder"] for suite in script_test_suites(root)
               for path in suite["tests"]}
     for row in rows:
-        path, opening, parameters = row["test"].partition("[")
-        parts = path.split("::")
-        parts[0] = parts[0].removesuffix(".py").replace("/", ".")
-        identity = ".".join(parts[:-1]) + "::" + parts[-1] + opening + parameters
+        identity = runner_identity(row["test"])
         ways = row["ways"]
         declared = set(row["script_checks"]) | set(row["actions"])
         credited = declared if not ways or any(not names for names in ways.values()) else {
@@ -6527,8 +6531,93 @@ def script_assignment_gaps(collected, assigned):
     return gaps
 
 
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Case Results
+def audit_owner(root, report):
+    """Resolve an audit under the working folder of an active design, or a standalone audit."""
+    parts = report.resolve().relative_to(root.resolve() / ".ai" / "tmp").parts
+    if len(parts) >= 4 and parts[2] in AUDITS:
+        design = root / ".ai" / "plans" / parts[0] / (parts[1] + ".md")
+        if not design.is_file() or not is_applying(read(design)):
+            raise ValueError("audit owner is not an applying design")
+        return design
+    if len(parts) < 2 or parts[0] not in AUDITS:
+        raise ValueError("expected a report inside the audit working directory")
+    return None
+
+
+def publish_audit_results(run, audit, selected, state):
+    """Keep immutable originals and per-case applicability beside the current audit report."""
+    path = audit["report"]
+    manifest = audit["manifest"]
+    cases = {}
+    for group in selected.values():
+        for row in group:
+            node = row["test"]
+            record = state[node]
+            identity = runner_identity(node)
+            if record.get("status") not in ("passed", "failed"):
+                continue
+            filename = record["xml"] + ".xml"
+            source = run / "evidence" / filename
+            atomic_result(path.parent / filename, source.read_bytes())
+            proof = {"node": node, "record": record, "assignment": audit["assignment"]}
+            raw = json.dumps(proof, sort_keys=True).encode()
+            proof_name = result_digest(raw) + ".proof.json"
+            atomic_result(path.parent / proof_name, raw)
+            cases[identity] = {"status": record["status"], "evidence": filename, "verification": proof_name}
+    bundle = {"revision": manifest["revision"], "cases": cases}
+    incomplete = sorted(audit["wanted"] - cases.keys())
+    if incomplete:
+        bundle["incomplete"] = incomplete
+    atomic_result(path.with_suffix(".cases.json"), json.dumps(bundle, indent=2).encode())
+
+
+def audit_proof_matches(root, path, identity, row, inputs, state, run, parsed):
+    name = row.get("verification")
+    if not isinstance(name, str) or not re.fullmatch("[a-f0-9]{64}\\.proof\\.json", name):
+        return False
+    try:
+        raw = (path.parent / name).read_bytes()
+        proof = json.loads(raw, object_pairs_hook=unique_evidence_fields)
+        node = proof["node"]
+        record = state[node]
+        return (result_digest(raw) == name.split(".")[0] and runner_identity(node) == identity
+                and proof["record"] == record and row.get("status") in ("passed", "failed")
+                and record["status"] == row["status"]
+                and proof["assignment"] == file_digest(path.with_suffix(".assignment.json"))
+                and row["evidence"] == record["xml"] + ".xml"
+                and file_digest(path.parent / row["evidence"]) == record["xml"]
+                and result_matches(run, record, inputs[node][0], identity, parsed, row["status"]))
+    except (ValueError, OSError, TypeError, KeyError):
+        return False
+
+
+def audit_tests(root, path):
+    """Run the script portion of an independent assignment, retaining all case-to-check associations."""
+    try:
+        owner = audit_owner(root, path)
+        assignment = path.with_suffix(".assignment.json")
+        raw = assignment.read_bytes()
+        manifest = json.loads(raw, object_pairs_hook=unique_evidence_fields)
+        scope = manifest["scope"]
+        if manifest["revision"] != evidence_revision(root, scope):
+            raise ValueError("stale assignment")
+        cases = manifest["cases"]
+        wanted = {case for group in cases.values() for case in group}
+        script, _, issue = collected_script_cases(root, path)
+        if issue:
+            raise ValueError(issue)
+        audit = {"manifest": manifest, "report": path, "assignment": result_digest(raw),
+                 "wanted": wanted.intersection(script)}
+        output, problems = tests_run(root, [], design=owner, audit=audit)
+    except (KeyError, TypeError, OSError, ValueError) as error:
+        return report("audit tests", [(TESTS_RULE, "invalid assignment: " + str(error))])
+    print(output)
+    return report("audit tests", problems)
+
+
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
-def case_evidence_gaps(report_path, text, manifest, script_cases=(), eval_cases=()):
+def case_evidence_gaps(report_path, text, manifest, script_cases=(), eval_cases=(), root=None):
     """Each assigned case needs a completed result from the same revision and evidence of its execution."""
     import json
     expected = manifest.get("cases")
@@ -6554,6 +6643,7 @@ def case_evidence_gaps(report_path, text, manifest, script_cases=(), eval_cases=
         return ["no completed case results"]
     gaps = []
     receipts = {}
+    verification = None
     for case in sorted(owed):
         row = cases.get(case)
         if not isinstance(row, dict) or row.get("status") not in ("passed", "failed"):
@@ -6569,6 +6659,29 @@ def case_evidence_gaps(report_path, text, manifest, script_cases=(), eval_cases=
             continue
         if case in eval_cases and receipt.suffix != ".json":
             gaps.append("missing graded trial for declared eval case: " + case)
+            continue
+        if receipt.suffix == ".xml" and (row["status"] == "passed" or "verification" in row):
+            if row["status"] == "failed":
+                # A failure is evidence for a finding only on its execution revision.
+                results, document = read_test_report(receipt)
+                if not results or any(s.get("name") != manifest["revision"] for s in document.iter("testsuite")):
+                    gaps.append("execution evidence disagrees or is missing: " + case)
+                    continue
+            if "verification" not in row:
+                gaps.append("execution evidence disagrees or is missing: " + case)
+                continue
+            if verification is None and root is not None:
+                try:
+                    owner = audit_owner(root, report_path)
+                    run = design_folder(owner) / "tests" if owner else test_run_folder(root)
+                    with tempfile.TemporaryDirectory(dir=report_path.parent) as tmp:
+                        collected, issue = collect_test_links(root, Path(tmp))
+                    if not issue:
+                        verification = (case_inputs(root, script_test_suites(root), collected), read_results(run), run, {})
+                except (OSError, ValueError):
+                    pass
+            if not verification or not audit_proof_matches(root, report_path, case, row, *verification):
+                gaps.append("execution evidence disagrees or is missing: " + case)
             continue
         if name not in receipts:
             if receipt.suffix == ".xml":
@@ -6614,12 +6727,13 @@ def audit_run(root, design, kind, number):
     if not triage.is_file():
         return None, ["missing audit triage " + rel_to(triage, root)]
     fields = read_report(read(triage))["blocks"].get("Reading", [])
+    directories = (root / AUDIT_RUNS[kind], design_folder(design) / kind)
     runs = [p for f in fields if f["key"] == "Reads" for p, *_ in place_list(record_types.value_of(f))
-            if p.startswith(AUDIT_RUNS[kind])]
+            if p.startswith(tuple(rel_to(folder, root).rstrip("/") + "/" for folder in directories))]
     if len(runs) != 1:
         return None, ["the triage must identify one audit run"]
     run = (root / runs[0]).resolve()
-    if not run.is_relative_to((root / AUDIT_RUNS[kind]).resolve()):
+    if not any(run.is_relative_to(folder.resolve()) for folder in directories):
         return None, ["audit run outside its report directory"]
     return (run, []) if run.is_file() else (None, ["missing audit run " + runs[0]])
 
@@ -7462,7 +7576,7 @@ def required_checks(ctx, reads=None):
         tree = scope_tree(ctx["root"])
         # the code the specs govern is no script, its tests checking it
         scripts = [(p, None, None) for p in sorted(ctx["changes"]) if p.endswith(SCRIPTS) and not is_working_file(p)
-                   and CODE not in tree.scopes_of(p)
+                   and not p.startswith(TEST_FOLDER + "/") and CODE not in tree.scopes_of(p)
                    and (reads is None or any(r[0] == p for r in reads))]
         out += [(DIFFERENTIAL, scripts)] if scripts else []
     return out
@@ -8629,26 +8743,293 @@ def collect_test_links(root, run):
     return rows, None
 
 
-def tests_run(root, changed):
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run
+def runner_identity(node):
+    """Use pytest's JUnit identity, preserving parameter text including dots and slashes."""
+    path, opening, parameters = node.partition("[")
+    parts = path.split("::")
+    parts[0] = parts[0].removesuffix(".py").replace("/", ".")
+    return ".".join(parts[:-1]) + "::" + parts[-1] + opening + parameters
+
+
+def atomic_result(path, data):
+    """Publish only complete files while holding the project turn."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pending = path.with_suffix(path.suffix + ".partial")
+    pending.write_bytes(data)
+    pending.replace(path)
+
+
+def result_digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def file_digest(path):
+    try:
+        return result_digest(path.read_bytes())
+    except FileNotFoundError:
+        return None
+
+
+def result_history(run):
+    """Newest complete attempt first. The independent digest log binds each snapshot to its predecessor."""
+    folder = run / "evidence/history"
+    return sorted(folder.glob("*.json"), reverse=True)
+
+
+def read_results(run):
+    """A mutable lookup table alone never certifies a pass."""
+    history = result_history(run)
+    if not history:
+        return {}
+    try:
+        latest = history[0]
+        raw = latest.read_bytes()
+        if result_digest(raw) != latest.stem.split("-")[-1]:
+            return {}
+        snapshot = json.loads(raw, object_pairs_hook=unique_evidence_fields)
+        state = json.loads((run / "evidence/index.json").read_text(encoding="utf8"),
+                           object_pairs_hook=unique_evidence_fields)
+        if isinstance(state, dict) and state == snapshot.get("cases") and all(isinstance(v, dict) for v in state.values()):
+            return state
+    except (OSError, ValueError, AttributeError):
+        pass
+    return {}
+
+
+def write_results(run, state):
+    """Record pending and completed generations in order, even when a later retry succeeds."""
+    history = result_history(run)
+    previous = history[0].name if history else None
+    sequence = 1 + max((int(p.name[:12]) for p in history if p.name[:12].isdigit()), default=0)
+    snapshot = {"previous": previous, "cases": state,
+                "time": datetime.datetime.now(datetime.timezone.utc).isoformat()}
+    raw = json.dumps(snapshot, sort_keys=True).encode()
+    name = "%012d-%s.json" % (sequence, result_digest(raw))
+    atomic_result(run / "evidence/history" / name, raw)
+    atomic_result(run / "evidence/index.json", json.dumps(state, sort_keys=True).encode())
+
+
+class TestDecisionError(ValueError):
+    """The authored test policy supplied no unique usable result."""
+
+
+@functools.lru_cache(maxsize=3)
+def test_policy(title):
+    level = 4 if title == "When Script Tests Run" else 5
+    return draft_decision_table(title, "specs/methodology/skills/authoring-a-skill.md", level)
+
+
+def test_decision(title, output, facts, expected):
+    try:
+        values, rows, conditions = test_policy(title)
+        answer = constructs.evaluate(values, rows, conditions, [output], facts)[output]
+        if answer in expected:
+            return answer
+    except (ValueError, KeyError, constructs.Undecided, constructs.Overlapping) as error:
+        raise TestDecisionError(f"{title} cannot decide {facts}: {error}") from error
+    raise TestDecisionError(f"{title} gave an unknown outcome for {facts}: {answer}")
+
+
+def selection_source(root, paths=False, audit=False, copy=None):
+    return test_decision("Test Selection Baseline", "Source", {
+        "Paths supplied?": bool(paths), "Audit assigned?": bool(audit),
+        "Commit available?": bool(last_commit(root)), "Apply copy available?": bool(copy and copy.is_file())
+    }, ("paths", "assignment", "commit", "copy", "all"))
+
+
+def previous_declaration(root, path, design):
+    """Read the declarations as data, including declarations removed from a surviving file."""
+    import ast
+    if last_commit(root):
+        saved = subprocess.run(["git", "show", "HEAD:" + path], cwd=root, capture_output=True, **NO_WINDOW)
+        if saved.returncode:
+            return {}
+        source = saved.stdout
+    elif design and (design_folder(design) / APPLYING_COPY / path).is_file():
+        source = (design_folder(design) / APPLYING_COPY / path).read_bytes()
+    else:
+        return {}
+    try:
+        return {node.targets[0].id: ast.literal_eval(node.value) for node in ast.parse(source).body
+                if isinstance(node, ast.Assign) and len(node.targets) == 1
+                and getattr(node.targets[0], "id", None) in SUITE_FILE_FIELDS + (TEST_ACTIONS,)}
+    except (SyntaxError, TypeError, ValueError):
+        return {}
+
+
+def lost_coverage(root, changed, sets, design):
+    """Find surviving implementations independently of today's test directories."""
+    held = [one["files"] for one in sets if one["files"]]
+    action_files = {one["actions_in"] for one in sets if one["files"]}
+    candidates = {}
+    for path in changed:
+        if not path.startswith(TEST_SCRIPTS_DIR + "/") or not path.endswith("/" + TEST_DECLARES):
+            continue
+        old = previous_declaration(root, path, design)
+        for source in old.get("SCRIPT_FILES", ()):
+            if not (root / source).exists() or any(suite_covers_path(files, source) for files in held):
+                continue
+            candidates[source] = (Path(path).parent.name, old.get(TEST_ACTIONS))
+        actions = old.get(TEST_ACTIONS)
+        if actions and actions not in action_files and (root / actions).is_file():
+            candidates.setdefault(actions, (Path(path).parent.name, actions))
+    for skill in skill_dirs(root):
+        folder = ".ai/skills/%s/scripts/" % skill
+        entry = folder + skill + ".py"
+        if ((root / entry).is_file() and any(p.startswith(folder) for p in changed)
+                and not any(suite_covers_path(files, entry) for files in held)):
+            candidates[folder] = (skill, entry)
+    if not candidates:
+        return []
+    records = script_check_records(root)
+    gaps = set()
+    for source, (script, entry) in candidates.items():
+        files = (source,)
+        actions = stated_actions(root, entry) if entry and entry not in action_files else []
+        checks = held_by_script(files, records)
+        sections = sorted(p for p in check_units(root, files, table_enforced(root, files)) if p not in records)
+        for kind, names in (("action", actions or []), ("Script Check", checks), ("section", sections)):
+            for name, way in held_both_ways(names, []):
+                gaps.add((TEST_HELD_RULE, f"the {kind} {name} of {script} is held by no test where it {way}"))
+    return sorted(gaps)
+
+
+def case_inputs(root, sets, rows):
+    """Map each case to its conservative input closure. No inference of independence within a source file."""
+    import importlib.metadata
+    import platform
+    # Fingerprint the environment passed to pytest, excluding the location and liveness
+    # tokens generated for each run. Never persist environment values.
+    environment = spec_text.pytest_environment("")
+    for key in (spec_text.TEST_RUN_NAMED, spec_text.TEST_RUN_STARTER, "PYTEST_CURRENT_TEST"):
+        environment.pop(key, None)
+    tools = (sys.executable, sys.version, platform.platform(), importlib.metadata.version("pytest"),
+             sorted((dist.name or "", dist.version) for dist in importlib.metadata.distributions()),
+             environment)
+    environment = result_digest(json.dumps(tools, sort_keys=True).encode())
+    digests, links, inputs = {}, {}, {}
+    membership = {}
+    script_paths = None
+    def digest(name):
+        if name not in digests:
+            digests[name] = file_digest(root / name)
+        return digests[name]
+    def references(name):
+        if name not in links:
+            data = (root / name).read_text(encoding="utf8") if digest(name) else ""
+            links[name] = set(re.findall(r"(?m)^\s*#\s*@" r"canon-spec\s+`?([\w./-]+\.md)\b", data))
+            links[name].update(re.findall(r"""['"](specs/[\w./-]+\.md)['"]""", data))
+        return links[name]
+
+    def closure(paths):
+        # Follow transitive form dependencies separately from logical citations. Missing
+        # declared targets stay in the digest, so deletion and restoration both invalidate it.
+        pending = list(paths)
+        reached = set(paths)
+        while pending:
+            name = pending.pop()
+            if name.endswith(".py"):
+                more = references(name)
+            elif name.startswith("specs/") and name.endswith(".md"):
+                if name not in links:
+                    source = (root / name).read_text(encoding="utf8") if digest(name) else ""
+                    links[name] = set(re.findall(r"\]\(/(specs/[\w./-]+\.md)(?:#|\))", source))
+                more = links[name]
+            else:
+                continue
+            pending.extend(more - reached)
+            reached.update(more)
+        return reached
+
+    for one in sets:
+        if one["files"] is None:
+            continue
+        shared = set(TEST_SHARED)
+        for path in one["files"]:
+            if path.endswith("/"):
+                shared.update(p.relative_to(root).as_posix() for p in (root/path).rglob("*")
+                              if p.is_file() and "__pycache__" not in p.parts)
+            else:
+                shared.add(path)
+        shared.update(p.relative_to(root).as_posix() for p in (root/one["folder"]).rglob("*.py")
+                      if p.relative_to(root).as_posix() not in one["tests"])
+        shared = closure(shared)
+        per_file = {}
+        for row in rows:
+            name = row["file"]
+            if name not in one["tests"]:
+                continue
+            if name not in per_file:
+                per_file[name] = closure({name})
+                # Collection declares fixture reads. Repository-wide readers also consume
+                # directory membership, including paths not owned by the current suite.
+                if "tracked paths" in row.get("repository", ()):
+                    tracked = spec_text.tracked(root)
+                    membership[name] = sorted(tracked) if tracked is not None else None
+                if "test placement" in row.get("repository", ()):
+                    for suite in sets:
+                        per_file[name].add(suite["folder"] + "/" + TEST_DECLARES)
+                        per_file[name].update(suite["tests"])
+                if "skill scripts" in row.get("repository", ()):
+                    if script_paths is None:
+                        script_paths = {p.relative_to(root).as_posix() for p in (root / ".ai/skills").rglob("*.py")
+                                        if p.is_file()}
+                    per_file[name].update(script_paths)
+            paths = shared | per_file[name]
+            paths.update("%s/%s" % (FIXTURES, f) for f, _ in row["reads"])
+            paths.update(v.split(" § ")[0] for v in row["script_checks"] if v.startswith("specs/"))
+            hashes = {p: digest(p) for p in sorted(paths)}
+            if name in membership:
+                hashes["<tracked paths>"] = membership[name]
+            manual = file_digest(spec_text.manual_attempt(root, name, row["test"]))
+            fingerprint = result_digest(json.dumps((environment, row, hashes, manual), sort_keys=True).encode())
+            inputs[row["test"]] = (fingerprint, paths)
+    # Unresolved references may reach any consumer of canon forms. Include the
+    # unassigned files in those consumers' closure so an unchanged retry stays cheap.
+    known = set().union(*(paths for _, paths in inputs.values()))
+    orphan = {p.relative_to(root).as_posix() for p in (root / "specs").rglob("*.md")} - known
+    if orphan:
+        fallback = result_digest(json.dumps({p: digest(p) for p in sorted(orphan)}).encode())
+        for node, (fingerprint, paths) in inputs.items():
+            if any(p.startswith("specs/") and p.endswith(".md") for p in paths):
+                inputs[node] = (result_digest((fingerprint + fallback).encode()), paths)
+    return inputs
+
+
+def pass_applies(run, record, fingerprint, identity, parsed):
+    """Re-read the original result. Never accept a label, a pending attempt or an ambiguous identity."""
+    return result_matches(run, record, fingerprint, identity, parsed, "passed")
+
+
+def result_matches(run, record, fingerprint, identity, parsed, status):
+    """A failed result can support an audit finding but cannot authorize reuse."""
+    if record.get("status") != status or record.get("inputs") != fingerprint:
+        return False
+    key = record.get("xml")
+    if not isinstance(key, str) or not re.fullmatch("[a-f0-9]{64}", key):
+        return False
+    cache_key = (key, record.get("revision"))
+    if not isinstance(cache_key[1], str):
+        return False
+    if cache_key not in parsed:
+        path = run / "evidence" / (key + ".xml")
+        cases, suite = read_test_report(path) if file_digest(path) == key else (None, None)
+        parsed[cache_key] = ({c["test"]: c["outcome"] for c in cases}
+                       if cases and len({c["test"] for c in cases}) == len(cases)
+                       and all(s.get("name") == record.get("revision") for s in suite.iter("testsuite")) else {})
+    return parsed[cache_key].get(identity) == status
+
+
+def tests_run(root, changed, design=None, full=False, audit=None):
     """Runs `_tests_run`, freeing the run's turn over its folder however the run ends."""
     with contextlib.ExitStack() as at_end:
-        return _tests_run(root, changed, at_end)
+        return _tests_run(root, changed, at_end, design, full, audit)
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
-def _tests_run(root, changed, at_end):
-    """Run the affected suites and their checks. Return the output and a list of (rule, message) problems.
-
-    A script's files are its code and each file of the canon it reads a form from, as its set names them, the set's own
-    files, the files every set is run with, and each fixture file its tests read a fixture from, as the runner gives
-    which test takes which fixture. The run writes only within the run's folder among the working files, holding its
-    project root's turn there: it waits for the turn where another run holds it, and clears the folder as the turn
-    starts. Every test of each file of tests the changed files call for is run, none left out, each file as a process of
-    its own, all waited for, each within a folder of its own inside the run's and handed this process as its starter;
-    each result is read from the report its process wrote, never from what it printed; and the reports are joined into
-    the run's one report, which the folder holds as the run ends beside the turn's file alone. With each set run, what its tests hold is checked. The checks
-    of the tests' folder as a whole are made where a set is run or the changed files hold a file under the tests. A
-    changed script no set names is said to hold no tests, and refuses nothing."""
+def _tests_run(root, changed, at_end, design=None, full=False, audit=None):
+    """Reconcile current case obligations under one project turn, publishing only completed reports."""
     import code_checks
     import concurrent.futures
     import xml.etree.ElementTree as ET
@@ -8658,41 +9039,110 @@ def _tests_run(root, changed, at_end):
     # a run leaves the machine to the person using it: this process goes below the priority of a person's own work, and
     # each runner process takes that priority from it
     yield_the_machine()
-    sets, changed, run = script_test_suites(root), sorted(changed), test_run_folder(root)
+    import time
+    started = time.monotonic()
+    sets, changed = script_test_suites(root), sorted(changed)
+    run = design_folder(design) / "tests" if design else test_run_folder(root)
     lines = []
     problems = [(TESTS_RULE, "%s cannot be run: %s" % (one["folder"], one["why"])) for one in sets if one["why"]]
     under_tests = [p for p in changed if p == TEST_FOLDER or p.startswith(TEST_FOLDER + "/")]
     rows = None
     if sets or under_tests:
-        at_end.callback(take_run_turn(run).free)
+        at_end.callback(take_run_turn(run, project=root).free)
         rows, why = collect_test_links(root, run)
         if why:
             problems.append((TESTS_RULE, why))
     reads = {one["folder"]: {"%s/%s" % (FIXTURES, f) for r in rows or [] if r["file"].startswith(one["folder"] + "/") for f, _ in r["reads"]} for one in sets}
+    full = full or os.environ.get("SPEC_OF_RECORD_FULL_TESTS") == "1" and audit is None
+    inputs = case_inputs(root, sets, rows or [])
+    before = read_results(run)
+    state = dict(before)
+    parsed = {}
+    selected, due = {}, {}
+    identities = collections.Counter(runner_identity(r["test"]) for r in rows or [])
+    wanted = None if audit is None else audit["wanted"]
+    changed_paths = set(changed)
+    all_dependencies = set().union(*(paths for _, paths in inputs.values()))
     called = []
     for one in sets:
         if one["files"] is None:
             continue
-        files = one["files"] + (one["folder"] + "/",) + TEST_SHARED + tuple(sorted(reads[one["folder"]]))
-        held = [p for p in changed if suite_covers_path(files, p)]
-        if held:
+        members = [r for r in rows or [] if r["file"] in one["tests"]]
+        names = one["files"] + (one["folder"] + "/",) + TEST_SHARED + tuple(sorted(reads[one["folder"]]))
+        relevant = set().union(*(inputs[r["test"]][1] for r in members))
+        held = [p for p in changed if suite_covers_path(names, p) or p in relevant]
+        removed = any(not (root / p).is_file() for p in held)
+        # File ownership survives a deleted directory member even though it cannot
+        # appear in the current recursive listing.
+        unknown = {p for p in changed_paths if p.startswith("specs/") and p.endswith(".md")
+                   and p not in all_dependencies}
+        if unknown and any(path.startswith("specs/") and path.endswith(".md") for path in relevant):
+            held = sorted(set(held) | unknown)
+            lines.append("unresolved canon reach, widening " + one["folder"])
+        for row in members:
+            node = row["test"]
+            identity = runner_identity(node)
+            fingerprint, paths = inputs[node]
+            old = before.get(node, {})
+            widen = bool(unknown and any(path.startswith("specs/") and path.endswith(".md") for path in paths))
+            owed = full or removed or widen or bool(changed_paths & paths)
+            if row.get("repository") and changed_paths and old.get("inputs") != fingerprint:
+                owed = True
+            if design and old:
+                owed = True  # keep outstanding work and revalidate prior obligations against the final inputs
+            if wanted is not None:
+                owed = identity in wanted
+            if not owed:
+                continue
+            selected.setdefault(row["file"], []).append(row)
+            if identities[identity] != 1:
+                problems.append((TEST_REPORT_RULE, "ambiguous test identity: " + identity))
+            try:
+                decision = test_decision("Test Result Reuse", "Action", {
+                    "Fresh run requested?": full,
+                    "Pass verified?": pass_applies(run, old, fingerprint, identity, parsed),
+                    "Later attempt in doubt?": old.get("status") in ("pending", "failed")
+                }, ("reuse", "execute"))
+            except TestDecisionError as error:
+                return "", [(TEST_RUN_RULE, str(error))]
+            if decision == "reuse":
+                continue
+            due.setdefault(row["file"], []).append(row)
+            reason = ("full request" if full else "no previous result" if not old
+                      else "previous " + str(old.get("status")) if old.get("status") != "passed"
+                      else "changed inputs" if old.get("inputs") != fingerprint else "unverifiable evidence")
+            state[node] = {"status": "pending", "inputs": fingerprint, "reason": reason}
+        if held or full or any(name in selected for name in one["tests"]):
             called.append((one, held))
-
-    # the run sized to the machine as it starts: how many processes at once, and the threads each hands the model
+    if full and not selected:
+        problems.append((TESTS_RULE, "the requested full run collected no cases"))
+    if wanted is not None and wanted - set(identities):
+        problems.append((TESTS_RULE, "missing assigned cases: " + ", ".join(sorted(wanted - set(identities)))))
+    problems.extend(lost_coverage(root, changed, sets, design))
+    if rows is not None:
+        for node in set(state) - set(inputs):
+            del state[node]
+    if due or state != before:
+        write_results(run, state)
+    revision = audit["manifest"]["revision"] if audit else (
+        evidence_revision(root) if due else None)
     processes, threads = run_size(*machine())
 
     def run_file(numbered):
         n, rel = numbered
         folder = run / ("run-%d" % n)
-        return run_pytest(root, folder, [rel, "-q", "--junitxml", str(folder / TEST_REPORT)], threads), folder / TEST_REPORT
+        nodes = [r.get("selection", rel + "::" + r["test"].split("::", 1)[1]) for r in due[rel]]
+        args = [rel] if len(nodes) == len(found_in[rel]) else nodes
+        return run_pytest(root, folder, args + ["-q", "-o", "junit_suite_name=" + revision,
+                                               "--junitxml", str(folder / TEST_REPORT)], threads), folder / TEST_REPORT
 
-    # what the runner found in each file of tests: a file it found no test in is run by nothing and reported
     found_in = {rel: [r for r in rows if r["file"] == rel] for one, _ in called for rel in one["tests"]} if rows is not None else {}
     none_found = {rel for rel, found in found_in.items() if not found}
-    test_files = [rel for one, _ in called for rel in one["tests"] if rel not in none_found]
+    test_files = sorted(due)
     with concurrent.futures.ThreadPoolExecutor(max_workers=processes) as at_once:
         ran_tests = list(at_once.map(run_file, enumerate(test_files)))
     gave, joined = dict(zip(test_files, ran_tests)), ET.Element("testsuites", {"name": "the tests"})
+    current = case_inputs(root, sets, rows or []) if due else inputs
     for one, held in called:
         lines += ["the tests of %s, run for %s" % (one["script"], ", ".join(held))]
         if not one["tests"]:
@@ -8701,9 +9151,13 @@ def _tests_run(root, changed, at_end):
             if rel in none_found:
                 problems.append((TESTS_RULE, "%s holds no test the runner finds" % rel))
                 continue
+            if rel not in gave:
+                continue
             ran, report_at = gave[rel]
             cases, suite = read_test_report(report_at)
             lines.append("$ python -B -m pytest %s" % rel)
+            if len(due[rel]) != len(found_in[rel]):
+                lines.extend("  selected " + r["test"] for r in due[rel])
             if cases is None:
                 said = (ran.stdout + ran.stderr).decode("utf-8", "replace").replace("\r\n", "\n").strip().split("\n")
                 lines += ["  " + l for l in said[-8:] if l.strip()] + ["exit %d" % ran.returncode]
@@ -8722,7 +9176,23 @@ def _tests_run(root, changed, at_end):
                 problems.append((TESTS_RULE, "%s holds no test the runner finds" % rel))
             elif ran.returncode and not failed:
                 problems.append((TESTS_RULE, "%s could not be run whole, exit %d" % (rel, ran.returncode)))
+            expected = {runner_identity(r["test"]): r["test"] for r in due[rel]}
+            actual = {c["test"]: c["outcome"] for c in cases}
+            original = report_at.read_bytes()
+            key = result_digest(original)
+            atomic_result(run / "evidence" / (key + ".xml"), original)
+            valid = (len(cases) == len(actual) and set(expected) == set(actual)
+                     and all(s.get("name") == revision for s in suite.iter("testsuite"))
+                     and (ran.returncode == 0 or ran.returncode == 1 and failed))
+            if not valid:
+                problems.append((TEST_REPORT_RULE, rel + ": ambiguous, incomplete or unexpected pytest results"))
+            for identity, node in expected.items():
+                if inputs.get(node) != current.get(node):
+                    problems.append((TEST_REPORT_RULE, "inputs changed while running " + node))
+                elif valid:
+                    state[node].update(xml=key, revision=revision, status=actual[identity])
             for element in ([suite] if suite.tag == "testsuite" else list(suite)):
+                # Only the diagnostic aggregation is grouped by source file.
                 element.set("name", rel)
                 joined.append(element)
         if rows is not None:
@@ -8732,12 +9202,34 @@ def _tests_run(root, changed, at_end):
         problems += tests_folder_problems(root, rows)
         lines.append("the checks of %s as a whole were made" % TEST_FOLDER)
     if sets or under_tests:
-        clear_run(run, keep=(TEST_RUN_TURN,))
+        if due:
+            write_results(run, state)
+        clear_run(run, keep=(TEST_RUN_TURN, TEST_REPORT, "evidence"))
         if test_files:
             for total in ("tests", "failures", "errors"):
                 joined.set(total, str(sum(int(s.attrib.get(total) or 0) for s in joined)))
-            ET.ElementTree(joined).write(run / TEST_REPORT, encoding="utf-8", xml_declaration=True)
-            lines.append("the run's report: %s/%s" % (TEST_RUN, TEST_REPORT))
+            if len(joined) and all(state[r["test"]]["status"] != "pending" for group in due.values() for r in group):
+                atomic_result(run / TEST_REPORT, ET.tostring(joined, encoding="utf-8", xml_declaration=True))
+                lines.append("the run's report: %s/%s" % (rel_to(run, root), TEST_REPORT))
+        if selected:
+            executed = sum(map(len, due.values()))
+            reused = sum(map(len, selected.values())) - executed
+            lines.append("%s: %d executed, %d reused in %.2fs" % (
+                "full" if full else "targeted", executed, reused, time.monotonic() - started))
+            for group in selected.values():
+                for row in group:
+                    node = row["test"]
+                    record = state[node]
+                    if row not in due.get(row["file"], ()):
+                        lines.append("  reused %s from %s" % (node, record["xml"]))
+                    else:
+                        status = record["status"]
+                        lines.append("  %s %s (%s)" % ("passed" if status == "passed" else "outstanding " + status,
+                                                       node, record["reason"]))
+                        if before.get(node, {}).get("status") == "failed" and status == "passed":
+                            lines.append("  previous failure now passes: " + node)
+    if audit:
+        publish_audit_results(run, audit, selected, state)
     tree = scope_tree(root)
     named = [one["files"] for one in sets if one["files"] is not None]
     # a script of the canon a leaf names, the tests' own code, which a scope above the leaves names, aside
@@ -8752,14 +9244,23 @@ def _tests_run(root, changed, at_end):
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run
 def check_tests(value):
-    """--check-tests [FILE ...]: the tests of each script whose files the changed files given hold, run by the registered runner, with what the run's report holds of
-    each and the checks made with a run; given no file, the files the project holds changed against the last commit,
-    the working files aside. Given files, it refuses a working file and a path naming neither a file of the project nor
-    a change against the last commit, running no test, and takes a file the change deleted as a changed file. It names
-    no design, so a direct edit outside a design runs it; -> 1 where a test fails or a path is refused,
-    a set cannot be run or a check reports, else 0."""
+    """--check-tests [FILE ...]: reconcile the cases affected by the given project changes.
+    With no paths use the assignment for SPEC_OF_RECORD_AUDIT_REPORT when set, otherwise the changes
+    since the last commit excluding working files. Refuse invalid paths before executing tests.
+    A deleted file counts as changed. Return 1 on refusal, a failed check or an unpassed case, else 0."""
     root = repo_root()
-    changed = {rel_to(v, root) for v in value} if value else {p for p in uncommitted_changes(root) if not is_working_file(p)}
+    try:
+        source = selection_source(root, value, os.environ.get("SPEC_OF_RECORD_AUDIT_REPORT"))
+    except TestDecisionError as error:
+        return report("check-tests, not run", [(TEST_RUN_RULE, str(error))])
+    if source == "assignment":
+        return audit_tests(root, Path(os.environ["SPEC_OF_RECORD_AUDIT_REPORT"]).resolve())
+    if source == "paths":
+        changed = {rel_to(v, root) for v in value}
+    elif source == "all":
+        changed = set(revision_paths(root))
+    else:
+        changed = {p for p in uncommitted_changes(root) if not is_working_file(p)}
     # each path given is decided before any test runs, a refused one named with its reason and no test run, so a run
     # asked about what it cannot test never reads as a pass; a path the change deleted is a change
     if value:
@@ -8767,9 +9268,20 @@ def check_tests(value):
         # a file of the project is a regular file standing under its root: a folder, or a file outside the project,
         # names none, and a path the change deleted names a change
         in_project = lambda p: not Path(p).is_absolute() and (top / p).resolve().is_relative_to(top) and (top / p).is_file()
-        refused = [(p, "it is a working file, which holds no script's file" if is_working_file(p)
-                    else "it names neither a file of the project nor a change against the last commit")
-                   for p in sorted(changed) if is_working_file(p) or not (in_project(p) or p in changes)]
+        refused = []
+        reasons = {"refused as a working file": "it is a working file, which holds no script's file",
+                   "refused as naming neither a file nor a change":
+                       "it names neither a file of the project nor a change against the last commit"}
+        for p in sorted(changed):
+            try:
+                decision = test_decision("When Script Tests Run", "The Path", {
+                    "A working file?": is_working_file(p), "A file of the project?": in_project(p),
+                    "A change against the last commit?": p in changes
+                }, (*reasons, "taken as a changed file"))
+            except TestDecisionError as error:
+                return report("check-tests, not run", [(TEST_RUN_RULE, str(error))])
+            if decision in reasons:
+                refused.append((p, reasons[decision]))
         if refused:
             return report("check-tests, not run", [(p, "refused: %s, so no test is run (%s)" % (why, TEST_RUN_RULE))
                                                          for p, why in refused])
@@ -8835,7 +9347,15 @@ def show_test_times(value):
     """--show-test-times: each test of the last run of the tests with its result and its time, the slowest
     first, read from the run's report; -> 0, and 2 where no report in the registered schema stands."""
     from spec_text import TEST_REPORT, TEST_RUN
-    cases, why = read_test_report(test_run_folder(repo_root()) / TEST_REPORT)
+    owner = os.environ.get("SPEC_OF_RECORD_TEST_DESIGN")
+    run = test_run_folder(repo_root())
+    if owner:
+        design = design_file(owner)
+        if design is None:
+            return 2
+        run = design_folder(design) / "tests"
+        TEST_RUN = rel_to(run, repo_root())
+    cases, why = read_test_report(run / TEST_REPORT)
     if cases is None:
         sys.stderr.write("--show-test-times reads %s/%s: %s\n" % (TEST_RUN, TEST_REPORT, why))
         return 2
@@ -9195,13 +9715,21 @@ def check_settled_report(value):
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § A Report's Stamp
-def report_stamp_files(root, design_text, kind, entries):
+def report_stamp_files(root, design_text, kind, entries, design=None):
     """-> the paths of the other files a report's stamp takes in beside its text: for a self-review over applied work,
     each file the design's changes hold, the working files aside, read from version control, which ignores the design
     and its reports, so the stamp never takes in its own report; for any other report, none."""
     if kind != "self-review" or not over_applied(entries):
         return []
-    return sorted(p for p in design_changes(root, design_text) if not is_working_file(p))
+    marker = design_folder(design) / APPLYING_COPY / KEPT_REVISION if design else None
+    source = selection_source(root, copy=marker)
+    if source == "copy":
+        files = files_at(root, marker.read_text(encoding="utf8").strip())
+    elif source == "all":
+        files = set(revision_paths(root)) | declared_design_changes(design_text)
+    else:
+        files = design_changes(root, design_text)
+    return sorted(p for p in files if not is_working_file(p))
 
 
 def report_hash(root, report_text, files, judgments=None, report_path=None):
@@ -9254,6 +9782,35 @@ def write_report_stamp(path, value):
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
+def unsuccessful_passes(entries):
+    """Recover the current run of nonconverging passes from the persisted design log."""
+    count = 0
+    seen = set()
+    for kind, n, fields in entries:
+        if kind in ("post-apply-review", "audit-specs", "verify-spec-implementation", "passes-choice", "apply"):
+            count, seen = 0, set()
+        elif kind == "self-review" and n not in seen:
+            seen.add(n)
+            count = count + 1 if any(int(fields.get(k, 0)) for k in ("Implementation Flaws", "Design Flaws")) else 0
+    return count
+
+
+def proving_fixes(entries):
+    last_apply = max((i for i, e in enumerate(entries) if e[0] == "apply"), default=len(entries))
+    return any(e[0] == "post-apply-review" for e in entries[last_apply + 1:])
+
+
+def finding_texts(value):
+    """Read actual field strings, keeping escape sequences in pytest parameter names literal."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        yield from finding_texts(list(value.values()))
+    elif isinstance(value, (list, tuple)):
+        for part in value:
+            yield from finding_texts(part)
+
+
 def stamp_settled_report(value):
     """--stamp-settled-report REPORT: every check of the settled report, the research binding the design read together
     where its entry is one at which it is read, and, for a self-review over applied work, the tests with the
@@ -9274,22 +9831,76 @@ def stamp_settled_report(value):
     if any(k == kind and m == n for k, m, _ in entries):
         sys.stderr.write("--stamp-settled-report takes a report whose entry the log does not hold yet: %s\n" % value)
         return 2
-    files = report_stamp_files(root, text, kind, entries)
+    try:
+        files = report_stamp_files(root, text, kind, entries, design)
+    except TestDecisionError as error:
+        return report("stamp-settled-report, not stamped", [(TEST_RUN_RULE, str(error))])
+    receipt = path.with_suffix(".unsuccessful")
+    if kind == "self-review" and proving_fixes(entries) and receipt.exists():
+        matches = receipt.read_bytes() == report_hash(root, read(path), files).encode()
+        message = ("completed unsuccessful pass, append its entry before continuing" if matches
+                   else "completed unsuccessful pass changed, restore its original report and inputs")
+        return report("stamp-settled-report, not stamped " + rel_to(path, root), [(STAMPED_REPORT_RULE, message)])
     judgments = round_judgments(design, entries) if kind in REVIEWS else None
-    unpassed, output = [], None
+    unpassed, output, failure_data = [], None, None
+    failure = path.with_suffix(".failure")
     if kind == "self-review":
         output = self_review_output(root, design, text)
-        if over_applied(entries):
-            test_output, unpassed = tests_run(root, set(files))
-            output += "$ --check-tests\n" + test_output
+        independent_failed = re.search(r"^exit (?!0$)\d+$", output, re.M)
+        if proving_fixes(entries) and failure.is_file():
+            try:
+                failure_data = json.loads(failure.read_bytes())
+                if (failure_data["attempt"] != n or failure_data["inputs"] != report_hash(root, "", files)
+                        or not isinstance(failure_data["issues"], list) or not failure_data["issues"]
+                        or not all(isinstance(issue, str) for issue in failure_data["issues"])
+                        or not isinstance(failure_data["test_output"], str)):
+                    raise ValueError("stale failure record")
+                output += "$ --check-tests\n" + failure_data["test_output"]
+            except (OSError, ValueError, KeyError, TypeError):
+                return report("stamp-settled-report, not stamped", [
+                    (STAMPED_REPORT_RULE, "restore the original failure record and inputs before retrying")])
     problems, rep = entry_report_problems(root, design, text, kind, n,
                                           judgments=judgments, script_output=output)
+    failed_pass = False
+    if kind == "self-review" and over_applied(entries) and not problems:
+        findings = set(last_words(rep).values())
+        if independent_failed:
+            problems.append((STAMPED_REPORT_RULE, "test-independent checks failed, no tests started"))
+        elif findings & {"design flaw", "implementation flaw"}:
+            failed_pass = True
+            problems.append((STAMPED_REPORT_RULE, "semantic findings remain, no tests started"))
+        elif failure_data is not None:
+            problems.append((STAMPED_REPORT_RULE, "the unsuccessful attempt must be accounted for before retrying"))
+        else:
+            input_hash = report_hash(root, "", files)
+            reviewed_report = read(path)
+            test_output, unpassed = tests_run(root, set(files), design=design)
+            output += "$ --check-tests\n" + test_output
+            problems, rep = entry_report_problems(root, design, text, kind, n, script_output=output)
+            if (files != report_stamp_files(root, text, kind, entries, design)
+                    or reviewed_report != read(path) or input_hash != report_hash(root, "", files)
+                    or read(design).replace("\r\n", "\n") != text):
+                problems.append((STAMPED_REPORT_RULE, "reviewed inputs changed while testing"))
+            if unpassed and proving_fixes(entries):
+                problems.append((STAMPED_REPORT_RULE, "record the failed case as a finding before logging the unsuccessful pass"))
+                atomic_result(failure, json.dumps({
+                    "test_output": test_output,
+                    "attempt": n, "issues": [why for _, why in unpassed], "inputs": input_hash
+                }).encode())
     if output is not None:
         checked = rep["checked_text"]
         path.write_bytes((checked.replace("\n", "\r\n") if b"\r\n" in path.read_bytes() else checked).encode("utf-8"))
     problems = [(rule, "%s: %s" % (rel_to(path, root), msg)) for rule, msg in unpassed] + problems
     if problems:
         write_report_stamp(path, None)
+        if failed_pass and proving_fixes(entries) and set(last_words(rep).values()) & {"design flaw", "implementation flaw"}:
+            print("unsuccessful pass %d over these fixes" % (unsuccessful_passes(entries) + 1))
+            if failure_data is not None:
+                evidence = list(finding_texts(rep["records"]["Findings"]))
+                if not all(any(issue in field for field in evidence) for issue in failure_data["issues"]):
+                    problems.append((STAMPED_REPORT_RULE, "the findings must identify each recorded test failure"))
+                    return report("stamp-settled-report, not stamped " + rel_to(path, root), problems)
+            atomic_result(receipt, report_hash(root, read(path), files).encode())
         return report("stamp-settled-report, not stamped " + rel_to(path, root),
                       returned_report(root, design, kind, n, path) or problems)
     # the field is written before the hash is taken, so the text hashed is the text the appending reads
@@ -9307,8 +9918,14 @@ def stamp_problems(root, design_text, kind, entries, path, judgments=None):
     stamped = report_stamp(held)
     if judgments is not None and judgments.problems:
         return [(LOG_RULE, message) for message in judgments.problems]
-    if stamped is not None and stamped.split(" ")[1] == report_hash(root, held, report_stamp_files(root, design_text, kind, entries), judgments, path):
-        return []
+    if stamped is not None:
+        owner = report_of(path)
+        try:
+            files = report_stamp_files(root, design_text, kind, entries, owner[0] if owner else None)
+        except TestDecisionError as error:
+            return [(TEST_RUN_RULE, str(error))]
+        if stamped.split(" ")[1] == report_hash(root, held, files, judgments, path):
+            return []
     why = "holds no stamp" if stamped is None else "holds a stamp no longer current with it and the files it takes in"
     return [(STAMPED_REPORT_RULE, "%s %s: validate it by --stamp-settled-report before its entry is appended"
              % (rel_to(path, root), why))]
@@ -9639,11 +10256,24 @@ def is_applying(design_text):
     return bool(re.search(r"^\*\*Status:\*\* applying(?: \\)?\s*$", design_text, re.M))
 
 
+def git_change_paths(root):
+    """List both sides of a rename, including a deleted suite declaration. Preserve spaces in names."""
+    paths = []
+    for args in (["diff", "--no-renames", "--name-only", "-z", "HEAD"],
+                 ["ls-files", "-z", "--others", "--exclude-standard"]):
+        try:
+            run = subprocess.run(["git", *args], capture_output=True, cwd=root, **NO_WINDOW)
+        except FileNotFoundError:
+            return None
+        if run.returncode:
+            return None
+        paths.extend(p.decode("utf-8", "surrogateescape") for p in run.stdout.split(b"\0") if p)
+    return paths
+
+
 def uncommitted_changes(root):
-    """-> the paths the project holds changed against the last commit, a new untracked one among them."""
-    changed = subprocess.run(["git", "diff", "--name-only", "HEAD"], capture_output=True, text=True, cwd=root, **NO_WINDOW)
-    added = subprocess.run(["git", "ls-files", "--others", "--exclude-standard"], capture_output=True, text=True, cwd=root, **NO_WINDOW)
-    return [p for run in (changed, added) if run.returncode == 0 for p in run.stdout.split()]
+    """The project changes, including untracked files outside the ignore rules."""
+    return git_change_paths(root) or []
 
 
 def kept_changes(root, design_text):
@@ -10014,7 +10644,7 @@ FLAGS = (
     ("--show-audit-choice", "DESIGN [SUB-SCOPE ...]", show_audit_choice,
      "show a design's audit choice: first the targeted audit of each kind the design owes, recommended, with the revision its change is read from; then, beside it, the full audit, its sub-scopes read from the files its steps' What names and, once its apply has begun, the files its apply changed: Changed, each sub-scope holding such a file with its count; Required; and the lettered Options, A the default; given sub-scopes, the choice as settled, refused where it leaves out a required sub-scope; writes no file; -> 0, 1 where the settled sub-scopes leave one out, 2 for a usage error"),
     ("--log-entry", "DESIGN KIND [FIELD=VALUE ...]", log_entry,
-     "append an entry to a design document's log, its count among its kind and the UTC time it is appended, refusing a kind, a field or a value out of the Design Log Entry type, a design-reassessment entry holding no Cause, an entry --free-design alone appends, any entry to a design standing in no plans folder, whose Status is no state, or naming a finished or gone design and not yet freed, an entry that begins or continues work past the frame to a design naming an unfinished design, and any entry while a record of the design's Observations stands out of its form; for a check's entry, refusing it until its report at reports/<kind>/{n}.md in the design's folder holds a stamp --stamp-settled-report wrote, current with the report and the files it takes in, and taking the entry's counts and its version from the report, refusing any count the builder gives; it reads the design's header and log, checks the report no further and runs no test; the builder appends every entry through it"),
+     "append an entry to a design document's log, its count among its kind and the UTC time it is appended, refusing a kind, a field or a value out of the Design Log Entry type, a design-reassessment entry holding no Cause, an entry --free-design alone appends, any entry to a design standing in no plans folder, whose Status is no state, or naming a finished or gone design and not yet freed, an entry that begins or continues work past the frame to a design naming an unfinished design, and any entry while a record of the design's Observations stands out of its form; for a check's entry, refusing it until its report at reports/<kind>/{n}.md in the design's folder holds a stamp --stamp-settled-report wrote, current with the report and the files it takes in, except for a completed unsuccessful pass proving fixes with a counted finding and a verified failure receipt, and taking the entry's counts and its version from the report, refusing any count the builder gives; it reads the design's header and log, checks the report no further and runs no test; the builder appends every entry through it"),
     ("--check-handed-back", "REPORT", check_handed_back,
      "check a review's report at its path in a design's folder before its settlement, or a handed-off judgment's before the builder takes it in: the cold agent's part, its title, its Reading, its Findings, its Searches and its Read Assessments, held to the form working-files/main.md § A Check's Report gives it and to its layout, its values holding places in their form, each Search run again, each place it read lying within a Read Assessment's Area and each area it assesses again naming a cause that counts where it holds Read Assessments, and each marked Finding naming the parts of the design it bears on, or the rules it breaks; writes no file; the cold agent runs it before handing the report back, and the builder as settling starts"),
     ("--take-up-report", "REPORT", take_up_report,
@@ -10038,7 +10668,7 @@ FLAGS = (
     ("--check-work", "DESIGN", check_work,
      "run the specs' and the code's script checks over the design's work, the files changed against the last commit, whatever they touch: each finding the scope holds now that it did not hold then, each tree by the checks as they stood in it, matched by its rule, its file and its message, its repeats counted, a matched finding on a line the change added reported too; then, apart, each candidate in the reach the builder zooms out to from what the change wrote, the places citing it found by the search the skills share; with no version control, every finding the scope holds; writes no file; the builder runs it at its self-review, and the post-apply review runs it"),
     ("--check-tests", "[FILE ...]", check_tests,
-     "run, by the registered runner, the tests of each script whose files the changed files given hold, a script's files being its code, each file of the canon it reads a form from as it runs, its set of tests under tests/spec-of-record/scripts/ and each fixture file its tests read a fixture from; read each result from the run's report, .ai/tmp/tests/report.xml, naming each test that failed; check with each set run that each action its script states and each Script Check it carries out is held by a test where it passes and by one where it reports; check the tests' folder as a whole where a set is run or the changed files hold a file under the tests; given files, decide each before any test runs, refusing a working file and a path naming neither a regular file of the project nor a change against the last commit, a folder and a file outside the project among them, and running no test, and taking a file the change deleted as a changed file; name each script whose tests it ran and the changed files it ran them for; given no file, read the files the project holds changed against the last commit, the working files aside; names no design, so a direct edit of such a file runs it before the user approves the edit; fails where a test fails, a set cannot be run or a check reports; --stamp-settled-report runs it as it validates the report of a self-review over applied work, over the design's changes"),
+     "select affected cases, verify earlier passes against their inputs and original JUnit reports, and run only cases still due. Read fresh results from each test file's JUnit output and publish the combined report.xml in the assigned output folder. Check test placement and coverage of actions and Script Checks. given files, decide each before any test runs, refusing a working file and a path naming neither a regular file of the project nor a change against the last commit, a folder and a file outside the project among them, and running no test, and taking a file the change deleted as a changed file; name each script whose tests it ran and the changed files it ran them for; given no file, use the audit assignment if SPEC_OF_RECORD_AUDIT_REPORT is set, otherwise read the changes against the last commit, the working files aside; so a direct edit of such a file runs it before the user approves the edit; fails where a test fails, a set cannot be run or a check reports; --stamp-settled-report runs it as it validates the report of a self-review over applied work, over the design's changes"),
     ("--show-test-coverage", "", show_test_coverage,
      "show, for every script of the skills, each action it states and each Script Check it carries out that no test holds where it passes, or none where it reports, a script holding no tests among them, and say of a script stating no actions in the form the tests' rule gives that its actions cannot be read; runs no test and fails nothing for what it shows"),
     ("--show-test-times", "", show_test_times,

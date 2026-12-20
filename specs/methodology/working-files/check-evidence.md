@@ -65,10 +65,13 @@ The audit report’s `## Case Results` holds a fenced JSON object. Its `revision
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
 | Identity | yes | yes | | text | the runner’s `classname::name` for a script case or the declared identity for an offline eval |
-| Status | no | yes | | "passed", "failed" | completed outcome on the audited revision |
-| Evidence | no | yes | | text | filename of the case’s runner result or graded trial beside the report |
+| Status | no | yes | | "passed", "failed" | completed outcome on the audited revision or a script pass verified for that revision |
+| Evidence | no | yes | | text | filename of the original runner result or graded trial beside the report |
+| Verification | no | no | none | text | filename beside the report of the proof required for a reused script pass |
 
-For script results, set pytest’s `junit_suite_name` to the audited revision and use [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run`](/specs/methodology/skills/authoring-a-skill.md#a-run) for the JUnit XML results. For offline evals, use the JSON grades under [`§ Check Evidence § Graded Trial`](#graded-trial).
+The assignment, inventory and report must agree on the audited revision and scope. For a new execution, set pytest’s `junit_suite_name` to the execution revision and use [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run`](/specs/methodology/skills/authoring-a-skill.md#a-run) for the JUnit XML results. Preserve the original XML without editing its suite name.
+
+For reuse, verify the registered runner’s original result, its digest, execution revision, case identity, passing status and recorded inputs. Bind that evidence to the current assignment and recompute the relevant inputs on the audited revision. Check for later failures or unfinished attempts even when the revision label is unchanged. Require a new execution wherever verification fails. A stale assignment requires a new assignment. Offline evals still use JSON grades on the audited revision under [`§ Check Evidence § Graded Trial`](#graded-trial).
 
 ### Graded Trial
 

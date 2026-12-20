@@ -7,6 +7,8 @@ import pytest
 from audit_set import entry_script, spec_text
 
 ROOT = spec_text.own_files()
+# This module checks the tracked inventory and walks Python sources beyond its own skill.
+REPOSITORY_INPUTS = ("tracked paths", "skill scripts", "test placement")
 
 
 @pytest.fixture(scope="module")

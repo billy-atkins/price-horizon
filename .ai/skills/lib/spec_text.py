@@ -18,11 +18,43 @@ import reading
 NO_WINDOW = {"creationflags": 0x08000000} if os.name == "nt" else {}
 
 
+def publish_manual_report(staged, destination, selected, finished, exitstatus):
+    """Publish a complete manual JUnit run after the writer closes it, still under the project turn."""
+    import xml.etree.ElementTree as ET
+    if not selected or any(item not in finished for item in selected) or exitstatus not in (0, 1) or not staged.is_file():
+        return False
+    try:
+        report = ET.parse(staged)
+    except ET.ParseError:
+        return False
+    if report.find(".//testcase") is None:
+        return False
+    staged.replace(destination)
+    return True
+
+
+def manual_attempt(root, source, node):
+    """The same case can be invoked with different pytest root directories."""
+    import hashlib
+    identity = source + "::" + node.partition("::")[2]
+    return Path(root) / TEST_RUN / "evidence" / "manual" / hashlib.sha256(identity.encode()).hexdigest()
+
+
 def pytest_environment(run):
     """Run the project's pytest configuration independently of the caller's test selection and plugins."""
     env = dict(os.environ, **{TEST_RUN_NAMED: str(run)}, **run_starter())
     env.pop("PYTEST_ADDOPTS", None)
     env.pop("PYTEST_PLUGINS", None)
+    # Exclude caller tracing context from both the child and its input fingerprint.
+    # Leave unrelated application thread and session settings alone.
+    for key in tuple(env):
+        if key.endswith("_TOOL_CALL_ID"):
+            prefix = key.removesuffix("_TOOL_CALL_ID")
+            for suffix in ("_TOOL_CALL_ID", "_THREAD_ID", "_SESSION_ID"):
+                env.pop(prefix + suffix, None)
+    env.pop("SPEC_OF_RECORD_TEST_DESIGN", None)
+    env.pop("SPEC_OF_RECORD_AUDIT_REPORT", None)
+    env.pop("SPEC_OF_RECORD_FULL_TESTS", None)
     env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
     return env
 
@@ -1063,7 +1095,7 @@ TEST_RUN_TURN = "turn.lock"
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run
-def take_run_turn(folder, named=False, say=print, starter=None, keep=()):
+def take_run_turn(folder, named=False, say=print, starter=None, keep=(), project=None, clean=True):
     """Take a turn over a run's folder for as long as the run writes there -> the turn, freed by `free` or as the
     run's process ends. A project root's run holds its run folder's turn: where another run holds it, it says so and
     waits for it to end, then waits for each run an earlier run started that still writes within the folder, its
@@ -1076,7 +1108,8 @@ def take_run_turn(folder, named=False, say=print, starter=None, keep=()):
     mark and gives None, writing nothing but the mark's file, which the next clean-up removes."""
     import search
     folder = Path(folder)
-    turn = search.FileLock(folder / TEST_RUN_TURN)
+    shared = Path(project) / TEST_RUN if project is not None else folder
+    turn = search.FileLock((folder if named else shared) / TEST_RUN_TURN)
     if named:
         pid, _, started = (starter or "").partition(" ")
         starter_runs = lambda: not starter or search.process_started(int(pid)) == started
@@ -1092,14 +1125,20 @@ def take_run_turn(folder, named=False, say=print, starter=None, keep=()):
     if not turn.take(wait=False):
         say("another run of this project's tests is going on; waiting for it to end")
         turn.take()
-    for left in sorted(folder.glob("*/**/" + TEST_RUN_TURN)):
+    # A stopped coordinator may leave a live child in a different design.
+    marks = set(shared.glob("*/**/" + TEST_RUN_TURN))
+    if shared.name == "tests" and shared.parent.name == "tmp":
+        marks.update(shared.parent.glob("*/*/tests/**/" + TEST_RUN_TURN))
+    for left in sorted(marks - {shared / TEST_RUN_TURN}):
         started = search.FileLock(left)
         if not started.take(wait=False):
             say("a run an earlier run of this project's tests started is still going on; waiting for it to end")
             started.take()
         started.free()
-    search.end_serving_within(folder)
-    clear_run(folder, keep=(TEST_RUN_TURN, *keep))
+    if clean:
+        folder.mkdir(parents=True, exist_ok=True)
+        search.end_serving_within(folder)
+        clear_run(folder, keep=(TEST_RUN_TURN, TEST_REPORT, "evidence", *keep))
     return turn
 
 
