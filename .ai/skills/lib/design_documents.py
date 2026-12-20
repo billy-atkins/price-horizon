@@ -2773,11 +2773,11 @@ def check_scope(design, root):
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What
 def check_stack(folder):
-    """-> (report lines, [(file name, problem)]): the workstack the designs standing in the plans folders draw by
-    their Spawned By and Depends On Designs, each name of a design not yet finished read by read_name from the plans
+    """-> (report lines, [(file name, problem)]): each Spawned By tree in the plans folders and the standalone
+    designs. For Depends On Designs, each name a design not yet finished holds is read by read_name from the plans
     folders as they stand, as the canon's rule of what blocks what has them: a name of an unfinished
     design, a named design whose Status is no state among them, blocks the design naming it, and a name of a finished
-    or gone design leaves it waiting to be freed. The lines draw the tree, list what to work next, a design waiting
+    or gone design leaves it waiting to be freed. The lines draw each tree, list what to work next, a design waiting
     to be freed first freed, list apart each design whose Status is no state with its Status, kept out of what to
     work next, list the blocked designs, and list each finished design not yet archived, which --archive-design archives. The problems are a field of a design's
     header that its form does not take, named as check_form names it, since the workstack is drawn from the fields the
@@ -2867,7 +2867,7 @@ def check_stack(folder):
     children, drawn = {}, set()
     for n in designs:
         children.setdefault((parent(n) or [None])[0], []).append(n)
-    lines = ["Workstack:"]
+    lines = []
 
     def draw(n, depth, up):
         drawn.add(n)
@@ -2875,11 +2875,22 @@ def check_stack(folder):
         for child in sorted(children.get(n, [])):
             if child not in drawn:
                 draw(child, depth + 1, n)
-    for n in sorted(children.get(None, [])):
-        draw(n, 1, None)
-    for n in sorted(designs):
-        if n not in drawn:
+    roots = sorted(children.get(None, []))
+    for n in roots:
+        if n in children:
+            lines.append("Workstack: " + n)
             draw(n, 1, None)
+    if not lines:
+        lines += ["Workstacks:", "  none"]
+    standalone = [n for n in roots if n not in children]
+    if standalone:
+        lines.append("Standalone designs:")
+        for n in standalone:
+            draw(n, 1, None)
+    # A Spawned By loop has no root. Keep its designs visible without inventing one.
+    if len(drawn) < len(designs):
+        lines.append("Designs with cyclic ancestry:")
+        lines.extend("  " + label(n) for n in sorted(designs.keys() - drawn))
 
     def action(n):
         if changed(n):
