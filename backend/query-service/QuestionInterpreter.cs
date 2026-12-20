@@ -4,9 +4,16 @@ using PriceHorizon.Predict;
 
 namespace PriceHorizon.Query;
 
-internal sealed record UnitGlossary(string Code, string Name, string[] Entities);
+internal sealed record UnitGlossary(string Code, string Name, string[] Entities, Dictionary<string, string[]> Measures)
+{
+    // @app-spec specs/application/technical/glossary-and-grounding.md § Guaranteed grounding
+    public bool Resolves(string label) => Measures
+        .Where(entry => string.Equals(entry.Key, label.Trim(), StringComparison.OrdinalIgnoreCase))
+        .SelectMany(entry => entry.Value).Distinct(StringComparer.Ordinal).ToArray()
+        is ["effective-price-per-unit" or "price-gap" or "relative-price-index"];
+}
 internal sealed record Interpretation(string[] Entities, bool Tactical, bool Strategic, string? Competitor,
-    string? Brand, string? Market, int? HorizonMonths, LeadTime? LeadTime = null)
+    string? Brand, string? Market, int? HorizonMonths, LeadTime? LeadTime = null, string[]? Measures = null)
 {
     public LeadTime? RequestedDuration => LeadTime ?? (HorizonMonths is > 0 ? new(HorizonMonths.Value, "month") : null);
 }
@@ -39,7 +46,9 @@ internal sealed class QuestionInterpreter(HttpClient client, IConfiguration conf
         const string instruction = """
             Extract the user's requested competitor, own brand, market and forecast lead time.
             Return JSON with entities (all named business entities, including unknowns), competitor, brand,
-            market, leadTime, tactical and strategic. Preserve the requested positive amount and singular unit
+            market, measures, leadTime, tactical and strategic. List all requested measures verbatim,
+            including unknowns, in measures. Use [] when none is named. A user clarification
+            may replace a previously ambiguous measure. Preserve the requested positive amount and singular unit
             (millisecond, second, minute, hour, day, week, month or year). Missing fields are null. Use canonical glossary
             labels only for unambiguous matches. Tactical means a promotion, promo, retailer or retail account
             cue about the user's own decision. Strategic means list price, price position, brand-wide or
@@ -50,7 +59,8 @@ internal sealed class QuestionInterpreter(HttpClient client, IConfiguration conf
             RivalCo, brand HomeCo, market Maine, leadTime {"amount":3,"unit":"month"} and both decision flags false.
             """;
         var labels = units.SelectMany(unit => unit.Entities).Distinct(StringComparer.OrdinalIgnoreCase);
-        var input = $"Glossary labels: {JsonSerializer.Serialize(labels)}\nQuestion: {question}";
+        var measures = units.SelectMany(unit => unit.Measures.Keys).Distinct(StringComparer.OrdinalIgnoreCase);
+        var input = $"Glossary labels: {JsonSerializer.Serialize(labels)}\nMeasures: {JsonSerializer.Serialize(measures)}\nQuestion: {question}";
         if (!string.IsNullOrWhiteSpace(entityClarification))
             input += $"\nUser clarification: {entityClarification}";
         var optionalText = new { type = new[] { "string", "null" } };
@@ -59,13 +69,14 @@ internal sealed class QuestionInterpreter(HttpClient client, IConfiguration conf
             type = "object",
             properties = new
             {
+                measures = new { type = "array", items = new { type = "string" } },
                 entities = new { type = "array", items = new { type = "string" } },
                 tactical = new { type = "boolean" }, strategic = new { type = "boolean" },
                 competitor = optionalText, brand = optionalText, market = optionalText,
                 leadTime = new { type = new[] { "object", "null" }, properties = new {
                     amount = new { type = "number" }, unit = new { type = "string" } }, required = new[] { "amount", "unit" } }
             },
-            required = new[] { "entities", "tactical", "strategic", "competitor", "brand", "market", "leadTime" }
+            required = new[] { "entities", "measures", "tactical", "strategic", "competitor", "brand", "market", "leadTime" }
         };
         var payload = new { model = configuration["INTERPRETER_MODEL"], stream = false, format = schema,
             options = new { temperature = 0, num_thread = 2, num_ctx = 2048, num_predict = 240 },
@@ -75,7 +86,8 @@ internal sealed class QuestionInterpreter(HttpClient client, IConfiguration conf
         using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
         var raw = doc.RootElement.GetProperty("message").GetProperty("content").GetString();
         var parsed = JsonSerializer.Deserialize<Interpretation>(raw ?? "", JsonSerializerOptions.Web);
-        if (parsed?.Entities is null || parsed.Entities.Any(string.IsNullOrWhiteSpace))
+        if (parsed?.Measures is null || parsed.Measures.Any(string.IsNullOrWhiteSpace) ||
+            parsed.Entities is null || parsed.Entities.Any(string.IsNullOrWhiteSpace))
             throw new JsonException("Invalid interpretation.");
         return parsed;
     }

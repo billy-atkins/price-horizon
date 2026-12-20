@@ -16,9 +16,52 @@ public sealed record QuestionSettings(string Version, decimal DeadZone, decimal 
     public Dictionary<string, string>? PositionLabels { get; init; }
     public Dictionary<string, decimal>? Materiality { get; init; }
 }
+// @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
+internal sealed class QuestionConfiguration(IConfiguration configuration, string unit)
+{
+    private readonly Microsoft.Extensions.Primitives.IChangeToken revision = configuration.GetReloadToken();
+    private readonly string version = configuration["QUERY_APPLICATION_VERSION"]
+        ?? throw new InvalidOperationException("Missing Query version.");
+    private readonly QuestionSettings? settings = configuration.GetSection("ForecastSettings").GetSection(unit).Get<QuestionSettings>();
+
+    public PublicationSnapshot Complete(Guid id, JsonElement manifest, string[] conflicts, DateOnly date, BrandInputs[] prices,
+        QuestionSettings? unitSettings = null)
+    {
+        if (revision.HasChanged) throw new InvalidOperationException("Settings changed during capture.");
+        return new(id, manifest, conflicts, version, unitSettings ?? settings, date, prices);
+    }
+}
+
 public sealed record ForecastRequest(string Unit, string Competitor, string Brand, string Market,
-    LeadTime Lead, DateOnly ScoringDate, string ApplicationVersion, QuestionSettings? Settings, string? Decision = null);
-public sealed record PublicationSnapshot(Guid Id, JsonElement Manifest, string[] ConflictedModels);
+    LeadTime Lead, DateOnly ScoringDate = default, string ApplicationVersion = "", QuestionSettings? Settings = null,
+    string? Decision = null);
+public sealed record BrandInputs(OriginPrice Observation, decimal[] MarginTargets);
+public sealed record PublicationSnapshot(Guid Id, JsonElement Manifest, string[] ConflictedModels,
+    string ApplicationVersion, QuestionSettings? Settings, DateOnly ScoringDate, BrandInputs[] Prices);
+public sealed record DatedObservations(decimal StartingPrice, decimal Rebate, decimal Surcharge,
+    string RebateSource, string SurchargeSource, DateOnly RebateObservedOn, DateOnly SurchargeObservedOn,
+    Observation[] ListPrices, Observation[] Promotions);
+
+// @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Delivered Answer
+// @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
+public sealed record QuestionPrice(OriginPrice? Observation, string? UnavailableReason, decimal[] MarginTargets)
+{
+    public static QuestionPrice Resolve(BrandInputs? inputs, ForecastBasis basis, string currency)
+    {
+        var price = inputs?.Observation;
+        string? reason = price switch
+        {
+            null => "Own-brand observation unavailable for this market.",
+            { EffectivePrice: null or < 0 } => "Own-brand effective price missing or invalid.",
+            _ when price.Currency != currency || price.PriceBasis != basis.Metric || price.Market != basis.Market =>
+                "Own-brand price unavailable on the selected basis.",
+            _ when string.IsNullOrWhiteSpace(price.Source) || string.IsNullOrWhiteSpace(price.ProductId) =>
+                "Own-brand price has no verifiable source or product.",
+            _ => null
+        };
+        return new(reason is null ? price : null, reason, inputs?.MarginTargets ?? []);
+    }
+}
 public sealed record ForecastBasis(Guid PublicationId, string Market, DateOnly Origin, DateOnly Target,
     DateOnly WindowStart, DateOnly WindowEnd, string Metric);
 public sealed record LiveForecastKey(string Unit, string Competitor, string Brand, ForecastBasis Basis, string Duration,
@@ -27,7 +70,7 @@ public sealed record SelectionResult(string Source, string? Reason = null, Forec
     Guid? ForecastId = null, JsonElement? Forecast = null, LiveForecastKey? Key = null,
     PositionCandidate[]? Candidates = null, string? PositionFailure = null,
     SimulationResult? Simulation = null, OptionGroup[]? Groups = null,
-    string? SimulationFailure = null, string? GroupingFailure = null);
+    string? SimulationFailure = null, string? GroupingFailure = null, QuestionPrice? Price = null, ForecastRequest? Question = null);
 
 // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
 // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source
@@ -35,6 +78,9 @@ public sealed record SelectionResult(string Source, string? Reason = null, Forec
 public sealed class ForecastSelectionWorkflow
 {
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Open Questions
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live forecast inputs
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live input readiness
     [WorkflowRun]
     public async Task<SelectionResult> RunAsync(ForecastRequest request)
     {
@@ -47,8 +93,14 @@ public sealed class ForecastSelectionWorkflow
         var failure = "The published forecast inputs could not be read. Please try again.";
         try
         {
-            var publication = await Workflow.ExecuteActivityAsync((SelectionActivities a) => a.Capture(request.Unit), options);
+            var publication = await Workflow.ExecuteActivityAsync((SelectionActivities a) => a.Capture(request.Unit, request.Brand), options);
             if (publication is null) return new("awaiting-publication", "This business unit is awaiting its first publication.");
+            request = request with
+            {
+                ScoringDate = publication.ScoringDate,
+                ApplicationVersion = publication.ApplicationVersion,
+                Settings = publication.Settings
+            };
             var root = publication.Manifest;
             var grid = root.GetProperty("grid");
             bool keyed = root.TryGetProperty("grids", out var grids);
@@ -66,6 +118,10 @@ public sealed class ForecastSelectionWorkflow
                     return new("no-grounded-market", "There is no grounded market or ancestor for this brand.");
                 market = next;
             }
+            var publishedConfig = member.GetProperty("ConfigurationVersion").GetString()!;
+            if (request.Settings is null)
+                request = request with { Settings = new(publishedConfig, member.GetProperty("DeadZone").GetDecimal(),
+                    member.GetProperty("WarningThreshold").GetDecimal()) };
             var duration = request.Lead.Key();
             var horizons = root.GetProperty("horizons").Deserialize<int[]>()!;
             int months = horizons.FirstOrDefault(h => new LeadTime(h, "month").Key() == duration);
@@ -75,13 +131,16 @@ public sealed class ForecastSelectionWorkflow
             async Task<SelectionResult> Success(string source, ForecastBasis basis, JsonElement forecast,
                 Guid? id = null, LiveForecastKey? key = null)
             {
-                var selected = new SelectionResult(source, Basis: basis, ForecastId: id, Forecast: forecast, Key: key);
+                var price = QuestionPrice.Resolve(publication.Prices.SingleOrDefault(p => p.Observation.Market == market),
+                    basis, evidence.GetProperty("Currency").GetString()!);
+                var selected = new SelectionResult(source, Basis: basis, ForecastId: id, Forecast: forecast, Key: key,
+                    Price: price, Question: request);
                 if (request.Decision is not ("Strategic" or "Tactical")) return selected;
                 var labels = request.Settings?.PositionLabels;
                 try
                 {
                     var candidates = await Workflow.ExecuteActivityAsync((SelectionActivities a) =>
-                        a.PositionForecast(request.Decision, basis, member, forecast, labels), options);
+                        a.PositionForecast(request.Decision, basis, member, forecast, labels, price.Observation), options);
                     selected = selected with { Candidates = candidates };
                 }
                 catch (ActivityFailureException) when (!Workflow.CancellationToken.IsCancellationRequested)
@@ -123,7 +182,12 @@ public sealed class ForecastSelectionWorkflow
                     value.GetProperty("WindowStart").Deserialize<DateOnly>(), value.GetProperty("WindowEnd").Deserialize<DateOnly>(), metric);
                 return await Success("published-cell", basis, value, row.ForecastId);
             }
-            var window = ForecastWindow.Resolve(evidence.Deserialize<Evidence>()!, request.Lead);
+            var metadata = evidence.Deserialize<JsonObject>()!;
+            foreach (var property in typeof(DatedObservations).GetProperties())
+                metadata.Remove(property.Name);
+            metadata.Remove(nameof(Evidence.Signals));
+            metadata.Remove(nameof(Evidence.AdjustmentTerms));
+            var window = ForecastWindow.Resolve(metadata.Deserialize<Evidence>()!, request.Lead);
             if (window is null)
                 return new("unresolved-observation-window", $"No unique observation window for {request.Lead.Amount} {request.Lead.Unit} from {origin:yyyy-MM-dd} in {market}.");
             var pins = PublishedForecasts.ReadPins(member, publication.ConflictedModels);
@@ -139,21 +203,32 @@ public sealed class ForecastSelectionWorkflow
             }
             if (unsupported is not null) return new("unsupported-lead-time", $"Unsupported lead time for {unsupported}.");
             var liveBasis = new ForecastBasis(publication.Id, market, origin, window.Target, window.Start, window.End, metric);
-            var publishedConfig = member.GetProperty("ConfigurationVersion").GetString()!;
             var key = new LiveForecastKey(request.Unit, request.Competitor, request.Brand, liveBasis, duration!,
                 evidence.GetProperty("Vintage").GetString()!, member.GetProperty("Models").Deserialize<ModelPins>()!, request.ApplicationVersion,
-                request.Settings?.Version ?? publishedConfig, publishedConfig);
+                request.Settings.Version, publishedConfig);
             var stored = await Workflow.ExecuteActivityAsync((SelectionActivities a) => a.FindCommitted(key), options);
             if (stored is not null) return await Success("stored-live", liveBasis, stored.Result, stored.ForecastId, key);
+            var observations = Workflow.ExecuteActivityAsync((SelectionActivities a) => a.ReadObservations(key), options);
+            var terms = Workflow.ExecuteActivityAsync((SelectionActivities a) => a.ReadTerms(key), options);
+            var signals = Workflow.ExecuteActivityAsync((SelectionActivities a) => a.ReadSignals(key), options);
+            await Task.WhenAll(observations, terms, signals);
+            if (await observations is not { ListPrices.Length: > 0, Promotions.Length: > 0 } series)
+                return new("predict-failed", "Missing comparable observations at the captured vintage.");
             var predictInputs = member.Deserialize<JsonObject>()!;
             predictInputs.Remove(nameof(ForecastGrid.OwnBrandOrigin));
             predictInputs.Remove(nameof(ForecastGrid.PositionMatch));
             predictInputs.Remove(nameof(ForecastGrid.Simulation));
+            predictInputs[nameof(ForecastGrid.Evidence)] = metadata;
+            foreach (var field in JsonSerializer.SerializeToElement(series).EnumerateObject())
+                metadata[field.Name] = JsonNode.Parse(field.Value.GetRawText());
+            metadata[nameof(Evidence.AdjustmentTerms)] = JsonSerializer.SerializeToNode(await terms);
+            metadata[nameof(Evidence.Signals)] = JsonSerializer.SerializeToNode(await signals);
             var selected = predictInputs.Deserialize<ForecastGrid>()!;
-            if (request.Settings is { } settings)
-                selected = selected with { DeadZone = settings.DeadZone, WarningThreshold = settings.WarningThreshold,
-                    ConfigurationVersion = settings.Version };
-            selected = selected with { ApplicationVersion = request.ApplicationVersion };
+            selected = selected with
+            {
+                DeadZone = request.Settings.DeadZone, WarningThreshold = request.Settings.WarningThreshold,
+                ConfigurationVersion = request.Settings.Version, ApplicationVersion = request.ApplicationVersion
+            };
             failure = "The live forecast or its rationale could not be calculated. Please try again.";
             var result = await Workflow.ExecuteActivityAsync((SelectionActivities a) => a.Compute(selected, request.Lead, request.ScoringDate), options);
             return await Success("private-live", liveBasis, result, key: key);
@@ -171,7 +246,8 @@ public sealed class ForecastSelectionWorkflow
     }
 }
 
-public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDataSource queryDb, IModelInference inference)
+public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDataSource queryDb, IModelInference inference,
+    IConfiguration configuration, IHttpClientFactory clients)
 {
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Simulation engine
     [Activity]
@@ -187,23 +263,152 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Positioning engine
     [Activity]
     public PositionCandidate[] PositionForecast(string decision, ForecastBasis basis, JsonElement member,
-        JsonElement forecast, Dictionary<string, string>? labels) =>
+        JsonElement forecast, Dictionary<string, string>? labels, OriginPrice? currentPrice) =>
         Position.Evaluate(decision, basis, member.GetProperty("Evidence").GetProperty("Currency").GetString()!,
-            member.TryGetProperty("OwnBrandOrigin", out var own) ? own.Deserialize<OriginPrice>() : null,
+            currentPrice,
             member.TryGetProperty("PositionMatch", out var match) ? match.Deserialize<ComparableMatch>() : null,
             forecast, labels);
 
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
     [Activity("CaptureForecastSelection")]
-    public Task<PublicationSnapshot?> Capture(string unit) => PublishedForecasts.WithHeartbeat(async ct =>
+    public Task<PublicationSnapshot?> Capture(string unit, string brand) =>
+        PublishedForecasts.WithHeartbeat(async ct =>
     {
-        await using var cmd = publicationDb.CreateCommand(
-            "SELECT publication_id, manifest, conflicting_models FROM current_forecast_publications WHERE unit_id=$1");
+        var capture = new QuestionConfiguration(configuration, unit);
+        var scoringDate = DateOnly.FromDateTime(DateTime.UtcNow);
+        await using var cmd = publicationDb.CreateCommand("""
+            SELECT publication_id, manifest, conflicting_models, product, market, observed_on,
+                   currency, metric, price, source, margin_targets,
+                   (SELECT settings FROM query_intake.current_settings WHERE code=$1)
+            FROM current_forecast_publications
+            LEFT JOIN (
+                SELECT DISTINCT ON (market) * FROM query_intake.question_prices
+                WHERE code=$1 AND brand=$2 AND observed_on <= $3
+                ORDER BY market, observed_on DESC, id DESC
+            ) AS current_price ON true
+            WHERE unit_id=$1
+            """);
         cmd.Parameters.AddWithValue(unit);
+        cmd.Parameters.AddWithValue(brand);
+        cmd.Parameters.AddWithValue(scoringDate);
         await using var row = await cmd.ExecuteReaderAsync(ct);
         if (!await row.ReadAsync(ct)) return null;
+        var id = row.GetGuid(0);
         using var manifest = JsonDocument.Parse(row.GetString(1));
-        return new PublicationSnapshot(row.GetGuid(0), manifest.RootElement.Clone(), row.GetFieldValue<string[]>(2));
+        var conflicts = row.GetFieldValue<string[]>(2);
+        var unitSettings = row.IsDBNull(11) ? null : JsonSerializer.Deserialize<QuestionSettings>(row.GetString(11),
+            new JsonSerializerOptions { RespectRequiredConstructorParameters = true, RespectNullableAnnotations = true });
+        var prices = new List<BrandInputs>();
+        do
+        {
+            if (!row.IsDBNull(3))
+                prices.Add(new(new(row.GetString(3), row.GetString(4), row.GetFieldValue<DateOnly>(5),
+                    row.GetString(6), row.GetString(7), row.IsDBNull(8) ? null : row.GetDecimal(8), row.GetString(9)),
+                    row.GetFieldValue<decimal[]>(10)));
+        } while (await row.ReadAsync(ct));
+        return capture.Complete(id, manifest.RootElement.Clone(), conflicts, scoringDate, prices.ToArray(), unitSettings);
+    });
+
+    // Signal connections have access to their namespace only. Check publication membership before opening one.
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live forecast inputs
+    private static NpgsqlCommand Inputs(NpgsqlConnection connection, LiveForecastKey key, string kind, string projection)
+    {
+        var cmd = connection.CreateCommand();
+        cmd.CommandText = $"""
+            SELECT {projection} FROM query_intake.live_inputs
+            WHERE code=$1 AND competitor=$2 AND brand=$3 AND market=$4 AND metric=$5 AND vintage=$6 AND kind=$7
+            """;
+        cmd.Parameters.AddWithValue(key.Unit);
+        cmd.Parameters.AddWithValue(key.Competitor);
+        cmd.Parameters.AddWithValue(key.Brand);
+        cmd.Parameters.AddWithValue(key.Basis.Market);
+        cmd.Parameters.AddWithValue(key.Basis.Metric);
+        cmd.Parameters.AddWithValue(key.Vintage);
+        cmd.Parameters.AddWithValue(kind);
+        if (kind != "signal")
+        {
+            cmd.CommandText += " AND EXISTS (SELECT FROM published_forecasts WHERE unit_id=$1 AND publication_id=$8)";
+            cmd.Parameters.AddWithValue(key.Basis.PublicationId);
+        }
+        return cmd;
+    }
+
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live forecast inputs
+    [Activity]
+    public Task<DatedObservations?> ReadObservations(LiveForecastKey key) => PublishedForecasts.WithHeartbeat(async ct =>
+    {
+        await using var db = await publicationDb.OpenConnectionAsync(ct);
+        await using var cmd = Inputs(db, key, "observations", "payload");
+        await using var rows = await cmd.ExecuteReaderAsync(ct);
+        if (!await rows.ReadAsync(ct)) return null;
+        var values = JsonSerializer.Deserialize<DatedObservations>(rows.GetString(0),
+            new JsonSerializerOptions { RespectRequiredConstructorParameters = true, RespectNullableAnnotations = true });
+        if (await rows.ReadAsync(ct)) throw new InvalidDataException("Ambiguous observation series.");
+        return values;
+    });
+
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live forecast inputs
+    [Activity]
+    public Task<AdjustmentTerm[]> ReadTerms(LiveForecastKey key) => PublishedForecasts.WithHeartbeat(async ct =>
+    {
+        await using var db = await publicationDb.OpenConnectionAsync(ct);
+        await using var cmd = Inputs(db, key, "term", "payload");
+        cmd.CommandText += " AND (payload->>'Start')::date < $9 AND (payload->>'End')::date > $10 ORDER BY reference";
+        cmd.Parameters.AddWithValue(key.Basis.WindowEnd);
+        cmd.Parameters.AddWithValue(key.Basis.WindowStart);
+        await using var rows = await cmd.ExecuteReaderAsync(ct);
+        var terms = new List<AdjustmentTerm>();
+        while (await rows.ReadAsync(ct)) terms.Add(JsonSerializer.Deserialize<AdjustmentTerm>(rows.GetString(0))!);
+        return terms.ToArray();
+    });
+
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live forecast inputs
+    // @app-spec specs/application/technical/secrets-management.md § Secrets management
+    [Activity]
+    public Task<JsonElement[]> ReadSignals(LiveForecastKey key) => PublishedForecasts.WithHeartbeat(async ct =>
+    {
+        await using (var published = publicationDb.CreateCommand(
+            "SELECT EXISTS (SELECT FROM published_forecasts WHERE unit_id=$1 AND publication_id=$2)"))
+        {
+            published.Parameters.AddWithValue(key.Unit);
+            published.Parameters.AddWithValue(key.Basis.PublicationId);
+            if (await published.ExecuteScalarAsync(ct) is not true)
+                throw new InvalidDataException("Unknown captured publication.");
+        }
+        var vectorConnection = new NpgsqlConnectionStringBuilder
+        {
+            Host = configuration["DB_HOST"], Port = int.Parse(configuration["DB_PORT"]!, CultureInfo.InvariantCulture),
+            Database = "pricehorizon", Username = "vector_" + key.Unit,
+            Password = configuration["VectorPasswords:" + key.Unit] ?? throw new InvalidOperationException("Missing unit vector credential.")
+        };
+        await using var db = new NpgsqlConnection(vectorConnection.ConnectionString);
+        await db.OpenAsync(ct);
+        await using var snapshot = await db.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, ct);
+        await using var models = Inputs(db, key, "signal", "DISTINCT embedding_model");
+        string model;
+        await using (var rows = await models.ExecuteReaderAsync(ct))
+        {
+            if (!await rows.ReadAsync(ct)) return Array.Empty<JsonElement>();
+            model = rows.GetString(0);
+            if (await rows.ReadAsync(ct)) throw new InvalidDataException("Inconsistent corpus model.");
+        }
+        var input = JsonSerializer.Serialize(new { key.Competitor, key.Brand, key.Basis.Market, key.Basis.Metric,
+            key.Basis.WindowStart, key.Basis.WindowEnd });
+        using var client = clients.CreateClient("corpus");
+        using var response = await client.PostAsJsonAsync("api/embed", new { model, input }, ct);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<JsonElement>(ct);
+        var vector = result.GetProperty("embeddings")[0].Deserialize<float[]>();
+        if (result.GetProperty("model").GetString() != model || vector is not { Length: > 0 } || vector.Any(v => !float.IsFinite(v)))
+            throw new InvalidDataException("Invalid corpus embedding.");
+        await using var cmd = Inputs(db, key, "signal", "payload");
+        cmd.CommandText += " ORDER BY embedding <=> $8::vector";
+        cmd.Parameters.AddWithValue(JsonSerializer.Serialize(vector));
+        await using var signals = await cmd.ExecuteReaderAsync(ct);
+        var candidates = new List<JsonElement>();
+        while (await signals.ReadAsync(ct)) candidates.Add(JsonSerializer.Deserialize<JsonElement>(signals.GetString(0)));
+        return candidates.OrderBy(s => s.GetProperty("Reference").GetString(), StringComparer.Ordinal).ToArray();
     });
 
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source
