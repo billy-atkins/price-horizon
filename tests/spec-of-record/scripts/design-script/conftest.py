@@ -137,6 +137,14 @@ def git(root, *args):
     return done.stdout.strip()
 
 
+def applied_evidence(root, review, assignment):
+    """Place the assignment beside its project report, substituting the run's revision in both."""
+    path = root / review
+    revision = design_documents.evidence_revision(root)
+    path.write_text(path.read_text(encoding="utf-8").replace("REVISION", revision), encoding="utf-8")
+    path.with_suffix(".assignment.json").write_text(assignment.replace("REVISION", revision), encoding="utf-8")
+
+
 def committed(root):
     """Put a project under version control, every file it holds committed -> its root."""
     git(root, "init", "-q")

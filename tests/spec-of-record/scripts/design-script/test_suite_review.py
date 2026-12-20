@@ -7,7 +7,7 @@ guide, with the guide's set of tests and its own runner, all written as fixtures
 changed."""
 import pytest
 
-from design_script_set import (DESIGN, GUIDE_SET, TEST_FIXTURES, TEST_RUN, NAME, REPORTS, acted, committed, design_documents as dd, held,
+from design_script_set import (DESIGN, GUIDE_SET, TEST_FIXTURES, TEST_RUN, NAME, REPORTS, acted, applied_evidence, committed, design_documents as dd, held,
                                make_test_set, project)
 
 pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide"),
@@ -34,6 +34,9 @@ def applied(work, fixtures, tests="guide-set-tests", design="ferry-design-applyi
     at, report_at = paths(skill)
     root = committed(make_test_set(work, fixtures, {"island-guide": "docs/guide.md", design: at}, tests=tests))
     project(work, fixtures, dict({"guide-giving-the-first-ferry": "docs/guide.md", report: report_at}, **(after or {})))
+    if report.endswith("-review") or report.endswith("-missing-a-delivery-record"):
+        name = report.removesuffix("-review") if report.endswith("-review") else "ferry-guide"
+        applied_evidence(root, report_at, fixtures[name + "-assignment"])
     return root
 
 
@@ -51,6 +54,7 @@ def stamped(monkeypatch, root, skill="design-specs"):
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-test-sets.md", "guide-set-tests")
 @pytest.mark.reads("design-script-self-reviewed.md", "ferry-guide-review")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-guide-assignment")
 def test_report_is_stamped_where_the_tests_pass_their_output_and_the_works_in_it(fixtures, work, monkeypatch, skill):
     root = applied(work, fixtures, skill=skill)
     code, text = stamped(monkeypatch, root, skill)
@@ -69,6 +73,7 @@ def test_report_is_stamped_where_the_tests_pass_their_output_and_the_works_in_it
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing")
 @pytest.mark.reads("design-script-self-reviewed.md", "ferry-guide-review")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-guide-assignment")
 def test_report_is_not_stamped_where_a_test_fails_the_tests_result_in_it(fixtures, work, monkeypatch, capsys):
     root = applied(work, fixtures, tests="guide-set-tests-one-failing")
     before = (root / DESIGN).read_bytes()
@@ -85,10 +90,12 @@ def test_report_is_not_stamped_where_a_test_fails_the_tests_result_in_it(fixture
 @pytest.mark.parametrize("tests, after, said, report", [
     pytest.param("guide-set-tests-holding-no-test-where-it-reports", {},
         "the action --show-guide of guide is held by no test where it reports", "ferry-guide-review", marks=[pytest.mark.reads("design-script-test-runs.md",
-        "guide-set-tests-holding-no-test-where-it-reports"), pytest.mark.reads("design-script-self-reviewed.md", "ferry-guide-review")]),
+        "guide-set-tests-holding-no-test-where-it-reports"), pytest.mark.reads("design-script-self-reviewed.md", "ferry-guide-review"),
+        pytest.mark.reads("audit-case-evidence.md", "ferry-guide-assignment")]),
     pytest.param("guide-set-tests", {"notes-citing-nothing": TEST_FIXTURES + "/notes/agents.md"},
-        "test-independent checks failed, no tests started", "ferry-guide-review",
-        marks=[pytest.mark.reads("design-script-self-reviewed.md", "ferry-guide-review"),pytest.mark.reads("design-script-test-sets.md", "guide-set-tests"), pytest.mark.reads("design-script-pages.md",
+        "test-independent checks failed, no tests started", "ferry-guide-and-notes-review",
+        marks=[pytest.mark.reads("design-script-self-reviewed.md", "ferry-guide-and-notes-review"),
+                   pytest.mark.reads("audit-case-evidence.md", "ferry-guide-and-notes-assignment"), pytest.mark.reads("design-script-test-sets.md", "guide-set-tests"), pytest.mark.reads("design-script-pages.md",
         "notes-citing-nothing")]),
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -108,10 +115,11 @@ def test_report_is_not_stamped_where_a_check_made_with_the_run_reports(fixtures,
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-to-the-guide-and-the-tides")
 @pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing")
 @pytest.mark.reads("design-script-pages.md", "spring-tides-page")
-@pytest.mark.reads("design-script-self-reviewed.md", "ferry-guide-review")
+@pytest.mark.reads("design-script-self-reviewed.md", "ferry-spring-tides-review")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-spring-tides-assignment")
 def test_no_test_is_run_where_the_designs_changes_hold_no_file_of_a_script(fixtures, work, monkeypatch):
     root = applied(work, fixtures, tests="guide-set-tests-one-failing", design="ferry-design-applying-to-the-guide-and-the-tides",
-                   report="ferry-guide-review", after={"island-guide": "docs/guide.md", "spring-tides-page": "docs/tides/spring.md"})
+                   report="ferry-spring-tides-review", after={"island-guide": "docs/guide.md", "spring-tides-page": "docs/tides/spring.md"})
     code, text = stamped(monkeypatch, root)
     assert code == 0 and "$ --check-tests\nno changed file is a file of a script holding tests\n" in text and "test_guide" not in text
 
@@ -132,6 +140,7 @@ def test_self_review_before_the_apply_runs_no_test(fixtures, work, monkeypatch):
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing")
 @pytest.mark.reads("design-script-self-reviewed.md", "ferry-guide-review")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-guide-assignment")
 def test_report_checked_apart_runs_no_test_and_writes_nothing(fixtures, work, monkeypatch, capsys):
     root = applied(work, fixtures, tests="guide-set-tests-one-failing")
     before = held(root)
@@ -147,6 +156,7 @@ def test_report_checked_apart_runs_no_test_and_writes_nothing(fixtures, work, mo
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-test-sets.md", "guide-set-tests")
 @pytest.mark.reads("design-script-self-reviewed.md", "ferry-self-review-report-missing-a-delivery-record")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-guide-assignment")
 def test_applied_self_review_is_not_stamped_where_an_outcome_has_no_delivery_record(fixtures, work, monkeypatch, capsys):
     def unexpected_run(*args, **kwargs):
         pytest.fail("a malformed review started tests")
@@ -222,6 +232,7 @@ def test_log_counts_an_unsuccessful_pass_once(fixtures, work, monkeypatch, capsy
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing")
 @pytest.mark.reads("design-script-self-reviewed.md", "ferry-guide-review")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-guide-assignment")
 def test_retry_keeps_the_failed_execution_while_awaiting_the_finding(fixtures, work, monkeypatch):
     root = applied(work, fixtures, tests="guide-set-tests-one-failing")
     monkeypatch.setattr(dd, "proving_fixes", lambda entries: True)
@@ -238,6 +249,7 @@ def test_retry_keeps_the_failed_execution_while_awaiting_the_finding(fixtures, w
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing")
 @pytest.mark.reads("design-script-self-reviewed.md", "ferry-guide-review")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-guide-assignment")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
 def test_failed_attempt_keeps_inputs_from_before_execution(fixtures, work, monkeypatch, capsys):
     root = applied(work, fixtures, tests="guide-set-tests-one-failing")

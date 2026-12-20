@@ -6268,14 +6268,14 @@ def evidence_gaps(root, text, scope, obligations=None, no_units=(), assignment=N
         inventory = None
     if not isinstance(inventory, dict):
         return ["missing or malformed Check Inventory"]
-    if inventory.get("revision") != (read_revision or evidence_revision(root, scope)):
+    if inventory.get("revision") != (evidence_revision(root, scope) if read_revision is None else read_revision):
         return ["Check Inventory describes another revision"]
     if inventory.get("scope") != sorted(scope):
         return ["Check Inventory scope differs from " + ", ".join(sorted(scope))]
     required = inventory.get("judgments")
     if not isinstance(required, dict) or not required:
         return ["no required judgments in Check Inventory"]
-    gaps = [] if read_revision else [
+    gaps = [] if read_revision is not None else [
         "missing prescribed reading: " + key for key in sorted(prescribed_readings(root, scope).keys() - required.keys())]
     if assignment is not None:
         gaps.extend("unassigned judgment: " + key for key in sorted(required.keys() - assignment.keys()))
@@ -6505,7 +6505,7 @@ def owed_script_comparisons(comparisons, owed):
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def assigned_evidence(root, report_path, text, scope, code=False, audit=False):
-    """Compare an audit run's returned work with the separate assignment made for its report before its readings."""
+    """Check an audit or applied self-review against the assignment saved before reading."""
     import json
     assignment = report_path.with_suffix(".assignment.json")
     try:
@@ -6519,7 +6519,9 @@ def assigned_evidence(root, report_path, text, scope, code=False, audit=False):
     units = None
     if isinstance(revision, dict) and not audit:
         units = set(revision)
-        scope = manifest.get("scope", [])
+        scope = sorted({unit_file(u) for u in units})
+        if manifest.get("scope") != scope:
+            return ["self-review assignment scope differs from its units"]
     if base and audit:
         # a targeted run's assignment: its scope is the change since its Base Revision, read again here
         try:
@@ -6534,7 +6536,8 @@ def assigned_evidence(root, report_path, text, scope, code=False, audit=False):
         return ["independent assignment has no required judgments"]
     try:
         if units is not None:
-            obligations = {key: set(ids) for key, ids in authoritative.items() if isinstance(ids, list)}
+            # Settling can change the files. Use the assigned units, validated below.
+            obligations = {key: set() for key, ids in authoritative.items() if isinstance(ids, list)}
         elif targeted is not None:
             obligations = targeted
         else:
@@ -8732,16 +8735,21 @@ def delivery_problems(rep, plan):
 
 def cover_problems(rep, ctx):
     """-> [(rule, message)]: what a self-review's records or a round's settlement leave uncovered of what the canon
-    has the design script check of them, by the unit of each record; an applied self-review owes a Delivery Record
-    for each of the design's outcomes, and no reading audit's evidence."""
+    has the design script check of them, by the unit of each record."""
     if ctx["kind"] not in REVIEWS + ("self-review",):
         return []
     units = ((trace_problems, builder_check_problems, miss_read_problems) if ctx["kind"] == "self-review"
              else (earlier_report_problems, settling_read_problems, tactical_fix_problems))
     problems = [p for unit in units for p in unit(rep, ctx)]
-    if ctx["kind"] == "self-review" and ctx["applied"] and not ctx.get("logged") and not ctx["proving"]:
-        problems.extend((ctx["rule"]("Delivery Records"), gap)
-                        for gap in delivery_problems(rep, read_plan(ctx["design_text"])))
+    if ctx["kind"] == "self-review" and ctx["applied"] and not ctx.get("logged"):
+        changed = {p for p in design_changes(ctx["root"], ctx["design_text"]) if not is_working_file(p)}
+        if ctx["proving"]:
+            changed = {path for path, _, _ in own_reads(rep) if not is_working_file(path)}
+        problems.extend((ctx["rule"]("Check Evidence Records"), gap)
+                        for gap in assigned_evidence(ctx["root"], ctx["root"] / ctx["report_rel"], rep["text"], changed))
+        if not ctx["proving"]:
+            problems.extend((ctx["rule"]("Delivery Records"), gap)
+                            for gap in delivery_problems(rep, read_plan(ctx["design_text"])))
     return problems
 
 

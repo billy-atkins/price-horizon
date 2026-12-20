@@ -146,6 +146,29 @@
             - **Path:** not("winter") \
               **Result:** The ferry runs hourly in other seasons.
 
+      ## Check Inventory
+
+      ~~~json
+      {"scope": ["docs/guide.md"], "revision": "REVISION", "judgments": {"schedule": ["docs/guide.md \u00a7 The Ferry"], "Scope membership": ["docs/guide.md"]}}
+      ~~~
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** workflow scope \
+          **Required Evidence:** ["docs/guide.md"] \
+          **Examined:** ["docs/guide.md"] \
+          **Result:** satisfied \
+          **Basis:** The selected guide is present.
+
+        - **Judgment:** schedule \
+          **Required By:** documentation reading \
+          **Required Evidence:** ["docs/guide.md § The Ferry"] \
+          **Examined:** ["docs/guide.md § The Ferry"] \
+          **Result:** satisfied \
+          **Basis:** Both timetables give the same crossing time.
+
       ## Builder Checks
 
       **Records:**
@@ -1840,6 +1863,22 @@
         - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
         - `docs/guide.md`
 
+      ## Check Inventory
+
+      ~~~json
+      {"scope": ["docs/guide.md"], "revision": "REVISION", "judgments": {"Scope membership": ["docs/guide.md"]}}
+      ~~~
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** the files changed in the project \
+          **Required Evidence:** ["docs/guide.md"] \
+          **Examined:** ["docs/guide.md"] \
+          **Result:** satisfied \
+          **Basis:** The changed files are the guide.
+
       ## Builder Checks
 
       **Records:**
@@ -1911,6 +1950,22 @@
         - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
         - `docs/guide.md`
 
+      ## Check Inventory
+
+      ~~~json
+      {"scope": ["docs/guide.md"], "revision": "REVISION", "judgments": {"Scope membership": ["docs/guide.md"]}}
+      ~~~
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** the files changed in the project \
+          **Required Evidence:** ["docs/guide.md"] \
+          **Examined:** ["docs/guide.md"] \
+          **Result:** satisfied \
+          **Basis:** The changed files are the guide.
+
       ## Builder Checks
 
       **Records:**
@@ -1951,6 +2006,180 @@
             - `docs/guide.md § The Ferry`
 
           **Account:** The section names the first and the last crossing.
+
+      ## Settlement
+
+      **Earlier Reports:**
+        - none
+      ```
+
+  - **Fixture:** ferry-guide-and-notes-review \
+    **Holds:** the applied self-review of the guide and an invalid notes file, its Builder Checks, and the Delivery Records naming where the work delivers the design's goal, step Objective and Frame Outcome \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** self-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+        - `docs/guide.md`
+
+      ## Check Inventory
+
+      ~~~json
+      {"scope": ["docs/guide.md", "tests/spec-of-record/fixtures/notes/agents.md"], "revision": "REVISION", "judgments": {"Scope membership": ["docs/guide.md", "tests/spec-of-record/fixtures/notes/agents.md"]}}
+      ~~~
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** the files changed in the project \
+          **Required Evidence:** ["docs/guide.md", "tests/spec-of-record/fixtures/notes/agents.md"] \
+          **Examined:** ["docs/guide.md", "tests/spec-of-record/fixtures/notes/agents.md"] \
+          **Result:** satisfied \
+          **Basis:** The changed files are the guide and fixture instructions file.
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** steers-read-against-the-messages \
+          **Kind:** steers against the user's messages \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+
+          **Result:** The design records no steer, and the user gave none.
+
+        - **Check:** work-handed-on \
+          **Kind:** linked work \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Out of Scope`
+
+          **Result:** The design hands no work on.
+
+        - **Check:** problem-read-against-the-guide \
+          **Kind:** problem re-evaluation \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+
+          **Result:** The section still names the ferry and gives no time.
+
+      ## Delivery Records
+
+      **Records:**
+        - **Delivers:** guide-says-when-the-ferry-runs \
+          **Kind:** goal \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** The section gives the ferry's crossing times.
+
+        - **Delivers:** section-gives-the-first-and-last-crossing \
+          **Kind:** step Objective \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** The section names the first and the last crossing.
+
+        - **Delivers:** crossing-planned-from-the-guide \
+          **Kind:** Frame Outcome \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** A reader plans a crossing from the section alone.
+
+      ## Settlement
+
+      **Earlier Reports:**
+        - none
+      ```
+
+  - **Fixture:** ferry-spring-tides-review \
+    **Holds:** the applied self-review of the spring tides change, its Builder Checks, and the Delivery Records naming where the work delivers the design's goal, step Objective and Frame Outcome \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** self-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+        - `docs/guide.md`
+
+      ## Check Inventory
+
+      ~~~json
+      {"scope": ["docs/tides/spring.md"], "revision": "REVISION", "judgments": {"Scope membership": ["docs/tides/spring.md"]}}
+      ~~~
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** the files changed in the project \
+          **Required Evidence:** ["docs/tides/spring.md"] \
+          **Examined:** ["docs/tides/spring.md"] \
+          **Result:** satisfied \
+          **Basis:** The changed files are the spring tides file.
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** steers-read-against-the-messages \
+          **Kind:** steers against the user's messages \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+
+          **Result:** The design records no steer, and the user gave none.
+
+        - **Check:** work-handed-on \
+          **Kind:** linked work \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Out of Scope`
+
+          **Result:** The design hands no work on.
+
+        - **Check:** problem-read-against-the-guide \
+          **Kind:** problem re-evaluation \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+
+          **Result:** The section still names the ferry and gives no time.
+
+      ## Delivery Records
+
+      **Records:**
+        - **Delivers:** guide-says-when-the-ferry-runs \
+          **Kind:** goal \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** The section gives the ferry's crossing times.
+
+        - **Delivers:** section-gives-the-first-and-last-crossing \
+          **Kind:** step Objective \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** The section names the first and the last crossing.
+
+        - **Delivers:** crossing-planned-from-the-guide \
+          **Kind:** Frame Outcome \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** A reader plans a crossing from the section alone.
 
       ## Settlement
 
