@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><IsTestProject>true</IsTestProject><IsTestingPlatformApplication>false</IsTestingPlatformApplication><OutputType>Exe</OutputType></PropertyGroup>
+  <PropertyGroup>
+    <ReqnrollUseIntermediateOutputPathForCodeBehind>true</ReqnrollUseIntermediateOutputPathForCodeBehind>
+    <ReqnrollDeleteObsoleteCodeBehindFilesOnClean>true</ReqnrollDeleteObsoleteCodeBehindFilesOnClean>
+  </PropertyGroup>
   <ItemGroup>
     <Compile Include="../backend/query-service/SimulationExample.cs" Link="SimulationExample.cs" />
     <ProjectReference Include="../../backend/query-service/PriceHorizon.Query.csproj" />
