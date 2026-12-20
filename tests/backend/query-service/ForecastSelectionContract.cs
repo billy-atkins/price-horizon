@@ -52,17 +52,24 @@ public sealed class ForecastSelectionContract
     // @app-spec specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Test Scenarios
     // @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Audit Log
     // @app-spec specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings § Test Scenarios
+    // @app-spec specs/application/product/trust-and-explainability/degraded-answer-behavior.md § Degraded Answer Behavior
     // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry
     // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Audit scope
     // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Question outcomes and deliveries
     // @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Delivered Answer
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance § Delivery confirmation
     // @app-spec specs/application/technical/glossary-and-grounding.md § Guaranteed grounding
+    // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated § Reopening a retained answer
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live forecast inputs
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live input readiness
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Narrative rendering
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Credential and grant checks
     [Fact]
     public async Task IntakeSelectsOnTheCapturedPublicationAndAuditsExhaustedLiveWork()
     {
@@ -74,6 +81,8 @@ public sealed class ForecastSelectionContract
              $"--Parameters:query-person-password={password}", $"--Parameters:workload-secret={Guid.NewGuid():N}",
              "--DcpPublisher:RandomizePorts=false", "--LocalPorts:Identity=27880", "--LocalPorts:Model=27881"], ct);
         MockInterpreter.Install(builder);
+        builder.CreateResourceBuilder(builder.Resources.OfType<ContainerResource>().Single(r => r.Name == "question-interpreter"))
+            .WithEnvironment("NARRATION_LIMIT", "4"); // First four published answers precede the outage.
         var query = builder.Resources.OfType<ContainerResource>().Single(r => r.Name == "query-service");
         builder.CreateResourceBuilder(query).WithEnvironment("QUERY_PERSON_CLIENT", "local-query-contract")
             .WithEnvironment("ForecastSettings__demo-unit__Version", "current-v2")
@@ -106,6 +115,7 @@ public sealed class ForecastSelectionContract
                 question = $"Forecast demo-brand in {market} for {lead}", questionDecision = decision }, ct);
             var result = await response.Content.ReadFromJsonAsync<JsonElement>(ct);
             Assert.True(result.TryGetProperty("code", out var actual) && actual.GetString() == code, result.ToString());
+            Assert.Equal(code == "answer", response.IsSuccessStatusCode);
             return result;
         }
         var grid = JsonSerializer.Deserialize<ForecastGrid>(await File.ReadAllTextAsync(
@@ -132,7 +142,10 @@ public sealed class ForecastSelectionContract
             Assert.Contains("measure", clarification.GetProperty("prompt").GetString());
             Assert.False(clarification.TryGetProperty("selection", out _));
         }
-        var input = new PublicationInput([grid], null, grid, new() { ["district"] = grid.Market });
+        var window = ForecastWindow.Resolve(grid.Evidence, new(1, "month"))!;
+        var input = new PublicationInput([grid], null, grid, new() { ["district"] = grid.Market },
+            [new(grid.Competitor, grid.Brand, "district", window.Start, window.End, grid.Evidence.Currency,
+                grid.Evidence.PriceBasis, 80m, 10m, "district sales", "district volume")]);
         Assert.True(await temporal.ExecuteWorkflowAsync((GridPublicationWorkflow w) => w.RunAsync(input),
             new(Guid.NewGuid().ToString(), PublicationWorkflow.Queue)));
         // @app-spec specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings
@@ -146,9 +159,16 @@ public sealed class ForecastSelectionContract
         // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Positioning engine § Archetypes
         // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Price gap and relative price index, defined
         // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Simulation engine
-        async Task CheckPosition(JsonElement response, string source, bool strategic)
+        async Task CheckPosition(JsonElement response, string source, bool strategic, bool fallback = false)
         {
-            Assert.False(response.GetProperty("selection").TryGetProperty("candidates", out _));
+            Assert.Equal("answer", response.GetProperty("code").GetString());
+            Assert.NotEmpty(response.GetProperty("candidates").EnumerateArray());
+            Assert.Equal(fallback, response.GetProperty("fallback").GetBoolean());
+            var provenance = response.GetProperty("provenance");
+            Assert.Equal("served-interpreter-v2", provenance.GetProperty("interpreterModel").GetString());
+            Assert.Equal(fallback ? null : "served-narrator-v3", provenance.GetProperty("narrativeModel").GetString());
+            if (!fallback) Assert.Contains("The baseline was", response.GetProperty("renderedNarrative").GetString());
+            Assert.Contains("Forecast:", response.GetProperty("renderedNarrative").GetString());
             var run = temporal.GetWorkflowHandle(response.GetProperty("requestId").GetString()!);
             var result = await run.GetResultAsync<SelectionResult>();
             Assert.Equal(source, result.Source);
@@ -191,13 +211,60 @@ public sealed class ForecastSelectionContract
             });
         }
         var clarified = await Measure("rate", "effective price");
-        Assert.Equal("delivery-unavailable", clarified.GetProperty("code").GetString());
+        Assert.Equal("answer", clarified.GetProperty("code").GetString());
         await CheckPosition(clarified, "published-cell", true);
         foreach (var comparison in new[] { "price gap", "relative price index" })
-            Assert.Equal("delivery-unavailable", (await Measure(comparison)).GetProperty("code").GetString());
-        var ancestor = await Ask("district", "1 month", "delivery-unavailable");
+            Assert.Equal("answer", (await Measure(comparison)).GetProperty("code").GetString());
+        var ancestor = await Ask("district", "1 month", "answer");
         await CheckPosition(ancestor, "published-cell", true);
-        Assert.Equal(grid.Market, ancestor.GetProperty("selection").GetProperty("basis").GetProperty("market").GetString());
+        Assert.Equal(8m, ancestor.GetProperty("localRate").GetDecimal());
+        Assert.Equal("district sales", ancestor.GetProperty("localComponents").GetProperty("RevenueSource").GetString());
+        Assert.Equal(grid.Market, ancestor.GetProperty("basis").GetProperty("market").GetString());
+        // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance § Delivery confirmation
+        // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated § Reopening a retained answer
+        async Task VerifyReceipt(JsonElement answer)
+        {
+            var path = "/delivered-answers/" + answer.GetProperty("resourceId").GetString();
+            var questionId = answer.GetProperty("questionId").GetGuid();
+            async Task<HttpResponseMessage> Confirm(Guid id, string unit = "demo-unit") =>
+                await http.PostAsJsonAsync(path + "/receipt", new { questionId = id, unit }, ct);
+            Assert.Equal(System.Net.HttpStatusCode.NotFound, (await Confirm(Guid.NewGuid())).StatusCode);
+            Assert.Equal(System.Net.HttpStatusCode.NotFound, (await Confirm(questionId, "other-unit")).StatusCode);
+            await using var count = db.CreateCommand("SELECT count(*) FROM query_intake.delivery_receipt");
+            Assert.Equal(0L, await count.ExecuteScalarAsync(ct));
+            await using (var reject = db.CreateCommand(
+                "ALTER TABLE query_intake.delivery_receipt ADD CONSTRAINT injected_receipt_failure CHECK(false) NOT VALID"))
+                await reject.ExecuteNonQueryAsync(ct);
+            using var failed = await Confirm(questionId);
+            Assert.Equal(System.Net.HttpStatusCode.InternalServerError, failed.StatusCode);
+            var problem = await failed.Content.ReadAsStringAsync(ct);
+            Assert.Contains("internal-error", problem);
+            Assert.DoesNotContain("injected_receipt_failure", problem);
+            Assert.Equal(0L, await count.ExecuteScalarAsync(ct));
+            await using (var clear = db.CreateCommand(
+                "ALTER TABLE query_intake.delivery_receipt DROP CONSTRAINT injected_receipt_failure"))
+                await clear.ExecuteNonQueryAsync(ct);
+            var confirmations = await Task.WhenAll(Confirm(questionId), Confirm(questionId));
+            Assert.All(confirmations, r => Assert.True(r.IsSuccessStatusCode));
+            Assert.Equal(await confirmations[0].Content.ReadAsStringAsync(ct), await confirmations[1].Content.ReadAsStringAsync(ct));
+            Assert.Equal(1L, await count.ExecuteScalarAsync(ct));
+            Assert.Equal(answer.GetRawText(), await http.GetStringAsync(path, ct));
+            await using var changeActor = db.CreateCommand("""
+                UPDATE query_intake.question_audit SET subject='another-person' WHERE resource_id=$1 RETURNING issuer
+                """);
+            changeActor.Parameters.AddWithValue(questionId);
+            await using var original = db.CreateCommand("SELECT subject FROM query_intake.question_audit WHERE resource_id=$1");
+            original.Parameters.AddWithValue(questionId);
+            var subject = (string)(await original.ExecuteScalarAsync(ct))!;
+            await changeActor.ExecuteScalarAsync(ct);
+            Assert.Equal(System.Net.HttpStatusCode.NotFound, (await http.GetAsync(path, ct)).StatusCode);
+            Assert.Equal(System.Net.HttpStatusCode.NotFound, (await Confirm(questionId)).StatusCode);
+            await using var restore = db.CreateCommand("UPDATE query_intake.question_audit SET subject=$1 WHERE resource_id=$2");
+            restore.Parameters.AddWithValue(subject);
+            restore.Parameters.AddWithValue(questionId);
+            await restore.ExecuteNonQueryAsync(ct);
+        }
+        await VerifyReceipt(ancestor);
         await Ask("ungrounded", "1 month", "no-grounded-market");
         await Ask(grid.Market, "18 month", "unresolved-observation-window");
         var rejected = await Ask(grid.Market, "9 month", "unsupported-lead-time");
@@ -243,18 +310,77 @@ public sealed class ForecastSelectionContract
         await ChangeSettings(requested.Settings! with { Version = "changed", Materiality = new() { ["share"] = 3m } });
         var ungrouped = await Select(requested with { Lead = new(1, "month"), Decision = "Strategic" });
         Assert.Equal("changed", ungrouped.Question!.Settings!.Version);
+        var degradedAnswer = await Ask(grid.Market, "1 month", "answer", "Strategic");
+        Assert.Equal("retries_exhausted", degradedAnswer.GetProperty("groupingStatus").GetString());
+        Assert.True(degradedAnswer.GetProperty("fallback").GetBoolean());
+        Assert.Contains("Grouping is unavailable", degradedAnswer.GetProperty("renderedNarrative").GetString());
+        Assert.Contains("Narrative unavailable", degradedAnswer.GetProperty("renderedNarrative").GetString());
+        Assert.Equal(4, degradedAnswer.GetProperty("candidates").GetArrayLength());
         await ChangeSettings(null);
         Assert.NotNull(ungrouped.GroupingFailure);
         Assert.Null(ungrouped.Groups);
         Assert.NotNull(ungrouped.Forecast);
         Assert.Equal(ungrouped.Candidates!.Select(c => c.CandidateId),
             ungrouped.Simulation!.Outcomes.Select(o => o.CandidateId));
+        var missingPriceValue = new PositionValue(null, "No comparable price.");
+        var unpriced = ungrouped.Candidates!.Select(c => c with
+            { EffectivePrice = missingPriceValue, PriceGap = missingPriceValue, RelativePriceIndex = missingPriceValue }).ToArray();
+        // No model can run without an eligible candidate.
+        var noOutcomes = await Simulation.Project(null!, requested, ungrouped with { Candidates = unpriced }, grid, ct);
+        Assert.Empty(noOutcomes.Outcomes);
+        Assert.Equal(unpriced.Length, Simulation.Group(unpriced, noOutcomes, null).Length);
         Assert.True(live.Source == "private-live", live.Reason);
         Assert.Equal(grid.Evidence.Snapshot.AddDays(30), live.Basis!.Target);
         Assert.Equal(9m, live.Forecast!.Value.GetProperty("StartingPrice").GetDecimal());
         Assert.Equal("demo-rebate-terms-2026-10", live.Forecast.Value.GetProperty("Rationale").GetProperty("RebateSource").GetString());
         Assert.Equal(0.001m, live.Forecast!.Value.GetProperty("DeadZone").GetDecimal());
-        await CheckPosition(await Ask(grid.Market, "30 day", "delivery-unavailable", "Tactical"), "private-live", false);
+        // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
+        async Task<long> DeliveryCount()
+        {
+            await using var count = db.CreateCommand("SELECT count(*) FROM query_intake.delivered_answer");
+            return (long)(await count.ExecuteScalarAsync(ct))!;
+        }
+        var beforeRace = await DeliveryCount();
+        await using (var reject = db.CreateCommand("""
+            ALTER TABLE query_intake.question_audit ADD CONSTRAINT injected_audit_failure
+                CHECK (delivered_answer_id IS NULL) NOT VALID
+            """))
+            await reject.ExecuteNonQueryAsync(ct);
+        await Ask(grid.Market, "30 day", "recording-unavailable");
+        Assert.Equal(beforeRace, await DeliveryCount());
+        await using (var check = db.CreateCommand("SELECT count(*) FROM query_intake.committed_live_forecast"))
+            Assert.Equal(0L, await check.ExecuteScalarAsync(ct));
+        await using (var clear = db.CreateCommand("ALTER TABLE query_intake.question_audit DROP CONSTRAINT injected_audit_failure"))
+            await clear.ExecuteNonQueryAsync(ct);
+        // Allow both reads to miss but block promotion until both predictions have finished.
+        await using var gate = await db.OpenConnectionAsync(ct);
+        await using var barrier = await gate.BeginTransactionAsync(ct);
+        await using (var hold = new NpgsqlCommand(
+            "LOCK TABLE query_intake.committed_live_forecast IN SHARE MODE", gate, barrier))
+            await hold.ExecuteNonQueryAsync(ct);
+        var race = Task.WhenAll(Ask(grid.Market, "30 day", "answer", "Tactical"),
+            Ask(grid.Market, "30 day", "answer", "Strategic"));
+        await using (var waiting = db.CreateCommand("""
+            SELECT count(*) FROM pg_locks WHERE relation='query_intake.committed_live_forecast'::regclass
+              AND mode='RowExclusiveLock' AND NOT granted
+            """))
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(45));
+            while ((long)(await waiting.ExecuteScalarAsync(timeout.Token))! < 2)
+                await Task.Delay(50, timeout.Token);
+        }
+        await barrier.CommitAsync(ct);
+        var raced = await race;
+        Assert.All(raced, answer => Assert.True(answer.GetProperty("provenance").GetProperty("predictionInvoked").GetBoolean()));
+        Assert.Equal(beforeRace + 2, await DeliveryCount());
+        Assert.NotEqual(raced[0].GetProperty("resourceId").GetGuid(), raced[1].GetProperty("resourceId").GetGuid());
+        Assert.Equal(raced[0].GetProperty("forecastId").GetGuid(), raced[1].GetProperty("forecastId").GetGuid());
+        Assert.True(JsonElement.DeepEquals(raced[0].GetProperty("forecast"), raced[1].GetProperty("forecast")));
+        Assert.Equal(3, raced[0].GetProperty("candidates").GetArrayLength());
+        Assert.Equal(4, raced[1].GetProperty("candidates").GetArrayLength());
+        Assert.Single(raced, a => a.GetProperty("source").GetString() == "new-live");
+        Assert.Single(raced, a => a.GetProperty("source").GetString() == "stored-live");
         async Task SetPositionMatch(string json)
         {
             await using var update = db.CreateCommand("""
@@ -266,9 +392,9 @@ public sealed class ForecastSelectionContract
             Assert.Equal(1, await update.ExecuteNonQueryAsync(ct));
         }
         await SetPositionMatch("false");
-        foreach (var (lead, source) in new[] { ("1 month", "published-cell"), ("30 day", "private-live") })
+        foreach (var (lead, source) in new[] { ("1 month", "published-cell"), ("30 day", "stored-live") })
         {
-            var response = await Ask(grid.Market, lead, "delivery-unavailable");
+            var response = await Ask(grid.Market, lead, "answer");
             var run = temporal.GetWorkflowHandle(response.GetProperty("requestId").GetString()!);
             var degraded = await run.GetResultAsync<SelectionResult>();
             Assert.Equal(source, degraded.Source);
@@ -277,19 +403,15 @@ public sealed class ForecastSelectionContract
             Assert.Equal("demo-own-brand-october", degraded.Price!.Observation!.Source);
             Assert.Equal("current-v2", degraded.Question!.Settings!.Version);
             Assert.Contains("Position and Simulate", degraded.PositionFailure);
-            Assert.Equal(degraded.PositionFailure, response.GetProperty("selection").GetProperty("positionFailure").GetString());
+            Assert.Equal(degraded.PositionFailure, response.GetProperty("positionFailure").GetString());
             var events = (await run.FetchHistoryAsync()).Events;
             var attempt = events.Single(e => e.ActivityTaskFailedEventAttributes is not null).ActivityTaskFailedEventAttributes;
             Assert.Equal(Temporalio.Api.Enums.V1.RetryState.MaximumAttemptsReached, attempt.RetryState);
         }
         await SetPositionMatch(JsonSerializer.Serialize(grid.PositionMatch));
-        await using (var seed = db.CreateCommand("INSERT INTO query_intake.committed_live_forecast VALUES (gen_random_uuid(),$1::jsonb,$2::jsonb)"))
-        {
-            seed.Parameters.AddWithValue(JsonSerializer.Serialize(live.Key));
-            seed.Parameters.AddWithValue(live.Forecast.Value.GetRawText());
-            await seed.ExecuteNonQueryAsync(ct);
-        }
-        await CheckPosition(await Ask(grid.Market, "30 day", "delivery-unavailable"), "stored-live", true);
+        var storedAnswer = await Ask(grid.Market, "30 day", "answer");
+        Assert.False(storedAnswer.GetProperty("provenance").GetProperty("predictionInvoked").GetBoolean());
+        await CheckPosition(storedAnswer, "stored-live", true, fallback: true);
         var reused = await Select(requested with { ApplicationVersion = "different", ScoringDate = new(2001, 1, 1),
             Settings = requested.Settings! with { Version = "stale" } });
         Assert.Equal("stored-live", reused.Source);
@@ -453,7 +575,7 @@ public sealed class ForecastSelectionContract
         var stopped = await app.ResourceCommands.ExecuteCommandAsync("model-service", KnownResourceCommands.StopCommand, ct);
         Assert.True(stopped.Success, stopped.Message);
         await app.ResourceNotifications.WaitForResourceAsync("model-service", KnownResourceStates.TerminalStates, ct);
-        var stoppedResponse = await Ask(grid.Market, "1 month", "delivery-unavailable");
+        var stoppedResponse = await Ask(grid.Market, "1 month", "answer");
         var partial = await temporal.GetWorkflowHandle(stoppedResponse.GetProperty("requestId").GetString()!)
             .GetResultAsync<SelectionResult>();
         Assert.Equal("published-cell", partial.Source);
@@ -478,10 +600,12 @@ public sealed class ForecastSelectionContract
             UPDATE query_intake.committed_live_forecast SET result=jsonb_set(result,'{EffectivePrice}','10')
             """))
             Assert.Equal(1, await fixedTarget.ExecuteNonQueryAsync(ct));
+        var storedAnswers = new List<JsonElement>();
         async Task<SelectionResult> Repeat(decimal price)
         {
             await RecordPrice(price);
-            var response = await Ask(grid.Market, "30 day", "delivery-unavailable");
+            var response = await Ask(grid.Market, "30 day", "answer");
+            storedAnswers.Add(response);
             var run = temporal.GetWorkflowHandle(response.GetProperty("requestId").GetString()!);
             var result = await run.GetResultAsync<SelectionResult>();
             Assert.Equal("stored-live", result.Source);
@@ -500,6 +624,11 @@ public sealed class ForecastSelectionContract
         }
         var earlier = await Repeat(9);
         var later = await Repeat(10);
+        var retainedPath = "/delivered-answers/" + storedAnswers[0].GetProperty("resourceId").GetString();
+        var originalAnswer = await http.GetFromJsonAsync<JsonElement>(retainedPath, ct);
+        Assert.True(JsonElement.DeepEquals(storedAnswers[0], originalAnswer));
+        Assert.Equal(9m, originalAnswer.GetProperty("price").GetProperty("observation").GetProperty("effectivePrice").GetDecimal());
+        Assert.Equal(10m, storedAnswers[1].GetProperty("price").GetProperty("observation").GetProperty("effectivePrice").GetDecimal());
         Assert.Equal(earlier.ForecastId, later.ForecastId);
         Assert.True(JsonElement.DeepEquals(earlier.Forecast!.Value, later.Forecast!.Value));
         Assert.NotEqual(earlier.Price!.Observation!.Source, later.Price!.Observation!.Source);
@@ -523,7 +652,7 @@ public sealed class ForecastSelectionContract
             scenario.Parameters.AddWithValue(portfolio.Start);
             scenario.Parameters.AddWithValue(portfolio.Target);
             Assert.Equal(1, await scenario.ExecuteNonQueryAsync(ct));
-            var response = await Ask(grid.Market, "1 month", "delivery-unavailable", portfolio.Decision);
+            var response = await Ask(grid.Market, "1 month", "answer", portfolio.Decision);
             var handle = temporal.GetWorkflowHandle(response.GetProperty("requestId").GetString()!);
             var selected = await handle.GetResultAsync<SelectionResult>();
             Assert.Equal("published-cell", selected.Source);
@@ -550,5 +679,11 @@ public sealed class ForecastSelectionContract
         Assert.Equal("predict_failed", outageRows.GetString(0));
         Assert.True(outageRows.IsDBNull(1));
         Assert.False(await outageRows.ReadAsync(ct));
+        await outageRows.CloseAsync();
+        await using var revoke = db.CreateCommand("DELETE FROM control_plane.unit_claim_mapping WHERE role='query_user'");
+        await revoke.ExecuteNonQueryAsync(ct);
+        Assert.Equal(System.Net.HttpStatusCode.Forbidden, (await http.GetAsync(retainedPath, ct)).StatusCode);
+        using var malformed = new StringContent("{", System.Text.Encoding.UTF8, "application/json");
+        Assert.Equal(System.Net.HttpStatusCode.Forbidden, (await http.PostAsync("/questions?unknown=true", malformed, ct)).StatusCode);
     }
 }

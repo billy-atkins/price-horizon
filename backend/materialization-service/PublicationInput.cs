@@ -4,9 +4,14 @@ using PriceHorizon.Predict;
 
 namespace PriceHorizon.Materialization;
 
+// @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics
+public sealed record LocalPriceComponents(string Competitor, string Brand, string Market, DateOnly WindowStart,
+    DateOnly WindowEnd, string Currency, string PriceBasis, decimal Revenue, decimal Units,
+    string RevenueSource, string UnitsSource);
+
 // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
 public sealed record PublicationInput(ForecastGrid[] Grids, MembershipKey[]? RetiredBrands = null, ForecastGrid? UnitSnapshot = null,
-    Dictionary<string, string>? MarketParents = null)
+    Dictionary<string, string>? MarketParents = null, LocalPriceComponents[]? LocalPrices = null)
 {
     public static readonly IReadOnlyList<int> Horizons = Array.AsReadOnly(new[] { 1, 3, 6, 12 });
 

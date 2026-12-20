@@ -1,3 +1,7 @@
+using System.Text.Json;
+using Aspire.Hosting.ApplicationModel;
+using PriceHorizon.Predict;
+using Temporalio.Client;
 using Aspire.Hosting;
 using Aspire.Hosting.Testing;
 using Microsoft.Playwright;
@@ -27,6 +31,8 @@ public sealed class IntakeSteps
             "--LocalPorts:Identity=22880", "--LocalPorts:Model=22881",
             "--LocalPorts:Web=22882", "--LocalPorts:Query=22883"], deadline.Token);
         MockInterpreter.Install(builder);
+        builder.CreateResourceBuilder(builder.Resources.OfType<ContainerResource>().Single(r => r.Name == "question-interpreter"))
+            .WithEnvironment("NARRATION_LIMIT", "1");
         app = await builder.BuildAsync(deadline.Token);
         await app.StartAsync(deadline.Token);
         await app.ResourceNotifications.WaitForResourceHealthyAsync("identity", deadline.Token);
@@ -115,6 +121,75 @@ public sealed class IntakeSteps
         await using var cmd = db.CreateCommand("SELECT count(*) FROM query_intake.question_audit WHERE outcome=$1");
         cmd.Parameters.AddWithValue(outcome);
         Assert.Equal(count,(long)(await cmd.ExecuteScalarAsync(deadline.Token))!);
+    }
+
+    private string wording = "";
+
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
+    [Given("a forecast is available for the demo market")]
+    public async Task Publish()
+    {
+        var ct = deadline.Token;
+        await app.ResourceNotifications.WaitForResourceHealthyAsync("materialization", ct);
+        var grid = JsonSerializer.Deserialize<ForecastGrid>(await File.ReadAllTextAsync(
+            Path.Combine(AppContext.BaseDirectory, "first-publication.json"), ct))!;
+        await using var glossary = db.CreateCommand("UPDATE query_intake.glossary SET entities=$1");
+        glossary.Parameters.AddWithValue(new[] { grid.Competitor, grid.Brand, grid.Market });
+        await glossary.ExecuteNonQueryAsync(ct);
+        var temporal = await TemporalClient.ConnectAsync(new(app.GetEndpoint("temporal", "grpc").Authority));
+        var handle = await temporal.StartWorkflowAsync("GridPublicationWorkflow",
+            new object[] { new { Grids = new[] { grid, grid with { Market = "demo-market-2" } },
+                UnitSnapshot = grid, MarketParents = new Dictionary<string,string> { ["demo-market-2"] = grid.Market } } },
+            new(Guid.NewGuid().ToString(), "forecast-materialization"));
+        Assert.True(await handle.GetResultAsync<bool>());
+    }
+
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance § Delivery confirmation
+    // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated § Reopening a retained answer
+    [When("the user requests a forecast and reopens its saved link")]
+    [When("the user asks again after narration becomes unavailable")]
+    public async Task ReceiveAndReopen()
+    {
+        await page.GetByLabel("Business unit").SelectOptionAsync("demo-unit");
+        await page.GetByLabel("Your question").FillAsync("Forecast demo-brand in demo-market-1 for 1 month");
+        var receipt = await page.RunAndWaitForResponseAsync(
+            () => page.GetByRole(AriaRole.Button, new(){ Name="Ask question" }).ClickAsync(),
+            r => r.Url.EndsWith("/receipt") && r.Request.Method == "POST", new(){ Timeout=120000 });
+        Assert.True(receipt.Ok, $"Receipt returned HTTP {receipt.Status}");
+        wording = await page.GetByTestId("narrative").InnerTextAsync(new(){ Timeout=15000 }).WaitAsync(TimeSpan.FromSeconds(20));
+        await CheckEvidence().WaitAsync(TimeSpan.FromSeconds(40));
+        await page.ReloadAsync(new(){ WaitUntil=WaitUntilState.DOMContentLoaded, Timeout=30000 });
+        await CheckEvidence().WaitAsync(TimeSpan.FromSeconds(40));
+        Assert.Equal(wording, await page.GetByTestId("narrative").InnerTextAsync());
+    }
+
+    // @app-spec specs/application/product/answer-engine/predict.md § Predict: what will the competitor do
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Narrative rendering
+    private async Task CheckEvidence()
+    {
+        await page.GetByRole(AriaRole.Heading, new(){ Name="Price comparison", Exact=false }).WaitForAsync();
+        await Assertions.Expect(page.GetByLabel("Market coverage")).ToContainTextAsync("demo-market-1");
+        var state = page.GetByLabel("Market coverage").Locator("details[aria-label='demo-market-1']");
+        await Assertions.Expect(state.Locator("details[aria-label='demo-market-2'] strong")).ToContainTextAsync("USD");
+        await Assertions.Expect(page.GetByLabel("Forecast scorecard")).ToContainTextAsync("Confidence");
+        await Assertions.Expect(page.GetByLabel("Forecast rationale")).ToContainTextAsync("Driver breakdown");
+        await Assertions.Expect(page.GetByLabel("Pricing options")).ToContainTextAsync("Hold");
+    }
+
+    // @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Delivered Answer
+    [Then("the original comparison, confidence and wording remain visible")]
+    public void Original()
+    {
+        Assert.Contains("Forecast:", wording);
+        Assert.DoesNotContain("Narrative unavailable", wording);
+    }
+
+    // @app-spec specs/application/product/trust-and-explainability/degraded-answer-behavior.md § Degraded Answer Behavior
+    [Then("the saved fallback keeps the figures and evidence")]
+    public async Task Fallback()
+    {
+        Assert.Contains("Narrative unavailable", wording);
+        await Audit("answer_produced", 2);
     }
 
     [AfterScenario]

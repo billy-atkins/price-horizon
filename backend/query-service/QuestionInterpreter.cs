@@ -15,10 +15,12 @@ internal sealed record UnitGlossary(string Code, string Name, string[] Entities,
 internal sealed record Interpretation(string[] Entities, bool Tactical, bool Strategic, string? Competitor,
     string? Brand, string? Market, int? HorizonMonths, LeadTime? LeadTime = null, string[]? Measures = null)
 {
+    public string? ServedModel { get; init; }
     public LeadTime? RequestedDuration => LeadTime ?? (HorizonMonths is > 0 ? new(HorizonMonths.Value, "month") : null);
 }
 
 // @app-spec specs/application/technical/glossary-and-grounding.md § Guaranteed grounding
+// @app-spec specs/application/technical/model-registry.md § Model registry
 internal sealed class QuestionInterpreter(HttpClient client, IConfiguration configuration)
 {
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
@@ -89,6 +91,7 @@ internal sealed class QuestionInterpreter(HttpClient client, IConfiguration conf
         if (parsed?.Measures is null || parsed.Measures.Any(string.IsNullOrWhiteSpace) ||
             parsed.Entities is null || parsed.Entities.Any(string.IsNullOrWhiteSpace))
             throw new JsonException("Invalid interpretation.");
-        return parsed;
+        var served = doc.RootElement.TryGetProperty("model", out var model) ? model.GetString() : null;
+        return parsed with { ServedModel = string.IsNullOrWhiteSpace(served) ? null : served };
     }
 }

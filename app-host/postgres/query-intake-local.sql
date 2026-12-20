@@ -4,7 +4,11 @@ CREATE ROLE intake_query LOGIN PASSWORD :'intake_password';
 GRANT USAGE ON SCHEMA control_plane, query_intake TO intake_query;
 GRANT SELECT ON control_plane.business_unit, control_plane.unit_claim_mapping, query_intake.glossary TO intake_query;
 GRANT INSERT (issuer,subject,business_unit_id,outcome) ON query_intake.question_audit TO intake_query;
-GRANT SELECT ON query_intake.committed_live_forecast TO intake_query;
+-- @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
+GRANT SELECT, INSERT ON query_intake.committed_live_forecast, query_intake.forecast_reference,
+    query_intake.delivered_answer, query_intake.delivery_receipt TO intake_query;
+GRANT INSERT (resource_id,delivered_answer_id), SELECT (resource_id,issuer,subject,business_unit_id,delivered_answer_id)
+    ON query_intake.question_audit TO intake_query;
 GRANT USAGE ON SCHEMA query_intake TO scheduled_query;
 CREATE VIEW query_intake.question_prices AS
 SELECT u.code, b.* FROM query_intake.brand_position b JOIN control_plane.business_unit u ON u.id=b.business_unit_id;

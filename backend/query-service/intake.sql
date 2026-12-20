@@ -70,6 +70,38 @@ CREATE TABLE query_intake.forecast_input (
         embedding_model <> '' AND reference = payload->>'Reference')),
     UNIQUE (business_unit_id, competitor, brand, market, metric, vintage, kind, reference)
 );
+-- @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Delivered Answer
+-- @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
+CREATE TABLE query_intake.forecast_reference (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    forecast_id uuid NOT NULL UNIQUE,
+    publication_id uuid NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT transaction_timestamp(),
+    created_by_issuer text NOT NULL,
+    created_by_subject text NOT NULL
+);
+
+-- @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Delivered Answer
+-- @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
+CREATE TABLE query_intake.delivered_answer (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    resource_id uuid NOT NULL UNIQUE,
+    effective_price_forecast_id bigint NOT NULL REFERENCES query_intake.forecast_reference(id),
+    representation json NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT transaction_timestamp(),
+    created_by_issuer text NOT NULL,
+    created_by_subject text NOT NULL
+);
+
+-- @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance § Delivery confirmation
+CREATE TABLE query_intake.delivery_receipt (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    delivered_answer_id bigint NOT NULL UNIQUE REFERENCES query_intake.delivered_answer(id),
+    created_at timestamptz NOT NULL DEFAULT transaction_timestamp(),
+    created_by_issuer text NOT NULL,
+    created_by_subject text NOT NULL
+);
+
 -- @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry
 -- @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Audit attribution
 -- @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Audit scope
@@ -81,7 +113,10 @@ CREATE TABLE query_intake.question_audit (
     action_type text NOT NULL DEFAULT 'question_asked' CHECK (action_type='question_asked'),
     issuer text NOT NULL, subject text NOT NULL,
     actor_role text GENERATED ALWAYS AS (CASE WHEN outcome='query_denied' THEN NULL ELSE 'query_user' END) STORED,
-    delivered_answer_id bigint CHECK (delivered_answer_id IS NULL),
+    delivered_answer_id bigint UNIQUE REFERENCES query_intake.delivered_answer(id),
     business_unit_id integer REFERENCES control_plane.business_unit(id),
-    outcome text NOT NULL CHECK (outcome IN ('query_denied','clarification_needed','predict_failed'))
+    outcome text NOT NULL,
+    CHECK ((outcome IN ('query_denied','clarification_needed','predict_failed') AND delivered_answer_id IS NULL)
+        OR (outcome IN ('answer_produced','position_failed','simulate_failed') AND delivered_answer_id IS NOT NULL
+            AND business_unit_id IS NOT NULL))
 );

@@ -38,6 +38,7 @@ public sealed class PublicationStore(NpgsqlDataSource source)
         Begin(id, grid, new { grid, scoringDate, horizons = PublicationInput.Horizons }, authority, subject, ct);
 
     // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics
     public Task BeginGrid(Guid id, PublicationInput input, DateOnly scoringDate, string authority, string subject, CancellationToken ct)
     {
         var grid = input.Validate();
@@ -46,6 +47,7 @@ public sealed class PublicationStore(NpgsqlDataSource source)
             grid,
             grids = input.Grids,
             marketParents = input.MarketParents,
+            localPrices = input.LocalPrices,
             retiredMemberships = input.RetiredBrands ?? [],
             scoringDate,
             horizons = PublicationInput.Horizons

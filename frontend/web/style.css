@@ -64,3 +64,129 @@ button:disabled {
   color: #255644;
   text-decoration: underline;
 }
+article {
+  margin-block: 2rem;
+  border-top: 2px solid #255644;
+  padding-block: 1rem;
+  overflow-wrap: anywhere;
+}
+.answer-heading {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  color: #335c4e;
+}
+article a {
+  color: #205343;
+}
+article h2 {
+  font-size: 1.65rem;
+  line-height: 1.25;
+}
+.scorecard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  background: #173f35;
+  color: white;
+  padding: 1.25rem;
+  gap: 1rem;
+  border-radius: 0.5rem;
+}
+.scorecard strong {
+  display: block;
+  font-size: 1.65rem;
+  font-variant-numeric: tabular-nums;
+}
+.scorecard span {
+  color: #d7ece2;
+  font-size: 0.9rem;
+}
+.comparison {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: center;
+  gap: 0.8rem;
+  margin-block: 0.6rem;
+}
+.track {
+  background: #dfebe3;
+  height: 0.7rem;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+.track span {
+  display: block;
+  background: #307965;
+  height: 100%;
+}
+.comparison:first-of-type .track span {
+  background: #ae6438;
+}
+article details {
+  padding: 0.65rem 0;
+  border-top: 1px solid #cbd8cf;
+}
+article summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+article pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: white;
+  padding: 1rem;
+}
+article table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+article th,
+article td {
+  text-align: left;
+  padding: 0.5rem;
+  border-bottom: 1px solid #cbd8cf;
+  min-width: 7rem;
+}
+.market-map {
+  border: 1px solid #7fb9b2;
+  background: #edf9f6;
+  padding: 1rem;
+  border-radius: 0.6rem;
+}
+.market-map summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.local-market {
+  margin: 1rem 0 0 1rem;
+  padding-left: 1rem;
+  border-left: 3px solid #21736c;
+}
+.region-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: 0.65rem;
+}
+.region {
+  padding: 0.75rem;
+  background: #d5eeea;
+  border: 1px solid #54958e;
+  border-radius: 0.35rem;
+}
+.region .region {
+  background: #f6fffd;
+}
+.region .region .region {
+  background: #e3effa;
+  border-color: #769dbe;
+}
+.region strong {
+  display: block;
+  margin-top: 0.65rem;
+  font-size: 1.1rem;
+}
+.region summary {
+  overflow-wrap: anywhere;
+}
