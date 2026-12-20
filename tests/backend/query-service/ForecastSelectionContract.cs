@@ -15,9 +15,13 @@ public sealed class ForecastSelectionContract
 {
     // @app-spec specs/application/product/answer-engine/position.md § Position: where Brand A should sit § Test Scenarios
     // @app-spec specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Test Scenarios
+    // @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Audit Log
     // @app-spec specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings § Test Scenarios
     // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry
+    // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Audit scope
+    // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Question outcomes and deliveries
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source
     [Fact]
     public async Task IntakeSelectsOnTheCapturedPublicationAndAuditsExhaustedLiveWork()
@@ -183,6 +187,18 @@ public sealed class ForecastSelectionContract
         }
         await CheckPosition(await Ask(grid.Market, "30 day", "delivery-unavailable"), "stored-live", true);
         Assert.Equal("private-live", (await Select(requested with { ApplicationVersion = "different" })).Source);
+        // @app-spec specs/application/product/answer-engine/predict.md § Predict: what will the competitor do
+        // @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Audit Log
+        // @app-spec specs/application/product/trust-and-explainability/degraded-answer-behavior.md § Degraded Answer Behavior
+        // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry
+        // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Audit scope
+        // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Question outcomes and deliveries
+        // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § A failed run's output
+        // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
+        // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
+        // @app-spec specs/application/technical/engineering-and-production-considerations.md § Open Questions
+        // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
+        // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source
         async Task CheckFailedRequest(string lead, string reason, string activity)
         {
             await using var baseline = db.CreateCommand("""

@@ -76,7 +76,11 @@ public sealed class PinnedForecast
         }
     }
 
+    // @app-spec specs/application/product/answer-engine/predict.md § Predict: what will the competitor do § Forecast confidence score
+    // @app-spec specs/application/technical/predict-computation.md § Facts
+    // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Baseline forecast
     // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Confidence and rationale package
+    // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Confidence and rationale package § Forecast confidence warning
     // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution
     [Fact]
     public async Task WeightedCorrectionsRoundHalfEvenAndWarningBoundaryIsStrict()
