@@ -90,14 +90,6 @@ def project(work, fixtures, placed):
     return root
 
 
-def applied_evidence(root, review, assignment):
-    """Place the assignment beside its project report, substituting the run's revision in both."""
-    path = root / review
-    revision = design_documents.evidence_revision(root)
-    path.write_text(path.read_text(encoding="utf-8").replace("REVISION", revision), encoding="utf-8")
-    path.with_suffix(".assignment.json").write_text(assignment.replace("REVISION", revision), encoding="utf-8")
-
-
 def acted(monkeypatch, root, action, value, plans=None):
     """-> the exit status of one of the design script's actions, called as an entry script calls it, in the project's
     root, the plans folder of the skill running it the one given, or the design skill's."""
@@ -143,6 +135,14 @@ def git(root, *args):
                           cwd=root, capture_output=True, text=True, encoding="utf-8", **spec_text.NO_WINDOW)
     assert done.returncode == 0, "git %s: %s" % (" ".join(args), done.stderr)
     return done.stdout.strip()
+
+
+def applied_evidence(root, review, assignment):
+    """Place the assignment beside its project report, substituting the run's revision in both."""
+    path = root / review
+    revision = design_documents.evidence_revision(root)
+    path.write_text(path.read_text(encoding="utf-8").replace("REVISION", revision), encoding="utf-8")
+    path.with_suffix(".assignment.json").write_text(assignment.replace("REVISION", revision), encoding="utf-8")
 
 
 def committed(root):

@@ -271,6 +271,37 @@ def test_audit_request_keeping_each_changed_sub_scope_is_appended(fixtures, work
     assert "**Settled Sub-scopes:** core-canon; documentation" in capsys.readouterr().out
 
 
+# an audit entry names its kind: a targeted run's settles no sub-scope, and a full run's names those settled for it
+AUDITED = request_audit()[:-1] + ["Audit Kind=full"]
+TARGETED_ENTRY = request_audit()[:-1] + ["Audit Kind=targeted"]
+
+
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_targeted_audit_entry_names_its_kind(fixtures, work, monkeypatch, capsys):
+    root = researched(work, fixtures, "ferry-design-applying")
+    assert acted(monkeypatch, root, dd.log_entry, TARGETED_ENTRY) == 0
+    out = capsys.readouterr().out
+    assert "**Audit Kind:** targeted" in out and "Settled Sub-scopes" not in out
+
+
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
+@pytest.mark.parametrize("entry", [
+    pytest.param(TARGETED_ENTRY + ["Settled Sub-scopes=core-canon; documentation"], id="targeted-naming-sub-scopes"),
+    pytest.param(AUDITED, id="full-naming-none"),
+])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_audit_entry_holding_settled_sub_scopes_other_than_where_its_audit_is_full_refused(fixtures, work, monkeypatch, capsys, entry):
+    root = researched(work, fixtures, "ferry-design-applying")
+    unchanged(root, monkeypatch, dd.log_entry, entry)
+    out = capsys.readouterr().out
+    assert "== log-entry, not logged" in out and "Settled Sub-scopes" in out
+
+
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 @pytest.mark.action("--log-entry")
 @pytest.mark.parametrize("audit, recorded, code, said", [
@@ -509,3 +540,12 @@ def test_keyed_part_is_not_an_assessment_area(fixtures, work, monkeypatch, capsy
                                     "keyed-part-as-verdict-area": RESEARCH})
     unchanged(root, monkeypatch, dd.check_handed_back, RESEARCH)
     assert "must be a file or section" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward
+@pytest.mark.action("--draft-admissions")
+@pytest.mark.passes
+@pytest.mark.parametrize("first, second", [(["none"], ["changes"]), (["applies"], ["changes"]), (["none"], ["applies"])])
+def test_admission_carries_the_stronger_of_two_earlier_goals_verdicts_whatever_their_order(first, second):
+    assert dd.admission_rank(second, 1) > dd.admission_rank(first, 0)
+    assert dd.admission_rank(second, 0) > dd.admission_rank(first, 1)

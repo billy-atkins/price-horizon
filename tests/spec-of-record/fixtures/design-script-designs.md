@@ -4781,6 +4781,58 @@
             - **Name:** describe-the-example
       `````
 
+  - **Fixture:** in-progress-design-creating-a-quoted-fixture \
+    **Holds:** the design of applying-design-creating-a-quoted-fixture sent back to in-progress, creating the harbor fixture and its catalog \
+    **Snippet:**
+
+      `````markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Status:** in-progress
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** describe-the-harbor-input \
+          **What:** `tests/spec-of-record/fixtures/` \
+          **Why:** A reader of the catalog needs to distinguish the sample heading from the guide section that actually governs it. \
+          **Depends On Steps:** none \
+          **Drafts:**
+            - **Place:** `tests/spec-of-record/fixtures/harbor-input.md` \
+              **Snippet:**
+
+                ````markdown
+                ## Test Fixtures
+
+                **Records:**
+                  - **Fixture:** harbor-input \
+                    **Holds:** a synthetic harbor notice \
+                    **Snippet:**
+
+                      ```markdown
+                      The notice points sailors to `docs/guide.md § Invented Harbor`.
+                      ```
+                ````
+
+            - **Place:** `tests/spec-of-record/fixtures/index.md` \
+              **Snippet:**
+
+                ```markdown
+                # The Script Tests' Fixtures
+
+                **Reference Key:** File \
+                **Required:** Description
+
+                | File | Description |
+                |---|---|
+                | `harbor-input.md` | A notice quoting `docs/guide.md § Invented Harbor`, used under `docs/guide.md § The Ferry`. |
+                ```
+
+          **Objectives:**
+            - **Name:** describe-the-example
+      `````
+
   - **Fixture:** design-drafting-fixture-inputs \
     **Holds:** a design excerpt citing The Ferry and drafting a fixture record with an invented heading and citation inside its Snippet \
     **Snippet:**
@@ -9071,3 +9123,401 @@
                       ```
                 ````
       ``````
+
+  - **Fixture:** ferry-design-applying-its-targeted-and-full-audit-runs \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, a log of six entries ending in apply, then a targeted run's audit-specs entry and a full audit's beside it settling documentation \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** applying \
+      **Source:** "The guide never says when the ferry runs." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** 2026-01-01T00:00:00Z sha256:66e717795a63ebaf
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+        - **Entry:** plan-approval-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Design Version:** 1.0.1 \
+          **Approval:** approved
+
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Design Version:** 1.0.1
+
+        - **Entry:** audit-specs-1 \
+          **Timestamp:** 2026-01-01T00:00:05Z \
+          **Design Version:** 1.0.1 \
+          **Model:** a model \
+          **Effort:** medium \
+          **Design Flaws:** 0 \
+          **Implementation Flaws:** 0 \
+          **Nits:** 0 \
+          **Dropped:** 0 \
+          **Led To:** validating \
+          **Audit Kind:** targeted
+
+        - **Entry:** audit-specs-2 \
+          **Timestamp:** 2026-01-01T00:00:05Z \
+          **Design Version:** 1.0.1 \
+          **Model:** a model \
+          **Effort:** medium \
+          **Design Flaws:** 0 \
+          **Implementation Flaws:** 0 \
+          **Nits:** 0 \
+          **Dropped:** 0 \
+          **Led To:** validating \
+          **Audit Kind:** full \
+          **Settled Sub-scopes:** documentation
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ```
+
+  - **Fixture:** ferry-design-applying-its-two-targeted-audit-runs \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, a log of six entries ending in apply, then two targeted runs' audit-specs entries \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** applying \
+      **Source:** "The guide never says when the ferry runs." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** 2026-01-01T00:00:00Z sha256:66e717795a63ebaf
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+        - **Entry:** plan-approval-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Design Version:** 1.0.1 \
+          **Approval:** approved
+
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Design Version:** 1.0.1
+
+        - **Entry:** audit-specs-1 \
+          **Timestamp:** 2026-01-01T00:00:05Z \
+          **Design Version:** 1.0.1 \
+          **Model:** a model \
+          **Effort:** medium \
+          **Design Flaws:** 0 \
+          **Implementation Flaws:** 0 \
+          **Nits:** 0 \
+          **Dropped:** 0 \
+          **Led To:** validating \
+          **Audit Kind:** targeted
+
+        - **Entry:** audit-specs-2 \
+          **Timestamp:** 2026-01-01T00:00:05Z \
+          **Design Version:** 1.0.1 \
+          **Model:** a model \
+          **Effort:** medium \
+          **Design Flaws:** 0 \
+          **Implementation Flaws:** 0 \
+          **Nits:** 0 \
+          **Dropped:** 0 \
+          **Led To:** validating \
+          **Audit Kind:** targeted
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ```
+
+  - **Fixture:** ferry-design-applying-its-full-audit-run \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, a log of six entries ending in apply, then a full audit's audit-specs entry settling documentation \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** applying \
+      **Source:** "The guide never says when the ferry runs." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** 2026-01-01T00:00:00Z sha256:66e717795a63ebaf
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+        - **Entry:** plan-approval-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Design Version:** 1.0.1 \
+          **Approval:** approved
+
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Design Version:** 1.0.1
+
+        - **Entry:** audit-specs-1 \
+          **Timestamp:** 2026-01-01T00:00:05Z \
+          **Design Version:** 1.0.1 \
+          **Model:** a model \
+          **Effort:** medium \
+          **Design Flaws:** 0 \
+          **Implementation Flaws:** 0 \
+          **Nits:** 0 \
+          **Dropped:** 0 \
+          **Led To:** validating \
+          **Audit Kind:** full \
+          **Settled Sub-scopes:** documentation
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ```

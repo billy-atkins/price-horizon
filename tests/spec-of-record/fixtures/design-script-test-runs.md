@@ -81,6 +81,55 @@
           return holds
       ```
 
+  - **Fixture:** ferry-departures \
+    **Holds:** five parameterized departures that share the same source file \
+    **Snippet:**
+
+      ```python
+      import pytest
+
+
+      @pytest.mark.action("--show-guide")
+      @pytest.mark.passes
+      @pytest.mark.parametrize("hour", [8, 9, 10, 11, 12])
+      def test_departure(hour):
+          assert 8 <= hour <= 12
+      ```
+
+  - **Fixture:** ferry-return \
+    **Holds:** one return case with its own source file \
+    **Snippet:**
+
+      ```python
+      import pytest
+
+
+      @pytest.mark.action("--show-guide")
+      @pytest.mark.passes
+      def test_return():
+          assert 9 < 12
+      ```
+
+  - **Fixture:** ferry-teardown \
+    **Holds:** a passing assertion followed by a teardown error \
+    **Snippet:**
+
+      ```python
+      import pytest
+
+
+      @pytest.fixture
+      def crossing():
+          yield "quay"
+          raise RuntimeError("late arrival")
+
+
+      @pytest.mark.action("--show-guide")
+      @pytest.mark.reports
+      def test_return(crossing):
+          assert crossing == "quay"
+      ```
+
   - **Fixture:** guide-set-tests-one-failing \
     **Holds:** a file of two tests written for pytest, each naming the action `--show-guide`: one marked passes, reading the fixture quay-line of the fixture file guide.md and checking that it names a quay, and one marked reports, checking that two and two make five \
     **Snippet:**
@@ -169,24 +218,6 @@
 
       ```python
       def test_broken(:
-      ```
-
-  - **Fixture:** comparison-that-cannot-be-made \
-    **Holds:** a Python script printing one line naming a design, `design .ai/plans/design-specs/other-design.md`, and then ending with exit status 2 \
-    **Snippet:**
-
-      ```python
-      print("design .ai/plans/design-specs/other-design.md")
-      raise SystemExit(2)
-      ```
-
-  - **Fixture:** comparison-listing-no-design \
-    **Holds:** a Python script printing an empty line, then a line counting no design read differently, of one \
-    **Snippet:**
-
-      ```python
-      print("")
-      print("0 designs read differently, of 1")
       ```
 
   - **Fixture:** guide-script-stating-two-actions \
@@ -278,144 +309,4 @@
       <?xml version="1.0" encoding="utf-8"?>
       <testsuites name="pytest tests">
         <testsuite name="pytest" errors="0" fail
-      ```
-
-  - **Fixture:** ferry-self-review-report-judging-the-other-design \
-    **Holds:** the guide self-review judging the other design in its differential check \
-    **Snippet:**
-
-      ```markdown
-      # Check's Report
-
-      **Design:** ferry-times-in-the-guide \
-      **Entry:** self-review-1
-
-      ## Reading
-
-      **Design Version:** 1.0.1 \
-      **Reads:**
-        - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
-        - `docs/guide.md`
-
-      ## Check Inventory
-
-      ~~~json
-      {"scope": ["docs/guide.md"], "revision": "REVISION", "judgments": {"Scope membership": ["docs/guide.md"]}}
-      ~~~
-
-      ## Check Evidence Records
-
-      **Records:**
-        - **Judgment:** Scope membership \
-          **Required By:** the files changed in the project \
-          **Required Evidence:** ["docs/guide.md"] \
-          **Examined:** ["docs/guide.md"] \
-          **Result:** satisfied \
-          **Basis:** The changed files are the guide.
-
-      ## Builder Checks
-
-      **Records:**
-        - **Check:** steers-read-against-the-messages \
-          **Kind:** steers against the user's messages \
-          **Places Checked:**
-            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
-
-          **Result:** The design records no steer, and the user gave none.
-
-        - **Check:** work-handed-on \
-          **Kind:** linked work \
-          **Places Checked:**
-            - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Out of Scope`
-
-          **Result:** The design hands no work on.
-
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
-          **Places Checked:**
-            - `docs/guide.md § The Ferry`
-
-          **Result:** The section still names the ferry and gives no time.
-
-        - **Check:** comparison-judged \
-          **Kind:** differential test \
-          **Places Checked:**
-            - `.ai/plans/design-specs/other-design.md`
-
-          **Result:** The other design reads differently as the change meant it to.
-
-      ## Settlement
-
-      **Earlier Reports:**
-        - none
-      ```
-
-  - **Fixture:** ferry-self-review-report-judging-its-own-design \
-    **Holds:** the guide self-review judging its own design in its differential check \
-    **Snippet:**
-
-      ```markdown
-      # Check's Report
-
-      **Design:** ferry-times-in-the-guide \
-      **Entry:** self-review-1
-
-      ## Reading
-
-      **Design Version:** 1.0.1 \
-      **Reads:**
-        - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
-        - `docs/guide.md`
-
-      ## Check Inventory
-
-      ~~~json
-      {"scope": ["docs/guide.md"], "revision": "REVISION", "judgments": {"Scope membership": ["docs/guide.md"]}}
-      ~~~
-
-      ## Check Evidence Records
-
-      **Records:**
-        - **Judgment:** Scope membership \
-          **Required By:** the files changed in the project \
-          **Required Evidence:** ["docs/guide.md"] \
-          **Examined:** ["docs/guide.md"] \
-          **Result:** satisfied \
-          **Basis:** The changed files are the guide.
-
-      ## Builder Checks
-
-      **Records:**
-        - **Check:** steers-read-against-the-messages \
-          **Kind:** steers against the user's messages \
-          **Places Checked:**
-            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
-
-          **Result:** The design records no steer, and the user gave none.
-
-        - **Check:** work-handed-on \
-          **Kind:** linked work \
-          **Places Checked:**
-            - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Out of Scope`
-
-          **Result:** The design hands no work on.
-
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
-          **Places Checked:**
-            - `docs/guide.md § The Ferry`
-
-          **Result:** The section still names the ferry and gives no time.
-
-        - **Check:** comparison-judged \
-          **Kind:** differential test \
-          **Places Checked:**
-            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
-
-          **Result:** The design reads differently as the change meant it to.
-
-      ## Settlement
-
-      **Earlier Reports:**
-        - none
       ```

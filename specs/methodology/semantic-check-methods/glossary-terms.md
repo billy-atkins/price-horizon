@@ -2,7 +2,7 @@
 
 This check reads each use of a glossary term, and each abbreviation.
 
-**The candidates, then the files in full.** Where a candidate list comes with the check, the reader takes it as a guide to where a term seems to be defined a second time. The reader then reads the files in full against the glossary, as [`specs/methodology/semantic-check-methods/main.md § Semantic Check Methods`](/specs/methodology/semantic-check-methods/main.md#semantic-check-methods) has a candidate list used.
+**The candidates, then what it is given in full.** Where a candidate list comes with the check, the reader takes it as a guide to where a term seems to be defined a second time. The reader then reads in full what it is given against the glossary, as [`specs/methodology/semantic-check-methods/main.md § Semantic Check Methods`](/specs/methodology/semantic-check-methods/main.md#semantic-check-methods) has a candidate list used.
 
 **A word used in its ordinary sense.** [`specs/methodology/glossary/glossary.md § Glossary`](/specs/methodology/glossary/glossary.md#glossary) says when a file may use a glossary word in the word's ordinary sense. Such a use is no finding.
 

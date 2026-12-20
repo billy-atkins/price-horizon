@@ -149,7 +149,7 @@ def test_last_failure_does_not_hide_a_report_awaiting_triage(fixtures, work, mon
     pytest.param("bird-citing-product-target", "code/bird.py", ("independent assignment belongs to another scope or revision",),
                  marks=pytest.mark.reads("search-corpus-code.md", "bird-citing-product-target"), id="stale-revision"),
 ])
-def test_code_triage_earns_credit_only_while_evidence_is_current(fixtures, work, monkeypatch, capsys, replacement, path, problems):
+def test_full_code_triage_checks_currency_without_targeted_credit(fixtures, work, monkeypatch, capsys, replacement, path, problems):
     root = both_owed(work, fixtures, monkeypatch)
     project(work, fixtures, {READINGS: dd.READING_UNITS_HOME, "project-code-checks": "specs/methodology/code-reading-checks.md"})
     logged(root, monkeypatch, CODE)
@@ -162,9 +162,9 @@ def test_code_triage_earns_credit_only_while_evidence_is_current(fixtures, work,
     assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
     assert CODE_RUN + ": audit-completed, awaiting triage" in gate(root, monkeypatch, capsys, "code", "specs")
     logged(root, monkeypatch, audit_response("audit-triaged"))
-    assert "neither run nor bypassed" in gate(root, monkeypatch, capsys, "specs")
+    assert "neither run nor bypassed" in gate(root, monkeypatch, capsys, "specs", "code")
     logged(root, monkeypatch, BYPASS_SPECS)
-    assert "0 problems" in gate(root, monkeypatch, capsys)
+    assert "targeted audit neither run nor bypassed" in gate(root, monkeypatch, capsys, "code")
 
     project(work, fixtures, {replacement: path})
     stale = gate(root, monkeypatch, capsys, "code")
@@ -200,12 +200,12 @@ def complete_specs(work, fixtures, monkeypatch):
 def test_failed_code_retry_preserves_specs_until_scope_or_evidence_changes(fixtures, work, monkeypatch, capsys, change, problem):
     root = complete_specs(work, fixtures, monkeypatch)
     logged(root, monkeypatch, CODE, audit_response("audit-failed", 2))
-    assert CODE_RUN + ": audit-failed" in gate(root, monkeypatch, capsys, "code")
+    assert CODE_RUN + ": audit-failed" in gate(root, monkeypatch, capsys, "code", "specs")
     logged(root, monkeypatch, request_audit("code", NEXT_CODE), audit_response("audit-failed", 3))
-    retry = gate(root, monkeypatch, capsys, "code")
+    retry = gate(root, monkeypatch, capsys, "code", "specs")
     assert NEXT_CODE + ": audit-failed" in retry and CODE_RUN not in retry
     logged(root, monkeypatch, BYPASS_CODE)
-    assert "0 problems" in gate(root, monkeypatch, capsys)
+    assert "targeted audit neither run nor bypassed" in gate(root, monkeypatch, capsys, "specs")
     if change == "correction":
         project(work, fixtures, {"bird-citing-product-target": "code/bird.py"})
     else:

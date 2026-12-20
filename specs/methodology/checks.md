@@ -10,6 +10,16 @@ Each check a skill makes of a rule the core canon states is a record of one of t
 
 **What a check reads.** A check's Reads names scopes of the tree of scopes, and the check reads the files of the scopes it names. A reading audit names the scopes it reads the same way, in its Reads. [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs) sets what each value takes in: a scope names its operative files, and the fixture files take a value of their own. So a check reads a fixture file only where its Reads holds `fixture-files`. No check and no audit names `fixture-files` to judge a fixture by a rule for a spec, since a fixture states nothing and may break such a rule on purpose, as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture`](/specs/methodology/skills/authoring-a-skill.md#fixture) has a fixture governed. A check can read fixtures to verify the tests, to judge a changed file under the constitutional principles, or to identify the revision covered by a report. The skills audit reads a fixture by the tests' own rule.
 
+**A check's reach.** A reading audit an audit skill runs declares its check reach ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) in its row, so a targeted audit reads each check only as far as a change can breach it, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has each read. The reach it declares is a Reach of this section's table keyed by Reach. A reading audit whose checks differ in how far they read declares the widest of them, the one the table gives as wider than each other. A semantic check's record declares none: the row of the reading audit making it holds its reach.
+
+**Reference Key:** Reach
+
+| Reach | Wider Than |
+|---|---|
+| `local` | |
+| `compared` | `local` |
+| `canon-wide` | `local`, `compared` |
+
 Check is an abstract record type ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)), whose fields every check's record gives first:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
@@ -23,6 +33,17 @@ Check is an abstract record type ([`specs/methodology/modeling-constructs.md § 
 | Tests | no | yes | | text | what holds where the check passes, in a sentence, saying which of its section's rules it holds to |
 | Reads | no | yes | | text | a list, the scopes the check reads, each item a scope the Scopes table of [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs) names, for the operative files that section has a reader of that scope read, `working-files` for the working files, a design document among them; or `fixture-files`, for the fixture files of the tests, which no scope's name takes in |
 | Carried Out By | no | yes | | text | a list, an item to each skill carrying the check out over its own units: the skill's directory, then its script's flag, or the step or the reading of the skill doing so; never a design script's `--check-work`, which runs the checks over a design's work as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](/specs/methodology/design-workflow/design-refactor-refine.md#the-scope-a-check-runs-over) has them run |
+
+### Script Checks
+
+**Records:**
+  - **Name:** audit-check-declares-its-reach \
+    **Tests:** each reading audit of [`specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Specification Reading Checks`](/specs/methodology/semantic-check-methods/main.md#specification-reading-checks) and [`specs/methodology/code-reading-checks.md § Code Reading Checks`](/specs/methodology/code-reading-checks.md#code-reading-checks) declares in its row a Reach of this section's table keyed by Reach \
+    **Reads:**
+      - `canon-specs`
+
+    **Carried Out By:**
+      - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--check-scope`
 
 ## Script Check
 

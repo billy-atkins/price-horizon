@@ -270,8 +270,14 @@ def with_folder(root, name):
 def test_finished_design_is_archived_and_its_folder_deleted(fixtures, work, monkeypatch, capsys, name, status):
     root = workstack(work, fixtures)
     folder = with_folder(root, name)
+    for parent in (folder / "tests", root / ".ai/tmp/tests", folder.parent / "other/tests"):
+        parent.mkdir(parents=True, exist_ok=True)
+        (parent / "report.xml").write_bytes(b"original")
     before = held(root, PLANS)
     assert acted(monkeypatch, root, dd.archive_design, "%s/%s.md" % (PLANS, name)) == 0
+    assert (root / ".ai/tmp/tests/report.xml").read_bytes() == b"original"
+    assert (root / ".ai/tmp/tests/turn.lock").exists()
+    assert (folder.parent / "other/tests/report.xml").read_bytes() == b"original"
     after = held(root, PLANS)
     assert after.pop("%s/archive/%s.md" % (PLANS, name)) == before.pop("%s/%s.md" % (PLANS, name))
     assert after == before and not folder.exists() and (root / ".ai/tmp/design-specs").is_dir()
@@ -311,6 +317,7 @@ def test_deletion_cut_short_leaves_the_design_in_its_plans_folder_and_a_second_r
     monkeypatch.setattr(dd.shutil, "rmtree", cut_short)
     assert acted(monkeypatch, root, dd.archive_design, PLANS + "/harbor-dredged.md") == 1
     assert (root / PLANS / "harbor-dredged.md").is_file() and not (root / PLANS / "archive/harbor-dredged.md").exists()
+    assert (root / ".ai/tmp/tests/turn.lock").exists()
     assert folder.is_dir() and "its design document stays in its plans folder" in capsys.readouterr().out
     monkeypatch.setattr(dd.shutil, "rmtree", deleting)
     assert acted(monkeypatch, root, dd.archive_design, PLANS + "/harbor-dredged.md") == 0

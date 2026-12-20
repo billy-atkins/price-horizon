@@ -14,6 +14,7 @@ PROJECT = {"project-reading-checks": "specs/methodology/semantic-check-methods/m
            "project-methods-index": "specs/methodology/semantic-check-methods/index.md",
            "project-audit-checks": "specs/methodology/audit-script-checks.md",
            "project-code-checks": "specs/methodology/code-reading-checks.md",
+           "project-checks": "specs/methodology/checks.md",
            "project-specs-index": "specs/index.md", "project-methodology-index": "specs/methodology/index.md",
            "project-skills-index": "specs/methodology/skills/index.md", "project-glossary-index": "specs/methodology/glossary/index.md",
            "project-registry-of-three-skills": "specs/methodology/skills/registered-skills.md",
@@ -44,19 +45,19 @@ def run(action, root, *values, detail=False):
 
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-audit-checks",
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
     "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
     "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings", "project-register",
     "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
     "project-spec-style-index", "project-specs-index", "project-verify-skill", "project-working-files", "project-working-files-index")
 def test_checking_a_project_breaking_no_rule_finds_nothing(fixtures, work, capsys):
     assert run(entry_script().check_scope, harbor(work, fixtures)) == 0
-    assert capsys.readouterr().out.strip().endswith("0 findings across 22 files")
+    assert capsys.readouterr().out.strip().endswith("0 findings across 23 files")
 
 
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-audit-checks",
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
     "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
     "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings-numbered", "project-register",
     "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
@@ -65,12 +66,12 @@ def test_checking_a_project_reports_each_finding_under_its_rule(fixtures, work, 
     assert run(entry_script().check_scope, harbor(work, fixtures, "project-moorings-numbered")) == 1
     out = capsys.readouterr().out
     assert "\nsourcing-and-citation/titling-a-heading.md § Titling a Heading\n  specs/moorings.md\n    heading carries an ordinal: 1. Swinging Moorings\n" in out
-    assert out.strip().endswith("1 finding across 22 files")
+    assert out.strip().endswith("1 finding across 23 files")
 
 
 @pytest.mark.action("--list-candidates")
 @pytest.mark.passes
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-audit-checks",
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
     "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
     "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings", "project-register",
     "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
@@ -86,7 +87,7 @@ def test_listing_candidates_in_a_project_holding_none_lists_no_place(fixtures, w
 
 @pytest.mark.action("--list-candidates")
 @pytest.mark.reports
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-audit-checks",
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
     "project-audit-skill", "project-glossary-index", "project-glossary-of-one-term",
     "project-ignore-file", "project-methodology-index", "project-moorings", "project-register", "project-registry-of-three-skills",
     "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps", "project-spec-style-index",
@@ -102,7 +103,7 @@ def test_listing_candidates_lists_each_table_of_words_the_project_holds_none_of(
 
 @pytest.mark.action("--list-candidates")
 @pytest.mark.reports
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-audit-checks",
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
     "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
     "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings-counting-boats", "project-register",
     "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
@@ -131,7 +132,7 @@ def test_candidate_command_reports_the_passage_supplied_by_search(work, monkeypa
 
 @pytest.mark.action("--check-layout")
 @pytest.mark.passes
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-audit-checks",
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
     "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
     "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings", "project-register",
     "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
@@ -144,7 +145,7 @@ def test_checking_the_layout_of_a_file_in_form_finds_nothing(fixtures, work, cap
 
 @pytest.mark.action("--check-layout")
 @pytest.mark.reports
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-audit-checks",
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
     "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
     "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings-with-no-blank-line",
     "project-register", "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index",
@@ -159,7 +160,7 @@ def test_checking_the_layout_reports_a_blank_line_missing(fixtures, work, capsys
 
 @pytest.mark.action("--check-layout")
 @pytest.mark.reports
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-audit-checks",
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
     "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
     "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings-with-no-blank-line",
     "project-register", "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index",
@@ -174,7 +175,7 @@ def test_checking_the_layout_leaves_the_rules_it_read_as_they_were(fixtures, wor
 
 @pytest.mark.action("--check-layout")
 @pytest.mark.reports
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-audit-checks",
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
     "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
     "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings", "project-register",
     "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
@@ -187,7 +188,7 @@ def test_checking_the_layout_refuses_a_file_that_is_not_there(fixtures, work):
 
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-audit-checks",
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
     "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
     "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings-numbered", "project-register",
     "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
@@ -219,7 +220,7 @@ def test_preparing_the_assignment_collects_declared_cases(work, fixtures):
     root = project(work, fixtures, {"ferry-eval-case": "tests/spec-of-record/evals/ferry-time.json",
                                     "ferry-reading-catalog": "specs/methodology/semantic-check-methods/main.md"})
     report = root / ".ai/tmp/audit-specs/report.md"
-    assert entry_script().prepare_assignment(argparse.Namespace(sub_scope=["documentation"]), root, every_path, report) == 0
+    assert entry_script().prepare_assignment(argparse.Namespace(sub_scope=["documentation"], base=None), root, every_path, report) == 0
     assignment = json.loads(report.with_suffix(".assignment.json").read_text(encoding="utf-8"))
     assert assignment["cases"]["schedule"] == ["ferry-time"]
 
@@ -232,7 +233,7 @@ def test_preparing_an_assignment_records_each_selected_sub_scope_once(work, fixt
 
     root = project(work, fixtures, {"ferry-reading-catalog": "specs/methodology/semantic-check-methods/main.md"})
     report = root / ".ai/tmp/audit-specs/report.md"
-    entry_script().prepare_assignment(argparse.Namespace(sub_scope=["documentation", "documentation"]), root, every_path, report)
+    entry_script().prepare_assignment(argparse.Namespace(sub_scope=["documentation", "documentation"], base=None), root, every_path, report)
     assignment = json.loads(report.with_suffix(".assignment.json").read_text(encoding="utf-8"))
     assert assignment["scope"] == ["documentation"]
 
@@ -243,7 +244,7 @@ def test_preparing_an_assignment_records_each_selected_sub_scope_once(work, fixt
 def test_each_run_prepares_only_its_own_assignment(work, fixtures):
     root = project(work, fixtures, {"ferry-reading-catalog": "specs/methodology/semantic-check-methods/main.md"})
     directory = root / ".ai/tmp/audit-specs"
-    args = argparse.Namespace(sub_scope=["documentation"])
+    args = argparse.Namespace(sub_scope=["documentation"], base=None)
     for name in ("first.md", "second.md"):
         report = directory / name
         assert entry_script().prepare_assignment(args, root, every_path, report) == 0
@@ -260,7 +261,7 @@ def test_preparing_an_assignment_preserves_the_original(work, capsys):
     report.parent.mkdir(parents=True)
     assignment = report.with_suffix(".assignment.json")
     assignment.write_text("original assignment", encoding="utf-8")
-    assert entry_script().prepare_assignment(argparse.Namespace(sub_scope=["skills"]), work, every_path, report) == 1
+    assert entry_script().prepare_assignment(argparse.Namespace(sub_scope=["skills"], base=None), work, every_path, report) == 1
     assert "assignment already exists" in capsys.readouterr().out
     assert assignment.read_text(encoding="utf-8") == "original assignment"
 
@@ -276,7 +277,7 @@ def test_script_cases_cannot_disappear_with_the_pytest_settings(work, fixtures, 
         "guide-set-tests": "tests/spec-of-record/scripts/guide/test_guide.py",
     })
     report = root / ".ai/tmp/audit-specs/audit.md"
-    assert entry_script().prepare_assignment(argparse.Namespace(sub_scope=["documentation"]), root, every_path, report) == 1
+    assert entry_script().prepare_assignment(argparse.Namespace(sub_scope=["documentation"], base=None), root, every_path, report) == 1
     assert "cannot collect script tests without tests/spec-of-record/pytest.ini" in capsys.readouterr().out
     assert not report.with_suffix(".assignment.json").exists()
 
@@ -309,3 +310,238 @@ def test_writer_checks_saved_audit_evidence(work, fixtures, capsys, report, sele
     assert result == int(diagnostic is not None), output
     if diagnostic:
         assert diagnostic in output
+
+
+# the reconciliation a full run's evidence takes, each case a way the saved report, its assignment or its trial falls
+# short of what the assignment requires
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+@pytest.mark.action("--check-report")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-eval-case")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-reading-catalog")
+@pytest.mark.parametrize("case, expected, report, assignment, trial", [
+    pytest.param(case, expected, report, assignment, trial, id=case,
+                 marks=[outcome, pytest.mark.reads("audit-case-evidence.md", *[key for key in (report, assignment, trial) if key])])
+    for case, expected, outcome, report, assignment, trial in [
+        ("partial", "Examined missing guide", pytest.mark.reports,
+         "ferry-report-partial", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("omit-both", "inventory missing compare schedules", pytest.mark.reports,
+         "ferry-report-omit-both", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("added-unit", "schedule: unassigned unit pier", pytest.mark.reports,
+         "ferry-report-added-unit", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("repeated-unit", "repeated inventory unit: schedule", pytest.mark.reports,
+         "ferry-report-repeated-unit", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("foreign-eval", "Scope membership: unrelated eval case: ferry-time", pytest.mark.reports,
+         "ferry-report-complete", "ferry-assignment-foreign-eval", "ferry-trial-complete"),
+        ("undeclared-case", "undeclared audit case: another-ferry", pytest.mark.reports,
+         "ferry-report-complete", "ferry-assignment-undeclared-case", "ferry-trial-complete"),
+        ("failed-unreported", "schedule: failed cases require a finding: ferry-time", pytest.mark.reports,
+         "ferry-report-failed-unreported", "ferry-assignment-complete", "ferry-trial-failed-unreported"),
+        ("failed-reported", "", pytest.mark.passes,
+         "ferry-report-failed-reported", "ferry-assignment-complete", "ferry-trial-failed-unreported"),
+        ("blank-grade", "execution evidence disagrees or is missing", pytest.mark.reports,
+         "ferry-report-complete", "ferry-assignment-complete", "ferry-trial-blank-grade"),
+        ("duplicate-case-key", "missing or stale Case Results", pytest.mark.reports,
+         "ferry-report-duplicate-case-key", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("omit-eval", "schedule: missing declared eval case: ferry-time", pytest.mark.reports,
+         "ferry-report-omit-eval", "ferry-assignment-omit-eval", "ferry-trial-complete"),
+        ("skipped", "missing completed case: ferry-time", pytest.mark.reports,
+         "ferry-report-skipped", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("missing-receipt", "execution evidence disagrees or is missing: ferry-time", pytest.mark.reports,
+         "ferry-report-complete", "ferry-assignment-complete", None),
+        ("missing-results", "missing or stale Case Results", pytest.mark.reports,
+         "ferry-report-missing-results", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("comparison", "Examined missing compare schedules", pytest.mark.reports,
+         "ferry-report-comparison", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("missing", "cannot read audit report", pytest.mark.reports,
+         None, "ferry-assignment-complete", "ferry-trial-complete"),
+    ]
+])
+def test_writer_reconciles_the_report_against_its_inventory(fixtures, work, capsys, case, expected, report, assignment, trial):
+    root, folder = saved_run(fixtures, work, report, assignment, trial)
+    result, out = reconciled(root, folder, capsys)
+    assert result == (1 if expected else 0), out
+    assert expected in out and (expected or not out)
+
+
+def saved_run(fixtures, work, report="ferry-report-complete", assignment="ferry-assignment-complete",
+              trial="ferry-trial-complete", catalog=True):
+    """-> (the root of a project of the guide, the eval case and, where `catalog`, the reading catalog, the folder of
+    its run): the run's report, assignment and trial written there for the files' revision, each a fixture or none."""
+    dd = entry_script().design_documents
+    placed = {"island-guide": "docs/guide.md", "ferry-eval-case": "tests/spec-of-record/evals/ferry-time.json"}
+    root = project(work, fixtures, dict(placed, **({"ferry-reading-catalog": dd.READING_UNITS_HOME} if catalog else {})))
+    folder = root / ".ai/tmp/audit-specs"
+    folder.mkdir(parents=True)
+    revision = dd.evidence_revision(root)
+    for key, name in [(report, "ferry.md"), (assignment, "ferry.assignment.json"), (trial, "ferry.trial.json")]:
+        if key:
+            (folder / name).write_text(fixtures[key].replace("REVISION", revision), encoding="utf-8")
+    return root, folder
+
+
+def reconciled(root, folder, capsys):
+    """-> (the exit status of --check-report of the run's report, what it printed)."""
+    result = entry_script().check_report(argparse.Namespace(sub_scope=["documentation"], base=None), root, every_path,
+                                         folder / "ferry.md")
+    return result, capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+@pytest.mark.action("--check-report")
+@pytest.mark.passes
+@pytest.mark.parametrize("ending", [pytest.param(b"\r\n", id="crlf"), pytest.param(b"\r", id="cr")])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-eval-case")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-reading-catalog", "ferry-report-complete", "ferry-assignment-complete",
+                   "ferry-trial-complete")
+def test_report_reconciled_whatever_the_line_endings_of_the_files_it_read(fixtures, work, capsys, ending):
+    # a fixture's snippet holds no line endings of its own, so the guide's are turned as it stands on disk
+    root, folder = saved_run(fixtures, work)
+    guide = root / "docs/guide.md"
+    guide.write_bytes(guide.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", ending))
+    result, out = reconciled(root, folder, capsys)
+    assert result == 0 and not out, out
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+@pytest.mark.action("--check-report")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-eval-case")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-report-complete", "ferry-assignment-complete", "ferry-trial-complete")
+def test_report_refused_where_the_project_holds_no_reading_catalog(fixtures, work, capsys):
+    root, folder = saved_run(fixtures, work, catalog=False)
+    result, out = reconciled(root, folder, capsys)
+    assert result == 1 and "no populated Specification Reading Checks table" in out
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+@pytest.mark.action("--check-report")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-eval-case")
+@pytest.mark.reads("search-heron-project.md", "heron-spec")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-reading-catalog", "ferry-report-complete", "ferry-assignment-complete",
+                   "ferry-trial-complete")
+def test_report_refused_where_a_file_changed_after_the_revision_it_read(fixtures, work, capsys):
+    root, folder = saved_run(fixtures, work)
+    (root / "docs/guide.md").write_text(fixtures["heron-spec"], encoding="utf-8")
+    result, out = reconciled(root, folder, capsys)
+    assert result == 1 and "another scope or revision" in out
+
+
+def committed(root):
+    """Put a project under version control, every file it holds committed -> the commit's hash."""
+    def git(*args):
+        done = subprocess.run(["git", "-c", "user.name=audit-tests", "-c", "user.email=audit-tests@example.invalid",
+                               "-c", "core.autocrlf=false", "-c", "commit.gpgsign=false", "-c", "init.defaultBranch=main"]
+                              + list(args), cwd=root, capture_output=True, text=True, encoding="utf-8", **spec_text.NO_WINDOW)
+        assert done.returncode == 0, "git %s: %s" % (" ".join(args), done.stderr)
+        return done.stdout.strip()
+    git("init", "-q")
+    git("add", "-A")
+    git("commit", "-q", "-m", "a commit made for a test")
+    return git("rev-parse", "HEAD")
+
+
+def targeted(root, base, name="run"):
+    """-> the assignment of a targeted run reading the change since `base`, prepared beside a report under the
+    working files' folder, or None where the script refused it."""
+    import json
+    report = root / ".ai/tmp/audit-specs" / (name + ".md")
+    if entry_script().prepare_assignment(argparse.Namespace(sub_scope=None, base=base), root, every_path, report):
+        return None
+    return json.loads(report.with_suffix(".assignment.json").read_text(encoding="utf-8"))
+
+
+def units_of(assignment, check):
+    """-> the places of a check's judgments, each without what it is told."""
+    return {unit.split(" -> ")[0] for unit in assignment["judgments"][check]}
+
+
+FERRY = {"ferry-targeted-catalog": "specs/methodology/semantic-check-methods/main.md",
+         "ferry-guide-two-crossings": "docs/guide.md", "ferry-notes": "docs/notes.md"}
+
+
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+@pytest.mark.reads("audit-targeted-assignment.md", "ferry-targeted-catalog", "ferry-guide-two-crossings",
+                   "ferry-guide-morning-changed", "ferry-notes")
+def test_targeted_assignment_follows_reach(work, fixtures):
+    # a Sunday line added to the guide's Morning: the local check reads Crossings, the Morning's parent, whole; the
+    # compared check the Morning, the unit rewritten; the canon-wide check every file, each told the unit rewritten
+    root = project(work, fixtures, FERRY)
+    base = committed(root)
+    (root / "docs/guide.md").write_text(fixtures["ferry-guide-morning-changed"], encoding="utf-8", newline="\n")
+    assignment = targeted(root, base)
+    assert assignment["scope"] == ["docs/guide.md"] and assignment["base revision"] == base
+    assert units_of(assignment, "Placement") == {"docs/guide.md:1-14"}
+    assert units_of(assignment, "Glossary terms") == {"docs/guide.md:5-10"}
+    assert units_of(assignment, "Finished style") == {"docs/guide.md", "docs/notes.md"}
+    assert assignment["judgments"]["Scope membership"] == ["docs/guide.md"]
+    assert all("docs/guide.md:5-10" in unit for check, units in assignment["judgments"].items() for unit in units
+               if check != "Scope membership")
+
+
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+@pytest.mark.reads("audit-targeted-assignment.md", "ferry-targeted-catalog", "ferry-targeted-catalog-placement-revised",
+                   "ferry-guide-two-crossings", "ferry-guide-morning-changed", "ferry-notes")
+def test_rewritten_method_reads_the_required_sub_scopes(work, fixtures):
+    # the Placement row rewritten: the check reads the documentation whole, as a full audit's does, told no boundary
+    root = project(work, fixtures, FERRY)
+    base = committed(root)
+    (root / "docs/guide.md").write_text(fixtures["ferry-guide-morning-changed"], encoding="utf-8", newline="\n")
+    (root / FERRY["ferry-targeted-catalog"]).write_text(fixtures["ferry-targeted-catalog-placement-revised"],
+                                                         encoding="utf-8", newline="\n")
+    assignment = targeted(root, base)
+    import json
+    report = root / ".ai/tmp/audit-specs/full.md"
+    entry_script().prepare_assignment(argparse.Namespace(sub_scope=None, base=None), root, every_path, report)
+    full = json.loads(report.with_suffix(".assignment.json").read_text(encoding="utf-8"))
+    assert assignment["judgments"]["Placement"] == full["judgments"]["Placement"]
+    assert units_of(assignment, "Glossary terms") == {"docs/guide.md:5-10"}
+
+
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+@pytest.mark.reads("audit-targeted-assignment.md", "ferry-targeted-catalog", "ferry-guide-two-crossings",
+                   "ferry-guide-morning-changed", "ferry-guide-both-changed", "ferry-notes")
+def test_later_run_reads_only_the_change_since_its_base(work, fixtures):
+    # the second run, given the first's Revision, reads the Evening's change alone, from the copy the first run kept,
+    # and tells its readers the units the whole apply rewrote since the commit, the Morning's among them
+    root = project(work, fixtures, FERRY)
+    base = committed(root)
+    (root / "docs/guide.md").write_text(fixtures["ferry-guide-morning-changed"], encoding="utf-8", newline="\n")
+    first = targeted(root, base, "first")
+    (root / "docs/guide.md").write_text(fixtures["ferry-guide-both-changed"], encoding="utf-8", newline="\n")
+    later = targeted(root, first["revision"], "later")
+    assert later["base revision"] == first["revision"]
+    assert units_of(later, "Glossary terms") == {"docs/guide.md:11-16"}
+    told = {unit.rsplit(": ", 1)[1] for unit in later["judgments"]["Glossary terms"]}
+    assert told == {"docs/guide.md:5-10, docs/guide.md:11-16"}
+
+
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.reports
+@pytest.mark.reads("audit-targeted-assignment.md", "ferry-targeted-catalog", "ferry-guide-two-crossings", "ferry-notes")
+def test_a_base_no_copy_holds_is_refused(work, fixtures, capsys):
+    root = project(work, fixtures, FERRY)
+    committed(root)
+    assert targeted(root, "0" * 64) is None
+    assert "no copy is kept of the files at " + "0" * 64 in capsys.readouterr().out
+
+
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+@pytest.mark.reads("audit-targeted-assignment.md", "ferry-targeted-catalog", "ferry-guide-two-crossings", "ferry-notes")
+def test_full_assignment_unchanged_by_reach(work, fixtures):
+    import json
+    root = project(work, fixtures, FERRY)
+    report = root / ".ai/tmp/audit-specs/report.md"
+    assert entry_script().prepare_assignment(argparse.Namespace(sub_scope=["documentation"], base=None), root,
+                                             every_path, report) == 0
+    assignment = json.loads(report.with_suffix(".assignment.json").read_text(encoding="utf-8"))
+    assert "base revision" not in assignment
+    assert not any(" -> findings" in unit for units in assignment["judgments"].values() for unit in units)

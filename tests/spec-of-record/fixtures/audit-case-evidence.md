@@ -856,227 +856,6 @@
       | "any other file" | the whole file |
       ```
 
-  - **Fixture:** ferry-guide-assignment \
-    **Holds:** the self-review assignment covering the guide in the form written before an assignment held each unit's digest, its revision one placeholder for the whole scope's \
-    **Snippet:**
-
-      ```json
-      {"scope": ["docs/guide.md"], "revision": "REVISION", "judgments": {"Scope membership": ["docs/guide.md"]}}
-      ```
-
-  - **Fixture:** ferry-guide-review \
-    **Holds:** the applied self-review recording its examination of the guide, its Check Inventory in the form written before an assignment held each unit's digest, its revision one placeholder for the whole scope's \
-    **Snippet:**
-
-      ```markdown
-      # Check's Report
-
-      **Design:** ferry-times-in-the-guide \
-      **Entry:** self-review-1
-
-      ## Reading
-
-      **Design Version:** 1.0.1 \
-      **Reads:**
-        - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
-        - `docs/guide.md`
-
-      ## Check Inventory
-
-      ~~~json
-      {"scope": ["docs/guide.md"], "revision": "REVISION", "judgments": {"Scope membership": ["docs/guide.md"]}}
-      ~~~
-
-      ## Check Evidence Records
-
-      **Records:**
-        - **Judgment:** Scope membership \
-          **Required By:** the files changed in the project \
-          **Required Evidence:** ["docs/guide.md"] \
-          **Examined:** ["docs/guide.md"] \
-          **Result:** satisfied \
-          **Basis:** The changed files are the guide.
-
-      ## Builder Checks
-
-      **Records:**
-        - **Check:** steers-read-against-the-messages \
-          **Kind:** steers against the user's messages \
-          **Places Checked:**
-            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
-
-          **Result:** The design records no steer, and the user gave none.
-
-        - **Check:** work-handed-on \
-          **Kind:** linked work \
-          **Places Checked:**
-            - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Out of Scope`
-
-          **Result:** The design hands no work on.
-
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
-          **Places Checked:**
-            - `docs/guide.md § The Ferry`
-
-          **Result:** The section still names the ferry and gives no time.
-
-      ## Settlement
-
-      **Earlier Reports:**
-        - none
-      ```
-
-  - **Fixture:** ferry-guide-and-notes-assignment \
-    **Holds:** the self-review assignment covering the guide and fixture instructions file \
-    **Snippet:**
-
-      ```json
-      {"scope": ["docs/guide.md", "tests/spec-of-record/fixtures/notes/agents.md"], "revision": "REVISION", "judgments": {"Scope membership": ["docs/guide.md", "tests/spec-of-record/fixtures/notes/agents.md"]}}
-      ```
-
-  - **Fixture:** ferry-guide-and-notes-review \
-    **Holds:** the applied self-review recording its examination of the guide and fixture instructions file \
-    **Snippet:**
-
-      ```markdown
-      # Check's Report
-
-      **Design:** ferry-times-in-the-guide \
-      **Entry:** self-review-1
-
-      ## Reading
-
-      **Design Version:** 1.0.1 \
-      **Reads:**
-        - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
-        - `docs/guide.md`
-
-      ## Check Inventory
-
-      ~~~json
-      {"scope": ["docs/guide.md", "tests/spec-of-record/fixtures/notes/agents.md"], "revision": "REVISION", "judgments": {"Scope membership": ["docs/guide.md", "tests/spec-of-record/fixtures/notes/agents.md"]}}
-      ~~~
-
-      ## Check Evidence Records
-
-      **Records:**
-        - **Judgment:** Scope membership \
-          **Required By:** the files changed in the project \
-          **Required Evidence:** ["docs/guide.md", "tests/spec-of-record/fixtures/notes/agents.md"] \
-          **Examined:** ["docs/guide.md", "tests/spec-of-record/fixtures/notes/agents.md"] \
-          **Result:** satisfied \
-          **Basis:** The changed files are the guide and fixture instructions file.
-
-      ## Builder Checks
-
-      **Records:**
-        - **Check:** steers-read-against-the-messages \
-          **Kind:** steers against the user's messages \
-          **Places Checked:**
-            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
-
-          **Result:** The design records no steer, and the user gave none.
-
-        - **Check:** work-handed-on \
-          **Kind:** linked work \
-          **Places Checked:**
-            - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Out of Scope`
-
-          **Result:** The design hands no work on.
-
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
-          **Places Checked:**
-            - `docs/guide.md § The Ferry`
-
-          **Result:** The section still names the ferry and gives no time.
-
-      ## Settlement
-
-      **Earlier Reports:**
-        - none
-      ```
-
-  - **Fixture:** ferry-spring-tides-assignment \
-    **Holds:** the self-review assignment covering the spring tides file \
-    **Snippet:**
-
-      ```json
-      {"scope": ["docs/tides/spring.md"], "revision": "REVISION", "judgments": {"Scope membership": ["docs/tides/spring.md"]}}
-      ```
-
-  - **Fixture:** ferry-spring-tides-review \
-    **Holds:** the applied self-review recording its examination of the spring tides file \
-    **Snippet:**
-
-      ```markdown
-      # Check's Report
-
-      **Design:** ferry-times-in-the-guide \
-      **Entry:** self-review-1
-
-      ## Reading
-
-      **Design Version:** 1.0.1 \
-      **Reads:**
-        - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
-        - `docs/guide.md`
-
-      ## Check Inventory
-
-      ~~~json
-      {"scope": ["docs/tides/spring.md"], "revision": "REVISION", "judgments": {"Scope membership": ["docs/tides/spring.md"]}}
-      ~~~
-
-      ## Check Evidence Records
-
-      **Records:**
-        - **Judgment:** Scope membership \
-          **Required By:** the files changed in the project \
-          **Required Evidence:** ["docs/tides/spring.md"] \
-          **Examined:** ["docs/tides/spring.md"] \
-          **Result:** satisfied \
-          **Basis:** The changed files are the spring tides file.
-
-      ## Builder Checks
-
-      **Records:**
-        - **Check:** steers-read-against-the-messages \
-          **Kind:** steers against the user's messages \
-          **Places Checked:**
-            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
-
-          **Result:** The design records no steer, and the user gave none.
-
-        - **Check:** work-handed-on \
-          **Kind:** linked work \
-          **Places Checked:**
-            - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Out of Scope`
-
-          **Result:** The design hands no work on.
-
-        - **Check:** problem-read-against-the-guide \
-          **Kind:** problem re-evaluation \
-          **Places Checked:**
-            - `docs/guide.md § The Ferry`
-
-          **Result:** The section still names the ferry and gives no time.
-
-      ## Settlement
-
-      **Earlier Reports:**
-        - none
-      ```
-
-  - **Fixture:** ferry-season-assignment \
-    **Holds:** the self-review assignment for the guide and its season judgment \
-    **Snippet:**
-
-      ```json
-      {"scope": ["docs/guide.md"], "revision": "REVISION", "judgments": {"schedule": ["docs/guide.md \u00a7 The Ferry"], "Scope membership": ["docs/guide.md"]}}
-      ```
-
   - **Fixture:** reader-only-assignment \
     **Holds:** a self-review assignment for the guide test file, listing the changed file for skill form \
     **Snippet:**
@@ -1219,4 +998,36 @@
           **Examined:** ["tests/spec-of-record/fixtures/index.md"] \
           **Result:** satisfied \
           **Basis:** The changed file is part of the guide test project.
+      ```
+
+  - **Fixture:** ferry-guide-assignment \
+    **Holds:** the self-review assignment covering the guide in the form written before an assignment held each unit's digest, its revision one placeholder for the whole scope's \
+    **Snippet:**
+
+      ```json
+      {"scope": ["docs/guide.md"], "revision": "REVISION", "judgments": {"Scope membership": ["docs/guide.md"]}}
+      ```
+
+  - **Fixture:** ferry-guide-and-notes-assignment \
+    **Holds:** the self-review assignment covering the guide and fixture instructions file \
+    **Snippet:**
+
+      ```json
+      {"scope": ["docs/guide.md", "tests/spec-of-record/fixtures/notes/agents.md"], "revision": "REVISION", "judgments": {"Scope membership": ["docs/guide.md", "tests/spec-of-record/fixtures/notes/agents.md"]}}
+      ```
+
+  - **Fixture:** ferry-spring-tides-assignment \
+    **Holds:** the self-review assignment covering the spring tides file \
+    **Snippet:**
+
+      ```json
+      {"scope": ["docs/tides/spring.md"], "revision": "REVISION", "judgments": {"Scope membership": ["docs/tides/spring.md"]}}
+      ```
+
+  - **Fixture:** ferry-season-assignment \
+    **Holds:** the self-review assignment for the guide and its season judgment \
+    **Snippet:**
+
+      ```json
+      {"scope": ["docs/guide.md"], "revision": "REVISION", "judgments": {"schedule": ["docs/guide.md \u00a7 The Ferry"], "Scope membership": ["docs/guide.md"]}}
       ```

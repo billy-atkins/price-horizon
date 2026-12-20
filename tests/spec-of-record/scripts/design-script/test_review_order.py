@@ -6,13 +6,14 @@ a ferry design applied to the guide, with the guide's set of tests, committed, t
 self-review's report given; a further round's is a design whose log holds a post-apply round and a pass."""
 import pytest
 
-from design_script_set import DESIGN, TEST_SET_READS, NAME, REPORTS, acted, applied_evidence, committed, design_documents as dd, make_test_set, project
+from design_script_set import DESIGN, TEST_SET_READS, NAME, REPORTS, acted, applied_evidence, committed, design_documents as dd, held, make_test_set, project
 
 APPLIED_READS = list(TEST_SET_READS) + [pytest.mark.reads("design-script-ferry.md", "island-guide"),
                                         pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry"),
                                         pytest.mark.reads("design-script-test-sets.md", "guide-set-tests"),
                                         pytest.mark.reads("design-script-designs.md", "ferry-design-applying"),
-                                        pytest.mark.reads("audit-case-evidence.md", "ferry-guide-review", "ferry-guide-assignment")]
+                                        pytest.mark.reads("design-script-self-reviewed.md", "ferry-guide-review"),
+                                        pytest.mark.reads("audit-case-evidence.md", "ferry-guide-assignment")]
 ROUND = "ferry-design-applying-after-a-post-apply-round-and-a-pass"
 SELF_REVIEW = [DESIGN, "self-review", "Model=a model", "Effort=as the agent allows"]
 SELF, PASS = REPORTS + "/self-review/1.md", REPORTS + "/self-review/2.md"
@@ -169,25 +170,48 @@ def test_evidence_answering_its_assignments_units_is_held_complete(fixtures, wor
     root = owing_its_units(work, fixtures, monkeypatch)
     manifest = json.loads((root / SELF).with_suffix(".assignment.json").read_text(encoding="utf-8"))
     # the report's inventory holds the assignment the script prepared, a revision no fixture can know beforehand
-    text = with_inventory((root / SELF).read_text(encoding="utf-8"), manifest)
-    gaps = dd.assigned_evidence(root, root / SELF, text, [GUIDE])
-    assert manifest["revision"] and gaps == []
+    text = with_inventory((root / SELF).read_text(encoding="utf8"), manifest)
+    (root / SELF).write_text(text, encoding="utf8")
+    assert manifest["revision"]
+    assert acted(monkeypatch, root, dd.check_settled_report, SELF) == 0
 
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.reports
 @reading_the_applied_work
-def test_evidence_leaving_out_a_unit_its_assignment_owes_is_reported(fixtures, work, monkeypatch):
+def test_evidence_leaving_out_a_unit_its_assignment_owes_is_reported(fixtures, work, monkeypatch, capsys):
     import json
     root = owing_its_units(work, fixtures, monkeypatch)
     manifest = json.loads((root / SELF).with_suffix(".assignment.json").read_text(encoding="utf-8"))
     reading, units = next((key, units) for key, units in sorted(manifest["judgments"].items()) if units)
     # the report's inventory drops a unit the change owes that reading
     shown = dict(manifest, judgments=dict(manifest["judgments"], **{reading: units[1:]}))
-    text = with_inventory((root / SELF).read_text(encoding="utf-8"), shown)
-    gaps = dd.assigned_evidence(root, root / SELF, text, [GUIDE])
-    assert "%s: inventory missing %s" % (reading, units[0]) in gaps
+    text = with_inventory((root / SELF).read_text(encoding="utf8"), shown)
+    (root / SELF).write_text(text, encoding="utf8")
+    assert acted(monkeypatch, root, dd.check_settled_report, SELF) == 1
+    assert "%s: inventory missing %s" % (reading, units[0]) in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
+@pytest.mark.action("--stamp-settled-report")
+@pytest.mark.reports
+@reading_the_applied_work
+@pytest.mark.parametrize("pass_after_review", [False, True])
+def test_unexamined_assigned_unit_stops_testing(fixtures, work, monkeypatch, capsys, pass_after_review):
+    import json
+    root = owing_its_units(work, fixtures, monkeypatch)
+    path = root / SELF
+    manifest = json.loads(path.with_suffix(".assignment.json").read_text(encoding="utf8"))
+    name, units = next((k, v) for k, v in manifest["judgments"].items() if v)
+    text = with_inventory(path.read_text(encoding="utf8"), manifest)
+    path.write_text(text.replace('**Examined:** ["docs/guide.md"]', '**Examined:** []'), encoding="utf8")
+    monkeypatch.setattr(dd, "tests_run", lambda *args, **kwargs: pytest.fail("ran tests before evidence passed"))
+    if pass_after_review:
+        monkeypatch.setattr(dd, "is_pass", lambda entries: True)
+    assert acted(monkeypatch, root, dd.stamp_settled_report, SELF) == 1
+    assert f"{name}: Examined missing {units[0]}" in capsys.readouterr().out
+    assert dd.report_stamp(path.read_text(encoding="utf8")) is None
 
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]

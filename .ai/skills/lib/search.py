@@ -1447,6 +1447,82 @@ def rule_comparison_units(root, sources, changed=None):
     return units
 
 
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
+# @canon-spec specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § A Passage Still Stating Replaced Wording
+def zoom_out_reach(root, places, code=False, replaced=()):
+    """-> {path: 1-based lines} the zoom-out reaches from `places`, {path: the 1-based lines a change wrote}: around,
+    the parent of each section whole; up, each ancestor's text before its first child heading; across, each place
+    citing what it reached around or an ancestor, or the file whole, and each passage still stating what the change
+    replaced: `replaced`, the text each change replaced, read from the files at the run's base, its distinctive
+    phrases, the bold terms and the code spans it holds but a citation's or a path's, asked of the search by terms,
+    which finds each in whatever form it takes, and the text itself asked of the search by meaning, its ranking's
+    first part read as one; each passage reached across in Markdown read around and up in turn and no further, and
+    one in any other file read as it stands; for code in Python, the unit holding the change, its callees and its
+    callers among the scope's scripts and the tests; any other file whole."""
+    import design_documents as designs
+    root = Path(root)
+    reach = {}
+    markdown = {p: l for p, l in places.items() if p.endswith(".md") and (root / p).is_file()}
+    scripts = {p: l for p, l in places.items() if p.endswith(".py")}
+    # any other file, code not in Python among it, whole, as the units a change rewrote take it
+    for path in places:
+        if path not in markdown and path not in scripts and (root / path).is_file():
+            count = len((root / path).read_text(encoding="utf-8", errors="replace").split("\n"))
+            reach.setdefault(path, set()).update(range(1, count + 1))
+    # the scripts read for callers and callees: every script of the scope, and the tests calling them
+    tops = set(spec_text.scope_paths(root)) | {spec_text.TESTS} if scripts else set()
+    texts = {f.relative_to(root).as_posix(): f.read_text(encoding="utf-8", errors="replace")
+             for top in tops for f in ([root / top] if (root / top).is_file() else
+                                       (root / top).rglob("*.py") if (root / top).is_dir() else [])
+             if f.is_file() and f.suffix == ".py" and not designs.is_working_file(f.relative_to(root).as_posix())}
+    texts.update({p: (root / p).read_text(encoding="utf-8", errors="replace") for p in scripts if (root / p).is_file()})
+    for path, lines in designs.script_reach(root, scripts, texts).items():
+        reach.setdefault(path, set()).update(lines)
+    if code:
+        return reach
+    text_of = {}
+
+    def text(path):
+        if path not in text_of:
+            text_of[path] = spec_text.read(root / path) if (root / path).is_file() else ""
+        return text_of[path]
+    for path in markdown:
+        text(path)
+    citing = designs.citing_places(root) if markdown else []
+    for path in {c[0] for c in citing}:
+        if path.endswith(".md"):
+            text(path)
+    for path, lines in designs.markdown_reach(text_of, markdown, citing).items():
+        reach.setdefault(path, set()).update(n + 1 for n in lines)
+    asked = [r for r in replaced if len(r.strip()) >= SENTENCE]
+    if asked:
+        engine = search_of(root)
+        try:
+            found = []
+            for gone in asked:
+                # a citation or a path is reached by the places citing it, and asked of no search by terms
+                phrases = {p for p in re.findall(r"`([^`\n]{3,})`", gone) if "/" not in p and "§" not in p}
+                phrases |= set(re.findall(r"\*\*([^*\n]{3,}?)\.?\*\*", gone))
+                for phrase in sorted(phrases):
+                    # each form it takes, its words apart among them, as a search by wording for replaced wording asks
+                    found.extend(engine.terms(phrase, exact=False).places)
+                found.extend(engine.meaning(strip_markup(gone)).places)
+        finally:
+            engine.close()
+        for place in found:
+            path = getattr(place, "path", None)
+            if path and not path.endswith(".md") and (root / path).is_file():
+                # a passage in a script or another file, its comment or docstring among them: the passage itself
+                reach.setdefault(path, set()).update(range(place.first, place.last + 1))
+                continue
+            if not path or not text(path):
+                continue
+            for n in {place.first, place.last}:
+                got, _ = designs.around_and_up(text(path), n)
+                reach.setdefault(path, set()).update(x + 1 for x in got)
+    return reach
+
+
 # @canon-spec specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Reading Units
 def skill_form_units(root, sources, files, full_run):
     """The registered skills, their governing declarations, and the sections that own check records."""

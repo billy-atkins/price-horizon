@@ -1,6 +1,6 @@
 ## What Spec of Record Governs
 
-Spec of Record places each file it governs in one tree of scopes. Its root, `spec-of-record`, is the scope Spec of Record governs. Each other scope stands beneath the one its Parent names. A design declares as its Scope one of those [`specs/methodology/working-files/main.md § A Design Document § The Scope a Design Declares`](/specs/methodology/working-files/main.md#the-scope-a-design-declares) lets it declare. The tree's leaves are the sub-scopes ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)), the parts of the scope an audit run is given ([`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews)). For each scope, the table gives the scope it stands beneath, what it holds and the paths it names:
+Spec of Record places each file it governs in one tree of scopes. Its root, `spec-of-record`, is the scope Spec of Record governs. Each other scope stands beneath the one its Parent names. A design declares as its Scope one of those [`specs/methodology/working-files/main.md § A Design Document § The Scope a Design Declares`](/specs/methodology/working-files/main.md#the-scope-a-design-declares) lets it declare. The tree's leaves are the sub-scopes ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)), the parts of the scope a full audit is given ([`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews)). For each scope, the table gives the scope it stands beneath, what it holds and the paths it names:
 
 **Table Name:** Scopes \
 **Reference Key:** Scope \
@@ -31,7 +31,7 @@ A file no scope names is outside the scope, and the methodology's rules do not r
 
 A file that `specs` or `canon-specs` names lies in no sub-scope by its path. It lies in the sub-scopes of the files it serves, by the questions:
 - **The file.** "an overview", a file `specs` names; "a test set's file", a file of a set of tests' folder under [`tests/spec-of-record/scripts/`](/tests/spec-of-record/scripts); "a fixture file", one a set's tests read; "another file of the tests", every other file `canon-specs` names, a fixture file no set's tests read among them, as the fixtures' index.
-- **Read for.** "a design's change", where its sub-scopes are read for a design changing it; "a run", where an audit's run reads the files of its sub-scopes.
+- **Read for.** "a design's change", where its sub-scopes are read for a design changing it; "a run", where a full audit's run reads the files of its sub-scopes.
 - **The design's Scope.** The Scope of the design changing it, `null` for a run.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
