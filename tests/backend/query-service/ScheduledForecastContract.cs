@@ -14,7 +14,12 @@ using Xunit;
 
 public sealed class ScheduledForecastContract
 {
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
+    // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
+    // @app-spec specs/application/technical/model-registry.md § Model registry
     // @app-spec specs/application/technical/project-structure.md § Project Structure § Contract Verification
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source
     [Fact]
     public async Task ScopedReadsStayOnTheirPublicationUntilTheNextRequest()

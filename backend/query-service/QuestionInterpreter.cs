@@ -31,6 +31,8 @@ internal sealed class QuestionInterpreter(HttpClient client, IConfiguration conf
     }
 
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Decision cues
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Decision type
     private async Task<Interpretation> ReadAsync(string question, string? entityClarification, UnitGlossary[] units, CancellationToken ct)
     {
         const string instruction = """
