@@ -34,6 +34,7 @@ public sealed record SelectionResult(string Source, string? Reason = null, Forec
 [Workflow]
 public sealed class ForecastSelectionWorkflow
 {
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Open Questions
     [WorkflowRun]
     public async Task<SelectionResult> RunAsync(ForecastRequest request)
     {

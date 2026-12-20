@@ -15,6 +15,7 @@ internal sealed record Interpretation(string[] Entities, bool Tactical, bool Str
 internal sealed class QuestionInterpreter(HttpClient client, IConfiguration configuration)
 {
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Open Questions
     public async Task<Interpretation?> InterpretAsync(string question, UnitGlossary[] units, CancellationToken ct,
         string? entityClarification = null)
     {
