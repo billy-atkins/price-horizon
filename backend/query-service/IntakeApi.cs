@@ -12,6 +12,7 @@ internal sealed record Clarification(string Field, string Lifetime, string Promp
 internal static class IntakeApi
 {
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Credential and grant checks
     public static IResult Problem(HttpContext ctx, int status, string code, string detail, object? errors = null,
         object? selection = null)
     {
@@ -28,10 +29,13 @@ internal static class IntakeApi
             statusCode: status, title: detail, detail: detail, extensions: extensions);
     }
 
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Request evaluation
     private static IResult? CheckParameters(HttpContext ctx) => ctx.Request.Query.Count == 0 ? null :
         Problem(ctx, 400, "invalid-request", "Unsupported query parameters",
             ctx.Request.Query.Keys.Select(name => new { code = "unsupported-parameter", source = new { parameter = name } }));
 
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
     private static async Task<ClaimsPrincipal?> Person(HttpContext ctx, IConfiguration config)
     {
         var token = await ctx.AuthenticateAsync();
@@ -57,6 +61,7 @@ internal static class IntakeApi
         return units.ToArray();
     }
 
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Credential and grant checks
     public static async Task<IResult> Context(HttpContext ctx, NpgsqlDataSource db, IConfiguration config, CancellationToken ct)
     {
         var p = await Person(ctx, config);
@@ -65,6 +70,12 @@ internal static class IntakeApi
     }
 
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Business unit
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Decision type
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Credential and grant checks
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Request evaluation
     public static async Task<IResult> Submit(HttpContext ctx, NpgsqlDataSource db, IConfiguration config,
         QuestionInterpreter interpreter, CancellationToken ct)
     {
@@ -88,9 +99,12 @@ internal static class IntakeApi
         var scoringDate = DateOnly.FromDateTime(DateTime.UtcNow);
         var settings = units.ToDictionary(u => u.Code, u => config.GetSection("ForecastSettings").GetSection(u.Code).Get<QuestionSettings>());
         UnitGlossary? unit = units.Length == 1 ? units[0] : null;
+        // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry
+        // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Audit attribution
+        // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Audit scope
+        // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Question outcomes and deliveries
         async Task<IResult> End(string outcome, IResult result)
         {
-            // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log
             await using var cmd = db.CreateCommand("""
                 INSERT INTO query_intake.question_audit(issuer,subject,business_unit_id,outcome)
                 VALUES ($1,$2,(SELECT id FROM control_plane.business_unit WHERE code=$3),$4)
@@ -107,6 +121,7 @@ internal static class IntakeApi
         if (units.Length == 0) return await End("query_denied", Problem(ctx, 403, "query-denied", "Query access denied"));
         var intent = await interpreter.InterpretAsync(input.Question, units, ct, input.EntityClarification);
         if (intent is null) return await End("predict_failed", Problem(ctx, 503, "predict-failed", "Question interpretation unavailable"));
+        // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling
         string? ResolveLabel(UnitGlossary glossary, string? label)
         {
             if (string.IsNullOrWhiteSpace(label)) return null;
