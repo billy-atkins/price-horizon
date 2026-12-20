@@ -2,6 +2,8 @@
 names in shorthand; within the bound of a canon design; and lying, for a design's audit, in the sub-scopes of the sets
 of tests reading it. A project here holds a fixtures' folder of its own, with a fixture file named as the project's
 guide is, guide.md, and a set of tests whose tests read it, its conftest naming the guide alone."""
+import re
+
 import pytest
 
 from design_script_set import DESIGN, NAME, acted, design_documents as dd, held, project, request_audit, spec_text
@@ -71,15 +73,14 @@ def test_fixture_file_a_documentation_designs_steps_name_is_reported(fixtures, w
 
 
 @reads_the_guide_set
-@pytest.mark.parametrize("path, sub_scopes", [
-    # a fixture file lies in the sub-scopes of the sets whose tests read it, here the guide's
-    (FIXTURE_FILE, ["documentation"]),
-    ("docs/guide.md", ["documentation"]),
-    # a file no scope names lies in no sub-scope of a run
-    ("notes/harbor.txt", []),
-])
-def test_file_lies_in_the_sub_scopes_the_tree_gives_it_for_a_run(fixtures, work, path, sub_scopes):
+def test_the_guide_reader_assigns_its_fixture_to_documentation(fixtures, work):
     tree = spec_text.scope_tree(holding_a_set_reading_it(work, fixtures))
+    assert tree.sub_scopes_of(FIXTURE_FILE) == ["documentation"] and tree.problems == []
+
+
+@pytest.mark.parametrize("path, sub_scopes", [("docs/guide.md", ["documentation"]), ("notes/harbor.txt", [])])
+def test_direct_scope_membership_needs_no_test_reader(fixtures, work, path, sub_scopes):
+    tree = spec_text.scope_tree(holding_a_fixture_file(work, fixtures))
     assert tree.sub_scopes_of(path) == sub_scopes and tree.problems == []
 
 
@@ -149,4 +150,7 @@ def test_settled_choice_holding_each_required_sub_scope_passes(fixtures, work, m
 def test_settled_choice_naming_no_sub_scope_of_a_run_is_a_usage_error(fixtures, work, monkeypatch, capsys):
     root = holding_a_fixture_file(work, fixtures, **{"canon-design-targeting-a-fixture-file": DESIGN})
     assert acted(monkeypatch, root, dd.show_audit_choice, [DESIGN, "code"]) == 2
-    assert "--show-audit-choice takes sub-scopes a full audit run of the specs is given" in capsys.readouterr().err
+    message = capsys.readouterr().err.strip()
+    assert "--show-audit-choice" in message and "sub-scope" in message
+    assert re.search(r"(?<![\w-])code(?![\w-])", message)
+    assert "code" not in dd.run_sub_scopes()
