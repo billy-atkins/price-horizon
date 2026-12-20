@@ -1506,7 +1506,16 @@ def zoom_out_reach(root, places, code=False, replaced=()):
                 for phrase in sorted(phrases):
                     # each form it takes, its words apart among them, as a search by wording for replaced wording asks
                     found.extend(engine.terms(phrase, exact=False).places)
-                found.extend(engine.meaning(strip_markup(gone)).places)
+                passage = strip_markup(gone)
+                # A removed field can end in a question-shaped label. Rank the decision
+                # it described, preserving the labels without asking the reader a question.
+                if is_question(passage):
+                    field, _, value = passage.strip().partition(":")
+                    if field.strip() == "Conditions" and value.strip():
+                        passage = "The decision depends on " + value.strip().rstrip("?？") + "."
+                    else:
+                        passage = 'The rule determines the answer to “%s”.' % passage.strip()
+                found.extend(engine.meaning(passage).places)
         finally:
             engine.close()
         for place in found:

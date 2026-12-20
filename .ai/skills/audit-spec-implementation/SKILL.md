@@ -25,6 +25,8 @@ Use the caller's exact `REPORT` path or, for a standalone run without one, choos
 
 For a targeted code audit add `--base REVISION` to the assignment command and use the change since that revision. Run `--prepare-assignment REPORT` for the full code audit to prepare the inventory under `specs/methodology/working-files/check-evidence.md § Check Evidence`. Handle preparation failure under `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back`. Assign the inventory's readings under `specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment`.
 
+In a targeted run, assess each assigned rule comparison before extending the reading. Compare both versions independently under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule`. Record the decision and its basis under `specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory`. Keep ordinary judgments due. Account for each additional place examined against the changed obligation alone.
+
 `scripts/audit-spec-implementation.py --check-annotations` reports each annotation in the code roots that does not follow `specs/methodology/code.md § Citing the Specs From Code`, or the form `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code` gives it:
 - a malformed line;
 - a citation naming no section or file that exists;

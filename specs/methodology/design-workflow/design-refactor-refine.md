@@ -809,24 +809,40 @@ The builder's self-review, the post-apply review and the audit each run in a sta
 
 ##### How an Audit's Checks Read
 
-An audit's checks read by the kind of the audit, targeted or full, as [`§ Design, Refactor, Refine § An Audit`](#an-audit) has the two kinds. In a targeted audit, they read too by the reach each declares, as [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) has a check's reach declared. The audit skill's script assembles the reading from them. A check's method is rewritten by the change where the change rewrote a section its row's Enforces cites, or the section of [`specs/methodology/semantic-check-methods/main.md § Semantic Check Methods`](/specs/methodology/semantic-check-methods/main.md#semantic-check-methods) or of [`specs/methodology/code-reading-checks.md § Code Reading Checks`](/specs/methodology/code-reading-checks.md#code-reading-checks) stating how it is read:
+An audit's checks read by the kind of the audit, targeted or full, as [`§ Design, Refactor, Refine § An Audit`](#an-audit) has the two kinds. In a targeted audit, they read too by the reach each declares, as [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) has a check's reach declared. The audit skill's script assembles the reading from them.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Kind of Audit, Reach, Method rewritten by the change? \
+**Conditions:** Kind of Audit, Reach \
 **Input Values:**
   - Kind of Audit: "targeted", "full"
   - Reach: "local", "compared", "canon-wide", "a script check's"
 
 **Why:** A targeted audit asks only what the change raises, so each check reads only as far as the change can breach it, and a run's cost follows the change rather than the sub-scopes.
 
-| Kind of Audit | Reach | Method rewritten by the change? | Reads |
-|---|---|---|---|
-| - | "a script check's" | - | the whole of the script's scope |
-| "full" | "local", "compared", "canon-wide" | - | the whole of its sub-scopes, each reader reading its share in full |
-| "targeted" | "local", "compared", "canon-wide" | true | the required sub-scopes of the design's audit, each reader reading its share in full |
-| "targeted" | "local" | false | the change's units with the zoom-out's reach from them |
-| "targeted" | "compared" | false | from the change's units, each place the check's citations, its searches by terms or its searches by meaning match, read with the zoom-out around and up from it and no further, the matches in one section read once together |
-| "targeted" | "canon-wide" | false | every area, each share judging, by the rules the check's row's Enforces cites, only what bears on each unit the change rewrote |
+| Kind of Audit | Reach | Reads |
+|---|---|---|
+| - | "a script check's" | the whole of the script's scope |
+| "full" | "local", "compared", "canon-wide" | the whole of its sub-scopes, each reader reading its share in full |
+| "targeted" | "local" | the change's units with the zoom-out's reach from them |
+| "targeted" | "compared" | from the change's units, each place the check's citations, its searches by terms or its searches by meaning match, read with the zoom-out around and up from it and no further, the matches in one section read once together |
+| "targeted" | "canon-wide" | every area, each share judging, by the rules the check's row's Enforces cites, only what bears on each unit the change rewrote |
+
+###### Additional Reading for a Changed Rule
+
+In a targeted audit, compare the earlier and current requirements of an assigned check whenever its row, its instructions or a rule its Enforces cites changed. Use both versions to identify the check and its sources, including a deleted passage. A source may lie outside the files the check governs. The comparison adds reading only within that check's assigned scope. It leaves the choice of audits unchanged.
+
+For each obligation, the auditor judges whether previously compliant work could now fail. A complete search bounds the cases only if every possible violation must match at least one of its queries. Where the auditor cannot rule out a new failure or cannot establish a search boundary, leave that possibility open. Examine the selected places against that obligation alone. Count a comparison already made in the ordinary reading once.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** New failure possible?, Complete search bounds the cases?
+
+| New failure possible? | Complete search bounds the cases? | Additional reading |
+|---|---|---|
+| false | - | none |
+| true | true | every match within the check's assigned scope |
+| true | false | every place the check governs within the assigned scope |
+
+The auditor accounts for the comparison and its coverage under [`specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory`](/specs/methodology/working-files/check-evidence.md#check-inventory).
 
 #### Whose a Finding Is
 
