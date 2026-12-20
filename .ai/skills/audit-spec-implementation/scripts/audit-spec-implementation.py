@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""verify-spec-implementation's entry script: checks the app-spec annotations in the application's code
+"""audit-spec-implementation's entry script: checks the app-spec annotations in the application's code
 against the canon's rule for citing the specs from code and the form it cites, and lists places
 for the reading to look.
 
@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True  # no cache beside the shared code, untracked in the project
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
-from design_documents import prepare_audit_assignment  # noqa: E402
+from design_documents import audit_destination, audit_report_gaps, prepare_audit_assignment  # noqa: E402
 from code_checks import check_annotations, list_candidates  # noqa: E402
 
 
@@ -34,8 +34,10 @@ FLAGS = (
      'report each annotation in the code roots that does not follow the rule: malformed, naming nothing that exists, citing no product or technical spec, or out of order; and each code root the stack names that does not exist'),
     ('--list-candidates', None,
      'list the spec sections no annotation cites and the files citing none, places for the reading to look; never findings'),
+    ('--check-report', 'REPORT',
+     'compare the saved code report with its independent assignment and the current revision before hand-back'),
     ('--prepare-assignment', 'REPORT',
-     'write the independent code audit assignment beside REPORT'),
+     'write the independent code audit assignment beside the requested REPORT under .ai/tmp/audit-spec-implementation/'),
 )
 
 
@@ -54,6 +56,15 @@ def main(argv):
                              "without it, the full run's")
     args = parser.parse_args(argv[1:])
     root = Path.cwd()
+    if args.check_report is not None:
+        if args.check_annotations or args.list_candidates or args.prepare_assignment is not None:
+            parser.error("--check-report runs alone on a saved report")
+        try:
+            path = audit_destination(root, "audit-spec-implementation", args.check_report)
+            gaps = audit_report_gaps(root, path, ["code"])
+        except (OSError, ValueError) as error:
+            gaps = [str(error)]
+        return report("check-report", [(args.check_report, 0, gap) for gap in gaps])
     if not (args.check_annotations or args.list_candidates or args.prepare_assignment):
         parser.print_usage(sys.stderr)
         return 2

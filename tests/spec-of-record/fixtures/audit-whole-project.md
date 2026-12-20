@@ -1,3 +1,5 @@
+## Test Fixtures
+
 **Records:**
   - **Fixture:** project-specs-index \
     **Holds:** an index of the specifications titled The Harbor Guide, a table of two rows naming a file `moorings.md` and a folder `methodology/` \
@@ -165,7 +167,7 @@
       ```
 
   - **Fixture:** project-registry-of-three-skills \
-    **Holds:** a registry titled Registered Skills, a table headed Skill and The Rules It Serves of three rows registering the skills `harbor-guide`, `audit-specs` and `verify-spec-implementation` \
+    **Holds:** a registry titled Registered Skills, a table headed Skill and The Rules It Serves of three rows registering the skills `harbor-guide`, `audit-specs` and `audit-spec-implementation` \
     **Snippet:**
 
       ```markdown
@@ -180,7 +182,7 @@
       |---|---|
       | `harbor-guide` | the guide's moorings |
       | `audit-specs` | each rule the guide's files alone decide |
-      | `verify-spec-implementation` | the harbor's code |
+      | `audit-spec-implementation` | the harbor's code |
       ```
 
   - **Fixture:** project-scope-index \
@@ -351,7 +353,7 @@
 
       ```markdown
       ---
-      name: verify-spec-implementation
+      name: audit-spec-implementation
       description: Check the harbor's code against the guide. Use when the code changes.
       ---
 

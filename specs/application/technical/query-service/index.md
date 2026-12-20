@@ -5,6 +5,6 @@
 
 | File | Description |
 |---|---|
-| `intent-and-retrieval.md` | Intent parsing, session context, forecast-source selection, and parallel evidence retrieval |
-| `layered-output-synthesis.md` | Price gap and relative price index defined, the positioning engine, option consolidation, the simulation engine, Simulate's own confidence packaging, narrative rendering, drill-down mechanics, and its open questions |
-| `evidence-and-accuracy-reporting.md` | The bulk, read-only report behind Control plane admin's and Platform admin's evidence and accuracy views |
+| `intent-and-retrieval.md` | Intent parsing, business unit resolution under current query access, decision cues and clarifications, session choices, forecast selection and reuse for direct questions and drill-downs, parallel live input reads and local embedding of resolved forecast inputs for signal search, and signal eligibility and product coverage for scheduled and live forecasts |
+| `layered-output-synthesis.md` | Candidate prices by strategy and decision type, price gap and relative price index, simulation before grouping by business unit thresholds, the two-option minimum, inherited Position confidence and shared Simulate rationale, narrative rendering with locally composed Position and Simulate clauses, replay, and drill-down by geography or metric |
+| `evidence-and-accuracy-reporting.md` | The bulk evidence and accuracy report, business unit access by administrator role, forecast outcomes, and how delivery and confirmation counts distinguish certified coverage from earlier retained evidence |

@@ -1,3 +1,5 @@
+## Test Fixtures
+
 **Records:**
   - **Fixture:** guide-ferry-retitled-beside-a-harbor \
     **Holds:** a guide to an island whose section on the ferry is titled The Ferry and Its Times, naming the north quay, followed by a section The Lighthouse and a section The Harbor saying it was dredged \
@@ -37,6 +39,46 @@
       ## The Lighthouse
 
       The lighthouse stands at the western point, and its keeper trims the lamp at dusk.
+
+      The first ferry leaves at seven.
+      ```
+
+  - **Fixture:** guide-giving-the-first-ferry-from-the-south-quay \
+    **Holds:** the guide giving the hour the first ferry leaves, its ferry leaving from the south quay \
+    **Snippet:**
+
+      ```markdown
+      # The Island Guide
+
+      A visitor reaches the island by water.
+
+      ## The Ferry
+
+      The ferry leaves from the south quay.
+
+      ## The Lighthouse
+
+      The lighthouse stands at the western point, and its keeper trims the lamp at dusk.
+
+      The first ferry leaves at seven.
+      ```
+
+  - **Fixture:** guide-giving-the-first-ferry-from-the-south-quay-its-keeper-at-dawn \
+    **Holds:** the guide giving the hour the first ferry leaves, its ferry leaving from the south quay and its lighthouse keeper trimming the lamp at dawn \
+    **Snippet:**
+
+      ```markdown
+      # The Island Guide
+
+      A visitor reaches the island by water.
+
+      ## The Ferry
+
+      The ferry leaves from the south quay.
+
+      ## The Lighthouse
+
+      The lighthouse stands at the western point, and its keeper trims the lamp at dawn.
 
       The first ferry leaves at seven.
       ```

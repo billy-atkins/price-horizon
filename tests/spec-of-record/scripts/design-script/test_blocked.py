@@ -50,7 +50,8 @@ def test_entry_of_work_past_the_frame_refused_writes_nothing(fixtures, work, mon
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.parametrize("kind", ["entered", "goals-agreed", "steer", "user-edit", "passes-choice", "direct-edit", "audit-bypass", "handed-off-judgment",
-                                  "adversarial-review", "post-apply-review", "audit-specs", "verify-spec-implementation", "design-reassessment"])
+                                  "adversarial-review", "post-apply-review", "audit-completed", "audit-interrupted", "audit-failed",
+                                  "audit-triaged", "design-reassessment"])
 @pytest.mark.reads("design-script-workstack.md", "ferry-design-drafted-naming-an-unfinished-design")
 def test_entry_of_no_work_past_the_frame_is_held_back_from_no_blocked_design(fixtures, work, kind):
     assert dd.held_back(workstack(work, fixtures, {DRAFTED: DESIGN}) / DESIGN, kind) == []
@@ -68,15 +69,12 @@ def test_entry_of_no_work_past_the_frame_is_appended_to_a_blocked_design(fixture
 
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
-@pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
+@pytest.mark.reads("design-script-researched.md", "research-taken-up")
 @pytest.mark.reads("design-script-workstack.md", "ferry-design-drafted-naming-an-unfinished-design")
 def test_entry_of_a_check_is_appended_to_a_blocked_design_once_its_report_is_stamped(fixtures, work, monkeypatch, capsys):
-    audit = REPORTS + "/audit-specs/1.md"
-    root = workstack(work, fixtures, {DRAFTED: DESIGN, "audit-report-finding-nothing": audit,
-                                      "audit-run-noticing-nothing": ".ai/tmp/audit-specs/ferry-guide-2026-01-01.md"})
-    assert acted(monkeypatch, root, dd.stamp_settled_report, audit) == 0
-    entry = [DESIGN, "audit-specs", "Model=a model", "Effort=medium", "Led To=validating", "Audit Kind=full",
-             "Settled Sub-scopes=documentation"]
+    research = REPORTS + "/handed-off-judgment/1.md"
+    root = workstack(work, fixtures, {DRAFTED: DESIGN, "research-taken-up": research})
+    assert acted(monkeypatch, root, dd.stamp_settled_report, research) == 0
+    entry = [DESIGN, "handed-off-judgment", "Model=a model", "Effort=medium"]
     assert acted(monkeypatch, root, dd.log_entry, entry) == 0
-    assert "- **Entry:** audit-specs-1" in capsys.readouterr().out
+    assert "- **Entry:** handed-off-judgment-1" in capsys.readouterr().out

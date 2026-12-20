@@ -54,7 +54,7 @@ Before writing a change, at the moment the pull is strongest, ask whether a cold
       - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
       - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
       - `.ai/skills/audit-specs/` Principles held
-      - `.ai/skills/verify-spec-implementation/` Revise, Never Patch
+      - `.ai/skills/audit-spec-implementation/` Revise, Never Patch
 
     **Unit:** per change
 
@@ -73,7 +73,7 @@ Before writing a change, at the moment the pull is strongest, ask whether a cold
       - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
       - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
       - `.ai/skills/audit-specs/` Principles held
-      - `.ai/skills/verify-spec-implementation/` Revise, Never Patch
+      - `.ai/skills/audit-spec-implementation/` Revise, Never Patch
 
     **Unit:** per fix
 
@@ -89,7 +89,7 @@ Before writing a change, at the moment the pull is strongest, ask whether a cold
       - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
       - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
       - `.ai/skills/audit-specs/` Principles held
-      - `.ai/skills/verify-spec-implementation/` Revise, Never Patch
+      - `.ai/skills/audit-spec-implementation/` Revise, Never Patch
 
     **Unit:** per unit
 
@@ -219,7 +219,7 @@ Every design declares one of the scopes `specs/methodology/working-files/main.md
 | false | false | `.ai/skills/design-specs/` |
 | true | false | `.ai/skills/audit-specs/` |
 | false | true | `.ai/skills/implement-specs/` |
-| true | true | `.ai/skills/verify-spec-implementation/` |
+| true | true | `.ai/skills/audit-spec-implementation/` |
 
 Running the procedure, rather than recalling the rules, puts each rule in mind at the step it governs (`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`). This section's index finds a rule mid-step, whatever the work. The index routes. It stands in for no step of a procedure.
 
@@ -267,5 +267,5 @@ Running the procedure, rather than recalling the rules, puts each rule in mind a
 | Adding or changing a rule, and the check enforcing it | `specs/methodology/scope/rules-and-skills.md § Rules and Skills` |
 | Recording a check, or finding a check's area | `specs/methodology/checks.md` |
 | Writing an instruction any agent can follow | `specs/methodology/scope/agent-agnostic.md § Agent Agnostic` |
-| Checking that the code carries out its specs | `specs/methodology/code.md`, `specs/methodology/spec-placement/technical-stack.md § The Technical Stack`, then `.ai/skills/verify-spec-implementation/` |
+| Checking that the code carries out its specs | `specs/methodology/code.md`, `specs/methodology/spec-placement/technical-stack.md § The Technical Stack`, then `.ai/skills/audit-spec-implementation/` |
 | Designing and writing the code the application specs govern | `specs/methodology/code.md`, `specs/methodology/spec-placement/personas.md § Personas`, `specs/methodology/spec-placement/product-module.md § A Product Module`, `specs/methodology/spec-placement/environments.md § Environments`, `specs/methodology/working-files/main.md § A Design Document § A Design Changing Code`, then `.ai/skills/implement-specs/` |

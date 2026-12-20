@@ -4,15 +4,13 @@ of tests reading it. A project here holds a fixtures' folder of its own, with a 
 guide is, guide.md, and a set of tests whose tests read it, its conftest naming the guide alone."""
 import pytest
 
-from design_script_set import DESIGN, NAME, REPORTS, acted, design_documents as dd, held, project, spec_text
+from design_script_set import DESIGN, NAME, acted, design_documents as dd, held, project, request_audit, spec_text
 
 pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide"),
               pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "index-listing-one-file"),
               pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")]
 FIXTURE_FILE, INDEX = "tests/spec-of-record/fixtures/guide.md", "tests/spec-of-record/fixtures/index.md"
 GUIDE_SET = "tests/spec-of-record/scripts/guide"
-AUDIT, RUN = REPORTS + "/audit-specs/1.md", ".ai/tmp/audit-specs/ferry-guide-2026-01-01.md"
-AUDITED = [DESIGN, "audit-specs", "Model=a model", "Effort=medium", "Led To=validating", "Audit Kind=full"]
 reads_the_guide_set = pytest.mark.reads("design-script-test-sets.md", "guide-set-conftest", "guide-set-tests")
 
 
@@ -94,42 +92,21 @@ def test_fixture_file_is_named_by_the_canon_s_specs(fixtures, work):
     assert tree.scope_naming(FIXTURE_FILE) == "canon-specs" and tree.read_by(FIXTURE_FILE) == {"fixture-files"}
 
 
-def audited(work, fixtures, monkeypatch):
-    """-> the root of a project holding a set of tests reading the fixture file, a canon design applying to the
-    fixture file alone and its audit's report, stamped, beside the audit run's report it reads."""
-    root = holding_a_set_reading_it(work, fixtures, **{"canon-design-applying-to-a-fixture-file": DESIGN, "audit-report-finding-nothing": AUDIT,
-                                                     "audit-run-noticing-nothing": RUN})
-    assert acted(monkeypatch, root, dd.stamp_settled_report, AUDIT) == 0
-    return root
-
-
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 @reads_the_guide_set
 @pytest.mark.action("--log-entry")
-@pytest.mark.reports
+@pytest.mark.parametrize("scope, status, expected", [
+    pytest.param("skills", 1, "drop documentation", marks=pytest.mark.reports),
+    pytest.param("documentation", 0, "**Settled Sub-scopes:** documentation", marks=pytest.mark.passes),
+])
 @pytest.mark.reads("design-script-fixture-files.md", "canon-design-applying-to-a-fixture-file")
-@pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
-@pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
-def test_audit_entry_dropping_the_sub_scope_a_changed_fixture_file_lies_in_is_refused(fixtures, work, monkeypatch, capsys):
-    root = audited(work, fixtures, monkeypatch)
+def test_request_must_include_the_changed_fixture_files_sub_scope(fixtures, work, monkeypatch, capsys, scope, status, expected):
+    root = holding_a_set_reading_it(work, fixtures, **{"canon-design-applying-to-a-fixture-file": DESIGN})
     before = held(root)
-    assert acted(monkeypatch, root, dd.log_entry, AUDITED + ["Settled Sub-scopes=skills"]) == 1
-    out = capsys.readouterr().out
-    assert ("the audit-specs entry's Settled Sub-scopes drop documentation, each one of the design's sub-scopes, which its "
-            "audit requires") in out and held(root) == before
-
-
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
-@reads_the_guide_set
-@pytest.mark.action("--log-entry")
-@pytest.mark.passes
-@pytest.mark.reads("design-script-fixture-files.md", "canon-design-applying-to-a-fixture-file")
-@pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
-@pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
-def test_audit_entry_keeping_the_sub_scope_a_changed_fixture_file_lies_in_is_appended(fixtures, work, monkeypatch, capsys):
-    root = audited(work, fixtures, monkeypatch)
-    assert acted(monkeypatch, root, dd.log_entry, AUDITED + ["Settled Sub-scopes=documentation"]) == 0
-    assert "**Settled Sub-scopes:** documentation" in capsys.readouterr().out
+    assert acted(monkeypatch, root, dd.log_entry, request_audit(scope=scope)) == status
+    assert expected in capsys.readouterr().out
+    if status:
+        assert held(root) == before
 
 
 @reads_the_guide_set

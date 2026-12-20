@@ -27,7 +27,7 @@ PROJECT = {"project-reading-checks": "specs/methodology/semantic-check-methods/m
            "project-clear-prose": "specs/methodology/spec-style/clear-prose.md",
            "project-finished-style": "specs/methodology/spec-style/what-a-finished-spec-reads-like.md",
            "project-register": "specs/methodology/external-references.md",
-           "project-audit-skill": ".ai/skills/audit-specs/SKILL.md", "project-verify-skill": ".ai/skills/verify-spec-implementation/SKILL.md"}
+           "project-audit-skill": ".ai/skills/audit-specs/SKILL.md", "project-verify-skill": ".ai/skills/audit-spec-implementation/SKILL.md"}
 
 
 def harbor(work, fixtures, moorings="project-moorings"):
@@ -219,7 +219,7 @@ def test_preparing_the_assignment_collects_declared_cases(work, fixtures):
 
     root = project(work, fixtures, {"ferry-eval-case": "tests/spec-of-record/evals/ferry-time.json",
                                     "ferry-reading-catalog": "specs/methodology/semantic-check-methods/main.md"})
-    report = root / "results/report.md"
+    report = root / ".ai/tmp/audit-specs/report.md"
     assert entry_script().prepare_assignment(argparse.Namespace(sub_scope=["documentation"], base=None), root, every_path, report) == 0
     assignment = json.loads(report.with_suffix(".assignment.json").read_text(encoding="utf-8"))
     assert assignment["cases"]["schedule"] == ["ferry-time"]
@@ -232,7 +232,7 @@ def test_preparing_an_assignment_records_each_selected_sub_scope_once(work, fixt
     import json
 
     root = project(work, fixtures, {"ferry-reading-catalog": "specs/methodology/semantic-check-methods/main.md"})
-    report = root / "results/report.md"
+    report = root / ".ai/tmp/audit-specs/report.md"
     entry_script().prepare_assignment(argparse.Namespace(sub_scope=["documentation", "documentation"], base=None), root, every_path, report)
     assignment = json.loads(report.with_suffix(".assignment.json").read_text(encoding="utf-8"))
     assert assignment["scope"] == ["documentation"]
@@ -241,20 +241,28 @@ def test_preparing_an_assignment_records_each_selected_sub_scope_once(work, fixt
 @pytest.mark.action("--prepare-assignment")
 @pytest.mark.passes
 @pytest.mark.reads("audit-case-evidence.md", "ferry-reading-catalog")
-def test_preparing_an_assignment_leaves_the_report_unwritten(work, fixtures):
+def test_each_run_prepares_only_its_own_assignment(work, fixtures):
     root = project(work, fixtures, {"ferry-reading-catalog": "specs/methodology/semantic-check-methods/main.md"})
-    report = root / "results/report.md"
-    assert entry_script().prepare_assignment(argparse.Namespace(sub_scope=["documentation"], base=None), root, every_path, report) == 0
-    assert not report.exists()
+    directory = root / ".ai/tmp/audit-specs"
+    args = argparse.Namespace(sub_scope=["documentation"], base=None)
+    for name in ("first.md", "second.md"):
+        report = directory / name
+        assert entry_script().prepare_assignment(args, root, every_path, report) == 0
+        assert not report.exists()
+    assert sorted(file.name for file in directory.glob("*.assignment.json")) == [
+        "first.assignment.json", "second.assignment.json"
+    ]
 
 
 @pytest.mark.action("--prepare-assignment")
 @pytest.mark.reports
-def test_preparing_an_assignment_preserves_the_original(work):
-    report = work / "audit.md"
+def test_preparing_an_assignment_preserves_the_original(work, capsys):
+    report = work / ".ai/tmp/audit-specs/audit.md"
+    report.parent.mkdir(parents=True)
     assignment = report.with_suffix(".assignment.json")
     assignment.write_text("original assignment", encoding="utf-8")
     assert entry_script().prepare_assignment(argparse.Namespace(sub_scope=["skills"], base=None), work, every_path, report) == 1
+    assert "assignment already exists" in capsys.readouterr().out
     assert assignment.read_text(encoding="utf-8") == "original assignment"
 
 @pytest.mark.action("--prepare-assignment")
@@ -268,7 +276,7 @@ def test_script_cases_cannot_disappear_with_the_pytest_settings(work, fixtures, 
         "guide-set-conftest": "tests/spec-of-record/scripts/guide/conftest.py",
         "guide-set-tests": "tests/spec-of-record/scripts/guide/test_guide.py",
     })
-    report = root / "results/audit.md"
+    report = root / ".ai/tmp/audit-specs/audit.md"
     assert entry_script().prepare_assignment(argparse.Namespace(sub_scope=["documentation"], base=None), root, every_path, report) == 1
     assert "cannot collect script tests without tests/spec-of-record/pytest.ini" in capsys.readouterr().out
     assert not report.with_suffix(".assignment.json").exists()
@@ -374,7 +382,7 @@ def saved_run(fixtures, work, report="ferry-report-complete", assignment="ferry-
 
 def reconciled(root, folder, capsys):
     """-> (the exit status of --check-report of the run's report, what it printed)."""
-    result = entry_script().check_report(argparse.Namespace(sub_scope=["documentation"]), root, every_path,
+    result = entry_script().check_report(argparse.Namespace(sub_scope=["documentation"], base=None), root, every_path,
                                          folder / "ferry.md")
     return result, capsys.readouterr().out
 
@@ -489,7 +497,7 @@ def test_rewritten_method_reads_the_required_sub_scopes(work, fixtures):
                                                          encoding="utf-8", newline="\n")
     assignment = targeted(root, base)
     import json
-    report = root / "results/full.md"
+    report = root / ".ai/tmp/audit-specs/full.md"
     entry_script().prepare_assignment(argparse.Namespace(sub_scope=None, base=None), root, every_path, report)
     full = json.loads(report.with_suffix(".assignment.json").read_text(encoding="utf-8"))
     assert assignment["judgments"]["Placement"] == full["judgments"]["Placement"]
@@ -531,7 +539,7 @@ def test_a_base_no_copy_holds_is_refused(work, fixtures, capsys):
 def test_full_assignment_unchanged_by_reach(work, fixtures):
     import json
     root = project(work, fixtures, FERRY)
-    report = root / "results/report.md"
+    report = root / ".ai/tmp/audit-specs/report.md"
     assert entry_script().prepare_assignment(argparse.Namespace(sub_scope=["documentation"], base=None), root,
                                              every_path, report) == 0
     assignment = json.loads(report.with_suffix(".assignment.json").read_text(encoding="utf-8"))

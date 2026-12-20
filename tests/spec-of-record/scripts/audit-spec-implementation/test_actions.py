@@ -1,4 +1,4 @@
-"""Exercise the verifier's public actions against a small application."""
+"""Exercise the auditor's public actions against a small application."""
 import importlib.util
 import json
 from pathlib import Path
@@ -8,9 +8,9 @@ from code_checks import check_annotations
 
 
 @pytest.fixture
-def verifier(work, monkeypatch):
-    path = Path(__file__).resolve().parents[4] / ".ai/skills/verify-spec-implementation/scripts/verify-spec-implementation.py"
-    spec = importlib.util.spec_from_file_location("implementation_verifier", path)
+def auditor(work, monkeypatch):
+    path = Path(__file__).resolve().parents[4] / ".ai/skills/audit-spec-implementation/scripts/audit-spec-implementation.py"
+    spec = importlib.util.spec_from_file_location("implementation_auditor", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     monkeypatch.chdir(work)
@@ -53,25 +53,25 @@ def test_a_missing_annotation_target_names_the_source_and_target(application, wo
 
 @pytest.mark.action("--check-annotations")
 @pytest.mark.reports
-def test_a_missing_stack_is_an_annotation_finding(verifier, capsys):
-    assert verifier.main(["verify", "--check-annotations"]) == 1
+def test_a_missing_stack_is_an_annotation_finding(auditor, capsys):
+    assert auditor.main(["audit-spec-implementation.py", "--check-annotations"]) == 1
     assert "no stack file naming a code root" in capsys.readouterr().out
 
 
 @pytest.mark.action("--list-candidates")
 @pytest.mark.reports
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-function")
-def test_an_unannotated_file_is_a_reading_candidate(verifier, application, fixtures, capsys):
+def test_an_unannotated_file_is_a_reading_candidate(auditor, application, fixtures, capsys):
     (application / "bird.py").write_text(fixtures["heron-function"], encoding="utf-8")
-    assert verifier.main(["verify", "--list-candidates"]) == 0
+    assert auditor.main(["audit-spec-implementation.py", "--list-candidates"]) == 0
     assert "code/bird.py:0  a file citing no spec" in capsys.readouterr().out
 
 
 @pytest.mark.action("--list-candidates")
 @pytest.mark.passes
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root")
-def test_empty_code_root_has_no_candidate(verifier, application, capsys):
-    assert verifier.main(["verify", "--list-candidates"]) == 0
+def test_empty_code_root_has_no_candidate(auditor, application, capsys):
+    assert auditor.main(["audit-spec-implementation.py", "--list-candidates"]) == 0
     assert "0 found" in capsys.readouterr().out
 
 
@@ -79,13 +79,15 @@ def test_empty_code_root_has_no_candidate(verifier, application, capsys):
 @pytest.mark.passes
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-function")
 @pytest.mark.reads("audit-whole-project.md", "project-code-checks")
-def test_assignment_includes_the_application_source(verifier, application, fixtures, work):
+def test_standalone_assignment_includes_the_application_source(auditor, application, fixtures, work):
     (application / "bird.py").write_text(fixtures["heron-function"], encoding="utf-8")
     catalog = work / "specs/methodology/code-reading-checks.md"
     catalog.parent.mkdir()
     catalog.write_text(fixtures["project-code-checks"], encoding="utf-8")
-    assert verifier.main(["verify", "--prepare-assignment", "audit.md"]) == 0
-    assignment = json.loads((work / "audit.assignment.json").read_text(encoding="utf-8"))
+    report = Path(".ai/tmp/audit-spec-implementation/standalone.md")
+    assert auditor.main(["audit-spec-implementation.py", "--prepare-assignment", report.as_posix()]) == 0
+    assert not (work / report).exists()
+    assignment = json.loads((work / report.with_suffix(".assignment.json")).read_text(encoding="utf-8"))
     assert assignment["scope"] == ["code"]
     assert assignment["judgments"]["Scope membership"] == ["code/bird.py"]
     assert assignment["judgments"]["Terms defined"] == ["code/bird.py"]
@@ -93,19 +95,53 @@ def test_assignment_includes_the_application_source(verifier, application, fixtu
 
 @pytest.mark.action("--prepare-assignment")
 @pytest.mark.reports
-def test_missing_code_reading_catalog_refuses_an_assignment(verifier, work, capsys):
-    assert verifier.main(["verify", "--prepare-assignment", "audit.md"]) == 1
+def test_missing_code_reading_catalog_refuses_an_assignment(auditor, work, capsys):
+    assert auditor.main(["audit-spec-implementation.py", "--prepare-assignment", ".ai/tmp/audit-spec-implementation/audit.md"]) == 1
     assert "no populated Code Reading Checks table" in capsys.readouterr().out
-    assert not (work / "audit.assignment.json").exists()
+    assert not (work / ".ai/tmp/audit-spec-implementation/audit.assignment.json").exists()
 
 
 @pytest.mark.action("--prepare-assignment")
 @pytest.mark.reports
-def test_existing_code_assignment_survives_a_second_request(verifier, work):
-    path = work / "audit.assignment.json"
+def test_existing_code_assignment_survives_a_second_request(auditor, work, capsys):
+    path = work / ".ai/tmp/audit-spec-implementation/audit.assignment.json"
+    path.parent.mkdir(parents=True)
     path.write_text("original assignment", encoding="utf-8")
-    assert verifier.main(["verify", "--prepare-assignment", "audit.md"]) == 1
+    assert auditor.main(["audit-spec-implementation.py", "--prepare-assignment", ".ai/tmp/audit-spec-implementation/audit.md"]) == 1
+    assert "assignment already exists" in capsys.readouterr().out
     assert path.read_text(encoding="utf-8") == "original assignment"
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+@pytest.mark.action("--check-report")
+@pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-function")
+@pytest.mark.reads("audit-whole-project.md", "project-code-checks")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-reading-catalog")
+@pytest.mark.parametrize("key, missing", [
+    pytest.param("heron-code-report-complete", False, marks=[
+        pytest.mark.passes, pytest.mark.reads("design-script-reports.md", "heron-code-report-complete")]),
+    pytest.param("heron-code-report-without-examined-source", True, marks=[
+        pytest.mark.reports, pytest.mark.reads("design-script-reports.md", "heron-code-report-without-examined-source")]),
+])
+def test_saved_code_report_requires_every_examined_unit(auditor, application, fixtures, work, capsys, key, missing):
+    import design_documents as dd
+
+    (application / "bird.py").write_text(fixtures["heron-function"], encoding="utf-8")
+    for catalog, filename in [("project-code-checks", "specs/methodology/code-reading-checks.md"),
+                              ("ferry-reading-catalog", dd.READING_UNITS_HOME)]:
+        path = work / filename
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(fixtures[catalog], encoding="utf-8")
+    run = Path(".ai/tmp/audit-spec-implementation/standalone.md")
+    if dd.prepare_audit_assignment(work, ["code"], work / run):
+        pytest.fail("could not prepare the code assignment")
+    body = fixtures[key].replace("REVISION", dd.evidence_revision(work, ["code"]))
+    run.write_text(body, encoding="utf-8")
+    capsys.readouterr()
+    status = auditor.main(["audit-spec-implementation.py", "--check-report", run.as_posix()])
+    output = capsys.readouterr().out
+    assert status == int(missing), output
+    assert ("Examined missing code/bird.py" if missing else "0 found") in output
 
 
 def committed(root):
@@ -134,9 +170,9 @@ def code_project(application, fixtures, work):
     return committed(work)
 
 
-def assigned(verifier, work, report, base=None):
+def assigned(auditor, work, report, base=None):
     """-> the code assignment the script wrote beside a report, a targeted run's where a base is given."""
-    assert verifier.main(["verify", "--prepare-assignment", report] + (["--base", base] if base else [])) == 0
+    assert auditor.main(["verify", "--prepare-assignment", report] + (["--base", base] if base else [])) == 0
     return json.loads((work / report).with_suffix(".assignment.json").read_text(encoding="utf-8"))
 
 
@@ -144,12 +180,12 @@ def assigned(verifier, work, report, base=None):
 @pytest.mark.passes
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-function", "egret-function")
 @pytest.mark.reads("audit-whole-project.md", "project-code-checks")
-def test_targeted_code_assignment_follows_reach(verifier, application, fixtures, work):
+def test_targeted_code_assignment_follows_reach(auditor, application, fixtures, work):
     # a function added beside the committed one: the local check reads the added unit alone, told it is the unit
     # the change rewrote
     base = code_project(application, fixtures, work)
     (application / "egret.py").write_text(fixtures["egret-function"], encoding="utf-8", newline="\n")
-    assignment = assigned(verifier, work, ".ai/tmp/verify-spec-implementation/run.md", base)
+    assignment = assigned(auditor, work, ".ai/tmp/audit-spec-implementation/run.md", base)
     assert assignment["scope"] == ["code/egret.py"] and assignment["base revision"] == base
     assert assignment["judgments"]["Scope membership"] == ["code/egret.py"]
     assert [unit.split(" -> ")[0] for unit in assignment["judgments"]["Terms defined"]] == ["code/egret.py:1-2"]
@@ -160,14 +196,14 @@ def test_targeted_code_assignment_follows_reach(verifier, application, fixtures,
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-function")
 @pytest.mark.reads("search-corpus-code.md", "ledger-typescript", "ledger-typescript-returning-a-copy")
 @pytest.mark.reads("audit-whole-project.md", "project-code-checks")
-def test_targeted_code_assignment_reads_code_not_in_python_whole(verifier, application, fixtures, work):
+def test_targeted_code_assignment_reads_code_not_in_python_whole(auditor, application, fixtures, work):
     # one line of a committed TypeScript file changed: the local check reads the file whole, since only code in
     # Python is read for the unit holding the change
     (application / "ledger.ts").write_text(fixtures["ledger-typescript"], encoding="utf-8", newline="\n")
     base = code_project(application, fixtures, work)
     changed = fixtures["ledger-typescript-returning-a-copy"]
     (application / "ledger.ts").write_text(changed, encoding="utf-8", newline="\n")
-    assignment = assigned(verifier, work, ".ai/tmp/verify-spec-implementation/run.md", base)
+    assignment = assigned(auditor, work, ".ai/tmp/audit-spec-implementation/run.md", base)
     assert assignment["scope"] == ["code/ledger.ts"]
     assert [unit.split(" -> ")[0] for unit in assignment["judgments"]["Terms defined"]] == [
         "code/ledger.ts:1-%d" % len(changed.split("\n"))]
@@ -177,10 +213,10 @@ def test_targeted_code_assignment_reads_code_not_in_python_whole(verifier, appli
 @pytest.mark.passes
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-function", "egret-function")
 @pytest.mark.reads("audit-whole-project.md", "project-code-checks")
-def test_full_code_assignment_unchanged(verifier, application, fixtures, work):
+def test_full_code_assignment_unchanged(auditor, application, fixtures, work):
     code_project(application, fixtures, work)
     (application / "egret.py").write_text(fixtures["egret-function"], encoding="utf-8", newline="\n")
-    assignment = assigned(verifier, work, "audit.md")
+    assignment = assigned(auditor, work, ".ai/tmp/audit-spec-implementation/audit.md")
     assert "base revision" not in assignment and assignment["scope"] == ["code"]
     assert assignment["judgments"]["Terms defined"] == ["code/bird.py", "code/egret.py"]
 
@@ -189,12 +225,12 @@ def test_full_code_assignment_unchanged(verifier, application, fixtures, work):
 @pytest.mark.passes
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-function", "egret-function", "heron-class")
 @pytest.mark.reads("audit-whole-project.md", "project-code-checks")
-def test_targeted_code_run_reads_only_the_change_since_its_base(verifier, application, fixtures, work):
+def test_targeted_code_run_reads_only_the_change_since_its_base(auditor, application, fixtures, work):
     # a fix to the committed function after the first run: the later run, given the first's Revision, reads the
     # fixed file alone, from the copy the first run kept
     base = code_project(application, fixtures, work)
     (application / "egret.py").write_text(fixtures["egret-function"], encoding="utf-8", newline="\n")
-    first = assigned(verifier, work, ".ai/tmp/verify-spec-implementation/first.md", base)
+    first = assigned(auditor, work, ".ai/tmp/audit-spec-implementation/first.md", base)
     (application / "bird.py").write_text(fixtures["heron-class"], encoding="utf-8", newline="\n")
-    later = assigned(verifier, work, ".ai/tmp/verify-spec-implementation/later.md", first["revision"])
+    later = assigned(auditor, work, ".ai/tmp/audit-spec-implementation/later.md", first["revision"])
     assert later["scope"] == ["code/bird.py"] and later["base revision"] == first["revision"]

@@ -7,6 +7,8 @@ file of the canon or a copy of the skills' code: the script reads each form from
 stands in, and what it checks from the project. A test file takes these names by `from design_script_set import ...`,
 the name this file is registered under as the runner reads it.
 """
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -47,6 +49,34 @@ ENTRY = {skill: PROJECT_FILES / ".ai" / "skills" / skill / "scripts" / (skill + 
 NAME = "ferry-times-in-the-guide"
 DESIGN = ".ai/plans/design-specs/%s.md" % NAME
 REPORTS = ".ai/tmp/design-specs/%s/reports" % NAME
+TRIAGE = REPORTS + "/audit-triaged/1.md"
+SPECS_RUN = ".ai/tmp/audit-specs/ferry-guide-2026-01-01.md"
+CODE_RUN = ".ai/tmp/audit-spec-implementation/run.md"
+
+
+def request_audit(audit="specs", path=SPECS_RUN, scope="documentation"):
+    fields = [DESIGN, "audit-requested", "Audit=" + audit, "Audit Report=" + path]
+    if audit == "specs":
+        fields.append("Settled Sub-scopes=" + scope)
+    return fields
+
+
+def audit_response(kind, request=1):
+    fields = [DESIGN, kind, "Request=audit-requested-%d" % request]
+    if kind == "audit-triaged":
+        fields.extend(["Model=a model", "Effort=medium", "Led To=validating"])
+    return fields
+
+
+def returned_audit(work, fixtures, monkeypatch, triage, run="audit-run-noticing-nothing"):
+    """Log the request before placing the auditor's report, then hand it back for the builder's triage."""
+    root = project(work, fixtures, {"island-guide": "docs/guide.md", "ferry-design-applying": DESIGN})
+    if acted(monkeypatch, root, design_documents.log_entry, request_audit()):
+        pytest.fail("could not set up the audit request")
+    project(work, fixtures, {run: SPECS_RUN, triage: TRIAGE})
+    if acted(monkeypatch, root, design_documents.log_entry, audit_response("audit-completed")):
+        pytest.fail("could not set up the audit hand-back")
+    return root
 
 
 def project(work, fixtures, placed):
@@ -72,6 +102,23 @@ def held(root, under="."):
     """-> {path: bytes} of each file under a folder of a project, to compare before and after an action."""
     base = Path(root) / under
     return {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(base.rglob("*")) if p.is_file()}
+
+
+def plans_linked(root):
+    """Move a project's `.ai/plans` into another checkout beside it and link it back, as a linked worktree's plans
+    folder is linked into the main checkout's -> the other checkout's root; the test is skipped where no link can be
+    made."""
+    other = Path(root).parent / "main-checkout"
+    (other / ".ai").mkdir(parents=True)
+    shutil.move(str(Path(root) / ".ai/plans"), str(other / ".ai/plans"))
+    try:
+        os.symlink(other / ".ai/plans", Path(root) / ".ai/plans", target_is_directory=True)
+    except OSError:
+        if sys.platform != "win32":
+            pytest.skip("no link can be made here")
+        import _winapi
+        _winapi.CreateJunction(str(other / ".ai/plans"), str(Path(root) / ".ai/plans"))
+    return other
 
 
 def entry_run(root, *args, skill="design-specs"):

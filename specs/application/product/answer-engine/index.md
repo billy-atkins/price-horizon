@@ -5,8 +5,8 @@
 
 | File | Description |
 |---|---|
-| `predict.md` | What will the competitor do: how the forecast is built, its layers, and the evidence behind each driver and behind the confidence score |
-| `position.md` | Where Brand A should sit: the positioning options, price gap, relative price index, and the forecast confidence each option carries |
-| `simulate.md` | What follows for the business: the projected share, category growth, volume, revenue, and margin trade-off between options, and what each outcome's confidence rests on |
-| `drill-down.md` | The granularity and metric axes available at every stage of the answer, local estimates and labeled regional references below the grounded range, and the rule that narrative explains numbers that already exist |
-| `decision-context.md` | The business unit and kind of decision a Query user's questions are asked in, set at sign-in, shown with every answer, and changeable where shown |
+| `predict.md` | When a competitor’s effective price forecast is retrieved or calculated, how the baseline and weighted driver corrections produce the forecast, what evidence users can inspect even for zero contributions, and how model uncertainty and the evidence behind the forecast affect the confidence band and score respectively |
+| `position.md` | Which strategies each decision allows, how each sets Brand A’s effective price, when the price gap and index are available, how options inherit the forecast’s confidence, and when similar simulated outcomes let users compare grouped choices |
+| `simulate.md` | How positioning options compare on projected share, category growth, volume, revenue and margin, what determines their shared confidence score, and why a projection or score may be unavailable |
+| `drill-down.md` | How users change granularity or metric at every stage, when the answer shows a forecast, a local estimate, a labeled regional reference or a reason a figure is unavailable, when the selected measure has a decomposition graph, and why the narrative explains only existing numbers |
+| `decision-context.md` | How each question’s business unit and kind of decision are resolved from the Query user's access, the question and the session defaults, when the user is asked to clarify, and how to change either choice where the answer shows it |

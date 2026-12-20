@@ -1,3 +1,5 @@
+## Test Fixtures
+
 **Records:**
   - **Fixture:** review-taken-up-and-settled \
     **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, read at version 1.0.1: one Finding marked an implementation flaw, the reviewer's one Search by meaning, one Cause revising the design's step, and a Settlement keeping the finding on the builder's authority \
@@ -5280,7 +5282,7 @@
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** audit-specs-1
+      **Entry:** audit-triaged-1
 
       ## Reading
 
@@ -5324,7 +5326,7 @@
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** audit-specs-1
+      **Entry:** audit-triaged-1
 
       ## Reading
 

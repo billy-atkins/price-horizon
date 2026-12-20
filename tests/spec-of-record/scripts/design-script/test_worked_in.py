@@ -6,7 +6,7 @@ import runpy
 
 import pytest
 
-from design_script_set import DESIGN, NAME, acted, committed, design_documents as dd, git, held, project
+from design_script_set import DESIGN, NAME, TRIAGE, acted, audit_response, committed, design_documents as dd, git, held, project
 
 GUIDE = {"island-guide": "docs/guide.md"}
 
@@ -124,6 +124,118 @@ def test_steps_changing_standing_files_in_one_folder_read_each_within_and_anothe
 def test_audit_run_or_bypassed_since_the_apply_passes(fixtures, work, monkeypatch, capsys, design):
     assert acted(monkeypatch, project(work, fixtures, {**GUIDE, design: DESIGN}), dd.check_audits, DESIGN) == 0
     assert "== check-audits %s\n0 problems" % NAME in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-audit-run")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-coverage-triage", "ferry-eval-case")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-reading-catalog")
+@pytest.mark.parametrize("case, expected, report, assignment, trial", [
+    pytest.param(case, expected, report, assignment, trial, id=case,
+                 marks=[outcome, pytest.mark.reads("audit-case-evidence.md", *[key for key in (report, assignment, trial) if key]),
+                        *([pytest.mark.reads("search-heron-project.md", "heron-spec")] if case == "stale" else [])])
+    for case, expected, outcome, report, assignment, trial in [
+        ("complete-cr", "targeted audit neither run nor bypassed", pytest.mark.reports,
+         "ferry-report-complete", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("complete", "targeted audit neither run nor bypassed", pytest.mark.reports,
+         "ferry-report-complete", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("missing-catalog", "no populated Specification Reading Checks table", pytest.mark.reports,
+         "ferry-report-complete", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("partial", "Examined missing guide", pytest.mark.reports,
+         "ferry-report-partial", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("omit-both", "inventory missing compare schedules", pytest.mark.reports,
+         "ferry-report-omit-both", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("added-unit", "schedule: unassigned unit pier", pytest.mark.reports,
+         "ferry-report-added-unit", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("repeated-unit", "repeated inventory unit: schedule", pytest.mark.reports,
+         "ferry-report-repeated-unit", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("foreign-eval", "Scope membership: unrelated eval case: ferry-time", pytest.mark.reports,
+         "ferry-report-complete", "ferry-assignment-foreign-eval", "ferry-trial-complete"),
+        ("undeclared-case", "undeclared audit case: another-ferry", pytest.mark.reports,
+         "ferry-report-complete", "ferry-assignment-undeclared-case", "ferry-trial-complete"),
+        ("failed-unreported", "schedule: failed cases require a finding: ferry-time", pytest.mark.reports,
+         "ferry-report-failed-unreported", "ferry-assignment-complete", "ferry-trial-failed-unreported"),
+        ("failed-reported", "targeted audit neither run nor bypassed", pytest.mark.reports,
+         "ferry-report-failed-reported", "ferry-assignment-complete", "ferry-trial-failed-unreported"),
+        ("blank-grade", "execution evidence disagrees or is missing", pytest.mark.reports,
+         "ferry-report-complete", "ferry-assignment-complete", "ferry-trial-blank-grade"),
+        ("duplicate-case-key", "missing or stale Case Results", pytest.mark.reports,
+         "ferry-report-duplicate-case-key", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("omit-eval", "schedule: missing declared eval case: ferry-time", pytest.mark.reports,
+         "ferry-report-omit-eval", "ferry-assignment-omit-eval", "ferry-trial-complete"),
+        ("skipped", "missing completed case: ferry-time", pytest.mark.reports,
+         "ferry-report-skipped", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("missing-receipt", "execution evidence disagrees or is missing: ferry-time", pytest.mark.reports,
+         "ferry-report-complete", "ferry-assignment-complete", None),
+        ("missing-results", "missing or stale Case Results", pytest.mark.reports,
+         "ferry-report-missing-results", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("comparison", "Examined missing compare schedules", pytest.mark.reports,
+         "ferry-report-comparison", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("stale", "another scope or revision", pytest.mark.reports,
+         "ferry-report-complete", "ferry-assignment-complete", "ferry-trial-complete"),
+        ("missing", "missing audit run", pytest.mark.reports,
+         None, "ferry-assignment-complete", "ferry-trial-complete"),
+    ]
+])
+def test_audit_reconciles_the_report_against_its_inventory(fixtures, work, monkeypatch, capsys, case, expected, report, assignment, trial):
+    root = project(work, fixtures, {**GUIDE, "ferry-design-applying-its-audit-run": DESIGN,
+                   "ferry-reading-catalog": dd.READING_UNITS_HOME,
+                   "ferry-coverage-triage": TRIAGE,
+                   "ferry-eval-case": "tests/spec-of-record/evals/ferry-time.json"})
+    folder = root / ".ai/tmp/audit-specs"
+    folder.mkdir(parents=True)
+    if case == "missing-catalog":
+        (root / dd.READING_UNITS_HOME).unlink()
+    revision = dd.evidence_revision(root)
+    for key, name in [(report, "ferry.md"), (assignment, "ferry.assignment.json"), (trial, "ferry.trial.json")]:
+        if key:
+            (folder / name).write_text(fixtures[key].replace("REVISION", revision), encoding="utf-8")
+    guide = root / "docs/guide.md"
+    if case in ("complete", "complete-cr"):
+        ending = b"\r" if case == "complete-cr" else b"\r\n"
+        guide.write_bytes(guide.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", ending))
+    if case == "stale":
+        guide.write_text(fixtures["heron-spec"], encoding="utf-8")
+    assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 1
+    out = capsys.readouterr().out
+    assert expected in out
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-audit-run")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-coverage-triage", "ferry-eval-case")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-reading-catalog", "ferry-assignment-complete", "ferry-trial-complete")
+@pytest.mark.parametrize("report, diagnostic", [
+    pytest.param("ferry-report-complete", None, marks=[pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "ferry-report-complete")]),
+    pytest.param("ferry-report-reworded", None, marks=[pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "ferry-report-reworded")]),
+    pytest.param("ferry-report-prose-only", "schedule: invalid Examined", marks=[pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "ferry-report-prose-only")]),
+    pytest.param("ferry-report-conflicting-examined", "schedule: repeated evidence field", marks=[pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "ferry-report-conflicting-examined")]),
+])
+def test_audit_acceptance_rereads_the_writers_saved_evidence(fixtures, work, monkeypatch, capsys, report, diagnostic):
+    root = project(work, fixtures, {**GUIDE, "ferry-design-applying-its-audit-run": DESIGN,
+                   "ferry-reading-catalog": dd.READING_UNITS_HOME,
+                   "ferry-coverage-triage": TRIAGE,
+                   "ferry-eval-case": "tests/spec-of-record/evals/ferry-time.json"})
+    run = root / ".ai/tmp/audit-specs/ferry.md"
+    run.parent.mkdir(parents=True)
+    assignment = run.with_suffix(".assignment.json")
+    revision = dd.evidence_revision(root, ["documentation"])
+    for key, file in [(report, run), ("ferry-assignment-complete", assignment),
+                      ("ferry-trial-complete", run.with_suffix(".trial.json"))]:
+        file.write_text(fixtures[key].replace("REVISION", revision), encoding="utf-8")
+    before = run.read_bytes(), assignment.read_bytes()
+    entry = Path(dd.__file__).resolve().parents[1] / "audit-specs/scripts/audit-specs.py"
+    writer = runpy.run_path(str(entry))["main"]
+    writer(["audit-specs.py", "--root", str(root), "--sub-scope", "documentation", "--check-report", str(run)])
+    capsys.readouterr()
+    assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 1
+    acceptance_output = capsys.readouterr().out
+    assert (diagnostic or "targeted audit neither run nor bypassed") in acceptance_output
+    assert (run.read_bytes(), assignment.read_bytes()) == before
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
@@ -543,8 +655,14 @@ def targeted_run(root, fixtures, n, base, complete=True):
     """Prepare a targeted run of the specs audit reading the change since `base`, write its report from its fixture,
     holding the evidence its assignment requires, whole or but one judgment, and the triage of the design's
     audit-specs-n entry naming it -> the run's assignment."""
-    import json
     run = root / (".ai/tmp/audit-specs/run-%d.md" % n)
+    manifest = write_targeted_report(root, fixtures, run, base, complete)
+    place_historical_triage(root, fixtures, n)
+    return manifest
+
+
+def write_targeted_report(root, fixtures, run, base, complete=True):
+    import json
     assert dd.prepare_audit_assignment(root, [], run, base=base) == 0
     manifest = json.loads(run.with_suffix(".assignment.json").read_text(encoding="utf-8"))
     judged = sorted(manifest["judgments"].items())[:None if complete else -1]
@@ -556,10 +674,13 @@ def targeted_run(root, fixtures, n, base, complete=True):
     results = json.dumps({"revision": manifest["revision"], "cases": {}})
     run.write_text(fixtures["targeted-run-report"].replace("INVENTORY", inventory).replace("RECORDS", records)
                    .replace("RESULTS", results), encoding="utf-8")
+    return manifest
+
+
+def place_historical_triage(root, fixtures, n):
     triage = root / (".ai/tmp/design-specs/%s/reports/audit-specs/%d.md" % (NAME, n))
     triage.parent.mkdir(parents=True, exist_ok=True)
     triage.write_text(fixtures["targeted-run-triage"].replace("-N", "-%d" % n), encoding="utf-8")
-    return manifest
 
 
 def changed_guide(root, fixtures, key):
@@ -633,3 +754,27 @@ def test_full_audit_alone_does_not_account_for_the_commit(fixtures, work, monkey
     changed_guide(root, fixtures, "ferry-guide-morning-changed")
     assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 1
     assert "targeted audit neither run nor bypassed since the last apply entry: the specs audit" in capsys.readouterr().out
+
+@pytest.mark.action("--check-audits", "--log-entry", "--stamp-settled-report")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
+@pytest.mark.reads(*TARGETED_READS[:4], "ferry-notes", "targeted-run-report")
+def test_targeted_request_credits_the_exact_design_report(fixtures, work, monkeypatch):
+    root = targeted_project(work, fixtures, "ferry-design-applying")
+    changed_guide(root, fixtures, "ferry-guide-morning-changed")
+    path = ".ai/tmp/audit-specs/first.md"
+    request = [DESIGN, "audit-requested", "Audit=specs", "Audit Kind=targeted", "Audit Report=" + path]
+    assert acted(monkeypatch, root, dd.log_entry, request) == 0
+    run = root / path
+    assert dd.audit_owner(root, run) == root / DESIGN
+    manifest = write_targeted_report(root, fixtures, run, dd.last_commit(root))
+    assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-completed")) == 0
+    triage = root / TRIAGE
+    triage.parent.mkdir(parents=True, exist_ok=True)
+    triage.write_text(fixtures["audit-report-finding-nothing"].replace(
+        ".ai/tmp/audit-specs/ferry-guide-2026-01-01.md", path), encoding="utf8")
+    assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
+    assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-triaged")) == 0
+    assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 0
+    assert dd.targeted_base(root, root / DESIGN, dd.read(root / DESIGN), "audit-specs")[0] == manifest["revision"]

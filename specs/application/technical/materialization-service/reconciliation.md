@@ -12,7 +12,7 @@ Match the syndicated product to Brand A's catalog. Both matchers inspect the sam
   - product match
 
 **Runs When:**
-  - the reconciliation service matches a competitor product from an incoming data vintage against Brand A's catalog
+  - the materialization service matches a competitor product from an incoming data vintage against Brand A's catalog
 
 | Step | Action |
 |---|---|
@@ -23,34 +23,37 @@ Match the syndicated product to Brand A's catalog. Both matchers inspect the sam
 | 5 | Set product match to {competitor: competitor product.id, brand: candidate.id, method: method, matcher version: if method = "semantic matching" then candidate.matcher version else null, confidence: candidate.confidence, status: if candidate.confidence < review threshold then "flagged" else "accepted"} |
 | 6 | Persist the result for this product and vintage. End |
 
-The disposition of a comparison awaiting review follows [`§ Open Questions [Name: Flagged Matches]`](#open-questions). A whitespace result retains the competitor product even though it has no Brand A counterpart. Independently grounded prices remain available in either case. Assortment decisions remain outside the product scope. Each match is recorded as a Product and Geography Match ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Product and Geography Match`](/specs/application/technical/data-model.md#product-and-geography-match)).
+The disposition of a comparison awaiting review follows [`specs/application/technical/model-registry.md § Open Questions [Name: Flagged Matches]`](/specs/application/technical/model-registry.md#open-questions). A whitespace result retains the competitor product even though it has no Brand A counterpart. Independently grounded prices remain available in either case. Assortment decisions remain outside the product scope. Each match is recorded as a Product and Geography Match ([`specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Product and Geography Match`](/specs/application/technical/data-model.md#product-and-geography-match)).
 
 [`specs/application/technical/architecture.md § Architecture Overview § Diagrams § From Evidence to Answer`](/specs/application/technical/architecture.md#from-evidence-to-answer) renders this.
 
 ### Geography normalization
 
-Geography normalization solves the equivalent problem for geography. It maps each source's own regional codes onto a shared hierarchy. Geography normalization, not the competitor data's raw reporting granularity alone, sets the materialized grid's geography ceiling ([`specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization`](/specs/application/technical/materialization-service/forecast-materialization.md#forecast-materialization)). The ceiling is the coarser of what the competitor data reports and how finely that reporting can be reliably normalized against Brand A's own geography.
+Geography normalization maps each source's regional codes onto the shared hierarchy. For each competitor brand, [`specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization`](/specs/application/technical/materialization-service/forecast-materialization.md#forecast-materialization) uses the finer markets only where the licensed and ingested competitor observations reliably identify them. The finest eligible level is the coarser of the reported level and the level reliably mapped for that competitor. Brand A's own coverage neither extends nor reduces it.
 
-The ceiling follows the licensed sources and the reliability of their alignment. Finer data can extend it. Below it, the answer identifies a qualified estimate, a parent reference or unavailability as specified in [`specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics`](/specs/application/technical/query-service/layered-output-synthesis.md#drill-down-mechanics).
+A comparison or simulation that depends on a Brand A match requires both products and geographies to align at the selected level. An unresolved match leaves the competitor evidence available under [`specs/application/product/answer-engine/drill-down.md § Drill-down: cross-cutting, available at every stage § What a granularity drill-down shows`](/specs/application/product/answer-engine/drill-down.md#what-a-granularity-drill-down-shows). Below competitor coverage, the answer identifies a qualified estimate, a parent reference or unavailability as specified in [`specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics`](/specs/application/technical/query-service/layered-output-synthesis.md#drill-down-mechanics).
 
 ### Source geography review
 
-During ingestion resolve the source observation at its reported level under [`specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § Entity Alias`](/specs/application/technical/data-model.md#entity-alias). A unique, reliable mapping supports that level. An unknown or ambiguous mapping enters the observation's unit review queue. A request below the source's reported coverage follows the drill-down rule and creates no review item. An independently grounded parent can still support comparisons at the parent level.
+During ingestion resolve the source observation at its reported level under [`specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § Entity Alias`](/specs/application/technical/data-model.md#entity-alias). A unique, reliable mapping supports that level for eligible evidence. A dismissal excludes that observation even when a later mapping resolves the same code for new evidence. An unknown or ambiguous mapping enters the observation's unit review queue. Apply [`specs/application/product/tenant-administration/review-queues.md § Review Queues`](/specs/application/product/tenant-administration/review-queues.md#review-queues) to retries, conflicts and dismissals. A request below the source's reported coverage follows the drill-down rule and creates no review item. An independently grounded parent can still support comparisons at the parent level.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Reliable mapping at reported level?, Other required inputs exist?, Review disposition \
 **Input Values:**
-  - Review disposition: "new", "open", "dismissed"
+  - Review disposition: "new", "open", "resolved", "dismissed"
 
 | Reliable mapping at reported level? | Other required inputs exist? | Review disposition | Comparison at this level | Review action |
 |---|---|---|---|---|
-| true | true | - | Eligible | Use the reliable mapping |
-| true | false | - | Unavailable | Use the reliable mapping |
+| - | - | "dismissed" | Unavailable | Keep the dismissal |
+| - | - | "open" | Unavailable | Keep the existing item open |
 | false | - | "new" | Unavailable | Flag the affected source record once in its unit |
-| false | - | "open" | Unavailable | Keep the existing item |
-| false | - | "dismissed" | Unavailable | Keep the decision for this evidence |
+| false | - | "resolved" | Unavailable | Preserve the resolution without inferring a mapping |
+| true | false | "new", "resolved" | Unavailable | Use the reliable mapping |
+| true | true | "new", "resolved" | Eligible | Use the reliable mapping |
 
-Key a geography review item by unit, source, code, source observation identifier and vintage. Concurrent deliveries or retries of the same evidence reuse that item. A reviewer can confirm a reliable mapping or register a correction under the scoped registration rule. Resolve the item only when the mapping succeeds. A conflicting correction leaves the original mapping and the open item intact. Dismissal keeps this evidence unused at the unresolved level. Future eligible computations use a successful resolution when they next read the evidence. A published result changes only on subsequent publication, and earlier deliveries retain their original geography.
+Key a geography review item by unit, source, code, source observation identifier and vintage. Concurrent deliveries or retries of the same evidence reuse that item. A reviewer can confirm a reliable mapping or register a correction under [`specs/application/product/tenant-administration/reference-data-management.md § Reference Data Management § Geography registration`](/specs/application/product/tenant-administration/reference-data-management.md#geography-registration). A retry preserves the item's current state, including resolution or dismissal. Resolve the item only when the mapping succeeds. A conflicting correction leaves the original mapping and the open item intact. Dismissal keeps this evidence unused at the unresolved level. Future eligible computations use a successful resolution when they next read the evidence. A published result changes only on subsequent publication, and earlier deliveries retain their original geography.
+
+[`specs/application/technical/architecture.md § Architecture Overview § Diagrams § From Evidence to Answer`](/specs/application/technical/architecture.md#from-evidence-to-answer) shows the review path.
 
 ### Currency normalization
 
@@ -90,16 +93,8 @@ A normalized observation retains its source reference and data vintage. A foreca
 
   - **Name:** structured match \
     **Type:** function<context, list<context>> -> context \
-    **Means:** the reconciliation service's candidate and confidence from comparable structured attributes. It is null when no candidate is found
+    **Means:** the materialization service's candidate and confidence from comparable structured attributes. It is null when no candidate is found
 
   - **Name:** semantic match \
     **Type:** function<context, list<context>> -> context \
     **Means:** the registered semantic matcher's candidate, confidence and actual invoked registry version from product names. It is null when no candidate is found
-
-## Open Questions
-
-**Records:**
-  - **Name:** Flagged Matches \
-    **Open Question:** What does a match flagged for review ([`§ Product and Geography Reconciliation [Step: 5]`](#product-and-geography-reconciliation)) do to a price gap or comparison before a reviewer resolves it? What catches a match that is wrong but scored as confident? \
-    **Provisional Answer:** A flagged match is held back from every price gap, relative price index and comparison until a reviewer resolves it. The comparison is shown as unavailable rather than computed on the flagged match. Nothing catches a wrong match scored as confident. \
-    **Impacts:** the flag [`§ Product and Geography Reconciliation [Step: 5]`](#product-and-geography-reconciliation) sets; the price gap and relative price index ([`specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Price gap and relative price index, defined`](/specs/application/technical/query-service/layered-output-synthesis.md#price-gap-and-relative-price-index-defined)); and the review queue a flagged match goes to ([`specs/application/product/tenant-administration/review-queues.md § Review Queues`](/specs/application/product/tenant-administration/review-queues.md#review-queues)).

@@ -4,6 +4,10 @@ Spec of Record is a spec-driven development methodology for building software wi
 
 The methodology specifications state the rules of Spec of Record. PriceHorizon, its first greenfield application, is an AI answer engine for competitive pricing, written and governed with Spec of Record: its product specifications state what a user can rely on, and its technical specifications state how the system makes that true. PriceHorizon and Acme AI, the SaaS company behind it, are fictional. The methodology, and the rigor applied to it, are real. Spec of Record and PriceHorizon are both the work of [Billy Atkins](#author).
 
+The [PriceHorizon portfolio strategy](docs/pricehorizon-portfolio-strategy.md) shows how to trace a pricing question through the specifications, code and tests. It also describes the planned local demonstration and the failures it will exercise.
+
+The [delivery roadmap](docs/pricehorizon-delivery-roadmap.md) connects those demonstrations to the next engineering decisions and the evidence a reviewer can check.
+
 ## At a glance
 
 - Applications drift from their documentation, because nothing links the two explicitly. Most spec-driven methodologies write a single-use specification for each change, so the drift begins with the next change.
@@ -135,7 +139,7 @@ The skills under [`.ai/skills/`](/.ai/skills) carry the methodology out. Each is
 - `design-specs` takes a change to any set of specifications, the methodology's or an application's, through the Design, Refactor, Refine process as a design document, and runs Refactor and Refine cycles over specifications that have already landed.
 - `audit-specs` checks the specifications, the agent instructions, the skills and this README against every rule that governs them. Its script clears what programming logic can decide, and a reading audit judges the rest, from an overview that has fallen behind its files to a rule stated twice.
 - `implement-specs` designs application code from its specifications, takes that design through the same reviews as a change to the specifications, and then writes the code, its tests and the wiring between them.
-- `verify-spec-implementation` checks that code carries out the specifications it cites. Its script checks the annotations and lists the sections no code cites, and an independent agent judges the rest. It reports what it finds and changes nothing.
+- `audit-spec-implementation` checks that code carries out the specifications it cites. Its script checks the annotations and lists the sections no code cites. An independent agent judges the rest and writes the report under `.ai/tmp/audit-spec-implementation/`. If a checkout still has a discovery link for a former skill name, run `setup-spec-of-record` to check access to the [current skill](.ai/skills/audit-spec-implementation/SKILL.md).
 - `search-spec-of-record-scope` answers where something is, from an index of the specifications, the skills and the code: every place citing a section, every cited section with the places citing it, the lines a citation names, every use of a term, the code holding a structure, and the places saying the same thing in other words. It answers over the files as they stand, as a commit held them, or over the working files it is given. Each answer is a list of places to read, with a code for the state of the files it answered for, so a later reader can tell whether those files still stand as they did.
 - `author-mermaid-diagram` writes and revises the diagrams, keeps each in sync with its sources, and renders each before it ships.
 - `setup-spec-of-record` prepares the checkout so an engineer can use the project skills and run the checks that verify a change.
@@ -162,7 +166,7 @@ Follow the local setup instructions to prepare the service images and start the 
 
 ## Where it is going
 
-Spec of Record now governs the code built from its specifications. Its first tools for code are available now: `@app-spec`, an annotation through which code names the sections of the specifications it carries out or checks, and the skills `implement-specs` and `verify-spec-implementation`. The annotation is the link between specifications and code that most spec-driven methodologies lack.
+Spec of Record now governs the code built from its specifications. Its first tools for code are available now: `@app-spec`, an annotation through which code names the sections of the specifications it carries out or checks, and the skills `implement-specs` and `audit-spec-implementation`. The annotation is the link between specifications and code that most spec-driven methodologies lack.
 
 PriceHorizon's Playwright tests will be generated from its Gherkin scenarios. The methodology will also gain structured Design Decisions, and a way to draft an open question's provisional answer and bring it to the engineer.
 

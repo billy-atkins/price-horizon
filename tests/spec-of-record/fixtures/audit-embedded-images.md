@@ -1,3 +1,5 @@
+## Test Fixtures
+
 **Records:**
   - **Fixture:** image-syntax-in-code \
     **Holds:** a Markdown file on a harbor holding a code span of the image syntax and a fenced block holding an image tag and the image syntax, and no image outside them \

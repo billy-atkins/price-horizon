@@ -775,3 +775,78 @@ def test_a_selected_case_skipped_by_pytest_leaves_its_named_result_open(fixtures
     report = ET.parse(dd.test_run_folder(root) / "report.xml").getroot()
     assert dd.junit_problems(report) == []
     assert report.find(f"testsuite[@name='{path}']").get("skipped") == "1"
+
+
+FARES = "docs/fares.md"
+
+
+def units_changed(before, after):
+    """-> the units of the fares guide whose digest the change from before to after moved."""
+    old, new = dd.text_units(FARES, before), dd.text_units(FARES, after)
+    return {unit for unit, (digest, _) in new.items() if old.get(unit, (None,))[0] != digest}
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+@pytest.mark.reads("audit-case-evidence.md", "ferry-fares-guide", "ferry-fares-guide-opening-the-harbour-earlier")
+def test_a_changed_row_of_a_collection_owes_that_row_alone(fixtures):
+    before, after = fixtures["ferry-fares-guide"], fixtures["ferry-fares-guide-opening-the-harbour-earlier"]
+    assert units_changed(before, after) == {FARES + " § Ferry Fares § Ferry Stops [Stop: Harbour]"}
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+@pytest.mark.reads("audit-case-evidence.md", "ferry-fares-guide", "ferry-fares-guide-raising-the-weekday-fare")
+def test_a_changed_row_of_a_logic_construct_owes_the_whole_construct(fixtures):
+    before, after = fixtures["ferry-fares-guide"], fixtures["ferry-fares-guide-raising-the-weekday-fare"]
+    assert units_changed(before, after) == {FARES + " § Ferry Fares § Fare by Day"}
+    assert not any(unit.startswith(FARES + " § Ferry Fares § Fare by Day [") for unit in dd.text_units(FARES, before))
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+@pytest.mark.reads("search-corpus-code.md", "ledger-typescript", "ledger-csharp")
+def test_code_in_each_language_the_search_parses_owes_its_units_of_code(fixtures):
+    assert set(dd.text_units("src/ledger.ts", fixtures["ledger-typescript"])) == {
+        "src/ledger.ts", "src/ledger.ts::Auditable", "src/ledger.ts::Base", "src/ledger.ts::Ledger", "src/ledger.ts::appendEntry"}
+    assert set(dd.text_units("src/Ledger.cs", fixtures["ledger-csharp"])) == {
+        "src/Ledger.cs", "src/Ledger.cs::Base", "src/Ledger.cs::Ledger"}
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.reports
+@pytest.mark.reads("audit-case-evidence.md", "unit-table-giving-an-entry-its-whole-section")
+def test_a_unit_the_canons_table_gives_and_the_script_does_not_carry_out_is_refused(fixtures):
+    # the action reports the table's fault, as it reports any canon table giving no decision it can carry out
+    with pytest.raises(dd.CanonTableError, match="gives a part of a collection of entries the whole section"):
+        dd.unit_table_held(fixtures["unit-table-giving-an-entry-its-whole-section"])
+    assert dd.unit_table_held()
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
+@pytest.mark.parametrize("changed, case, missing_reader", [
+    pytest.param(GUIDE_TESTS, "reader-only", True, marks=[
+        pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "reader-only-assignment", "reader-only-review")]),
+    pytest.param(TEST_FIXTURES + "/guide.md", "fixture-only", True, marks=[
+        pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "fixture-only-assignment", "fixture-only-review")]),
+    pytest.param(TEST_FIXTURES + "/guide.md", "fixture-with-reader", False, marks=[
+        pytest.mark.passes, pytest.mark.reads("audit-case-evidence.md", "fixture-with-reader-assignment", "fixture-with-reader-review")]),
+    pytest.param(TEST_FIXTURES + "/index.md", "index-only", False, marks=[
+        pytest.mark.passes, pytest.mark.reads("audit-case-evidence.md", "index-only-assignment", "index-only-review")]),
+])
+@pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
+@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest",
+                   "guide-set-tests", "index-listing-one-file")
+def test_applied_review_compares_a_fixture_with_its_collected_reader(fixtures, work, changed, case, missing_reader):
+    root = make_test_set(work, fixtures)
+    report = work / "review.md"
+    revision = dd.evidence_revision(root, [changed])
+    report.with_suffix(".assignment.json").write_text(fixtures[case + "-assignment"].replace("REVISION", revision), encoding="utf-8")
+    text = fixtures[case + "-review"].replace("REVISION", revision)
+    link = "tests/spec-of-record/fixtures/guide.md [Fixture: quay-line] -> scripts.guide.test_guide::test_the_quay_is_named"
+    assert dd.assigned_evidence(root, report, text, [changed]) == (
+        ["Skill form: inventory missing " + link] if missing_reader else [])

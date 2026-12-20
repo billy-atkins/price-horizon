@@ -13,17 +13,33 @@ technical-specs:
 
 PriceHorizon deploys as a versioned, self-hosted installation inside each customer's own environment, co-located with the customer's data. Competitor pricing intelligence and a brand's internal pricing and margin data both carry real competitive sensitivity. Keeping that data inside the customer's own infrastructure, rather than in a shared service spanning multiple customers, is the primary protection against the data ever leaving the customer's control. An installation signs people in through the customer's own identity provider, which sits inside that same environment. The installation runs entirely within the customer's security boundary, air-gapped where the customer requires. Where the client lets no kind of model call reach a frontier model provider, the installation needs no connection outside that boundary. Where the client lets some kinds of model call reach a frontier model provider, those calls leave the boundary ([`§ Deployment Topology § Frontier Models`](#frontier-models)).
 
-Acme AI, as the technology and service provider, retains the access needed to support, monitor, and upgrade each installation. Access control and audit logging govern that access, rather than cutting Acme AI off from the data. A client's view of that access is a full capability of its own: [`specs/application/product/tenant-administration/audit-log-visibility.md`](/specs/application/product/tenant-administration/audit-log-visibility.md).
+Named Acme AI staff use the Platform admin role to support, monitor and upgrade an installation ([`specs/application/product/roles.md § Roles`](/specs/application/product/roles.md#roles)). The client can review that access through [`specs/application/product/tenant-administration/audit-log-visibility.md § Audit Log Visibility`](/specs/application/product/tenant-administration/audit-log-visibility.md#audit-log-visibility).
 
-That access is the Platform admin role, per [`specs/application/product/roles.md § Roles`](/specs/application/product/roles.md#roles). It stays inside the customer's environment on either of its paths:
-- Ordinarily, named Acme AI staff sign in through accounts the client provisions and controls in its own identity provider. The current mapping for an asserted claim must grant the Platform admin role, and the installation must permit support.
-- Only where that identity provider cannot be reached, a Platform admin signs in with break-glass credentials held in the installation's own isolated vault.
+The client provisions staff accounts in its own identity provider. For federated sign-in, the installation checks whether the provider authenticated the named operator. The current mapping of asserted claims determines the Platform admin grant. The installation verifies emergency credentials against its isolated vault. Both paths stay inside the customer's environment. Support counts as enabled only when the installation can confirm the client's enabled setting. Each withdrawal advances the permission version, called its generation. The installation must be able to identify the current generation even when it can confirm the setting.
 
-The client's infrastructure team can withdraw support access at any time, including during an identity-provider outage. Active sessions lose privileged access immediately. New sign-ins are denied on both paths. Only the client can restore support, after which staff must sign in again. A client raises support cases through Acme AI's own portal independently of the installation.
+Revoking a provider account blocks a new federated sign-in through that account. It does not by itself end a session. For every privileged action, the installation checks that session against the client's current support permission. A session matches only when the installation can establish the current generation and it equals the one at sign-in.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Support enabled?, Generation known?, New sign-in?, Provider reachable?, Operator authenticated?, Platform admin granted?, Vault credential verified?, Session live?, Session generation matches?
+
+| Support enabled? | Generation known? | New sign-in? | Provider reachable? | Operator authenticated? | Platform admin granted? | Vault credential verified? | Session live? | Session generation matches? | Support access |
+|---|---|---|---|---|---|---|---|---|---|
+| false | - | - | - | - | - | - | - | - | Deny |
+| true | false | - | - | - | - | - | - | - | Deny |
+| true | true | true | true | false | - | - | - | - | Deny |
+| true | true | true | true | true | false | - | - | - | Deny |
+| true | true | true | true | true | true | - | - | - | Admit through the client's provider |
+| true | true | true | false | - | - | false | - | - | Deny |
+| true | true | true | false | - | - | true | - | - | Admit locally |
+| true | true | false | - | - | - | - | false | - | Deny |
+| true | true | false | - | - | - | - | true | false | Deny |
+| true | true | false | - | - | - | - | true | true | Allow within the Platform admin role |
+
+The client's infrastructure team can withdraw support access at any time, including during an identity-provider outage. Active sessions lose privileged access immediately. Only the client can restore support, after which staff must sign in again. A client raises support cases through Acme AI's own portal independently of the installation.
 
 Wherever PriceHorizon holds a credential, the credential lives in an isolated, access-controlled vault. Such credentials include Acme AI's break-glass access, the secret behind a federated identity integration, and a client's data source connection provided through the self-service control plane ([`specs/application/product/tenant-administration/data-source-connections.md § Data Source Connections`](/specs/application/product/tenant-administration/data-source-connections.md#data-source-connections)). No credential is stored in the same database as the installation's configuration or reference data. A vulnerability in ordinary application data can then never expose the credentials that protect it.
 
-Each business unit manages its own brand, competitor set, category, geography, thresholds and aliases for installation-governed terms. The installation governs the shared vocabulary, audit retention and permitted external model destinations. Clients administer their units through [`specs/application/product/tenant-administration/reference-data-management.md`](/specs/application/product/tenant-administration/reference-data-management.md), [`specs/application/product/tenant-administration/business-unit-settings.md`](/specs/application/product/tenant-administration/business-unit-settings.md) and [`specs/application/product/tenant-administration/review-queues.md`](/specs/application/product/tenant-administration/review-queues.md).
+Each business unit manages its tracked brands, competitor set, source geography mappings, thresholds and aliases for installation-governed terms. The installation governs the shared vocabulary, audit retention and permitted external model destinations. Clients administer their units through [`specs/application/product/tenant-administration/reference-data-management.md`](/specs/application/product/tenant-administration/reference-data-management.md), [`specs/application/product/tenant-administration/business-unit-settings.md`](/specs/application/product/tenant-administration/business-unit-settings.md) and [`specs/application/product/tenant-administration/review-queues.md`](/specs/application/product/tenant-administration/review-queues.md).
 
 [`specs/application/product/architecture.md § Diagrams § Using and Administering`](/specs/application/product/architecture.md#using-and-administering) renders this.
 
@@ -38,7 +54,7 @@ Scenario: Competitively sensitive data stays inside the customer's own environme
   And none of it is held in a shared store spanning more than one customer
 
 Scenario: The client withdraws support while federation is available.
-  Given a named Acme AI engineer is monitoring the installation through a federated support session
+  Given a named Acme AI engineer with the Platform admin role is monitoring the installation through a federated support session
   When the client's infrastructure team disables support locally
   Then the live monitoring stream ends and the session cannot read more diagnostics
   And a new sign-in with that engineer's valid federated account is denied
@@ -70,22 +86,86 @@ Scenario: An installation can run entirely inside the customer's security bounda
 
 Scenario: Acme AI's staff sign in through the client's own identity provider.
   Given the client has provisioned an account for a named Acme AI engineer, mapped an asserted claim to Platform admin, and enabled installation support
+  And the installation knows the current permission generation
   When that Platform admin signs in to support North America Snacks' installation
   Then their access comes through the client's own identity provider
-  And the client can end it by revoking that account, without Acme AI's involvement
+  When the client revokes that account while the provider remains reachable
+  Then a new federated sign-in with the revoked account fails
+  But the live session can still read diagnostics while support remains enabled and its generation still matches
+  When the client's infrastructure team withdraws support
+  Then that session loses access immediately
+  And restoring support does not reactivate it
+
+Scenario: A reachable provider rejects a support sign-in.
+  Given the installation confirms support is enabled and knows the current permission generation
+  And an Acme AI Platform admin has a valid break-glass credential
+  When the client's reachable identity provider rejects the sign-in
+  Then the installation denies a support session
+  And the break-glass credential cannot be used to sign in locally
+
+Scenario: A previously enabled setting cannot establish current support permission.
+  Given a named Acme AI engineer has a current Platform admin grant
+  And the installation last recorded support as enabled
+  But the installation cannot confirm the client's current permission
+  When the client's identity provider authenticates the engineer
+  Then the installation denies the engineer a support session
+
+Scenario: An enabled setting with an unknown permission generation blocks federated support.
+  Given a named Acme AI operator has a current Platform admin grant
+  And the installation confirms support is enabled
+  But it cannot establish the current permission generation
+  When the client's identity provider authenticates the operator
+  Then the installation denies a support session
+
+Scenario: An unknown permission generation blocks emergency access during an outage.
+  Given the client's identity provider is unreachable
+  And an Acme AI Platform admin needs access
+  And the installation confirms support is enabled
+  But it cannot establish the current permission generation
+  When the Platform admin presents a valid break-glass credential
+  Then the installation denies a support session
+
+Scenario Outline: An existing session cannot establish continuing access.
+  Given a Platform admin signed in to North America Snacks at support generation 12
+  And the installation confirms support is enabled
+  When the operator requests diagnostics with a <session> session and the current generation is <generation>
+  Then the installation denies the read
+
+  Examples:
+    | session | generation |
+    | expired | 12 |
+    | live | unknown |
+    | live | 13 |
+
+Scenario: A removed role blocks a new support session.
+  Given the installation confirms support is enabled and knows the current permission generation
+  And the client removed the only mapping granting a named Acme AI engineer Platform admin
+  When the client's provider authenticates the engineer for support
+  Then the installation denies the engineer a support session
 
 Scenario: Break-glass credentials are not used while the client's own identity provider can be reached.
   Given the client's own identity provider can be reached
-  When a Platform admin signs in to support North America Snacks' installation
+  And the current mapping grants a named Acme AI engineer Platform admin
+  And the installation confirms support is enabled and knows the current permission generation
+  When that engineer signs in to support North America Snacks' installation
   Then they sign in through the client's own identity provider
   And break-glass credentials are not used
 
 Scenario: Break-glass access stays inside the customer's environment.
   Given the client's own identity provider cannot be reached during an incident
-  When a Platform admin must support North America Snacks' installation
-  Then they sign in with break-glass credentials held in the installation's own vault
+  And the installation confirms support is enabled and knows the current permission generation
+  And an Acme AI Platform admin needs access
+  When the Platform admin presents a valid break-glass credential from the installation's vault
+  Then the installation grants the Platform admin a support session
   And signing them in reaches nothing outside the customer's environment
   And that access is recorded
+
+Scenario: An invalid emergency credential cannot open a support session.
+  Given the client's identity provider is unreachable
+  And the installation confirms support is enabled and knows the current permission generation
+  And an Acme AI Platform admin needs access
+  When the Platform admin presents an invalid break-glass credential
+  Then the installation denies the Platform admin a support session
 
 Scenario: Raising a support case needs no connection from the installation.
   Given a Control plane admin has a direct login to Acme AI's own support portal
@@ -95,34 +175,84 @@ Scenario: Raising a support case needs no connection from the installation.
 
 ### Frontier Models
 
-Every model an installation calls runs inside the customer's own infrastructure by default: Acme AI provides the models, and the installation hosts them. The client can instead choose to let some kinds of model call reach a frontier model provider outside that infrastructure. The client's own infrastructure team makes that choice, in the installation's configuration. Neither Acme AI, nor any role inside PriceHorizon, nor an upgrade makes it. An installation that must stay air-gapped never makes it.
+The installation runs models locally by default. Only the client's infrastructure team can authorize an external call kind, provider and dated model version. An air-gapped installation keeps every call local. No PriceHorizon role, Acme AI operator or upgrade can expand the client's choice.
 
-Each kind that can be chosen sends something different:
-- Reasoning over a question sends the question and the facts and model results it cites, the forecasts and Brand A's own targets among them.
-- Reading the qualitative corpus sends each document being read and the codes to which the installation resolves its entities and geographies.
-- Rendering a forecast explanation sends the rationale it explains. PriceHorizon renders candidate, group and simulated figures inside the installation from the records actually delivered.
+**Reference Key:** Call Kind \
+**Required:** Permitted Input
 
-Searching the qualitative corpus and matching product catalogs always stay inside the installation. Only the kinds the client names leave it. Each carries only what it sends. Each named kind is served by a model version the client pins. Every answer records the version of each language model that served it, whether Acme AI's own or a frontier provider's.
+| Call Kind | Permitted Input |
+|---|---|
+| Reasoning over a question | The question and the facts and model results it cites, including forecasts and Brand A's own targets when cited |
+| Reading the qualitative corpus | The document being read and the codes resolving its entities and geographies |
+| Rendering a forecast explanation | The forecast rationale |
 
-Acme AI's own models compute every forecast and simulated outcome inside the installation. Where the client names reading the qualitative corpus, what a frontier model reads from documents feeds those forecasts as any reading does. A Control plane admin can see which kinds are named. A Control plane admin cannot change them. The audit log records every change to the choice, with the call kinds, providers and dated versions before and after it, as the client's own change, never Acme AI's.
+Withdrawal stops external calls immediately. Before any external attempt, the installation checks whether it has confirmed all client changes through the current choice. A destination matches only when the installation can confirm that the client currently permits that exact call kind, provider and dated model version.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Air-gapped?, All changes confirmed?, Destination matches?
+
+| Air-gapped? | All changes confirmed? | Destination matches? | External call |
+|---|---|---|---|
+| true | - | - | Do not send |
+| false | false | - | Do not send |
+| false | true | false | Do not send |
+| false | true | true | Send only the permitted input for the call kind |
+
+Corpus search and catalog matching stay local. Acme AI's models compute forecasts, confidence and simulated outcomes inside the installation even when a provider extracts signals from documents. PriceHorizon assembles the candidate and group labels, figures and simulated results locally from the records it delivers.
+
+A Control plane admin can see the permitted kinds. [`specs/application/product/tenant-administration/audit-log-visibility.md § Audit Log Visibility`](/specs/application/product/tenant-administration/audit-log-visibility.md#audit-log-visibility) describes the record of each change made by the client's infrastructure team. Each answer identifies the language model versions that served it.
 
 #### Test Scenarios
 
 ```gherkin
-Scenario: By default every model call stays inside the customer's environment.
-  Given North America Snacks' installation configuration names no kind of model call for a frontier model provider
+Scenario Outline: A local forecast makes no outbound model call attempts.
+  Given North America Snacks runs <installation>
+  And the question requires fresh reasoning and narration without a cached result
   When a Query user asks where Competitor Brand's effective price will be in Texas in 6 months
-  Then every model call answering it runs inside the customer's own infrastructure
+  Then the user receives the forecast
+  And every model call for the answer runs inside the customer's infrastructure
+  And the installation makes zero attempts to contact an external model provider
+
+  Examples:
+    | installation |
+    | an installation with the default settings and no external provider configured |
+    | an air-gapped installation |
+
+Scenario: Air-gapped operation overrides a previously confirmed destination.
+  Given North America Snacks authorized reasoning at Atlas for version 2026-06-01
+  And the installation confirmed all changes and retained that configuration
+  And the question requires fresh reasoning without a cached result
+  When the installation runs air-gapped and a Query user asks for Brand B's six-month forecast in Texas
+  Then the installation answers using local models
+  And it makes zero attempts to contact Atlas or any other external model provider
+
+Scenario: Reasoning discloses only the question and its cited inputs.
+  Given North America Snacks permits only reasoning at Atlas for version 2026-06-01 and all changes are confirmed
+  And the question requires fresh reasoning without a cached result
+  When a user asks "How does Brand A's Texas target compare with Brand B's six-month price forecast?"
+  And the comparison cites Brand A's $4.00 target and Brand B's $4.20 forecast
+  Then Atlas version 2026-06-01 receives only that question, the Texas target and the forecast
+
+Scenario: Reading one document discloses only that document and its codes.
+  Given North America Snacks permits only qualitative reading at Atlas for version 2026-06-01 and all changes are confirmed
+  And Brand B has competitor code BRAND-B and Texas has geography code US-TX
+  When the installation reads the May Texas shelf report about Brand B
+  Then Atlas version 2026-06-01 receives only that report and the resolved codes BRAND-B and US-TX
 
 Scenario: Only the kinds of model call the client names reach a frontier model provider.
   Given North America Snacks' installation configuration names only rendering an explanation for a frontier model provider
+  And the question requires fresh narration without a cached result
   When a Query user asks where Competitor Brand's effective price will be in Texas in 6 months
+  And the answer includes grouped candidates and simulated figures
   Then only the rationale being explained reaches the frontier model provider
+  And the installation renders the candidates, groups and simulated figures locally
   And the question itself, and the documents read for it, stay inside the customer's own infrastructure
 
 Scenario: Searching the qualitative corpus never reaches a frontier model provider.
   Given North America Snacks' installation configuration names every kind of model call it can for a frontier model provider
-  When a Query user asks where Competitor Brand's effective price will be in Texas in 6 months
+  And the current publication supports a nine-month forecast for Competitor Brand in Texas with one resolved target period
+  And no matching live forecast has been committed
+  When a Query user asks where Competitor Brand's effective price will be in Texas in 9 months
   Then the search of the qualitative corpus for it runs inside the customer's own infrastructure
 
 Scenario: Matching product catalogs never reaches a frontier model provider.
@@ -132,11 +262,13 @@ Scenario: Matching product catalogs never reaches a frontier model provider.
 
 Scenario: Forecasts are computed inside the installation whatever the client names.
   Given North America Snacks' installation configuration names every kind of model call it can for a frontier model provider
-  When a Query user asks where Competitor Brand's effective price will be in Texas in 6 months
+  And both models support nine months, with no stored forecast for that target period
+  When a Query user asks for a nine-month Texas forecast for Competitor Brand with supported positioning and simulation inputs
   Then the forecast, its confidence, and the simulated outcomes are computed inside the installation
 
 Scenario: An answer shows which frontier model served it.
   Given North America Snacks' installation configuration names rendering an explanation for a frontier model provider, pinned to one model version
+  And the question requires fresh narration without a cached result
   When a Query user asks where Competitor Brand's effective price will be in Texas in 6 months
   Then the record of how the answer was built names that model version
 
@@ -163,9 +295,24 @@ Scenario: Changing just the provider redirects only the permitted call kind.
   Then the next rendering call goes to provider B after the change is recorded with both provider identities
   And reasoning, document search, matching and quantitative computation remain local
 
+Scenario Outline: Only the currently authorized destination receives a reasoning call.
+  Given North America Snacks authorized reasoning at Atlas for version 2026-06-01
+  And the installation has confirmed that choice and is not air-gapped
+  When the installation evaluates a request for reasoning at <provider> for version <version> with <permission>
+  Then the number of outbound calls is <calls>
+
+  Examples:
+    | provider | version | permission | calls |
+    | Atlas | 2026-06-01 | the unchanged confirmed choice | 1 |
+    | Atlas | 2026-06-01 | current permission unavailable | 0 |
+    | Atlas | 2026-06-01 | an unconfirmed change to another call kind | 0 |
+    | Atlas | 2026-06-01 | permission withdrawn | 0 |
+    | Cedar | 2026-06-01 | the unchanged confirmed choice | 0 |
+    | Atlas | 2026-07-01 | the unchanged confirmed choice | 0 |
+
 Scenario: A change to the choice is recorded as the client's own.
   Given the client's own infrastructure team names rendering an explanation for a frontier model provider in North America Snacks' installation configuration
   When the installation next starts
-  Then the audit log records the change, with the call kinds, providers and dated versions before and after it
-  And the change is recorded as the client's own, not Acme AI's
+  Then the audit log shows the routing change under the client infrastructure team
+  And the Control plane admin sees rendering among the permitted kinds
 ```

@@ -1,3 +1,5 @@
+## Test Fixtures
+
 **Records:**
   - **Fixture:** ferry-research-report \
     **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide, read at version 1.0.0: its Reads the guide's section The Ferry, one Search by meaning naming the design's goal and giving that section, one Read Assessment of that section whose Impact is changes, and a Settlement naming no earlier report \
@@ -726,7 +728,7 @@
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** audit-specs-1
+      **Entry:** audit-triaged-1
 
       ## Reading
 
@@ -750,7 +752,7 @@
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** audit-specs-1
+      **Entry:** audit-triaged-1
 
       ## Reading
 
@@ -775,7 +777,7 @@
       # Check's Report
 
       **Design:** ferry-times-in-the-guide \
-      **Entry:** audit-specs-1
+      **Entry:** audit-triaged-1
 
       ## Reading
 
@@ -1132,6 +1134,129 @@
 
       Nothing the research found is left out.
       ```
+
+  - **Fixture:** heron-code-triage \
+    **Holds:** the first triage of the ferry design reading the implementation audit of the heron function and settling on its own \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** audit-triaged-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `.ai/tmp/audit-spec-implementation/run.md`
+
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+      ```
+
+  - **Fixture:** heron-code-report-complete \
+    **Holds:** the code audit of the heron function with both assigned judgments, no assigned cases and no review observations \
+    **Snippet:**
+
+      ````markdown
+      # Code audit
+
+      ## Review Observations
+
+      none
+
+      ## Check Inventory
+
+      ```json
+      {"scope":["code"],"revision":"REVISION","judgments":{"Scope membership":["code/bird.py"],"Terms defined":["code/bird.py"]}}
+      ```
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** workflow scope \
+          **Required Evidence:** ["code/bird.py"] \
+          **Examined:** ["code/bird.py"] \
+          **Result:** satisfied \
+          **Basis:** The bird function lies under the declared code root.
+
+        - **Judgment:** Terms defined \
+          **Required By:** code reading \
+          **Required Evidence:** ["code/bird.py"] \
+          **Examined:** ["code/bird.py"] \
+          **Result:** satisfied \
+          **Basis:** The function defines heron locally.
+
+      ## Case Results
+
+      ```json
+      {"revision":"REVISION","cases":{}}
+      ```
+      ````
+
+  - **Fixture:** heron-code-report-without-examined-source \
+    **Holds:** the heron code audit with an empty Examined list for Scope membership and the assigned source for Terms defined \
+    **Snippet:**
+
+      ````markdown
+      # Code audit
+
+      ## Review Observations
+
+      none
+
+      ## Check Inventory
+
+      ```json
+      {"scope":["code"],"revision":"REVISION","judgments":{"Scope membership":["code/bird.py"],"Terms defined":["code/bird.py"]}}
+      ```
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** workflow scope \
+          **Required Evidence:** ["code/bird.py"] \
+          **Examined:** [] \
+          **Result:** satisfied \
+          **Basis:** The bird function lies under the declared code root.
+
+        - **Judgment:** Terms defined \
+          **Required By:** code reading \
+          **Required Evidence:** ["code/bird.py"] \
+          **Examined:** ["code/bird.py"] \
+          **Result:** satisfied \
+          **Basis:** The function defines heron locally.
+
+      ## Case Results
+
+      ```json
+      {"revision":"REVISION","cases":{}}
+      ```
+      ````
+
+  - **Fixture:** ferry-coverage-triage \
+    **Holds:** the triage naming the ferry audit run \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** audit-triaged-1
+
+      ## Reading
+
+      **Reads:**
+        - `.ai/tmp/audit-specs/ferry.md`
+      ```
+
+
 
   - **Fixture:** ferry-eval-case \
     **Holds:** a documentation eval for the schedule check whose task compares the timetables and whose grader requires the same crossing time \

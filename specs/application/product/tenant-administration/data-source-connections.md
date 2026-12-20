@@ -7,9 +7,9 @@ technical-specs:
 
 ## Data Source Connections
 
-The Control plane admin role ([`specs/application/product/roles.md § Roles`](/specs/application/product/roles.md#roles)) can enable any data source Acme AI has already built a connector for, and provide the credentials for it, as a self-service action. Acme AI does not need to be paged for a routine integration. The one exception is support for a new data source type. That is connector engineering, not day-to-day configuration. Whatever credentials the client provides get the same vault-isolation guarantee stated for Acme AI's own credentials ([`specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md#deployment-topology)).
+The Control plane admin role ([`specs/application/product/roles.md § Roles`](/specs/application/product/roles.md#roles)) can enable any data source Acme AI has already built a connector for, and provide the credentials for it, as a self-service action. Acme AI does not need to be paged for a routine integration. The one exception is support for a new data source type. Support requires connector engineering and an application release before a unit can enable the new type. Whatever credentials the client provides get the same vault-isolation guarantee stated for Acme AI's own credentials ([`specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology`](/specs/application/product/platform-and-compliance-operations/deployment-topology.md#deployment-topology)).
 
-A unit admin can rotate a connector credential. Each successful change takes effect on the next retrieval and has a redacted audit record. If activation fails, the previous credential remains effective. Retrying a committed rotation preserves its result. Neither secret appears in ordinary installation data.
+A Control plane admin can rotate a connector credential. Each successful change takes effect on the next retrieval and has a redacted audit record. If activation fails, the previous credential remains effective. Retrying a committed rotation preserves its result. Neither secret appears in ordinary installation data.
 
 ### Test Scenarios
 
@@ -29,7 +29,7 @@ Scenario: Using and rotating a connector credential leaves ordinary installation
 Scenario: Support for a genuinely new data source type is not self-service.
   Given a Control plane admin wants to connect ShelfSense, an in-store shelf-sensor telemetry source Acme AI has not already built a connector for
   When that need is raised
-  Then support for it happens through connector engineering and an application release, not as a self-service action
+  Then the unit cannot enable ShelfSense until Acme AI builds the connector and releases an application version supporting it
 
 Scenario: A failed audit write leaves the previous credential effective.
   Given a connector uses a working credential and its replacement has been staged

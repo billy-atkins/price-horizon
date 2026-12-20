@@ -5,5 +5,5 @@
 
 | File | Description |
 |---|---|
-| `guarantees.md` | The guarantees this answer engine makes on every answer, what has to be unchanged for one to hold, and the certainty ceiling across every stage |
-| `degraded-answer-behavior.md` | What the answer shows, honestly, when a stage cannot complete |
+| `guarantees.md` | When the system asks for clarification, when figures repeat, how each stage shows its evidence and limits its confidence, and what users see of the original answer and its low-confidence warnings on reopening |
+| `degraded-answer-behavior.md` | What the system saves and shows when recording, calculation, grouping or narration fails, what users see on reopening, and how Control plane admins can tell what happened during grouping |

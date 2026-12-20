@@ -1,10 +1,10 @@
 ## Check Evidence
 
-A record accounts for one required judgment of an audit for the revision and scope named by the report. The inventory supplies the required judgments before results are reconciled. The check evidence is an audit's alone: the builder's self-review makes none of the reading audits' judgments, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](/specs/methodology/design-workflow/design-refactor-refine.md#the-scope-a-check-runs-over) has them.
+An audit evidence record accounts for one required judgment for the revision and scope named by the report. The inventory supplies the required judgments before results are reconciled. The builder's self-review uses the assigned units for semantic checks and leaves the reading audits' judgments to the auditor, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](/specs/methodology/design-workflow/design-refactor-refine.md#the-scope-a-check-runs-over) has them.
 
 Before the reading, its coordinator records the revision, scope and required judgments in the report's Check Inventory. Each judgment identifies its governing method, the places due and each required comparison. The completed records refer to the same identifiers. An assignment across several readers keeps one inventory. A builder coordinating its own check takes each return in as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in. The coordinator reconciles every return against it, including comparisons spanning assignments. A conflicting return or an open judgment requires further reading.
 
-The audit script derives the initial assignment from the selected scope, source relationships and declared cases. Its coordinator adds any comparisons the reading methods require beyond those identified by the script.
+For an applied self-review and each of its passes, the design script's `--prepare-assignment` prepares the assignment from the units [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](/specs/methodology/design-workflow/design-refactor-refine.md#the-scope-a-check-runs-over) gives the reading, with the pairs a comparing reading owes. The report retains the digests for these units as [`§ Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]`](#script-checks) has it. For an audit, the audit script derives the initial assignment from the selected scope, source relationships and declared cases. Its coordinator adds any comparisons the reading methods require beyond those identified by the script.
 
 Before the reading starts, save the audit's assignment beside the report. Replace the report’s final extension with `.assignment.json`. The file holds the same revision, scope and judgments as the planned inventory. Give scope membership its own judgment named `Scope membership`. Keep the assignment with the report so the checker can identify an omitted unit even when all readers omitted it from their returns.
 
@@ -25,6 +25,26 @@ The evidence record lists unit identifiers in Required Evidence and Examined as 
 | Result | no | yes | | "satisfied", "finding", "open" | the disposition of the required judgment |
 | Basis | no | yes | | text | the evidence supporting the judgment, or what still needs examination or decision |
 
+### Audit Hand-Back
+
+The auditor uses the caller's exact repository-relative report path. For a standalone run without a supplied path, choose a fresh Markdown file in the skill's scratch space. Preserve earlier reports and assignments under [`specs/methodology/working-files/main.md § The Working Files`](/specs/methodology/working-files/main.md#the-working-files).
+
+If assignment preparation fails, stop and tell the caller why. Save the report and its evidence at the assigned destination. Run the skill's `--check-report` under [`§ Check Evidence § Script Checks [Name: audit-report-matches-assignment]`](#script-checks). Use the result to decide whether to return the report.
+- **Same revision?** Does the assignment still cover the revision being audited?
+- **Check passed?** Did the saved report pass the check against its assignment, regardless of findings?
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Same revision?, Check passed? \
+**Why:** A report cannot establish coverage of a different revision even when its inventory is complete.
+
+| Same revision? | Check passed? | Action |
+|---|---|---|
+| false | - | end the attempt and notify the caller. Obtain a fresh assignment for a new run |
+| true | false | correct the gaps against the original assignment and repeat the check |
+| true | true | confirm hand-back to the caller |
+
+Tell a standalone user the report path. If work stops before hand-back, report the stop or failure to the caller.
+
 ### Script Checks
 
 **Records:**
@@ -37,6 +57,28 @@ The evidence record lists unit identifiers in Required Evidence and Examined as 
 
     **Carried Out By:**
       - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) `--check-report`
+      - [`.ai/skills/audit-spec-implementation/`](/.ai/skills/audit-spec-implementation) `--check-report`
+
+  - **Name:** applied-evidence-holds-its-units \
+    **Tests:** as an applied self-review's or a pass's report is checked and stamped, the script verifies the assigned units against the saved reading scope. The stamped report keeps for each unit the digest it had as the reading read it, as [`specs/methodology/working-files/main.md § A Check's Report § A Report's Stamp`](/specs/methodology/working-files/main.md#a-reports-stamp) has it, so a change made since the reading read a unit, its own settling's fix or an edit, is the next reading's \
+    **Reads:**
+      - `spec-of-record`
+      - `fixture-files`
+      - `working-files`
+
+    **Carried Out By:**
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`, `--stamp-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`, `--stamp-settled-report`
+
+  - **Name:** applied-assignment-owes-its-units \
+    **Tests:** the independent assignment of an applied self-review, and of each of its passes, owes the judgments and comparisons of the units of its reading's work and of no other unit, the work and its units as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](/specs/methodology/design-workflow/design-refactor-refine.md#the-scope-a-check-runs-over) gives them \
+    **Reads:**
+      - `spec-of-record`
+      - `working-files`
+
+    **Carried Out By:**
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--prepare-assignment`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--prepare-assignment`
 
 ### Check Inventory
 

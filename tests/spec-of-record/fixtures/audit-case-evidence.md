@@ -1,3 +1,5 @@
+## Test Fixtures
+
 **Records:**
   - **Fixture:** ferry-report-complete \
     **Holds:** a report with the assigned schedule comparison and its passing trial \
@@ -748,4 +750,315 @@
       | Audit | Reads | Enforces |
       |---|---|---|
       | Placement | `canon-specs` | Ferry placement rules |
+      ```
+
+  - **Fixture:** ferry-fares-guide \
+    **Holds:** a guide holding a logic construct, a decision table of fares, and a collection of entries, a keyed table of stops, each in a section of its own \
+    **Snippet:**
+
+      ```markdown
+      ## Ferry Fares
+
+      ### Fare by Day
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** Day
+
+      | Day | Fare |
+      |---|---|
+      | "weekday" | 4 |
+      | "weekend" | 6 |
+
+      ### Ferry Stops
+
+      **Reference Key:** Stop \
+      **Required:** Opens
+
+      | Stop | Opens |
+      |---|---|
+      | Harbour | 06:00 |
+      | Point | 07:00 |
+      ```
+
+  - **Fixture:** ferry-fares-guide-opening-the-harbour-earlier \
+    **Holds:** the guide of fares and stops, the Harbour stop opening at half past five \
+    **Snippet:**
+
+      ```markdown
+      ## Ferry Fares
+
+      ### Fare by Day
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** Day
+
+      | Day | Fare |
+      |---|---|
+      | "weekday" | 4 |
+      | "weekend" | 6 |
+
+      ### Ferry Stops
+
+      **Reference Key:** Stop \
+      **Required:** Opens
+
+      | Stop | Opens |
+      |---|---|
+      | Harbour | 05:30 |
+      | Point | 07:00 |
+      ```
+
+  - **Fixture:** ferry-fares-guide-raising-the-weekday-fare \
+    **Holds:** the guide of fares and stops, its weekday fare raised to 5 \
+    **Snippet:**
+
+      ```markdown
+      ## Ferry Fares
+
+      ### Fare by Day
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** Day
+
+      | Day | Fare |
+      |---|---|
+      | "weekday" | 5 |
+      | "weekend" | 6 |
+
+      ### Ferry Stops
+
+      **Reference Key:** Stop \
+      **Required:** Opens
+
+      | Stop | Opens |
+      |---|---|
+      | Harbour | 06:00 |
+      | Point | 07:00 |
+      ```
+
+  - **Fixture:** unit-table-giving-an-entry-its-whole-section \
+    **Holds:** the table of what a change's unit is, as the canon's A Unit gives it but for a changed entry of a collection, given its whole section \
+    **Snippet:**
+
+      ```markdown
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** Where the change lies \
+      **Input Values:**
+        - Where the change lies: "a part of a collection of entries", "a part of a logic construct", "a section's own text outside its parts", "a file's text before its first heading", "a unit of code the search reads", "any other file"
+
+      | Where the change lies | The Unit |
+      |---|---|
+      | "a part of a collection of entries" | the whole section |
+      | "a part of a logic construct" | the whole construct |
+      | "a section's own text outside its parts" | that text |
+      | "a file's text before its first heading" | that text |
+      | "a unit of code the search reads" | that unit of code |
+      | "any other file" | the whole file |
+      ```
+
+  - **Fixture:** ferry-unit-review \
+    **Holds:** the applied self-review recording its examination of the guide, its Check Inventory in the form written before an assignment held each unit's digest, its revision one placeholder for the whole scope's \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** self-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+        - `docs/guide.md`
+
+      ## Check Inventory
+
+      ~~~json
+      {"scope": ["docs/guide.md"], "revision": "REVISION", "judgments": {"Scope membership": ["docs/guide.md"]}}
+      ~~~
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** the files changed in the project \
+          **Required Evidence:** ["docs/guide.md"] \
+          **Examined:** ["docs/guide.md"] \
+          **Result:** satisfied \
+          **Basis:** The changed files are the guide.
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** steers-read-against-the-messages \
+          **Kind:** steers against the user's messages \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+
+          **Result:** The design records no steer, and the user gave none.
+
+        - **Check:** work-handed-on \
+          **Kind:** linked work \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Out of Scope`
+
+          **Result:** The design hands no work on.
+
+        - **Check:** problem-read-against-the-guide \
+          **Kind:** problem re-evaluation \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+
+          **Result:** The section still names the ferry and gives no time.
+
+      ## Settlement
+
+      **Earlier Reports:**
+        - none
+      ```
+
+  - **Fixture:** reader-only-assignment \
+    **Holds:** a self-review assignment for the guide test file, listing the changed file for skill form \
+    **Snippet:**
+
+      ```json
+      {"scope":["tests/spec-of-record/scripts/guide/test_guide.py"],"revision":"REVISION","judgments":{"Scope membership":["tests/spec-of-record/scripts/guide/test_guide.py"],"Skill form":["tests/spec-of-record/scripts/guide/test_guide.py"]}}
+      ```
+
+  - **Fixture:** reader-only-review \
+    **Holds:** the inventory and evidence records for the guide test file, recording examinations of the changed file \
+    **Snippet:**
+
+      ```markdown
+      ## Check Inventory
+
+      ~~~json
+      {"scope":["tests/spec-of-record/scripts/guide/test_guide.py"],"revision":"REVISION","judgments":{"Scope membership":["tests/spec-of-record/scripts/guide/test_guide.py"],"Skill form":["tests/spec-of-record/scripts/guide/test_guide.py"]}}
+      ~~~
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** the applied change \
+          **Required Evidence:** ["tests/spec-of-record/scripts/guide/test_guide.py"] \
+          **Examined:** ["tests/spec-of-record/scripts/guide/test_guide.py"] \
+          **Result:** satisfied \
+          **Basis:** The changed file belongs to the guide test project.
+        - **Judgment:** Skill form \
+          **Required By:** the applied change to the guide test project \
+          **Required Evidence:** ["tests/spec-of-record/scripts/guide/test_guide.py"] \
+          **Examined:** ["tests/spec-of-record/scripts/guide/test_guide.py"] \
+          **Result:** satisfied \
+          **Basis:** The changed file is part of the guide test project.
+      ```
+
+  - **Fixture:** fixture-only-assignment \
+    **Holds:** a self-review assignment for the guide fixture file, listing the changed file for skill form \
+    **Snippet:**
+
+      ```json
+      {"scope":["tests/spec-of-record/fixtures/guide.md"],"revision":"REVISION","judgments":{"Scope membership":["tests/spec-of-record/fixtures/guide.md"],"Skill form":["tests/spec-of-record/fixtures/guide.md"]}}
+      ```
+
+  - **Fixture:** fixture-only-review \
+    **Holds:** the inventory and evidence records for the guide fixture file, recording examinations of the changed file \
+    **Snippet:**
+
+      ```markdown
+      ## Check Inventory
+
+      ~~~json
+      {"scope":["tests/spec-of-record/fixtures/guide.md"],"revision":"REVISION","judgments":{"Scope membership":["tests/spec-of-record/fixtures/guide.md"],"Skill form":["tests/spec-of-record/fixtures/guide.md"]}}
+      ~~~
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** the applied change \
+          **Required Evidence:** ["tests/spec-of-record/fixtures/guide.md"] \
+          **Examined:** ["tests/spec-of-record/fixtures/guide.md"] \
+          **Result:** satisfied \
+          **Basis:** The changed file belongs to the guide test project.
+        - **Judgment:** Skill form \
+          **Required By:** the applied change to the guide test project \
+          **Required Evidence:** ["tests/spec-of-record/fixtures/guide.md"] \
+          **Examined:** ["tests/spec-of-record/fixtures/guide.md"] \
+          **Result:** satisfied \
+          **Basis:** The changed file is part of the guide test project.
+      ```
+
+  - **Fixture:** fixture-with-reader-assignment \
+    **Holds:** a self-review assignment for the guide fixture file, including its collected reader comparison \
+    **Snippet:**
+
+      ```json
+      {"scope":["tests/spec-of-record/fixtures/guide.md"],"revision":"REVISION","judgments":{"Scope membership":["tests/spec-of-record/fixtures/guide.md"],"Skill form":["tests/spec-of-record/fixtures/guide.md","tests/spec-of-record/fixtures/guide.md [Fixture: quay-line] -> scripts.guide.test_guide::test_the_quay_is_named"]}}
+      ```
+
+  - **Fixture:** fixture-with-reader-review \
+    **Holds:** the inventory and evidence records for the guide fixture file, recording the fixture and its reader \
+    **Snippet:**
+
+      ```markdown
+      ## Check Inventory
+
+      ~~~json
+      {"scope":["tests/spec-of-record/fixtures/guide.md"],"revision":"REVISION","judgments":{"Scope membership":["tests/spec-of-record/fixtures/guide.md"],"Skill form":["tests/spec-of-record/fixtures/guide.md","tests/spec-of-record/fixtures/guide.md [Fixture: quay-line] -> scripts.guide.test_guide::test_the_quay_is_named"]}}
+      ~~~
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** the applied change \
+          **Required Evidence:** ["tests/spec-of-record/fixtures/guide.md"] \
+          **Examined:** ["tests/spec-of-record/fixtures/guide.md"] \
+          **Result:** satisfied \
+          **Basis:** The changed file belongs to the guide test project.
+        - **Judgment:** Skill form \
+          **Required By:** the applied change to the guide test project \
+          **Required Evidence:** ["tests/spec-of-record/fixtures/guide.md","tests/spec-of-record/fixtures/guide.md [Fixture: quay-line] -> scripts.guide.test_guide::test_the_quay_is_named"] \
+          **Examined:** ["tests/spec-of-record/fixtures/guide.md","tests/spec-of-record/fixtures/guide.md [Fixture: quay-line] -> scripts.guide.test_guide::test_the_quay_is_named"] \
+          **Result:** satisfied \
+          **Basis:** The guide test reads the quay-line record of the guide fixture.
+      ```
+
+  - **Fixture:** index-only-assignment \
+    **Holds:** a self-review assignment for the guide fixture index, listing the changed file for skill form \
+    **Snippet:**
+
+      ```json
+      {"scope":["tests/spec-of-record/fixtures/index.md"],"revision":"REVISION","judgments":{"Scope membership":["tests/spec-of-record/fixtures/index.md"],"Skill form":["tests/spec-of-record/fixtures/index.md"]}}
+      ```
+
+  - **Fixture:** index-only-review \
+    **Holds:** the inventory and evidence records for the guide fixture index, recording examinations of the changed file \
+    **Snippet:**
+
+      ```markdown
+      ## Check Inventory
+
+      ~~~json
+      {"scope":["tests/spec-of-record/fixtures/index.md"],"revision":"REVISION","judgments":{"Scope membership":["tests/spec-of-record/fixtures/index.md"],"Skill form":["tests/spec-of-record/fixtures/index.md"]}}
+      ~~~
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** the applied change \
+          **Required Evidence:** ["tests/spec-of-record/fixtures/index.md"] \
+          **Examined:** ["tests/spec-of-record/fixtures/index.md"] \
+          **Result:** satisfied \
+          **Basis:** The changed file belongs to the guide test project.
+        - **Judgment:** Skill form \
+          **Required By:** the applied change to the guide test project \
+          **Required Evidence:** ["tests/spec-of-record/fixtures/index.md"] \
+          **Examined:** ["tests/spec-of-record/fixtures/index.md"] \
+          **Result:** satisfied \
+          **Basis:** The changed file is part of the guide test project.
       ```

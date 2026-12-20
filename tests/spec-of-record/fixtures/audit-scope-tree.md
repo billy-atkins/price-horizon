@@ -1,3 +1,5 @@
+## Test Fixtures
+
 **Records:**
   - **Fixture:** bakery-scope-drawn-whole \
     **Holds:** a Markdown file titled The Scope of a Bakery, whose section The Shape of the Scope holds a tree in a fenced block naming `specs/`, `methodology/` under it, and under that `index.md`, `loaves.md` and `scope/` \

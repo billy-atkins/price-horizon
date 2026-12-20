@@ -1,3 +1,5 @@
+## Test Fixtures
+
 **Records:**
   - **Fixture:** research-handed-back-reading-the-lighthouse \
     **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.0, its Reads the guide's sections The Ferry and The Lighthouse and its one Read Assessment of The Ferry \
@@ -1156,7 +1158,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-audited-in-its-sub-scopes \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, a log of seven entries: entered, goals-agreed, a handed-off-judgment, plan-change, plan-approval, apply and an audit-specs entry whose Settled Sub-scopes are documentation and other \
+    **Holds:** the ferry design applying with a requested, completed and triaged specs audit over documentation; other \
     **Snippet:**
 
       ```markdown
@@ -1272,7 +1274,21 @@
           **Timestamp:** 2026-01-01T00:00:05Z \
           **Design Version:** 1.0.1
 
-        - **Entry:** audit-specs-1 \
+        - **Entry:** audit-requested-1 \
+          **Timestamp:** 2026-01-01T00:00:06Z \
+          **Design Version:** 1.0.1 \
+          **Audit:** specs \
+          **Audit Report:** .ai/tmp/audit-specs/ferry.md \
+          **Settled Sub-scopes:** documentation; other
+
+        - **Entry:** audit-completed-1 \
+          **Timestamp:** 2026-01-01T00:00:06Z \
+          **Design Version:** 1.0.1 \
+          **Audit:** specs \
+          **Audit Report:** .ai/tmp/audit-specs/ferry.md \
+          **Request:** audit-requested-1
+
+        - **Entry:** audit-triaged-1 \
           **Timestamp:** 2026-01-01T00:00:06Z \
           **Design Version:** 1.0.1 \
           **Model:** a model \
@@ -1282,7 +1298,9 @@
           **Nits:** 0 \
           **Dropped:** 0 \
           **Led To:** validating \
-          **Settled Sub-scopes:** documentation; other
+          **Audit:** specs \
+          **Audit Report:** .ai/tmp/audit-specs/ferry.md \
+          **Request:** audit-requested-1
 
       ## Out of Scope
 
@@ -1290,7 +1308,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-audited-in-the-attic \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, a log of seven entries: entered, goals-agreed, a handed-off-judgment, plan-change, plan-approval, apply and an audit-specs entry whose Settled Sub-scopes are documentation and the-attic \
+    **Holds:** the ferry design applying with a requested, completed and triaged specs audit over documentation; the-attic \
     **Snippet:**
 
       ```markdown
@@ -1406,7 +1424,21 @@
           **Timestamp:** 2026-01-01T00:00:05Z \
           **Design Version:** 1.0.1
 
-        - **Entry:** audit-specs-1 \
+        - **Entry:** audit-requested-1 \
+          **Timestamp:** 2026-01-01T00:00:06Z \
+          **Design Version:** 1.0.1 \
+          **Audit:** specs \
+          **Audit Report:** .ai/tmp/audit-specs/ferry.md \
+          **Settled Sub-scopes:** documentation; the-attic
+
+        - **Entry:** audit-completed-1 \
+          **Timestamp:** 2026-01-01T00:00:06Z \
+          **Design Version:** 1.0.1 \
+          **Audit:** specs \
+          **Audit Report:** .ai/tmp/audit-specs/ferry.md \
+          **Request:** audit-requested-1
+
+        - **Entry:** audit-triaged-1 \
           **Timestamp:** 2026-01-01T00:00:06Z \
           **Design Version:** 1.0.1 \
           **Model:** a model \
@@ -1416,7 +1448,9 @@
           **Nits:** 0 \
           **Dropped:** 0 \
           **Led To:** validating \
-          **Settled Sub-scopes:** documentation; the-attic
+          **Audit:** specs \
+          **Audit Report:** .ai/tmp/audit-specs/ferry.md \
+          **Request:** audit-requested-1
 
       ## Out of Scope
 

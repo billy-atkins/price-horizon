@@ -6,12 +6,12 @@ import json
 
 import pytest
 
-from design_script_set import DESIGN, NAME, REPORTS, acted, design_documents as dd, held, project
+from design_script_set import (CODE_RUN, DESIGN, NAME, REPORTS, SPECS_RUN, TRIAGE, acted, audit_response, design_documents as dd,
+                               held, project, request_audit)
 
 RESEARCH, SECOND = REPORTS + "/handed-off-judgment/1.md", REPORTS + "/handed-off-judgment/2.md"
-AUDIT, SELF = REPORTS + "/audit-specs/1.md", REPORTS + "/self-review/1.md"
+SELF = REPORTS + "/self-review/1.md"
 JUDGMENT = [DESIGN, "handed-off-judgment", "Model=a model", "Effort=medium"]
-AUDITED = [DESIGN, "audit-specs", "Model=a model", "Effort=medium", "Led To=validating", "Audit Kind=full"]
 FERRY, LIGHTHOUSE = "`docs/guide.md § The Ferry`", "`docs/guide.md § The Lighthouse`"
 HANDED = [
     pytest.param(dd.check_handed_back, "== check-handed-back ", marks=pytest.mark.action("--check-handed-back")),
@@ -232,7 +232,7 @@ def test_header_version_other_than_its_log_gives_is_reported(fixtures, work, mon
     pytest.param(design, code, said, marks=[pytest.mark.passes if code == 0 else pytest.mark.reports, pytest.mark.reads("design-script-researched.md", design)])
     for design, code, said in [
         ("ferry-design-applying-audited-in-its-sub-scopes", 0, "0 problems"),
-        ("ferry-design-applying-audited-in-the-attic", 1, "an audit-specs entry's Settled Sub-scopes names the-attic, not one of core-canon, skills, application-specs, documentation, working-files, other"),
+        ("ferry-design-applying-audited-in-the-attic", 1, "an audit-requested entry's Settled Sub-scopes names the-attic, not one of core-canon, skills, application-specs, documentation, working-files, other"),
     ]
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -243,28 +243,18 @@ def test_audit_entry_in_a_log_naming_sub_scopes_alone(fixtures, work, monkeypatc
     assert heading in out and said in out
 
 
-def audited(work, fixtures, monkeypatch):
-    """-> the root of a project holding the design applying to the guide and its audit's report, stamped."""
-    root = researched(work, fixtures, "ferry-design-applying", **{"audit-report-finding-nothing": AUDIT,
-                                                                 "audit-run-noticing-nothing": ".ai/tmp/audit-specs/ferry-guide-2026-01-01.md"})
-    assert acted(monkeypatch, root, dd.stamp_settled_report, AUDIT) == 0
-    return root
-
-
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
 @pytest.mark.action("--log-entry")
 @pytest.mark.parametrize("settled, said", [
     pytest.param("the-attic", "Settled Sub-scopes names the-attic, not one of", marks=pytest.mark.reports("--log-entry", "sub-scopes-named")),
-    pytest.param("core-canon", "the audit-specs entry's Settled Sub-scopes drop documentation, each one of the design's sub-scopes, which its audit requires", marks=pytest.mark.reports("--log-entry", "settled-sub-scopes-keep-what-changed")),
+    pytest.param("core-canon", "the audit-requested entry's Settled Sub-scopes drop documentation, each one of the design's sub-scopes, which its audit requires", marks=pytest.mark.reports("--log-entry", "settled-sub-scopes-keep-what-changed")),
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
-@pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
-def test_audit_entry_naming_no_sub_scope_or_dropping_a_changed_one_is_refused(fixtures, work, monkeypatch, capsys, settled, said):
-    root = audited(work, fixtures, monkeypatch)
-    unchanged(root, monkeypatch, dd.log_entry, AUDITED + ["Settled Sub-scopes=" + settled])
+def test_audit_request_naming_no_sub_scope_or_dropping_a_changed_one_is_refused(fixtures, work, monkeypatch, capsys, settled, said):
+    root = researched(work, fixtures, "ferry-design-applying")
+    unchanged(root, monkeypatch, dd.log_entry, request_audit(scope=settled))
     out = capsys.readouterr().out
     assert "== log-entry, not logged" in out and said in out
 
@@ -275,26 +265,23 @@ def test_audit_entry_naming_no_sub_scope_or_dropping_a_changed_one_is_refused(fi
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
-@pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
-def test_audit_entry_keeping_each_changed_sub_scope_is_appended(fixtures, work, monkeypatch, capsys):
-    root = audited(work, fixtures, monkeypatch)
-    assert acted(monkeypatch, root, dd.log_entry, AUDITED + ["Settled Sub-scopes=core-canon; documentation"]) == 0
+def test_audit_request_keeping_each_changed_sub_scope_is_appended(fixtures, work, monkeypatch, capsys):
+    root = researched(work, fixtures, "ferry-design-applying")
+    assert acted(monkeypatch, root, dd.log_entry, request_audit(scope="core-canon; documentation")) == 0
     assert "**Settled Sub-scopes:** core-canon; documentation" in capsys.readouterr().out
 
 
 # an audit entry names its kind: a targeted run's settles no sub-scope, and a full run's names those settled for it
-TARGETED_ENTRY = AUDITED[:-1] + ["Audit Kind=targeted"]
+AUDITED = request_audit()[:-1] + ["Audit Kind=full"]
+TARGETED_ENTRY = request_audit()[:-1] + ["Audit Kind=targeted"]
 
 
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
-@pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
 def test_targeted_audit_entry_names_its_kind(fixtures, work, monkeypatch, capsys):
-    root = audited(work, fixtures, monkeypatch)
+    root = researched(work, fixtures, "ferry-design-applying")
     assert acted(monkeypatch, root, dd.log_entry, TARGETED_ENTRY) == 0
     out = capsys.readouterr().out
     assert "**Audit Kind:** targeted" in out and "Settled Sub-scopes" not in out
@@ -308,10 +295,8 @@ def test_targeted_audit_entry_names_its_kind(fixtures, work, monkeypatch, capsys
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
-@pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
 def test_audit_entry_holding_settled_sub_scopes_other_than_where_its_audit_is_full_refused(fixtures, work, monkeypatch, capsys, entry):
-    root = audited(work, fixtures, monkeypatch)
+    root = researched(work, fixtures, "ferry-design-applying")
     unchanged(root, monkeypatch, dd.log_entry, entry)
     out = capsys.readouterr().out
     assert "== log-entry, not logged" in out and "Settled Sub-scopes" in out
@@ -319,33 +304,80 @@ def test_audit_entry_holding_settled_sub_scopes_other_than_where_its_audit_is_fu
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 @pytest.mark.action("--log-entry")
-@pytest.mark.parametrize("recorded, code, said", [
-    pytest.param("ferry-assignment-recording-skills-alone", 1,
-                 "the audit-specs entry's run leaves out core-canon, documentation, each one of the design's sub-scopes",
-                 marks=[pytest.mark.reports("--log-entry", "settled-sub-scopes-keep-what-changed"),
-                        pytest.mark.reads("audit-case-evidence.md", "ferry-assignment-recording-skills-alone")]),
-    pytest.param("ferry-assignment-recording-core-canon-and-documentation", 0,
-                 "**Settled Sub-scopes:** core-canon; documentation",
-                 marks=[pytest.mark.passes,
-                        pytest.mark.reads("audit-case-evidence.md",
-                                          "ferry-assignment-recording-core-canon-and-documentation")]),
+@pytest.mark.parametrize("audit, recorded, code, said", [
+    pytest.param("specs", "ferry-assignment-recording-skills-alone", 1, "audit assignment does not match the requested scope: core-canon, documentation",
+                 marks=[pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "ferry-assignment-recording-skills-alone")]),
+    pytest.param("code", "ferry-assignment-recording-skills-alone", 1, "audit assignment does not match the requested scope: code",
+                 marks=[pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "ferry-assignment-recording-skills-alone")]),
+    pytest.param("specs", "ferry-assignment-recording-core-canon-and-documentation", 0, "**Entry:** audit-completed-1",
+                 marks=[pytest.mark.passes, pytest.mark.reads("audit-case-evidence.md", "ferry-assignment-recording-core-canon-and-documentation")]),
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
 @pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
-def test_audit_entry_whose_run_left_out_an_overviews_sub_scope_is_refused_as_it_is_appended(fixtures, work, monkeypatch, capsys, recorded, code, said):
-    """The incident replayed: the user's edit changes the root overview, so the design's audit requires core-canon, and
-    an entry settling it is refused as it is appended where its run's evidence records skills alone."""
-    root = audited(work, fixtures, monkeypatch)
+def test_hand_back_checks_the_run_against_the_requested_scope(fixtures, work, monkeypatch, capsys, audit, recorded, code, said):
+    root = researched(work, fixtures, "ferry-design-applying")
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "user-edit", "Places=specs/index.md"]) == 0
-    (root / ".ai/tmp/audit-specs/ferry-guide-2026-01-01.assignment.json").write_text(fixtures[recorded], encoding="utf-8")
+    path = CODE_RUN if audit == "code" else SPECS_RUN
+    scope = "core-canon; documentation"
+    assert acted(monkeypatch, root, dd.log_entry, request_audit(audit, path, scope)) == 0
+    project(work, fixtures, {"audit-run-noticing-nothing": path})
+    assignment = (root / path).with_suffix(".assignment.json")
+    assignment.write_text(fixtures[recorded], encoding="utf-8")
     capsys.readouterr()
-    if code:
-        unchanged(root, monkeypatch, dd.log_entry, AUDITED + ["Settled Sub-scopes=core-canon; documentation"])
-    else:
-        assert acted(monkeypatch, root, dd.log_entry, AUDITED + ["Settled Sub-scopes=core-canon; documentation"]) == 0
+    before = held(root)
+    assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-completed")) == code
     assert said in capsys.readouterr().out
+    if code:
+        assert held(root) == before
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-assignment-recording-skills-alone")
+@pytest.mark.parametrize("audit, path", [("code", CODE_RUN), ("specs", SPECS_RUN)])
+def test_rejected_hand_back_leaves_the_request_recoverable(fixtures, work, monkeypatch, audit, path):
+    root = researched(work, fixtures, "ferry-design-applying")
+    scope = "core-canon; documentation"
+    for entry in ([DESIGN, "user-edit", "Places=specs/index.md"], request_audit(audit, path, scope)):
+        if acted(monkeypatch, root, dd.log_entry, entry):
+            pytest.fail("cannot prepare the original request")
+    project(work, fixtures, {"audit-run-noticing-nothing": path})
+    (root / path).with_suffix(".assignment.json").write_text(fixtures["ferry-assignment-recording-skills-alone"], encoding="utf-8")
+    if not acted(monkeypatch, root, dd.log_entry, audit_response("audit-completed")):
+        pytest.fail("the mismatched report was accepted")
+    if acted(monkeypatch, root, dd.log_entry, audit_response("audit-failed")):
+        pytest.fail("could not close the rejected hand-back")
+    assert acted(monkeypatch, root, dd.log_entry, request_audit(audit, path[:-3] + "-retry.md", scope)) == 0
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits", "--log-entry", "--stamp-settled-report")
+@pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
+@pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-assignment-recording-skills-alone",
+                   "ferry-assignment-recording-core-canon-and-documentation")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
+def test_gate_detects_scope_replaced_after_hand_back(fixtures, work, monkeypatch, capsys):
+    root = researched(work, fixtures, "ferry-design-applying")
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "user-edit", "Places=specs/index.md"]) == 0
+    assert acted(monkeypatch, root, dd.log_entry, request_audit("specs", SPECS_RUN, "core-canon; documentation")) == 0
+    project(work, fixtures, {"audit-run-noticing-nothing": SPECS_RUN, "audit-report-finding-nothing": TRIAGE})
+    assignment = (root / SPECS_RUN).with_suffix(".assignment.json")
+    assignment.write_text(fixtures["ferry-assignment-recording-core-canon-and-documentation"], encoding="utf-8")
+    assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-completed")) == 0
+    assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
+    assignment.write_text(fixtures["ferry-assignment-recording-skills-alone"], encoding="utf-8")
+    assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-triaged")) == 0
+    capsys.readouterr()
+    assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 1
+    assert "another scope or revision" in capsys.readouterr().out
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
