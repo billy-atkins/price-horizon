@@ -25,8 +25,8 @@ Something the depot owns and tracks by its asset tag. Every asset is a vehicle o
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Asset Tag | yes | yes | | text | the tag the asset register knows the asset by |
-| Location | no | yes | | text | the bay or yard where the asset stands |
+| Asset Tag | true | true | | text | the tag the asset register knows the asset by |
+| Location | false | true | | text | the bay or yard where the asset stands |
 
 ## Vehicle
 
@@ -38,8 +38,8 @@ A vehicle the depot runs. Its records sit in this spec's Vehicles section.
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Registration | yes | yes | | text | the plate it is registered under |
-| Payload | no | no | unknown | text | the most it may carry, in kilograms |
+| Registration | true | true | | text | the plate it is registered under |
+| Payload | false | false | unknown | text | the most it may carry, in kilograms |
 
 ## Pallet Rack
 

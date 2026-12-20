@@ -231,10 +231,12 @@ def test_first_diagnosis_of_a_design_freed_before_is_appended_with_its_second_re
     pytest.param({"ferry-diagnosis-its-flaw-naming-another-root-cause": DIAGNOSIS},
         "names the Root Cause another-cause, which the diagnosis does not hold", marks=pytest.mark.reads("design-script-log.md",
         "ferry-diagnosis-its-flaw-naming-another-root-cause")),
-    pytest.param({"ferry-diagnosis-its-flaw-perhaps-still-applying": DIAGNOSIS}, "Still Applies is neither yes nor no: perhaps",
+    pytest.param({"ferry-diagnosis-its-flaw-perhaps-still-applying": DIAGNOSIS}, "Still Applies is neither true nor false: perhaps",
         marks=pytest.mark.reads("design-script-log.md", "ferry-diagnosis-its-flaw-perhaps-still-applying")),
     pytest.param({"ferry-diagnosis-its-flaw-no-longer-applying": DIAGNOSIS}, "no longer applies, and holds no Why Not",
         marks=pytest.mark.reads("design-script-log.md", "ferry-diagnosis-its-flaw-no-longer-applying")),
+    pytest.param({"ferry-diagnosis-contradictory-reason": DIAGNOSIS}, "still applies, and must omit Why Not",
+        marks=pytest.mark.reads("design-script-log.md", "ferry-diagnosis-contradictory-reason")),
     pytest.param({"ferry-diagnosis-its-root-cause-holding-no-account": DIAGNOSIS}, "Root Cause one-season-assumed holds no Account",
         marks=pytest.mark.reads("design-script-log.md", "ferry-diagnosis-its-root-cause-holding-no-account")),
 ])
@@ -260,6 +262,7 @@ def test_diagnosis_numbered_other_than_its_count_among_the_diagnoses_is_reported
 @pytest.mark.action("--log-entry")
 @pytest.mark.parametrize("diagnosis, problems", [
     pytest.param("ferry-diagnosis", [], marks=[pytest.mark.passes, pytest.mark.reads("design-script-ferry.md", "ferry-diagnosis")]),
+    pytest.param("ferry-diagnosis-resolved", [], marks=[pytest.mark.passes, pytest.mark.reads("design-script-log.md", "ferry-diagnosis-resolved")]),
     pytest.param("ferry-diagnosis-its-flaw-citing-another-finding",
      ["%s: it leaves out adversarial-review/1.md [Finding: reviewer-1-last-crossing-in-winter], a finding of its flaw set (%s)" % (DIAGNOSIS,
          dd.DIAGNOSIS_RULE)], marks=[pytest.mark.reports, pytest.mark.reads("design-script-log.md", "ferry-diagnosis-its-flaw-citing-another-finding")]),

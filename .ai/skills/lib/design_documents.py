@@ -206,7 +206,7 @@ def steer_type():
     {field: its quoted values} for each field giving them, problems with the declaration)."""
     rows, problems = declared_type(STEER_HOME, "Steering Decisions")
     values = {row[0]: tuple(re.findall(r'"([^"]+)"', row[4])) for row in rows if len(row) > 4 and '"' in row[4]}
-    return tuple(row[0] for row in rows), tuple(row[0] for row in rows if len(row) > 2 and row[2] == "yes"), values, problems
+    return tuple(row[0] for row in rows), tuple(row[0] for row in rows if len(row) > 2 and row[2] == "true"), values, problems
 
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts
@@ -522,17 +522,17 @@ SETTLED_JUDGMENTS = "Settled Judgments"
 
 
 def optional_entry_fields(root=None):
-    """-> the Design Log Entry type's fields it requires of no entry, its Required `no`, each held only where it is
+    """-> the Design Log Entry type's optional fields, each held only where it is
     given, Design Version and Cuts Short among them."""
     rows, _ = declared_type(LOG_HOME, LOG, key="Entry")
-    return tuple(row[0] for row in rows if len(row) > 2 and row[2] == "no")
+    return tuple(row[0] for row in rows if len(row) > 2 and row[2] == "false")
 
 
 def retired_type():
     """The Retired Phrase type as its declaration gives it -> (its fields in order, the fields it requires,
     problems with the declaration)."""
     rows, problems = declared_type(RETIRED_HOME, RETIRED, key="Phrase")
-    return tuple(row[0] for row in rows), tuple(row[0] for row in rows if len(row) > 2 and row[2] == "yes"), problems
+    return tuple(row[0] for row in rows), tuple(row[0] for row in rows if len(row) > 2 and row[2] == "true"), problems
 
 
 # the record types of a design's frame, of its steps, of a step's Objectives and its Drafts, and of a report's Read Assessments, each
@@ -548,7 +548,7 @@ def plan_type(plural):
     declaration)."""
     home, key = PLAN_TYPES[plural]
     rows, problems = declared_type(home, plural, key=key)
-    return tuple(row[0] for row in rows), tuple(row[0] for row in rows if len(row) > 2 and row[2] == "yes"), problems
+    return tuple(row[0] for row in rows), tuple(row[0] for row in rows if len(row) > 2 and row[2] == "true"), problems
 
 
 def impact_members():
@@ -996,7 +996,7 @@ def observation_problems(design, text):
     if declared:
         return [p for _, p in declared]
     fields = tuple(r[0] for r in rows)
-    required = tuple(r[0] for r in rows if len(r) > 2 and r[2] == "yes")
+    required = tuple(r[0] for r in rows if len(r) > 2 and r[2] == "true")
     items = records_read(section(text, OBSERVATIONS))
     if not items:
         return ["Observations holds no record" if items is not None else "Observations has no Records field"]
@@ -2596,6 +2596,45 @@ def unnecessary_draft(draft, before, after):
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
+def prior_decisions(source):
+    """Use the prior checker's defaults for a role first declared during application."""
+    if isinstance(source, CommitTree):
+        import ast
+        path = source / ".ai/skills/lib/constructs.py"
+        if path.is_file():
+            for node in ast.parse(path.read_text(encoding="utf-8")).body:
+                if (isinstance(node, ast.Assign) and len(node.targets) == 1
+                        and isinstance(node.targets[0], ast.Name) and node.targets[0].id == "INSTALLED"):
+                    return ast.literal_eval(node.value)
+    return constructs.INSTALLED
+
+
+def decision_migration(before, files, checked):
+    """Recheck previous targets with only the new answer spellings, never the new targets."""
+    home = constructs.HOME
+    prior = before.get(home, "")
+    roles, errors = constructs.draft_conventions(files.get(home, ""))
+    old, _ = constructs.draft_conventions(prior)
+    if errors or not roles or roles == old:
+        return []
+    from spec_text import sections
+    lines = prior.splitlines()
+    for owner, (start, end) in sections(prior).items():
+        for i in range(start + 1, min(len(lines), end)):
+            if not lines[i].startswith("|"):
+                continue
+            cells = lines[i].split("|")
+            role = constructs.field_role(home, owner, cells[1].strip())
+            if role in roles and len(cells) in (7, 8):
+                positive, negative = roles[role]
+                cells[-4:-2] = [f" {negative} ", f' "{positive}", "{negative}" ']
+                lines[i] = "|".join(cells)
+    baseline = {p: before[p] for p in checked if p in before}
+    baseline[home] = "\n".join(lines)
+    return constructs.run_checks(baseline, definitions=projected_definitions(baseline[home]),
+                                 citations=True, draft=True, decisions=roles)[0]
+
+
 def draft_problems(design, text, root):
     """Check each step in the files its Drafts would leave. File and section Drafts own findings on
     their Snippet lines. Keyed changes also own findings newly caused elsewhere in the resulting
@@ -2639,7 +2678,9 @@ def draft_problems(design, text, root):
             path, owner = draft["path"], draft["lineage"]
             prior_targets.update(draft_targets(path, before.get(path, ""), owner))
             projected_targets.update(draft_targets(path, files[path], owner))
-        compare_targets = bool(keyed or prior_targets != projected_targets)
+        previous, _ = constructs.draft_conventions(before.get(constructs.HOME, ""))
+        proposed, _ = constructs.draft_conventions(files.get(constructs.HOME, ""))
+        compare_targets = bool(keyed or prior_targets != projected_targets or previous != proposed)
         if compare_targets:
             keyed_sections.update((d["path"], d["lineage"]) for d, _ in keyed)
             keyed_sections.update((path, owner) for path, owner, _ in prior_targets | projected_targets)
@@ -2670,8 +2711,13 @@ def draft_problems(design, text, root):
         ordinary = [(d, w) for d, w in spans if not d.get("selector")]
         existing = collections.Counter()
         if compare_targets:
-            old, _, _ = constructs.run_checks({p: before[p] for p in checked if p in before}, definitions=definitions,
-                                               citations=True, draft=True)
+            # Compare the same checks even when this is the first declaration of a role.
+            installed = prior_decisions(source)
+            coverage = {role: installed[role] for role in proposed if role in installed}
+            coverage.update(previous)
+            baseline = definitions or projected_definitions(before.get(constructs.HOME, ""))
+            old, _, _ = constructs.run_checks({p: before[p] for p in checked if p in before}, definitions=baseline,
+                                               citations=True, draft=True, decisions=coverage)
             from spec_text import sections
             old_spans = {}
             new_spans = {}
@@ -2697,6 +2743,13 @@ def draft_problems(design, text, root):
                 return rule, path, message, source_line
             old_lines, new_lines = {}, {}
             existing.update(identity(f, before, old_lines) for f in old)
+            migration = collections.Counter()
+            if constructs.HOME in touched and not application_research_chosen(text)[0]:
+                migration.update(identity(f, before, old_lines)
+                                 for f in decision_migration(before, files, checked)
+                                 if constructs.in_application_specs(f[1]) and f[1] not in touched)
+                migration -= existing
+            deferred = 0
         if any(w[0] == constructs.HOME for _, w in spans):
             definitions = projected_definitions(files[constructs.HOME])
         if spans:
@@ -2713,8 +2766,13 @@ def draft_problems(design, text, root):
                     signature = identity(finding, files, new_lines)
                     if existing[signature]:
                         existing[signature] -= 1
+                    elif migration[signature]:
+                        migration[signature] -= 1
+                        deferred += 1
                     else:
                         problems.append("design plan step %s: %s, line %s: %s: %s" % (name, path, line, rule, message))
+                if deferred:
+                    print(f"{name} leaves {deferred} application findings for migration", file=sys.stderr)
                 found = on_snippet
             found += heading_findings(files, ordinary, source)
             for rule, path, line, msg in sorted(found, key=lambda f: (str(f[1]), f[2] or 0)):
@@ -4247,11 +4305,13 @@ def diagnosis_problems(root, design, text, count, entry_fields):
         m = FLAW_KEY.search(key)
         if m:
             held.add((m.group(1), int(m.group(2)), m.group(3).strip()))
-        applies = f.get("Still Applies", "").strip("`")
-        if applies not in ("yes", "no"):
-            out.append("Flaw %s's Still Applies is neither yes nor no: %s" % (key, applies or "none"))
-        elif applies == "no" and not f.get("Why Not"):
+        applies = f.get("Still Applies", "")
+        if applies not in ("true", "false"):
+            out.append("Flaw %s's Still Applies is neither true nor false: %s" % (key, applies or "none"))
+        elif applies == "false" and not f.get("Why Not"):
             out.append("Flaw %s no longer applies, and holds no Why Not" % key)
+        elif applies == "true" and "Why Not" in f:
+            out.append("Flaw %s still applies, and must omit Why Not" % key)
         if not f.get("Root Cause"):
             out.append("Flaw %s holds no Root Cause" % key)
         elif f.get("Root Cause").strip("`") not in keys:
@@ -8040,7 +8100,7 @@ def search_place(place):
 def run_search(s, ctx):
     """-> (the places a Search written in the form gives, where its question names nothing, None), run through the
     search the skills share exactly as it was asked: its Kind and its Query, a search by terms asking for exact where
-    its Exact is "yes" and by default where it holds "no" or none, over the files its Target asks of, within the paths
+    its Exact is "true" and by default where it holds "false" or none, over the files its Target asks of, within the paths
     it was narrowed to; or (None, None, why, whether the search itself refused what was asked) where it
     cannot be run. A Search naming the operative files or the fixture files as they stand is run over them as every
     reading of the files as they stand is made, at the last commit where ctx["kept"] has such a reading take it; one naming the committed files
@@ -8050,7 +8110,7 @@ def run_search(s, ctx):
     and its own reading stand."""
     kind, query = unquoted(s.get("Kind", "")), unquoted(s.get("Query", ""))
     target, commit, narrowed = search_target(s)
-    exact = kind == "terms" and asked_exact(s)
+    exact = kind == "terms" and asked_exact(s, historical=ctx.get("logged", False))
     asked = (kind, query, exact, target, commit, tuple(narrowed))
     held = ctx.setdefault("runs", {})
     if asked in held:
@@ -8095,12 +8155,14 @@ def run_search(s, ctx):
     return held[asked]
 
 
-EXACT_DEFAULT = "no"   # the default value the canon's Search record gives its Exact, read where a Search holds none
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Search
+EXACT_DEFAULT = "false"   # the default value the canon's Search record gives its Exact, read where a Search holds none
 
 
-def asked_exact(s):
-    """Whether a Search by terms was asked for exact: its Exact "yes", a Search holding none read as its default."""
-    return unquoted(s.get("Exact", EXACT_DEFAULT)) == "yes"
+def asked_exact(s, historical=False):
+    """Whether a Search by terms was asked for exact: its Exact "true", a Search holding none read as its default."""
+    value = s.get("Exact", EXACT_DEFAULT)
+    return value == "true" or (historical and value == "yes")
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Search § Who Asks for Exact
@@ -8142,9 +8204,10 @@ def search_problems(rep, ctx):
             continue
         if not logged_form(s) and unquoted(s.get("Kind", "")) == "terms":
             whose, owed = exact_owed(s, rep)
-            if asked_exact(s) != owed:
+            exact = asked_exact(s, historical=ctx.get("logged", False))
+            if exact != owed:
                 out.append("Search %s is %s search by terms, which the canon has ask %s, and it was asked %s"
-                           % (key, whose, "for exact" if owed else "by default", "for exact" if asked_exact(s) else "by default"))
+                           % (key, whose, "for exact" if owed else "by default", "for exact" if exact else "by default"))
         if logged_form(s):
             if research:
                 continue
@@ -11594,6 +11657,20 @@ def check_work(value):
             new = max(0, len(now_found) - before[key])
             reported += added + others[:max(0, new - len(added))]
         text_of = {p: t for p, t in spec_texts(root).items()}
+        if constructs.HOME in changes and not application_research_chosen(read(design))[0]:
+            prior = spec_texts(CommitTree(root, commit))
+            migration = collections.Counter(f for f in decision_migration(prior, text_of, prior)
+                                            if constructs.in_application_specs(f[1]) and f[1] not in changes)
+            deferred = []
+            for finding in reported:
+                if migration[finding]:
+                    migration[finding] -= 1
+                    deferred.append(finding)
+            if deferred:
+                reported = list((collections.Counter(reported) - collections.Counter(deferred)).elements())
+                print(f"{len(deferred)} application findings for migration")
+                for rule, path, line, message in sorted(deferred):
+                    print(f"  {path}:{line}  {rule}\n    {message}")
         try:
             citing = citing_places(root)
         except Exception as exc:  # the search's own account of what it requires and lacks

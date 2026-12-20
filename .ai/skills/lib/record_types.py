@@ -510,7 +510,7 @@ def declared_types(text_of):
     are read too, each reaching that block alone and none of their declarations' findings reported. -> the
     declarations' own findings: a defining section titled other than with the type's name, bare; a Plural Name two
     types share; a field a type and its base both name; a Reference Key naming a field the type does not give or
-    does not require; and a type holding itself through fields whose Required is yes."""
+    does not require; and a type holding itself through fields whose Required is true."""
     SET_UP_FROM[0] = text_of
     FIELD_KEYS.clear()
     FIELD_KEYS.update(FORM_FIELD_KEYS)
@@ -572,7 +572,7 @@ def declared_types(text_of):
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
 def _self_holding_findings(types):
-    """A type holding itself through fields whose Required is yes,
+    """A type holding itself through fields whose Required is true,
     its own or through other types' in turn, each citing a record type's definition, since no record could end its
     nesting -> findings at each such type's declaration."""
     out = []
@@ -585,7 +585,7 @@ def _self_holding_findings(types):
         return False
     for p, spec in types.items():
         if reaches(p, p, {p}):
-            out.append((RECORD_FORM, *spec["declared"], f"a record type holding itself through fields whose Required is yes: {p}"))
+            out.append((RECORD_FORM, *spec["declared"], f"a record type holding itself through fields whose Required is true: {p}"))
     return out
 
 

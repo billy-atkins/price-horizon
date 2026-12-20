@@ -45,21 +45,30 @@ def test_draft_decision_inherits_unique_identifier(fixtures):
     design_case("draft-duplicate-ferry", "share their identifying values"),
     design_case("draft-missing-identifier", "requires: Identifier"),
     design_case("draft-bare-domain", "Values cell"),
+    design_case("draft-invalid-defaults", "Open needs a bare true or false default"),
+    design_case("draft-invalid-defaults", "Published needs a bare true or false default"),
 ])
 def test_draft_decision_reports_register_error(fixtures, key, message):
     errors = register_findings(fixtures["draft-decision-roles"], fixtures[key])
     assert any(message in f[-1] for f in errors)
 
 
-@pytest.mark.reads("design-script-designs.md", "draft-decision-roles")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "draft-boolean-defaults")
+def test_boolean_defaults_allow_opposite_overrides_and_prose_conditions(fixtures):
+    assert not register_findings("", fixtures["draft-boolean-defaults"])
+
+
+@pytest.mark.reads("design-script-designs.md", "draft-prior-roles")
 @pytest.mark.reads("design-script-designs.md", "draft-current-register")
 @pytest.mark.action("--check-design-form")
 @pytest.mark.passes
-@pytest.mark.parametrize("key", [design_case("draft-inherited-obligations"), design_case("draft-invalid-presence")])
-def test_draft_decision_restores_installed_rules(fixtures, key):
+@pytest.mark.parametrize("key,refused", [design_case("draft-earlier-register", False), design_case("draft-invalid-presence", True)])
+def test_draft_decision_restores_installed_rules(fixtures, key, refused):
     current = fixtures["draft-current-register"]
     assert not register_findings("", current)
-    register_findings(fixtures["draft-decision-roles"], fixtures[key])
+    assert bool(register_findings(fixtures["draft-prior-roles"], fixtures[key])) == refused
     assert not register_findings("", current)
 
 
@@ -136,6 +145,27 @@ def test_draft_decision_examples(fixtures, work, key, count):
     errors = dd.heading_findings(files, [(None, (REGISTER, 0, len(body.splitlines()) - 1, 0))], work)
     assert len(errors) == count
     assert errors[-1][2] == body[:body.rindex("See")].count("\n") + 1
+
+
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "draft-bound-protocol")
+@pytest.mark.parametrize("key", [design_case("protocol-revised-section"), design_case("protocol-revised-row")])
+def test_changed_binding_checks_the_unchanged_definition(fixtures, work, monkeypatch, key):
+    import spec_text
+    home = dd.constructs.HOME
+    before = {home: fixtures["draft-bound-protocol"]}
+    dd.canon_texts()
+    monkeypatch.setattr(spec_text, "spec_texts", lambda source: before)
+    edit = dict(path=home, lineage="Fields", place=home + " § Fields", text=fixtures[key], info="markdown", line=0)
+    if key == "protocol-revised-row":
+        edit.update(operation="replace", selector="Role: State Machine.Protocol",
+                    place=home + " § Fields [Role: State Machine.Protocol]")
+    after, placed = dd.stand_step(before, [edit])
+    step = ({"name": "protocol"}, before, after, [(edit, placed[id(edit)])], {})
+    monkeypatch.setattr(dd, "stood_steps", lambda *args: [step])
+    errors = dd.draft_problems(DESIGN, "", work)
+    assert any("definition conflicts with State Machine.Protocol" in e for e in errors), errors
 
 
 def a_design(work, fixtures, key, at=DESIGN, **more):

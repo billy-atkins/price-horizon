@@ -4057,8 +4057,8 @@
 
                 | Field | Required | Default Value | Values | Holds |
                 |---|---|---|---|---|
-                | Reads | no | none | text | the facts it reads from elsewhere |
-                | Keeper | no | none | text | who keeps the rule |
+                | Reads | false | none | text | the facts it reads from elsewhere |
+                | Keeper | false | none | text | who keeps the rule |
 
                 Its table takes these columns:
 
@@ -4239,8 +4239,8 @@
 
                 | Field | Required | Default Value | Values | Holds |
                 |---|---|---|---|---|
-                | Reads | no | none | text | the facts it reads from elsewhere |
-                | Keeper | no | none | text | who keeps the rule |
+                | Reads | false | none | text | the facts it reads from elsewhere |
+                | Keeper | false | none | text | who keeps the rule |
 
                 Its table takes these columns:
 
@@ -9704,6 +9704,94 @@
       | Record.Unique | true | false |
       ```
 
+  - **Fixture:** draft-earlier-register \
+    **Holds:** a register using the presence pair in the earlier declaration \
+    **Snippet:**
+
+      ```markdown
+      ## Vessel
+
+      Each vessel has a register identifier.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Plural Name:** Vessels \
+      **Reference Key:** Identifier
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Identifier | true | yes | | text | the vessel identifier |
+      ```
+
+  - **Fixture:** draft-boolean-defaults \
+    **Holds:** opposite record and section overrides with a conditional berth \
+    **Snippet:**
+
+      ```markdown
+      ## Ferry
+
+      A crossing open for bookings.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Plural Name:** Ferries \
+      **Reference Key:** Identifier
+
+      **Table Name:** Section Fields
+
+      | Field | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|
+      | Published | false | false | "true", "false" | whether passengers can see the list |
+
+      **Table Name:** Record Fields
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Identifier | true | true | | text | the vessel identifier |
+      | Open | false | false | true | "true", "false" | whether the vessel takes bookings |
+      | Berth | false | after the ferry docks | | text | where to board |
+
+      ## Ferries
+
+      **Published:** true \
+      **Records:**
+        - **Identifier:** crossing \
+          **Open:** false
+      ```
+
+  - **Fixture:** draft-invalid-defaults \
+    **Holds:** obsolete and quoted defaults on section and record fields \
+    **Snippet:**
+
+      ```markdown
+      ## Ferry
+
+      A crossing open for bookings.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Plural Name:** Ferries \
+      **Reference Key:** Identifier
+
+      **Table Name:** Section Fields
+
+      | Field | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|
+      | Published | false | yes | "true", "false" | whether passengers can see the list |
+
+      **Table Name:** Record Fields
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Identifier | true | true | | text | the vessel identifier |
+      | Open | false | false | "true" | "true", "false" | whether the vessel takes bookings |
+      | Berth | false | after the ferry docks | | text | where to board |
+
+      ## Ferries
+
+      **Published:** true \
+      **Records:**
+        - **Identifier:** crossing \
+          **Open:** false
+      ```
+
   - **Fixture:** draft-current-register \
     **Holds:** a register using the installed presence and uniqueness markers \
     **Snippet:**
@@ -9720,7 +9808,7 @@
 
       | Field | Unique | Required | Default Value | Values | Holds |
       |---|---|---|---|---|---|
-      | Identifier | yes | yes | | text | the vessel identifier |
+      | Identifier | true | true | | text | the vessel identifier |
 
       ## Ferry
 
@@ -9732,7 +9820,7 @@
 
       | Field | Unique | Required | Default Value | Values | Holds |
       |---|---|---|---|---|---|
-      | Berth | no | where moored | | text | the mooring |
+      | Berth | false | where moored | | text | the mooring |
 
       ## Ferries
 
@@ -10057,7 +10145,33 @@
 
       | Field | Required | Default Value | Values | Holds |
       |---|---|---|---|---|
-      | Protocol | no | false | "true", "false" | whether the machine is a protocol |
+      | Protocol | false | disabled | "enabled", "disabled" | whether the machine is a protocol |
+      ```
+
+  - **Fixture:** protocol-revised-section \
+    **Holds:** a change of both prose and spellings that leaves the role names unchanged \
+    **Snippet:**
+
+      ```markdown
+      ## Fields
+
+      Protocol uses a separate pair of words.
+
+      **Reference Key:** Role \
+      **Required:** True, False
+
+      | Role | True | False |
+      |---|---|---|
+      | Field.Required | true | false |
+      | State Machine.Protocol | enabled | disabled |
+      ```
+
+  - **Fixture:** protocol-revised-row \
+    **Holds:** the same change to the protocol spellings as a single row \
+    **Snippet:**
+
+      ```markdown
+      | State Machine.Protocol | enabled | disabled |
       ```
 
   - **Fixture:** draft-bound-protocol \

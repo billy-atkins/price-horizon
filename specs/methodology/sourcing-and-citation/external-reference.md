@@ -19,13 +19,13 @@ External Reference is a record type ([`specs/methodology/modeling-constructs.md 
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Name | yes | yes | | text | the standard's short name, as its readers know it |
-| Title | no | yes | | text | its full title, and who publishes or stewards it |
-| Version | no | yes | | text | the version relied on. For a standard publishing none, the revision relied on, named by its date |
-| URL | no | yes | | text | a link to the text of that version or revision, never to whatever is current. It is written as literal text |
-| Access | no | yes | | "free", "paid" | whether the text at its URL is free to read. `free`: anyone reads it at no charge. `paid`: the text is sold, and its URL is the publisher's page for the version. Where the publisher sells the version no longer, its URL is a library's record of it |
-| Relation | no | yes | | "adopts", "maps onto" | how the canon relies on the standard as a whole. `adopts`: the canon's forms are the standard's own, its departures aside, as UML's are. `maps onto`: the canon's forms are its own, each standing for one of the standard's, as a key's path stands for JSONPath's dot notation |
-| Covers | no | yes | | text | the part of the standard the canon relies on |
+| Name | true | true | | text | the standard's short name, as its readers know it |
+| Title | false | true | | text | its full title, and who publishes or stewards it |
+| Version | false | true | | text | the version relied on. For a standard publishing none, the revision relied on, named by its date |
+| URL | false | true | | text | a link to the text of that version or revision, never to whatever is current. It is written as literal text |
+| Access | false | true | | "free", "paid" | whether the text at its URL is free to read. `free`: anyone reads it at no charge. `paid`: the text is sold, and its URL is the publisher's page for the version. Where the publisher sells the version no longer, its URL is a library's record of it |
+| Relation | false | true | | "adopts", "maps onto" | how the canon relies on the standard as a whole. `adopts`: the canon's forms are the standard's own, its departures aside, as UML's are. `maps onto`: the canon's forms are its own, each standing for one of the standard's, as a key's path stands for JSONPath's dot notation |
+| Covers | false | true | | text | the part of the standard the canon relies on |
 
 ### What Is Not Registered
 

@@ -56,7 +56,7 @@ def test_a_definitions_fields_and_its_modifier_in_step_with_the_copy_pass(fixtur
 @pytest.mark.parametrize("key, line, message", [
     pytest.param(key, line, message, marks=pytest.mark.reads("audit-constructs-definitions.md", key))
     for key, line, message in [
-        ("garden-forms-implements-required", 11, "the fields table's row ('Implements', 'yes', '', 'text') differs from the script's copy ('Implements', 'no', 'none', 'text')"),
+        ("garden-forms-implements-required", 11, "the fields table's row ('Implements', 'true', '', 'text') differs from the script's copy ('Implements', 'false', 'none', 'text')"),
         ("garden-forms-construct-without-a-modifier", 15, "the definition of § Constructs § Construct reads (None, (), ()), the script's copy ('Abstract', (), ())"),
     ]
 ])
@@ -101,7 +101,7 @@ def test_declared_constructs_members_in_step_with_the_copy_pass(fixtures):
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-declared-construct-extends-required")
 def test_declared_constructs_members_out_of_step_with_the_copy_are_reported(fixtures):
     assert held_to_home(fixtures, "garden-forms-declared-construct-extends-required", DECLARED) == [
-        (14, "the fields table's row ('Extends', 'yes', '', 'text') differs from the script's copy ('Extends', 'no', 'none', 'text')")]
+        (14, "the fields table's row ('Extends', 'true', '', 'text') differs from the script's copy ('Extends', 'false', 'none', 'text')")]
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Interfaces and Members
@@ -136,7 +136,7 @@ def test_ordered_constructs_members_in_step_with_the_copy_pass(fixtures):
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-ordered-construct-order-optional")
 def test_ordered_constructs_members_out_of_step_with_the_copy_are_reported(fixtures):
     assert held_to_home(fixtures, "garden-forms-ordered-construct-order-optional", ORDERED) == [
-        (13, "the fields table's row ('Order', 'no', 'any', 'text') differs from the script's copy "
+        (13, "the fields table's row ('Order', 'false', 'any', 'text') differs from the script's copy "
              "('Order', 'where the construct leaves open the order it takes its inputs or gives its results in', '', 'text')")]
 
 
@@ -154,7 +154,7 @@ def test_configured_constructs_members_in_step_with_the_copy_pass(fixtures):
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-configured-construct-held-in-required")
 def test_configured_constructs_members_out_of_step_with_the_copy_are_reported(fixtures):
     assert held_to_home(fixtures, "garden-forms-configured-construct-held-in-required", CONFIGURED) == [
-        (13, "the fields table's row ('Held In', 'yes', '', 'text') differs from the script's copy ('Held In', 'no', 'none', 'text')")]
+        (13, "the fields table's row ('Held In', 'true', '', 'text') differs from the script's copy ('Held In', 'false', 'none', 'text')")]
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
@@ -171,8 +171,8 @@ def test_a_decision_tables_fields_in_step_with_the_copy_pass(fixtures):
 @pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-decision-table-hit-policy-first")
 def test_a_decision_tables_fields_out_of_step_with_the_copy_are_reported(fixtures):
     assert held_to_home(fixtures, "garden-forms-decision-table-hit-policy-first", DECISION) == [
-        (11, "the fields table's row ('Hit Policy', 'no', 'First', '`§ Constructs § Decision Table`') differs from the script's copy "
-             "('Hit Policy', 'no', 'Unique', '`§ Constructs § Decision Table`')")]
+        (11, "the fields table's row ('Hit Policy', 'false', 'First', '`§ Constructs § Decision Table`') differs from the script's copy "
+             "('Hit Policy', 'false', 'Unique', '`§ Constructs § Decision Table`')")]
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct

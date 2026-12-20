@@ -12,7 +12,24 @@ A field is written the same way wherever it appears, in a spec, a skill, a worki
 
 **Key.** A field's key is one that the form defining the field declares. A reader or a script then looks a field up by a name it already knows. An unknown key is an error, not a new field. A field appears only where the form declaring its key places it. A key means what its form defines. Two forms may declare the same key, as a design document and a follow-up each declare a Status, or a fact and a steering decision each declare a Type. Each such field is read by the form whose field it is. A field's key is a field label, as `Sign-off` or `Default Value` is. So it stays plain and matches exactly wherever it is written.
 
-**Required, or its default value.** Each form declaring a field says whether the field is required: yes, no, or the condition under which it is. A form that declares other parts in the same table as its fields, such as sections, says the same of each of those parts. A field or part required under a condition is present where the condition holds. It is absent where the condition does not hold. One that is not required has a default value, which a reader and a script take in its place when it is absent, as a typed language reads a value or its default. A default value of `none` leaves the absence as it is. A field that is not required is written only where its value differs from its default value. Each thing then has one way to be said. A form declaring its fields in a table gives a Required column and a Default Value column. The default value is empty where the field is required, under a condition too. A form declaring a field in prose says so in its prose. A missing required field or part is an error, as an unknown key is.
+**Boolean values.** Write a simple boolean answer, default or override as `true` or `false`, in lowercase without quotes, as in [`specs/methodology/expressions.md § Expressions § FEEL § Its Values`](/specs/methodology/expressions.md#its-values). A [`§ Constructs § Construct § Values`](#values) list gives the two spellings as `"true", "false"`. Its quotation marks delimit list members. They are absent from the answer itself. A string naming a choice keeps its spelling.
+
+The Role table identifies the decisions a draft can change under [`specs/methodology/working-files/main.md § A Design Document § The Record's Checks [Check: Drafts]`](/specs/methodology/working-files/main.md#the-records-checks).
+
+**Reference Key:** Role \
+**Required:** True, False
+
+| Role | True | False |
+|---|---|---|
+| Field.Required | true | false |
+| Record.Unique | true | false |
+| State.Initial | true | false |
+| State.Terminal | true | false |
+| State Machine.Protocol | true | false |
+| Fact.May Be Absent | true | false |
+| Task.Tolerated | true | false |
+
+**Required, or its default value.** A form gives `true` for a required field and `false` for an optional one. For a field whose presence depends on a condition, the form states when the field is required. A single word or quoted literal cannot state that condition. A form that declares other parts in the same table as its fields, such as sections, says the same of each of those parts. A field or part required under a condition is present where the condition holds. It is absent where the condition does not hold. One that is not required has a default value, which a reader and a script take in its place when it is absent, as a typed language reads a value or its default. A default value of `none` leaves the absence as it is. A field that is not required is written only where its value differs from its default value. Each thing then has one way to be said. A form declaring its fields in a table gives a Required column and a Default Value column. The default value is empty where the field is required, under a condition too. A form declaring a field in prose says so in its prose. A missing required field or part is an error, as an unknown key is.
 
 **A block of fields.** A block of fields ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) is written as a paragraph, GFM's ([`specs/methodology/spec-style/markdown.md § Markdown [GFM Elements.GFM: paragraph]`](/specs/methodology/spec-style/markdown.md#markdown)). Each field stands on a line of its own directly beneath the one before, opening with its key. Each line of the block that a line opening a field's key directly follows ends with one space and a backslash, GFM's hard line break ([`specs/methodology/spec-style/markdown.md § Markdown [GFM Elements.GFM: hard line break]`](/specs/methodology/spec-style/markdown.md#markdown)). A viewer following GFM then renders each field on a line of its own, as the raw text shows it. No other line of a block of fields ends with a backslash. So a paragraph's last line, a key with its list or its fenced blocks beneath it, and a line whose value runs on to the next line each end without one. A list a field of the block holds, the fenced blocks a field's value is, or a table a Table Name of the block opens, ends the paragraph. The block's next field opens its next paragraph. A construct's block of fields is as [`§ Defining Constructs § Declaring a Construct`](#declaring-a-construct) has it. Each field in it is read by the form declaring its key.
 
@@ -54,7 +71,7 @@ This section states how every construct's definition and its instances work, bef
 
 A definition is written in the constructs themselves, as a self-hosted compiler's language states its own rules. So a definition may use an instance of any construct, including one defined after it. It never uses one resting on what it defines. A definition whose need the construct it defines would meet takes a more basic construct, as a self-hosted compiler writes its own core in a more basic syntax. A table defining the language the constructs' cells are written in, FEEL's values, operators and functions ([`specs/methodology/expressions.md § Expressions § FEEL`](/specs/methodology/expressions.md#feel)), is a Basic Table, never a construct whose cells that language writes.
 
-The most basic form is the plain table: a table as GitHub Flavored Markdown writes one ([`specs/methodology/spec-style/markdown.md § Markdown`](/specs/methodology/spec-style/markdown.md#markdown)), rows of cells under a header, which every reader and agent already knows. A Basic Table is a plain table plus what the canon adds: a Table Name ([`§ Constructs § Tabular Construct`](#tabular-construct)), a Reference Key, Required columns and their checks ([`§ Constructs § Basic Table`](#basic-table)). A definition before that section, and that section itself, write plain tables that declare none of the additions. A table of fields among them takes the columns and the key that [`§ Constructs § Construct`](#construct) gives it. A table declaring an addition comes after that section. The audit checks each instance against its definition, as [`specs/methodology/scope/rules-and-skills.md § Rules and Skills`](/specs/methodology/scope/rules-and-skills.md#rules-and-skills) has a rule's checks made.
+The most basic form is the plain table: a table as GitHub Flavored Markdown writes one ([`specs/methodology/spec-style/markdown.md § Markdown`](/specs/methodology/spec-style/markdown.md#markdown)), rows of cells under a header, which every reader and agent already knows. A Basic Table is a plain table plus what the canon adds: a Table Name ([`§ Constructs § Tabular Construct`](#tabular-construct)), a Reference Key, Required columns and their checks ([`§ Constructs § Basic Table`](#basic-table)). A definition before that section, and that section itself, write plain tables that declare none of the additions. A table of fields among them takes the columns and the key that [`§ Constructs § Construct`](#construct) gives it. The Role table in [`§ Fields`](#fields) declares the spelling of boolean answers for drafts. It follows the rules of [`§ Constructs § Basic Table`](#basic-table). Tables in construct definitions that declare an addition come after that section. The audit checks each instance against its definition, as [`specs/methodology/scope/rules-and-skills.md § Rules and Skills`](/specs/methodology/scope/rules-and-skills.md#rules-and-skills) has a rule's checks made.
 
 **A shape two definitions share.** A shape alone relates no definitions. Where definitions share what they are, a base they extend or an interface they implement states it once ([`§ Defining Constructs § Inheritance`](#inheritance), [`§ Defining Constructs § Interfaces and Members`](#interfaces-and-members)). Where they only represent a similar need the same way, each defines what its own need takes. It cites neither the other definition nor the first to use the shape.
 
@@ -62,10 +79,10 @@ The most basic form is the plain table: a table as GitHub Flavored Markdown writ
 
 | A Stated Outcome Depends On The Thing | The Files Alone Could Check What It Says | The Thing Is | Why |
 |---|---|---|---|
-| yes | yes | a column, a field or a form of the construct, with a check. An exclusive choice's Guard column is one: whether a move is taken decides where the entity goes | |
-| yes | no, only a judgment can | prose. A reading audit asks it, as it asks what a state's work is | |
-| yes | arguable | the form, favored over prose | A rule without a check is a suggestion ([`specs/methodology/scope/rules-and-skills.md § Rules and Skills`](/specs/methodology/scope/rules-and-skills.md#rules-and-skills)) |
-| no | yes, no or arguable | prose, as an Algorithm's work in words is, which decides nothing | |
+| true | yes | a column, a field or a form of the construct, with a check. An exclusive choice's Guard column is one: whether a move is taken decides where the entity goes | |
+| true | no, only a judgment can | prose. A reading audit asks it, as it asks what a state's work is | |
+| true | arguable | the form, favored over prose | A rule without a check is a suggestion ([`specs/methodology/scope/rules-and-skills.md § Rules and Skills`](/specs/methodology/scope/rules-and-skills.md#rules-and-skills)) |
+| false | yes, no or arguable | prose, as an Algorithm's work in words is, which decides nothing | |
 
 Where a stated outcome depends on a thing and the files alone could check it, an instance writes it nowhere its tables already give it, as the order of an Algorithm's steps is given by their numbers. How often a thing appears is no part of this test. A case written once in prose is one nothing checks. So the form is favored for it as for a case written many times. A form that costs a new construct or a notation extends the set, as [`§ Purpose`](#purpose) has the set extended.
 
@@ -73,9 +90,9 @@ Where a stated outcome depends on a thing and the files alone could check it, an
 
 | Field | Required | Default Value | Values | Holds |
 |---|---|---|---|---|
-| Modifier | no | none | "Abstract", "Interface" | what kind of definition it is, as [`§ Defining Constructs § Modifiers`](#modifiers) has each. It is none for a concrete definition, which its instances declare |
+| Modifier | false | none | "Abstract", "Interface" | what kind of definition it is, as [`§ Defining Constructs § Modifiers`](#modifiers) has each. It is none for a concrete definition, which its instances declare |
 | Extends | where it is neither [`§ Constructs § Construct`](#construct) nor an interface, or is an interface extending interfaces | | text | the citation of the one definition it extends, its base. For an interface, it is a list of the interfaces it extends |
-| Implements | no | none | text | a list, a citation of each interface it implements |
+| Implements | false | none | text | a list, a citation of each interface it implements |
 
 A Modifier, an Implements or a member Specified By Definition, the Locator among them, is reported where it stands outside a definition's section. The Modifier a record type's declaration gives ([`§ Constructs § Record Form`](#record-form)) is the exception.
 
@@ -154,15 +171,15 @@ A fact's name is words separated by single spaces. Each word opens with a letter
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Name | yes | yes | | text | the fact's name |
-| Type | no | yes | | text | its type, as FEEL names it ([`specs/methodology/expressions.md § Expressions § FEEL § Lists, Contexts and Functions`](/specs/methodology/expressions.md#lists-contexts-and-functions)), `list<…>` and `context<…>` among them, and a function's, `function<{parameters}> -> {type}` |
-| Values | no | no | none | text | the values it may take, as FEEL's unary tests, DMN's allowed values ([`specs/methodology/expressions.md § Expressions § FEEL § Unary Tests`](/specs/methodology/expressions.md#unary-tests)), where its type alone does not bound them. For a fact whose Type is `string`, it may instead be the citation of the section holding a closed set, its record section or its Basic Table. The fact's values are then the identifying values of that set's members. That record section or Basic Table is keyed by one field or one column ([`§ Constructs § Record Form`](#record-form), [`§ Constructs § Basic Table`](#basic-table)) |
-| Unit | no | no | none | text | the unit a number is counted in |
-| Decimal Places | no | no | none | text | the decimal places a number is held to, a value written to it rounded as [`specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time`](/specs/methodology/expressions.md#arithmetic-and-time) has it. On a function, they are the decimal places of the value it gives. The decimal places are a whole number or the name of a fact its file declares, as a currency's minor units ([`specs/methodology/external-references.md § External References [Name: ISO 4217]`](/specs/methodology/external-references.md#external-references)) |
-| Derivation | no | no | none | text | where its Type is a function's, the FEEL function giving its value, `function({parameters}) {expression}`, where the specs define it. It is none where a system computes the value outside the specs. Its Means then says what does ([`§ Constructs § Algorithm`](#algorithm)) |
-| Initial Value | no | no | none | text | its value as its entity is created. The value is a FEEL expression of the fact's Type. It is judged with its file's facts in scope |
-| May Be Absent | no | no | No | "Yes", "No" | whether it may have no value |
-| Means | no | yes | | text | what the fact is |
+| Name | true | true | | text | the fact's name |
+| Type | false | true | | text | its type, as FEEL names it ([`specs/methodology/expressions.md § Expressions § FEEL § Lists, Contexts and Functions`](/specs/methodology/expressions.md#lists-contexts-and-functions)), `list<…>` and `context<…>` among them, and a function's, `function<{parameters}> -> {type}` |
+| Values | false | false | none | text | the values it may take, as FEEL's unary tests, DMN's allowed values ([`specs/methodology/expressions.md § Expressions § FEEL § Unary Tests`](/specs/methodology/expressions.md#unary-tests)), where its type alone does not bound them. For a fact whose Type is `string`, it may instead be the citation of the section holding a closed set, its record section or its Basic Table. The fact's values are then the identifying values of that set's members. That record section or Basic Table is keyed by one field or one column ([`§ Constructs § Record Form`](#record-form), [`§ Constructs § Basic Table`](#basic-table)) |
+| Unit | false | false | none | text | the unit a number is counted in |
+| Decimal Places | false | false | none | text | the decimal places a number is held to, a value written to it rounded as [`specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time`](/specs/methodology/expressions.md#arithmetic-and-time) has it. On a function, they are the decimal places of the value it gives. The decimal places are a whole number or the name of a fact its file declares, as a currency's minor units ([`specs/methodology/external-references.md § External References [Name: ISO 4217]`](/specs/methodology/external-references.md#external-references)) |
+| Derivation | false | false | none | text | where its Type is a function's, the FEEL function giving its value, `function({parameters}) {expression}`, where the specs define it. It is none where a system computes the value outside the specs. Its Means then says what does ([`§ Constructs § Algorithm`](#algorithm)) |
+| Initial Value | false | false | none | text | its value as its entity is created. The value is a FEEL expression of the fact's Type. It is judged with its file's facts in scope |
+| May Be Absent | false | false | false | "true", "false" | whether it may have no value |
+| Means | false | true | | text | what the fact is |
 
 **Worked examples.** Facts sections written whole, as a file would hold them, are in [`specs/methodology/examples/construct/fact/`](/specs/methodology/examples/construct/fact). See example [`specs/methodology/examples/construct/fact/basket-facts.md § Basket Facts § Example of declaring basket values`](/specs/methodology/examples/construct/fact/basket-facts.md#example-of-declaring-basket-values).
 
@@ -197,7 +214,7 @@ The root that every other definition but an interface extends. It holds what eve
 | Column | Holds |
 |---|---|
 | `Field` | the field's key |
-| `Required` | whether it must be given, yes, no, or the condition under which it must, by an instance, by a definition for its own fields, or, in an interface's table of members, by whoever its Specified By names |
+| `Required` | whether it must be given, `true`, `false`, or the condition under which it must, by an instance, by a definition for its own fields, or, in an interface's table of members, by whoever its Specified By names |
 | `Default Value` | its default value, empty where it is required, as [`§ Fields`](#fields) has it |
 | `Values` | the values it may hold, as [`§ Constructs § Construct § Values`](#values) has them |
 | `Holds` | what is stated in it |
@@ -208,7 +225,7 @@ A table of fields is keyed by its `Field` column. Every cell holds a value but a
 
 | Field | Required | Default Value | Values | Holds |
 |---|---|---|---|---|
-| Why | no | none | text | why the construct holds as a whole, where its what does not show it, as [`specs/methodology/spec-style/rules-what-and-why.md § A Rule's What and Why`](/specs/methodology/spec-style/rules-what-and-why.md#a-rules-what-and-why) has a why written |
+| Why | false | none | text | why the construct holds as a whole, where its what does not show it, as [`specs/methodology/spec-style/rules-what-and-why.md § A Rule's What and Why`](/specs/methodology/spec-style/rules-what-and-why.md#a-rules-what-and-why) has a why written |
 
 A record type's declaration holds it as any construct does. A record does not inherit it. A record's own why would say only why that record exists, which is not the why a rule owes. A record holds only the fields its type declares. Its type may declare a field of its own named `Why`, as a design plan step's type does, and the record then holds that field for the purpose its type gives it. The why of one row of a construct's table is that row's, in the column [`§ Constructs § Tabular Construct`](#tabular-construct) gives, never this field.
 
@@ -236,8 +253,8 @@ What a construct that names itself shares. Every construct names itself but the 
 
 | Field | Specified By | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Construct | Instance | yes | | text | the citation of its construct's definition ([`§ Defining Constructs § References and Names`](#references-and-names)), a concrete definition implementing this one |
-| Extends | Instance | no | none | text | the citation of the construct of the same kind it extends, which it is a sub-definition of ([`specs/methodology/sourcing-and-citation/one-home-per-fact.md § A Definition and Its Instances`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#a-definition-and-its-instances)). The construct holds everything its base holds and more. Its tables hold what it adds. They are read as one construct with its base |
+| Construct | Instance | true | | text | the citation of its construct's definition ([`§ Defining Constructs § References and Names`](#references-and-names)), a concrete definition implementing this one |
+| Extends | Instance | false | none | text | the citation of the construct of the same kind it extends, which it is a sub-definition of ([`specs/methodology/sourcing-and-citation/one-home-per-fact.md § A Definition and Its Instances`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#a-definition-and-its-instances)). The construct holds everything its base holds and more. Its tables hold what it adds. They are read as one construct with its base |
 
 An Extends citing no construct is reported. So is an Extends citing a construct of another kind. So is a construct whose section opens with no description before its Construct field. A construct declaring Extends is checked for its fields and its tables' form. It is checked for nothing its section checks a whole construct for. That is because its tables hold a part of one.
 
@@ -295,7 +312,7 @@ What a construct shares whose rows, states or steps the system stores as data, a
 
 | Field | Specified By | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Held In | Instance | no | none | text | where it is a configured instance ([`§ When to Use Which § A Configured Instance`](#a-configured-instance)), a list, an item for each table its form gives. The items come in the order its form gives the tables. Each item is the name of the fact the system holds that table's rows in, as data its users change, a colon and the citation of the Facts record declaring it, as a Decision Table's Reads item is written. The record's Type is a list of a context whose entries are named as that table's columns, its Name column among them where it has one |
+| Held In | Instance | false | none | text | where it is a configured instance ([`§ When to Use Which § A Configured Instance`](#a-configured-instance)), a list, an item for each table its form gives. The items come in the order its form gives the tables. Each item is the name of the fact the system holds that table's rows in, as data its users change, a colon and the citation of the Facts record declaring it, as a Decision Table's Reads item is written. The record's Type is a list of a context whose entries are named as that table's columns, its Name column among them where it has one |
 
 A Held In is reported where it names a fact nothing declares. A Held In is reported where it names a fact whose Type is no list of a context. A Held In is reported where it names a fact whose Type is a list of a context whose entries are not the table's columns. A Held In giving an item for other than each table its form gives is reported too.
 
@@ -309,8 +326,8 @@ What a construct shares whose instances' parts are cited: a part of an instance 
 
 | Field | Specified By | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Reference Key | Definition Or Instance | no | none | text | what selects one part: the names of its key's columns or fields, in order and separated by commas. Where its construct keeps its keys in more than one place, it is a list, an item to each place, the path to its key. Multiple names are one key, naming one part together, as a tuple does |
-| Locator | Definition | yes | | text | where its instances keep their keys, and how a key or a path to it reaches one part |
+| Reference Key | Definition Or Instance | false | none | text | what selects one part: the names of its key's columns or fields, in order and separated by commas. Where its construct keeps its keys in more than one place, it is a list, an item to each place, the path to its key. Multiple names are one key, naming one part together, as a tuple does |
+| Locator | Definition | true | | text | where its instances keep their keys, and how a key or a path to it reaches one part |
 
 **Parts.** Each part's values under its key are its identifying values. They are required, every part giving each a value. They are unique, alone or together, among the parts of the table or the record section holding them. An instance declaring its own Reference Key, a record type or a Basic Table, names its natural key where its parts have one: the field or fields, or the column or columns, naming each part as its readers know it. The natural key helps a reader understand the set and holds its author's parts to the intent. A citation by it is an added benefit.
 
@@ -394,7 +411,7 @@ A table of items of one kind, each row an item and each column one of the item's
 
 | Field | Required | Default Value | Values | Holds |
 |---|---|---|---|---|
-| Required | no | none | text | the columns besides its key every row must fill, separated by commas |
+| Required | false | none | text | the columns besides its key every row must fill, separated by commas |
 
 **Why.** A Basic Table holds its `Why` field as every construct may ([`§ Constructs § Construct`](#construct)). The field is the last of its opening fields, after its Table Name, Reference Key and Required where it has them.
 
@@ -426,14 +443,14 @@ It is DMN's DecisionTable, of the Object Management Group's Decision Model and N
 
 | Field | Required | Default Value | Values | Holds |
 |---|---|---|---|---|
-| Hit Policy | no | Unique | [`§ Constructs § Decision Table`](#decision-table) | its hit policy, as this section's table of them names one |
-| Reads | no | none | text | a list, an item for each fact or outcome it reads from elsewhere: its name, a colon, and the citation of the Facts record declaring it or of the construct deciding it |
-| Conditions | yes | | text | its condition columns, named by their headers, separated by commas |
-| Computed | no | none | text | its outcome columns whose cells are FEEL expressions, named by their headers, separated by commas |
-| Annotations | no | none | text | its annotations, named by their headers, separated by commas |
-| Input Values | no | none | text | a list, an item for each condition it gives values for: its header, a colon, and its values as FEEL's unary tests naming no fact ([`specs/methodology/expressions.md § Expressions § FEEL § Unary Tests`](/specs/methodology/expressions.md#unary-tests)). `null` is among them where its fact may be absent. A question's values are as [`§ Constructs § Decision Table § A Condition's Fact`](#a-conditions-fact) has them |
+| Hit Policy | false | Unique | [`§ Constructs § Decision Table`](#decision-table) | its hit policy, as this section's table of them names one |
+| Reads | false | none | text | a list, an item for each fact or outcome it reads from elsewhere: its name, a colon, and the citation of the Facts record declaring it or of the construct deciding it |
+| Conditions | true | | text | its condition columns, named by their headers, separated by commas |
+| Computed | false | none | text | its outcome columns whose cells are FEEL expressions, named by their headers, separated by commas |
+| Annotations | false | none | text | its annotations, named by their headers, separated by commas |
+| Input Values | false | none | text | a list, an item for each condition it gives values for: its header, a colon, and its values as FEEL's unary tests naming no fact ([`specs/methodology/expressions.md § Expressions § FEEL § Unary Tests`](/specs/methodology/expressions.md#unary-tests)). `null` is among them where its fact may be absent. A question's values are as [`§ Constructs § Decision Table § A Condition's Fact`](#a-conditions-fact) has them |
 | Output Values | where its hit policy is Priority or Output order | | text | a list, an item for each outcome column it ranks by: its header, a colon, and its values as strings in double quotes separated by commas, highest priority first, the one writing of DMN's output values a ranking reads |
-| Default Output | no | none | text | the outcome where no row matches: a value. With several outcome columns, it is a list, an item for each: its header, a colon and its value |
+| Default Output | false | none | text | the outcome where no row matches: a value. With several outcome columns, it is a list, an item for each: its header, a colon and its value |
 
 Its columns are of these kinds, with `Name` and each annotation headed by a field label:
 
@@ -589,8 +606,8 @@ A table of distinct tasks in an acyclic process. Each task gives the construct d
 
 | Field | Required | Default Value | Values | Holds |
 |---|---|---|---|---|
-| Runs When | yes | | text | what runs it: the citation of each construct running it, or the occurrence it answers, written as a State Machine's trigger is written ([`§ Constructs § State Machine § What It Means`](#what-it-means-1)), a request, a file arriving or a job's run among them, a job's run saying what a missed and a late run do ([`§ Time`](#time)). A construct running it is a State Machine whose state's description cites it as the state's work, or a DAG whose task's work cites it |
-| Reads | no | none | text | a list, an item for each fact a task's work or guard names that another file declares: its name, a colon, and the citation of the Facts record declaring it |
+| Runs When | true | | text | what runs it: the citation of each construct running it, or the occurrence it answers, written as a State Machine's trigger is written ([`§ Constructs § State Machine § What It Means`](#what-it-means-1)), a request, a file arriving or a job's run among them, a job's run saying what a missed and a late run do ([`§ Time`](#time)). A construct running it is a State Machine whose state's description cites it as the state's work, or a DAG whose task's work cites it |
+| Reads | false | none | text | a list, an item for each fact a task's work or guard names that another file declares: its name, a colon, and the citation of the Facts record declaring it |
 
 It is authored as a table whose columns are each headed by a field label:
 
@@ -601,21 +618,21 @@ It is authored as a table whose columns are each headed by a field label:
 | `Depends On` | the tasks it waits for, or `none` |
 | `Guard` | what must hold on a run for the task to run, or `none` |
 | `Timeout` | how long the task may run, or `none` |
-| `Tolerated` | `Yes` where the run goes on past the task's failure, or `No` |
+| `Tolerated` | `true` where the run goes on past the task's failure, or `false` |
 
-After `Depends On` come, in this order, the `Guard` column, the `Timeout` column and the `Tolerated` column. The `Guard` column is written where any of its tasks has a guard. The `Timeout` column is written where any of its tasks has a timeout. The `Tolerated` column is written where any task's failure is tolerated. A column whose every cell would be `none` or `No` is not written.
+After `Depends On` come, in this order, the `Guard` column, the `Timeout` column and the `Tolerated` column. The `Guard` column is written where any of its tasks has a guard. The `Timeout` column is written where any of its tasks has a timeout. The `Tolerated` column is written where any task's failure is tolerated. A column whose every cell would be `none` or `false` is not written.
 
 **Tasks.** A task's name is plain text. It holds no comma. It is not the word `and`. It does not end in the word `ended`. A dependency list then reads whole. A task's work is `{citation}`, citing the Algorithm, the Decision Table or the DAG doing it, as the worked example's check margins cites its Algorithm. The cited construct runs once the task runs. An Algorithm reads its Inputs from the facts the file declares, among them what an earlier task gave. It gives its Output. A Decision Table reads its conditions' facts the same way. It gives each outcome column's value as the fact of that column's name. Its outcome columns are headed by facts the file declares. A DAG is run whole as the task. It reads what its tasks read, by work or guard, less what they give. It gives what they give. No DAG holds itself through the tasks it cites.
 
 Otherwise a task's work is `none`, where the work is done outside the specs: a person's task or an external system's, a file arriving or another system's job ending among them. Where such work leaves facts the tasks after it read, it is written `none, leaving {fact}, {fact}`, as `none, leaving margins`. Each fact it leaves is one the file declares. The prose after the table says whose the work is. It says when the work counts as done. A DAG's work is this citation or `none`, never an Algorithm's work in words, a step's ([`§ Constructs § Algorithm`](#algorithm)). The occurrence that starts a run is the DAG's Runs When, never a task. A task whose work is `none` waits only within a run, after what it depends on.
 
-A task's dependencies are `none`, or a list, `{task}, {task}`, as `extract prices, extract costs`. An item `{task}` is a task it waits for to be done. An item `{task} ended`, as `load ended`, is a task it waits for to have ended however it did, as a task that reports or cleans up does. A `{task} ended` item is written only of a task that can end other than done. No task depends on itself, directly or through the tasks it depends on. A task's guard is `{condition}`, a FEEL boolean ([`specs/methodology/expressions.md § Expressions § FEEL`](/specs/methodology/expressions.md#feel)), as `some m in margins satisfies m.flagged?`. The guard is over the facts its file declares. The guard is read as the task would run. It reads facts as the task's work does. A task's timeout is `@"{duration}"`, a FEEL duration, as `@"PT30M"`, or a fact of that type the file declares. A task's tolerated is `Yes` or `No`. `Yes` is written only of a task that can fail. A dependency the logic needs is a row's Depends On, never an order written in prose. A construct a DAG would run twice with different inputs is an Algorithm whose steps run it with its bindings. A task's work reads and gives facts by name alone. The task cites that Algorithm.
+A task's dependencies are `none`, or a list, `{task}, {task}`, as `extract prices, extract costs`. An item `{task}` is a task it waits for to be done. An item `{task} ended`, as `load ended`, is a task it waits for to have ended however it did, as a task that reports or cleans up does. A `{task} ended` item is written only of a task that can end other than done. No task depends on itself, directly or through the tasks it depends on. A task's guard is `{condition}`, a FEEL boolean ([`specs/methodology/expressions.md § Expressions § FEEL`](/specs/methodology/expressions.md#feel)), as `some m in margins satisfies m.flagged?`. The guard is over the facts its file declares. The guard is read as the task would run. It reads facts as the task's work does. A task's timeout is `@"{duration}"`, a FEEL duration, as `@"PT30M"`, or a fact of that type the file declares. A task's tolerated is `true` or `false`. `true` is written only of a task that can fail. A dependency the logic needs is a row's Depends On, never an order written in prose. A construct a DAG would run twice with different inputs is an Algorithm whose steps run it with its bindings. A task's work reads and gives facts by name alone. The task cites that Algorithm.
 
 **Run.** A run of a DAG considers every task. A task runs once each task it depends on is done or skipped, or has ended where it waits for that, and once its guard, where it has one, holds. The tasks free at once run at once. A task whose guard does not hold is skipped. A task is unreached where a task it waits for to be done failed or was unreached. A task whose timeout passes before it is done fails. Its work is ended. What it wrote is as [`§ Constructs § Constraint § What It Means`](#what-it-means-3) has a failed operation's writes. A nested DAG's run fails with it.
 
 A task fails where the run of the construct its work cites fails, as an operation does ([`§ Constructs § Constraint`](#constraint)). A task also fails where its timeout passes. An Algorithm's or a DAG's run can fail. A Decision Table's run never fails. Work that is `none` ends done, or fails by its timeout alone. What goes wrong outside the specs is a fact it leaves. So a task can fail where its work is an Algorithm or a DAG, or where it has a timeout. A task can be unreached where a task it waits for to be done can fail or be unreached. A guard alone only skips. A dependency `ended` never leaves its waiter unreached. A task can end other than done where it can fail, be skipped or be unreached.
 
-A task ends done, skipped, failed or unreached. `{task} ended` waits for any of these. A task that is not done gives nothing. The facts its work would give, or its `none` would leave, hold what they held before it, or no value where nothing had set them. A failed task whose tolerated is `No` fails the run. A failed task whose tolerated is `Yes` ends failed. Its ordinary writes are undone. The run goes on. A dependent that waits for the failed task to be done is unreached. For a dependent that waits for the task to end, the failure satisfies that dependency. The run ends once no task is running and none can run. It fails where a task failed whose tolerated is `No`. A failed run rolls back its ordinary writes. It retains what a task wrote when that task reaches a failed task through an `ended` dependency, as a report or a cleanup can. What a nested DAG's run keeps so, it keeps. Its parent task's failure undoes the rest of what that run wrote.
+A task ends done, skipped, failed or unreached. `{task} ended` waits for any of these. A task that is not done gives nothing. The facts its work would give, or its `none` would leave, hold what they held before it, or no value where nothing had set them. A failed task whose tolerated is `false` fails the run. A failed task whose tolerated is `true` ends failed. Its ordinary writes are undone. The run goes on. A dependent that waits for the failed task to be done is unreached. For a dependent that waits for the task to end, the failure satisfies that dependency. The run ends once no task is running and none can run. It fails where a task failed whose tolerated is `false`. A failed run rolls back its ordinary writes. It retains what a task wrote when that task reaches a failed task through an `ended` dependency, as a report or a cleanup can. What a nested DAG's run keeps so, it keeps. Its parent task's failure undoes the rest of what that run wrote.
 
 Facts pass between tasks by name. A task's work, and its guard, read what the file declares or the DAG's Reads cites, and what the tasks it reaches through its dependencies gave. They never read a fact a task after it gives, unless that task reads the fact too and so rewrites it. The facts the occurrence gives a run, its date or the request among them, are facts the file declares. They are set as the run begins. A fact a task reads that some task it reaches gives is declared May Be Absent ([`§ Defining Constructs § Declaring a Construct § Fact`](#fact)), unless one such task gives it surely. A giver is sure where it is not guarded, is not reached through a dependency `ended`, and, within a nested DAG, is neither tolerated nor waiting to be done, directly or through others, for a task that is. Within a nested DAG, a tolerated task, or one waiting on it, is no sure giver because the nested run completes past the tolerated task's failure, and its parent task ends done. An Output the work's Inputs also name is given surely by any task, a nested DAG's tasks' works' among them. The fact holds its earlier value where the task is not done. A tolerated task in the reader's own DAG gives surely to what waits for it to be done. Such a waiter is unreached where the task fails and never reads. Two tasks free at once, neither reaching the other through its dependencies, give no fact in common. Neither reads, by its work or its guard, a fact the other gives. An order the run leaves open would otherwise decide the fact's value. A result an order among free tasks changes states that order ([`§ Constructs § Ordered Construct`](#ordered-construct)).
 
@@ -651,11 +668,11 @@ An instance is reported for:
 - a guard combining values of two kinds;
 - a guard reaching a part a fact does not hold;
 - a timeout that is neither a FEEL duration literal nor a declared fact of a duration type;
-- a tolerated that is neither `Yes` nor `No`;
-- a tolerated `Yes` on a task that cannot fail;
+- a tolerated that is neither `true` nor `false`;
+- a tolerated `true` on a task that cannot fail;
 - a Guard column every cell of which is `none`;
 - a Timeout column every cell of which is `none`;
-- a Tolerated column every cell of which is `No`;
+- a Tolerated column every cell of which is `false`;
 - two tasks free at once whose work gives one fact;
 - two tasks free at once, one of which reads, by its work or its guard, a fact the other gives;
 - a task reading a fact a task after it gives without reading it;
@@ -721,9 +738,9 @@ A model of the states a system or an entity can be in, the transitions between t
 
 | Field | Required | Default Value | Values | Holds |
 |---|---|---|---|---|
-| Protocol | no | No | "Yes", "No" | whether it says which actions an actor may take in each state, UML's ProtocolStateMachine, rather than what the entity does, a behavior StateMachine |
-| Recorded In | no | none | text | the fact the entity records its state in, its name, a colon and the citation of the Facts record declaring it, as a Decision Table's Reads item is written. Each state's name is one of that record's Values |
-| Reads | no | none | text | a list, an item for each fact a guard, a trigger or an effect names that another file declares: its name, a colon, and the citation of the Facts record declaring it |
+| Protocol | false | false | "true", "false" | whether it says which actions an actor may take in each state, UML's ProtocolStateMachine, rather than what the entity does, a behavior StateMachine |
+| Recorded In | false | none | text | the fact the entity records its state in, its name, a colon and the citation of the Facts record declaring it, as a Decision Table's Reads item is written. Each state's name is one of that record's Values |
+| Reads | false | none | text | a list, an item for each fact a guard, a trigger or an effect names that another file declares: its name, a colon, and the citation of the Facts record declaring it |
 
 A State Machine is authored as a States table and a Transitions table. Where a trigger names a class of occurrences, it is authored with a Trigger Classes table too. The Trigger Classes table stands after the States and Transitions tables. The tables stand in the machine's section before any subsection of it. Each table opens with its `**Table Name:**`, `States`, `Transitions` and `Trigger Classes` ([`§ Constructs § Tabular Construct`](#tabular-construct)). A reader then sees each table's name, and a citation reaches a part of its States or its Transitions table by the path the table's name and its key make.
 
@@ -733,8 +750,8 @@ A States table's columns are each headed by a field label:
 |---|---|
 | `State` | the name of the state. It holds no comma. It is not the word `and`. A From and a To list states by those |
 | `Description` | what it means for an entity to be in this state |
-| `Initial` | whether the entity starts in this state, Yes or No |
-| `Terminal` | whether this state ends the machine's run, Yes or No |
+| `Initial` | whether the entity starts in this state, `true` or `false` |
+| `Terminal` | whether this state ends the machine's run, `true` or `false` |
 
 A state may be drawn from a closed set, its machine recording its state in a fact whose Values cite the set's section ([`§ Constructs § Record Form`](#record-form)). Such a state's description opens with the citation of the state's own member, its record or its row, and of no other, for what holding the state means. The description then states any work the state does in this machine. A set that several workflows draw on so keeps its meaning in one home, and each workflow keeps its own work.
 
@@ -875,7 +892,7 @@ A State Machine means what UML's StateMachine means for what the machine's table
 
 **A fork and a join.** The branches between a fork and a join each run at once. One occurrence can take one transition in each. A terminal state reached in one branch ends the machine's run and cuts its other branches short. A join may carry a trigger.
 
-**A protocol machine.** A machine whose Protocol field is `Yes` is a protocol machine. Its states hold no work. So it takes no Effect column, no transition with no trigger and no governed state. Each transition is taken on an actor's action alone. It says the state allows that action. An action no transition from the state takes is refused. Where the system tells an actor why, the reasons it distinguishes are a Decision Table over the request, as [`§ Constructs § Decision Table § A Request Turned Away`](#a-request-turned-away) has it. No other reasons are written. Whether the machine allows an action in the entity's state is a fact, a question. The fact is named `{entity} permits {action}?`, as `loan permits disbursal?`. Any construct may test that fact, citing the machine.
+**A protocol machine.** A machine whose Protocol field is `true` is a protocol machine. Its states hold no work. So it takes no Effect column, no transition with no trigger and no governed state. Each transition is taken on an actor's action alone. It says the state allows that action. An action no transition from the state takes is refused. Where the system tells an actor why, the reasons it distinguishes are a Decision Table over the request, as [`§ Constructs § Decision Table § A Request Turned Away`](#a-request-turned-away) has it. No other reasons are written. Whether the machine allows an action in the entity's state is a fact, a question. The fact is named `{entity} permits {action}?`, as `loan permits disbursal?`. Any construct may test that fact, citing the machine.
 
 **Resuming where it left off.** A machine resumes where it left off by a fact the entity records, guarding the transitions from the machine's initial state.
 
@@ -907,7 +924,7 @@ A design adds a form for an element the canon does not write where a spec needs 
 | fork Pseudostate | 14.2.3.7 | the same | | |
 | join Pseudostate | 14.2.3.7 | differs: a join may carry a trigger, where UML's join takes none | the standard's gap | a join often waits for something to happen once its branches are done, as an approval does, which UML would hold in a state of its own |
 | orthogonal regions | 14.2.3.2, 14.2.3.9.1 | the same: the branches between a fork and a join, one occurrence able to take one transition in each | | |
-| ProtocolStateMachine | 14.4, 14.4.3.1 | the same: a machine whose Protocol is `Yes`, its states holding no work | | |
+| ProtocolStateMachine | 14.4, 14.4.3.1 | the same: a machine whose Protocol is `true`, its states holding no work | | |
 | ProtocolTransition | 14.4.3.2.4 | differs: taken on an actor's action alone, where UML allows other events | the canon's form | a protocol machine states what an actor may do, so its transitions are the actions it allows, and a machine another event moves is a behavioral machine |
 | unexpected event | 14.4.3.2.1 | differs: in a protocol machine, an action no transition from the state takes is refused, where UML leaves it undefined | the standard's gap | an action a state does not allow needs an outcome a spec states, where undefined leaves the answer to the code |
 | operation no transition refers to | 14.4.3.2.3 | differs: refused, as any action no transition from the state takes is, where UML leaves it callable in any state | the standard's gap | one rule then holds for every action a state does not allow, whether or not a transition names it |
@@ -970,11 +987,11 @@ A precise, step-by-step computational procedure that produces a value or a trans
 
 | Field | Required | Default Value | Values | Holds |
 |---|---|---|---|---|
-| Inputs | yes | | text | the facts it reads, or none. Each item is a fact's name, or a fact's name, a colon and the citation of the Facts record declaring it in another file, as a Decision Table's Reads item is written. None is written on the key's line |
-| Output | yes | | text | the facts it gives, or none where the work its steps do is all it does. Each item is a fact's name. None is written on the key's line |
-| Runs When | yes | | text | what runs it: the citation of each construct running it, or the occurrence it answers. A construct running it is another Algorithm whose run cites it, a State Machine whose Effect cell or state's description cites it as the work done, a DAG whose task's work cites it, or a Decision Table whose computed outcome cites it as the Algorithm doing it. A citation of one of its steps or rows, a trigger, a plain outcome, an annotation and a Constraint's enforcement run nothing. The occurrence is written as a trigger of the kind something done is ([`§ Constructs § State Machine § What It Means`](#what-it-means-1)), a request or a job's run among them. Where a job's run runs it, its section says what a missed and a late run do ([`§ Time`](#time)) |
-| Precision | no | 34 | text | the significant digits each operation's result is rounded to, where its system's arithmetic holds fewer than FEEL's ([`specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time`](/specs/methodology/expressions.md#arithmetic-and-time)). It is a whole number above zero and below 34 |
-| Rounding Mode | no | half even | text | the mode each operation's result is rounded by, and a value written to a fact holding decimal places. It is one of the modes [`specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time`](/specs/methodology/expressions.md#arithmetic-and-time) names. Where the system's configuration chooses the mode, it is the name of a fact the Algorithm knows whose Values hold only those modes |
+| Inputs | true | | text | the facts it reads, or none. Each item is a fact's name, or a fact's name, a colon and the citation of the Facts record declaring it in another file, as a Decision Table's Reads item is written. None is written on the key's line |
+| Output | true | | text | the facts it gives, or none where the work its steps do is all it does. Each item is a fact's name. None is written on the key's line |
+| Runs When | true | | text | what runs it: the citation of each construct running it, or the occurrence it answers. A construct running it is another Algorithm whose run cites it, a State Machine whose Effect cell or state's description cites it as the work done, a DAG whose task's work cites it, or a Decision Table whose computed outcome cites it as the Algorithm doing it. A citation of one of its steps or rows, a trigger, a plain outcome, an annotation and a Constraint's enforcement run nothing. The occurrence is written as a trigger of the kind something done is ([`§ Constructs § State Machine § What It Means`](#what-it-means-1)), a request or a job's run among them. Where a job's run runs it, its section says what a missed and a late run do ([`§ Time`](#time)) |
+| Precision | false | 34 | text | the significant digits each operation's result is rounded to, where its system's arithmetic holds fewer than FEEL's ([`specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time`](/specs/methodology/expressions.md#arithmetic-and-time)). It is a whole number above zero and below 34 |
+| Rounding Mode | false | half even | text | the mode each operation's result is rounded by, and a value written to a fact holding decimal places. It is one of the modes [`specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time`](/specs/methodology/expressions.md#arithmetic-and-time) names. Where the system's configuration chooses the mode, it is the name of a fact the Algorithm knows whose Values hold only those modes |
 
 **Facts.** A step names only a fact its Inputs or its Output name, a fact its file's Facts section declares, a fact a step sets, a loop's item and what it gathers, and a part of any of them, reached by FEEL's path, as `transaction.amount` ([`specs/methodology/expressions.md § Expressions § FEEL § Its Expressions`](/specs/methodology/expressions.md#its-expressions)). A fact its file's Facts section declares, or one its Inputs cite from another file, is typed by its record. A list or a context is typed by the type its record names. A path into it is then typed too. Any other fact is known by name alone, and its kind is read.
 
@@ -1193,7 +1210,7 @@ A rule that must hold of a system's facts, independent of any single decision po
 
 | Field | Required | Default Value | Values | Holds |
 |---|---|---|---|---|
-| Reads | no | none | text | a list, an item for each fact a rule names that another file declares: its name, a colon, and the citation of the Facts record declaring it |
+| Reads | false | none | text | a list, an item for each fact a rule names that another file declares: its name, a colon, and the citation of the Facts record declaring it |
 
 A Constraint is authored as a table, its columns each headed by a field label:
 
@@ -1310,22 +1327,22 @@ A record type is an instance of this form, as a Decision Table is an instance of
 
 | Field | Required | Default Value | Values | Holds |
 |---|---|---|---|---|
-| Plural Name | yes | | text | the plural of the type's name. It titles each section holding the type's records, and no other section where they may sit. A definition and a collection of records then never share a title. It is declared even where the records sit only in the fields citing the type. A concrete type's records may come to stand in a record section. An abstract type's Plural Name names its records across the types extending it. A canon type's records may sit in any file. An application spec's type's records may sit in the application specs. The records of a type a fenced `markdown` block declares may sit in that block alone. No two types whose records may sit in one file share a Plural Name |
-| Modifier | no | none | "Abstract" | what kind of type it is, as [`§ Defining Constructs § Modifiers`](#modifiers) has an abstract definition. It is `Abstract` for a base holding no records of its own. It is none for a concrete type |
+| Plural Name | true | | text | the plural of the type's name. It titles each section holding the type's records, and no other section where they may sit. A definition and a collection of records then never share a title. It is declared even where the records sit only in the fields citing the type. A concrete type's records may come to stand in a record section. An abstract type's Plural Name names its records across the types extending it. A canon type's records may sit in any file. An application spec's type's records may sit in the application specs. The records of a type a fenced `markdown` block declares may sit in that block alone. No two types whose records may sit in one file share a Plural Name |
+| Modifier | false | none | "Abstract" | what kind of type it is, as [`§ Defining Constructs § Modifiers`](#modifiers) has an abstract definition. It is `Abstract` for a base holding no records of its own. It is none for a concrete type |
 | Reference Key | where it extends no type | | text | its key ([`§ Constructs § Keyed Construct`](#keyed-construct)), its identifying fields. A key of one field marks that field Unique. The Reference Key is declared whether its records sit in a record section of their own or only in the fields citing it. A type extending another declares none, taking its base's |
 
 A type's tables come in this order, each a table of fields as [`§ Constructs § Construct`](#construct) gives one. Where the type declares section fields beyond a record section's own, Diagrams and Records, a table of those comes first. Then comes the table of its record fields. A type extending another and declaring no field of its own leaves that table out. The table of record fields gives the fields in the order a record gives them. It has a column after `Field`, headed by a field label:
 
 | Column | Holds |
 |---|---|
-| `Unique` | yes or no: whether the field's values are unique on their own across a record section's records, or across the records one field holds |
+| `Unique` | `true` or `false`: whether the field's values are unique on their own across a record section's records, or across the records one field holds |
 
 **The record section.** Where a type's records sit in a record section of their own, they sit together there. The section is titled with the type's Plural Name. The section holds only fields. `**Diagrams:**` comes first. Then come any section fields of its own the type declares, facts about the collection as a whole. Each is given in the order the type's table of them sets. Each required one is present. `**Records:**` comes after them, ending the section. A record section's own fields, in a table of fields ([`§ Constructs § Construct`](#construct)):
 
 | Field | Required | Default Value | Values | Holds |
 |---|---|---|---|---|
-| Diagrams | no | none | text | a list, a citation of each diagram rendering the section or any record in it. Whoever edits a record then meets every diagram drawing it. The list is sorted in plain character order |
-| Records | yes | | text | a list, an item to each record. It holds at least one |
+| Diagrams | false | none | text | a list, a citation of each diagram rendering the section or any record in it. Whoever edits a record then meets every diagram drawing it. The list is sorted in plain character order |
+| Records | true | | text | a list, an item to each record. It holds at least one |
 
 The section's fields are one block of fields ([`§ Fields`](#fields)), Records holding its records as a field holds a list of records. Where a blank line falls among them is [`specs/methodology/spec-style/markdown.md § Blank Lines`](/specs/methodology/spec-style/markdown.md#blank-lines)'s to say.
 
@@ -1343,12 +1360,13 @@ The section's fields are one block of fields ([`§ Fields`](#fields)), Records h
 - a record type declared with no Plural Name;
 - a record type declared with tables other than any table of its section fields and then its table of record fields, that table left out only by a type extending another;
 - a record type declared with a field it or its base names twice;
-- a record type declared with a Unique cell neither yes nor no;
+- a record type declared with a Unique cell neither `true` nor `false`;
+- a record type whose Required cell gives neither a boolean answer nor a condition as [`§ Fields`](#fields) requires;
 - a record type declared with no Reference Key, its own or its base's;
 - a record type declared with a Reference Key naming a field the type does not give;
 - a record type declared with a Reference Key naming a field the type does not require;
 - a record type declared with a Default Value given where its field is required or left empty where it is not;
-- a type holding itself through fields whose Required is yes, each citing a record type's definition, its own or through other types' fields in turn, a field citing a record section being none of them;
+- a type holding itself through fields whose Required is `true`, each citing a record type's definition, its own or through other types' fields in turn, a field citing a record section being none of them;
 - a field whose Values cite the definition of a type whose record section a Values cites;
 - its section titled with an article;
 - its section titled with its Plural Name;
@@ -1587,8 +1605,8 @@ A diagram is a materialized view of a fact. It is for a human reader, technical 
 
 | Field | Required | Default Value | Values | Holds |
 |---|---|---|---|---|
-| Caption | yes | | text | what the diagram shows, in prose |
-| Sources | yes | | text | a list, a citation of the home of each fact the diagram draws |
+| Caption | true | | text | what the diagram shows, in prose |
+| Sources | true | | text | a list, a citation of the home of each fact the diagram draws |
 
 Nothing else is in the diagram's section. Its shape is the same wherever it appears, as a Decision Table's is. The caption carries no citation. So every citation the diagram rests on has one place. The Sources field's items are sorted in plain character order. So the order is mechanical and a script can check it. That order places same-file citations after cross-file ones. A diagram is authored as a Mermaid flowchart ([`specs/methodology/external-references.md § External References [Name: Mermaid]`](/specs/methodology/external-references.md#external-references)). It is checked in as source rather than as an image. So it renders in plain text and diffs like everything else here. It is a flowchart even where a state diagram or sequence notation would be the more formal rendering. One grammar across every diagram in this project, boxes and arrows, is worth more to the readers diagrams exist for than notational precision on any single one. Drawing, rendering or changing a diagram follows [`.ai/skills/author-mermaid-diagram/`](/.ai/skills/author-mermaid-diagram). Checking a diagram against its sources and its host file follows [`specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency`](/specs/methodology/semantic-check-methods/diagram-currency.md#diagram-currency).
 

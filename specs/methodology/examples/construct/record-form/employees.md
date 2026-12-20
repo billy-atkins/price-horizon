@@ -24,10 +24,10 @@ An employee of the depot and, where they manage others, the employees reporting 
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Employee Number | yes | yes | | text | the number payroll knows the employee by |
-| Name | no | yes | | text | the employee's name as the register holds it |
-| Role | no | yes | | text | the role they hold |
-| Direct Reports | no | no | none | a list of `§ Employee` | the employees reporting to them, each a record |
+| Employee Number | true | true | | text | the number payroll knows the employee by |
+| Name | false | true | | text | the employee's name as the register holds it |
+| Role | false | true | | text | the role they hold |
+| Direct Reports | false | false | none | a list of `§ Employee` | the employees reporting to them, each a record |
 
 ## Employees
 

@@ -1235,7 +1235,7 @@ class Result:
         def items(values, pad="      "):
             return "".join(f"{pad}- {v}\n" for v in values)
 
-        out = f"    **Kind:** {self.kind} \\\n    **Query:** {self.query} \\\n" + ("    **Exact:** yes \\\n" if self.exact else "") + f"    **Target:** {self.target} \\\n"
+        out = f"    **Kind:** {self.kind} \\\n    **Query:** {self.query} \\\n" + ("    **Exact:** true \\\n" if self.exact else "") + f"    **Target:** {self.target} \\\n"
         if self.commit:
             out += f"    **Commit:** {self.commit} \\\n"
         if self.last_commit:
@@ -1325,10 +1325,12 @@ class Result:
                 problems.append(f"{path.name}: it holds no {field}")
         if held.get("Kind") not in KINDS + (None,):
             problems.append(f"{path.name}: its Kind is `{held['Kind']}`, no kind of search")
-        # a result holding no Exact was asked by default, its value "no" read where none is written
-        if "Exact" in held and held["Exact"] not in ("yes", "no"):
-            problems.append(f"{path.name}: its Exact is `{held['Exact']}`, neither yes nor no")
-        elif held.get("Exact") == "yes" and held.get("Kind") != "terms":
+        # a result holding no Exact was asked by default, its value "false" read where none is written
+        if "Exact" in held and held["Exact"] not in ("true", "false"):
+            problems.append(f"{path.name}: its Exact is `{held['Exact']}`, neither true nor false")
+        elif held.get("Exact") == "false":
+            problems.append(f"{path.name}: leave out Exact when it has its default value `false`")
+        elif held.get("Exact") == "true" and held.get("Kind") != "terms":
             problems.append(f"{path.name}: it was asked for exact, and only a search by terms is")
         if held.get("Target") not in TARGETS + (None,):
             problems.append(f"{path.name}: its Target is `{held['Target']}`, not one of {', '.join(TARGETS)}")

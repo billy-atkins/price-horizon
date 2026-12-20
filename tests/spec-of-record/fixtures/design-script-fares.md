@@ -18,9 +18,9 @@
 
       | State | Description | Initial | Terminal |
       |---|---|---|---|
-      | moored | at the north quay, taking passengers | Yes | No |
-      | sailing | under way to the mainland | No | No |
-      | arrived | tied up on the mainland | No | Yes |
+      | moored | at the north quay, taking passengers | true | false |
+      | sailing | under way to the mainland | false | false |
+      | arrived | tied up on the mainland | false | true |
 
       **Table Name:** Transitions
 
@@ -83,7 +83,7 @@
       **Records:**
         - **Name:** sold at \
           **Type:** date and time \
-          **May Be Absent:** Yes \
+          **May Be Absent:** true \
           **Means:** when the crossing's fares were taken
 
         - **Name:** age band \

@@ -254,12 +254,12 @@ From starting on, the process answers its liveness check. It answers its readine
 
 | State | Description | Initial | Terminal |
 |---|---|---|---|
-| waiting for the lock | started while another process holds the project's serving lock, waiting for it | Yes | No |
-| starting | holding the serving lock, its address written, live and not yet ready | No | No |
-| idle | ready, running no search and holding no file of the scratch space open | No | No |
-| searching | running the searches it holds one at a time in the order they arrived | No | No |
-| standing down | live and not ready, its address kept, finishing any search it runs, each search queued behind it withdrawn, each finished or withdrawn status kept until its caller deletes it or a minute passes | No | No |
-| ended | the process gone, its serving lock freed | No | Yes |
+| waiting for the lock | started while another process holds the project's serving lock, waiting for it | true | false |
+| starting | holding the serving lock, its address written, live and not yet ready | false | false |
+| idle | ready, running no search and holding no file of the scratch space open | false | false |
+| searching | running the searches it holds one at a time in the order they arrived | false | false |
+| standing down | live and not ready, its address kept, finishing any search it runs, each search queued behind it withdrawn, each finished or withdrawn status kept until its caller deletes it or a minute passes | false | false |
+| ended | the process gone, its serving lock freed | false | true |
 
 **Table Name:** Transitions
 
@@ -339,21 +339,21 @@ What a search gave, held in memory for a caller asking through the search's code
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Result | yes | yes | | text | the result's key, built from the kind of search, what was asked and the result's content, so a copy whose content was changed no longer gives its key |
-| Kind | no | yes | | "citers", "cited sections", "lines", "terms", "code structure", "meaning", "pattern" | the kind of search |
-| Query | no | yes | | text | what was asked |
-| Exact | no | no | "no" | "yes", "no" | of a search by terms, whether it was asked for exact, giving only where a phrase's words stand together |
-| Target | no | yes | | "current-operative-files", "committed-operative-files", "current-fixture-files", "committed-fixture-files", "working-files" | the files the search answered over |
-| Commit | no | where its asker named one | | text | the commit its asker named to the search, by its full name, which a search of "committed-operative-files" or of "committed-fixture-files" alone can name |
-| Last Commit | no | where the Target is "committed-operative-files" or "committed-fixture-files" and its asker named no commit | | text | the last commit, whose files the search answered over, by its full name |
-| Narrowed To | no | no | the whole | text | a list, the paths the search was narrowed to, which a search of the working files always holds |
-| Snapshot | no | yes | | text | the snapshot code (`specs/methodology/glossary/glossary.md`) of the files of the Target as the search answered: one code for the whole Target whatever the search was narrowed to, and for the paths named where the Target is "working-files"; written as sixteen hexadecimal digits |
-| Run As | no | yes | | text | what the script ran for the Query, `as asked` where it added nothing |
-| Completeness | no | yes | | "complete", "ranked" | whether the Places are every place of the Kind or a part of a ranking |
-| Ranking Part | no | where the Completeness is "ranked" | | text | the part of the ranking the Places are, by the numbers its places hold in the ranking, as `1 to 20`; `none` where the ranking holds no place there |
-| Places | no | yes | | text | a list, the places to read, each in the form `§ A Place` states; in a result of the Kind "cited sections" each is a citing place followed by `cites` and the citation it cites, the list ordered by what is cited; `none` where it found nothing |
-| Notes | no | no | none | text | a list, an item to each place the script says more of |
-| Operative Snapshot | no | where the Target is "working-files" | | text | the snapshot code of the current operative files as the search of the working files read against them, written as sixteen hexadecimal digits |
+| Result | true | true | | text | the result's key, built from the kind of search, what was asked and the result's content, so a copy whose content was changed no longer gives its key |
+| Kind | false | true | | "citers", "cited sections", "lines", "terms", "code structure", "meaning", "pattern" | the kind of search |
+| Query | false | true | | text | what was asked |
+| Exact | false | false | false | "true", "false" | of a search by terms, whether it was asked for exact, giving only where a phrase's words stand together |
+| Target | false | true | | "current-operative-files", "committed-operative-files", "current-fixture-files", "committed-fixture-files", "working-files" | the files the search answered over |
+| Commit | false | where its asker named one | | text | the commit its asker named to the search, by its full name, which a search of "committed-operative-files" or of "committed-fixture-files" alone can name |
+| Last Commit | false | where the Target is "committed-operative-files" or "committed-fixture-files" and its asker named no commit | | text | the last commit, whose files the search answered over, by its full name |
+| Narrowed To | false | false | the whole | text | a list, the paths the search was narrowed to, which a search of the working files always holds |
+| Snapshot | false | true | | text | the snapshot code (`specs/methodology/glossary/glossary.md`) of the files of the Target as the search answered: one code for the whole Target whatever the search was narrowed to, and for the paths named where the Target is "working-files"; written as sixteen hexadecimal digits |
+| Run As | false | true | | text | what the script ran for the Query, `as asked` where it added nothing |
+| Completeness | false | true | | "complete", "ranked" | whether the Places are every place of the Kind or a part of a ranking |
+| Ranking Part | false | where the Completeness is "ranked" | | text | the part of the ranking the Places are, by the numbers its places hold in the ranking, as `1 to 20`; `none` where the ranking holds no place there |
+| Places | false | true | | text | a list, the places to read, each in the form `§ A Place` states; in a result of the Kind "cited sections" each is a citing place followed by `cites` and the citation it cites, the list ordered by what is cited; `none` where it found nothing |
+| Notes | false | false | none | text | a list, an item to each place the script says more of |
+| Operative Snapshot | false | where the Target is "working-files" | | text | the snapshot code of the current operative files as the search of the working files read against them, written as sixteen hexadecimal digits |
 
 A result's key ends with a hash of its content. The script's `--check-result` checks a result's file against this form whatever its caller named the file, each place against the form of a place, and its key against its content.
 

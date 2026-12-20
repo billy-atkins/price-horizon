@@ -24,8 +24,8 @@ The inspector who signed a report. Its records sit only where a report's Inspect
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Badge | yes | yes | | text | the badge number the inspector signs with |
-| Name | no | yes | | text | the inspector's name as the register holds it |
+| Badge | true | true | | text | the badge number the inspector signs with |
+| Name | false | true | | text | the inspector's name as the register holds it |
 
 ## Defect
 
@@ -37,9 +37,9 @@ A defect an inspection found. Its records sit only where a report's Defects fiel
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Code | yes | yes | | text | the defect's code in the inspection standard |
-| Severity | no | yes | | "minor", "major", "critical" | how serious the defect is |
-| Photos | no | no | none | text | a list, the file name of each photo taken of it |
+| Code | true | true | | text | the defect's code in the inspection standard |
+| Severity | false | true | | "minor", "major", "critical" | how serious the defect is |
+| Photos | false | false | none | text | a list, the file name of each photo taken of it |
 
 ## Inspection Report
 
@@ -51,11 +51,11 @@ A report an inspector files after inspecting a site. Its records sit in this spe
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Report | yes | yes | | text | the report's number |
-| Site | no | yes | | text | the site inspected |
-| Inspector | no | yes | | `§ Inspector` | the inspector who signed it, one record |
-| Defects | no | no | none | a list of `§ Defect` | the defects found, each a record |
-| Actions | no | no | none | text | a list, each action the site must take |
+| Report | true | true | | text | the report's number |
+| Site | false | true | | text | the site inspected |
+| Inspector | false | true | | `§ Inspector` | the inspector who signed it, one record |
+| Defects | false | false | none | a list of `§ Defect` | the defects found, each a record |
+| Actions | false | false | none | text | a list, each action the site must take |
 
 ## Inspection Reports
 

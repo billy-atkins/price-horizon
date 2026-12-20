@@ -54,15 +54,15 @@ Whether a wording is a direction:
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Wording \
 **Annotations:** Such As, Why \
-**Default Output:** yes \
+**Default Output:** true \
 **Why:** A wording no row names, however it is phrased, sends the reader to other text, which holds only while nothing moves.
 
 | Wording | A direction | Such As | Why |
 |---|---|---|---|
-| containment, naming what a section or file containing the text holds | no | "this section's life cycle", "this Workflow's steps" | text moved within what it names stays within it |
-| a word whose subject is where something sits | no | a heading one level below another, a node drawn above the flow | it sends the reader to no text |
-| a sentence introducing the block directly under it: a table, a list, a code block or a construct | no | | its place joins the two |
-| a word within such a sentence pointing at the block | yes | "the following Algorithm", "these parts" | the sentence's place already joins it to the block, so the word only points |
+| containment, naming what a section or file containing the text holds | false | "this section's life cycle", "this Workflow's steps" | text moved within what it names stays within it |
+| a word whose subject is where something sits | false | a heading one level below another, a node drawn above the flow | it sends the reader to no text |
+| a sentence introducing the block directly under it: a table, a list, a code block or a construct | false | | its place joins the two |
+| a word within such a sentence pointing at the block | true | "the following Algorithm", "these parts" | the sentence's place already joins it to the block, so the word only points |
 
 ### Citing From Code
 

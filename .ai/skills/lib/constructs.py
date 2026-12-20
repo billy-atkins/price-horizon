@@ -68,58 +68,58 @@ FIELD_TABLES = {
     # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
     # the root's own field, which every construct's instance may declare
     "Constructs § Construct": (
-        ("Why", "no", "none", "text"),
+        ("Why", "false", "none", "text"),
     ),
     "Defining Constructs": (
-        ("Modifier", "no", "none", '"Abstract", "Interface"'),
+        ("Modifier", "false", "none", '"Abstract", "Interface"'),
         ("Extends", "where it is neither `§ Constructs § Construct` nor an interface, or is an interface extending interfaces", "", "text"),
-        ("Implements", "no", "none", "text"),
+        ("Implements", "false", "none", "text"),
     ),
     DECLARED: (
-        ("Construct", "yes", "", "text"),
-        ("Extends", "no", "none", "text"),
+        ("Construct", "true", "", "text"),
+        ("Extends", "false", "none", "text"),
     ),
     "Constructs § Ordered Construct": (
         ("Order", "where the construct leaves open the order it takes its inputs or gives its results in", "", "text"),
     ),
     "Constructs § Configured Construct": (
-        ("Held In", "no", "none", "text"),
+        ("Held In", "false", "none", "text"),
     ),
     "Constructs § Decision Table": (
-        ("Hit Policy", "no", "Unique", "`§ Constructs § Decision Table`"),
-        ("Reads", "no", "none", "text"),
-        ("Conditions", "yes", "", "text"),
-        ("Computed", "no", "none", "text"),
-        ("Annotations", "no", "none", "text"),
-        ("Input Values", "no", "none", "text"),
+        ("Hit Policy", "false", "Unique", "`§ Constructs § Decision Table`"),
+        ("Reads", "false", "none", "text"),
+        ("Conditions", "true", "", "text"),
+        ("Computed", "false", "none", "text"),
+        ("Annotations", "false", "none", "text"),
+        ("Input Values", "false", "none", "text"),
         ("Output Values", "where its hit policy is Priority or Output order", "", "text"),
-        ("Default Output", "no", "none", "text"),
+        ("Default Output", "false", "none", "text"),
     ),
     "Constructs § Algorithm": (
-        ("Inputs", "yes", "", "text"),
-        ("Output", "yes", "", "text"),
-        ("Runs When", "yes", "", "text"),
-        ("Precision", "no", "34", "text"),
-        ("Rounding Mode", "no", "half even", "text"),
+        ("Inputs", "true", "", "text"),
+        ("Output", "true", "", "text"),
+        ("Runs When", "true", "", "text"),
+        ("Precision", "false", "34", "text"),
+        ("Rounding Mode", "false", "half even", "text"),
     ),
     # @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
     "Constructs § DAG": (
-        ("Runs When", "yes", "", "text"),
-        ("Reads", "no", "none", "text"),
+        ("Runs When", "true", "", "text"),
+        ("Reads", "false", "none", "text"),
     ),
     "Constructs § State Machine": (
-        ("Protocol", "no", "No", '"Yes", "No"'),
-        ("Recorded In", "no", "none", "text"),
-        ("Reads", "no", "none", "text"),
+        ("Protocol", "false", "false", '"true", "false"'),
+        ("Recorded In", "false", "none", "text"),
+        ("Reads", "false", "none", "text"),
     ),
     # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
     "Constructs § Constraint": (
-        ("Reads", "no", "none", "text"),
+        ("Reads", "false", "none", "text"),
     ),
     # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
     "Constructs § Record Form": (
-        ("Plural Name", "yes", "", "text"),
-        ("Modifier", "no", "none", '"Abstract"'),
+        ("Plural Name", "true", "", "text"),
+        ("Modifier", "false", "none", '"Abstract"'),
         ("Reference Key", "where it extends no type", "", "text"),
     ),
     # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
@@ -128,21 +128,21 @@ FIELD_TABLES = {
     ),
     # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
     "Constructs § Basic Table": (
-        ("Required", "no", "none", "text"),
+        ("Required", "false", "none", "text"),
     ),
     "Constructs § Keyed Construct": (
-        ("Reference Key", "no", "none", "text"),
-        ("Locator", "yes", "", "text"),
+        ("Reference Key", "false", "none", "text"),
+        ("Locator", "true", "", "text"),
     ),
     # a record section's own fields, the Record Form's second table of fields
     "Constructs § Record Form #2": (
-        ("Diagrams", "no", "none", "text"),
-        ("Records", "yes", "", "text"),
+        ("Diagrams", "false", "none", "text"),
+        ("Records", "true", "", "text"),
     ),
     # @canon-spec specs/methodology/modeling-constructs.md § Diagrams
     "Diagrams": (
-        ("Caption", "yes", "", "text"),
-        ("Sources", "yes", "", "text"),
+        ("Caption", "true", "", "text"),
+        ("Sources", "true", "", "text"),
     ),
 }
 # who gives each interface's members, in its table's order: Definition, Instance, or Definition Or Instance
@@ -154,12 +154,12 @@ SPECIFIED_BY = {
 }
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+# @canon-spec specs/methodology/modeling-constructs.md § Fields
 INSTALLED = {
-    "Field.Required": ("yes", "no"), "Record.Unique": ("yes", "no"),
-    "State.Initial": ("Yes", "No"), "State.Terminal": ("Yes", "No"),
-    "State Machine.Protocol": ("Yes", "No"), "Fact.May Be Absent": ("Yes", "No"),
-    "Task.Tolerated": ("Yes", "No"),
+    "Field.Required": ("true", "false"), "Record.Unique": ("true", "false"),
+    "State.Initial": ("true", "false"), "State.Terminal": ("true", "false"),
+    "State Machine.Protocol": ("true", "false"), "Fact.May Be Absent": ("true", "false"),
+    "Task.Tolerated": ("true", "false"),
 }
 _conventions = {}
 
@@ -969,7 +969,7 @@ def construct_findings(r, body, found, sections):
 def _record_type(r, line, fields, tables, found):
     """A record type's tables, a table of its section fields where it declares any, then
     its table of record fields, each row a field named once, its Default Value empty where it is required,
-    its Values in one of its forms, its Unique yes or no, and a Reference Key, its own or its base's, naming fields it
+    its Values in one of its forms, its Unique true or false, and a Reference Key, its own or its base's, naming fields it
     gives and requires, a one-field key's field marked Unique, an extending type declaring none of its own; its table
     of record fields left out only by a type extending another, its records holding its base's fields alone."""
     rule = f"{RULE} § Record Form"
@@ -1008,8 +1008,13 @@ def _record_type(r, line, fields, tables, found):
             seen.add(cell["Field"])
             if "Unique" in cell and cell["Unique"] not in answers("Record.Unique"):
                 found.append((rule, r, ln, f"a Unique cell neither {' nor '.join(answers('Record.Unique'))}: {cell['Field']}"))
-            if not cell["Required"] or (cell["Default Value"] == "") != (cell["Required"] != answers("Field.Required")[1]):
+            if not valid_presence(cell["Required"]):
+                found.append((rule, r, ln, presence_error(cell["Required"])))
+            elif (cell["Default Value"] == "") != (cell["Required"] != answers("Field.Required")[1]):
                 found.append((rule, r, ln, f"a Default Value given where its field is required, or left empty where it is not: {cell['Field']}"))
+            elif (cell["Default Value"] and quoted_values(cell["Values"]) in (["true", "false"], ["false", "true"])
+                  and cell["Default Value"] not in ("true", "false")):
+                found.append((rule, r, ln, f"{cell['Field']} needs a bare true or false default: {cell['Default Value']}"))
             if not values_form(cell["Values"]):
                 found.append((CONSTRUCT, r, ln, f"a Values cell in none of its forms: {cell['Values']}"))
             if not cell["Holds"]:
@@ -2539,7 +2544,7 @@ def dag_findings(text_of, found, sections, strip_fences, citation, resolve):
     """A DAG, across files: each task's work `none`, `none, leaving` facts the file declares or the DAG's
     Reads cites, or the citation of an Algorithm, a Decision Table or a DAG, whole, a table's outcome columns facts of
     either; each Reads item in its form; no
-    DAG holding itself through the DAGs its tasks cite; `ended` waited for only of a task that can end other than done, and `Yes`
+    DAG holding itself through the DAGs its tasks cite; `ended` waited for only of a task that can end other than done, and `true`
     tolerated only of one that can fail; no two tasks free at once giving one fact or one reading, by its work or its guard, what
     the other gives, no task reading what a task after it gives, and a fact read that no task before the reader gives
     surely declared May Be Absent; and a Runs When naming each DAG and State Machine that runs the DAG, and no other.
@@ -2728,7 +2733,7 @@ def dag_findings(text_of, found, sections, strip_fences, citation, resolve):
                 if y in tasks and not other[y]:
                     found.append((rule, key[0], d["line"], f"a dependency `ended` on a task that can only end done: {y}"))
             if d["tolerated"] and not fail[t]:
-                found.append((rule, key[0], d["line"], f"a tolerated Yes on a task that cannot fail: {t}"))
+                found.append((rule, key[0], d["line"], f"a tolerated true on a task that cannot fail: {t}"))
         gives = {t: task_gives(d) for t, d in tasks.items()}
         sure = {t: sure_gives(t, d, key) for t, d in tasks.items()}
         reads = {t: (reads_of_work(d["work"]) if d["work"] else set()) | d["guard_reads"] for t, d in tasks.items()}
@@ -4209,6 +4214,22 @@ def field_role(path, owner, field):
     return None
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Fields
+def valid_presence(marker):
+    """Ordinary conditions use prose. Only a changed presence convention limits their openings."""
+    pair = answers("Field.Required")
+    if marker in pair:
+        return True
+    if pair != INSTALLED["Field.Required"]:
+        return bool(re.fullmatch(r"(?:where|when|for|once|in|unless|while|until|on|if) +\S.*", marker))
+    return len(marker.split()) > 1 and not re.fullmatch(r'''(["'`]).*\1''', marker)
+
+
+def presence_error(marker):
+    pair = " or ".join(answers("Field.Required"))
+    return f"invalid Required marker: {marker}, expected {pair} or a condition"
+
+
 def check_decisions(path, body, found):
     """Check the presence column of declarations, distinct from a table's Required list."""
     from spec_text import sections, strip_fences
@@ -4227,11 +4248,8 @@ def check_decisions(path, body, found):
                 break
             cell = dict(zip(header, _cells(lines[i])))
             marker = cell.get("Required", "")
-            if marker not in answers("Field.Required") and (
-                    (marker.isalpha() and "Field.Required" not in _conventions)
-                    or "Field.Required" in _conventions and not re.fullmatch(
-                        r"(?:where|when|for|once|in|unless|while|until|on|if) +\S.*", marker)):
-                found.append((DRAFT_CHECK, path, i + 1, f"invalid Required marker: {marker}"))
+            if not valid_presence(marker):
+                found.append((DRAFT_CHECK, path, i + 1, presence_error(marker)))
             default = cell.get("Default Value")
             if default is None:
                 continue
@@ -4249,7 +4267,7 @@ def check_decisions(path, body, found):
             found.append((DRAFT_CHECK, path, line, f"invalid May Be Absent for {name}"))
 
 
-def run_checks(text_of, definitions=None, citations=False, draft=False):
+def run_checks(text_of, definitions=None, citations=False, draft=False, decisions=None):
     """The construct checks whole, over the specs' texts by their paths, citations' links stripped ->
     (findings, warnings, candidates). The setup they read runs fresh first: the record types, facts and closed sets
     the specs declare, each construct's Reference Key, and the parts a citation names; no state of an earlier call is
@@ -4259,11 +4277,16 @@ def run_checks(text_of, definitions=None, citations=False, draft=False):
     this call alone, as a design's Drafts leave them, and the copy stands again after it. `citations`, where true, keeps
     the findings of the audit-specs script's check that a citation of a part matches exactly one part."""
     conventions, errors = draft_conventions(text_of.get(HOME, "")) if draft else ({}, [])
+    if draft and decisions:
+        conventions = decisions
     with drafted_copy(definitions or {}, conventions):
-        found, warnings, candidates = _run_checks(text_of, citations)
+        found, warnings, candidates = _run_checks(text_of, citations, draft)
         if draft:
             from spec_checks import record_findings
+            from record_types import is_form_template
             for path, body in text_of.items():
+                if is_form_template(path):
+                    continue
                 if conventions or "| Required |" in body:
                     check_decisions(path, body, found)
                 if conventions and "**Records:**" in body:
@@ -4271,20 +4294,18 @@ def run_checks(text_of, definitions=None, citations=False, draft=False):
         return errors + found, warnings, candidates
 
 
-def _run_checks(text_of, citations=False):
+def _run_checks(text_of, citations=False, draft=False):
     """The construct checks whole, as run_checks has them, over the script's copy of the definitions as it stands."""
     import record_types
     from spec_text import canon_texts, lineages, parse_citation, sections, strip_fences, resolve
 
     # no form template is authored with the constructs, a skill's or the core canon's
     text_of = {r: body for r, body in text_of.items() if not record_types.is_form_template(r)}
-    # the setup read from the canon beside the script's own code, with what the texts checked declare of their own joined to it: a text
-    # checked declaring a construct takes the place of the canon's file at its path, and one declaring none, as a
-    # table of the project's data does, leaves the canon's declarations there in place; every text checked is read by
-    # its path as the project holds it. A finding of the setup is kept only of a text checked
+    # Draft files replace the whole source, including declarations inside worked examples.
+    # For ordinary partial inputs without declarations the installed canon supplies the setup.
     canon = {r: body for r, body in canon_texts().items() if not record_types.is_form_template(r)}
     setup = dict(canon, **text_of)
-    declared = dict(canon, **{r: body for r, body in text_of.items() if r not in canon or declarations(strip_fences(body), sections(body))})
+    declared = dict(canon, **{r: body for r, body in text_of.items() if draft or r not in canon or declarations(strip_fences(body), sections(body))})
     for state in (record_types.TYPES, record_types.BLOCK_TYPES, record_types._TEXT_OF,
                   record_types.CONSTRUCT_KEYS, record_types.NAME_CITED):
         state.clear()

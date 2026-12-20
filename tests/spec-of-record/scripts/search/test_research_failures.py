@@ -76,7 +76,7 @@ def test_a_term_asked_for_exact_is_found_only_where_its_words_stand_together(wor
     held = fixtures["run-again-together-and-apart"]
     r = words.terms("run again", exact=True)
     path = r.write(work / "run-again.md")
-    assert not any(p.apart for p in r.places) and r.exact and "    **Exact:** yes \\\n" in path.read_text(encoding="utf-8")
+    assert not any(p.apart for p in r.places) and r.exact and "    **Exact:** true \\\n" in path.read_text(encoding="utf-8")
     assert lines_of(p for p in r.places if p.path == "specs/running.md") == {
         ("specs/running.md", line_holding(held, "is run again"))
     }

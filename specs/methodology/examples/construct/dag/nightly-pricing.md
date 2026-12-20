@@ -23,12 +23,12 @@ The nightly pricing run: prices and costs extracted, margins checked and reviewe
 
 | Task | Work | Depends On | Guard | Timeout | Tolerated |
 |---|---|---|---|---|---|
-| extract prices | `§ Price Extraction` | none | none | none | No |
-| extract costs | `§ Cost Extraction` | none | none | none | No |
-| check margins | `§ Margin Check` | extract prices, extract costs | none | @"PT30M" | No |
-| review flagged | none, leaving margins | check margins | some m in margins satisfies m.flagged? | @"PT2H" | No |
-| load | `§ Margin Load` | check margins, review flagged | none | none | No |
-| report | `§ Report Run` | load ended | none | none | Yes |
+| extract prices | `§ Price Extraction` | none | none | none | false |
+| extract costs | `§ Cost Extraction` | none | none | none | false |
+| check margins | `§ Margin Check` | extract prices, extract costs | none | @"PT30M" | false |
+| review flagged | none, leaving margins | check margins | some m in margins satisfies m.flagged? | @"PT2H" | false |
+| load | `§ Margin Load` | check margins, review flagged | none | none | false |
+| report | `§ Report Run` | load ended | none | none | true |
 
 Review flagged is the pricing analyst's: the analyst resolves every missing or ambiguous cost and leaves exactly one numeric margin in each reviewed row before marking the review complete. The analyst completes the review only after resolving every flagged row. If the two-hour review window expires first, the review fails and the load is unreached.
 
@@ -159,7 +159,7 @@ The run's report of what it loaded for the business date.
 
   - **Name:** loaded \
     **Type:** number \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** how many margins this run wrote, initially absent and set only by a completed load
 
   - **Name:** report \

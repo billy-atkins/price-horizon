@@ -8,10 +8,10 @@ An open question is recorded in the specs whose area it applies to: methodology,
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Name | yes | yes | | text | a short name for what is undecided |
-| Open Question | no | yes | | text | what is undecided, asked as a question |
-| Provisional Answer | no | yes | | text | what the specs rely on until it is settled, stated as settled prose would state it |
-| Impacts | no | yes | | text | prose naming each thing that relies on the provisional answer, with a citation of the section holding it, or, where that section holds more, of the part of a construct that relies on it ([`specs/methodology/modeling-constructs.md § Constructs § Keyed Construct`](/specs/methodology/modeling-constructs.md#keyed-construct)). A data field that relies on it is named by what it says beside its section's citation |
+| Name | true | true | | text | a short name for what is undecided |
+| Open Question | false | true | | text | what is undecided, asked as a question |
+| Provisional Answer | false | true | | text | what the specs rely on until it is settled, stated as settled prose would state it |
+| Impacts | false | true | | text | prose naming each thing that relies on the provisional answer, with a citation of the section holding it, or, where that section holds more, of the part of a construct that relies on it ([`specs/methodology/modeling-constructs.md § Constructs § Keyed Construct`](/specs/methodology/modeling-constructs.md#keyed-construct)). A data field that relies on it is named by what it says beside its section's citation |
 
 A sentence that relies on the provisional answer, and would otherwise read as settled, cites the record wherever [`specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed`](/specs/methodology/sourcing-and-citation/which-citations-are-allowed.md#which-citations-are-allowed) allows that citation. A reader then meets the question from the text that depends on it. A spec of a system that exists states the system as it is built. Where its author suspects a defect, what the system should do is an open question. Its Provisional Answer is then the behavior as built. So the spec states as built nothing the system does not do.
 

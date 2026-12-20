@@ -18,7 +18,7 @@
 
       | Field | Unique | Required | Default Value | Values | Holds |
       |---|---|---|---|---|---|
-      | Crop | yes | yes | | text | what is grown |
+      | Crop | true | true | | text | what is grown |
 
       ## Bed
 
@@ -30,8 +30,8 @@
 
       | Field | Unique | Required | Default Value | Values | Holds |
       |---|---|---|---|---|---|
-      | Bed | yes | yes | | text | the bed's name |
-      | Plantings | no | no | none | a list of `§ Planting` | what grows in it |
+      | Bed | true | true | | text | the bed's name |
+      | Plantings | false | false | none | a list of `§ Planting` | what grows in it |
       ```
 
   - **Fixture:** beds-holding-plantings-in-words \
@@ -51,7 +51,7 @@
 
       | Field | Unique | Required | Default Value | Values | Holds |
       |---|---|---|---|---|---|
-      | Crop | yes | yes | | text | what is grown |
+      | Crop | true | true | | text | what is grown |
 
       ## Bed
 
@@ -63,6 +63,6 @@
 
       | Field | Unique | Required | Default Value | Values | Holds |
       |---|---|---|---|---|---|
-      | Bed | yes | yes | | text | the bed's name |
-      | Plantings | no | no | none | a list of plantings | what grows in it |
+      | Bed | true | true | | text | the bed's name |
+      | Plantings | false | false | none | a list of plantings | what grows in it |
       ```

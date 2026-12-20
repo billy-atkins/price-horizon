@@ -14,9 +14,9 @@
 
       | Field | Required | Default Value | Values | Holds |
       |---|---|---|---|---|
-      | Modifier | no | none | "Abstract", "Interface" | the kind of form it is |
+      | Modifier | false | none | "Abstract", "Interface" | the kind of form it is |
       | Extends | where it is neither `§ Constructs § Construct` nor an interface, or is an interface extending interfaces | | text | the form it builds on |
-      | Implements | no | none | text | the interfaces it takes |
+      | Implements | false | none | text | the interfaces it takes |
 
       ## Constructs
 
@@ -40,11 +40,11 @@
 
       | Field | Required | Default Value | Values | Holds |
       |---|---|---|---|---|
-      | Why | no | none | text | why the form holds as a whole |
+      | Why | false | none | text | why the form holds as a whole |
       ```
 
   - **Fixture:** garden-forms-implements-required \
-    **Holds:** a file titled Garden Forms whose section Defining Constructs holds a table of fields, headed Field, Required, Default Value, Values and Holds, of three rows, Modifier, Extends and Implements, the Implements row on line 11 holding Required yes and its Default Value empty; and whose section Constructs holds a subsection Construct, with a sentence and a Modifier field of Abstract \
+    **Holds:** a file titled Garden Forms whose section Defining Constructs holds a table of fields, headed Field, Required, Default Value, Values and Holds, of three rows, Modifier, Extends and Implements, the Implements row on line 11 holding Required true and its Default Value empty; and whose section Constructs holds a subsection Construct, with a sentence and a Modifier field of Abstract \
     **Snippet:**
 
       ```markdown
@@ -56,9 +56,9 @@
 
       | Field | Required | Default Value | Values | Holds |
       |---|---|---|---|---|
-      | Modifier | no | none | "Abstract", "Interface" | the kind of form it is |
+      | Modifier | false | none | "Abstract", "Interface" | the kind of form it is |
       | Extends | where it is neither `§ Constructs § Construct` nor an interface, or is an interface extending interfaces | | text | the form it builds on |
-      | Implements | yes | | text | the interfaces it takes |
+      | Implements | true | | text | the interfaces it takes |
 
       ## Constructs
 
@@ -82,9 +82,9 @@
 
       | Field | Required | Default Value | Values | Holds |
       |---|---|---|---|---|
-      | Modifier | no | none | "Abstract", "Interface" | the kind of form it is |
+      | Modifier | false | none | "Abstract", "Interface" | the kind of form it is |
       | Extends | where it is neither `§ Constructs § Construct` nor an interface, or is an interface extending interfaces | | text | the form it builds on |
-      | Implements | no | none | text | the interfaces it takes |
+      | Implements | false | none | text | the interfaces it takes |
 
       ## Constructs
 
@@ -119,7 +119,7 @@
 
       | Field | Required | Default Value | Values | Holds |
       |---|---|---|---|---|
-      | Why | no | none | text | why the form holds as a whole |
+      | Why | false | none | text | why the form holds as a whole |
       ```
 
   - **Fixture:** garden-forms-implements-values-in-words \
@@ -135,9 +135,9 @@
 
       | Field | Required | Default Value | Values | Holds |
       |---|---|---|---|---|
-      | Modifier | no | none | "Abstract", "Interface" | the kind of form it is |
+      | Modifier | false | none | "Abstract", "Interface" | the kind of form it is |
       | Extends | where it is neither `§ Constructs § Construct` nor an interface, or is an interface extending interfaces | | text | the form it builds on |
-      | Implements | no | none | the names of some beds | the interfaces it takes |
+      | Implements | false | none | the names of some beds | the interfaces it takes |
 
       ## Constructs
 
@@ -159,11 +159,11 @@
 
       | Field | Required | Default Value | Values | Holds |
       |---|---|---|---|---|
-      | Why | no | none | text | why the form holds as a whole |
+      | Why | false | none | text | why the form holds as a whole |
       ```
 
   - **Fixture:** garden-forms-declared-construct \
-    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Declared Construct, with a sentence, a Modifier field of Interface and a table of members, headed Field, Specified By, Required, Default Value, Values and Holds, of two rows: Construct, Instance, yes, empty, text; and Extends, Instance, no, none, text \
+    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Declared Construct, with a sentence, a Modifier field of Interface and a table of members, headed Field, Specified By, Required, Default Value, Values and Holds, of two rows: Construct, Instance, true, empty, text; and Extends, Instance, false, none, text \
     **Snippet:**
 
       ```markdown
@@ -179,12 +179,12 @@
 
       | Field | Specified By | Required | Default Value | Values | Holds |
       |---|---|---|---|---|---|
-      | Construct | Instance | yes | | text | the form a bed is |
-      | Extends | Instance | no | none | text | the bed's form it builds on |
+      | Construct | Instance | true | | text | the form a bed is |
+      | Extends | Instance | false | none | text | the bed's form it builds on |
       ```
 
   - **Fixture:** garden-forms-declared-construct-extends-required \
-    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Declared Construct, with a sentence, a Modifier field of Interface and a table of members of two rows, Construct, Instance, yes, empty, text, and, on line 14, Extends, Instance, yes, empty, text \
+    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Declared Construct, with a sentence, a Modifier field of Interface and a table of members of two rows, Construct, Instance, true, empty, text, and, on line 14, Extends, Instance, true, empty, text \
     **Snippet:**
 
       ```markdown
@@ -200,12 +200,12 @@
 
       | Field | Specified By | Required | Default Value | Values | Holds |
       |---|---|---|---|---|---|
-      | Construct | Instance | yes | | text | the form a bed is |
-      | Extends | Instance | yes | | text | the bed's form it builds on |
+      | Construct | Instance | true | | text | the form a bed is |
+      | Extends | Instance | true | | text | the bed's form it builds on |
       ```
 
   - **Fixture:** garden-forms-declared-construct-extends-by-definition \
-    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Declared Construct, with a sentence, a Modifier field of Interface and a table of members of two rows, Construct, Instance, yes, empty, text, and Extends, Definition, no, none, text \
+    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Declared Construct, with a sentence, a Modifier field of Interface and a table of members of two rows, Construct, Instance, true, empty, text, and Extends, Definition, false, none, text \
     **Snippet:**
 
       ```markdown
@@ -221,8 +221,8 @@
 
       | Field | Specified By | Required | Default Value | Values | Holds |
       |---|---|---|---|---|---|
-      | Construct | Instance | yes | | text | the form a bed is |
-      | Extends | Definition | no | none | text | the bed's form it builds on |
+      | Construct | Instance | true | | text | the form a bed is |
+      | Extends | Definition | false | none | text | the bed's form it builds on |
       ```
 
   - **Fixture:** garden-forms-ordered-construct \
@@ -246,7 +246,7 @@
       ```
 
   - **Fixture:** garden-forms-ordered-construct-order-optional \
-    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Ordered Construct, with a sentence, a Modifier field of Interface and a table of members of one row, on line 13: Order, Instance, no, any, text \
+    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Ordered Construct, with a sentence, a Modifier field of Interface and a table of members of one row, on line 13: Order, Instance, false, any, text \
     **Snippet:**
 
       ```markdown
@@ -262,11 +262,11 @@
 
       | Field | Specified By | Required | Default Value | Values | Holds |
       |---|---|---|---|---|---|
-      | Order | Instance | no | any | text | the order the beds are taken in |
+      | Order | Instance | false | any | text | the order the beds are taken in |
       ```
 
   - **Fixture:** garden-forms-configured-construct \
-    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Configured Construct, with a sentence, a Modifier field of Interface and a table of members, headed Field, Specified By, Required, Default Value, Values and Holds, of one row: Held In, Instance, no, none, text \
+    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Configured Construct, with a sentence, a Modifier field of Interface and a table of members, headed Field, Specified By, Required, Default Value, Values and Holds, of one row: Held In, Instance, false, none, text \
     **Snippet:**
 
       ```markdown
@@ -282,11 +282,11 @@
 
       | Field | Specified By | Required | Default Value | Values | Holds |
       |---|---|---|---|---|---|
-      | Held In | Instance | no | none | text | the facts the gardeners keep the rows in |
+      | Held In | Instance | false | none | text | the facts the gardeners keep the rows in |
       ```
 
   - **Fixture:** garden-forms-configured-construct-held-in-required \
-    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Configured Construct, with a sentence, a Modifier field of Interface and a table of members of one row, on line 13: Held In, Instance, yes, empty, text \
+    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Configured Construct, with a sentence, a Modifier field of Interface and a table of members of one row, on line 13: Held In, Instance, true, empty, text \
     **Snippet:**
 
       ```markdown
@@ -302,7 +302,7 @@
 
       | Field | Specified By | Required | Default Value | Values | Holds |
       |---|---|---|---|---|---|
-      | Held In | Instance | yes | | text | the facts the gardeners keep the rows in |
+      | Held In | Instance | true | | text | the facts the gardeners keep the rows in |
       ```
 
   - **Fixture:** garden-forms-decision-table-fields \
@@ -320,14 +320,14 @@
 
       | Field | Required | Default Value | Values | Holds |
       |---|---|---|---|---|
-      | Hit Policy | no | Unique | `§ Constructs § Decision Table` | which matching rows give a bed its outcome |
-      | Reads | no | none | text | the facts it reads from elsewhere |
-      | Conditions | yes | | text | the columns it tests a bed by |
-      | Computed | no | none | text | the outcome columns it works out |
-      | Annotations | no | none | text | the columns that only describe a row |
-      | Input Values | no | none | text | the values each condition may take |
+      | Hit Policy | false | Unique | `§ Constructs § Decision Table` | which matching rows give a bed its outcome |
+      | Reads | false | none | text | the facts it reads from elsewhere |
+      | Conditions | true | | text | the columns it tests a bed by |
+      | Computed | false | none | text | the outcome columns it works out |
+      | Annotations | false | none | text | the columns that only describe a row |
+      | Input Values | false | none | text | the values each condition may take |
       | Output Values | where its hit policy is Priority or Output order | | text | the outcomes in their rank |
-      | Default Output | no | none | text | what a bed no row matches is given |
+      | Default Output | false | none | text | what a bed no row matches is given |
       ```
 
   - **Fixture:** garden-forms-decision-table-hit-policy-first \
@@ -345,14 +345,14 @@
 
       | Field | Required | Default Value | Values | Holds |
       |---|---|---|---|---|
-      | Hit Policy | no | First | `§ Constructs § Decision Table` | which matching rows give a bed its outcome |
-      | Reads | no | none | text | the facts it reads from elsewhere |
-      | Conditions | yes | | text | the columns it tests a bed by |
-      | Computed | no | none | text | the outcome columns it works out |
-      | Annotations | no | none | text | the columns that only describe a row |
-      | Input Values | no | none | text | the values each condition may take |
+      | Hit Policy | false | First | `§ Constructs § Decision Table` | which matching rows give a bed its outcome |
+      | Reads | false | none | text | the facts it reads from elsewhere |
+      | Conditions | true | | text | the columns it tests a bed by |
+      | Computed | false | none | text | the outcome columns it works out |
+      | Annotations | false | none | text | the columns that only describe a row |
+      | Input Values | false | none | text | the values each condition may take |
       | Output Values | where its hit policy is Priority or Output order | | text | the outcomes in their rank |
-      | Default Output | no | none | text | what a bed no row matches is given |
+      | Default Output | false | none | text | what a bed no row matches is given |
       ```
 
   - **Fixture:** garden-forms-tabular-columns \
@@ -882,9 +882,9 @@
 
       | State | Description | Initial | Terminal |
       |---|---|---|---|
-      | dug | turned over, not yet sown | Yes | No |
-      | sown | sown, its crop growing | No | No |
-      | cleared | its crop lifted | No | Yes |
+      | dug | turned over, not yet sown | true | false |
+      | sown | sown, its crop growing | false | false |
+      | cleared | its crop lifted | false | true |
 
       **Table Name:** Transitions
 
@@ -917,9 +917,9 @@
 
       | State | Description | Initial | Terminal |
       |---|---|---|---|
-      | dug | turned over, not yet sown | Yes | No |
-      | sown | sown, its crop growing | No | No |
-      | cleared | its crop lifted | No | Yes |
+      | dug | turned over, not yet sown | true | false |
+      | sown | sown, its crop growing | false | false |
+      | cleared | its crop lifted | false | true |
 
       **Table Name:** Transitions
 

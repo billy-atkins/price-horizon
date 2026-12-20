@@ -64,7 +64,7 @@ The penalty an overdue balance accrues over a period, each day at the penalty ra
     **Type:** number \
     **Unit:** USD \
     **Decimal Places:** 2 \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** the penalty the period accrues, absent if the first chargeable day has no rate
 ```
 

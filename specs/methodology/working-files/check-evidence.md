@@ -20,12 +20,12 @@ For a targeted audit, the assignment fixes which changed sources of its assigned
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Judgment | yes | yes | | text | the applicable check and unit, including any relationship across units the method requires |
-| Required By | no | yes | | text | the rule and scope that make this judgment due |
-| Required Evidence | no | yes | | text | the individual places and comparisons due for this judgment, identified from the applicable method and scope |
-| Examined | no | yes | | text | the required places actually examined and comparisons actually made, identified on the same basis, or none |
-| Result | no | yes | | "satisfied", "finding", "open" | the disposition of the required judgment |
-| Basis | no | yes | | text | the evidence supporting the judgment, or what still needs examination or decision |
+| Judgment | true | true | | text | the applicable check and unit, including any relationship across units the method requires |
+| Required By | false | true | | text | the rule and scope that make this judgment due |
+| Required Evidence | false | true | | text | the individual places and comparisons due for this judgment, identified from the applicable method and scope |
+| Examined | false | true | | text | the required places actually examined and comparisons actually made, identified on the same basis, or none |
+| Result | false | true | | "satisfied", "finding", "open" | the disposition of the required judgment |
+| Basis | false | true | | text | the evidence supporting the judgment, or what still needs examination or decision |
 
 ### Audit Hand-Back
 
@@ -98,12 +98,12 @@ Within each element, `examined` lists the distinct places read for that requirem
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Revision | no | yes | | text | For an audit, the hexadecimal SHA-256 digest of the operative and fixture files in path order, including the follow-up file when the reading covers it, each UTF-8 path and its content preceded by their respective eight-byte big-endian lengths, UTF-8 text without a null byte using LF endings. For an applied self-review and each of its passes, a JSON object keyed by each of its units' citations. Each unit's value is its digest as its assignment was prepared: the first sixteen hexadecimal digits of the SHA-256 of its text. A unit no longer standing has null |
-| Scope | no | yes | | text | JSON array of the selected sub-scopes of a full audit, the places of the change a targeted run reads, or the files holding the units assigned to an applied self-review or pass, sorted by name. A full specification audit started without sub-scopes includes `working-files` |
-| Base Revision | no | in a targeted run's assignment only | | text | the revision the run's change is read from, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit`](/specs/methodology/design-workflow/design-refactor-refine.md#an-audit) has the change read: the last commit's id for a design's first run, and the Revision a design's last targeted run read for each later run |
-| Judgments | no | yes | | text | JSON object mapping each prescribed reading’s table name to the distinct units and comparisons it requires. Additional judgments use distinct keys |
-| Cases | no | in an audit’s independent assignment only | | text | JSON object mapping each judgment to its case identities under [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage § Audit Coverage Reconciliation`](/specs/methodology/skills/authoring-a-skill.md#audit-coverage-reconciliation) |
-| Impacts | no | in the report of a targeted audit with assigned rule comparisons | | text | JSON object keyed by the assigned comparison identifiers, with the affected requirements, searches and places examined as this section specifies |
+| Revision | false | true | | text | For an audit, the hexadecimal SHA-256 digest of the operative and fixture files in path order, including the follow-up file when the reading covers it, each UTF-8 path and its content preceded by their respective eight-byte big-endian lengths, UTF-8 text without a null byte using LF endings. For an applied self-review and each of its passes, a JSON object keyed by each of its units' citations. Each unit's value is its digest as its assignment was prepared: the first sixteen hexadecimal digits of the SHA-256 of its text. A unit no longer standing has null |
+| Scope | false | true | | text | JSON array of the selected sub-scopes of a full audit, the places of the change a targeted run reads, or the files holding the units assigned to an applied self-review or pass, sorted by name. A full specification audit started without sub-scopes includes `working-files` |
+| Base Revision | false | in a targeted run's assignment only | | text | the revision the run's change is read from, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit`](/specs/methodology/design-workflow/design-refactor-refine.md#an-audit) has the change read: the last commit's id for a design's first run, and the Revision a design's last targeted run read for each later run |
+| Judgments | false | true | | text | JSON object mapping each prescribed reading’s table name to the distinct units and comparisons it requires. Additional judgments use distinct keys |
+| Cases | false | in an audit’s independent assignment only | | text | JSON object mapping each judgment to its case identities under [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage § Audit Coverage Reconciliation`](/specs/methodology/skills/authoring-a-skill.md#audit-coverage-reconciliation) |
+| Impacts | false | in the report of a targeted audit with assigned rule comparisons | | text | JSON object keyed by the assigned comparison identifiers, with the affected requirements, searches and places examined as this section specifies |
 
 ### Case Results
 
@@ -115,10 +115,10 @@ The audit report’s `## Case Results` holds a fenced JSON object. Its `revision
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Identity | yes | yes | | text | the runner’s `classname::name` for a script case or the declared identity for an offline eval |
-| Status | no | yes | | "passed", "failed" | completed outcome on the audited revision or a script pass verified for that revision |
-| Evidence | no | yes | | text | filename of the original runner result or graded trial beside the report |
-| Verification | no | no | none | text | filename beside the report of the proof required for a reused script pass |
+| Identity | true | true | | text | the runner’s `classname::name` for a script case or the declared identity for an offline eval |
+| Status | false | true | | "passed", "failed" | completed outcome on the audited revision or a script pass verified for that revision |
+| Evidence | false | true | | text | filename of the original runner result or graded trial beside the report |
+| Verification | false | false | none | text | filename beside the report of the proof required for a reused script pass |
 
 The assignment, inventory and report must agree on the audited revision and scope. For a new execution, set pytest’s `junit_suite_name` to the execution revision and use [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run`](/specs/methodology/skills/authoring-a-skill.md#a-run) for the JUnit XML results. Preserve the original XML without editing its suite name.
 
@@ -134,6 +134,6 @@ The trial file identifies its `revision`. Its `cases` object holds each grade un
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Identity | yes | yes | | text | stable identity from the offline eval declaration |
-| Status | no | yes | | "passed", "failed" | grade on the audited revision |
-| Basis | no | yes | | text | the observed evidence supporting the grade under the case’s criteria |
+| Identity | true | true | | text | stable identity from the offline eval declaration |
+| Status | false | true | | "passed", "failed" | grade on the audited revision |
+| Basis | false | true | | text | the observed evidence supporting the grade under the case’s criteria |

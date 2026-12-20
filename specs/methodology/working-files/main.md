@@ -51,24 +51,24 @@ Each design document is a file of its own, one per change taken through the Desi
 
 | Part | Form | Required | Default Value | Holds |
 |---|---|---|---|---|
-| Name | a `**Name:**` field | yes | | the design's slug, the change in a few words in kebab-case ([`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion)). The file is named `{Name}.md`. Other design documents name this one by its Name. One in another skill's plans directory puts this design's directory name and a slash before it, as `design-specs/{Name}` |
-| Version | a `**Version:**` field | no | 0.1.0 | the design's version, as [`§ A Design Document § The Design's Version`](#the-designs-version) has it worked out |
-| Status | a `**Status:**` field | yes | | its state in [`§ A Design Document § The States It Moves Through`](#the-states-it-moves-through) |
-| Source | a `**Source:**` field | yes | | what asked for the change: the user's own words, or the finding that raised it |
-| Scope | a `**Scope:**` field | yes | | the design's Scope, one of the scopes [`§ A Design Document § The Scope a Design Declares`](#the-scope-a-design-declares) lets a design declare, which bounds the files the builder edits, the steps' writing and each direct edit, though not a user's edit, which lies wherever the user made it. It sizes the design's reviews ([`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews)). It is declared as the design is formed, before any file is edited, and kept through every version of the design |
-| Spawned By | a `**Spawned By:**` field | yes | | the design document this one was spawned from, or none |
-| Depends On Designs | a `**Depends On Designs:**` field | yes | | the design documents that block this one, separated by semicolons, or none; what blocks a design, and when, is set by [`§ A Design Document § What Blocks What`](#what-blocks-what) |
-| Validated | a `**Validated:**` field | yes | | the stamp the validation review left once the document passed it, per [`§ A Stamp`](#a-stamp), leaving out the Validated and Status fields, the Design Log Entries section and the Observations section, but each entry naming a report the validation review reads; also hashing each distinct admitted original report by its repository path and its content with line endings normalized as that section specifies, in path order; or none; a stamp current while the design is approved |
-| The Problem | a `## The Problem` section | yes | | what is wrong, stated on its own, before any fix: only the harm and the evidence that it happened, never what led to it, since each sentence the design does not need is an edge a reviewer can challenge. What it says of the files holds of them as they stand when goals are proposed from it, in each major version, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame) has the builder read it again |
+| Name | a `**Name:**` field | true | | the design's slug, the change in a few words in kebab-case ([`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion)). The file is named `{Name}.md`. Other design documents name this one by its Name. One in another skill's plans directory puts this design's directory name and a slash before it, as `design-specs/{Name}` |
+| Version | a `**Version:**` field | false | 0.1.0 | the design's version, as [`§ A Design Document § The Design's Version`](#the-designs-version) has it worked out |
+| Status | a `**Status:**` field | true | | its state in [`§ A Design Document § The States It Moves Through`](#the-states-it-moves-through) |
+| Source | a `**Source:**` field | true | | what asked for the change: the user's own words, or the finding that raised it |
+| Scope | a `**Scope:**` field | true | | the design's Scope, one of the scopes [`§ A Design Document § The Scope a Design Declares`](#the-scope-a-design-declares) lets a design declare, which bounds the files the builder edits, the steps' writing and each direct edit, though not a user's edit, which lies wherever the user made it. It sizes the design's reviews ([`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews)). It is declared as the design is formed, before any file is edited, and kept through every version of the design |
+| Spawned By | a `**Spawned By:**` field | true | | the design document this one was spawned from, or none |
+| Depends On Designs | a `**Depends On Designs:**` field | true | | the design documents that block this one, separated by semicolons, or none; what blocks a design, and when, is set by [`§ A Design Document § What Blocks What`](#what-blocks-what) |
+| Validated | a `**Validated:**` field | true | | the stamp the validation review left once the document passed it, per [`§ A Stamp`](#a-stamp), leaving out the Validated and Status fields, the Design Log Entries section and the Observations section, but each entry naming a report the validation review reads; also hashing each distinct admitted original report by its repository path and its content with line endings normalized as that section specifies, in path order; or none; a stamp current while the design is approved |
+| The Problem | a `## The Problem` section | true | | what is wrong, stated on its own, before any fix: only the harm and the evidence that it happened, never what led to it, since each sentence the design does not need is an edge a reviewer can challenge. What it says of the files holds of them as they stand when goals are proposed from it, in each major version, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame) has the builder read it again |
 | Design Goals | a `## Design Goals` record section ([`§ Design Goal`](#design-goal)) | until the design is complete or abandoned | | the design's goals, or `Not yet stated.` until the user agrees on them, which no design approved or further holds |
 | Name Bindings | a `## Name Bindings` record section | on the first rename, retirement or reuse of a goal or step Objective name | | the identities behind the names used by earlier reports, as [`§ Design Goal § Name Binding`](#name-binding) sets |
-| The Design Frame | a `## The Design Frame` section | yes | | the design frame ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) the user agreed to ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame)), under level-three headings in this order: Scope, Assessed Areas, Research Carried Forward where the frame admits earlier evidence, Approach and Frame Outcomes. Scope holds the cases the change governs in its Cases field, each a record of [`§ A Design Document § Scope Case`](#scope-case), then the method of the research ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) that swept for affected content, never the whole of what it matched. Until it is stated, its Scope reads `Not yet stated.` Assessed Areas is a record section of the areas in the design's scope ([`§ A Design Document § Assessed Area`](#assessed-area)). Approach holds the principles the solution applies, one or more, in its Principles field, each a record of [`§ A Design Document § Approach Principle`](#approach-principle). Frame Outcomes is a record section of the frame's outcomes ([`§ A Design Document § Frame Outcome`](#frame-outcome)). Each case, each principle and each Frame Outcome names the goals it rests on, as [`§ A Design Document § Frame Part`](#frame-part) has it, and each Assessed Area names its contributing goals through its Assessment Sources. What the design assumes of a design its Depends On Designs names stands in its cases and its principles, and in no record of its own. What the change leaves out is its Out of Scope's. A part not yet stated reads `Not yet stated.`, which no design approved or further holds |
+| The Design Frame | a `## The Design Frame` section | true | | the design frame ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) the user agreed to ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame)), under level-three headings in this order: Scope, Assessed Areas, Research Carried Forward where the frame admits earlier evidence, Approach and Frame Outcomes. Scope holds the cases the change governs in its Cases field, each a record of [`§ A Design Document § Scope Case`](#scope-case), then the method of the research ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) that swept for affected content, never the whole of what it matched. Until it is stated, its Scope reads `Not yet stated.` Assessed Areas is a record section of the areas in the design's scope ([`§ A Design Document § Assessed Area`](#assessed-area)). Approach holds the principles the solution applies, one or more, in its Principles field, each a record of [`§ A Design Document § Approach Principle`](#approach-principle). Frame Outcomes is a record section of the frame's outcomes ([`§ A Design Document § Frame Outcome`](#frame-outcome)). Each case, each principle and each Frame Outcome names the goals it rests on, as [`§ A Design Document § Frame Part`](#frame-part) has it, and each Assessed Area names its contributing goals through its Assessment Sources. What the design assumes of a design its Depends On Designs names stands in its cases and its principles, and in no record of its own. What the change leaves out is its Out of Scope's. A part not yet stated reads `Not yet stated.`, which no design approved or further holds |
 | Steering Decisions | a `## Steering Decisions` record section | once the user has steered the design | | each steer the user gave, per [`§ Steering Decision`](#steering-decision) |
-| Design Plan Steps | a `## Design Plan Steps` record section ([`§ Design Plan Step`](#design-plan-step)) | yes | | the plan's steps, or `Not yet drafted.` until drafting states them, which no design approved or further holds |
-| Retired Phrases | a `## Retired Phrases` record section ([`§ Retired Phrase`](#retired-phrase)) | no | none | the wording the design retires, each phrase with its replacement and the places it stays right, a phrase the user turned down while steering among them |
+| Design Plan Steps | a `## Design Plan Steps` record section ([`§ Design Plan Step`](#design-plan-step)) | true | | the plan's steps, or `Not yet drafted.` until drafting states them, which no design approved or further holds |
+| Retired Phrases | a `## Retired Phrases` record section ([`§ Retired Phrase`](#retired-phrase)) | false | none | the wording the design retires, each phrase with its replacement and the places it stays right, a phrase the user turned down while steering among them |
 | Impact on the Application Specs | a `## Impact on the Application Specs` section | in a canon design | | the application work the canon change hands on, as [`§ A Design Document § A Change Needing Both Kinds`](#a-change-needing-both-kinds) has it handed on, in a list of items, with what that section has the part hold beside them. An application area whose effective verdicts include `changes` takes an item opening with a bold lead-in, then the area's place, citing the reports holding the contributing verdicts. An application finding that the post-apply review or the audit hands on at the apply takes an item opening with a bold lead-in, then citing the report holding the finding, and the finding. Each item says what the application work must do there and what it is handed on to, a design or a follow-up, in words that need no report to be taken up, since the design's folder goes as the design finishes |
 | Design Log Entries | a `## Design Log Entries` record section ([`§ Design Log Entry`](#design-log-entry)) | once the design's first entry is appended | | the design's log: an entry for each check of its work and each event of its workflow, in the order they came |
-| Out of Scope | a `## Out of Scope` section | yes | | only what the design's own words could be read to include but that it leaves out, so a reviewer spends no time on it, and nothing else, however unrelated. Each item is a part kept unchanged on purpose, a change declined, a known problem on the design's path left no worse, or a stage of a goal handed on. Work handed on is a change declined or a stage, the code a design changing the specs leaves out of sync among it. An area whose effective verdicts include `changes` and that the design leaves out is a change declined, named by an item holding its place right after the item's bold lead-in. Where the change leaves such an area false, its item hands the area's update on. Each item gives its reason. It names no other working file. It names where it goes only where it is a stage or hands work on, the work held where the skill's step handing it on sends it. Each item is the user's call as it is written. The builder brings it in plain words with its recommendation, and writes it only once the user approves it. The item cites the steer approving it, whose Changes holds `Out of Scope item`. Work the design waits on is named in its Depends On Designs instead, and the application work a canon design leaves is in its Impact on the Application Specs, an application area its chosen research found among it |
+| Out of Scope | a `## Out of Scope` section | true | | only what the design's own words could be read to include but that it leaves out, so a reviewer spends no time on it, and nothing else, however unrelated. Each item is a part kept unchanged on purpose, a change declined, a known problem on the design's path left no worse, or a stage of a goal handed on. Work handed on is a change declined or a stage, the code a design changing the specs leaves out of sync among it. An area whose effective verdicts include `changes` and that the design leaves out is a change declined, named by an item holding its place right after the item's bold lead-in. Where the change leaves such an area false, its item hands the area's update on. Each item gives its reason. It names no other working file. It names where it goes only where it is a stage or hands work on, the work held where the skill's step handing it on sends it. Each item is the user's call as it is written. The builder brings it in plain words with its recommendation, and writes it only once the user approves it. The item cites the steer approving it, whose Changes holds `Out of Scope item`. Work the design waits on is named in its Depends On Designs instead, and the application work a canon design leaves is in its Impact on the Application Specs, an application area its chosen research found among it |
 | Observations | a `## Observations` record section ([`§ Kept Observation`](#kept-observation)) | once the builder keeps its first observation | | each review observation the builder keeps, per [`§ Kept Observation`](#kept-observation), standing last, apart from the plan |
 
 ### Semantic Checks
@@ -342,8 +342,8 @@ A Frame Part is a named part of a design frame: a case of its Scope, a principle
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Name | yes | yes | | text | the part's slug, in kebab-case as a design document's Name is ([`§ A Design Document`](#a-design-document)), by which a field names it |
-| Goals | no | yes | | text | the goals it rests on, a list, one goal's Name to an item, as [`§ Design Goal`](#design-goal) has a field name a goal |
+| Name | true | true | | text | the part's slug, in kebab-case as a design document's Name is ([`§ A Design Document`](#a-design-document)), by which a field names it |
+| Goals | false | true | | text | the goals it rests on, a list, one goal's Name to an item, as [`§ Design Goal`](#design-goal) has a field name a goal |
 
 A frame part leaves to the steps every way of delivering the result within the user's constraints. When two ways differ, ask what the user would lose by choosing either. Where both deliver the promised result, the operational choice belongs in the steps. Where one loses a required result or constraint, the frame identifies that difference.
 
@@ -373,7 +373,7 @@ A case the change governs, one of the cases of a design frame's Scope ([`specs/m
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Description | no | yes | | text | a situation distinguished by the result the user needs or the constraint it must satisfy |
+| Description | false | true | | text | a situation distinguished by the result the user needs or the constraint it must satisfy |
 
 ### Assessed Area
 
@@ -387,9 +387,9 @@ A design's Assessed Areas sit in its frame's record section of this type, after 
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Area | yes | yes | | text | the area, a file or a section, one place as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
-| Impact | no | yes | | text | the combined list of the impacts, other than `none`, of the effective verdicts the area holds of its own |
-| Assessments | no | yes | | a list of [`§ A Design Document § Assessed Area § Assessment Source`](#assessment-source) | the original report for each contributing goal |
+| Area | true | true | | text | the area, a file or a section, one place as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
+| Impact | false | true | | text | the combined list of the impacts, other than `none`, of the effective verdicts the area holds of its own |
+| Assessments | false | true | | a list of [`§ A Design Document § Assessed Area § Assessment Source`](#assessment-source) | the original report for each contributing goal |
 
 #### Assessment Source
 
@@ -401,8 +401,8 @@ The original report supporting one contributing goal in a frame area.
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Goal | yes | yes | | text | the current name of the contributing goal |
-| Report | no | yes | | text | the original report containing the effective verdict the area holds of its own for this goal |
+| Goal | true | true | | text | the current name of the contributing goal |
+| Report | false | true | | text | the original report containing the effective verdict the area holds of its own for this goal |
 
 #### Research Carried Forward
 
@@ -422,18 +422,18 @@ One verdict admission from an original research report.
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Admission | yes | yes | | text | a unique key for this admission within the frame |
-| For Major | no | yes | | text | the major version admitting the evidence |
-| Original Goal | no | yes | | text | the spelling the source judged |
-| Goal | no | yes | | text | the rebuilt goal |
-| Report | no | yes | | text | the original logged report cited as a place |
-| Fingerprint | no | yes | | text | the SHA-256 fingerprint of the report's lines |
-| Area | no | yes | | text | the exact area the source judged |
-| Evidence Fingerprint | no | yes | | text | the source area's SHA-256 fingerprint when research was taken up |
-| Impact | no | yes | | text | the components supported for this goal |
-| Searches | no | yes | | text | supporting renewed search keys, or `none` for a directly assigned area |
-| Attribution | no | for an older joint verdict | | text | words from the original Reason identifying this goal's contribution |
-| Basis | no | yes | | text | the comparison of the question, evidence and search ground with the rebuilt design |
+| Admission | true | true | | text | a unique key for this admission within the frame |
+| For Major | false | true | | text | the major version admitting the evidence |
+| Original Goal | false | true | | text | the spelling the source judged |
+| Goal | false | true | | text | the rebuilt goal |
+| Report | false | true | | text | the original logged report cited as a place |
+| Fingerprint | false | true | | text | the SHA-256 fingerprint of the report's lines |
+| Area | false | true | | text | the exact area the source judged |
+| Evidence Fingerprint | false | true | | text | the source area's SHA-256 fingerprint when research was taken up |
+| Impact | false | true | | text | the components supported for this goal |
+| Searches | false | true | | text | supporting renewed search keys, or `none` for a directly assigned area |
+| Attribution | false | for an older joint verdict | | text | words from the original Reason identifying this goal's contribution |
+| Basis | false | true | | text | the comparison of the question, evidence and search ground with the rebuilt design |
 
 ##### Search Admission
 
@@ -445,16 +445,16 @@ One search admission from an original research report.
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Admission | yes | yes | | text | a unique key for this admission within the frame |
-| For Major | no | yes | | text | the major version admitting the evidence |
-| Original Goal | no | yes | | text | the spelling the source judged |
-| Goal | no | yes | | text | the rebuilt goal |
-| Report | no | yes | | text | the original logged report cited as a place |
-| Fingerprint | no | yes | | text | the SHA-256 fingerprint of the report's lines |
-| Search | no | yes | | text | the original Search key, including a Search that returned no matches |
-| Rerun Report | no | for a rerun | | text | the current report recording the search on changed ground |
-| Rerun Search | no | for a rerun | | text | the key of the corresponding current Search |
-| Basis | no | yes | | text | the comparison of the question, evidence and search ground with the rebuilt design |
+| Admission | true | true | | text | a unique key for this admission within the frame |
+| For Major | false | true | | text | the major version admitting the evidence |
+| Original Goal | false | true | | text | the spelling the source judged |
+| Goal | false | true | | text | the rebuilt goal |
+| Report | false | true | | text | the original logged report cited as a place |
+| Fingerprint | false | true | | text | the SHA-256 fingerprint of the report's lines |
+| Search | false | true | | text | the original Search key, including a Search that returned no matches |
+| Rerun Report | false | for a rerun | | text | the current report recording the search on changed ground |
+| Rerun Search | false | for a rerun | | text | the key of the corresponding current Search |
+| Basis | false | true | | text | the comparison of the question, evidence and search ground with the rebuilt design |
 
 ##### Eligibility of an Earlier Verdict
 
@@ -481,7 +481,7 @@ A principle the solution applies, one of the principles of a design frame's Appr
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Description | no | yes | | text | a constraint on admissible solutions and what it protects |
+| Description | false | true | | text | a constraint on admissible solutions and what it protects |
 
 ### Frame Outcome
 
@@ -495,7 +495,7 @@ A design's Frame Outcomes sit in its frame's record section of this type, after 
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Description | no | yes | | text | the observable property the applied work must have and how a reader can judge it |
+| Description | false | true | | text | the observable property the applied work must have and how a reader can judge it |
 
 #### Semantic Checks
 
@@ -595,12 +595,12 @@ The states a design document's Status moves through, and what moves it from one 
 
 | State | Description | Initial | Terminal |
 |---|---|---|---|
-| not-started | recorded, often by the design that spawned it, and not yet worked | Yes | No |
-| in-progress | its work under way, governed by [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Work of a Design`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-work-of-a-design) | No | No |
-| approved | validated and its plan approved by the user, its adversarial review converged or ended by that approval, and not yet applied, awaiting the go-ahead to apply | No | No |
-| applying | its apply under way, governed by [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) | No | No |
-| complete | applied, each audit it must run settled or bypassed on the user's word; what it decided lives on in the specs it changed, and its document is archived once its changes are committed, its folder deleted, as [`§ A Design Document § What Blocks What`](#what-blocks-what) has a finished design archived | No | Yes |
-| abandoned | withdrawn by the user, and archived as it is withdrawn, its folder deleted | No | Yes |
+| not-started | recorded, often by the design that spawned it, and not yet worked | true | false |
+| in-progress | its work under way, governed by [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Work of a Design`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-work-of-a-design) | false | false |
+| approved | validated and its plan approved by the user, its adversarial review converged or ended by that approval, and not yet applied, awaiting the go-ahead to apply | false | false |
+| applying | its apply under way, governed by [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) | false | false |
+| complete | applied, each audit it must run settled or bypassed on the user's word; what it decided lives on in the specs it changed, and its document is archived once its changes are committed, its folder deleted, as [`§ A Design Document § What Blocks What`](#what-blocks-what) has a finished design archived | false | true |
+| abandoned | withdrawn by the user, and archived as it is withdrawn, its folder deleted | false | true |
 
 **Table Name:** Transitions
 
@@ -686,8 +686,8 @@ A design's goals sit in its record section of this type, a record type ([`specs/
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Name | yes | yes | | text | the goal's slug, in kebab-case as a design document's Name is ([`§ A Design Document`](#a-design-document)), by which a field names it and prose cites it |
-| Description | no | yes | | text | what the goal asks of the change: an outcome removing a root cause of the harm the Problem states, written as this section has a goal written |
+| Name | true | true | | text | the goal's slug, in kebab-case as a design document's Name is ([`§ A Design Document`](#a-design-document)), by which a field names it and prose cites it |
+| Description | false | true | | text | what the goal asks of the change: an outcome removing a root cause of the harm the Problem states, written as this section has a goal written |
 
 ### Semantic Checks
 
@@ -724,11 +724,11 @@ A goal or step Objective keeps its identity when its name changes. The design re
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Binding | yes | yes | | text | a unique slug identifying this binding |
-| Record | no | yes | | text | a stable slug for one record within its major version, kept across its bindings |
-| Kind | no | yes | | "goal", "objective" | the kind of record named |
-| From | no | yes | | text | the first design version at which this binding holds |
-| Name | no | while the record is active | | text | the spelling effective from that version. Omission retires the record |
+| Binding | true | true | | text | a unique slug identifying this binding |
+| Record | false | true | | text | a stable slug for one record within its major version, kept across its bindings |
+| Kind | false | true | | "goal", "objective" | the kind of record named |
+| From | false | true | | text | the first design version at which this binding holds |
+| Name | false | while the record is active | | text | the spelling effective from that version. Omission retires the record |
 
 Read the most recent binding in effect at the report's version. Its identity leads to the current name, or to the record as retired. A new record using an earlier spelling has its own identity and start version. One spelling identifies at most one record at a time. Two bindings for one record at the same version, a binding after retirement, or an unverified earlier identity cannot establish a reference. Where existing reports predate the history, record an original binding only for the interval the design's surviving evidence establishes. Bring an unresolved identity to the builder with the reference that needs it.
 
@@ -744,12 +744,12 @@ A design's steps sit in its record section of this type, a record type ([`specs/
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Name | yes | yes | | text | the step's slug, in kebab-case as a design document's Name is ([`§ A Design Document`](#a-design-document)), by which a field names it and the record cites it |
-| What | no | yes | | text | where the step changes and creates: each area it changes, and each directory it creates a file or folder under, named as [`§ Design Plan Step § What a Step Rests On`](#what-a-step-rests-on) has a What name them |
-| Why | no | yes | | text | why the step is needed |
-| Depends On Steps | no | yes | | text | the steps it builds on, a list, one step's Name to an item, as [`§ Design Goal`](#design-goal) has a field name a step, or `none` |
-| Drafts | no | where [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place`](#when-a-draft-earns-its-place) has the step owe one | | a list of [`§ Design Plan Step § Design Plan Step Draft`](#design-plan-step-draft) | the means its builder works out for the change its Objectives reach, a Draft for each place it drafts |
-| Objectives | no | yes | | a list of [`§ Design Plan Step § Step Objective`](#step-objective) | the states the applied work holds once the step is applied |
+| Name | true | true | | text | the step's slug, in kebab-case as a design document's Name is ([`§ A Design Document`](#a-design-document)), by which a field names it and the record cites it |
+| What | false | true | | text | where the step changes and creates: each area it changes, and each directory it creates a file or folder under, named as [`§ Design Plan Step § What a Step Rests On`](#what-a-step-rests-on) has a What name them |
+| Why | false | true | | text | why the step is needed |
+| Depends On Steps | false | true | | text | the steps it builds on, a list, one step's Name to an item, as [`§ Design Goal`](#design-goal) has a field name a step, or `none` |
+| Drafts | false | where [`§ Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place`](#when-a-draft-earns-its-place) has the step owe one | | a list of [`§ Design Plan Step § Design Plan Step Draft`](#design-plan-step-draft) | the means its builder works out for the change its Objectives reach, a Draft for each place it drafts |
+| Objectives | false | true | | a list of [`§ Design Plan Step § Step Objective`](#step-objective) | the states the applied work holds once the step is applied |
 
 ### What a Step Rests On
 
@@ -773,10 +773,10 @@ A step's Objectives sit in its Objectives field, records of this type ([`specs/m
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Name | yes | yes | | text | the Objective's slug, in kebab-case as a design document's Name is ([`§ A Design Document`](#a-design-document)), by which a field names it |
-| Goals | no | yes | | text | the goals the Objective serves, a list, one goal's Name to an item, as [`§ Design Goal`](#design-goal) has a field name a goal |
-| Upholds Frame Outcomes | no | yes | | text | the Frame Outcomes the Objective upholds, a list, one Frame Outcome's Name to an item, as [`§ Design Goal`](#design-goal) has a field name one |
-| State | no | yes | | text | the state the applied work holds once the step is applied, written as this section has an Objective's text written |
+| Name | true | true | | text | the Objective's slug, in kebab-case as a design document's Name is ([`§ A Design Document`](#a-design-document)), by which a field names it |
+| Goals | false | true | | text | the goals the Objective serves, a list, one goal's Name to an item, as [`§ Design Goal`](#design-goal) has a field name a goal |
+| Upholds Frame Outcomes | false | true | | text | the Frame Outcomes the Objective upholds, a list, one Frame Outcome's Name to an item, as [`§ Design Goal`](#design-goal) has a field name one |
+| State | false | true | | text | the state the applied work holds once the step is applied, written as this section has an Objective's text written |
 
 #### Semantic Checks
 
@@ -819,9 +819,9 @@ A step's Drafts sit in its Drafts field, records of this type, a record type ([`
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Place | yes | yes | | text | the full citation of the place the Draft changes within its step’s What: a file, section or independently cited item of a keyed non-logic construct, as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) identifies it |
-| Operation | no | where Place cites a keyed item | | "add", "replace", "remove" | the change the reviewer will see for this key. The operation and Snippet follow [`§ Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Keyed Item Operations`](#keyed-item-operations). |
-| Snippet | no | unless Operation is remove | | text | one fenced block naming its language. Markdown holds the whole file, the section’s own text, or one complete item including values it owns. Code holds the means the step writes in the cited file, read for its spec annotations. |
+| Place | true | true | | text | the full citation of the place the Draft changes within its step’s What: a file, section or independently cited item of a keyed non-logic construct, as [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) identifies it |
+| Operation | false | where Place cites a keyed item | | "add", "replace", "remove" | the change the reviewer will see for this key. The operation and Snippet follow [`§ Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Keyed Item Operations`](#keyed-item-operations). |
+| Snippet | false | unless Operation is remove | | text | one fenced block naming its language. Markdown holds the whole file, the section’s own text, or one complete item including values it owns. Code holds the means the step writes in the cited file, read for its spec annotations. |
 
 The builder reads the cited place fresh and drafts its resulting text at the same unit. A Draft proposing a change of identity shows the old key removed and the proposed key added. A whole-file Draft includes its sections. A section Draft includes its heading and own text up to the next heading. A step creating a section drafts any missing parent too. Code Drafts show the contract or algorithm the step would write. The builder checks the Drafts against the Objectives and settles each problem the design script reports, taken in as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in, before review ([`§ A Design Document § The Record's Checks`](#the-records-checks)).
 
@@ -879,7 +879,26 @@ Where each Draft stands:
 
 For every change to a keyed collection, each check reads the complete resulting collection. Compare incoming references whenever the available targets change, whether through an item, section or file Draft. A citation repaired in the same step is read in the combined result. A finding newly caused by the change belongs to that step wherever its evidence stands, including a surviving citation in another file whose target the step removes. Earlier problems outside the change are distinguished by their cause and identity across the two states. For local findings in file and section Drafts, retain the ordinary Snippet-line checks. A section removed at the apply stands until then.
 
+Read each worked example with the declarations in its resulting block. Form templates hold placeholders and supply no records to check.
+
 Check the review unit separately from placement. Compare each replacement with its complete item before the step, ignoring only surrounding blank lines and line-ending convention. Report an identical replacement at its Place. Keep it in the projection so the combined result is checked.
+
+##### Application Migration
+
+For each new finding, compare the earlier files under their original boolean spellings with the same files under only the proposed spellings. Count each additional occurrence once. A broken incoming citation still belongs to the step that removes its target. The conditions ask:
+- **Research excluded?** The canon design leaves application research out.
+- **Unchanged application file?** The finding lies in an application file the step leaves untouched.
+- **Spelling alone?** An unmatched additional occurrence has the same rule, file, message and source line as the finding.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Research excluded?, Unchanged application file?, Spelling alone?
+
+| Research excluded? | Unchanged application file? | Spelling alone? | Treatment |
+|---|---|---|---|
+| false | - | - | report against the step |
+| true | false | - | report against the step |
+| true | true | false | report against the step |
+| true | true | true | report separately as application migration work and continue |
 
 ##### Wider Draft Review
 
@@ -977,34 +996,34 @@ A design's log sits in its record section of this type, a record type ([`specs/m
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Entry | yes | yes | | text | its kind, one of this section's kinds table, a hyphen and its count among its kind from 1, as `adversarial-review-2` |
-| Timestamp | no | yes | | text | the UTC time it was appended, as [`§ A Stamp`](#a-stamp) writes a timestamp |
-| Design Version | no | no | 0.1.0 | text | the version of the design its work read, written as [`§ A Design Document § The Design's Version`](#the-designs-version) has a version written |
-| Model | no | where its kind gives it | | text | the model supplied at launch, or an indication that the agent managed model selection |
-| Effort | no | where its kind gives it | | "light", "medium", "high", "as the agent allows" | the reasoning effort supplied at launch, one of the levels [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Each Review's Model and Effort`](/specs/methodology/design-workflow/design-refactor-refine.md#each-reviews-model-and-effort) names, or `as the agent allows` where the agent manages effort internally, or where, for a builder's own check, no level it ran at is named |
-| Design Flaws | no | where its kind gives it | | text | the count of design flaws the check found, a whole number |
-| Implementation Flaws | no | where its kind gives it | | text | the count of implementation flaws the check found, a whole number |
-| Nits | no | where its kind gives it | | text | the count of nits the check found, a whole number |
-| Dropped | no | where its kind gives it | | text | the count of findings its report holds dropped, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/methodology/design-workflow/design-refactor-refine.md#the-test) has a finding dropped and [`§ Design Log Entry § What a Check Counts`](#what-a-check-counts) has them counted, a whole number |
-| Led To | no | where its kind gives it | | text | the state the work went into as the check's settling ended, whatever took it there |
-| Settled Judgments | no | where its kind gives it | | text | the entry keys of the handed-off judgments settled with this review round ([`§ A Check's Report § A Judgment Settled with a Round`](#a-judgment-settled-with-a-round)), in numeric order, separated by semicolons, or `none` |
-| Reason | no | where its kind gives it | | text | why the design entered in-progress, one of the values of [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts [Name: entry reason]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#facts) |
-| Approval | no | where its kind gives it | | "approved", "approved and apply" | the user's approval of the plan |
-| Cause | no | where its kind gives it | | text | what caused the design reassessment, written in one of two forms. For a changed foundation it is `changed foundation:`, then each design the design was freed from, by the name its Depends On Designs held, followed by `finished` or `gone`, as [`§ A Design Document § What Blocks What`](#what-blocks-what) has a name of each read, separated by semicolons, as `changed foundation: {design} finished; {design} gone`. For one chosen at the step back it is `step back:`, then what brought the design to the step back, one of `a run of flaws`, `a run of send-backs`, `passes that did not converge` and `the user's word`, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) has the step back reached. An entry appended before the entry held a Cause holds none, stands as it was written, and is read as one chosen at the step back |
-| Decision | no | where its kind gives it, in a `design-reassessment` entry only where its Cause is a step back | | text | what the user decided at the step back, one of the values of [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts [Name: design reassessment]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#facts) |
-| Diagnosis | no | where its kind gives it, in a `design-reassessment` entry only where its Cause is a step back | | text | the diagnosis the design reassessment recorded, the path of its file in the design's folder, sitting as [`§ The Working Files`](#the-working-files) has a diagnosis sit |
-| Places | no | where its kind gives it | | text | where the edit lies, each a path, its section after it where the edit lies in one, separated by semicolons |
-| Steering Decision | no | where its kind gives it | | text | the Name of each Steering Decision ([`§ Steering Decision`](#steering-decision)) of the set of steers it logs, separated by semicolons |
-| Cuts Short | no | no | none | text | an old log's field, which no entry appended holds: in a log written before a check's report stated how it ended, the Entry of each check a `steer` or `reassessment` entry cut short, read only for a report holding no such statement ([`§ A Check's Report § The Reading and the Settlement`](#the-reading-and-the-settlement)) |
-| Running Work | no | no | none | text | each researcher and reviewer still working as the set closed or the step back was reached, and the user's call on it, `stopped` or `continued`, or `cut short` where a run reaching its length cut it short, separated by semicolons: a check named by the Entry it takes, and work stopped before it handed anything back by its kind and its brief |
-| Choice | no | where its kind gives it | | "keep revising", "feedback", "good enough" | the user's choice after passes that did not converge, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has it made |
-| Settled Sub-scopes | no | where its kind gives it, in an audit's entry only where its Audit Kind is `full` | | text | each sub-scope settled for a full audit, by the user, a sub-scope [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) has a run given, separated by semicolons |
-| Audit Kind | no | where its kind gives it | | "targeted", "full" | the kind of run the request commissions, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit`](/specs/methodology/design-workflow/design-refactor-refine.md#an-audit) has an audit's kind. An entry appended before the entry held an Audit Kind holds none, stands as it was written, and is read as a full audit's |
-| Audit | no | where its kind gives it | | "specs", "code" | which audit the event concerns |
-| Audit Report | no | where its kind gives it | | text | the repository-relative path chosen under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: an audit]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles), spelled identically throughout the run. A specs path starts with `.ai/tmp/audit-specs/`. A code path starts with `.ai/tmp/audit-spec-implementation/` |
-| Request | no | where its kind gives it | | text | the Entry of the request for this run, such as `audit-requested-1` |
-| Words | no | where its kind gives it | | text | the user's words enabling or disabling the autopilot, quoted |
-| Call | no | where its kind gives it | | text | the call the user answered while the autopilot was enabled, at a stop or on the user's own word, named as exactly as the call itself: its kind, a value of The call in the table of [`specs/methodology/autopilot.md § Autopilot § The Design Workflow's Calls`](/specs/methodology/autopilot.md#the-design-workflows-calls), a colon, and what it was made of, the key of each Finding it settles with the report holding it where the call is a finding's, or the part of the design or the state it was answered at otherwise |
+| Entry | true | true | | text | its kind, one of this section's kinds table, a hyphen and its count among its kind from 1, as `adversarial-review-2` |
+| Timestamp | false | true | | text | the UTC time it was appended, as [`§ A Stamp`](#a-stamp) writes a timestamp |
+| Design Version | false | false | 0.1.0 | text | the version of the design its work read, written as [`§ A Design Document § The Design's Version`](#the-designs-version) has a version written |
+| Model | false | where its kind gives it | | text | the model supplied at launch, or an indication that the agent managed model selection |
+| Effort | false | where its kind gives it | | "light", "medium", "high", "as the agent allows" | the reasoning effort supplied at launch, one of the levels [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Each Review's Model and Effort`](/specs/methodology/design-workflow/design-refactor-refine.md#each-reviews-model-and-effort) names, or `as the agent allows` where the agent manages effort internally, or where, for a builder's own check, no level it ran at is named |
+| Design Flaws | false | where its kind gives it | | text | the count of design flaws the check found, a whole number |
+| Implementation Flaws | false | where its kind gives it | | text | the count of implementation flaws the check found, a whole number |
+| Nits | false | where its kind gives it | | text | the count of nits the check found, a whole number |
+| Dropped | false | where its kind gives it | | text | the count of findings its report holds dropped, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/methodology/design-workflow/design-refactor-refine.md#the-test) has a finding dropped and [`§ Design Log Entry § What a Check Counts`](#what-a-check-counts) has them counted, a whole number |
+| Led To | false | where its kind gives it | | text | the state the work went into as the check's settling ended, whatever took it there |
+| Settled Judgments | false | where its kind gives it | | text | the entry keys of the handed-off judgments settled with this review round ([`§ A Check's Report § A Judgment Settled with a Round`](#a-judgment-settled-with-a-round)), in numeric order, separated by semicolons, or `none` |
+| Reason | false | where its kind gives it | | text | why the design entered in-progress, one of the values of [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts [Name: entry reason]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#facts) |
+| Approval | false | where its kind gives it | | "approved", "approved and apply" | the user's approval of the plan |
+| Cause | false | where its kind gives it | | text | what caused the design reassessment, written in one of two forms. For a changed foundation it is `changed foundation:`, then each design the design was freed from, by the name its Depends On Designs held, followed by `finished` or `gone`, as [`§ A Design Document § What Blocks What`](#what-blocks-what) has a name of each read, separated by semicolons, as `changed foundation: {design} finished; {design} gone`. For one chosen at the step back it is `step back:`, then what brought the design to the step back, one of `a run of flaws`, `a run of send-backs`, `passes that did not converge` and `the user's word`, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) has the step back reached. An entry appended before the entry held a Cause holds none, stands as it was written, and is read as one chosen at the step back |
+| Decision | false | where its kind gives it, in a `design-reassessment` entry only where its Cause is a step back | | text | what the user decided at the step back, one of the values of [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts [Name: design reassessment]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#facts) |
+| Diagnosis | false | where its kind gives it, in a `design-reassessment` entry only where its Cause is a step back | | text | the diagnosis the design reassessment recorded, the path of its file in the design's folder, sitting as [`§ The Working Files`](#the-working-files) has a diagnosis sit |
+| Places | false | where its kind gives it | | text | where the edit lies, each a path, its section after it where the edit lies in one, separated by semicolons |
+| Steering Decision | false | where its kind gives it | | text | the Name of each Steering Decision ([`§ Steering Decision`](#steering-decision)) of the set of steers it logs, separated by semicolons |
+| Cuts Short | false | false | none | text | an old log's field, which no entry appended holds: in a log written before a check's report stated how it ended, the Entry of each check a `steer` or `reassessment` entry cut short, read only for a report holding no such statement ([`§ A Check's Report § The Reading and the Settlement`](#the-reading-and-the-settlement)) |
+| Running Work | false | false | none | text | each researcher and reviewer still working as the set closed or the step back was reached, and the user's call on it, `stopped` or `continued`, or `cut short` where a run reaching its length cut it short, separated by semicolons: a check named by the Entry it takes, and work stopped before it handed anything back by its kind and its brief |
+| Choice | false | where its kind gives it | | "keep revising", "feedback", "good enough" | the user's choice after passes that did not converge, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has it made |
+| Settled Sub-scopes | false | where its kind gives it, in an audit's entry only where its Audit Kind is `full` | | text | each sub-scope settled for a full audit, by the user, a sub-scope [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) has a run given, separated by semicolons |
+| Audit Kind | false | where its kind gives it | | "targeted", "full" | the kind of run the request commissions, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit`](/specs/methodology/design-workflow/design-refactor-refine.md#an-audit) has an audit's kind. An entry appended before the entry held an Audit Kind holds none, stands as it was written, and is read as a full audit's |
+| Audit | false | where its kind gives it | | "specs", "code" | which audit the event concerns |
+| Audit Report | false | where its kind gives it | | text | the repository-relative path chosen under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: an audit]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles), spelled identically throughout the run. A specs path starts with `.ai/tmp/audit-specs/`. A code path starts with `.ai/tmp/audit-spec-implementation/` |
+| Request | false | where its kind gives it | | text | the Entry of the request for this run, such as `audit-requested-1` |
+| Words | false | where its kind gives it | | text | the user's words enabling or disabling the autopilot, quoted |
+| Call | false | where its kind gives it | | text | the call the user answered while the autopilot was enabled, at a stop or on the user's own word, named as exactly as the call itself: its kind, a value of The call in the table of [`specs/methodology/autopilot.md § Autopilot § The Design Workflow's Calls`](/specs/methodology/autopilot.md#the-design-workflows-calls), a colon, and what it was made of, the key of each Finding it settles with the report holding it where the call is a finding's, or the part of the design or the state it was answered at otherwise |
 
 The audit run's report belongs to its skill. Audit Report identifies it even before the file exists. Only `audit-triaged` names a check report for the run, the separate triage the builder writes. The design script takes Audit and Audit Report from the named request for each later event. In earlier logs `audit-specs` and `verify-spec-implementation` remain triages with their original fields, numbering, report directories and Reads. Neither kind can be appended. A request after a bypass starts a new attempt for that type. A completion still awaiting triage must be settled before that type can be bypassed or retried.
 
@@ -1074,18 +1093,18 @@ For a well-formed request of a named audit type, `--log-entry` checks whether th
 An `audit-requested` entry starts one attempt. Read its state from the subsequent entries naming that request in log order. A forced reassessment applies to all outstanding attempts in the apply under [`specs/methodology/working-files/main.md § A Design Document § What Blocks What § Freeing a Design`](/specs/methodology/working-files/main.md#freeing-a-design). Each retry starts a separate history. Neither a bypass nor a change to the evidence rewrites a recorded outcome.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
-**Protocol:** Yes \
+**Protocol:** true \
 **Table Name:** States
 
 | State | Description | Initial | Terminal |
 |---|---|---|---|
-| requested | the outcome is unknown | Yes | No |
-| returned | the report awaits triage | No | No |
-| settled | the completed attempt has a triage | No | Yes |
-| failed | the attempt ended in failure | No | Yes |
-| interrupted | the attempt ended by a confirmed stop | No | Yes |
-| unanswered at exit | the outcome remains unknown in the former apply | No | Yes |
-| returned at exit | the former apply retains the completion without a triage | No | Yes |
+| requested | the outcome is unknown | true | false |
+| returned | the report awaits triage | false | false |
+| settled | the completed attempt has a triage | false | true |
+| failed | the attempt ended in failure | false | true |
+| interrupted | the attempt ended by a confirmed stop | false | true |
+| unanswered at exit | the outcome remains unknown in the former apply | false | true |
+| returned at exit | the former apply retains the completion without a triage | false | true |
 
 **Table Name:** Transitions
 
@@ -1285,8 +1304,8 @@ These tell whose check a report records and which checks read it, never who writ
 
 | Part | Heading | Required | Holds |
 |---|---|---|---|
-| Title | `# Check's Report`, with the fields Design, Entry, Stopped At, Goal Comparison and Frame Comparison as owed | yes | Design and Entry identify the report. [`§ A Check's Report § Evidence Owed for Goals`](#evidence-owed-for-goals) gives its other title fields |
-| Reading | `## Reading` | yes | what the check read, each file read fresh as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Reading Fresh`](/specs/methodology/design-workflow/design-refactor-refine.md#reading-fresh) has it, in a review's passes as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Weighing a Review's Findings`](/specs/methodology/design-workflow/design-refactor-refine.md#weighing-a-reviews-findings) orders them |
+| Title | `# Check's Report`, with the fields Design, Entry, Stopped At, Goal Comparison and Frame Comparison as owed | true | Design and Entry identify the report. [`§ A Check's Report § Evidence Owed for Goals`](#evidence-owed-for-goals) gives its other title fields |
+| Reading | `## Reading` | true | what the check read, each file read fresh as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Reading Fresh`](/specs/methodology/design-workflow/design-refactor-refine.md#reading-fresh) has it, in a review's passes as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Weighing a Review's Findings`](/specs/methodology/design-workflow/design-refactor-refine.md#weighing-a-reviews-findings) orders them |
 | Goal Judgments | `## Goal Judgments`, a record section of Goal Judgments | where [`§ A Check's Report § Evidence Owed for Goals`](#evidence-owed-for-goals) requires goal judgments | the wording, both answers and the reason for the directional judgment of every goal, as [`§ A Check's Report § Goal Judgment`](#goal-judgment) has a judgment made |
 | Frame Judgments | `## Frame Judgments`, a record section of Frame Judgments | where [`§ A Check's Report § Evidence Owed for Goals`](#evidence-owed-for-goals) requires frame judgments | the wording, answer and reason for every case, principle and Frame Outcome, as [`§ A Check's Report § Frame Judgment`](#frame-judgment) has a judgment made |
 | Findings | `## Findings`, a record section of Findings | where the check found anything | each finding, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Adversarial Review`](/specs/methodology/design-workflow/design-refactor-refine.md#the-adversarial-review), [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Weighing a Review's Findings`](/specs/methodology/design-workflow/design-refactor-refine.md#weighing-a-reviews-findings) and the audit's settling in [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit`](/specs/methodology/design-workflow/design-refactor-refine.md#an-audit) have one reported |
@@ -1358,12 +1377,12 @@ The fact independent author? holds when a cold agent writes part of the report. 
 
 | State | Description | Initial | Terminal |
 |---|---|---|---|
-| being written | its first hand writes its parts: the cold agent of a review or of a judgment handed off, or the builder of a report it writes alone | Yes | No |
-| handed back | the cold agent's check passed, and the builder has yet to take the report up | No | No |
-| with the builder | the builder took the report up, and writes its parts | No | No |
-| settled | the report's validation passed, and its stamp is current | No | No |
-| unsuccessful | a completed pass proving fixes has a counted finding and a verified failure receipt, without approval | No | No |
-| entered | the report's entry is appended | No | Yes |
+| being written | its first hand writes its parts: the cold agent of a review or of a judgment handed off, or the builder of a report it writes alone | true | false |
+| handed back | the cold agent's check passed, and the builder has yet to take the report up | false | false |
+| with the builder | the builder took the report up, and writes its parts | false | false |
+| settled | the report's validation passed, and its stamp is current | false | false |
+| unsuccessful | a completed pass proving fixes has a counted finding and a verified failure receipt, without approval | false | false |
+| entered | the report's entry is appended | false | true |
 
 **Table Name:** Transitions
 
@@ -1607,7 +1626,7 @@ A Search written in the form [`§ A Check's Report § Search`](#search) gives is
 | "where the research binding the design is read together" | "every place" | as it was asked, over the files its Target asks of, within the paths it was narrowed to | each place it gives lies in an area the research binding the design assessed |
 | "where the research binding the design is read together" | "a part of a ranking" | not at all | each of its Places lies in an area the research binding the design assessed |
 
-A Search of the Kind "meaning" gives a part of a ranking, and a Search of any other Kind gives every place, as the Completeness of a search's result has each, whose form [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope) states. A Search of the Kind "terms" is run asking for exact where its Exact is "yes", and by default where it is "no", so every reading runs it as it was asked. A Search is run no wider than it was asked, whichever reading runs it. The design script keeps nothing of a run between readings, and no reading of a Search writes into a report: it asks the search through the search's code at each reading and is given the answer in memory, with no file written. Where the search keeps answers of the Search's kind, and what was asked, the files and the search's own reading stand as they did, the search gives the answer it kept, as [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope) has it in its section on where the search's output goes.
+A Search of the Kind "meaning" gives a part of a ranking, and a Search of any other Kind gives every place, as the Completeness of a search's result has each, whose form [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope) states. A Search of the Kind "terms" is run asking for exact where its Exact is `true`, and by default where it is `false`, so every reading runs it as it was asked. A Search is run no wider than it was asked, whichever reading runs it. The design script keeps nothing of a run between readings, and no reading of a Search writes into a report: it asks the search through the search's code at each reading and is given the answer in memory, with no file written. Where the search keeps answers of the Search's kind, and what was asked, the files and the search's own reading stand as they did, the search gives the answer it kept, as [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope) has it in its section on where the search's output goes.
 
 A run reads the files the Search's Target asks of, the Target [`§ A Check's Report § Search`](#search) has a search made in a design's work ask. A Target logged under an earlier name is read as the table of earlier names in [`§ A Check's Report § Search`](#search) gives it. Its Search is then run and held as every Search of that target is, over the files the target reads as they stand at the run, so it reaches each file the scope has gained since it was logged. A Search naming "current-operative-files" or "current-fixture-files" is run over the files the design works from as every reading of the files as they stand is made: as they stand, the design's work in flight among them once it applies, and at the last commit wherever [`§ A Design Document § The States It Moves Through § A Send-back`](#a-send-back) has such a reading take it. A Search naming "committed-operative-files" or "committed-fixture-files" and holding no Commit is run over the last commit as it stands at the run, whatever state the design is in. While a design applies, that commit holds the files before the design's work. One holding a Commit is run over that commit, always. No run of a Search of a commit's files gives a design's own uncommitted writing, whenever it is run: that writing is found by the searches each later check makes afresh. No check refuses a Search for the Target it names, the design script reading nothing that shows a design's own changes are kept, so a Search of the files as they stand made while a design's uncommitted changes are kept is read as any Search of that Target is. The working files a Search names are read as they stand.
 
@@ -1637,10 +1656,10 @@ What one reviewer of a review read, its records in a review's report's Reading, 
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Reviewer | yes | yes | | text | its key, the name of the reviewer's file |
-| Collecting Reads | no | yes | | text | the places it read collecting its findings, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written, `none` where it read none |
-| Earlier Reports | no | yes | | text | the earlier reports it read between its passes, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written, `none` where it read none |
-| Weighing Reads | no | yes | | text | the places it read weighing its findings, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written, `none` where it read none |
+| Reviewer | true | true | | text | its key, the name of the reviewer's file |
+| Collecting Reads | false | true | | text | the places it read collecting its findings, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written, `none` where it read none |
+| Earlier Reports | false | true | | text | the earlier reports it read between its passes, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written, `none` where it read none |
+| Weighing Reads | false | true | | text | the places it read weighing its findings, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written, `none` where it read none |
 
 ### Evidence Owed for Goals
 
@@ -1667,11 +1686,11 @@ For a directional judgment the reviewer gives a reason tied to the wording read 
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Goal | yes | yes | | text | the Name of the goal judged |
-| Wording | no | yes | | text | the full Description the reviewer judged |
-| Outcome Only | no | yes | | text | the answer to [`§ Design Goal § Semantic Checks [Name: goal-states-an-outcome]`](#semantic-checks-3) |
-| Genuine Change | no | yes | | text | the answer to [`§ Design Goal § Semantic Checks [Name: goal-states-a-change]`](#semantic-checks-3) |
-| Reason | no | yes | | text | the reason for the Outcome Only answer |
+| Goal | true | true | | text | the Name of the goal judged |
+| Wording | false | true | | text | the full Description the reviewer judged |
+| Outcome Only | false | true | | text | the answer to [`§ Design Goal § Semantic Checks [Name: goal-states-an-outcome]`](#semantic-checks-3) |
+| Genuine Change | false | true | | text | the answer to [`§ Design Goal § Semantic Checks [Name: goal-states-a-change]`](#semantic-checks-3) |
+| Reason | false | true | | text | the reason for the Outcome Only answer |
 
 ### Frame Judgment
 
@@ -1683,10 +1702,10 @@ A Frame Judgment is the reviewer's judgment of one Scope case, Approach principl
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Part | yes | yes | | text | the Name of the case, principle or Frame Outcome judged |
-| Wording | no | yes | | text | the full Description as reviewed |
-| Direction | no | yes | | text | the directional judgment's answer |
-| Reason | no | yes | | text | the reason for that answer |
+| Part | true | true | | text | the Name of the case, principle or Frame Outcome judged |
+| Wording | false | true | | text | the full Description as reviewed |
+| Direction | false | true | | text | the directional judgment's answer |
+| Reason | false | true | | text | the reason for that answer |
 
 ### Finding
 
@@ -1698,19 +1717,19 @@ A finding a check reports, of any verdict, its records in a report's Findings. A
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Finding | yes | yes | | text | its key, its reviewer's file's name before it |
-| Verdict | no | yes | | [`§ A Check's Report § Verdicts`](#verdicts) | its writer's word on it |
-| Decision | no | where its Verdict is a mark | | text | the decision of the design it touches, in its writer's words |
-| Affected Goals | no | no | none | text | the goals of the design it bears on, a list, one goal's Name to an item, as [`§ Design Goal`](#design-goal) has a field name a goal |
-| Affected Frame Outcomes | no | no | none | text | the Frame Outcomes of the design it bears on, a list, one Frame Outcome's Name to an item, as [`§ Design Goal`](#design-goal) has a field name one |
-| Affected Step Objectives | no | no | none | text | the step Objectives of the design it bears on, a list, one step Objective's Name to an item, as [`§ Design Goal`](#design-goal) has a field name one |
-| Broken Rules | no | no | none | text | the rules of the canon the work's breach it shows breaks, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
-| Description | no | yes | | text | the finding, or the observation |
-| Evidence | no | where its Verdict is not a review observation | | a list of [`§ A Check's Report § Report Evidence`](#report-evidence) | its evidence |
-| Rationale | no | yes | | text | what goes wrong in the work if it is left, or why it was dropped, set aside, set apart or found not caused |
-| Possible Fix | no | where its Verdict is a mark | | [`§ A Check's Report § Possible Fix`](#possible-fix) | its possible fix, in the form [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Weighing a Review's Findings`](/specs/methodology/design-workflow/design-refactor-refine.md#weighing-a-reviews-findings) gives it |
-| Lies In | no | where its Verdict is a mark and the report lies over applied work | | [`§ A Check's Report § Where a Finding Lies`](#where-a-finding-lies) | where it lies, as [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § Where a Finding Lies After the Apply`](/specs/methodology/design-workflow/flaws-and-fixes.md#where-a-finding-lies-after-the-apply) places a finding |
-| Lands On | no | no | none | text | the earlier change of the design's current major version it lands on, as its writer traces it, cited as [`§ A Check's Report § Settlement`](#settlement) has a Lands On cite one |
+| Finding | true | true | | text | its key, its reviewer's file's name before it |
+| Verdict | false | true | | [`§ A Check's Report § Verdicts`](#verdicts) | its writer's word on it |
+| Decision | false | where its Verdict is a mark | | text | the decision of the design it touches, in its writer's words |
+| Affected Goals | false | false | none | text | the goals of the design it bears on, a list, one goal's Name to an item, as [`§ Design Goal`](#design-goal) has a field name a goal |
+| Affected Frame Outcomes | false | false | none | text | the Frame Outcomes of the design it bears on, a list, one Frame Outcome's Name to an item, as [`§ Design Goal`](#design-goal) has a field name one |
+| Affected Step Objectives | false | false | none | text | the step Objectives of the design it bears on, a list, one step Objective's Name to an item, as [`§ Design Goal`](#design-goal) has a field name one |
+| Broken Rules | false | false | none | text | the rules of the canon the work's breach it shows breaks, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
+| Description | false | true | | text | the finding, or the observation |
+| Evidence | false | where its Verdict is not a review observation | | a list of [`§ A Check's Report § Report Evidence`](#report-evidence) | its evidence |
+| Rationale | false | true | | text | what goes wrong in the work if it is left, or why it was dropped, set aside, set apart or found not caused |
+| Possible Fix | false | where its Verdict is a mark | | [`§ A Check's Report § Possible Fix`](#possible-fix) | its possible fix, in the form [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Weighing a Review's Findings`](/specs/methodology/design-workflow/design-refactor-refine.md#weighing-a-reviews-findings) gives it |
+| Lies In | false | where its Verdict is a mark and the report lies over applied work | | [`§ A Check's Report § Where a Finding Lies`](#where-a-finding-lies) | where it lies, as [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § Where a Finding Lies After the Apply`](/specs/methodology/design-workflow/flaws-and-fixes.md#where-a-finding-lies-after-the-apply) places a finding |
+| Lands On | false | false | none | text | the earlier change of the design's current major version it lands on, as its writer traces it, cited as [`§ A Check's Report § Settlement`](#settlement) has a Lands On cite one |
 
 ### Report Evidence
 
@@ -1722,8 +1741,8 @@ A piece of a finding's evidence, its records in a Finding's Evidence:
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Description | yes | yes | | text | the evidence, the words quoted among it |
-| Places | no | yes | | text | the places it is drawn from, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
+| Description | true | true | | text | the evidence, the words quoted among it |
+| Places | false | true | | text | the places it is drawn from, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
 
 ### Possible Fix
 
@@ -1735,9 +1754,9 @@ A finding's possible fix, in one of the two forms [`specs/methodology/design-wor
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Kind | yes | yes | | [`§ A Check's Report § Kinds of Fix`](#kinds-of-fix) | its form |
-| Fix | no | where its Kind is tactical fix | | text | the tactical fix |
-| Delivers | no | where its Kind is design fix or step fix | | text | what the fix of its Finding's Decision must deliver |
+| Kind | true | true | | [`§ A Check's Report § Kinds of Fix`](#kinds-of-fix) | its form |
+| Fix | false | where its Kind is tactical fix | | text | the tactical fix |
+| Delivers | false | where its Kind is design fix or step fix | | text | what the fix of its Finding's Decision must deliver |
 
 ### Search
 
@@ -1749,18 +1768,18 @@ A search the builder or a reviewer ran for its own check, or a cold agent ran do
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Search | yes | yes | | text | its key, its reviewer's file's name before it where a reviewer ran it |
-| For | no | yes | | text | the fact whose home it sought, the defect whose every place it found, or what the research it serves sought: a rule's reach, the frame's sweep or what restates a change |
-| Goals | no | yes | | text | a list, each item the Name of a design goal ([`§ Design Goal`](#design-goal)) the search serves, so a change at the goals finds the searches it reaches; or `none` alone, where the Search was made for a check, a finding or a defect naming no goal of the design |
-| Kind | no | yes | | "citers", "cited sections", "lines", "terms", "code structure", "meaning", "pattern" | the kind of search made, a Kind of a search's result, whose form [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope) states |
-| Query | no | yes | | text | what was asked, as it was given the search: a citation, a term, a structure with its name, a passage, or, where the Kind is "pattern", a regular expression |
-| Exact | no | no | "no" | "yes", "no" | of a Search of the Kind "terms", whether the search was asked for exact, as its result states it, so a run of the Search asks the same, each kind of search asking as [`§ A Check's Report § Search § Who Asks for Exact`](#who-asks-for-exact) has it |
-| Target | no | no | "current-operative-files" | "current-operative-files", "committed-operative-files", "current-fixture-files", "committed-fixture-files", "working-files" | the target the search was run with, one target to a Search, which a run of the Search reads; a Search logged under an earlier name of a target holds that name, read as the table of earlier names beside this type gives it and measured against the files that target reads as they then stand |
-| Commit | no | no | none | text | the Commit the search's result holds, which a result holds only where its asker named a commit to the search, by its full name; a run of the Search reads that commit, and the last commit as it stands at the run where a Search of "committed-operative-files" or of "committed-fixture-files" holds none |
-| Narrowed To | no | where the Target is "working-files" | | text | a list, the paths the search was narrowed to, which a search of the working files always names; a Search a tactical fix names holds no path of the operative files or of the fixture files |
-| Ranking Part | no | where the Kind is "meaning" | | text | the part of the ranking read, by the numbers its places hold in the ranking, as `1 to 40`; `none` where the ranking held no place there, the Places then `none` |
-| Snapshot | no | yes | | text | the snapshot code the search's result carried, in the form a search's result writes one, which [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope) states, standing for the files of its Target as the search was made, so Searches holding one code were made against the same files |
-| Places | no | yes | | text | the places the search gave, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written, `none` where it gave none; where the Kind is "meaning", no more places than its Ranking Part spans |
+| Search | true | true | | text | its key, its reviewer's file's name before it where a reviewer ran it |
+| For | false | true | | text | the fact whose home it sought, the defect whose every place it found, or what the research it serves sought: a rule's reach, the frame's sweep or what restates a change |
+| Goals | false | true | | text | a list, each item the Name of a design goal ([`§ Design Goal`](#design-goal)) the search serves, so a change at the goals finds the searches it reaches; or `none` alone, where the Search was made for a check, a finding or a defect naming no goal of the design |
+| Kind | false | true | | "citers", "cited sections", "lines", "terms", "code structure", "meaning", "pattern" | the kind of search made, a Kind of a search's result, whose form [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope) states |
+| Query | false | true | | text | what was asked, as it was given the search: a citation, a term, a structure with its name, a passage, or, where the Kind is "pattern", a regular expression |
+| Exact | false | false | false | "true", "false" | of a Search of the Kind "terms", whether the search was asked for exact, as its result states it, so a run of the Search asks the same, each kind of search asking as [`§ A Check's Report § Search § Who Asks for Exact`](#who-asks-for-exact) has it |
+| Target | false | false | "current-operative-files" | "current-operative-files", "committed-operative-files", "current-fixture-files", "committed-fixture-files", "working-files" | the target the search was run with, one target to a Search, which a run of the Search reads; a Search logged under an earlier name of a target holds that name, read as the table of earlier names beside this type gives it and measured against the files that target reads as they then stand |
+| Commit | false | false | none | text | the Commit the search's result holds, which a result holds only where its asker named a commit to the search, by its full name; a run of the Search reads that commit, and the last commit as it stands at the run where a Search of "committed-operative-files" or of "committed-fixture-files" holds none |
+| Narrowed To | false | where the Target is "working-files" | | text | a list, the paths the search was narrowed to, which a search of the working files always names; a Search a tactical fix names holds no path of the operative files or of the fixture files |
+| Ranking Part | false | where the Kind is "meaning" | | text | the part of the ranking read, by the numbers its places hold in the ranking, as `1 to 40`; `none` where the ranking held no place there, the Places then `none` |
+| Snapshot | false | true | | text | the snapshot code the search's result carried, in the form a search's result writes one, which [`.ai/skills/search-spec-of-record-scope/`](/.ai/skills/search-spec-of-record-scope) states, standing for the files of its Target as the search was made, so Searches holding one code were made against the same files |
+| Places | false | true | | text | the places the search gave, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written, `none` where it gave none; where the Kind is "meaning", no more places than its Ranking Part spans |
 
 The Required column is asked of a Search written in this form. A Search of a report logged before the form stood is read under the field names it was written with, as [`§ A Check's Report § What the Design Script Checks`](#what-the-design-script-checks) has a logged report read, so nothing the column requires is asked of it.
 
@@ -1792,13 +1811,13 @@ Whether a search by terms asks for exact is decided by its purpose, as this tabl
 
 | Search | Asks for exact | Why |
 |---|---|---|
-| "research's" | no | research asks where the files say something, a sentence with words between can say it, and a place research leaves out is an area no one assessed |
-| "the builder's, a reviewer's or another cold agent's own, for its check" | no | it looks for where a fact already stands, to find its home or a second statement of it, so it needs every way the fact is worded |
-| "a reader's search by wording for replaced wording" | no | it looks for each passage still stating the old fact, and a passage holding the phrase's words apart can still state it |
-| "a round's tactical fix's" | yes | the fix starts from a known defect in wording, and its Searches prove it reached every place the defect's exact wording stands. A sentence holding the words apart is other wording that may still use the term, as "the operative and fixture files" uses "operative files". The builder reads such a use for the defect itself, and the Searches hold only the exact wording |
-| "a tactical fix's made outside a round's Causes" | no | the fix names no Search and no check holds it to one, so a search the builder makes for it is its own, finding every place the wording stands, together and apart; the builder fixes each place the exact wording stands and reads each place marked words apart for the defect itself |
-| "`--check-retired-wording`" | yes | asked in the design script's code, it proves a retired phrase's exact wording no longer stands; words standing apart are other wording, which a reader's search by wording reads for the old fact |
-| "`--show-reach`" | yes | asked in the design script's code, it lists the lines a change must rewrite because they hold the exact wording of the phrase it retires; a line holding the words apart is other wording, which a reader's search by wording reads for the old fact |
+| "research's" | false | research asks where the files say something, a sentence with words between can say it, and a place research leaves out is an area no one assessed |
+| "the builder's, a reviewer's or another cold agent's own, for its check" | false | it looks for where a fact already stands, to find its home or a second statement of it, so it needs every way the fact is worded |
+| "a reader's search by wording for replaced wording" | false | it looks for each passage still stating the old fact, and a passage holding the phrase's words apart can still state it |
+| "a round's tactical fix's" | true | the fix starts from a known defect in wording, and its Searches prove it reached every place the defect's exact wording stands. A sentence holding the words apart is other wording that may still use the term, as "the operative and fixture files" uses "operative files". The builder reads such a use for the defect itself, and the Searches hold only the exact wording |
+| "a tactical fix's made outside a round's Causes" | false | the fix names no Search and no check holds it to one, so a search the builder makes for it is its own, finding every place the wording stands, together and apart; the builder fixes each place the exact wording stands and reads each place marked words apart for the defect itself |
+| "`--check-retired-wording`" | true | asked in the design script's code, it proves a retired phrase's exact wording no longer stands; words standing apart are other wording, which a reader's search by wording reads for the old fact |
+| "`--show-reach`" | true | asked in the design script's code, it lists the lines a change must rewrite because they hold the exact wording of the phrase it retires; a line holding the words apart is other wording, which a reader's search by wording reads for the old fact |
 
 ### Read Assessment
 
@@ -1810,8 +1829,8 @@ The cold agent records each exact Area once and gives a Verdict for each goal as
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Area | yes | yes | | text | the area it judges, a file or a section, one place as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
-| Verdicts | no | yes | | a list of [`§ A Check's Report § Read Assessment § Goal Verdict`](#goal-verdict) | one supported judgment per assigned goal |
+| Area | true | true | | text | the area it judges, a file or a section, one place as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
+| Verdicts | false | true | | a list of [`§ A Check's Report § Read Assessment § Goal Verdict`](#goal-verdict) | one supported judgment per assigned goal |
 
 #### Goal Verdict
 
@@ -1823,10 +1842,10 @@ The evidence and Impact for one goal at the exact Area of its Read Assessment.
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Goal | yes | yes | | text | the goal under its name at the report's Design Version |
-| Impact | no | yes | | text | a list of members of [`§ A Check's Report § Read Assessment § Read Assessment Impacts`](#read-assessment-impacts), `none` alone or one or both of `applies` and `changes` |
-| Reason | no | yes | | text | how the quoted evidence supports this Impact for this goal |
-| Assessed Again For | no | when replacing an eligible verdict for this exact Area and goal | | text | the later steer entry or Finding that warrants replacement under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research`](/specs/methodology/design-workflow/design-refactor-refine.md#research) |
+| Goal | true | true | | text | the goal under its name at the report's Design Version |
+| Impact | false | true | | text | a list of members of [`§ A Check's Report § Read Assessment § Read Assessment Impacts`](#read-assessment-impacts), `none` alone or one or both of `applies` and `changes` |
+| Reason | false | true | | text | how the quoted evidence supports this Impact for this goal |
+| Assessed Again For | false | when replacing an eligible verdict for this exact Area and goal | | text | the later steer entry or Finding that warrants replacement under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research`](/specs/methodology/design-workflow/design-refactor-refine.md#research) |
 
 #### Read Assessment Impacts
 
@@ -1851,10 +1870,10 @@ A Trace records the builder's judgment of coverage before the apply and the path
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Trace | yes | yes | | text | its key |
-| Mechanism | no | yes | | text | the mechanism traced or asked of, cited by the section holding it, one place as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
-| Outcome | no | where the report is a self-review's before the apply, unless a `plan-approval` entry of the phase stands before it with no `another-round` entry after it | | [`§ A Check's Report § Mechanism Outcomes`](#mechanism-outcomes) | the outcome [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § Whether a Changed Mechanism Serves a Goal`](/specs/methodology/design-workflow/design-refactor-refine.md#whether-a-changed-mechanism-serves-a-goal) gives it, asked of a mechanism the steps change, from the steps' What and Objectives, with no rows |
-| Paths | no | where the report lies over applied work | | a list of [`§ A Check's Report § Trace Path`](#trace-path) | each path traced through the text the apply wrote |
+| Trace | true | true | | text | its key |
+| Mechanism | false | true | | text | the mechanism traced or asked of, cited by the section holding it, one place as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
+| Outcome | false | where the report is a self-review's before the apply, unless a `plan-approval` entry of the phase stands before it with no `another-round` entry after it | | [`§ A Check's Report § Mechanism Outcomes`](#mechanism-outcomes) | the outcome [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § Whether a Changed Mechanism Serves a Goal`](/specs/methodology/design-workflow/design-refactor-refine.md#whether-a-changed-mechanism-serves-a-goal) gives it, asked of a mechanism the steps change, from the steps' What and Objectives, with no rows |
+| Paths | false | where the report lies over applied work | | a list of [`§ A Check's Report § Trace Path`](#trace-path) | each path traced through the text the apply wrote |
 
 ### Trace Path
 
@@ -1866,8 +1885,8 @@ A path of a traced mechanism, its records in a Trace's Paths:
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Path | yes | yes | | text | the path, named by its row's or its transition's cells where the mechanism is a Decision Table or a State Machine, and otherwise by the route it takes |
-| Result | no | yes | | text | what the path does, and whether it upholds what its check judges the mechanism against, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Tracing a Mechanism`](/specs/methodology/design-workflow/design-refactor-refine.md#tracing-a-mechanism) has a path judged after the apply |
+| Path | true | true | | text | the path, named by its row's or its transition's cells where the mechanism is a Decision Table or a State Machine, and otherwise by the route it takes |
+| Result | false | true | | text | what the path does, and whether it upholds what its check judges the mechanism against, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Tracing a Mechanism`](/specs/methodology/design-workflow/design-refactor-refine.md#tracing-a-mechanism) has a path judged after the apply |
 
 ### Builder Check
 
@@ -1879,10 +1898,10 @@ A check only the builder makes, its records in a report's Builder Checks:
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Check | yes | yes | | text | its key |
-| Kind | no | yes | | [`§ A Check's Report § Kinds of Builder Check`](#kinds-of-builder-check) | which check it is |
-| Places Checked | no | yes | | text | what it was made of, citing the item it is required for where [`§ A Check's Report § Kinds of Builder Check`](#kinds-of-builder-check) requires one for each, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
-| Result | no | yes | | text | what it found, a miss's question with the answer the work gave it |
+| Check | true | true | | text | its key |
+| Kind | false | true | | [`§ A Check's Report § Kinds of Builder Check`](#kinds-of-builder-check) | which check it is |
+| Places Checked | false | true | | text | what it was made of, citing the item it is required for where [`§ A Check's Report § Kinds of Builder Check`](#kinds-of-builder-check) requires one for each, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
+| Result | false | true | | text | what it found, a miss's question with the answer the work gave it |
 
 ### Delivery Record
 
@@ -1894,10 +1913,10 @@ What the builder's self-review of applied work, a pass proving the fixes aside, 
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Delivers | yes | yes | | text | the Name of the goal, step Objective or Frame Outcome the record answers for |
-| Kind | no | yes | | "goal", "step Objective", "Frame Outcome" | which of the design's outcomes it names |
-| Places | no | yes | | text | the places in the applied work, read as they stand, that deliver it, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
-| Account | no | yes | | text | how those places deliver it, in the builder's words |
+| Delivers | true | true | | text | the Name of the goal, step Objective or Frame Outcome the record answers for |
+| Kind | false | true | | "goal", "step Objective", "Frame Outcome" | which of the design's outcomes it names |
+| Places | false | true | | text | the places in the applied work, read as they stand, that deliver it, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
+| Account | false | true | | text | how those places deliver it, in the builder's words |
 
 ### Cause
 
@@ -1911,13 +1930,13 @@ A Cause holds no Proposed Change where its nits are left, or where a Settlement 
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Cause | yes | yes | | text | its key |
-| Decision | no | yes | | text | the name the builder gives the concept the findings it settles touch, kept across the phase's rounds |
-| Continues | no | no | none | text | the earlier round's cause it continues |
-| Outcome | no | where Continues is held | | [`§ A Check's Report § Mechanism Outcomes`](#mechanism-outcomes) | the outcome [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § Whether a Changed Mechanism Serves a Goal`](/specs/methodology/design-workflow/design-refactor-refine.md#whether-a-changed-mechanism-serves-a-goal) gives it |
-| Conflicting Steers | no | no | none | text | each steer it presses on, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Weigh the Steers`](/specs/methodology/design-workflow/design-refactor-refine.md#weigh-the-steers) has it weighed, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
-| Misses | no | where it settles a design flaw or an implementation flaw | | a list of [`§ A Check's Report § Miss`](#miss) | why the builder's pass and self-review let each flaw through, checked under [`§ A Check's Report § Cause § When a Cause Holds Misses`](#when-a-cause-holds-misses) |
-| Proposed Change | no | where it settles a flaw, no Settlement naming it giving Lies In the design plan or handed on in a post-apply round | | [`§ A Check's Report § Proposed Change`](#proposed-change) | the change the round proposes at it, a Cause settling only nits holding one where the round fixes them |
+| Cause | true | true | | text | its key |
+| Decision | false | true | | text | the name the builder gives the concept the findings it settles touch, kept across the phase's rounds |
+| Continues | false | false | none | text | the earlier round's cause it continues |
+| Outcome | false | where Continues is held | | [`§ A Check's Report § Mechanism Outcomes`](#mechanism-outcomes) | the outcome [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § Whether a Changed Mechanism Serves a Goal`](/specs/methodology/design-workflow/design-refactor-refine.md#whether-a-changed-mechanism-serves-a-goal) gives it |
+| Conflicting Steers | false | false | none | text | each steer it presses on, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Weigh the Steers`](/specs/methodology/design-workflow/design-refactor-refine.md#weigh-the-steers) has it weighed, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
+| Misses | false | where it settles a design flaw or an implementation flaw | | a list of [`§ A Check's Report § Miss`](#miss) | why the builder's pass and self-review let each flaw through, checked under [`§ A Check's Report § Cause § When a Cause Holds Misses`](#when-a-cause-holds-misses) |
+| Proposed Change | false | where it settles a flaw, no Settlement naming it giving Lies In the design plan or handed on in a post-apply round | | [`§ A Check's Report § Proposed Change`](#proposed-change) | the change the round proposes at it, a Cause settling only nits holding one where the round fixes them |
 
 #### When a Cause Holds Misses
 
@@ -1942,12 +1961,12 @@ Why the builder's own pass and self-review let a flaw through, as [`specs/method
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Miss | yes | yes | | text | its key |
-| Kind | no | yes | | "place not read", "place read stale", "place read in part", "question not asked" | the miss's kind |
-| Place | no | where its Kind is not `question not asked` | | text | the place missed, one place as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
-| Reads | no | where its Kind is not `question not asked` | | text | the places the builder then read for it, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
-| Question | no | where its Kind is question not asked | | text | the question not asked |
-| Answer | no | where its Kind is question not asked | | text | the answer the work gave the question, asked before the round's change was proposed |
+| Miss | true | true | | text | its key |
+| Kind | false | true | | "place not read", "place read stale", "place read in part", "question not asked" | the miss's kind |
+| Place | false | where its Kind is not `question not asked` | | text | the place missed, one place as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
+| Reads | false | where its Kind is not `question not asked` | | text | the places the builder then read for it, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
+| Question | false | where its Kind is question not asked | | text | the question not asked |
+| Answer | false | where its Kind is question not asked | | text | the answer the work gave the question, asked before the round's change was proposed |
 
 ### Proposed Change
 
@@ -1959,11 +1978,11 @@ The change a round proposes at a cause, its record in a Cause's Proposed Change.
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Kind | yes | yes | | [`§ A Check's Report § Kinds of Fix`](#kinds-of-fix) | the change's kind |
-| Search | no | where its Kind is tactical fix | | text | the search that found every place its defect stands |
-| Reason | no | where its Kind is tactical fix | | text | why its fix is a tactical one |
-| Decision Rewritten | no | where its Kind is design fix or step fix | | text | the decision it rewrites whole |
-| Places | no | yes | | a list of [`§ A Check's Report § Proposed Change § Changed Place`](#changed-place) | the places it changes |
+| Kind | true | true | | [`§ A Check's Report § Kinds of Fix`](#kinds-of-fix) | the change's kind |
+| Search | false | where its Kind is tactical fix | | text | the search that found every place its defect stands |
+| Reason | false | where its Kind is tactical fix | | text | why its fix is a tactical one |
+| Decision Rewritten | false | where its Kind is design fix or step fix | | text | the decision it rewrites whole |
+| Places | false | true | | a list of [`§ A Check's Report § Proposed Change § Changed Place`](#changed-place) | the places it changes |
 
 #### Changed Place
 
@@ -1975,10 +1994,10 @@ A place a change the builder makes changes, its records in a Proposed Change's P
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Place | yes | yes | | text | the place changed, one place as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
-| Order | no | yes | | [`§ A Check's Report § Settlement § Orders`](#orders) | its order |
-| Settles | no | where its Order is primary | | text | the findings whose fix it is, a list, one Finding's key to an item |
-| Follows | no | where its Order is secondary or tertiary | | text | the place of the same change it follows, one place as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written: a secondary place's the primary place it aligns with, and a tertiary place's the secondary place whose change made it needed |
+| Place | true | true | | text | the place changed, one place as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
+| Order | false | true | | [`§ A Check's Report § Settlement § Orders`](#orders) | its order |
+| Settles | false | where its Order is primary | | text | the findings whose fix it is, a list, one Finding's key to an item |
+| Follows | false | where its Order is secondary or tertiary | | text | the place of the same change it follows, one place as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written: a secondary place's the primary place it aligns with, and a tertiary place's the secondary place whose change made it needed |
 
 ### Settlement
 
@@ -1990,26 +2009,26 @@ How the builder settled one or more findings sharing a verdict, its records in a
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Settlement | yes | yes | | text | its key |
-| Settled Findings | yes | yes | | text | the findings it settles, one or more sharing its other fields, a list, one Finding's key to an item |
-| Verdict | no | yes | | [`§ A Check's Report § Verdicts`](#verdicts) | the builder's last word on them |
-| Required By | no | yes | | [`§ A Check's Report § Settlement § Requirements`](#requirements) | what requires them, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/methodology/design-workflow/design-refactor-refine.md#the-test) has a finding justified |
-| Justifying Goals | no | where its Required By names the goals | | text | the goals of the design their fix helps deliver, a list, one goal's Name to an item, as [`§ Design Goal`](#design-goal) has a field name a goal. Resolve the builder's names at the version when this settlement entered the log |
-| Justifying Rules | no | where its Required By names the rules | | text | the rules of the canon the design's own text breaks without their fix, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
-| Assessment | no | yes | | text | the builder's assessment of them: how their fix helps deliver each goal it names and how the design's own text breaks each rule it names, or, where nothing requires them, why, a review observation's saying why it is kept or passed over |
-| Order | no | yes | | [`§ A Check's Report § Settlement § Orders`](#orders) | their order |
-| Fix Authority | no | where its Verdict is other than dropped or a review observation, or is a review observation departing from a writer's mark | | [`§ A Check's Report § Settlement § Fix Authorities`](#fix-authorities) | whose authority they are fixed or left on: where their fix is made or proposed, whose [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Whose Fix It Is`](/specs/methodology/design-workflow/design-refactor-refine.md#whose-fix-it-is) gives it; where they are left, whose call left them |
-| User Decision | no | where its Fix Authority is the user's | | [`§ A Check's Report § Settlement § User Decisions`](#user-decisions) | the decision the user made on them |
-| Sift | no | where its Verdict is a review observation | | [`§ A Check's Report § Settlement § Sifts`](#sifts) | the builder's sift of them |
-| Kept As | no | where its Sift is kept | | text | the records of the design's Observations keeping them, a list, one record's Name to an item ([`§ Kept Observation`](#kept-observation)) |
-| Lies In | no | where its Verdict is a mark and the report lies over applied work | | [`§ A Check's Report § Where a Finding Lies`](#where-a-finding-lies) | the builder's last word on where they lie, as [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § Where a Finding Lies After the Apply`](/specs/methodology/design-workflow/flaws-and-fixes.md#where-a-finding-lies-after-the-apply) places a finding |
-| Cause | no | where the report holds Causes and its Verdict is a mark | | text | the cause they lie in |
-| Lands On | no | where they land on an earlier change of the design's current major version, or a finding it settles names one | | text | the earlier change they land on, whatever their order, or `none` where a finding names one they do not land on |
-| Departure Reason | no | where it departs from a finding it settles, other than by a verdict its Confirmed By's research confirmed | | text | why the builder departs from the finding's writer |
-| Confirmed By | no | where it settles a finding its writer marked a design flaw as a verdict other than a design flaw or set aside | | text | the research report confirming its verdict, one place as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § A Design Flaw`](/specs/methodology/design-workflow/design-refactor-refine.md#a-design-flaw) has a reported design flaw confirmed |
-| Carried By | no | no | none | text | the Name of the step whose rework carries them into the rebuilt plan, where a send-back leaves their fix to the rework of their text, as [`§ A Design Document § The States It Moves Through § A Send-back`](#a-send-back) has it |
-| Places | no | where its findings' fix is made and no Cause of the report carries it | | a list of [`§ A Check's Report § Proposed Change § Changed Place`](#changed-place) | the places their fix changes |
-| How Settled | no | yes | | text | what became of them, whatever moved the work on: the fix made, or proposed and left unmade; the design plan's outcome carrying them; the text the rework replaced; the user's choice, the user's answer to each call the builder brought among it; or that the design did not cause them |
+| Settlement | true | true | | text | its key |
+| Settled Findings | true | true | | text | the findings it settles, one or more sharing its other fields, a list, one Finding's key to an item |
+| Verdict | false | true | | [`§ A Check's Report § Verdicts`](#verdicts) | the builder's last word on them |
+| Required By | false | true | | [`§ A Check's Report § Settlement § Requirements`](#requirements) | what requires them, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/methodology/design-workflow/design-refactor-refine.md#the-test) has a finding justified |
+| Justifying Goals | false | where its Required By names the goals | | text | the goals of the design their fix helps deliver, a list, one goal's Name to an item, as [`§ Design Goal`](#design-goal) has a field name a goal. Resolve the builder's names at the version when this settlement entered the log |
+| Justifying Rules | false | where its Required By names the rules | | text | the rules of the canon the design's own text breaks without their fix, a list as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written |
+| Assessment | false | true | | text | the builder's assessment of them: how their fix helps deliver each goal it names and how the design's own text breaks each rule it names, or, where nothing requires them, why, a review observation's saying why it is kept or passed over |
+| Order | false | true | | [`§ A Check's Report § Settlement § Orders`](#orders) | their order |
+| Fix Authority | false | where its Verdict is other than dropped or a review observation, or is a review observation departing from a writer's mark | | [`§ A Check's Report § Settlement § Fix Authorities`](#fix-authorities) | whose authority they are fixed or left on: where their fix is made or proposed, whose [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Whose Fix It Is`](/specs/methodology/design-workflow/design-refactor-refine.md#whose-fix-it-is) gives it; where they are left, whose call left them |
+| User Decision | false | where its Fix Authority is the user's | | [`§ A Check's Report § Settlement § User Decisions`](#user-decisions) | the decision the user made on them |
+| Sift | false | where its Verdict is a review observation | | [`§ A Check's Report § Settlement § Sifts`](#sifts) | the builder's sift of them |
+| Kept As | false | where its Sift is kept | | text | the records of the design's Observations keeping them, a list, one record's Name to an item ([`§ Kept Observation`](#kept-observation)) |
+| Lies In | false | where its Verdict is a mark and the report lies over applied work | | [`§ A Check's Report § Where a Finding Lies`](#where-a-finding-lies) | the builder's last word on where they lie, as [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § Where a Finding Lies After the Apply`](/specs/methodology/design-workflow/flaws-and-fixes.md#where-a-finding-lies-after-the-apply) places a finding |
+| Cause | false | where the report holds Causes and its Verdict is a mark | | text | the cause they lie in |
+| Lands On | false | where they land on an earlier change of the design's current major version, or a finding it settles names one | | text | the earlier change they land on, whatever their order, or `none` where a finding names one they do not land on |
+| Departure Reason | false | where it departs from a finding it settles, other than by a verdict its Confirmed By's research confirmed | | text | why the builder departs from the finding's writer |
+| Confirmed By | false | where it settles a finding its writer marked a design flaw as a verdict other than a design flaw or set aside | | text | the research report confirming its verdict, one place as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has a value holding places written, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § A Design Flaw`](/specs/methodology/design-workflow/design-refactor-refine.md#a-design-flaw) has a reported design flaw confirmed |
+| Carried By | false | false | none | text | the Name of the step whose rework carries them into the rebuilt plan, where a send-back leaves their fix to the rework of their text, as [`§ A Design Document § The States It Moves Through § A Send-back`](#a-send-back) has it |
+| Places | false | where its findings' fix is made and no Cause of the report carries it | | a list of [`§ A Check's Report § Proposed Change § Changed Place`](#changed-place) | the places their fix changes |
+| How Settled | false | true | | text | what became of them, whatever moved the work on: the fix made, or proposed and left unmade; the design plan's outcome carrying them; the text the rework replaced; the user's choice, the user's answer to each call the builder brought among it; or that the design did not cause them |
 
 #### Orders
 
@@ -2064,24 +2083,24 @@ The builder's sift of a review observation, held by a Settlement. The sift is th
 
 #### User Decisions
 
-The decisions made on findings whose Fix Authority is the user's, by the user or, while the autopilot is enabled, by the autopilot on the user's behalf, as [`specs/methodology/autopilot.md § Autopilot § The Design Workflow's Calls`](/specs/methodology/autopilot.md#the-design-workflows-calls) has each call answered, held by a Settlement. A fix approved as it is settled is approved under its goal where a goal the design holds requires it, and is a fix approved where none does, so its decision records which. Those whose Tertiary Option is yes are the options the builder brings at a tertiary finding or place, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/methodology/design-workflow/design-refactor-refine.md#order-and-lineage) has the builder stop:
+The decisions made on findings whose Fix Authority is the user's, by the user or, while the autopilot is enabled, by the autopilot on the user's behalf, as [`specs/methodology/autopilot.md § Autopilot § The Design Workflow's Calls`](/specs/methodology/autopilot.md#the-design-workflows-calls) has each call answered, held by a Settlement. A fix approved as it is settled is approved under its goal where a goal the design holds requires it, and is a fix approved where none does, so its decision records which. Those whose Tertiary Option is `true` are the options the builder brings at a tertiary finding or place, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/methodology/design-workflow/design-refactor-refine.md#order-and-lineage) has the builder stop:
 
 **Reference Key:** User Decision \
 **Required:** Tertiary Option, Means
 
 | User Decision | Tertiary Option | Means |
 |---|---|---|
-| fix approved | no | the user approves a fix no goal the design holds requires, the builder's recommendation or one the user gives, and it is made |
-| left as it stands | no | the user leaves them as they stand, and no fix is made |
-| sent back | no | the user sends the design back, and its rework carries them, as [`§ A Design Document § The States It Moves Through § A Send-back`](#a-send-back) has it |
-| carried by the approval | no | the user's approval of the plan or of the applied result ends the round, and they stand as the approved text has them; or, after the apply, their fix is made in place as a tactical fix, and the approval that next follows it, the applied result's or the settled audit's at the commit, approves it |
-| taken by the step back | no | the check holding them was stopped at the step back, cut short by a run reaching its length, or cut short by the design reassessment the user chose after it was continued past the step back, and what the user decides at the step back takes them: a design reassessment's diagnosis, the plan's approval or abandoning, or, where a set of steers closes there instead, the set's change |
-| taken by a changed foundation | no | the check holding them had not ended its settling as the design was freed from a name of a finished or gone design, whether it was still running, handed back and not yet taken up, or being settled, and was cut short by that design reassessment: they bind nothing and go to no diagnosis and no round, the design being made afresh |
-| carried by a steer | no | a steer the user gives decides them, recorded as [`§ Steering Decision § When a Steer Is Recorded`](#when-a-steer-is-recorded) has it |
-| approved under its goal | yes | the user approves a fix a goal the design holds requires, the goal its Settlement's Justifying Goals names, at whatever order it stands, and it is made under that goal, the goals unchanged |
-| cut at the secondary | yes | the line is cut off at its secondary: no tertiary fix is made, and the secondary stands |
-| remove at the root | yes | the change at the line's primary is removed, and each change down the line with it |
-| hand on | yes | the line is handed on as a migration, spawned as a design or logged as a follow-up, as [`§ A Design Document § Spawning a Change of Its Own`](#spawning-a-change-of-its-own) has a change of its own handed on |
+| fix approved | false | the user approves a fix no goal the design holds requires, the builder's recommendation or one the user gives, and it is made |
+| left as it stands | false | the user leaves them as they stand, and no fix is made |
+| sent back | false | the user sends the design back, and its rework carries them, as [`§ A Design Document § The States It Moves Through § A Send-back`](#a-send-back) has it |
+| carried by the approval | false | the user's approval of the plan or of the applied result ends the round, and they stand as the approved text has them; or, after the apply, their fix is made in place as a tactical fix, and the approval that next follows it, the applied result's or the settled audit's at the commit, approves it |
+| taken by the step back | false | the check holding them was stopped at the step back, cut short by a run reaching its length, or cut short by the design reassessment the user chose after it was continued past the step back, and what the user decides at the step back takes them: a design reassessment's diagnosis, the plan's approval or abandoning, or, where a set of steers closes there instead, the set's change |
+| taken by a changed foundation | false | the check holding them had not ended its settling as the design was freed from a name of a finished or gone design, whether it was still running, handed back and not yet taken up, or being settled, and was cut short by that design reassessment: they bind nothing and go to no diagnosis and no round, the design being made afresh |
+| carried by a steer | false | a steer the user gives decides them, recorded as [`§ Steering Decision § When a Steer Is Recorded`](#when-a-steer-is-recorded) has it |
+| approved under its goal | true | the user approves a fix a goal the design holds requires, the goal its Settlement's Justifying Goals names, at whatever order it stands, and it is made under that goal, the goals unchanged |
+| cut at the secondary | true | the line is cut off at its secondary: no tertiary fix is made, and the secondary stands |
+| remove at the root | true | the change at the line's primary is removed, and each change down the line with it |
+| hand on | true | the line is handed on as a migration, spawned as a design or logged as a follow-up, as [`§ A Design Document § Spawning a Change of Its Own`](#spawning-a-change-of-its-own) has a change of its own handed on |
 
 ### Verdicts
 
@@ -2286,7 +2305,7 @@ The checks only the builder makes, held by a Builder Check, each with the self-r
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
 
   - **Name:** searches-cover-their-matches \
-    **Tests:** each Search a report holds whose Kind gives every place covers in its Places each place the search it records gives, each place counting as its citation alone, run asking for exact where its Exact is "yes" and as [`§ A Check's Report § What the Design Script Checks § Reading a Search`](#reading-a-search) has it run: the builder's own as its report is checked, and one a cold agent recorded, research's among them, as its report is handed back and as it is taken up, and by no check after the take-up; each Search in a report of research whose Kind gives every place is one the search can run whose term or passage reduces to some word, and one whose citation names a place and whose paths each hold a file; each Search of the Kind "terms" holds, written or read as its default, the Exact the table of [`§ A Check's Report § Search`](#search) gives its kind of search, a Search being a round's tactical fix's where a Proposed Change that is a tactical fix names it or it is the Search of "current-fixture-files" standing beside one so named, research's where it stands in a report of research, and otherwise the builder's, a reviewer's or another cold agent's own; each Search of the Kind "meaning" holds no more Places than its Ranking Part spans, and `none` only where its Ranking Part is `none`; each Search's Snapshot is in the form of a snapshot code; and each Search's Goals name goals the design holds, or hold `none` alone where the Search is a reviewer's, stands in the report of an audit's triage, or is named by a tactical fix each of whose settled Findings names no goal \
+    **Tests:** each Search a report holds whose Kind gives every place covers in its Places each place the search it records gives, each place counting as its citation alone, run asking for exact where its Exact is `true` and as [`§ A Check's Report § What the Design Script Checks § Reading a Search`](#reading-a-search) has it run: the builder's own as its report is checked, and one a cold agent recorded, research's among them, as its report is handed back and as it is taken up, and by no check after the take-up; each Search in a report of research whose Kind gives every place is one the search can run whose term or passage reduces to some word, and one whose citation names a place and whose paths each hold a file; each Search of the Kind "terms" holds, written or read as its default, the Exact the table of [`§ A Check's Report § Search`](#search) gives its kind of search, a Search being a round's tactical fix's where a Proposed Change that is a tactical fix names it or it is the Search of "current-fixture-files" standing beside one so named, research's where it stands in a report of research, and otherwise the builder's, a reviewer's or another cold agent's own; each Search of the Kind "meaning" holds no more Places than its Ranking Part spans, and `none` only where its Ranking Part is `none`; each Search's Snapshot is in the form of a snapshot code; and each Search's Goals name goals the design holds, or hold `none` alone where the Search is a reviewer's, stands in the report of an audit's triage, or is named by a tactical fix each of whose settled Findings names no goal \
     **Reads:**
       - `working-files`
 
@@ -2435,10 +2454,10 @@ A flaw of a diagnosis's flaw set, the findings [`specs/methodology/design-workfl
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Flaw | yes | yes | | text | its key, the citation of a finding of the flaw set |
-| Still Applies | no | yes | | "yes", "no" | whether the flaw still applies, as the diagnosis judges it, so the rebuild knows whether it must still remove it |
-| Why Not | no | where its Still Applies is no | | text | why the flaw no longer applies, the change that fixed it |
-| Root Cause | no | yes | | text | the Root Cause it falls under, whether or not the flaw still applies |
+| Flaw | true | true | | text | its key, the citation of a finding of the flaw set |
+| Still Applies | false | true | | "true", "false" | whether the flaw still applies, as the diagnosis judges it, so the rebuild knows whether it must still remove it |
+| Why Not | false | where its Still Applies is `false` | | text | why the flaw no longer applies, the change that fixed it |
+| Root Cause | false | true | | text | the Root Cause it falls under, whether or not the flaw still applies |
 
 ### Root Cause
 
@@ -2450,16 +2469,16 @@ A root cause a design reassessment found reading its flaws together, its records
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Root Cause | yes | yes | | text | its key |
-| Question | no | yes | | text | the question that found it, one of those [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) has a diagnosis ask or another the builder asks of the flaws |
-| Description | no | yes | | text | what it is |
-| Account | no | yes | | text | how the rebuild is to answer it, which the rebuilt design's self-review holds it to |
+| Root Cause | true | true | | text | its key |
+| Question | false | true | | text | the question that found it, one of those [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) has a diagnosis ask or another the builder asks of the flaws |
+| Description | false | true | | text | what it is |
+| Account | false | true | | text | how the rebuild is to answer it, which the rebuilt design's self-review holds it to |
 
 ### Script Checks
 
 **Records:**
   - **Name:** diagnosis-whole-and-in-form \
-    **Tests:** each `design-reassessment` entry whose Cause is a step back, an entry holding no Cause read as one, names a diagnosis standing in the design's folder, numbered by its count among the design's diagnoses as [`§ The Working Files`](#the-working-files) has a diagnosis named, and holding the header fields and the parts its form gives it, its Scope part among them; a [`§ A Diagnosis § Flaw`](#flaw) record for each finding of its flaw set, read from the reports of every major version, each holding its Still Applies, its Root Cause, that Root Cause one the diagnosis holds, and its Why Not where its Still Applies is no; and each [`§ A Diagnosis § Root Cause`](#root-cause) record holding its Question, its Description and its Account; an entry whose Cause is a changed foundation asked for no diagnosis, and an entry written before the diagnosis asked for none \
+    **Tests:** each `design-reassessment` entry whose Cause is a step back, an entry holding no Cause read as one, names a diagnosis standing in the design's folder, numbered by its count among the design's diagnoses as [`§ The Working Files`](#the-working-files) has a diagnosis named, and holding the header fields and the parts its form gives it, its Scope part among them; a [`§ A Diagnosis § Flaw`](#flaw) record for each finding of its flaw set, read from the reports of every major version, each holding its Still Applies, its Root Cause, that Root Cause one the diagnosis holds, and its Why Not where its Still Applies is `false`; and each [`§ A Diagnosis § Root Cause`](#root-cause) record holding its Question, its Description and its Account; an entry whose Cause is a changed foundation asked for no diagnosis, and an entry written before the diagnosis asked for none \
     **Reads:**
       - `working-files`
 
@@ -2479,9 +2498,9 @@ A design's retired wording sits in its record section of this type, a record typ
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Phrase | yes | yes | | text | a word or phrase the design stops using in one sense, found as the search finds a term asked for exact, in whatever form it takes |
-| Replacement | no | yes | | text | what the design uses instead |
-| Stays Right | no | no | none | text | the places the phrase stays right, each a path, its section after it where the place is one, separated by semicolons |
+| Phrase | true | true | | text | a word or phrase the design stops using in one sense, found as the search finds a term asked for exact, in whatever form it takes |
+| Replacement | false | true | | text | what the design uses instead |
+| Stays Right | false | false | none | text | the places the phrase stays right, each a path, its section after it where the place is one, separated by semicolons |
 
 ## Steering Decision
 
@@ -2497,12 +2516,12 @@ A design's steering decisions sit in its record section of this type, a record t
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Name | yes | yes | | text | a short name for what was decided |
-| Prompted By | no | yes | | text | what the steer answered: a question, proposal or account the builder gave, with the options it offered where it offered any, a review's finding named by its ID, or the user's own initiative |
-| Type | no | yes | | "agreement", "directive" | an agreement or a directive, as [`§ Steering Decision § A Steer's Type`](#a-steers-type) has it |
-| Steer | no | yes | | text | the user's own words, quoted |
-| Decision | no | yes | | text | the essence of what the steer decided, in a sentence or two |
-| Changes | no | where a `steer` entry ([`§ Design Log Entry`](#design-log-entry)) names it | | "the goals", "the Scope", "the Assessed Areas", "the Approach", "the Frame Outcomes", "the steps", "Out of Scope item", "application research", "none" | a list, an item to each part of the design whose decision the steer changes, or `none` where it changes no decision, a single value a list of one. The parts rank from the highest in the order these values list them. `Out of Scope item` is held where the steer approves an item of the design's Out of Scope as it is written. `application research` is held where the steer is the user's choice to research the application in a canon design, which the design's Impact on the Application Specs cites ([`§ A Design Document § A Change Needing Both Kinds`](#a-change-needing-both-kinds)). That value names no part of its own: it is held only beside `the Assessed Areas`, the part the research it chooses changes, and ranks with that part. The highest part the steers its set's entry names change shows where the design is rebuilt from |
+| Name | true | true | | text | a short name for what was decided |
+| Prompted By | false | true | | text | what the steer answered: a question, proposal or account the builder gave, with the options it offered where it offered any, a review's finding named by its ID, or the user's own initiative |
+| Type | false | true | | "agreement", "directive" | an agreement or a directive, as [`§ Steering Decision § A Steer's Type`](#a-steers-type) has it |
+| Steer | false | true | | text | the user's own words, quoted |
+| Decision | false | true | | text | the essence of what the steer decided, in a sentence or two |
+| Changes | false | where a `steer` entry ([`§ Design Log Entry`](#design-log-entry)) names it | | "the goals", "the Scope", "the Assessed Areas", "the Approach", "the Frame Outcomes", "the steps", "Out of Scope item", "application research", "none" | a list, an item to each part of the design whose decision the steer changes, or `none` where it changes no decision, a single value a list of one. The parts rank from the highest in the order these values list them. `Out of Scope item` is held where the steer approves an item of the design's Out of Scope as it is written. `application research` is held where the steer is the user's choice to research the application in a canon design, which the design's Impact on the Application Specs cites ([`§ A Design Document § A Change Needing Both Kinds`](#a-change-needing-both-kinds)). That value names no part of its own: it is held only beside `the Assessed Areas`, the part the research it chooses changes, and ranks with that part. The highest part the steers its set's entry names change shows where the design is rebuilt from |
 
 ### When a Steer Is Recorded
 
@@ -2625,14 +2644,14 @@ A kept observation's record holds the latest triage the user gave it, with the u
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Name | yes | yes | | text | the observation's slug, in kebab-case as a design document's Name is ([`§ A Design Document`](#a-design-document)), by which a Settlement's Kept As names it |
-| Source | no | yes | | text | where it came from: the Finding holding it, one place as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has one written, or, for one the builder noticed outside a check, the Entry standing last in the design's log as it noticed it |
-| Description | no | yes | | text | the observation, in words needing no report to be read |
-| Recommended Triage | no | yes | | [`§ Kept Observation § Triages`](#triages) | the triage the builder recommends |
-| Recommendation Reason | no | yes | | text | why the builder recommends it, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides`](/specs/methodology/design-workflow/design-refactor-refine.md#who-decides) has a recommendation go with its reason |
-| Triage | no | no | open | [`§ Kept Observation § Triages`](#triages) | the latest triage the user gave it |
-| Route | no | where its Triage is folded in or handed on | | text | the Steering Decision folding it in, by its Name, or the design or follow-up it was handed on to |
-| User's Words | no | where its Triage is other than open | | text | the user's words giving its latest triage, quoted |
+| Name | true | true | | text | the observation's slug, in kebab-case as a design document's Name is ([`§ A Design Document`](#a-design-document)), by which a Settlement's Kept As names it |
+| Source | false | true | | text | where it came from: the Finding holding it, one place as [`§ A Check's Report § A Value Holding Places`](#a-value-holding-places) has one written, or, for one the builder noticed outside a check, the Entry standing last in the design's log as it noticed it |
+| Description | false | true | | text | the observation, in words needing no report to be read |
+| Recommended Triage | false | true | | [`§ Kept Observation § Triages`](#triages) | the triage the builder recommends |
+| Recommendation Reason | false | true | | text | why the builder recommends it, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides`](/specs/methodology/design-workflow/design-refactor-refine.md#who-decides) has a recommendation go with its reason |
+| Triage | false | false | open | [`§ Kept Observation § Triages`](#triages) | the latest triage the user gave it |
+| Route | false | where its Triage is folded in or handed on | | text | the Steering Decision folding it in, by its Name, or the design or follow-up it was handed on to |
+| User's Words | false | where its Triage is other than open | | text | the user's words giving its latest triage, quoted |
 
 ### Triages
 
@@ -2697,20 +2716,20 @@ Each follow-up holds these parts, in this order:
 
 | Part | Form | Required | Default Value | Holds |
 |---|---|---|---|---|
-| Name | a `###` heading, a kebab-case slug ([`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion)) | yes | | the name the follow-up is referred to by |
-| Status | a `**Status:**` field | yes | | where the follow-up is in this section's life cycle |
-| Category | a `**Category:**` field | yes | | what kind of gap it is, such as under-developed, stale wording, a missing citation, or an open scope decision |
-| Location | a `**Location:**` field | yes | | the file, section or files it concerns |
-| Body | prose | yes | | the work and the context needed to take it up, stated in the follow-up itself or as operative files to read fresh, never as a file under `.ai/tmp/`; and, where known, what found it, naming the design that handed the work on where one did |
+| Name | a `###` heading, a kebab-case slug ([`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion)) | true | | the name the follow-up is referred to by |
+| Status | a `**Status:**` field | true | | where the follow-up is in this section's life cycle |
+| Category | a `**Category:**` field | true | | what kind of gap it is, such as under-developed, stale wording, a missing citation, or an open scope decision |
+| Location | a `**Location:**` field | true | | the file, section or files it concerns |
+| Body | prose | true | | the work and the context needed to take it up, stated in the follow-up itself or as operative files to read fresh, never as a file under `.ai/tmp/`; and, where known, what found it, naming the design that handed the work on where one did |
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
 **Table Name:** States
 
 | State | Description | Initial | Terminal |
 |---|---|---|---|
-| not-started | recorded, and not yet taken up | Yes | No |
-| in-progress | taken up, usually as a design document | No | No |
-| done | resolved, and removed from the file | No | Yes |
+| not-started | recorded, and not yet taken up | true | false |
+| in-progress | taken up, usually as a design document | false | false |
+| done | resolved, and removed from the file | false | true |
 
 **Table Name:** Transitions
 
