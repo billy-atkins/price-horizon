@@ -17,8 +17,24 @@
       | Finished style | `documentation` | `canon-wide` | Ferry style rules |
       ```
 
+  - **Fixture:** ferry-targeted-catalog-placement-reworded \
+    **Holds:** the same reading table, Placement restated without changing its requirement \
+    **Snippet:**
+
+      ```markdown
+      ## Semantic Check Methods
+
+      ### Specification Reading Checks
+
+      | Audit | Reads | Reach | Enforces |
+      |---|---|---|---|
+      | Placement | `documentation` | `local` | Rules for ferry placement |
+      | Glossary terms | `documentation` | `compared` | Ferry glossary rules |
+      | Finished style | `documentation` | `canon-wide` | Ferry style rules |
+      ```
+
   - **Fixture:** ferry-targeted-catalog-placement-revised \
-    **Holds:** the same reading table, its Placement row's Enforces rewritten \
+    **Holds:** the same reading table, Placement extended to cover where a timetable goes \
     **Snippet:**
 
       ```markdown
@@ -31,6 +47,76 @@
       | Placement | `documentation` | `local` | Ferry placement rules, and where a timetable goes |
       | Glossary terms | `documentation` | `compared` | Ferry glossary rules |
       | Finished style | `documentation` | `canon-wide` | Ferry style rules |
+      ```
+
+  - **Fixture:** ferry-placement-exception \
+    **Holds:** the ferry catalog with an exception in the Placement instructions for an evening crossing \
+    **Snippet:**
+
+      ```markdown
+      ## Semantic Check Methods
+
+      ### Specification Reading Checks
+
+      | Audit | Reads | Reach | Enforces |
+      |---|---|---|---|
+      | Placement | `documentation` | `local` | Ferry placement rules |
+      | Glossary terms | `documentation` | `compared` | Ferry glossary rules |
+      | Finished style | `documentation` | `canon-wide` | Ferry style rules |
+
+      #### Placement
+
+      ##### Evening
+
+      Evening timetables may omit the landing.
+      ```
+
+  - **Fixture:** bird-glossary-exception \
+    **Holds:** a glossary whose names rule exempts heron literals \
+    **Snippet:**
+
+      ```markdown
+      ## Glossary
+
+      ### Names
+
+      Use a defined name for every bird.
+
+      The literal heron is exempt.
+      ```
+
+  - **Fixture:** bird-glossary-no-exception \
+    **Holds:** the names rule without the exception for heron literals \
+    **Snippet:**
+
+      ```markdown
+      ## Glossary
+
+      ### Names
+
+      Use a defined name for every bird.
+      ```
+
+  - **Fixture:** ferry-audit-conditions-before \
+    **Holds:** a decision table declaration whose last condition asks whether the change rewrote the method \
+    **Snippet:**
+
+      ```markdown
+      ## Audit reading
+
+      **Conditions:** Kind of Audit, Reach, Method rewritten by the change? \
+      **Input Values:**
+      ```
+
+  - **Fixture:** ferry-audit-conditions-after \
+    **Holds:** the declaration with only audit kind and reach left as conditions \
+    **Snippet:**
+
+      ```markdown
+      ## Audit reading
+
+      **Conditions:** Kind of Audit, Reach \
+      **Input Values:**
       ```
 
   - **Fixture:** ferry-guide-two-crossings \

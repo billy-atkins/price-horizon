@@ -486,22 +486,170 @@ def test_targeted_assignment_follows_reach(work, fixtures):
 
 @pytest.mark.action("--prepare-assignment")
 @pytest.mark.passes
+@pytest.mark.reads("audit-targeted-assignment.md", "ferry-targeted-catalog", "ferry-audit-conditions-before",
+                   "ferry-audit-conditions-after", "ferry-notes")
+def test_replaced_question_condition_is_ranked_as_a_statement(work, fixtures, monkeypatch):
+    root = project(work, fixtures, {"ferry-targeted-catalog": FERRY["ferry-targeted-catalog"],
+                                   "ferry-audit-conditions-before": "docs/rule.md", "ferry-notes": "docs/notes.md"})
+    base = committed(root)
+    (root / "docs/rule.md").write_text(fixtures["ferry-audit-conditions-after"], encoding="utf-8")
+    import search
+    engine = search.search_of(root)
+    engine_type = type(engine)
+    engine.close()
+    rank = engine_type.meaning
+    passages = []
+
+    def record(self, passage, *args, **kwargs):
+        passages.append(passage)
+        return rank(self, passage, *args, **kwargs)
+
+    monkeypatch.setattr(engine_type, "meaning", record)
+    assignment = targeted(root, base)
+    assert assignment and assignment["scope"] == ["docs/rule.md"]
+    assert any("Method rewritten by the change" in text and not search.is_question(text) for text in passages)
+
+
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
 @pytest.mark.reads("audit-targeted-assignment.md", "ferry-targeted-catalog", "ferry-targeted-catalog-placement-revised",
-                   "ferry-guide-two-crossings", "ferry-guide-morning-changed", "ferry-notes")
-def test_rewritten_method_reads_the_required_sub_scopes(work, fixtures):
-    # the Placement row rewritten: the check reads the documentation whole, as a full audit's does, told no boundary
+                   "ferry-targeted-catalog-placement-reworded", "ferry-guide-two-crossings", "ferry-guide-morning-changed",
+                   "ferry-notes", "targeted-run-report")
+def test_rule_comparisons_leave_ordinary_reach_intact(work, fixtures):
     root = project(work, fixtures, FERRY)
     base = committed(root)
+    catalog = root / FERRY["ferry-targeted-catalog"]
+    catalog.write_text(fixtures["ferry-targeted-catalog-placement-reworded"], encoding="utf-8", newline="\n")
     (root / "docs/guide.md").write_text(fixtures["ferry-guide-morning-changed"], encoding="utf-8", newline="\n")
-    (root / FERRY["ferry-targeted-catalog"]).write_text(fixtures["ferry-targeted-catalog-placement-revised"],
-                                                         encoding="utf-8", newline="\n")
     assignment = targeted(root, base)
-    import json
-    report = root / ".ai/tmp/audit-specs/full.md"
-    entry_script().prepare_assignment(argparse.Namespace(sub_scope=None, base=None), root, every_path, report)
-    full = json.loads(report.with_suffix(".assignment.json").read_text(encoding="utf-8"))
-    assert assignment["judgments"]["Placement"] == full["judgments"]["Placement"]
+    key, = [k for k in assignment["judgments"] if k.startswith("Rule comparison: ")]
+    assert key.startswith("Rule comparison: Placement / ")
+    # Preserve local reach even where a search for the replaced text also finds other passages.
+    script = entry_script().design_documents
+    import search
+    changes, replaced = script.change_since(root, base)
+    ordinary = search.zoom_out_reach(root, changes, replaced=replaced)
+    expected = {"%s:%d-%d" % (path, a, b) for path, lines in ordinary.items()
+                if path.startswith("docs/") for a, b in script.ranges(lines)}
+    assert units_of(assignment, "Placement") == expected
     assert units_of(assignment, "Glossary terms") == {"docs/guide.md:5-10"}
+    scope = ["documentation"]
+    assert not return_gaps(root, root / ".ai/tmp/audit-specs/run.md", fixtures, assignment,
+                           {key: []}, "Only the wording changed. Placement still governs the same crossings.")
+
+    # The later obligation reaches the unchanged Evening section, without reopening the car park.
+    catalog.write_text(fixtures["ferry-targeted-catalog-placement-revised"], encoding="utf-8", newline="\n")
+    later = targeted(root, assignment["revision"], "later")
+    assert later["judgments"][key] == assignment["judgments"][key]
+    query = dict(kind="terms", query="evening", target="current-operative-files")
+    reading = dict(requirement="where a timetable goes", searches=[query],
+                   examined=["docs/guide.md § Crossings § Evening"])
+    assert not script.impact_gaps(root, {"impacts": {key: [reading]}}, {key}, scope)
+    full = script.independent_readings(root, scope)["Finished style"]
+    assert "docs/notes.md" in full
+    style = "Rule comparison: Finished style / source"
+    fallback = dict(requirement="ferry style", searches="all", examined=sorted(full))
+    assert not script.impact_gaps(root, {"impacts": {style: [fallback]}}, {style}, scope)
+
+
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+@pytest.mark.reads("audit-targeted-assignment.md", "ferry-targeted-catalog", "ferry-placement-exception",
+                   "ferry-guide-two-crossings", "ferry-notes", "ferry-guide-morning-changed", "targeted-run-report")
+def test_nested_placement_exception_is_assigned_when_removed(work, fixtures):
+    root = project(work, fixtures, FERRY)
+    catalog = root / FERRY["ferry-targeted-catalog"]
+    catalog.write_text(fixtures["ferry-placement-exception"], encoding="utf-8")
+    base = committed(root)
+    catalog.write_text(fixtures["ferry-targeted-catalog"], encoding="utf-8")
+    (root / "docs/guide.md").write_text(fixtures["ferry-guide-morning-changed"], encoding="utf-8")
+    assigned = targeted(root, base)
+    key, = [k for k in assigned["judgments"] if k.startswith("Rule comparison: ")]
+    assert key.startswith("Rule comparison: Placement / ") and key.endswith("[instructions]")
+    assert assigned["judgments"][key][0].endswith("after absent")
+    report = root / ".ai/tmp/audit-specs/run.md"
+    effect = dict(requirement="landing", searches=[dict(kind="terms", query="evening",
+                  target="current-operative-files")], examined=["docs/guide.md § Crossings § Evening"])
+    assert not return_gaps(root, report, fixtures, assigned, {key: [effect]}, "The evening timetable must name a landing.")
+
+
+def return_gaps(root, report, fixtures, assignment, impacts, reason, code=False):
+    """Fill a saved report from the assignment, then read it through the audit's acceptance check."""
+    import json
+    inventory = {field: assignment[field] for field in ("revision", "scope", "judgments")}
+    inventory["impacts"] = impacts
+    records = []
+    for key, units in assignment["judgments"].items():
+        basis = reason if key.startswith("Rule comparison: ") else "Checked the assigned units."
+        fields = [("Judgment", key), ("Required By", "the assigned reading"),
+                  ("Required Evidence", json.dumps(units)), ("Examined", json.dumps(units)),
+                  ("Result", "satisfied"), ("Basis", basis)]
+        records.append("  - " + " \\\n    ".join("**%s:** %s" % f for f in fields))
+    report.write_text(fixtures["targeted-run-report"].replace("INVENTORY", json.dumps(inventory))
+                      .replace("RECORDS", "\n\n".join(records))
+                      .replace("RESULTS", json.dumps({"revision": assignment["revision"], "cases": {}})), encoding="utf-8")
+    return entry_script().design_documents.audit_report_gaps(root, report, [], code=code)
+
+
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.reports
+@pytest.mark.reads("audit-whole-project.md", "project-code-checks")
+@pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root")
+@pytest.mark.reads("search-corpus-code.md", "bird-citing-product-target", "ledger-python")
+@pytest.mark.reads("audit-targeted-assignment.md", "bird-glossary-exception", "bird-glossary-no-exception", "targeted-run-report")
+def test_code_return_requires_the_unchanged_case_and_its_reason(work, fixtures):
+    import json
+    script = entry_script().design_documents
+    root = project(work, fixtures, {"project-code-checks": PROJECT["project-code-checks"],
+                                   "stack-naming-one-code-root": "specs/application/technical/stack.md",
+                                   "bird-glossary-exception": PROJECT["project-glossary-of-one-term"],
+                                   "bird-citing-product-target": "code/bird.py"})
+    base = committed(root)
+    (root / PROJECT["project-glossary-of-one-term"]).write_text(fixtures["bird-glossary-no-exception"], encoding="utf-8")
+    # The glossary edit alone does not request a code audit. Adding another file brings the audit due.
+    assert not script.targeted_readings(root, base, code=True)[0]
+    (root / "code/ledger.py").write_text(fixtures["ledger-python"], encoding="utf-8")
+    report = root / ".ai/tmp/audit-spec-implementation/run.md"
+    assert script.prepare_audit_assignment(root, ["code"], report, base=base, code=True) == 0
+    assigned = json.loads(report.with_suffix(".assignment.json").read_text(encoding="utf-8"))
+    key, = [k for k in assigned["judgments"] if k.startswith("Rule comparison: ")]
+    assert key.startswith("Rule comparison: Terms defined / ")
+    assert assigned["scope"] == ["code/ledger.py"]
+    query = dict(kind="terms", query="heron", target="current-operative-files")
+    item = dict(requirement="bird names", searches=[query], examined=["code/bird.py"])
+    reason = "Only the heron literal lost its exception."
+    def gaps(impacts, why=reason, data=assigned):
+        return return_gaps(root, report, fixtures, data, impacts, why, code=True)
+
+    assert not gaps({key: [item]})
+    assert gaps({})
+    assert gaps({key: [dict(item, examined=[])]})
+    assert gaps({key: [item]}, data=dict(assigned, revision=base))
+    empty = dict(item, searches=[dict(query, query="egret")], examined=[])
+    assert not gaps({key: [empty]}, "Only egret is affected and there are no matches.")
+    assert gaps({key: [empty]}, "")
+    assert gaps({key: []}, "")
+    full = report.with_name("full.md")
+    assert script.prepare_audit_assignment(root, ["code"], full, code=True) == 0
+    complete = json.loads(full.with_suffix(".assignment.json").read_text(encoding="utf-8"))
+    assert set(complete["judgments"]["Terms defined"]) == {"code/bird.py", "code/ledger.py"}
+    assert key not in complete["judgments"]
+
+
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.reports
+@pytest.mark.reads("audit-targeted-assignment.md", "ferry-targeted-catalog", "ferry-guide-two-crossings", "ferry-notes")
+def test_rule_coverage_rejects_omissions_and_incomplete_searches(work, fixtures):
+    root = project(work, fixtures, FERRY)
+    script = entry_script().design_documents
+    key = "Rule comparison: Finished style / source"
+    scope = ["documentation"]
+    assert script.impact_gaps(root, {}, {key}, scope)
+    query = dict(kind="terms", query="evening", target="current-operative-files")
+    for searches in ("all", [], [query], [dict(query, kind="meaning")], [dict(query, paths=["docs"])],
+                     [dict(query, target="committed-operative-files")]):
+        item = dict(requirement="where a timetable goes", searches=searches, examined=[])
+        assert script.impact_gaps(root, {"impacts": {key: [item]}}, {key}, scope)
 
 
 @pytest.mark.action("--prepare-assignment")

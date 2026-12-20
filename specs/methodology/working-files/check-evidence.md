@@ -12,6 +12,8 @@ Encode the assignment and the report’s inventory under [`§ Check Evidence § 
 
 The evidence record lists unit identifiers in Required Evidence and Examined as JSON arrays. When the method identifies no applicable units, record empty arrays and explain the scope and source used to establish that result. Any unit independently identified for that method remains due.
 
+For a targeted audit, the assignment fixes which changed sources of its assigned checks the auditor must assess. The auditor records the additional reading that follows from each comparison in [`§ Check Evidence § Check Inventory`](#check-inventory). Acceptance requires both the original judgments and the additional coverage for the same revision. The saved assignment remains independent of the auditor's answers.
+
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Check Evidence Records \
 **Reference Key:** Judgment
@@ -84,6 +86,12 @@ Tell a standalone user the report path. If work stops before hand-back, report t
 
 The report’s `## Check Inventory` holds a fenced JSON object. Encode the field names in lowercase.
 
+In a targeted assignment, Judgments includes a distinct comparison for each assigned check and changed source identified under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule`](/specs/methodology/design-workflow/design-refactor-refine.md#additional-reading-for-a-changed-rule). The assigned identifier pairs the check with the source and identifies the edited spans on both sides, with an absent side for an addition or deletion. The auditor explains in that judgment's Basis what changed for each obligation and why the selected population covers every possible case or why no additional work is due.
+
+Before examining additional places, record in Impacts the reading selected under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule`](/specs/methodology/design-workflow/design-refactor-refine.md#additional-reading-for-a-changed-rule). Give each comparison one entry. An empty array records no affected obligation. Give each affected obligation one element naming it in `requirement`. Encode the full population as `"all"` in `searches`. Encode a bounded population, even one with zero matches, as an array in `searches` holding one or more complete searches, each giving the Kind, Query and Target of [`specs/methodology/working-files/main.md § A Check's Report § Search`](/specs/methodology/working-files/main.md#search). Use the current operative files and, where applicable, current fixtures. Give each search as an object with lowercase keys. Use the default matching for a term. Cover the relevant targets in full. A ranked result cannot establish coverage.
+
+Within each element, `examined` lists the distinct places read for that requirement, using the search's place citations or, for `"all"`, the check's ordinary unit identifiers. The checker reproduces the population from the check's units or the union of the searches. Restrict the results to that check's assigned scope. Examine each remaining match, including those that turn out to be inapplicable. An empty result needs a reason in Basis. Any missing examination leaves the judgment open.
+
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Check Inventories \
 **Reference Key:** Revision, Scope
@@ -95,6 +103,7 @@ The report’s `## Check Inventory` holds a fenced JSON object. Encode the field
 | Base Revision | no | in a targeted run's assignment only | | text | the revision the run's change is read from, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit`](/specs/methodology/design-workflow/design-refactor-refine.md#an-audit) has the change read: the last commit's id for a design's first run, and the Revision a design's last targeted run read for each later run |
 | Judgments | no | yes | | text | JSON object mapping each prescribed reading’s table name to the distinct units and comparisons it requires. Additional judgments use distinct keys |
 | Cases | no | in an audit’s independent assignment only | | text | JSON object mapping each judgment to its case identities under [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage § Audit Coverage Reconciliation`](/specs/methodology/skills/authoring-a-skill.md#audit-coverage-reconciliation) |
+| Impacts | no | in the report of a targeted audit with assigned rule comparisons | | text | JSON object keyed by the assigned comparison identifiers, with the affected requirements, searches and places examined as this section specifies |
 
 ### Case Results
 

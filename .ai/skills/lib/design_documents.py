@@ -6266,7 +6266,8 @@ def unique_evidence_fields(pairs):
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
-def evidence_gaps(root, text, scope, obligations=None, no_units=(), assignment=None, read_revision=None):
+def evidence_gaps(root, text, scope, obligations=None, no_units=(), assignment=None, read_revision=None,
+                  impact_scope=None):
     """Reconcile the inventory established before reading with each returned judgment; given `read_revision`, the
     Revision an earlier targeted run read, its evidence is read as complete for that revision, not the files as they
     stand."""
@@ -6303,6 +6304,8 @@ def evidence_gaps(root, text, scope, obligations=None, no_units=(), assignment=N
                 continue
             missing = units - {unit for unit in recorded if isinstance(unit, str)}
             gaps.extend(key + ": inventory missing " + unit for unit in sorted(missing))
+    comparisons = {key for key in obligations or {} if key.startswith("Rule comparison: ")}
+    gaps.extend(impact_gaps(root, inventory, comparisons, impact_scope))
     returned = {}
     for row in records(section(text, "Check Evidence Records")) or []:
         try:
@@ -6512,8 +6515,8 @@ def owed_script_comparisons(comparisons, owed):
 
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def assigned_evidence(root, report_path, text, scope, code=False, audit=False):
     """Check an audit or applied self-review against the assignment saved before reading."""
@@ -6557,6 +6560,12 @@ def assigned_evidence(root, report_path, text, scope, code=False, audit=False):
             obligations = independent_readings(root, scope)
     except (ValueError, OSError, search.CannotSearch, search.MissingRequirements) as error:
         return ["cannot establish required evidence: " + str(error)]
+    if targeted is not None:
+        def comparisons_of(judgments):
+            return {k: sorted(v) for k, v in judgments.items() if k.startswith("Rule comparison: ")
+                    and isinstance(v, (set, list)) and all(isinstance(x, str) for x in v)}
+        if comparisons_of(authoritative) != comparisons_of(targeted):
+            return ["independent assignment differs from the changed rule sources"]
     no_units = {key for key, units in obligations.items() if not units}
     for key, ids in authoritative.items():
         if not isinstance(ids, list) or (not ids and key not in no_units) or not all(isinstance(item, str) and item.strip() for item in ids):
@@ -6589,7 +6598,85 @@ def assigned_evidence(root, report_path, text, scope, code=False, audit=False):
                  for case in cases if isinstance(case, str)}
         gaps.extend("undeclared audit case: " + case for case in sorted(named - script_cases.keys() - eval_cases))
     gaps.extend(case_evidence_gaps(report_path, text, manifest, script_cases, eval_cases, root=root))
-    return gaps + evidence_gaps(root, text, scope, obligations, no_units, authoritative)
+    return gaps + evidence_gaps(root, text, scope, obligations, no_units, authoritative,
+                                impact_scope=cases_scope if targeted is not None else None)
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
+def impact_gaps(root, inventory, comparisons, scope):
+    """Reproduce the coverage claimed for each obligation, leaving the reason for its boundary to the reader.
+    An earlier run retains its own revision and completed reading, never replayed on today's files."""
+    import search
+    impacts = inventory.get("impacts", {})
+    if not isinstance(impacts, dict) or impacts.keys() != comparisons:
+        return ["Impacts must account for exactly the assigned rule comparisons"]
+    if not comparisons:
+        return []
+    ctx = {"root": root, "complete": True}
+    full, sources = None, {}
+    gaps = []
+    for key, obligations in impacts.items():
+        if not isinstance(obligations, list):
+            gaps.append(key + ": expected a list of affected requirements")
+            continue
+        method = key[len("Rule comparison: "):].split(" / ", 1)[0]
+        seen = set()
+        for item in obligations:
+            if not isinstance(item, dict) or set(item) != {"requirement", "searches", "examined"}:
+                gaps.append(key + ": invalid impact record")
+                continue
+            rule, queries, examined = item["requirement"], item["searches"], item["examined"]
+            if not isinstance(rule, str) or not rule.strip() or rule.strip() in seen:
+                gaps.append(key + ": missing or repeated requirement")
+                continue
+            seen.add(rule.strip())
+            if not isinstance(examined, list) or not all(isinstance(p, str) and p.strip() for p in examined) or len(set(examined)) != len(examined):
+                gaps.append(key + ": invalid or repeated examination")
+                continue
+            try:
+                if queries != "all" and (not isinstance(queries, list) or not queries):
+                    raise ValueError("expected complete searches or all")
+                if scope is None:
+                    continue
+                if queries == "all":
+                    if full is None:
+                        full = independent_readings(root, scope)
+                    if method not in full:
+                        raise ValueError("cannot establish the governed population")
+                    due = full[method]
+                else:
+                    if method not in sources:
+                        tree = scope_tree(root)
+                        reads = prescribed_readings(root, scope)[method]
+                        files, _ = scoped_evidence_sources(root, scope)
+                        sources[method] = {p for p in files if tree.read_by(p) & reads}
+                    due = impact_matches(queries, sources[method], ctx)
+                if set(examined) != due:
+                    gaps.append(key + ": examinations differ from the required places for " + rule)
+            except (ValueError, OSError, search.CannotSearch, search.MissingRequirements) as error:
+                gaps.append(key + ": cannot verify impact: " + str(error))
+    return gaps
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
+def impact_matches(queries, files, ctx):
+    """Replay unrestricted searches once per run. Match identifiers use the search's place citations."""
+    targets, due = set(), set()
+    for request in queries:
+        if (not isinstance(request, dict) or set(request) != {"kind", "query", "target"}
+                or not all(isinstance(v, str) and v.strip() for v in request.values())
+                or request["target"] not in (CURRENT_FILES, CURRENT_FIXTURES)
+                or request["kind"] not in ("terms", "citers", "code structure", "pattern")):
+            raise ValueError("expected an unranked search of current files")
+        targets.add(request["target"])
+        places, missing, problem, _ = run_search({k.title(): v for k, v in request.items()}, ctx)
+        if problem or missing:
+            raise ValueError(problem or "search names an unavailable source")
+        due.update(cite(p).strip("`") for p in places if p[0] in files)
+    if any((CURRENT_FIXTURES if durable_kind(p) == FIXTURE else CURRENT_FILES) not in targets for p in files):
+        raise ValueError("searches leave a file population uncovered")
+    return due
+
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
@@ -6770,7 +6857,7 @@ def files_at(root, base):
     return out
 
 
-def change_since(root, base):
+def change_since(root, base, edits=None):
     """-> ({path: the 1-based lines the change wrote, a deletion marking the line it stands before}, [the text each
     change to a Markdown file replaced, by its lines]) for each file under review differing from the files at
     `base`."""
@@ -6779,14 +6866,18 @@ def change_since(root, base):
     for path, old in files_at(root, base).items():
         new = text_of_bytes((root / path).read_bytes()).split("\n") if (root / path).is_file() else []
         before = old.split("\n") if old is not None else []
-        wrote = set()
+        wrote, removed, added = set(), set(), set()
         for op, a1, a2, b1, b2 in difflib.SequenceMatcher(None, before, new, autojunk=False).get_opcodes():
             if op == "equal":
                 continue
+            removed.update(range(a1 + 1, a2 + 1))
+            added.update(range(b1 + 1, b2 + 1))
             wrote |= set(range(b1 + 1, b2 + 1)) if b2 > b1 else {min(b1 + 1, max(len(new), 1))}
             gone = "\n".join(l for l in before[a1:a2] if l.strip())
             if gone and path.endswith(".md"):  # wording a passage may still state: prose, not code
                 replaced.append(gone)
+        if edits is not None:
+            edits[path] = ((old or "", removed), ("\n".join(new), added))
         if new and wrote:
             lines[path] = wrote
     return lines, replaced
@@ -6842,58 +6933,70 @@ def declared_reaches(root):
     return out
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
-def methods_rewritten(root, rewritten, changes):
-    """-> the reading audits whose method the change rewrote: a section its row's Enforces cites, its row, or the
-    section stating how it is read: a specification reading audit's own subsection of the reading checks and its own
-    file under the semantic check methods' folder, a code reading check's the code reading checks' section."""
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule
+def rule_comparisons(root, edits, prescribed, code):
+    """Pair each assigned check with its changed sources on either side of this run's diff."""
     import spec_checks
     import spec_text
-    hit, within = set(), set()
-    for path, spans in rewritten.items():
-        text = text_of_bytes((root / path).read_bytes())
-        secs = sections(text)
-        for first, last in spans:
-            hit.add((path, next((l for l, (s, _) in secs.items() if s + 1 == first), "")))
-            within.update((path, l) for l, (s, e) in secs.items() if s + 1 <= last and first <= e + 1)
-    out = set()
-    for path, title, level, key in ((spec_text.READING_CHECKS, "Specification Reading Checks", 3, "Audit"),
-                                    (spec_text.CODE_READING_CHECKS, "Code Reading Checks", 2, "Check")):
-        home = root / path
-        if not home.is_file():
-            continue
-        text = read(home)
-        table = spec_checks.first_table(text, title, key, level)
+    path, title, level, key = ((spec_text.CODE_READING_CHECKS, "Code Reading Checks", 2, "Check") if code else
+                               (spec_text.READING_CHECKS, "Specification Reading Checks", 3, "Audit"))
+    if not prescribed:
+        return {}
+    current = read(root / path) if (root / path).is_file() else ""
+    hits = collections.defaultdict(lambda: [set(), set()])
+    for side in (0, 1):
+        catalog = edits[path][side][0] if path in edits else current
+        table = spec_checks.first_table(catalog, title, key, level)
         if not table:
             continue
-        header = table[0]
-        k = header.index("Enforces") if "Enforces" in header else None
-        for row in table[1]:
-            audit = row[0]
-            line = next((n for n, l in enumerate(text.split("\n"), 1) if l.startswith("| " + audit + " |")), 0)
-            if line in changes.get(path, ()):
-                out.add(audit)
-            # the section stating how it is read: its own subsection of the specification reading checks, or the
-            # code reading checks' section, which states how each of its checks is read
-            if (path, "%s § %s" % (title, audit)) in {(p, l.split(" § ", 1)[-1]) for p, l in within} or (
-                    level == 2 and any(p == path for p, _ in within)):
-                out.add(audit)
-            own = "specs/methodology/semantic-check-methods/%s.md" % re.sub(r"[^a-z0-9]+", "-", audit.lower()).strip("-")
-            if own in rewritten:
-                out.add(audit)
-            for m in spec_checks.CITATION.finditer(row[k] if k is not None and k < len(row) else ""):
-                cited, _, section = m.group(1).partition(" § ")
-                cited, section = cited.strip(), section.strip()
-                if any(p == cited and (not section or l == section or l.startswith(section + " § ")) for p, l in hit):
-                    out.add(audit)
-    return out
+        header, rows = table
+        lines = catalog.split("\n")
+        changed = edits[path][side][1] if path in edits else set()
+        headings = reading.sections(catalog)
+        parent = next(h for h in headings.values() if h.title == title and h.level == level)
+        for row in rows:
+            method = row[0]
+            if method not in prescribed:
+                continue
+            # A check's own instructions can contain tables and nested sections.
+            child = headings.get(parent.lineage + (method,))
+            for n in changed:
+                if child and child.line <= n < child.subtree_ends:
+                    hits[method, path + " [instructions]"][side].add(n)
+                elif parent.line <= n < parent.ends:
+                    line = lines[n - 1].strip()
+                    if line.startswith("|"):
+                        if line.split("|")[1].strip() == method:
+                            hits[method, path + " [row]"][side].add(n)
+                    elif code:
+                        hits[method, path + " [instructions]"][side].add(n)
+            sources = {"specs/methodology/semantic-check-methods/%s.md" %
+                       re.sub(r"[^a-z0-9]+", "-", method.lower()).strip("-")}
+            if "Enforces" in header:
+                sources.update(m.group(1) for m in spec_checks.CITATION.finditer(row[header.index("Enforces")]))
+            for source in sources:
+                file, _, heading = source.partition(" § ")
+                if file not in edits:
+                    continue
+                body, numbers = edits[file][side]
+                if heading:
+                    lineage = tuple(heading.split(" [", 1)[0].split(" § "))
+                    span = reading.sections(body).get(lineage)
+                    numbers = {n for n in numbers if span and span.line <= n < span.subtree_ends}
+                if numbers:
+                    hits[method, source][side].update(numbers)
+
+    def spans(numbers):
+        return ",".join("%d-%d" % pair for pair in ranges(numbers)) or "absent"
+
+    return {"Rule comparison: %s / %s" % pair: {"before %s -> after %s" % (spans(old), spans(new))}
+            for pair, (old, new) in sorted(hits.items())}
 
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
 def targeted_readings(root, base, code=False):
     """-> (the change's files, the required sub-scopes, {reading audit: its judgments}) of a targeted run reading the
-    change since `base`. A check whose method the change rewrote is read over the required sub-scopes, those the
-    apply's whole change lies in, as a full audit's is; each other check by its declared reach: a local check's the
+    change since `base`. Each check reads by its declared reach, with separate judgments for changed sources: a local check's the
     change's units with the zoom-out's reach from them; a compared check's the change's units, each with the
     instruction to read its matches around and up, one judgment to a section its matches fall in; a canon-wide
     check's every unit, each asking the check's own Tests of each unit the change rewrote. Every reading audit's
@@ -6901,7 +7004,8 @@ def targeted_readings(root, base, code=False):
     boundary of its findings for an older breach."""
     import search
     tree = scope_tree(root)
-    changes, replaced = change_since(root, base)
+    edits = {}
+    changes, replaced = change_since(root, base, edits)
     changes = {p: l for p, l in changes.items() if (CODE in tree.read_by(p)) == code}
     rewritten = rewritten_units(root, changes)
     origin = apply_origin(root, base)
@@ -6919,7 +7023,6 @@ def targeted_readings(root, base, code=False):
     required = sorted({s for p in sorted(set(paths) | set(whole)) for s in tree.sub_scopes_of(p)
                        if s in run_sub_scopes() or (code and s == CODE)})
     prescribed = prescribed_readings(root, required) if required else {}
-    rewrote = methods_rewritten(root, rewritten, changes)
     over = {}
 
     def units_over(sub_scopes, method):
@@ -6931,9 +7034,7 @@ def targeted_readings(root, base, code=False):
     judgments = {"Scope membership": set(paths)}
     for method, reads in prescribed.items():
         kind = reaches.get(method, "canon-wide")
-        if method in rewrote:
-            judgments[method] = {u + boundary for u in units_over(required, method)}
-        elif kind == "canon-wide":
+        if kind == "canon-wide":
             every = [CODE] if code else sorted(run_sub_scopes())
             judgments[method] = {u + boundary for u in units_over(every, method)}
         elif kind == "local":
@@ -6943,6 +7044,7 @@ def targeted_readings(root, base, code=False):
             judgments[method] = {"%s:%d-%d -> its matches by citation, by terms and by meaning, each read around and up "
                                  "and no further, one judgment to a section its matches fall in%s" % (p, a, b, boundary)
                                  for p, spans in rewritten.items() if tree.read_by(p) & reads for a, b in spans}
+    judgments.update(rule_comparisons(root, edits, prescribed, code))
     return paths, required, judgments
 
 
@@ -7958,6 +8060,8 @@ def run_search(s, ctx):
             result = engine.pattern(query, narrowed)
         else:
             raise ValueError("no kind of search giving every place: %s" % (kind or "none named"))
+        if ctx.get("complete") and (result.completeness != "complete" or any(not search_place(x) for x in result.places)):
+            raise ValueError("incomplete search or unreadable place")
         places = [p for p in (search_place(x) for x in result.places) if p]
         held[asked] = ([p for i, p in enumerate(places) if p not in places[:i]], list(result.names_nothing), None, False)
     except searching.NotServed as exc:
