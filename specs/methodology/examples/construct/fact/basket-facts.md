@@ -36,7 +36,7 @@ A basket's facts, written whole as a file would hold them. They are a list of co
 
   - **Name:** coupon code \
     **Type:** string \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** the code the buyer entered, where they entered one
 ```
 

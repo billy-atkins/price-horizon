@@ -15,9 +15,9 @@
 
       | State | Description | Initial | Terminal |
       |---|---|---|---|
-      | ready | baked and waiting on the shelf | Yes | No |
-      | collected | every loaf taken home by the customer | No | Yes |
-      | given away | handed to the food bank | No | Yes |
+      | ready | baked and waiting on the shelf | true | false |
+      | collected | every loaf taken home by the customer | false | true |
+      | given away | handed to the food bank | false | true |
 
       **Table Name:** Transitions
 
@@ -53,9 +53,9 @@
 
       | State | Description | Initial | Terminal |
       |---|---|---|---|
-      | ready | baked and waiting on the shelf | Yes | No |
-      | collected | taken home by the customer | No | Yes |
-      | given away | handed to the food bank | No | Yes |
+      | ready | baked and waiting on the shelf | true | false |
+      | collected | taken home by the customer | false | true |
+      | given away | handed to the food bank | false | true |
 
       **Table Name:** Transitions
 
@@ -86,9 +86,9 @@
 
       | State | Description | Initial | Terminal |
       |---|---|---|---|
-      | ready | baked and waiting on the shelf | Yes | No |
-      | collected | taken home by the customer | No | Yes |
-      | given away | handed to the food bank | No | Yes |
+      | ready | baked and waiting on the shelf | true | false |
+      | collected | taken home by the customer | false | true |
+      | given away | handed to the food bank | false | true |
 
       **Table Name:** Transitions
 
@@ -119,9 +119,9 @@
 
       | State | Description | Initial | Terminal |
       |---|---|---|---|
-      | ready | baked and waiting on the shelf | Yes | No |
-      | collected | taken home by the customer | No | Yes |
-      | given away | handed to the food bank | No | Yes |
+      | ready | baked and waiting on the shelf | true | false |
+      | collected | taken home by the customer | false | true |
+      | given away | handed to the food bank | false | true |
 
       **Table Name:** Transitions
 

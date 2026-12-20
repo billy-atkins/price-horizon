@@ -428,10 +428,10 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-run-again-e159df-5bd21e56 \
+        - **Result:** terms-run-again-e159df-0a177864 \
           **Kind:** terms \
           **Query:** run again \
-          **Exact:** yes \
+          **Exact:** true \
           **Target:** current-operative-files \
           **Snapshot:** 2f509deed56230ca \
           **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `run again`. The glossary gives the term no other name \
@@ -440,7 +440,7 @@
             - `specs/target.md § Target` line 5
       ```
 
-  - **Fixture:** terms-result-whose-exact-is-neither-yes-nor-no \
+  - **Fixture:** terms-result-whose-exact-is-neither-true-nor-false \
     **Holds:** a search's result of the phrase run again whose Exact is maybe, its key ending with the hash of its content \
     **Snippet:**
 
@@ -462,8 +462,30 @@
             - `specs/target.md § Target` line 5
       ```
 
+  - **Fixture:** terms-result-stating-the-default \
+    **Holds:** a result by terms with a matching content hash that states the default for Exact \
+    **Snippet:**
+
+      ```markdown
+      # Search Result
+
+      The places are places to read, never findings. They are every place the search found.
+
+      **Records:**
+        - **Result:** terms-run-again-e159df-885fbc0d \
+          **Kind:** terms \
+          **Query:** run again \
+          **Exact:** false \
+          **Target:** current-operative-files \
+          **Snapshot:** 2f509deed56230ca \
+          **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `run again`. The glossary gives the term no other name \
+          **Completeness:** complete \
+          **Places:**
+            - `specs/target.md § Target` line 5
+      ```
+
   - **Fixture:** meaning-result-asked-for-exact \
-    **Holds:** a ranked result by meaning holding an Exact of yes, which only a search by terms holds, its key ending with the hash of its content \
+    **Holds:** a ranked result by meaning holding an Exact of true, which only a search by terms holds, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -472,10 +494,10 @@
       The places are places to read, never findings. They are a part of a ranking, and never every place.
 
       **Records:**
-        - **Result:** meaning-the-heron-waits-b9afa7-d361fb49 \
+        - **Result:** meaning-the-heron-waits-b9afa7-81ec1cfd \
           **Kind:** meaning \
           **Query:** The heron waits. \
-          **Exact:** yes \
+          **Exact:** true \
           **Target:** current-operative-files \
           **Snapshot:** 2f509deed56230ca \
           **Run As:** as asked \

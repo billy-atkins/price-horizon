@@ -340,8 +340,8 @@ def derive(spec, holds=None):
     (the type's Plural Name, whether the field holds a list) or None."""
     spec["fields"] = [f for f, _, _, _, _ in spec["table"]]
     spec["identifying"] = list(spec["key"])
-    spec["unique"] = [f for f, unique, _, _, _ in spec["table"] if unique == "yes"]
-    spec["required"] = [f for f, _, req, _, _ in spec["table"] if req == "yes"]
+    spec["unique"] = [f for f, unique, _, _, _ in spec["table"] if unique == constructs.answers("Record.Unique")[0]]
+    spec["required"] = [f for f, _, req, _, _ in spec["table"] if req == constructs.answers("Field.Required")[0]]
     spec["defaults"] = {f: d for f, _, _, d, _ in spec["table"] if d}
     # a field's values, where its Values cell lists them
     spec["values"] = {f: constructs.quoted_values(v) for f, _, _, _, v in spec["table"]
@@ -356,7 +356,7 @@ def derive(spec, holds=None):
     spec["cited"] = {f: v for f, _, _, _, v in spec["table"] if constructs.CITED_SET.fullmatch(v) and f not in spec["holds"]}
     # its section fields, each row's Field, Required, Default Value and Values
     sec = spec.get("section_table", ())
-    spec["section_required"] = [f for f, req, _, _ in sec if req == "yes"]
+    spec["section_required"] = [f for f, req, _, _ in sec if req == constructs.answers("Field.Required")[0]]
     spec["section_defaults"] = {f: d for f, _, d, _ in sec if d}
     spec["section_values"] = {f: constructs.quoted_values(v) for f, _, _, v in sec if constructs.quoted_values(v) is not None}
     return spec
@@ -471,7 +471,7 @@ def _resolve_types(raw, out, report=True):
         spec["key"] = next((own[t][2] for t in reversed(types) if own[t][2]), [])
         required = {row[0]: row[2] for row in spec["table"]}
         for k in spec["key"] if len(types) > 1 else []:
-            if required.get(k) != "yes" and report:
+            if required.get(k) != constructs.answers("Field.Required")[0] and report:
                 out.append((RECORD_FORM, *spec["declared"], f"a Reference Key naming a field the type does not give or does not require: {k}"))
         spec["section_table"] = tuple(row for t in types for row in own[t][1])
         spec["section_fields"] = [row[0] for row in spec["section_table"]]
@@ -510,7 +510,7 @@ def declared_types(text_of):
     are read too, each reaching that block alone and none of their declarations' findings reported. -> the
     declarations' own findings: a defining section titled other than with the type's name, bare; a Plural Name two
     types share; a field a type and its base both name; a Reference Key naming a field the type does not give or
-    does not require; and a type holding itself through fields whose Required is yes."""
+    does not require; and a type holding itself through fields whose Required is true."""
     SET_UP_FROM[0] = text_of
     FIELD_KEYS.clear()
     FIELD_KEYS.update(FORM_FIELD_KEYS)
@@ -572,7 +572,7 @@ def declared_types(text_of):
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
 def _self_holding_findings(types):
-    """A type holding itself through fields whose Required is yes,
+    """A type holding itself through fields whose Required is true,
     its own or through other types' in turn, each citing a record type's definition, since no record could end its
     nesting -> findings at each such type's declaration."""
     out = []
@@ -585,7 +585,7 @@ def _self_holding_findings(types):
         return False
     for p, spec in types.items():
         if reaches(p, p, {p}):
-            out.append((RECORD_FORM, *spec["declared"], f"a record type holding itself through fields whose Required is yes: {p}"))
+            out.append((RECORD_FORM, *spec["declared"], f"a record type holding itself through fields whose Required is true: {p}"))
     return out
 
 

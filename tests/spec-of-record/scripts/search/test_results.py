@@ -55,7 +55,8 @@ def test_a_result_is_in_its_form_whatever_its_caller_named_its_file(fixtures, wo
         ("working-files-result-holding-no-operative-snapshot", "it answered over the working files and holds no Operative Snapshot"),
         ("current-result-holding-an-operative-snapshot", "it names an Operative Snapshot, and its Target is not the working files"),
         ("ranked-result-whose-part-holds-more-places", "its Ranking Part is `41 to 70`, and it holds 2 places"),
-        ("terms-result-whose-exact-is-neither-yes-nor-no", "its Exact is `maybe`, neither yes nor no"),
+        ("terms-result-whose-exact-is-neither-true-nor-false", "its Exact is `maybe`, neither true nor false"),
+        ("terms-result-stating-the-default", "leave out Exact when it has its default value `false`"),
         ("meaning-result-asked-for-exact", "it was asked for exact, and only a search by terms is"),
     ]
 ])

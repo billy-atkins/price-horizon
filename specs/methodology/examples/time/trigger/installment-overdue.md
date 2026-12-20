@@ -23,11 +23,11 @@ An installment of a loan, from due to paid or written off.
 
 | State | Description | Initial | Terminal |
 |---|---|---|---|
-| due | owed, its due date not yet closed | Yes | No |
-| overdue | owed past the close of its due date | No | No |
-| in collection | handed to collection, owed 30 days past due | No | No |
-| paid | paid in full | No | Yes |
-| written off | written off unpaid | No | Yes |
+| due | owed, its due date not yet closed | true | false |
+| overdue | owed past the close of its due date | false | false |
+| in collection | handed to collection, owed 30 days past due | false | false |
+| paid | paid in full | false | true |
+| written off | written off unpaid | false | true |
 
 **Table Name:** Transitions
 
@@ -80,7 +80,7 @@ The business date an installment goes to collection, recorded as it goes.
 
   - **Name:** collection began \
     **Type:** date \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** the business date the installment went to collection
 ```
 

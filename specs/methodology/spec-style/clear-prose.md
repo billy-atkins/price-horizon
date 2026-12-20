@@ -153,11 +153,11 @@ Every teaching example in the canon has its own citable section, whether the cas
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Name | yes | yes | | text | the example's identifying name |
-| Purpose | no | yes | | "Example to follow", "Issue to recognize" | how the reader uses the example |
-| Expected Behavior | no | yes | | text | what the correct calculation, wording or check would do |
-| Warning Sign | no | where Purpose is Issue to recognize | | text | what the reader can observe going wrong. An Example to follow carries none |
-| Consequence | no | where Purpose is Issue to recognize | | text | what follows from the fault. An Example to follow carries none |
+| Name | true | true | | text | the example's identifying name |
+| Purpose | false | true | | "Example to follow", "Issue to recognize" | how the reader uses the example |
+| Expected Behavior | false | true | | text | what the correct calculation, wording or check would do |
+| Warning Sign | false | where Purpose is Issue to recognize | | text | what the reader can observe going wrong. An Example to follow carries none |
+| Consequence | false | where Purpose is Issue to recognize | | text | what follows from the fault. An Example to follow carries none |
 
 #### Script Checks
 

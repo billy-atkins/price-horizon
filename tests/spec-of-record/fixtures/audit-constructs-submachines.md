@@ -15,10 +15,10 @@
 
       | State | Description | Initial | Terminal |
       |---|---|---|---|
-      | placed | ordered, not yet baked | Yes | No |
-      | baking | in the oven, governed by `§ Oven Batch` | No | No |
-      | ready | baked and waiting on the shelf | No | No |
-      | collected | taken home by the customer | No | Yes |
+      | placed | ordered, not yet baked | true | false |
+      | baking | in the oven, governed by `§ Oven Batch` | false | false |
+      | ready | baked and waiting on the shelf | false | false |
+      | collected | taken home by the customer | false | true |
 
       **Table Name:** Transitions
 
@@ -37,8 +37,8 @@
 
       | State | Description | Initial | Terminal |
       |---|---|---|---|
-      | loaded | the loaves in the hot oven | Yes | No |
-      | baked | the loaves done | No | Yes |
+      | loaded | the loaves in the hot oven | true | false |
+      | baked | the loaves done | false | true |
 
       **Table Name:** Transitions
 
@@ -61,10 +61,10 @@
 
       | State | Description | Initial | Terminal |
       |---|---|---|---|
-      | placed | ordered, not yet baked | Yes | No |
-      | baking | in the oven, governed by `§ Oven Batch` | No | No |
-      | ready | baked and waiting on the shelf | No | No |
-      | collected | taken home by the customer | No | Yes |
+      | placed | ordered, not yet baked | true | false |
+      | baking | in the oven, governed by `§ Oven Batch` | false | false |
+      | ready | baked and waiting on the shelf | false | false |
+      | collected | taken home by the customer | false | true |
 
       **Table Name:** Transitions
 
@@ -83,9 +83,9 @@
 
       | State | Description | Initial | Terminal |
       |---|---|---|---|
-      | loaded | the loaves in the hot oven | Yes | No |
-      | baked | the loaves done | No | Yes |
-      | burnt | the loaves left in too long | No | Yes |
+      | loaded | the loaves in the hot oven | true | false |
+      | baked | the loaves done | false | true |
+      | burnt | the loaves left in too long | false | true |
 
       **Table Name:** Transitions
 
@@ -109,10 +109,10 @@
 
       | State | Description | Initial | Terminal |
       |---|---|---|---|
-      | placed | ordered, not yet baked | Yes | No |
-      | baking | in the oven, governed by `§ Facts` | No | No |
-      | ready | baked and waiting on the shelf | No | No |
-      | collected | taken home by the customer | No | Yes |
+      | placed | ordered, not yet baked | true | false |
+      | baking | in the oven, governed by `§ Facts` | false | false |
+      | ready | baked and waiting on the shelf | false | false |
+      | collected | taken home by the customer | false | true |
 
       **Table Name:** Transitions
 

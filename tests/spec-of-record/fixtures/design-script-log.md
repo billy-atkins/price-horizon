@@ -17,7 +17,7 @@
 
       **Records:**
         - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
-          **Still Applies:** yes \
+          **Still Applies:** true \
           **Root Cause:** one-season-assumed
 
       ## Root Causes
@@ -45,7 +45,7 @@
 
       **Records:**
         - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
-          **Still Applies:** yes \
+          **Still Applies:** true \
           **Root Cause:** one-season-assumed
 
       ## Root Causes
@@ -77,7 +77,7 @@
 
       **Records:**
         - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
-          **Still Applies:** yes \
+          **Still Applies:** true \
           **Root Cause:** one-season-assumed
 
       ## Root Causes
@@ -110,7 +110,7 @@
 
       **Records:**
         - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
-          **Still Applies:** yes \
+          **Still Applies:** true \
           **Root Cause:** another-cause
 
       ## Root Causes
@@ -160,8 +160,8 @@
       **Answer:** Too narrow: it left the seasons out.
       ```
 
-  - **Fixture:** ferry-diagnosis-its-flaw-no-longer-applying \
-    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw citing a finding of an adversarial review's report and one Root Cause, the Flaw's Still Applies no and no Why Not, and a Scope holding a question and its answer \
+  - **Fixture:** ferry-diagnosis-resolved \
+    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw citing a finding of an adversarial review's report and one Root Cause, the Flaw's Still Applies false and a Why Not, and a Scope holding a question and its answer \
     **Snippet:**
 
       ```markdown
@@ -176,7 +176,75 @@
 
       **Records:**
         - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
-          **Still Applies:** no \
+          **Still Applies:** false \
+          **Why Not:** The guide now includes winter crossings. \
+          **Root Cause:** one-season-assumed
+
+      ## Root Causes
+
+      **Records:**
+        - **Root Cause:** one-season-assumed \
+          **Question:** What did every flaw take for granted? \
+          **Description:** The design took the ferry to keep one set of hours all year. \
+          **Account:** The rebuilt goals name each season.
+
+      ## Scope
+
+      **Question:** Is the scope too narrow or too wide? \
+      **Answer:** Too narrow: it left the seasons out.
+      ```
+
+  - **Fixture:** ferry-diagnosis-contradictory-reason \
+    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw citing a finding of an adversarial review's report and one Root Cause, the Flaw's Still Applies true and a Why Not, and a Scope holding a question and its answer \
+    **Snippet:**
+
+      ```markdown
+      # Diagnosis
+
+      **Design:** ferry-times-in-the-guide \
+      **Design Reassessment:** design-reassessment-1 \
+      **Flaw Set:** none \
+      **Earlier Diagnoses:** none
+
+      ## Flaws
+
+      **Records:**
+        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
+          **Still Applies:** true \
+          **Why Not:** The guide now includes winter crossings. \
+          **Root Cause:** one-season-assumed
+
+      ## Root Causes
+
+      **Records:**
+        - **Root Cause:** one-season-assumed \
+          **Question:** What did every flaw take for granted? \
+          **Description:** The design took the ferry to keep one set of hours all year. \
+          **Account:** The rebuilt goals name each season.
+
+      ## Scope
+
+      **Question:** Is the scope too narrow or too wide? \
+      **Answer:** Too narrow: it left the seasons out.
+      ```
+
+  - **Fixture:** ferry-diagnosis-its-flaw-no-longer-applying \
+    **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment, one Flaw citing a finding of an adversarial review's report and one Root Cause, the Flaw's Still Applies false and no Why Not, and a Scope holding a question and its answer \
+    **Snippet:**
+
+      ```markdown
+      # Diagnosis
+
+      **Design:** ferry-times-in-the-guide \
+      **Design Reassessment:** design-reassessment-1 \
+      **Flaw Set:** none \
+      **Earlier Diagnoses:** none
+
+      ## Flaws
+
+      **Records:**
+        - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
+          **Still Applies:** false \
           **Root Cause:** one-season-assumed
 
       ## Root Causes
@@ -209,7 +277,7 @@
 
       **Records:**
         - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
-          **Still Applies:** yes \
+          **Still Applies:** true \
           **Root Cause:** one-season-assumed
 
       ## Root Causes
@@ -241,7 +309,7 @@
 
       **Records:**
         - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
-          **Still Applies:** yes \
+          **Still Applies:** true \
           **Root Cause:** one-season-assumed
 
       ## Root Causes
@@ -274,7 +342,7 @@
 
       **Records:**
         - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-another-finding]` \
-          **Still Applies:** yes \
+          **Still Applies:** true \
           **Root Cause:** one-season-assumed
 
       ## Root Causes

@@ -39,11 +39,11 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Failure | yes | yes | | text | the failure, in a few words |
-| Sections | no | yes | | text | a list, each item a citation of a section stating the operating rules the failure skips |
-| Rule | no | yes | | text | a citation of the place stating the rule the failure breaks |
-| Leaves | no | yes | | text | what the failure leaves in the files |
-| Caught By | no | yes | | text | a list, an item to each check catching the failure: a citation of a place; a skill's directory, then its script's flag or the step of the skill, as Carried Out By names a skill's check ([`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check)); a citation of a Script Check record; or the user, where the user is its check |
+| Failure | true | true | | text | the failure, in a few words |
+| Sections | false | true | | text | a list, each item a citation of a section stating the operating rules the failure skips |
+| Rule | false | true | | text | a citation of the place stating the rule the failure breaks |
+| Leaves | false | true | | text | what the failure leaves in the files |
+| Caught By | false | true | | text | a list, an item to each check catching the failure: a citation of a place; a skill's directory, then its script's flag or the step of the skill, as Carried Out By names a skill's check ([`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check)); a citation of a Script Check record; or the user, where the user is its check |
 
 ### Skipped Steps
 

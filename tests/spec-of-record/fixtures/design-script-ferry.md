@@ -35,7 +35,7 @@
 
       **Records:**
         - **Flaw:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]` \
-          **Still Applies:** yes \
+          **Still Applies:** true \
           **Root Cause:** one-season-assumed
 
       ## Root Causes

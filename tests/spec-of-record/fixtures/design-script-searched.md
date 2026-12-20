@@ -1497,7 +1497,7 @@
 
           **Kind:** terms \
           **Query:** first crossing \
-          **Exact:** yes \
+          **Exact:** true \
           **Target:** working-files \
           **Narrowed To:**
             - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
@@ -1628,7 +1628,7 @@
 
           **Kind:** terms \
           **Query:** first crossing \
-          **Exact:** yes \
+          **Exact:** true \
           **Target:** working-files \
           **Narrowed To:**
             - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
@@ -1759,7 +1759,7 @@
 
           **Kind:** terms \
           **Query:** first crossing \
-          **Exact:** yes \
+          **Exact:** true \
           **Target:** working-files \
           **Narrowed To:**
             - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
@@ -1878,7 +1878,7 @@
 
           **Kind:** terms \
           **Query:** first crossing \
-          **Exact:** yes \
+          **Exact:** true \
           **Target:** working-files \
           **Narrowed To:**
             - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
@@ -2234,7 +2234,7 @@
 
           **Kind:** terms \
           **Query:** north quay \
-          **Exact:** yes \
+          **Exact:** true \
           **Snapshot:** 0123456789abcdef \
           **Places:**
             - `docs/guide.md § The Ferry`
@@ -2370,7 +2370,7 @@
 
           **Kind:** terms \
           **Query:** north quay \
-          **Exact:** yes \
+          **Exact:** true \
           **Snapshot:** 0123456789abcdef \
           **Places:**
             - `docs/guide.md § The Ferry`
@@ -2383,7 +2383,7 @@
 
           **Kind:** terms \
           **Query:** north quay \
-          **Exact:** yes \
+          **Exact:** true \
           **Target:** current-fixture-files \
           **Snapshot:** 0123456789abcdef \
           **Places:**
@@ -2520,7 +2520,7 @@
 
           **Kind:** terms \
           **Query:** north quay \
-          **Exact:** yes \
+          **Exact:** true \
           **Snapshot:** 0123456789abcdef \
           **Places:**
             - `docs/guide.md § The Ferry`
@@ -2533,7 +2533,7 @@
 
           **Kind:** terms \
           **Query:** north quay \
-          **Exact:** yes \
+          **Exact:** true \
           **Target:** current-fixture-files \
           **Snapshot:** 0123456789abcdef \
           **Places:**
@@ -2655,7 +2655,7 @@
 
           **Kind:** terms \
           **Query:** north quay \
-          **Exact:** yes \
+          **Exact:** true \
           **Snapshot:** 0123456789abcdef \
           **Places:**
             - `docs/guide.md § The Ferry`

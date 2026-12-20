@@ -16,10 +16,10 @@
 
       | State | Description | Initial | Terminal |
       |---|---|---|---|
-      | placed | ordered, not yet baked | Yes | No |
-      | ready | baked and waiting on the shelf | No | No |
-      | collected | taken home by the customer | No | Yes |
-      | cancelled | given up before it was collected | No | Yes |
+      | placed | ordered, not yet baked | true | false |
+      | ready | baked and waiting on the shelf | false | false |
+      | collected | taken home by the customer | false | true |
+      | cancelled | given up before it was collected | false | true |
 
       **Table Name:** Transitions
 
@@ -59,7 +59,7 @@
 
         - **Name:** baked at \
           **Type:** date and time \
-          **May Be Absent:** Yes \
+          **May Be Absent:** true \
           **Means:** when the order's bread came out of the oven
       ```
 
@@ -77,9 +77,9 @@
 
       | State | Description | Initial | Terminal |
       |---|---|---|---|
-      | placed | ordered, not yet baked | Yes | No |
-      | ready | baked and waiting on the shelf | No | No |
-      | collected | taken home by the customer | No | Yes |
+      | placed | ordered, not yet baked | true | false |
+      | ready | baked and waiting on the shelf | false | false |
+      | collected | taken home by the customer | false | true |
 
       **Table Name:** Transitions
 
@@ -93,7 +93,7 @@
       **Records:**
         - **Name:** baked at \
           **Type:** date and time \
-          **May Be Absent:** Yes \
+          **May Be Absent:** true \
           **Means:** when the order's bread came out of the oven
       ```
 
@@ -111,10 +111,10 @@
 
       | State | Description | Initial | Terminal |
       |---|---|---|---|
-      | placed | ordered, not yet baked | Yes | No |
-      | ready | baked and waiting on the shelf | No | No |
-      | collected | taken home by the customer | No | Yes |
-      | cancelled | given up before it was collected | No | Yes |
+      | placed | ordered, not yet baked | true | false |
+      | ready | baked and waiting on the shelf | false | false |
+      | collected | taken home by the customer | false | true |
+      | cancelled | given up before it was collected | false | true |
 
       **Table Name:** Transitions
 
@@ -148,10 +148,10 @@
 
       | State | Description | Initial | Terminal |
       |---|---|---|---|
-      | placed | ordered, not yet baked | Yes | No |
-      | ready | baked and waiting on the shelf | No | No |
-      | collected | taken home by the customer | No | Yes |
-      | cancelled | given up before it was collected | No | Yes |
+      | placed | ordered, not yet baked | true | false |
+      | ready | baked and waiting on the shelf | false | false |
+      | collected | taken home by the customer | false | true |
+      | cancelled | given up before it was collected | false | true |
 
       **Table Name:** Transitions
 
@@ -184,9 +184,9 @@
 
       | State | Description | Initial | Terminal |
       |---|---|---|---|
-      | placed | ordered, not yet baked | Yes | No |
-      | boxed | packed in a box | No | Yes |
-      | bagged | packed in a bag | No | Yes |
+      | placed | ordered, not yet baked | true | false |
+      | boxed | packed in a box | false | true |
+      | bagged | packed in a bag | false | true |
 
       **Table Name:** Transitions
 

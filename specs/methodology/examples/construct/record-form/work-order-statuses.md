@@ -24,10 +24,10 @@ A status a work order can hold, the set the product owner settles before, and ap
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Name | yes | yes | | text | the status as users read it |
-| Description | no | yes | | text | what it means for a work order to hold it |
-| Is Active | no | no | Yes | "Yes", "No" | whether a work order may still be given it |
-| Code | yes | yes | | text | the identifier integrations exchange for it, never changed once published |
+| Name | true | true | | text | the status as users read it |
+| Description | false | true | | text | what it means for a work order to hold it |
+| Is Active | false | false | true | "true", "false" | whether a work order may still be given it |
+| Code | true | true | | text | the identifier integrations exchange for it, never changed once published |
 
 ## Work Order Statuses
 
@@ -42,7 +42,7 @@ A status a work order can hold, the set the product owner settles before, and ap
 
   - **Name:** On Hold \
     **Description:** paused awaiting parts, retired, no workflow giving it any longer \
-    **Is Active:** No \
+    **Is Active:** false \
     **Code:** WO-HOLD
 
   - **Name:** Completed \
@@ -71,10 +71,10 @@ The workflow of a work order raised through the portal.
 
 | State | Description | Initial | Terminal |
 |---|---|---|---|
-| Open | `§ Work Order Statuses [Name: Open]`, waiting in the portal's queue for a dispatcher | Yes | No |
-| Assigned | `§ Work Order Statuses [Name: Assigned]`, its technician notified by the portal | No | No |
-| Completed | `§ Work Order Statuses [Name: Completed]` | No | Yes |
-| Canceled | `§ Work Order Statuses [Name: Canceled]` | No | Yes |
+| Open | `§ Work Order Statuses [Name: Open]`, waiting in the portal's queue for a dispatcher | true | false |
+| Assigned | `§ Work Order Statuses [Name: Assigned]`, its technician notified by the portal | false | false |
+| Completed | `§ Work Order Statuses [Name: Completed]` | false | true |
+| Canceled | `§ Work Order Statuses [Name: Canceled]` | false | true |
 
 **Table Name:** Transitions
 

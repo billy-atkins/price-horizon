@@ -23,11 +23,11 @@ The journey of a parcel from a basket's draft to the carrier, or to being voided
 
 | State | Description | Initial | Terminal |
 |---|---|---|---|
-| draft | a parcel of a basket, not yet packed | Yes | No |
-| packed | packed, waiting for a warehouse clerk to send it | No | No |
-| held | packed, kept back until a warehouse clerk releases it | No | No |
-| sent | handed to the carrier | No | Yes |
-| voided | voided with its purchase, or held past its hold limit | No | Yes |
+| draft | a parcel of a basket, not yet packed | true | false |
+| packed | packed, waiting for a warehouse clerk to send it | false | false |
+| held | packed, kept back until a warehouse clerk releases it | false | false |
+| sent | handed to the carrier | false | true |
+| voided | voided with its purchase, or held past its hold limit | false | true |
 
 **Table Name:** Transitions
 
@@ -74,7 +74,7 @@ The moment a parcel leaves for the carrier, recorded as it is sent.
 
   - **Name:** sent at \
     **Type:** date and time \
-    **May Be Absent:** Yes \
+    **May Be Absent:** true \
     **Means:** when the parcel was handed to the carrier
 
   - **Name:** hold limit \

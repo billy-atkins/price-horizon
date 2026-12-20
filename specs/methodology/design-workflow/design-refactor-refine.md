@@ -877,11 +877,11 @@ A Check Role is one check a design or its work goes through: who makes it, where
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Check | yes | yes | | text | the check's name |
-| Made By | no | yes | | text | who makes the check |
-| Work | no | yes | | text | a list, each item a citation of a section holding what the check reads and asks |
-| Runs | no | yes | | text | a list, each item a citation of a Script Check or a Semantic Check record the check runs ([`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check)), or `none` |
-| Leaves | no | yes | | text | a list, each item one sentence naming one thing the check leaves to another and whose it is, or `none` |
+| Check | true | true | | text | the check's name |
+| Made By | false | true | | text | who makes the check |
+| Work | false | true | | text | a list, each item a citation of a section holding what the check reads and asks |
+| Runs | false | true | | text | a list, each item a citation of a Script Check or a Semantic Check record the check runs ([`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check)), or `none` |
+| Leaves | false | true | | text | a list, each item one sentence naming one thing the check leaves to another and whose it is, or `none` |
 
 #### Check Roles
 

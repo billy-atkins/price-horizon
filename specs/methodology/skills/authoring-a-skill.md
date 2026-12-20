@@ -72,9 +72,9 @@ A Test Fixture follows the [`specs/methodology/modeling-constructs.md § Constru
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Fixture | yes | yes | | text | its key, by which a test takes it |
-| Holds | no | yes | | text | what the snippet holds, as plain fact, calling it neither right nor wrong and naming no test |
-| Snippet | no | yes | | text | what the tests read, Markdown or code or data of another language, in a fenced block naming its language, and only what the tests reading it need |
+| Fixture | true | true | | text | its key, by which a test takes it |
+| Holds | false | true | | text | what the snippet holds, as plain fact, calling it neither right nor wrong and naming no test |
+| Snippet | false | true | | text | what the tests read, Markdown or code or data of another language, in a fenced block naming its language, and only what the tests reading it need |
 
 ### Script Tests
 
@@ -184,11 +184,11 @@ A run by hand takes pytest's own ways of choosing tests, a file, a test or a wor
 
 | State | Description | Initial | Terminal |
 |---|---|---|---|
-| waiting for the turn | started, its turn not yet taken; where another run of the project root holds it, having said so and waiting for that run to end | Yes | No |
-| waiting for started runs | holding the project turn and waiting for every child mark across the project, including marks in other designs, announcing the wait when a mark is held | No | No |
-| clearing | holding the turn, ending each serving process an earlier run left within the folder, then clearing temporary work while keeping completed evidence and the turn file | No | No |
-| running | holding the turn, writing within the folder | No | No |
-| ended | its process gone, its turn freed | No | Yes |
+| waiting for the turn | started, its turn not yet taken; where another run of the project root holds it, having said so and waiting for that run to end | true | false |
+| waiting for started runs | holding the project turn and waiting for every child mark across the project, including marks in other designs, announcing the wait when a mark is held | false | false |
+| clearing | holding the turn, ending each serving process an earlier run left within the folder, then clearing temporary work while keeping completed evidence and the turn file | false | false |
+| running | holding the turn, writing within the folder | false | false |
+| ended | its process gone, its turn freed | false | true |
 
 **Table Name:** Transitions
 

@@ -29,10 +29,10 @@ Check is an abstract record type ([`specs/methodology/modeling-constructs.md § 
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Name | yes | yes | | text | the check's name, by which a citation names its record |
-| Tests | no | yes | | text | what holds where the check passes, in a sentence, saying which of its section's rules it holds to |
-| Reads | no | yes | | text | a list, the scopes the check reads, each item a scope the Scopes table of [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs) names, for the operative files that section has a reader of that scope read, `working-files` for the working files, a design document among them; or `fixture-files`, for the fixture files of the tests, which no scope's name takes in |
-| Carried Out By | no | yes | | text | a list, an item to each skill carrying the check out over its own units: the skill's directory, then its script's flag, or the step or the reading of the skill doing so; never a design script's `--check-work`, which runs the checks over a design's work as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](/specs/methodology/design-workflow/design-refactor-refine.md#the-scope-a-check-runs-over) has them run |
+| Name | true | true | | text | the check's name, by which a citation names its record |
+| Tests | false | true | | text | what holds where the check passes, in a sentence, saying which of its section's rules it holds to |
+| Reads | false | true | | text | a list, the scopes the check reads, each item a scope the Scopes table of [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs) names, for the operative files that section has a reader of that scope read, `working-files` for the working files, a design document among them; or `fixture-files`, for the fixture files of the tests, which no scope's name takes in |
+| Carried Out By | false | true | | text | a list, an item to each skill carrying the check out over its own units: the skill's directory, then its script's flag, or the step or the reading of the skill doing so; never a design script's `--check-work`, which runs the checks over a design's work as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](/specs/methodology/design-workflow/design-refactor-refine.md#the-scope-a-check-runs-over) has them run |
 
 ### Script Checks
 
@@ -63,8 +63,8 @@ Semantic Check is the record type of a semantic check ([`specs/methodology/gloss
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Unit | no | yes | | text | what the check reads at a time |
-| Candidates | no | no | none | text | a list, an item to each script listing places for the check's reading: the skill's directory, then its script's flag |
+| Unit | false | true | | text | what the check reads at a time |
+| Candidates | false | false | none | text | a list, an item to each script listing places for the check's reading: the skill's directory, then its script's flag |
 
 ## The Areas of Checking
 

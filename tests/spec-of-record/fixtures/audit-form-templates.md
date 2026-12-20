@@ -44,9 +44,9 @@
 
       | Field | Unique | Required | Default Value | Values | Holds |
       |---|---|---|---|---|---|
-      | Name | yes | yes | | text | the loaf's name |
-      | Weight | no | yes | | text | what the loaf weighs |
-      | Crust | no | no | none | text | how dark its crust is |
+      | Name | true | true | | text | the loaf's name |
+      | Weight | false | true | | text | what the loaf weighs |
+      | Crust | false | false | none | text | how dark its crust is |
       ```
 
   - **Fixture:** loaf-card-template-in-its-form \
