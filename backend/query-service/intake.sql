@@ -8,7 +8,67 @@ CREATE TABLE query_intake.committed_live_forecast (
 -- @app-spec specs/application/technical/glossary-and-grounding.md § Guaranteed grounding
 CREATE TABLE query_intake.glossary (
     business_unit_id integer PRIMARY KEY REFERENCES control_plane.business_unit(id),
-    entities text[] NOT NULL
+    entities text[] NOT NULL,
+    measures jsonb NOT NULL DEFAULT '{}'
+);
+
+-- @app-spec specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings
+-- @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
+CREATE TABLE query_intake.unit_settings (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    business_unit_id integer NOT NULL REFERENCES control_plane.business_unit(id),
+    settings jsonb NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT transaction_timestamp(),
+    created_by_issuer text NOT NULL,
+    created_by_subject text NOT NULL,
+    CHECK (coalesce(settings->>'Version','') <> '')
+);
+CREATE UNIQUE INDEX unit_settings_version ON query_intake.unit_settings(business_unit_id,(settings->>'Version'));
+
+-- @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Delivered Answer
+-- @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
+CREATE TABLE query_intake.brand_position (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    business_unit_id integer NOT NULL REFERENCES control_plane.business_unit(id),
+    brand text NOT NULL,
+    market text NOT NULL,
+    product text NOT NULL,
+    observed_on date NOT NULL,
+    currency text NOT NULL,
+    metric text NOT NULL,
+    price numeric,
+    source text NOT NULL,
+    margin_targets numeric[] NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT transaction_timestamp(),
+    created_by_issuer text NOT NULL,
+    created_by_subject text NOT NULL,
+    UNIQUE (business_unit_id, brand, market, source)
+);
+
+-- @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
+CREATE EXTENSION IF NOT EXISTS vector;
+
+-- @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
+-- @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live forecast inputs
+CREATE TABLE query_intake.forecast_input (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    business_unit_id integer NOT NULL REFERENCES control_plane.business_unit(id),
+    competitor text NOT NULL,
+    brand text NOT NULL,
+    market text NOT NULL,
+    metric text NOT NULL,
+    vintage text NOT NULL,
+    kind text NOT NULL CHECK (kind IN ('observations','term','signal')),
+    reference text NOT NULL,
+    payload jsonb NOT NULL,
+    embedding vector,
+    embedding_model text,
+    created_at timestamptz NOT NULL DEFAULT transaction_timestamp(),
+    created_by_issuer text NOT NULL,
+    created_by_subject text NOT NULL,
+    CHECK (kind <> 'signal' OR (embedding IS NOT NULL AND embedding_model IS NOT NULL AND
+        embedding_model <> '' AND reference = payload->>'Reference')),
+    UNIQUE (business_unit_id, competitor, brand, market, metric, vintage, kind, reference)
 );
 -- @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry
 -- @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Audit attribution

@@ -50,6 +50,30 @@ public sealed class PositionQuestions
         Assert.Equal(2m, discount[3].EffectivePrice.Value);
     }
 
+    // @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Delivered Answer
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Positioning engine
+    [Fact]
+    public void CurrentObservationIsIndependentOfForecastOriginAndCandidateAvailability()
+    {
+        var current = Own with { Origin = Basis.Origin.AddDays(1), Source = "sales-2" };
+        var evidence = QuestionPrice.Resolve(new(current, [.3m]), Basis, "USD");
+        Assert.Equal(current, evidence.Observation);
+        Assert.Null(evidence.UnavailableReason);
+        var candidates = Position.Evaluate("Strategic", Basis, "USD", evidence.Observation, Match,
+            JsonSerializer.SerializeToElement(new { StartingPrice = 10, EffectivePrice = 11, Confidence = .8m, Rationale = new { lowConfidenceWarning = false } }));
+        Assert.Equal(new decimal?[] { 9, 9.9m, 9.45m, 9 }, candidates.Select(c => c.EffectivePrice.Value));
+        foreach (var invalid in new[] { current with { Source = "" }, current with { Currency = "EUR" },
+            current with { EffectivePrice = -1 }, current with { Market = "Maine" }, current with { PriceBasis = "case" } })
+        {
+            var missing = QuestionPrice.Resolve(new(invalid, [.3m]), Basis, "USD");
+            Assert.Null(missing.Observation);
+            Assert.NotNull(missing.UnavailableReason);
+            Assert.Equal(.3m, Assert.Single(missing.MarginTargets));
+        }
+        Assert.Contains("market", QuestionPrice.Resolve(null, Basis, "USD").UnavailableReason);
+    }
+
     internal sealed record Portfolio(string Name, decimal? Own, decimal Start, decimal Target,
         string Decision, decimal?[] Prices, string Status = "accepted");
 

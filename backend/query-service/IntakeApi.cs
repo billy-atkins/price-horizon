@@ -48,7 +48,7 @@ internal static class IntakeApi
     private static async Task<UnitGlossary[]> Units(ClaimsPrincipal user, NpgsqlDataSource db, CancellationToken ct)
     {
         await using var cmd = db.CreateCommand("""
-            SELECT DISTINCT u.code,u.name,coalesce(g.entities,ARRAY[]::text[]) FROM control_plane.unit_claim_mapping m
+            SELECT DISTINCT u.code,u.name,coalesce(g.entities,ARRAY[]::text[]),g.measures FROM control_plane.unit_claim_mapping m
             JOIN control_plane.business_unit u ON m.business_unit_id=u.id
             LEFT JOIN query_intake.glossary g ON g.business_unit_id=u.id
             WHERE m.role='query_user' AND m.claim_value=ANY($1) ORDER BY u.code
@@ -57,7 +57,8 @@ internal static class IntakeApi
         var units = new List<UnitGlossary>();
         await using var rows = await cmd.ExecuteReaderAsync(ct);
         while (await rows.ReadAsync(ct))
-            units.Add(new(rows.GetString(0), rows.GetString(1), rows.GetFieldValue<string[]>(2)));
+            units.Add(new(rows.GetString(0), rows.GetString(1), rows.GetFieldValue<string[]>(2),
+                rows.IsDBNull(3) ? [] : JsonSerializer.Deserialize<Dictionary<string, string[]>>(rows.GetString(3))!));
         return units.ToArray();
     }
 
@@ -70,9 +71,11 @@ internal static class IntakeApi
     }
 
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
+    // @app-spec specs/application/technical/glossary-and-grounding.md § Guaranteed grounding
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Business unit
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Decision type
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Credential and grant checks
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Request evaluation
@@ -95,9 +98,6 @@ internal static class IntakeApi
             return Problem(ctx, 400, "invalid-question", "Supply a question and valid decision choices",
                 invalidMembers.Select(pointer => new { code = "invalid-value", source = new { pointer } }));
         var units = await Units(p, db, ct);
-        var applicationVersion = config["QUERY_APPLICATION_VERSION"] ?? throw new InvalidOperationException("Missing Query application version.");
-        var scoringDate = DateOnly.FromDateTime(DateTime.UtcNow);
-        var settings = units.ToDictionary(u => u.Code, u => config.GetSection("ForecastSettings").GetSection(u.Code).Get<QuestionSettings>());
         UnitGlossary? unit = units.Length == 1 ? units[0] : null;
         // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry
         // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Audit attribution
@@ -138,6 +138,9 @@ internal static class IntakeApi
         if (intent.Entities.Any(e => ResolveLabel(unit, e) is null) || competitor is null || brand is null ||
             market is null || intent.RequestedDuration?.Key() is null)
             return await Ask("entities", "question", "Please clarify the brands, market and forecast horizon.", unit.Entities);
+        if (intent.Measures!.Any(label => !unit.Resolves(label)))
+            return await Ask("entities", "question", "Which price measure do you mean?",
+                unit.Measures.Keys.Where(unit.Resolves).Order(StringComparer.Ordinal).ToArray());
         var decision = input.QuestionDecision ?? ((intent.Tactical, intent.Strategic) switch
         {
             (true, false) => "Tactical", (false, true) => "Strategic", (false, false) => input.Decision, _ => null
@@ -150,7 +153,7 @@ internal static class IntakeApi
             return await End("query_denied", Problem(ctx, 403, "query-denied", "Query access denied"));
         }
         var request = new ForecastRequest(unit.Code, competitor, brand, market,
-            intent.RequestedDuration!, scoringDate, applicationVersion, settings[unit.Code], decision);
+            intent.RequestedDuration!, Decision: decision);
         var id = ctx.TraceIdentifier;
         var rpc = new RpcOptions { CancellationToken = ct };
         TemporalClient? temporal = null;

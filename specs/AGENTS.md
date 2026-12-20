@@ -201,6 +201,36 @@ Before settling a finding, answering a script's refusal or bringing the user a p
 
     **Unit:** per passage
 
+### Do the Least That Reaches the Goal
+
+Every agent does the least that reaches the goal. Some martial artists do backflips and jump off walls before they strike. A master can do all of that and more, and does the least that takes the opponent down: one simple, fast, direct strike. Skill at the unnecessary is a show. Mastery is skill at the minimum that reaches the goal.
+
+That holds in what an agent builds and in how it does the work, on every file in scope, the specs, the skills, the code and the working files alike. An agent builds only what the goal fails without, and takes only the steps the goal fails without. What the rules require is part of the goal. When the work solves the problem, the agent looks again for the shorter way: drop what nothing needs, use what is already there, replace several parts with one that does their work. The shorter form is the finished work. The least is measured in what the finished work holds, never in how little of what stood was changed.
+
+The pull this principle resists is the wish to look thorough. Adding feels like care, and adding to answer a finding feels like taking it seriously. But every part added is one more to read, keep and get wrong, and fixes that add draw more findings.
+
+Before adding anything, at the moment the pull is strongest, ask whether the goal fails without it, and whether something already here could do the job.
+
+#### Semantic Checks
+
+**Records:**
+  - **Name:** change-is-the-least \
+    **Tests:** each change, read against the goal it serves and the work around it, holds nothing the goal does not need, adds nothing where something that already exists does the job, and holds no group of parts that one part doing their work would replace, and the work that made it, read from the record that work left, took no step the goal did not need, as this section has the least reached \
+    **Reads:**
+      - `canon-specs`
+      - `application-specs`
+      - `code`
+      - `documentation`
+      - `other`
+      - `fixture-files`
+      - `working-files`
+
+    **Carried Out By:**
+      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
+      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
+
+    **Unit:** per change
+
 ## Writing specs
 
 `specs/methodology/` holds the rules for writing specs and for the code the specs govern. Those rules, and the rules in this file, reach the files in Spec of Record's scope, as `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs` sets. The methodology's own files are among them.

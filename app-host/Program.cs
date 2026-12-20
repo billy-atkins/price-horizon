@@ -9,6 +9,8 @@ var queryInferenceSecret = LocalSecret("query-inference-secret");
 var dbPassword = LocalSecret("publication-db-password");
 var bootstrapPassword = LocalSecret("bootstrap-db-password");
 var readerPassword = LocalSecret("query-db-password");
+var demoVectorPassword = LocalSecret("demo-vector-password");
+var otherVectorPassword = LocalSecret("other-vector-password");
 var intakePassword = LocalSecret("intake-db-password");
 var queryPersonPassword = LocalSecret("query-person-password");
 var queryTestClientSecret = LocalSecret("query-test-client-secret");
@@ -51,11 +53,13 @@ var model = builder.AddContainer("model-service", "pricehorizon/model-service", 
     .WithHttpHealthCheck("/ready")
     .WaitFor(identity);
 
-var database = builder.AddContainer("publication-db", "postgres", "19.0")
+var database = builder.AddContainer("publication-db", "pgvector/pgvector", "0.8.7-pg19")
     .WithEnvironment("POSTGRES_USER", "postgres")
     .WithEnvironment("POSTGRES_PASSWORD", bootstrapPassword)
     .WithEnvironment("MATERIALIZATION_DB_PASSWORD", dbPassword)
     .WithEnvironment("POSTGRES_DB", "pricehorizon")
+    .WithEnvironment("DEMO_VECTOR_PASSWORD", demoVectorPassword)
+    .WithEnvironment("OTHER_VECTOR_PASSWORD", otherVectorPassword)
     .WithEnvironment("QUERY_DB_PASSWORD", readerPassword)
     .WithEnvironment("INTAKE_DB_PASSWORD", intakePassword)
     .WithEnvironment("CONTROL_DB_PASSWORD", controlDbPassword)
@@ -109,6 +113,9 @@ var query = builder.AddContainer("query-service", "pricehorizon/query", "latest"
     .WithEnvironment("QUERY_JWKS_URL", ReferenceExpression.Create(
         $"{identity.GetEndpoint("http")}/realms/pricehorizon/protocol/openid-connect/certs"))
     .WithEnvironment("WEB_ORIGIN", webOrigin)
+    .WithEnvironment("VectorPasswords__demo-unit", demoVectorPassword)
+    .WithEnvironment("VectorPasswords__other-unit", otherVectorPassword)
+    .WithEnvironment("LOCAL_EMBEDDING_ORIGIN", interpreter.GetEndpoint("http"))
     .WithEnvironment("INTERPRETER_URL", interpreter.GetEndpoint("http"))
     .WithEnvironment("INTERPRETER_MODEL", builder.Configuration["Intake:Model"] ?? "qwen2.5:0.5b")
     .WithHttpEndpoint(port: queryPort, targetPort: 8080, name: "http")

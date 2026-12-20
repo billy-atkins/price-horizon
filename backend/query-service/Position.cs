@@ -23,10 +23,10 @@ internal static class Position
     public static PositionCandidate[] Evaluate(string decision, ForecastBasis basis, string currency, OriginPrice? origin,
         ComparableMatch? match, JsonElement forecast, Dictionary<string, string>? labels = null)
     {
-        var own = origin is not null && origin.Market == basis.Market && origin.Origin == basis.Origin &&
+        var own = origin is not null && origin.Market == basis.Market &&
             origin.Currency == currency && origin.PriceBasis == basis.Metric && !string.IsNullOrWhiteSpace(origin.Source) &&
             !string.IsNullOrWhiteSpace(origin.ProductId) && origin.EffectivePrice >= 0
-            ? new PositionValue(origin.EffectivePrice) : new(null, "Own-brand origin effective price unavailable on the selected basis.");
+            ? new PositionValue(origin.EffectivePrice) : new(null, "Own-brand current effective price unavailable on the selected basis.");
         var matchReason = match?.Status == "flagged" ? "Product or geography match is under review."
             : match?.Status != "accepted" || match.Market != basis.Market || match.OwnProductId != origin?.ProductId ||
               string.IsNullOrWhiteSpace(match.OwnProductId) || string.IsNullOrWhiteSpace(match.CompetitorProductId)
