@@ -50,6 +50,12 @@ builder.Services.AddSingleton<PriceHorizon.Predict.IModelInference>(services => 
     services.GetRequiredService<IHttpClientFactory>().CreateClient("inference"),
     new Uri(Setting("TOKEN_URL")), new Uri(Setting("INFERENCE_URL")), Setting("QUERY_INFERENCE_SECRET"),
     local ? new Uri(Setting("LOCAL_IDENTITY_ORIGIN")) : null, local ? new Uri(Setting("LOCAL_MODEL_ORIGIN")) : null, "query-inference"));
+// @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
+builder.Services.AddHttpClient("corpus", client =>
+{
+    client.BaseAddress = CorpusEndpoint.Resolve(local, builder.Configuration["LOCAL_EMBEDDING_ORIGIN"]);
+    client.Timeout = TimeSpan.FromSeconds(20);
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false });
 builder.Services.AddHttpClient<QuestionInterpreter>(client =>
 {
     client.BaseAddress = new Uri(Setting("INTERPRETER_URL"));
@@ -82,6 +88,21 @@ app.MapGet("/question-context", IntakeApi.Context);
 app.MapPost("/questions", IntakeApi.Submit);
 app.MapGet("/openapi.json", () => Results.File(Path.Combine(app.Environment.ContentRootPath, "openapi.json"), "application/json"));
 app.Run();
+
+internal static class CorpusEndpoint
+{
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
+    // @app-spec specs/application/technical/stack.md § Technical Stack § Web transport
+    internal static Uri Resolve(bool local, string? localOrigin)
+    {
+        if (!local) return new Uri("https://question-interpreter/");
+        if (!Uri.TryCreate(localOrigin, UriKind.Absolute, out var origin) ||
+            origin.Scheme is not ("http" or "https") || origin.Host is not ("question-interpreter" or "question-interpreter.dev.internal") ||
+            origin.UserInfo.Length != 0 || origin.PathAndQuery != "/" || origin.Fragment.Length != 0)
+            throw new InvalidOperationException("Expected the local Aspire embedding service.");
+        return origin;
+    }
+}
 
 internal sealed class SigningKeys(string issuer) : IConfigurationRetriever<OpenIdConnectConfiguration>
 {
