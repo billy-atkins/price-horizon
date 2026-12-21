@@ -48,6 +48,7 @@ using var emergency = new PriceHorizon.Predict.InstallationVault("emergency", En
 await emergency.VerifyIsolationAsync();
 builder.Services.AddSingleton(services => new InstallationAccess(services.GetRequiredService<NpgsqlDataSource>(),
     builder.Configuration, provider, vault, emergency));
+builder.Services.AddHostedService<RouteRecorder>();
 var app = builder.Build();
 // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
 // @app-spec specs/application/technical/stack.md § Technical Stack § Web transport
@@ -89,6 +90,7 @@ app.MapGet("/openapi.json", () => Results.File(Path.Combine(app.Environment.Cont
 app.MapMethods("/business-units/{unit}/forecast-refresh", ["POST", "GET"], RefreshApi.Handle);
 app.MapPost("/support/sessions", (HttpContext context, InstallationAccess access, CancellationToken ct) => access.SignIn(context, ct));
 app.MapGet("/installation/versions", (HttpContext context, InstallationAccess access, CancellationToken ct) => access.Versions(context, ct));
+app.MapGet("/installation/model-routing", (HttpContext context, InstallationAccess access, CancellationToken ct) => access.Routing(context, ct));
 app.Run();
 
 internal sealed class SigningKeys(string issuer) : IConfigurationRetriever<OpenIdConnectConfiguration>

@@ -23,3 +23,10 @@ VALUES ('local-query-1', '{"list-price":"v1","promotion-depth":"v1","elasticity"
 GRANT SELECT ON control_plane.support_permission, control_plane.installed_versions TO control_plane_reader;
 GRANT SELECT, INSERT ON control_plane.support_session TO control_plane_reader;
 GRANT INSERT, SELECT (id, generation) ON control_plane.support_audit TO control_plane_reader;
+
+-- @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes
+-- @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes § Routing revision history
+-- Only a newly initialized installation has positive evidence of first use.
+INSERT INTO control_plane.routing_source DEFAULT VALUES;
+INSERT INTO control_plane.routing_checkpoint(revision, routes) VALUES (0, '[]');
+INSERT INTO control_plane.routing_progress(acknowledged, first_use) VALUES (0, true);

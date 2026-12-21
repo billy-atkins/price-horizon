@@ -45,3 +45,6 @@ CREATE TABLE control_plane.support_audit (
     action_type text NOT NULL CHECK (action_type IN ('diagnostic support session', 'pinned_versions_viewed')),
     generation bigint NOT NULL
 );
+
+-- @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes
+\i /opt/routing-schema.sql

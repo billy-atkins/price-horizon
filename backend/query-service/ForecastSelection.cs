@@ -442,13 +442,24 @@ public sealed class ForecastSelectionWorkflow
 public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDataSource queryDb, IModelInference inference,
     IConfiguration configuration, IHttpClientFactory clients)
 {
+    // @app-spec specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology § Frontier Models
+    // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes § External call authorization
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
     // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
     // @app-spec specs/application/technical/model-registry.md § Model registry
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Narrative rendering
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
     [Activity]
-    public Task<Narration> Narrate(JsonElement rationale, string unit = "", QueryAuthority? authority = null) => PublishedForecasts.WithHeartbeat(async ct =>
+    public Task<Narration> Narrate(JsonElement rationale, string unit = "", QueryAuthority? authority = null) =>
+        PublishedForecasts.WithHeartbeat(ct => RenderAsync(rationale, unit, authority, ct));
+
+    // @app-spec specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology § Frontier Models
+    // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes § External call authorization
+    // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
+    // @app-spec specs/application/technical/model-registry.md § Model registry
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Narrative rendering
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
+    internal async Task<Narration> RenderAsync(JsonElement rationale, string unit, QueryAuthority? authority, CancellationToken ct)
     {
         // Constrain the model to verified clauses. Only the installation fills in the figures.
         var model = configuration["INTERPRETER_MODEL"] ?? throw new InvalidOperationException("Missing narrative model.");
@@ -467,6 +478,13 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
                 new { role = "user", content = JsonSerializer.Serialize(input) }
             }
         };
+        if (authority != null)
+        {
+            var external = new ExternalModels(queryDb, configuration, clients);
+            var rendered = await external.AttemptAsync(LanguageCall.Narration(rationale),
+                token => authority.RequireAsync(queryDb, unit, token), ct);
+            if (rendered != null) return ParseNarration(rendered.Model, rendered.Content, drivers);
+        }
         using var client = clients.CreateClient("narrative");
         if (authority != null) await authority.RequireAsync(queryDb, unit, ct);
         using var response = await client.PostAsJsonAsync("api/chat", payload, ct);
@@ -476,7 +494,13 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
         var reply = await response.Content.ReadFromJsonAsync<JsonElement>(ct);
         var served = reply.GetProperty("model").GetString();
         if (string.IsNullOrWhiteSpace(served)) throw new InvalidDataException("Missing narrative model version.");
-        using var choice = JsonDocument.Parse(reply.GetProperty("message").GetProperty("content").GetString()!);
+        return ParseNarration(served, reply.GetProperty("message").GetProperty("content").GetString()!, drivers);
+    }
+
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Narrative rendering
+    private static Narration ParseNarration(string served, string content, string[] drivers)
+    {
+        using var choice = JsonDocument.Parse(content);
         var driver = choice.RootElement.GetProperty("driver").GetString();
         if (driver is null || !drivers.Contains(driver)) throw new InvalidDataException("Unknown explanation driver.");
         return choice.RootElement.GetProperty("lead").GetString() switch
@@ -485,7 +509,7 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
             "price" => new Narration(served, false, driver),
             _ => throw new InvalidDataException("Invalid narrative structure.")
         };
-    });
+    }
 
     // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Simulation engine

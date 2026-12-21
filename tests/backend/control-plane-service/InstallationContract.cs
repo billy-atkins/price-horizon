@@ -62,7 +62,11 @@ public sealed class InstallationContract
             key == "VAULT_PROVIDER" ? "OpenBao" : "http://127.0.0.1:8200"));
     }
 
+    // @app-spec specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology § Frontier Models
     // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane
+    // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes
+    // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes § External call authorization
+    // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes § Routing revision history
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
     // @app-spec specs/application/technical/evaluation-and-monitoring.md § Evaluation and monitoring § Support access integration tests
     // @app-spec specs/application/technical/identity-and-access.md § Platform admin access
@@ -169,6 +173,36 @@ public sealed class InstallationContract
         var admin = await Token("local-control-admin");
         await Login(op, null, null);
         await Read(admin, true);
+        async Task CheckRouting(string token, HttpStatusCode expected, params string[] kinds)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/installation/model-routing");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            using var result = await api.SendAsync(request, ct);
+            Assert.Equal(expected, result.StatusCode);
+            var payload = await result.Content.ReadFromJsonAsync<JsonElement>(ct);
+            if (expected == HttpStatusCode.OK)
+                Assert.Equal(kinds, payload.GetProperty("permittedKinds").Deserialize<string[]>());
+            else Assert.False(payload.TryGetProperty("permittedKinds", out _));
+        }
+        await CheckRouting(admin, HttpStatusCode.OK);
+        await CheckRouting(op, HttpStatusCode.Forbidden);
+        await Change("""
+            SELECT control_plane.publish_routes('[{"kind":"narration","provider":"Atlas","version":"2026-06-01"}]');
+            SELECT control_plane.publish_routes('[]');
+            SELECT control_plane.publish_routes('[{"kind":"narration","provider":"Atlas","version":"2026-06-01"}]');
+            """);
+        await CheckRouting(admin, HttpStatusCode.OK, "narration");
+        await using var history = owner.CreateCommand("""
+            SELECT count(*) FROM control_plane.routing_audit
+            WHERE actor_role='client_infrastructure' AND action_type='frontier_models_changed'
+              AND business_unit_id IS NULL AND NOT baseline
+            """);
+        using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct))
+        {
+            timeout.CancelAfter(TimeSpan.FromSeconds(15));
+            while (await history.ExecuteScalarAsync(timeout.Token) is not 3L)
+                await Task.Delay(100, timeout.Token);
+        }
         using (var unsupported = new HttpRequestMessage(HttpMethod.Get, "/installation/versions?extra=true"))
         {
             unsupported.Headers.Authorization = new AuthenticationHeaderValue("Bearer", admin);
@@ -209,6 +243,7 @@ public sealed class InstallationContract
         }
         var session = await Login(op, null, 12);
         await Read(session, true);
+        await CheckRouting(session, HttpStatusCode.Forbidden);
         await Change("UPDATE control_plane.support_session SET generation=11");
         await Read(session, false);
         await Change("UPDATE control_plane.support_session SET generation=12,expires_at=now()");
@@ -249,9 +284,30 @@ public sealed class InstallationContract
         await Read(await Login(null, emergency, 13), true);
         await using var count = owner.CreateCommand("SELECT count(*) FROM control_plane.support_audit WHERE action_type='pinned_versions_viewed'");
         Assert.Equal(3L, await count.ExecuteScalarAsync(ct));
-        var restart = await app.ResourceCommands.ExecuteCommandAsync("control-plane-service", KnownResourceCommands.RestartCommand, ct);
+        var pause = await app.ResourceCommands.ExecuteCommandAsync("control-plane-service", KnownResourceCommands.StopCommand, ct);
+        Assert.True(pause.Success, pause.Message);
+        await app.ResourceNotifications.WaitForResourceAsync("control-plane-service", KnownResourceStates.TerminalStates, ct);
+        await Change("SELECT control_plane.publish_routes('[]')");
+        Assert.Equal(3L, await history.ExecuteScalarAsync(ct));
+        await using var caughtUp = owner.CreateCommand("""
+            SELECT c.revision = s.revision AND c.routes = '[]' AND s.routes = c.routes
+                AND (SELECT array_agg(routing_revision ORDER BY id) FROM control_plane.routing_audit)
+                    = ARRAY[s.revision-3,s.revision-2,s.revision-1,s.revision]
+                AND EXISTS (SELECT FROM control_plane.routing_audit
+                    WHERE routing_revision=s.revision AND new_value='[]' AND previous_value->0->>'kind'='narration')
+            FROM control_plane.routing_checkpoint c CROSS JOIN control_plane.routing_source s
+            """);
+        Assert.Equal(false, await caughtUp.ExecuteScalarAsync(ct));
+        var restart = await app.ResourceCommands.ExecuteCommandAsync("control-plane-service", KnownResourceCommands.StartCommand, ct);
         Assert.True(restart.Success, restart.Message);
         await app.ResourceNotifications.WaitForResourceHealthyAsync("control-plane-service", ct);
+        using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct))
+        {
+            timeout.CancelAfter(TimeSpan.FromSeconds(15));
+            while (await caughtUp.ExecuteScalarAsync(timeout.Token) is not true)
+                await Task.Delay(100, timeout.Token);
+        }
+        Assert.Equal(4L, await history.ExecuteScalarAsync(ct));
         await Read(await Login(null, emergency, 13), true);
     }
 }

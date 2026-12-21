@@ -262,6 +262,68 @@
         },
         "description": "Requires a pricehorizon-control-plane person token with a current control_plane_admin grant or a live support session with enabled permission and matching generation. No query parameters or request body."
       }
+    },
+    "/installation/model-routing": {
+      "get": {
+        "operationId": "readInstallationModelRouting",
+        "description": "A pricehorizon-control-plane person token with a current control_plane_admin grant for any business unit can inspect the configured external call kinds. Air gaps override the configuration. No query parameters or request body. Each attempt also requires current audit acknowledgment.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Installation-wide permitted kinds",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "permittedKinds"
+                  ],
+                  "properties": {
+                    "permittedKinds": {
+                      "type": "array",
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "extraction",
+                          "narration",
+                          "reasoning"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DependencyUnavailable"
+          }
+        }
+      }
     }
   },
   "components": {

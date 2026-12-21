@@ -67,11 +67,18 @@ builder.Services.AddHttpClient("narrative", client =>
     client.BaseAddress = CorpusEndpoint.Resolve(local, builder.Configuration["LOCAL_EMBEDDING_ORIGIN"]);
     client.Timeout = TimeSpan.FromSeconds(15);
 }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false });
+// @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes § External call authorization
+// @app-spec specs/application/technical/model-registry.md § Model registry
+// @app-spec specs/application/technical/stack.md § Technical Stack § Web transport
+builder.Services.AddSingleton<ExternalModels>();
+builder.Services.AddHttpClient("external-model", client => client.Timeout = TimeSpan.FromSeconds(15))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+        { AllowAutoRedirect = false, UseProxy = false, UseCookies = false });
 builder.Services.AddHttpClient<QuestionInterpreter>(client =>
 {
-    client.BaseAddress = new Uri(Setting("INTERPRETER_URL"));
+    client.BaseAddress = CorpusEndpoint.Resolve(local, builder.Configuration["LOCAL_EMBEDDING_ORIGIN"]);
     client.Timeout = TimeSpan.FromSeconds(30);
-});
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false });
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
     policy.WithOrigins(Setting("WEB_ORIGIN")).WithMethods("POST", "GET").WithHeaders("Authorization", "Content-Type")));
 var app = builder.Build();
