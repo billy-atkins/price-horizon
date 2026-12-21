@@ -38,7 +38,47 @@ public sealed record ForecastRequest(string Unit, string Competitor, string Bran
 {
     // Region reads and collision retries use the question's original capture.
     public PublicationSnapshot? RetryCapture { get; init; }
+    public QueryAuthority? Authority { get; init; }
 }
+// @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
+// @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
+public sealed record QueryAuthority(string Unit, string Issuer, string Subject, string[] Groups, long Expires)
+{
+    public async Task RequireAsync(NpgsqlDataSource db, string unit, CancellationToken ct)
+    {
+        await using var check = db.CreateCommand("""
+            SELECT EXISTS(SELECT FROM control_plane.unit_claim_mapping m
+                JOIN control_plane.business_unit u ON u.id=m.business_unit_id
+                WHERE u.code=$1 AND m.role='query_user' AND m.claim_value=ANY($2))
+            """);
+        check.Parameters.AddWithValue(unit);
+        check.Parameters.AddWithValue(Groups);
+        if (Unit != unit || string.IsNullOrWhiteSpace(Subject) || string.IsNullOrWhiteSpace(Issuer) ||
+            await check.ExecuteScalarAsync(ct) is not true || Expires <= DateTimeOffset.UtcNow.ToUnixTimeSeconds())
+            throw new ApplicationFailureException("Query access denied.", "query-denied", nonRetryable: true);
+    }
+}
+
+// @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
+internal sealed class DelegatedInference(IModelInference models, NpgsqlDataSource db, string unit, QueryAuthority authority) : IModelInference
+{
+    public async Task<JsonElement> InvokeAsync(string model, string version, object inputs, CancellationToken ct)
+    {
+        Task Verify(CancellationToken token) => authority.RequireAsync(db, unit, token);
+        await Verify(ct);
+        try
+        {
+            return models is ModelClient client
+                ? await client.InvokeAuthorizedAsync(model, version, inputs, ct, Verify)
+                : await models.InvokeAsync(model, version, inputs, ct);
+        }
+        catch (HttpRequestException error) when (error.StatusCode is System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden)
+        {
+            throw new ApplicationFailureException("Inference access denied.", "query-denied", nonRetryable: true);
+        }
+    }
+}
+
 public sealed record Narration(string Model, bool RangeFirst, string Driver);
 public sealed record BrandInputs(OriginPrice Observation, decimal[] MarginTargets);
 public sealed record PublicationSnapshot(Guid Id, JsonElement Manifest, string[] ConflictedModels,
@@ -187,7 +227,7 @@ public sealed class ForecastSelectionWorkflow
         var failure = "The published forecast inputs could not be read. Please try again.";
         try
         {
-            var publication = request.RetryCapture ?? await Workflow.ExecuteActivityAsync((SelectionActivities a) => a.Capture(request.Unit, request.Brand), options);
+            var publication = request.RetryCapture ?? await Workflow.ExecuteActivityAsync((SelectionActivities a) => a.Capture(request.Unit, request.Brand, request.Authority), options);
             if (publication is null) return new("awaiting-publication", "This business unit is awaiting its first publication.");
             request = request with
             {
@@ -244,6 +284,7 @@ public sealed class ForecastSelectionWorkflow
                     }
                     var others = await Task.WhenAll(members.Select(m => m.GetProperty("Market").GetString()!)
                         .Where(name => name != market).Order(StringComparer.Ordinal).Select(Regional));
+                    if (others.FirstOrDefault(o => o.Source == "query-denied") is { } denied) return denied;
                     selected = selected with { Regions = others, MarketParents = parents,
                         PrivateCapture = source == "private-live" || others.Any(r => r.Source == "private-live") ? publication : null };
                     if (request.Market != market && root.TryGetProperty("localPrices", out var prices) && prices.ValueKind == JsonValueKind.Array)
@@ -273,7 +314,8 @@ public sealed class ForecastSelectionWorkflow
                         a.PositionForecast(request.Decision, basis, member, forecast, labels, price.Observation), options);
                     selected = selected with { Candidates = candidates };
                 }
-                catch (ActivityFailureException) when (!Workflow.CancellationToken.IsCancellationRequested)
+                catch (ActivityFailureException error) when (!Workflow.CancellationToken.IsCancellationRequested &&
+                    error.InnerException is not ApplicationFailureException { ErrorType: "query-denied" })
                 {
                     return selected with { PositionFailure = "Position and Simulate are unavailable. The forecast is available." };
                 }
@@ -284,7 +326,8 @@ public sealed class ForecastSelectionWorkflow
                         a.Simulate(request, selected, member), options);
                     selected = selected with { Simulation = simulation };
                 }
-                catch (ActivityFailureException) when (!Workflow.CancellationToken.IsCancellationRequested)
+                catch (ActivityFailureException error) when (!Workflow.CancellationToken.IsCancellationRequested &&
+                    error.InnerException is not ApplicationFailureException { ErrorType: "query-denied" })
                 {
                     return selected with { SimulationFailure = "Simulation is unavailable. The positioned options are available." };
                 }
@@ -297,7 +340,8 @@ public sealed class ForecastSelectionWorkflow
                         a.Consolidate(selected.Candidates!, selected.Simulation!, limits), options);
                     selected = selected with { Groups = groups };
                 }
-                catch (ActivityFailureException) when (!Workflow.CancellationToken.IsCancellationRequested)
+                catch (ActivityFailureException error) when (!Workflow.CancellationToken.IsCancellationRequested &&
+                    error.InnerException is not ApplicationFailureException { ErrorType: "query-denied" })
                 {
                     selected = selected with { GroupingFailure = "Grouping is unavailable. Individual simulated outcomes are available in seed order." };
                 }
@@ -305,10 +349,11 @@ public sealed class ForecastSelectionWorkflow
                 try
                 {
                     var wording = await Workflow.ExecuteActivityAsync((SelectionActivities a) =>
-                        a.Narrate(forecast.GetProperty("Rationale")), options);
+                        a.Narrate(forecast.GetProperty("Rationale"), request.Unit, request.Authority), options);
                     return selected with { Narrative = wording };
                 }
-                catch (ActivityFailureException) when (!Workflow.CancellationToken.IsCancellationRequested)
+                catch (ActivityFailureException error) when (!Workflow.CancellationToken.IsCancellationRequested &&
+                    error.InnerException is not ApplicationFailureException { ErrorType: "query-denied" })
                 {
                     return selected;
                 }
@@ -317,7 +362,10 @@ public sealed class ForecastSelectionWorkflow
             {
                 failure = "The scheduled forecast could not be retrieved. Please try again.";
                 var cell = new ScheduledCell(request.Competitor, request.Brand, market, months);
-                var row = keyed
+                var row = request.Authority is { } authority
+                    ? await Workflow.ExecuteActivityAsync((SelectionActivities a) =>
+                        a.ReadAuthorizedCell(request.Unit, publication.Id, keyed ? cell : null, months, authority), options)
+                    : keyed
                     ? await Workflow.ExecuteActivityAsync((PublishedForecasts a) => a.ReadCellAsync(request.Unit, publication.Id, cell), options)
                     : await Workflow.ExecuteActivityAsync((PublishedForecasts a) => a.ReadAsync(request.Unit, publication.Id, months), options);
                 var value = row.Result;
@@ -349,11 +397,11 @@ public sealed class ForecastSelectionWorkflow
             var key = new LiveForecastKey(request.Unit, request.Competitor, request.Brand, liveBasis, duration!,
                 evidence.GetProperty("Vintage").GetString()!, member.GetProperty("Models").Deserialize<ModelPins>()!, request.ApplicationVersion,
                 request.Settings.Version, publishedConfig);
-            var stored = await Workflow.ExecuteActivityAsync((SelectionActivities a) => a.FindCommitted(key), options);
+            var stored = await Workflow.ExecuteActivityAsync((SelectionActivities a) => a.FindCommitted(key, request.Authority), options);
             if (stored is not null) return await Success("stored-live", liveBasis, stored.Result, stored.ForecastId, key);
-            var observations = Workflow.ExecuteActivityAsync((SelectionActivities a) => a.ReadObservations(key), options);
-            var terms = Workflow.ExecuteActivityAsync((SelectionActivities a) => a.ReadTerms(key), options);
-            var signals = Workflow.ExecuteActivityAsync((SelectionActivities a) => a.ReadSignals(key), options);
+            var observations = Workflow.ExecuteActivityAsync((SelectionActivities a) => a.ReadObservations(key, request.Authority), options);
+            var terms = Workflow.ExecuteActivityAsync((SelectionActivities a) => a.ReadTerms(key, request.Authority), options);
+            var signals = Workflow.ExecuteActivityAsync((SelectionActivities a) => a.ReadSignals(key, request.Authority), options);
             await Task.WhenAll(observations, terms, signals);
             if (await observations is not { ListPrices.Length: > 0, Promotions.Length: > 0 } series)
                 return new("predict-failed", "Missing comparable observations at the captured vintage.");
@@ -373,11 +421,13 @@ public sealed class ForecastSelectionWorkflow
                 ConfigurationVersion = request.Settings.Version, ApplicationVersion = request.ApplicationVersion
             };
             failure = "The live forecast or its rationale could not be calculated. Please try again.";
-            var result = await Workflow.ExecuteActivityAsync((SelectionActivities a) => a.Compute(selected, request.Lead, request.ScoringDate), options);
+            var result = await Workflow.ExecuteActivityAsync((SelectionActivities a) => a.Compute(selected, request.Lead, request.ScoringDate, request.Authority), options);
             return await Success("private-live", liveBasis, result, key: key);
         }
         catch (ActivityFailureException ex) when (!Workflow.CancellationToken.IsCancellationRequested)
         {
+            if (ex.InnerException is ApplicationFailureException { ErrorType: "query-denied" })
+                return new("query-denied", "Query access denied.");
             if (ex.InnerException is ApplicationFailureException { ErrorType: "forecast-calculation" } error)
                 failure = error.Message;
             return new("predict-failed", failure);
@@ -392,11 +442,24 @@ public sealed class ForecastSelectionWorkflow
 public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDataSource queryDb, IModelInference inference,
     IConfiguration configuration, IHttpClientFactory clients)
 {
+    // @app-spec specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology § Frontier Models
+    // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes § External call authorization
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
+    // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
     // @app-spec specs/application/technical/model-registry.md § Model registry
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Narrative rendering
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
     [Activity]
-    public Task<Narration> Narrate(JsonElement rationale) => PublishedForecasts.WithHeartbeat(async ct =>
+    public Task<Narration> Narrate(JsonElement rationale, string unit = "", QueryAuthority? authority = null) =>
+        PublishedForecasts.WithHeartbeat(ct => RenderAsync(rationale, unit, authority, ct));
+
+    // @app-spec specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology § Frontier Models
+    // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes § External call authorization
+    // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
+    // @app-spec specs/application/technical/model-registry.md § Model registry
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Narrative rendering
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
+    internal async Task<Narration> RenderAsync(JsonElement rationale, string unit, QueryAuthority? authority, CancellationToken ct)
     {
         // Constrain the model to verified clauses. Only the installation fills in the figures.
         var model = configuration["INTERPRETER_MODEL"] ?? throw new InvalidOperationException("Missing narrative model.");
@@ -415,13 +478,29 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
                 new { role = "user", content = JsonSerializer.Serialize(input) }
             }
         };
+        if (authority != null)
+        {
+            var external = new ExternalModels(queryDb, configuration, clients);
+            var rendered = await external.AttemptAsync(LanguageCall.Narration(rationale),
+                token => authority.RequireAsync(queryDb, unit, token), ct);
+            if (rendered != null) return ParseNarration(rendered.Model, rendered.Content, drivers);
+        }
         using var client = clients.CreateClient("narrative");
+        if (authority != null) await authority.RequireAsync(queryDb, unit, ct);
         using var response = await client.PostAsJsonAsync("api/chat", payload, ct);
+        if (response.StatusCode is System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden)
+            throw new ApplicationFailureException("Inference access denied.", "query-denied", nonRetryable: true);
         response.EnsureSuccessStatusCode();
         var reply = await response.Content.ReadFromJsonAsync<JsonElement>(ct);
         var served = reply.GetProperty("model").GetString();
         if (string.IsNullOrWhiteSpace(served)) throw new InvalidDataException("Missing narrative model version.");
-        using var choice = JsonDocument.Parse(reply.GetProperty("message").GetProperty("content").GetString()!);
+        return ParseNarration(served, reply.GetProperty("message").GetProperty("content").GetString()!, drivers);
+    }
+
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Narrative rendering
+    private static Narration ParseNarration(string served, string content, string[] drivers)
+    {
+        using var choice = JsonDocument.Parse(content);
         var driver = choice.RootElement.GetProperty("driver").GetString();
         if (driver is null || !drivers.Contains(driver)) throw new InvalidDataException("Unknown explanation driver.");
         return choice.RootElement.GetProperty("lead").GetString() switch
@@ -430,12 +509,15 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
             "price" => new Narration(served, false, driver),
             _ => throw new InvalidDataException("Invalid narrative structure.")
         };
-    });
+    }
 
+    // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Simulation engine
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
     [Activity]
     public Task<SimulationResult> Simulate(ForecastRequest question, SelectionResult selected, JsonElement member) =>
-        PublishedForecasts.WithHeartbeat(ct => Simulation.Project(inference, question, selected, member.Deserialize<ForecastGrid>()!, ct));
+        PublishedForecasts.WithHeartbeat(ct => Simulation.Project(question.Authority is null ? inference :
+            new DelegatedInference(inference, queryDb, question.Unit, question.Authority), question, selected, member.Deserialize<ForecastGrid>()!, ct));
 
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Option Consolidation
     [Activity]
@@ -452,11 +534,25 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
             member.TryGetProperty("PositionMatch", out var match) ? match.Deserialize<ComparableMatch>() : null,
             forecast, labels);
 
+    // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
+    [Activity]
+    public Task<PublishedCell> ReadAuthorizedCell(string unit, Guid publication, ScheduledCell? cell, int months, QueryAuthority authority) =>
+        PublishedForecasts.WithHeartbeat(async ct =>
+        {
+            await authority.RequireAsync(queryDb, unit, ct);
+            var source = new PublishedForecasts(publicationDb);
+            return cell is null ? await source.ReadAsync(unit, publication, months, ct)
+                : await source.ReadCellAsync(unit, publication, cell, ct);
+        });
+
+    // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
     [Activity("CaptureForecastSelection")]
-    public Task<PublicationSnapshot?> Capture(string unit, string brand) =>
+    public Task<PublicationSnapshot?> Capture(string unit, string brand, QueryAuthority? authority = null) =>
         PublishedForecasts.WithHeartbeat(async ct =>
     {
+        if (authority != null) await authority.RequireAsync(queryDb, unit, ct);
         var capture = new QuestionConfiguration(configuration, unit);
         var scoringDate = DateOnly.FromDateTime(DateTime.UtcNow);
         await using var cmd = publicationDb.CreateCommand("""
@@ -498,8 +594,18 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
     {
         var cmd = connection.CreateCommand();
         cmd.CommandText = $"""
-            SELECT {projection} FROM query_intake.live_inputs
-            WHERE code=$1 AND competitor=$2 AND brand=$3 AND market=$4 AND metric=$5 AND vintage=$6 AND kind=$7
+            WITH pinned AS (
+                SELECT kind,reference,payload,embedding,embedding_model FROM prepared_inputs
+                WHERE code=$1 AND competitor=$2 AND brand=$3 AND market=$4 AND metric=$5 AND vintage=$6
+                  AND publication_id=$8
+            )
+            SELECT {projection} FROM (
+                SELECT * FROM pinned
+                UNION ALL
+                SELECT kind,reference,payload,embedding,embedding_model FROM query_intake.live_inputs
+            WHERE code=$1 AND competitor=$2 AND brand=$3 AND market=$4 AND metric=$5 AND vintage=$6
+                  AND NOT EXISTS (SELECT FROM pinned)
+            ) inputs WHERE kind=$7
             """;
         cmd.Parameters.AddWithValue(key.Unit);
         cmd.Parameters.AddWithValue(key.Competitor);
@@ -508,18 +614,20 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
         cmd.Parameters.AddWithValue(key.Basis.Metric);
         cmd.Parameters.AddWithValue(key.Vintage);
         cmd.Parameters.AddWithValue(kind);
+        cmd.Parameters.AddWithValue(key.Basis.PublicationId);
         if (kind != "signal")
         {
             cmd.CommandText += " AND EXISTS (SELECT FROM published_forecasts WHERE unit_id=$1 AND publication_id=$8)";
-            cmd.Parameters.AddWithValue(key.Basis.PublicationId);
         }
         return cmd;
     }
 
+    // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live forecast inputs
     [Activity]
-    public Task<DatedObservations?> ReadObservations(LiveForecastKey key) => PublishedForecasts.WithHeartbeat(async ct =>
+    public Task<DatedObservations?> ReadObservations(LiveForecastKey key, QueryAuthority? authority = null) => PublishedForecasts.WithHeartbeat(async ct =>
     {
+        if (authority != null) await authority.RequireAsync(queryDb, key.Unit, ct);
         await using var db = await publicationDb.OpenConnectionAsync(ct);
         await using var cmd = Inputs(db, key, "observations", "payload");
         await using var rows = await cmd.ExecuteReaderAsync(ct);
@@ -530,10 +638,12 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
         return values;
     });
 
+    // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live forecast inputs
     [Activity]
-    public Task<AdjustmentTerm[]> ReadTerms(LiveForecastKey key) => PublishedForecasts.WithHeartbeat(async ct =>
+    public Task<AdjustmentTerm[]> ReadTerms(LiveForecastKey key, QueryAuthority? authority = null) => PublishedForecasts.WithHeartbeat(async ct =>
     {
+        if (authority != null) await authority.RequireAsync(queryDb, key.Unit, ct);
         await using var db = await publicationDb.OpenConnectionAsync(ct);
         await using var cmd = Inputs(db, key, "term", "payload");
         cmd.CommandText += " AND (payload->>'Start')::date < $9 AND (payload->>'End')::date > $10 ORDER BY reference";
@@ -545,12 +655,15 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
         return terms.ToArray();
     });
 
+    // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live forecast inputs
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
     // @app-spec specs/application/technical/secrets-management.md § Secrets management
     [Activity]
-    public Task<JsonElement[]> ReadSignals(LiveForecastKey key) => PublishedForecasts.WithHeartbeat(async ct =>
+    public Task<JsonElement[]> ReadSignals(LiveForecastKey key, QueryAuthority? authority = null) => PublishedForecasts.WithHeartbeat(async ct =>
     {
+        if (authority != null) await authority.RequireAsync(queryDb, key.Unit, ct);
         await using (var published = publicationDb.CreateCommand(
             "SELECT EXISTS (SELECT FROM published_forecasts WHERE unit_id=$1 AND publication_id=$2)"))
         {
@@ -559,11 +672,13 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
             if (await published.ExecuteScalarAsync(ct) is not true)
                 throw new InvalidDataException("Unknown captured publication.");
         }
+        if (authority != null) await authority.RequireAsync(queryDb, key.Unit, ct);
+        using var vault = new InstallationVault("query", Environment.GetEnvironmentVariable);
         var vectorConnection = new NpgsqlConnectionStringBuilder
         {
             Host = configuration["DB_HOST"], Port = int.Parse(configuration["DB_PORT"]!, CultureInfo.InvariantCulture),
             Database = "pricehorizon", Username = "vector_" + key.Unit,
-            Password = configuration["VectorPasswords:" + key.Unit] ?? throw new InvalidOperationException("Missing unit vector credential.")
+            Password = await vault.ReadAsync("vector-" + key.Unit, ct)
         };
         await using var db = new NpgsqlConnection(vectorConnection.ConnectionString);
         await db.OpenAsync(ct);
@@ -579,14 +694,17 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
         var input = JsonSerializer.Serialize(new { key.Competitor, key.Brand, key.Basis.Market, key.Basis.Metric,
             key.Basis.WindowStart, key.Basis.WindowEnd });
         using var client = clients.CreateClient("corpus");
+        if (authority != null) await authority.RequireAsync(queryDb, key.Unit, ct);
         using var response = await client.PostAsJsonAsync("api/embed", new { model, input }, ct);
+        if (response.StatusCode is System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden)
+            throw new ApplicationFailureException("Inference access denied.", "query-denied", nonRetryable: true);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<JsonElement>(ct);
         var vector = result.GetProperty("embeddings")[0].Deserialize<float[]>();
         if (result.GetProperty("model").GetString() != model || vector is not { Length: > 0 } || vector.Any(v => !float.IsFinite(v)))
             throw new InvalidDataException("Invalid corpus embedding.");
         await using var cmd = Inputs(db, key, "signal", "payload");
-        cmd.CommandText += " ORDER BY embedding <=> $8::vector";
+        cmd.CommandText += " ORDER BY embedding <=> $9::vector";
         cmd.Parameters.AddWithValue(JsonSerializer.Serialize(vector));
         await using var signals = await cmd.ExecuteReaderAsync(ct);
         var candidates = new List<JsonElement>();
@@ -594,10 +712,12 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
         return candidates.OrderBy(s => s.GetProperty("Reference").GetString(), StringComparer.Ordinal).ToArray();
     });
 
+    // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source
     [Activity]
-    public Task<PublishedCell?> FindCommitted(LiveForecastKey key) => PublishedForecasts.WithHeartbeat(async ct =>
+    public Task<PublishedCell?> FindCommitted(LiveForecastKey key, QueryAuthority? authority = null) => PublishedForecasts.WithHeartbeat(async ct =>
     {
+        if (authority != null) await authority.RequireAsync(queryDb, key.Unit, ct);
         await using var cmd = queryDb.CreateCommand("SELECT forecast_id,result FROM query_intake.committed_live_forecast WHERE pinned_key=$1::jsonb");
         cmd.Parameters.AddWithValue(JsonSerializer.Serialize(key));
         await using var row = await cmd.ExecuteReaderAsync(ct);
@@ -606,10 +726,13 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
         return new PublishedCell(key.Basis.PublicationId, row.GetGuid(0), result.RootElement.Clone());
     });
 
+    // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
     [Activity]
-    public Task<JsonElement> Compute(ForecastGrid grid, LeadTime lead, DateOnly scoringDate) => PublishedForecasts.WithHeartbeat(async ct =>
+    public Task<JsonElement> Compute(ForecastGrid grid, LeadTime lead, DateOnly scoringDate, QueryAuthority? authority = null) => PublishedForecasts.WithHeartbeat(async ct =>
     {
-        try { return JsonSerializer.SerializeToElement(await new ForecastComputer(inference).ComputeAsync(grid, lead, scoringDate, ct)); }
+        try { return JsonSerializer.SerializeToElement(await new ForecastComputer(authority is null ? inference :
+            new DelegatedInference(inference, queryDb, grid.Unit, authority)).ComputeAsync(grid, lead, scoringDate, ct)); }
         catch (ModelInferenceException ex)
         {
             throw new ApplicationFailureException($"Model inference failed ({ex.Code}). Please try again.", "forecast-calculation");

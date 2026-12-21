@@ -49,13 +49,19 @@ public sealed class ModelClient(HttpClient http, Uri tokenEndpoint, Uri inferenc
             claims.RootElement.GetProperty("sub").GetString()!);
     }
 
-    public async Task<JsonElement> InvokeAsync(string model, string version, object inputs, CancellationToken ct)
+    public Task<JsonElement> InvokeAsync(string model, string version, object inputs, CancellationToken ct) =>
+        InvokeAuthorizedAsync(model, version, inputs, ct, null);
+
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
+    public async Task<JsonElement> InvokeAuthorizedAsync(string model, string version, object inputs, CancellationToken ct,
+        Func<CancellationToken,Task>? authorize)
     {
         RequireTransport(inferenceEndpoint, localModelOrigin, "model-service");
         var identity = await Authenticate(ct);
         using var request = new HttpRequestMessage(HttpMethod.Post, inferenceEndpoint);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", identity.Token);
         request.Content = JsonContent.Create(new { model, version, inputs });
+        if (authorize != null) await authorize(ct);
         using var response = await http.SendAsync(request, ct);
         if (!response.IsSuccessStatusCode)
             throw await ReadFailureAsync(response, ct);

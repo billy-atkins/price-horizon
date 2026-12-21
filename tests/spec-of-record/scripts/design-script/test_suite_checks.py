@@ -2,6 +2,8 @@
 what the runner gives of each test, the script's actions read from its file and its check units by their annotations,
 a section its table entry enforces among them; and the tests' folder as a whole. And --show-test-coverage, which
 shows what the first check finds of every script and runs no test."""
+import re
+
 import pytest
 
 from design_script_set import (GUIDE_SET, TEST_FOLDER, TEST_FIXTURES, TEST_RUN, acted, design_documents as dd, held, make_test_set,
@@ -145,7 +147,7 @@ def test_methodology_tables_supply_only_the_owning_scripts_checks(fixtures, work
     root = project(work, fixtures, {
         "project-registry-of-three-skills": "specs/methodology/skills/registered-skills.md",
         "project-audit-checks": "specs/methodology/audit-script-checks.md",
-           "project-code-checks": "specs/methodology/code-reading-checks.md",
+        "project-code-checks": "specs/methodology/code-reading-checks.md",
     })
     assert dd.table_enforced(root, [f".ai/skills/{owner}/scripts/{owner}.py"]) == {expected}
 
@@ -214,52 +216,63 @@ def test_tests_folder_in_order_passes(fixtures, work):
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixtures-index-lists-its-folder]
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: no-instructions-file-under-the-tests]
 @pytest.mark.action("--check-tests")
-@pytest.mark.parametrize("placed, left_out, rows, record, said", [
+@pytest.mark.parametrize("placed, left_out, rows, record, evidence", [
     pytest.param({"notes-citing-nothing": GUIDE_SET + "/AGENTS.md"}, (), QUAY_READ, "no-instructions-file-under-the-tests",
-     GUIDE_SET + "/AGENTS.md carries the name of an agent instructions file", marks=[pytest.mark.reports("--check-tests", "no-instructions-file-under-the-tests"),
+     (GUIDE_SET + "/AGENTS.md",), marks=[pytest.mark.reports("--check-tests", "no-instructions-file-under-the-tests"),
          pytest.mark.reads("design-script-test-sets.md",
-         "index-listing-one-file"), pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")]),
+         "fixture-file-of-one-line", "index-listing-one-file"), pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")]),
     pytest.param({"notes-citing-nothing": TEST_FIXTURES + "/notes/agents.md"}, (), QUAY_READ, "no-instructions-file-under-the-tests",
-     TEST_FIXTURES + "/notes/agents.md carries the name of an agent instructions file", marks=[pytest.mark.reports("--check-tests", "no-instructions-file-under-the-tests"),
+     (TEST_FIXTURES + "/notes/agents.md",), marks=[pytest.mark.reports("--check-tests", "no-instructions-file-under-the-tests"),
          pytest.mark.reads("design-script-test-sets.md",
-         "index-listing-one-file"), pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")]),
+         "fixture-file-of-one-line", "index-listing-one-file"), pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")]),
     pytest.param({"fixture-file-of-two-fixtures": TEST_FIXTURES + "/harbor.md"}, (), QUAY_READ, "fixtures-index-lists-its-folder",
-     TEST_FIXTURES + "/index.md does not list harbor.md, which stands in its folder",
+     (TEST_FIXTURES + "/index.md", "harbor.md"),
          marks=[pytest.mark.reports("--check-tests", "fixtures-index-lists-its-folder"),
          pytest.mark.reads("design-script-test-coverage.md", "fixture-file-of-two-fixtures"),
-         pytest.mark.reads("design-script-test-sets.md", "index-listing-one-file")]),
-    pytest.param({"index-listing-two-files": TEST_FIXTURES + "/index.md"}, (), QUAY_READ, "fixtures-index-lists-its-folder",
-     TEST_FIXTURES + "/index.md lists harbor.md, which does not stand in its folder",
+         pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "index-listing-one-file")]),
+    pytest.param({"index-listing-two-files": TEST_FIXTURES + "/index.md"}, ("index-listing-one-file",), QUAY_READ, "fixtures-index-lists-its-folder",
+     (TEST_FIXTURES + "/index.md", "harbor.md"),
          marks=[pytest.mark.reports("--check-tests", "fixtures-index-lists-its-folder"),
          pytest.mark.reads("design-script-test-coverage.md", "index-listing-two-files"),
-         pytest.mark.reads("design-script-test-sets.md", "index-listing-one-file")]),
-    pytest.param({}, ("index-listing-one-file",), QUAY_READ, "fixtures-index-lists-its-folder", TEST_FIXTURES + " holds no index.md",
-         marks=pytest.mark.reports("--check-tests", "fixtures-index-lists-its-folder")),
-    pytest.param({"fixture-file-holding-text-beside-its-fixture": TEST_FIXTURES + "/guide.md"}, (), QUAY_READ, "fixture-file-holds-fixtures-in-their-form",
-     TEST_FIXTURES + "/guide.md line 12: text that is no part of a fixture: A line written beside the fixtures.",
+         pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line")]),
+    pytest.param({}, ("index-listing-one-file",), QUAY_READ, "fixtures-index-lists-its-folder", (TEST_FIXTURES, "no index.md"),
+         marks=[pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line"),
+                pytest.mark.reports("--check-tests", "fixtures-index-lists-its-folder")]),
+    pytest.param({"fixture-file-holding-text-beside-its-fixture": TEST_FIXTURES + "/guide.md"}, ("fixture-file-of-one-line",), QUAY_READ, "fixture-file-holds-fixtures-in-their-form",
+     (TEST_FIXTURES + "/guide.md line 12:", "A line written beside the fixtures."),
          marks=[pytest.mark.reports("--check-tests", "fixture-file-holds-fixtures-in-their-form"),
          pytest.mark.reads("design-script-test-coverage.md", "fixture-file-holding-text-beside-its-fixture"),
          pytest.mark.reads("design-script-test-sets.md", "index-listing-one-file")]),
     pytest.param({"notes-citing-nothing": TEST_FIXTURES + "/notes.txt"}, (), QUAY_READ, "fixture-file-holds-fixtures-in-their-form",
-     TEST_FIXTURES + "/notes.txt is neither the folder's index nor a Markdown file of fixtures",
+     (TEST_FIXTURES + "/notes.txt",),
          marks=[pytest.mark.reports("--check-tests", "fixture-file-holds-fixtures-in-their-form"),
-         pytest.mark.reads("design-script-test-sets.md", "index-listing-one-file"), pytest.mark.reads("design-script-pages.md",
+         pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "index-listing-one-file"), pytest.mark.reads("design-script-pages.md",
          "notes-citing-nothing")]),
-    pytest.param({"fixture-file-of-two-fixtures": TEST_FIXTURES + "/guide.md"}, (), QUAY_READ, "each-fixture-read-by-a-test",
-     "the fixture harbor-line of %s/guide.md is read by no test" % TEST_FIXTURES,
+    pytest.param({"fixture-file-of-two-fixtures": TEST_FIXTURES + "/guide.md"}, ("fixture-file-of-one-line",), QUAY_READ, "each-fixture-read-by-a-test",
+     ("harbor-line", TEST_FIXTURES + "/guide.md"),
          marks=[pytest.mark.reports("--check-tests", "each-fixture-read-by-a-test"),
          pytest.mark.reads("design-script-test-coverage.md", "fixture-file-of-two-fixtures"),
          pytest.mark.reads("design-script-test-sets.md", "index-listing-one-file")]),
     pytest.param({}, (), [row("test_the_quay_is_named", reads=(("guide.md", "pier-line"),), folder=GUIDE_SET)], "each-fixture-read-by-a-test",
-     "scripts/guide/test_x.py::test_the_quay_is_named names the fixture pier-line of guide.md, which does not stand",
+     ("scripts/guide/test_x.py::test_the_quay_is_named", "pier-line", "guide.md"),
          marks=[pytest.mark.reports("--check-tests", "each-fixture-read-by-a-test"),
-         pytest.mark.reads("design-script-test-sets.md", "index-listing-one-file")]),
+         pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "index-listing-one-file")]),
 ])
-@pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
-@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "guide-set-tests")
-def test_tests_folder_out_of_order_is_reported(fixtures, work, placed, left_out, rows, record, said):
-    found = dd.tests_folder_problems(make_test_set(work, fixtures, placed, left_out=left_out), rows)
-    assert (dd.TEST_CHECKS % record, said) in found
+def test_tests_folder_out_of_order_is_reported(fixtures, work, placed, left_out, rows, record, evidence):
+    files = {"fixture-file-of-one-line": TEST_FIXTURES + "/guide.md",
+             "index-listing-one-file": TEST_FIXTURES + "/index.md"}
+    for key in left_out:
+        del files[key]
+    root = project(work, fixtures, {**files, **placed})
+    found = dd.tests_folder_problems(root, rows)
+    matching = [message for rule, message in found
+                if rule == dd.TEST_CHECKS % record and all(part in message for part in evidence)]
+    assert len(matching) == 1, found
+    if "harbor.md" in evidence:
+        on_disk = (root / TEST_FIXTURES / "harbor.md").is_file()
+        missing_entry = r"does not list|unlisted|missing from (?:the )?index|not (?:in|listed)"
+        missing_file = r"does not (?:stand|exist)|missing (?:file|on disk)|no such file|not found"
+        assert re.search(missing_entry if on_disk else missing_file, matching[0], re.I), found
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]

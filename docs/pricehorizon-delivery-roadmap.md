@@ -4,57 +4,74 @@ Use this checklist to pick up the next piece of work. The [portfolio strategy](p
 
 ## Keeping the list current
 
+- Update this checklist in the change that completes an item. Link the relevant code, test or walkthrough so the evidence is available before the PR merges. Recheck the remaining findings, design count and next step.
 - Each checkbox can close independently. Check it with `[x]` and link the merged change or recorded result, or remove the line once that evidence is available elsewhere.
 - Close a design item when the design is complete. Leave its build and verification items open until their own outcomes are demonstrated. If a design splits, replace its item with the remaining pieces.
 - Move any unresolved audit references to the item that will address them before removing a line. Remove empty headings. Keep design approvals and daily progress in the project’s existing records.
+
+## Remaining implementation audit work
+
+Start with **Unit Administration and Review**. Build on the [source review API](../backend/control-plane-service/SourceReviewApi.cs) and its [authorization tests](../tests/backend/control-plane-service/SourceReviewContract.cs). The [local developer experience](#local-developer-experience) can proceed in parallel.
+
+Four findings from the December 2026 implementation audit remain across three designs. Check each against the merged code before agreeing on its scope. The F numbers in [Completed application spec designs](#completed-application-spec-designs) belong to a separate audit.
+
+- [ ] **Unit Administration and Review** (finding 7). Complete management of unit claims, settings, reference data and sources. Connect the administration UI to the review queues and verify who can make each change. Keep installation routing under customer infrastructure control.
+- [ ] **Realized Forecast Accuracy** (finding 9). Compare published forecasts with synthetic actuals and expose the evidence and accuracy report. Verify boundary verdicts and coverage gaps. Score a reused forecast once while counting deliveries and receipts separately.
+- [ ] **Operational Audit History** (findings 10 and 20). Check writer attribution separately from the actor on each event. Complete refresh and release history, authorized search, export, retention and telemetry forwarding. Verify which details each role can see.
+
+## Completed application spec designs
+
+The December 2026 application spec audit reached a clean baseline in [PR #218](https://github.com/billy-atkins/price-horizon/pull/218). These links record the design decisions. The implementation checklist and walkthroughs track what runs locally.
+
+- [x] Settle support authorization and administrative authority (F1, F18, F19, F32). [PR #203](https://github.com/billy-atkins/price-horizon/pull/203).
+- [x] Define provider payloads, residency boundaries and installation checks (F3, F23, F38). [PR #204](https://github.com/billy-atkins/price-horizon/pull/204).
+- [x] Define answer commitment, delivery lineage and receipts (F4, F5, F9). [PR #205](https://github.com/billy-atkins/price-horizon/pull/205).
+- [x] Specify audit visibility, retention, receipt coverage and realized accuracy (F10, F13, F30, F31, F37). [PR #206](https://github.com/billy-atkins/price-horizon/pull/206) and [PR #207](https://github.com/billy-atkins/price-horizon/pull/207).
+- [x] Separate local forecast coverage from Brand A eligibility (F2, F24, F34). [PR #208](https://github.com/billy-atkins/price-horizon/pull/208).
+- [x] Reconcile forecast inputs, routing, monetary precision and evidence (F12, F22, F26, F28, F33). [PR #210](https://github.com/billy-atkins/price-horizon/pull/210).
+- [x] Settle confidence, unavailable inputs and simultaneous validation issues (F11, F25, F29, F36). [PR #211](https://github.com/billy-atkins/price-horizon/pull/211).
+- [x] Define positioning, grouping, option evidence, recovery and request error precedence (F17, F27, F35, F47). [PR #212](https://github.com/billy-atkins/price-horizon/pull/212).
+- [x] Resolve product and technical decisions across publication, reference data and their consumers (F39, F40). [PR #213](https://github.com/billy-atkins/price-horizon/pull/213) and [PR #218](https://github.com/billy-atkins/price-horizon/pull/218).
+- [x] Align evidence diagrams, counterpart references, local environments, shared rules and editorial guidance (F6, F7, F8, F14, F15, F16, F20, F21, F41, F42, F43, F44, F45, F46). [PR #218](https://github.com/billy-atkins/price-horizon/pull/218).
 
 ## Local developer experience
 
 Start with the baseline and the Aspire design. The [planned profiles](pricehorizon-portfolio-strategy.md#planned-startup-profiles) can then progress independently. Demo has priority.
 - [ ] Measure the starting point. On a clean checkout, try the [Model Service setup](../backend/model-service/README.md), [first publication](../backend/materialization-service/README.md) and [browser setup](../backend/query-service/README.md). Record elapsed time, machine requirements, manual steps and the first blocker in each.
-- [ ] Design the Aspire local developer experience. Settle what AppHost manages, how a developer signs in, how readiness is reported and which data a reset may remove. Reconcile the project map, test instructions and local environment boundaries (F16, F21, F46).
+- [ ] Design the Aspire local developer experience. Settle what AppHost manages, how a developer signs in, how readiness is reported and which data a reset may remove.
 - [ ] Build the default Demo profile. Launch from the repository root with fixture-backed inference and deterministic interpretation. Prepare the images and sample publication without manual builds, a model download or a provider key.
-- [ ] Verify Demo on a second machine or clean checkout. Have another engineer sign in, submit the sample question, diagnose a blocked dependency, stop and restart without duplicate data, then reset only demo-owned state. Compare with the baseline. Record any answer-delivery limitation separately.
+- [ ] Verify Demo on a second machine or clean checkout. Have another engineer sign in, submit the sample question, diagnose a blocked dependency, stop and restart without duplicate data, then reset only demo-owned state. Compare with the baseline.
 - [ ] Deliver the Development profile. Demonstrate a service edit and retry with only its required dependencies and no manual rebuild of unrelated images.
 - [ ] Deliver the optional AI-enabled profile. Show which interpreter ran, diagnose a missing model and demonstrate an explicit return to Demo. Keep external calls opt-in.
 
 ## Access and data boundaries
 
-These reviews can proceed alongside local setup. Settle access to retained content before exposing it in the browser.
-- [ ] Design support authorization. Reconcile the current role mapping, installation permission, emergency access and withdrawal rules. Cover federated sign-in and denial in scenarios (F1, F32).
-- [ ] Clarify administrative authority. Check who can change mappings and retention, and give denial and override decisions one authoritative home (F18, F19).
-- [ ] Review data leaving the installation. Align residency claims with authorized provider payloads. Cover onboarding, local rendering and upgrade compatibility in the relevant scenarios and overview (F3, F23, F38).
+- [x] Implement installation identity, support sign-in, emergency access and withdrawal. [PR #233](https://github.com/billy-atkins/price-horizon/pull/233).
+- [x] Enforce customer consent for outbound model calls and record routing changes. [PR #234](https://github.com/billy-atkins/price-horizon/pull/234) verifies the three permitted payloads with synthetic providers. The [source preparation tests](../tests/backend/materialization-service/SourceContract.cs) also exercise extraction before and after consent withdrawal.
+- [x] **Forecast Source Preparation** (implementation finding 6). [PR #236](https://github.com/billy-atkins/price-horizon/pull/236) added [synthetic source preparation](../backend/materialization-service/README.md#prepare-synthetic-sources), including product and geography matching, currency conversion, signal extraction and review decisions. The [hosted tests](../tests/backend/materialization-service/SourceContract.cs) verify publication, replay and vector isolation between business units.
 - [ ] Decide who may compare retained answers. Identify the intended operator and record the access decision before exposing a comparison.
 
 ## Answer delivery and history
 
-At the [December 2026 baseline](https://github.com/billy-atkins/price-horizon/commit/bef068f), the [question endpoint](../backend/query-service/IntakeApi.cs) returns `503 delivery-unavailable` after successful selection. The [selection test](../tests/backend/query-service/ForecastSelectionContract.cs) expects that response. Use the same [sample question](pricehorizon-portfolio-strategy.md#planned-walkthrough) throughout.
-- [ ] Design answer commitment and receipts. Distinguish the original forecast from each delivery, questions without deliveries and confirmed receipts. Settle the audit attribution and lineage references (F4, F5, F6, F9).
-- [ ] Build answer commitment. Replace the expected delivery failure with a committed answer and expose it through the question endpoint.
-- [ ] Verify receipts. Disconnect before acknowledgement and show that a repeated valid acknowledgement counts once.
-- [ ] Design the evidence view. Establish how a reviewer traces an option price to its evidence. Align the answer diagram, sources and rendered layout (F7, F8, F47).
-- [ ] Display an answer. Trace a figure in the browser through forecast selection, positioning, simulation and grouping.
-- [ ] Reopen a saved answer. After a refresh, compare the original figures and wording with a fresh answer and explain any differences.
-- [ ] Review audit visibility and retention. Settle search filters, permitted detail, logging and retention scenarios. Check that failures before a forecast and unconfirmed deliveries remain distinguishable (F10, F13, F30, F37).
-- [ ] Verify accuracy reporting. Exercise boundary verdicts and coverage gaps with synthetic actuals. Score a reused forecast once while counting deliveries and receipts separately (F31).
+Use the same [sample question](pricehorizon-portfolio-strategy.md#planned-walkthrough) for the browser exercises.
 
-## Forecast and simulation integrity
-
-Take up each item with the design that touches the corresponding calculation or display.
-- [ ] Preserve local competitor evidence. Separate forecast coverage from Brand A comparison eligibility. Check allocation limits, metric pivots and the drill-down diagram (F2, F24, F34).
-- [ ] Reconcile forecast inputs. Check monetary precision, announcement routing, question embedding and the live forecast decision. Exercise unsupported requests and zero contributions (F12, F22, F26, F28, F33).
-- [ ] Reconcile confidence and missing inputs. Align optional fields with unavailable outcomes, preserve simultaneous validation issues and verify scoring dates, warnings and evidence on replay (F11, F25, F29, F36).
-- [ ] Clarify positioning and grouping. Separate threshold configuration from eligibility. Test ordering, missing measures, parity and historical grouping (F27, F35).
+- [x] Capture question inputs and current price evidence on forecast reuse. [PR #226](https://github.com/billy-atkins/price-horizon/pull/226).
+- [x] Commit and display the answer, then reopen the saved link with the original figures and wording. [PR #228](https://github.com/billy-atkins/price-horizon/pull/228) and the [acceptance scenarios](../tests/acceptance/Intake.feature).
+- [x] Check interrupted confirmation and duplicate receipts. The [browser tests](../tests/frontend/web/session.test.ts) keep the answer after a failed acknowledgement. The [Query contract](../tests/backend/query-service/ForecastSelectionContract.cs) records one receipt for concurrent confirmations.
+- [x] Preserve local measures, confidence issues and explanations of zero contributions on replay. [PR #229](https://github.com/billy-atkins/price-horizon/pull/229).
+- [ ] Trace one displayed figure through forecast selection, positioning, simulation and grouping in the browser. Record the evidence a reviewer can follow.
+- [ ] After a publication refresh, compare the saved figures and wording with a fresh answer and explain any differences.
 
 ## Recovery and isolation
 
-Begin with the existing access and publication tests. Use committed deliveries for the saved-answer exercises. Keep redacted evidence and recovery instructions with each result.
-- [ ] Revoke access mid-question. Reproduce the [clarification scenario](../tests/acceptance/Intake.feature) and verify denial and its audit record.
+Keep redacted evidence and recovery instructions with each result.
+
+- [x] Revoke access during clarification and verify denial and its audit record in the [acceptance scenario](../tests/acceptance/Intake.feature).
+- [x] Race two live requests and verify that both answers reference the same winning forecast in the [Query contract](../tests/backend/query-service/ForecastSelectionContract.cs).
+- [x] Withdraw the asker's grant and verify that the [saved answer request](../tests/backend/query-service/ForecastSelectionContract.cs) returns `403`.
 - [ ] Interrupt publication. Extend the [publication exercise](../tests/backend/materialization-service/FirstPublication.cs) with a worker restart. Show the previous publication remains readable until a complete successor takes over.
-- [ ] Race two live requests. Show that one reusable forecast wins and both deliveries reference it.
 - [ ] Stop inference. Compare a stored forecast, a live miss and an incomplete simulation. Record the user-visible result and the recovery steps.
 - [ ] Restart Query. Confirm an authorized user can reopen the original answer after restart.
-- [ ] Verify saved-link access. Withdraw the original asker’s grant and show that the saved link reveals no protected content.
 
 ## Model evolution
 
@@ -62,16 +79,6 @@ Begin after the fixed example can be replayed. Keep quantitative inference indep
 - [ ] Design a synthetic alternative for one model. Define its supported inputs, version and disclosure. Preserve exact fixture matching for regression tests.
 - [ ] Demonstrate substitution. Change an input beyond the fixtures, identify the illustrative result and its version, then replay the original example.
 - [ ] Publish the engineering walkthrough. Connect the decision, specification change, review finding, implementation, tests and independent verification in a reproducible example.
-
-## Shared audit follow-ups
-
-The F references come from the December 2026 application audit. [PR #200](https://github.com/billy-atkins/price-horizon/pull/200) resolved the citation links. Recheck each remaining issue against the current files. Work on these items alongside the relevant designs.
-- [ ] Resolve request errors. Establish which response wins when several checks fail and verify it with a concrete request (F17).
-- [ ] Review product decisions. Separate the bundled cases for access, pricing, delivery and administration. Assign each unresolved decision to its own capability design (F39).
-- [ ] Review technical decisions. Split publication, extraction, routing, calculation and reporting cases among their service designs (F40).
-- [ ] Reconcile counterpart references. Check both directions between product promises and their technical mechanisms, including the engineering overview and service contracts (F14, F15, F41).
-- [ ] Consolidate shared rules. Place open questions at the level shared by their consumers and remove duplicate infrastructure and API rules (F42, F44).
-- [ ] Finish the editorial review. Replace directional references, clarify service prose and place citations beside the claims they support (F20, F43, F45).
 
 ## Deferred work
 

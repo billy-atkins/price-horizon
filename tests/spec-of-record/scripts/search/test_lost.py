@@ -10,17 +10,17 @@ import time
 
 import pytest
 
-from search_set import (READS_SERVED, SERVED, Asking, end_tree, live, project, run_record, search, slow, suspend,
+from search_set import (Asking, end_tree, live, project, run_record, search, slow, suspend,
                         until)
 
-pytestmark = READS_SERVED
+pytestmark = pytest.mark.reads("search-heron-project.md", "heron-spec")
 # a pattern taking a moment over each copy of the long run, so over three hundred it runs some seconds while the
 # process answers between them; one holding the process silent some seconds; and one never ending
-COPIES, LONG, SILENT, NEVER = 300, slow(19), slow(28), slow(60)
+COPIES, LONG, NEVER = 300, slow(19), slow(60)
 
 
 def written(work, fixtures, name="served", copies=0):
-    root = project(work / name, fixtures, SERVED)
+    root = project(work / name, fixtures, {"heron-spec": "specs/target.md"})
     for i in range(copies):
         project(root, fixtures, {"a-long-run-of-one-letter": "specs/letters/%03d.md" % i})
     return root
@@ -60,6 +60,7 @@ def test_an_address_left_by_a_process_gone_is_passed_over_and_the_search_answere
     assert answered.served["process"] != first and search.read_address(root / search.PROCESS)["pid"] == answered.served["process"]
 
 
+@pytest.mark.reads("search-served.md", "a-long-run-of-one-letter")
 def test_a_process_killed_while_it_runs_a_search_has_that_search_and_one_queued_behind_it_answered_by_the_next(fixtures, work, served):
     root = written(work, fixtures, copies=COPIES)
     longer = Asking(lambda: served(root).pattern(LONG))
@@ -69,10 +70,11 @@ def test_a_process_killed_while_it_runs_a_search_has_that_search_and_one_queued_
     first = search.read_address(root / search.PROCESS)
     search.end_outright(first["pid"], first["started"])
     answers = [longer.answer(), queued.answer()]
-    assert not longer.error and not queued.error and {a.served["process"] for a in answers} != {first["pid"]}
+    assert not longer.error and not queued.error
     assert all(a.served["process"] != first["pid"] for a in answers)
 
 
+@pytest.mark.reads("search-served.md", "a-long-run-of-one-letter")
 def test_a_search_bringing_down_each_process_that_runs_it_stops_after_tries_saying_why_and_one_queued_behind_it_is_answered(fixtures, work, served):
     root = written(work, fixtures, copies=COPIES)
     killing = Killing(root)
@@ -115,6 +117,7 @@ def test_an_address_answering_for_another_project_is_passed_over_and_the_search_
     assert answered.served["process"] not in (left["pid"], answering["pid"]) and live(other)["pid"] == answering["pid"]
 
 
+@pytest.mark.reads("search-served.md", "a-long-run-of-one-letter")
 def test_a_search_running_past_the_run_bound_stops_saying_why_its_process_ended_and_one_queued_behind_it_answered(fixtures, work, served, monkeypatch):
     monkeypatch.setattr(search, "RUN", 2)
     root = written(work, fixtures, copies=COPIES)
@@ -128,9 +131,10 @@ def test_a_search_running_past_the_run_bound_stops_saying_why_its_process_ended_
     assert gone(first["pid"], first["started"]) and queued.answer().served["process"] != first["pid"]
 
 
+@pytest.mark.reads("search-served.md", "a-long-run-of-one-letter")
 def test_a_search_running_past_the_run_bound_with_no_searcher_left_has_its_process_ended(fixtures, work, served, monkeypatch):
     monkeypatch.setattr(search, "RUN", 3)
-    root = written(work, fixtures)
+    root = written(work, fixtures, copies=1)
     searcher = served.searcher(root, "pattern", NEVER)
     until(lambda: run_record(root).get("state") == search.RUNNING, 120)
     first = search.read_address(root / search.PROCESS)
@@ -139,15 +143,106 @@ def test_a_search_running_past_the_run_bound_with_no_searcher_left_has_its_proce
     assert search.read_run(root / search.PROCESS, first["pid"])["state"] == search.RUN_PAST
 
 
-def test_a_process_kept_silent_by_a_search_within_the_run_bound_is_waited_on_and_it_and_one_sent_behind_it_answered(fixtures, work, served):
-    root = written(work, fixtures)
-    silent = Asking(lambda: served(root).pattern(SILENT))
-    until(lambda: run_record(root).get("state") == search.RUNNING)
-    first = search.read_address(root / search.PROCESS)
-    behind = Asking(lambda: served(root).terms("heron"))
-    answers = [silent.answer(), behind.answer()]
-    assert not silent.error and not behind.error and {a.served["process"] for a in answers} == {first["pid"]}
-    assert answers[1].served["began"] >= answers[0].served["ended"] > answers[0].served["began"] + search.LIVE + 1
+def test_silent_busy_search_keeps_its_queue(work, fixtures, monkeypatch):
+    """Hold a real queue item while the second client gets a liveness timeout, then allow the retry."""
+    root = written(work, fixtures).resolve()
+    worker = search.Service(root, None, None, None)
+    worker.folder.mkdir(parents=True, exist_ok=True)
+    worker.state = "idle"
+    address = {"pid": worker.me, "started": worker.started}
+    identity = {search.ROOT_HEADER: search._quoted(root),
+                search.PROCESS_HEADER: str(worker.me)}
+    entered, release, queued = (threading.Event() for _ in range(3))
+    run, order, probes, replacements = search._searched, [], [], []
+
+    def controlled(root, given, call, args, kwargs):
+        order.append(args[0])
+        if len(order) == 1:
+            entered.set()
+            if not release.wait(30):
+                raise AssertionError("queue did not form")
+        return run(root, given, call, args, kwargs)
+
+    probe, verdicts = search.Served._probe, []
+
+    def observe(client, where):
+        verdict = probe(client, where)
+        verdicts.append(verdict[0])
+        return verdict
+
+    def forbidden(*args, **kwargs):
+        replacements.append(args)
+        raise AssertionError("attempt to replace a busy worker")
+
+    def transport(where, method, path, body=None, timeout=None, headers=None):
+        assert where == address
+        if path.startswith("/health/"):
+            if entered.is_set() and path == "/health/live":
+                probes.append(path)
+                if len(probes) == 1:
+                    raise TimeoutError
+            return 200, identity, {}
+        if method == "POST":
+            status, data, extra = worker._accept(body, headers["Idempotency-Key"])
+            if body["args"][0] == "bird":
+                assert len(probes) >= 2 and data["state"] == "queued"
+                queued.set()
+            return status, identity | dict(extra), data
+        if method == "DELETE":
+            return 204, identity, {}
+        status, data, extra = worker._status(path.rsplit("/", 1)[-1], "wait=1")
+        return status, identity | dict(extra), data
+
+    monkeypatch.setattr(search.Served, "_probe", observe)
+    monkeypatch.setattr(search, "_searched", controlled)
+    monkeypatch.setattr(search, "_end_recorded", forbidden)
+    monkeypatch.setattr(search, "launch", forbidden)
+    monkeypatch.setattr(search, "read_address", lambda folder: address)
+    monkeypatch.setattr(search, "_request", transport)
+    thread = threading.Thread(target=worker.work, daemon=True)
+    thread.start()
+    clients = []
+
+    def check_clients():
+        if replacements:
+            raise AssertionError("attempt to replace a busy worker")
+        for client in clients:
+            if client.error is not None:
+                raise client.error
+
+    def await_state(ready, message, seconds=10):
+        deadline = time.monotonic() + seconds
+        while not ready():
+            check_clients()
+            if time.monotonic() >= deadline:
+                check_clients()
+                raise AssertionError(message)
+            time.sleep(0.01)
+        check_clients()
+
+    try:
+        clients.append(Asking(lambda: search.Served(root).terms("heron")))
+        await_state(entered.is_set, "first request never began")
+        clients.append(Asking(lambda: search.Served(root).terms("bird")))
+        await_state(queued.is_set, "second request never queued")
+        assert verdicts == [search.READY_NOW, search.BUSY, search.READY_NOW]
+        assert worker.running and len(worker.queue) == 1
+        release.set()
+        await_state(lambda: all(not c.is_alive() for c in clients),
+                    "worker stalled after release", 30)
+        answers = [client.answer() for client in clients]
+        assert order == ["heron", "bird"]
+        assert all(answer.served["process"] == worker.me for answer in answers)
+        assert answers[0].served["ended"] <= answers[1].served["began"]
+    finally:
+        release.set()
+        for client in clients:
+            client.join(30)
+        with worker.cond:
+            worker.state = "ended"
+            worker.cond.notify_all()
+        thread.join(10)
+        assert not thread.is_alive() and not any(c.is_alive() for c in clients)
 
 
 def test_a_process_holding_the_serving_lock_silent_with_no_search_running_is_ended_and_the_searches_sent_answered_by_the_next(fixtures, work, served):

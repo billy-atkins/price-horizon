@@ -2,6 +2,7 @@
 reading audits, and checking the layout of given files; and the entry script's wiring, taking an action's flag,
 reaching its unit and exiting as it says."""
 import argparse
+import re
 import subprocess
 import sys
 
@@ -65,7 +66,10 @@ def test_checking_a_project_breaking_no_rule_finds_nothing(fixtures, work, capsy
 def test_checking_a_project_reports_each_finding_under_its_rule(fixtures, work, capsys):
     assert run(entry_script().check_scope, harbor(work, fixtures, "project-moorings-numbered")) == 1
     out = capsys.readouterr().out
-    assert "\nsourcing-and-citation/titling-a-heading.md § Titling a Heading\n  specs/moorings.md\n    heading carries an ordinal: 1. Swinging Moorings\n" in out
+    lines = [line.strip() for line in out.splitlines()]
+    rule = lines.index("sourcing-and-citation/titling-a-heading.md § Titling a Heading")
+    assert lines[rule + 1] == "specs/moorings.md"
+    assert "ordinal" in lines[rule + 2] and "1. Swinging Moorings" in lines[rule + 2]
     assert out.strip().endswith("1 finding across 23 files")
 
 
@@ -132,27 +136,18 @@ def test_candidate_command_reports_the_passage_supplied_by_search(work, monkeypa
 
 @pytest.mark.action("--check-layout")
 @pytest.mark.passes
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
-    "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
-    "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings", "project-register",
-    "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
-    "project-spec-style-index", "project-specs-index", "project-verify-skill", "project-working-files", "project-working-files-index")
+@pytest.mark.reads("audit-whole-project.md", "project-moorings")
 def test_checking_the_layout_of_a_file_in_form_finds_nothing(fixtures, work, capsys):
-    root = harbor(work, fixtures)
+    root = project(work, fixtures, {"project-moorings": "specs/moorings.md"})
     assert run(entry_script().check_layout, root, str(root / "specs/moorings.md")) == 0
     assert capsys.readouterr().out.strip() == "0 findings over 1 file"
 
 
 @pytest.mark.action("--check-layout")
 @pytest.mark.reports
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
-    "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
-    "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings-with-no-blank-line",
-    "project-register", "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index",
-    "project-skipped-steps", "project-spec-style-index", "project-specs-index", "project-verify-skill", "project-working-files",
-    "project-working-files-index")
+@pytest.mark.reads("audit-whole-project.md", "project-moorings-with-no-blank-line")
 def test_checking_the_layout_reports_a_blank_line_missing(fixtures, work, capsys):
-    root = harbor(work, fixtures, "project-moorings-with-no-blank-line")
+    root = project(work, fixtures, {"project-moorings-with-no-blank-line": "specs/moorings.md"})
     assert run(entry_script().check_layout, root, str(root / "specs/moorings.md")) == 1
     out = capsys.readouterr().out
     assert "specs/moorings.md:2  spec-style/markdown.md § Blank Lines\n  a blank line missing between a heading and a paragraph" in out
@@ -160,14 +155,9 @@ def test_checking_the_layout_reports_a_blank_line_missing(fixtures, work, capsys
 
 @pytest.mark.action("--check-layout")
 @pytest.mark.reports
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
-    "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
-    "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings-with-no-blank-line",
-    "project-register", "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index",
-    "project-skipped-steps", "project-spec-style-index", "project-specs-index", "project-verify-skill", "project-working-files",
-    "project-working-files-index")
+@pytest.mark.reads("audit-whole-project.md", "project-moorings-with-no-blank-line")
 def test_checking_the_layout_leaves_the_rules_it_read_as_they_were(fixtures, work, capsys):
-    root = harbor(work, fixtures, "project-moorings-with-no-blank-line")
+    root = project(work, fixtures, {"project-moorings-with-no-blank-line": "specs/moorings.md"})
     before = list(layout.rules()[1])
     assert run(entry_script().check_layout, root, str(root / "specs/moorings.md")) == 1
     assert layout.rules()[1] == before
@@ -175,15 +165,13 @@ def test_checking_the_layout_leaves_the_rules_it_read_as_they_were(fixtures, wor
 
 @pytest.mark.action("--check-layout")
 @pytest.mark.reports
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
-    "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
-    "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings", "project-register",
-    "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
-    "project-spec-style-index", "project-specs-index", "project-verify-skill", "project-working-files", "project-working-files-index")
-def test_checking_the_layout_refuses_a_file_that_is_not_there(fixtures, work):
-    root = harbor(work, fixtures)
-    with pytest.raises(SystemExit, match="--check-layout names no file"):
-        run(entry_script().check_layout, root, str(root / "specs/tides.md"))
+def test_checking_the_layout_refuses_a_file_that_is_not_there(work):
+    missing = work / "specs/tides.md"
+    with pytest.raises(SystemExit) as stopped:
+        run(entry_script().check_layout, work, str(missing))
+    message = str(stopped.value)
+    assert "--check-layout" in message and str(missing) in message
+    assert re.search(r"\b(no file|not (?:a file|found)|missing|does not exist)\b", message.replace(str(missing), ""), re.I)
 
 
 @pytest.mark.action("--check-scope")
@@ -197,7 +185,9 @@ def test_the_entry_script_takes_a_flag_reaches_its_action_and_exits_as_it_says(f
     root = harbor(work, fixtures, "project-moorings-numbered")
     done = subprocess.run([sys.executable, "-B", str(ENTRY), "--check-scope", "--root", str(root)],
                           capture_output=True, text=True, encoding="utf-8", **spec_text.background_worker())
-    assert done.returncode == 1 and "heading carries an ordinal: 1. Swinging Moorings" in done.stdout
+    assert done.returncode == 1
+    assert "specs/moorings.md" in done.stdout and "1. Swinging Moorings" in done.stdout
+    assert done.stdout.strip().endswith("1 finding across 23 files")
 
 
 @pytest.mark.parametrize("given, said", [

@@ -1,8 +1,15 @@
+// @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes
 // @app-spec specs/application/technical/environments.md § Environments § Local
+// @app-spec specs/application/technical/identity-and-access.md § Platform admin access
+// @app-spec specs/application/technical/model-registry.md § Model registry
+// @app-spec specs/application/technical/secrets-management.md § Secrets management
+// @app-spec specs/application/technical/stack.md § Technical Stack § Web transport
 using Aspire.Hosting.ApplicationModel;
 using Microsoft.Extensions.Configuration;
 
 var builder = DistributedApplication.CreateBuilder(args);
+// Embedded test hosts have disposable databases and independent credentials.
+var installed = System.Reflection.Assembly.GetEntryAssembly() == typeof(ForecastAppHost).Assembly;
 var clientSecret = builder.AddParameter("workload-secret", secret: true);
 var workerSecret = LocalSecret("materialization-secret");
 var queryInferenceSecret = LocalSecret("query-inference-secret");
@@ -18,7 +25,79 @@ var adminPassword = LocalSecret("control-admin-password");
 var adminClientSecret = LocalSecret("control-client-secret");
 var controlDbPassword = LocalSecret("control-db-password");
 var controlWorkloadSecret = LocalSecret("control-workload-secret");
+var supportPassword = LocalSecret("support-password");
+var queryVaultId = LocalSecret("query-vault-id");
+var workerVaultId = LocalSecret("worker-vault-id");
+var controlVaultId = LocalSecret("control-vault-id");
+var emergencyVaultId = LocalSecret("emergency-vault-id");
+var emergencyPassword = LocalSecret("emergency-password");
+var vault = builder.AddContainer("installation-vault", "openbao/openbao", "2.7.3")
+    .WithEnvironment("BAO_ADDR", "http://127.0.0.1:8200")
+    .WithContainerFiles("/tmp", async (_, ct) =>
+    [
+        new ContainerFile { Name = "ph-seed-QUERY_ID", Contents = (await queryVaultId.Resource.GetValueAsync(ct))!, Mode = UnixFileMode.UserRead },
+        new ContainerFile { Name = "ph-seed-WORKER_ID", Contents = (await workerVaultId.Resource.GetValueAsync(ct))!, Mode = UnixFileMode.UserRead },
+        new ContainerFile { Name = "ph-seed-CONTROL_ID", Contents = (await controlVaultId.Resource.GetValueAsync(ct))!, Mode = UnixFileMode.UserRead },
+        new ContainerFile { Name = "ph-seed-EMERGENCY_ID", Contents = (await emergencyVaultId.Resource.GetValueAsync(ct))!, Mode = UnixFileMode.UserRead },
+        new ContainerFile { Name = "ph-seed-EMERGENCY", Contents = (await emergencyPassword.Resource.GetValueAsync(ct))!, Mode = UnixFileMode.UserRead },
+        new ContainerFile { Name = "ph-seed-CONTROL_DB", Contents = (await controlDbPassword.Resource.GetValueAsync(ct))!, Mode = UnixFileMode.UserRead },
+        new ContainerFile { Name = "ph-seed-CONTROL_CLIENT", Contents = (await adminClientSecret.Resource.GetValueAsync(ct))!, Mode = UnixFileMode.UserRead },
+        new ContainerFile { Name = "ph-seed-QUERY_DB", Contents = (await readerPassword.Resource.GetValueAsync(ct))!, Mode = UnixFileMode.UserRead },
+        new ContainerFile { Name = "ph-seed-INTAKE_DB", Contents = (await intakePassword.Resource.GetValueAsync(ct))!, Mode = UnixFileMode.UserRead },
+        new ContainerFile { Name = "ph-seed-WORKER_DB", Contents = (await dbPassword.Resource.GetValueAsync(ct))!, Mode = UnixFileMode.UserRead },
+        new ContainerFile { Name = "ph-seed-QUERY_MODEL", Contents = (await queryInferenceSecret.Resource.GetValueAsync(ct))!, Mode = UnixFileMode.UserRead },
+        new ContainerFile { Name = "ph-seed-WORKER_MODEL", Contents = (await workerSecret.Resource.GetValueAsync(ct))!, Mode = UnixFileMode.UserRead },
+        new ContainerFile { Name = "ph-seed-DEMO_VECTOR", Contents = (await demoVectorPassword.Resource.GetValueAsync(ct))!, Mode = UnixFileMode.UserRead },
+        new ContainerFile { Name = "ph-seed-OTHER_VECTOR", Contents = (await otherVectorPassword.Resource.GetValueAsync(ct))!, Mode = UnixFileMode.UserRead },
+    ], 100, 100)
+    .WithEntrypoint("sh")
+    .WithArgs("-ec", """
+        seed() { cat "/tmp/ph-seed-$1"; }
+        export BAO_TOKEN=$(cat /proc/sys/kernel/random/uuid)
+        echo 'audit "file" "retrievals" { options { file_path = "/tmp/retrievals" } }' >/tmp/audit.hcl
+        bao server -dev -dev-listen-address=0.0.0.0:8200 -dev-root-token-id="$BAO_TOKEN" -config=/tmp/audit.hcl >/dev/null 2>&1 &
+        server=$!
+        until bao status >/dev/null 2>&1; do kill -0 "$server"; sleep 1; done
+        bao auth enable approle
+        grant() {
+          printf '%s\n' 'path "sys/audit" { capabilities = ["read", "sudo"] }' "path \"sys/policies/acl/$1\" { capabilities = [\"read\"] }" "path \"secret/data/$1/*\" { capabilities = [\"read\"] }" | bao policy write "$1" -
+          bao write "auth/approle/role/$1" token_policies="$1" token_no_default_policy=true token_ttl=1m token_num_uses=1
+          bao write "auth/approle/role/$1/role-id" role_id="$1"
+          printf %s "$2" | bao write "auth/approle/role/$1/custom-secret-id" secret_id=- >/dev/null
+        }
+        save() { printf %s "$2" | bao kv put "secret/$1" value=- >/dev/null; }
+        save query/database "$(seed QUERY_DB)"
+        save query/intake "$(seed INTAKE_DB)"
+        save query/inference "$(seed QUERY_MODEL)"
+        save query/vector-demo-unit "$(seed DEMO_VECTOR)"
+        save query/vector-other-unit "$(seed OTHER_VECTOR)"
+        save materialization/database "$(seed WORKER_DB)"
+        save materialization/inference "$(seed WORKER_MODEL)"
+        save control/database "$(seed CONTROL_DB)"
+        save control/identity "$(seed CONTROL_CLIENT)"
+        save emergency/local-support "$(seed EMERGENCY)"
+        test -s /tmp/retrievals
+        grant emergency "$(seed EMERGENCY_ID)"
+        grant control "$(seed CONTROL_ID)"
+        grant materialization "$(seed WORKER_ID)"
+        grant query "$(seed QUERY_ID)"
+        unset BAO_TOKEN
+        rm -f /tmp/ph-seed-*
+        wait "$server"
+        """.Replace("\r", ""))
+    .WithHttpEndpoint(targetPort: 8200, name: "http")
+    .WithHttpHealthCheck("/v1/sys/health");
+
+IResourceBuilder<ContainerResource> WithVault(IResourceBuilder<ContainerResource> service, IResourceBuilder<ParameterResource> id) =>
+    service.WithEnvironment("VAULT_PROVIDER", "OpenBao")
+        .WithEnvironment("VAULT_LOCAL_ASPIRE", "Development")
+        .WithEnvironment("VAULT_ADDRESS", vault.GetEndpoint("http"))
+        .WithEnvironment("VAULT_LOCAL_ORIGIN", vault.GetEndpoint("http"))
+        .WithEnvironment("VAULT_SECRET_ID", id)
+        .WaitFor(vault);
+
 var identityPort = builder.Configuration.GetValue("LocalPorts:Identity", 18480);
+var interpreterModel = builder.Configuration["Intake:Model"] ?? "qwen2.5:0.5b";
 var modelPort = builder.Configuration.GetValue("LocalPorts:Model", 18481);
 var identityOrigin = $"http://localhost:{identityPort}";
 var webPort = builder.Configuration.GetValue("LocalPorts:Web", modelPort + 1);
@@ -35,6 +114,7 @@ var identity = builder.AddContainer("identity", "quay.io/keycloak/keycloak", "26
     .WithEnvironment("QUERY_INFERENCE_SECRET", queryInferenceSecret)
     .WithEnvironment("LOCAL_QUERY_PERSON_PASSWORD", queryPersonPassword)
     .WithEnvironment("LOCAL_QUERY_TEST_CLIENT_SECRET", queryTestClientSecret)
+    .WithEnvironment("LOCAL_SUPPORT_PASSWORD", supportPassword)
     .WithEnvironment("LOCAL_CONTROL_ADMIN_PASSWORD", adminPassword)
     .WithEnvironment("LOCAL_CONTROL_CLIENT_SECRET", adminClientSecret)
     .WithEnvironment("LOCAL_CONTROL_WORKLOAD_SECRET", controlWorkloadSecret)
@@ -45,6 +125,7 @@ var identity = builder.AddContainer("identity", "quay.io/keycloak/keycloak", "26
 
 var model = builder.AddContainer("model-service", "pricehorizon/model-service", "latest")
     .WithImagePullPolicy(ImagePullPolicy.Never)
+    .WithEnvironment("MODEL_WORKLOADS", "local-model-caller,query-inference,materialization")
     .WithEnvironment("MODEL_ISSUER", issuer)
     .WithEnvironment("MODEL_LOCAL_IDENTITY_ORIGIN", identity.GetEndpoint("http"))
     .WithEnvironment("MODEL_JWKS_URL", ReferenceExpression.Create(
@@ -63,8 +144,48 @@ var database = builder.AddContainer("publication-db", "pgvector/pgvector", "0.8.
     .WithEnvironment("QUERY_DB_PASSWORD", readerPassword)
     .WithEnvironment("INTAKE_DB_PASSWORD", intakePassword)
     .WithEnvironment("CONTROL_DB_PASSWORD", controlDbPassword)
+    .WithEntrypoint("sh")
+    .WithArgs("-ec", """
+        # A fresh host generates fresh credentials. Rotate them on the private
+        # Unix socket before accepting network connections to an existing cluster.
+        if test -s "$PGDATA/PG_VERSION"; then
+          gosu postgres pg_ctl -D "$PGDATA" -o "-c listen_addresses='' -k /tmp" -w start
+          gosu postgres psql -h /tmp -v ON_ERROR_STOP=1 -d pricehorizon <<'SQL'
+        BEGIN;
+        \getenv password POSTGRES_PASSWORD
+        ALTER ROLE "postgres" PASSWORD :'password';
+        \getenv password MATERIALIZATION_DB_PASSWORD
+        ALTER ROLE "materialization" PASSWORD :'password';
+        \getenv password DEMO_VECTOR_PASSWORD
+        ALTER ROLE "vector_demo-unit" PASSWORD :'password';
+        \getenv password OTHER_VECTOR_PASSWORD
+        ALTER ROLE "vector_other-unit" PASSWORD :'password';
+        \getenv password QUERY_DB_PASSWORD
+        ALTER ROLE "scheduled_query" PASSWORD :'password';
+        \getenv password INTAKE_DB_PASSWORD
+        ALTER ROLE "intake_query" PASSWORD :'password';
+        \getenv password CONTROL_DB_PASSWORD
+        ALTER ROLE "control_plane_reader" PASSWORD :'password';
+        SELECT to_regclass('control_plane.routing_source') IS NULL AS upgrade_routing \gset
+        CREATE OR REPLACE VIEW query_intake.source_units AS SELECT code FROM control_plane.business_unit;
+        GRANT USAGE ON SCHEMA query_intake TO materialization;
+        GRANT SELECT ON query_intake.source_units TO materialization;
+        \i /opt/routing-schema.sql
+        \i /docker-entrypoint-initdb.d/06-routing.sql
+        \if :upgrade_routing
+        SELECT control_plane.migrate_routes(false, '[]');
+        \endif
+        COMMIT;
+        SQL
+          gosu postgres pg_ctl -D "$PGDATA" -m fast -w stop
+        fi
+        exec docker-entrypoint.sh postgres
+        """.Replace("\r", ""))
     .WithBindMount("postgres/publication-writer.sql", "/docker-entrypoint-initdb.d/00-publication-writer.sql", isReadOnly: true)
     .WithBindMount("../backend/control-plane-service/claim-mapping.sql", "/docker-entrypoint-initdb.d/02-claim-mapping.sql", isReadOnly: true)
+    .WithBindMount("../backend/control-plane-service/routing-schema.sql", "/opt/routing-schema.sql", isReadOnly: true)
+    .WithBindMount("../backend/control-plane-service/routing.sql", "/docker-entrypoint-initdb.d/06-routing.sql", isReadOnly: true)
+    .WithBindMount("../backend/control-plane-service/installation.sql", "/docker-entrypoint-initdb.d/02-installation.sql", isReadOnly: true)
     .WithBindMount("postgres/control-plane-local.sql", "/docker-entrypoint-initdb.d/03-control-plane.sql", isReadOnly: true)
     .WithBindMount("postgres/query-reader.sql", "/docker-entrypoint-initdb.d/01-query-reader.sql", isReadOnly: true)
     .WithBindMount("../backend/query-service/intake.sql", "/docker-entrypoint-initdb.d/04-intake.sql", isReadOnly: true)
@@ -79,12 +200,22 @@ var temporal = builder.AddContainer("temporal", "temporalio/temporal", "1.10.1")
         "--health-interval", "2s", "--health-start-period", "5s");
 var dbEndpoint = database.GetEndpoint("tcp");
 var grpc = temporal.GetEndpoint("grpc");
-builder.AddContainer("materialization", "pricehorizon/materialization", "latest")
+if (installed)
+    database.WithVolume("pricehorizon-publication-data", "/var/lib/postgresql");
+
+var interpreter = builder.AddContainer("question-interpreter", "ollama/ollama", "0.40.18")
+    .WithVolume("pricehorizon-intake-models", "/root/.ollama")
+    .WithHttpEndpoint(targetPort: 11434, name: "http");
+
+WithVault(builder.AddContainer("materialization", "pricehorizon/materialization", "latest"), workerVaultId)
+    .WithEnvironment("ROUTING_AIR_GAPPED", builder.Configuration["Routing:AirGapped"] ?? "false")
+    .WithEnvironment("ROUTING_PROVIDERS", builder.Configuration["Routing:Providers"] ?? "{}")
+    .WithEnvironment("LOCAL_EMBEDDING_ORIGIN", interpreter.GetEndpoint("http"))
+    .WithEnvironment("INTERPRETER_MODEL", interpreterModel)
+    .WithEnvironment("SOURCE_EMBEDDING_MODEL", builder.Configuration["SourceEmbeddingModel"] ?? "nomic-embed-text")
     .WithImagePullPolicy(ImagePullPolicy.Never)
     .WithEnvironment("DB_HOST", dbEndpoint.Property(EndpointProperty.Host))
     .WithEnvironment("DB_PORT", dbEndpoint.Property(EndpointProperty.Port))
-    .WithEnvironment("DB_PASSWORD", dbPassword)
-    .WithEnvironment("MATERIALIZATION_SECRET", workerSecret)
     .WithEnvironment("TOKEN_URL", ReferenceExpression.Create(
         $"{identity.GetEndpoint("http")}/realms/pricehorizon/protocol/openid-connect/token"))
     .WithEnvironment("INFERENCE_URL", ReferenceExpression.Create($"{model.GetEndpoint("http")}/inferences"))
@@ -94,59 +225,56 @@ builder.AddContainer("materialization", "pricehorizon/materialization", "latest"
         $"{grpc.Property(EndpointProperty.Host)}:{grpc.Property(EndpointProperty.Port)}"))
     .WaitFor(database).WaitFor(temporal).WaitFor(model);
 
-var interpreter = builder.AddContainer("question-interpreter", "ollama/ollama", "0.40.18")
-    .WithVolume("pricehorizon-intake-models", "/root/.ollama")
-    .WithHttpEndpoint(targetPort: 11434, name: "http");
-var query = builder.AddContainer("query-service", "pricehorizon/query", "latest")
+var query = WithVault(builder.AddContainer("query-service", "pricehorizon/query", "latest"), queryVaultId)
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
+    .WithEnvironment("ROUTING_AIR_GAPPED", builder.Configuration["Routing:AirGapped"] ?? "false")
+    .WithEnvironment("ROUTING_PROVIDERS", builder.Configuration["Routing:Providers"] ?? "{}")
     .WithEnvironment("QUERY_ISSUER", issuer)
     .WithEnvironment("QUERY_AUDIENCE", "pricehorizon-query-service")
     .WithEnvironment("QUERY_PERSON_CLIENT", "pricehorizon-web")
-    .WithEnvironment("QUERY_INFERENCE_SECRET", queryInferenceSecret)
     .WithEnvironment("TOKEN_URL", ReferenceExpression.Create(
         $"{identity.GetEndpoint("http")}/realms/pricehorizon/protocol/openid-connect/token"))
     .WithEnvironment("INFERENCE_URL", ReferenceExpression.Create($"{model.GetEndpoint("http")}/inferences"))
     .WithEnvironment("LOCAL_MODEL_ORIGIN", model.GetEndpoint("http"))
     .WithEnvironment("QUERY_APPLICATION_VERSION", "local-query-1")
-    .WithEnvironment("INTAKE_DB_PASSWORD", intakePassword)
     .WithEnvironment("LOCAL_IDENTITY_ORIGIN", identity.GetEndpoint("http"))
     .WithEnvironment("QUERY_JWKS_URL", ReferenceExpression.Create(
         $"{identity.GetEndpoint("http")}/realms/pricehorizon/protocol/openid-connect/certs"))
     .WithEnvironment("WEB_ORIGIN", webOrigin)
-    .WithEnvironment("VectorPasswords__demo-unit", demoVectorPassword)
-    .WithEnvironment("VectorPasswords__other-unit", otherVectorPassword)
     .WithEnvironment("LOCAL_EMBEDDING_ORIGIN", interpreter.GetEndpoint("http"))
-    .WithEnvironment("INTERPRETER_URL", interpreter.GetEndpoint("http"))
-    .WithEnvironment("INTERPRETER_MODEL", builder.Configuration["Intake:Model"] ?? "qwen2.5:0.5b")
+    .WithEnvironment("INTERPRETER_MODEL", interpreterModel)
     .WithHttpEndpoint(port: queryPort, targetPort: 8080, name: "http")
     .WithImagePullPolicy(ImagePullPolicy.Never)
     .WithEnvironment("DB_HOST", dbEndpoint.Property(EndpointProperty.Host))
     .WithEnvironment("DB_PORT", dbEndpoint.Property(EndpointProperty.Port))
-    .WithEnvironment("DB_PASSWORD", readerPassword)
     .WithHttpHealthCheck("/ready")
     .WithEnvironment("TEMPORAL_ADDRESS", ReferenceExpression.Create(
         $"{grpc.Property(EndpointProperty.Host)}:{grpc.Property(EndpointProperty.Port)}"))
     .WaitFor(database).WaitFor(temporal);
 
-builder.AddContainer("control-plane-service", "pricehorizon/control-plane", "latest")
+WithVault(builder.AddContainer("control-plane-service", "pricehorizon/control-plane", "latest"), controlVaultId)
     .WithImagePullPolicy(ImagePullPolicy.Never)
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
+    .WithEnvironment("VAULT_EMERGENCY_ID", emergencyVaultId)
+    .WithEnvironment("CONTROL_INTROSPECTION", ReferenceExpression.Create(
+        $"{identity.GetEndpoint("http")}/realms/pricehorizon/protocol/openid-connect/token/introspect"))
     .WithEnvironment("CONTROL_ISSUER", issuer)
     .WithEnvironment("CONTROL_AUDIENCE", "pricehorizon-control-plane")
     .WithEnvironment("CONTROL_PERSON_CLIENT", "local-control-person")
     .WithEnvironment("CONTROL_GROUP_CLAIM", "groups")
     .WithEnvironment("LOCAL_IDENTITY_ORIGIN", identity.GetEndpoint("http"))
+    .WithEnvironment("INTERPRETER_MODEL", interpreterModel)
+    .WithEnvironment("ROUTING_AIR_GAPPED", builder.Configuration["Routing:AirGapped"] ?? "false")
     .WithEnvironment("CONTROL_JWKS_URL", ReferenceExpression.Create(
         $"{identity.GetEndpoint("http")}/realms/pricehorizon/protocol/openid-connect/certs"))
     .WithEnvironment("DB_HOST", dbEndpoint.Property(EndpointProperty.Host))
     .WithEnvironment("DB_PORT", dbEndpoint.Property(EndpointProperty.Port))
     .WithEnvironment("DB_USER", "control_plane_reader")
-    .WithEnvironment("DB_PASSWORD", controlDbPassword)
     .WithEnvironment("TEMPORAL_ADDRESS", ReferenceExpression.Create(
         $"{grpc.Property(EndpointProperty.Host)}:{grpc.Property(EndpointProperty.Port)}"))
     .WithHttpEndpoint(targetPort: 8080, name: "http")
     .WithHttpHealthCheck("/ready")
-    .WaitFor(identity).WaitFor(database).WaitFor(temporal);
+    .WaitFor(database).WaitFor(temporal);
 
 builder.AddContainer("web", "pricehorizon/web", "latest")
     .WithImagePullPolicy(ImagePullPolicy.Never)

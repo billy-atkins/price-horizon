@@ -628,6 +628,7 @@ A call the canon gives the user stays the user's, and is settled as its home set
 - the model and the effort each review runs on, as [`§ Design, Refactor, Refine § Each Review's Model and Effort`](#each-reviews-model-and-effort) has them chosen;
 - the plan's approval, as [`§ Design, Refactor, Refine § The Adversarial Review § The Plan's Approval`](#the-plans-approval) has it given;
 - the approval of the applied result, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply [States.State: user reviewing]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has it given;
+- whether to archive each brief a completed design cites, as [`specs/methodology/working-files/main.md § A Design Document § What Blocks What`](/specs/methodology/working-files/main.md#what-blocks-what) sets out;
 - whether a harmless nit found after the apply is fixed or left to stand, as [`§ Design, Refactor, Refine § Converging, or Not § A Nit`](#a-nit) has it settled;
 - a construct's close call, where the choice under [`specs/methodology/modeling-constructs.md § When to Use Which`](/specs/methodology/modeling-constructs.md#when-to-use-which) leaves either form arguable;
 - the choice after passes that did not converge, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply [States.State: choosing after the passes]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has it made;

@@ -282,6 +282,70 @@ def test_folder_that_is_no_plans_folder_is_refused(fixtures, work, monkeypatch, 
     assert "no plans folder, a skill's plans directory under .ai/plans/" in capsys.readouterr().err
 
 
+@pytest.mark.action("--archive-design")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+def test_brief_with_design_heading_is_never_a_design(work, fixtures, monkeypatch, capsys):
+    brief = ".ai/plans/briefs/notes.md"
+    root = project(work, fixtures, {"harbor-dredged-complete": brief})
+    for folder in (PLANS, CODE_PLANS):
+        (root / folder).mkdir()
+        assert not designs_of(root, folder)
+    assert not dd.is_plans_folder((root / brief).parent)
+    assert acted(monkeypatch, root, dd.archive_design, brief) == 1
+    assert "no plans folder" in capsys.readouterr().out
+    assert (root / brief).is_file()
+
+
+@pytest.mark.action("--find-brief", "--archive-brief")
+@pytest.mark.passes
+@pytest.mark.parametrize("name", ["notes.md", "-notes.md", "--help"])
+def test_original_name_follows_a_selected_brief(work, monkeypatch, capsys, name):
+    active = work / ".ai/plans/briefs" / name
+    active.parent.mkdir(parents=True)
+    active.write_bytes(b"thoughts")
+    monkeypatch.chdir(work)
+    monkeypatch.setattr(dd, "PLANS", PLANS)
+    assert dd.main(["design-specs.py", "--find-brief", "./" + name]) == 0
+    path, selection = capsys.readouterr().out.splitlines()
+    assert path == ".ai/plans/briefs/" + name
+    assert dd.main(["implement-specs.py", "--archive-brief", "./" + name, selection.removeprefix("Selection: ")], CODE_PLANS) == 0
+    archived = active.parent / "archive" / active.name
+    assert archived.read_bytes() == b"thoughts" and not active.exists()
+    capsys.readouterr()
+    assert dd.main(["design-specs.py", "--find-brief", "./" + name]) == 0
+    assert capsys.readouterr().out.strip() == ".ai/plans/briefs/archive/" + name
+
+
+@pytest.mark.action("--archive-brief")
+@pytest.mark.reports
+def test_selection_cannot_move_a_changed_or_ambiguous_brief(work, monkeypatch, capsys):
+    active = work / ".ai/plans/briefs/notes.md"
+    archived = active.parent / "archive" / active.name
+    archived.parent.mkdir(parents=True)
+    active.write_bytes(b"thoughts")
+    monkeypatch.chdir(work)
+    selection = dd.locate_brief(active.name)[1]
+    active.write_bytes(b"new thoughts")
+    assert dd.archive_brief([active.name, selection]) == 1
+    assert "changed" in capsys.readouterr().err and not archived.exists()
+    selection = dd.locate_brief(active.name)[1]
+    archived.write_bytes(b"original")
+    assert dd.find_brief(active.name) == 1
+    assert "ambiguous" in capsys.readouterr().err
+    assert dd.archive_brief([active.name, selection]) == 1
+    assert "ambiguous" in capsys.readouterr().err
+    assert active.read_bytes() == b"new thoughts" and archived.read_bytes() == b"original"
+
+
+@pytest.mark.action("--find-brief")
+@pytest.mark.reports
+@pytest.mark.parametrize("name, reason", [("absent.md", "missing"), ("../other.md", "filename")])
+def test_lookup_refuses_missing_or_external_briefs(work, monkeypatch, capsys, name, reason):
+    assert acted(monkeypatch, work, dd.find_brief, name) == 1
+    assert reason in capsys.readouterr().err
+
+
 def with_folder(root, name):
     """-> the folder of working files of the design of this name, holding a report and a file a reader marked
     read-only, which Windows refuses to delete unless its mark is cleared."""

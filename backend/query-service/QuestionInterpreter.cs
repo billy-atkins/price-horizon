@@ -19,18 +19,22 @@ internal sealed record Interpretation(string[] Entities, bool Tactical, bool Str
     public LeadTime? RequestedDuration => LeadTime ?? (HorizonMonths is > 0 ? new(HorizonMonths.Value, "month") : null);
 }
 
+// @app-spec specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology § Frontier Models
+// @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes § External call authorization
 // @app-spec specs/application/technical/glossary-and-grounding.md § Guaranteed grounding
 // @app-spec specs/application/technical/model-registry.md § Model registry
-internal sealed class QuestionInterpreter(HttpClient client, IConfiguration configuration)
+internal sealed class QuestionInterpreter(HttpClient client, IConfiguration configuration, ExternalModels? external = null)
 {
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Open Questions
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
     public async Task<Interpretation?> InterpretAsync(string question, UnitGlossary[] units, CancellationToken ct,
-        string? entityClarification = null)
+        string? entityClarification = null, Func<CancellationToken, Task>? authorize = null)
     {
         for (var attempt = 0; ; attempt++)
         {
-            try { return await ReadAsync(question, entityClarification, units, ct); }
+            if (authorize != null) await authorize(ct);
+            try { return await ReadAsync(question, entityClarification, units, ct, authorize); }
             catch (Exception error) when (!ct.IsCancellationRequested && error is HttpRequestException
                 or JsonException or KeyNotFoundException or InvalidOperationException or TaskCanceledException)
             {
@@ -40,10 +44,31 @@ internal sealed class QuestionInterpreter(HttpClient client, IConfiguration conf
         }
     }
 
+    // @app-spec specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology § Frontier Models
+    // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes § External call authorization
+    // @app-spec specs/application/technical/model-registry.md § Model registry
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Decision cues
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Decision type
-    private async Task<Interpretation> ReadAsync(string question, string? entityClarification, UnitGlossary[] units, CancellationToken ct)
+    private async Task<Interpretation> ReadAsync(string question, string? entityClarification, UnitGlossary[] units,
+        CancellationToken ct, Func<CancellationToken,Task>? authorize)
+    {
+        if (external != null && authorize != null)
+        {
+            var clarified = string.IsNullOrWhiteSpace(entityClarification)
+                ? question : $"{question}\nUser clarification: {entityClarification}";
+            var reply = await external.AttemptAsync(LanguageCall.Reasoning(clarified), authorize, ct);
+            if (reply != null) return Parse(reply.Content, reply.Model);
+            await authorize(ct);
+        }
+        return await ReadLocalAsync(question, entityClarification, units, ct);
+    }
+
+    // @app-spec specs/application/technical/glossary-and-grounding.md § Guaranteed grounding
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Decision cues
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Decision type
+    private async Task<Interpretation> ReadLocalAsync(string question, string? entityClarification, UnitGlossary[] units, CancellationToken ct)
     {
         const string instruction = """
             Extract the user's requested competitor, own brand, market and forecast lead time.
@@ -87,11 +112,20 @@ internal sealed class QuestionInterpreter(HttpClient client, IConfiguration conf
         response.EnsureSuccessStatusCode();
         using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
         var raw = doc.RootElement.GetProperty("message").GetProperty("content").GetString();
+        return Parse(raw, doc.RootElement.TryGetProperty("model", out var model) ? model.GetString() : null);
+    }
+
+    // @app-spec specs/application/technical/glossary-and-grounding.md § Guaranteed grounding
+    // @app-spec specs/application/technical/model-registry.md § Model registry
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Decision cues
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Decision type
+    private static Interpretation Parse(string? raw, string? served)
+    {
         var parsed = JsonSerializer.Deserialize<Interpretation>(raw ?? "", JsonSerializerOptions.Web);
         if (parsed?.Measures is null || parsed.Measures.Any(string.IsNullOrWhiteSpace) ||
             parsed.Entities is null || parsed.Entities.Any(string.IsNullOrWhiteSpace))
             throw new JsonException("Invalid interpretation.");
-        var served = doc.RootElement.TryGetProperty("model", out var model) ? model.GetString() : null;
         return parsed with { ServedModel = string.IsNullOrWhiteSpace(served) ? null : served };
     }
 }

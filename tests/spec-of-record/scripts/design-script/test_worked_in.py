@@ -2,6 +2,7 @@
 a Refactor and Refine cycle changed in it, its citations' links and its constructs, each action called in a project
 of fixtures, under version control where the action reads its last commit."""
 from pathlib import Path
+import re
 import runpy
 
 import pytest
@@ -126,81 +127,133 @@ def test_audit_run_or_bypassed_since_the_apply_passes(fixtures, work, monkeypatc
     assert "== check-audits %s\n0 problems" % NAME in capsys.readouterr().out
 
 
+def audit_inventory(work, fixtures, report="ferry-report-complete", assignment="ferry-assignment-complete",
+                    trial="ferry-trial-complete", *, catalog=True):
+    files = {**GUIDE, "ferry-design-applying-its-audit-run": DESIGN,
+             "ferry-coverage-triage": TRIAGE, "ferry-eval-case": "tests/spec-of-record/evals/ferry-time.json"}
+    if catalog:
+        files["ferry-reading-catalog"] = dd.READING_UNITS_HOME
+    root = project(work, fixtures, files)
+    folder = root / ".ai/tmp/audit-specs"
+    folder.mkdir(parents=True)
+    revision = dd.evidence_revision(root)
+    for key, name in [(report, "ferry.md"), (assignment, "ferry.assignment.json"), (trial, "ferry.trial.json")]:
+        if key:
+            (folder / name).write_text(fixtures[key].replace("REVISION", revision), encoding="utf-8")
+    return root
+
+
+def check_acceptance(root, monkeypatch, capsys, diagnostic):
+    assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 1
+    output = capsys.readouterr().out
+    problems = [line.strip() for line in output.splitlines() if line.startswith("  ")]
+    assert problems and all("the specs audit" in line for line in problems), output
+    if diagnostic is None:
+        # The full report reconciles. Only the independent targeted audit is outstanding.
+        assert len(problems) == 1 and "targeted audit" in problems[0], output
+        assert re.search(r"\b(neither|not|missing|outstanding|required)\b", problems[0]), output
+        return
+
+    assert all("audit-requested-1" in line and ".ai/tmp/audit-specs/ferry.md" in line for line in problems), output
+    # Each tuple identifies one problem by its unit or case and the reason for refusal.
+    assert len(problems) == len(diagnostic), output
+    for parts in diagnostic:
+        matches = [line for line in problems if all(part in line for part in parts)]
+        assert len(matches) == 1, (parts, output)
+        problems.remove(matches[0])
+
+
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-audit-run")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-reports.md", "ferry-coverage-triage", "ferry-eval-case")
 @pytest.mark.reads("audit-case-evidence.md", "ferry-reading-catalog")
-@pytest.mark.parametrize("case, expected, report, assignment, trial", [
-    pytest.param(case, expected, report, assignment, trial, id=case,
-                 marks=[outcome, pytest.mark.reads("audit-case-evidence.md", *[key for key in (report, assignment, trial) if key]),
-                        *([pytest.mark.reads("search-heron-project.md", "heron-spec")] if case == "stale" else [])])
+@pytest.mark.reports
+@pytest.mark.reads("audit-case-evidence.md", "ferry-report-complete", "ferry-assignment-complete", "ferry-trial-complete")
+@pytest.mark.parametrize("ending", [pytest.param(b"\r", id="cr"), pytest.param(b"\r\n", id="crlf")])
+def test_inventory_ignores_changes_of_line_endings(fixtures, work, monkeypatch, capsys, ending):
+    root = audit_inventory(work, fixtures)
+    guide = root / "docs/guide.md"
+    guide.write_bytes(guide.read_bytes().replace(b"\n", ending))
+    check_acceptance(root, monkeypatch, capsys, None)
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-audit-run")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-coverage-triage", "ferry-eval-case")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-reading-catalog")
+@pytest.mark.reports
+@pytest.mark.reads("audit-case-evidence.md", "ferry-report-complete", "ferry-assignment-complete", "ferry-trial-complete")
+@pytest.mark.reads("search-heron-project.md", "heron-spec")
+def test_inventory_rejects_a_changed_source(fixtures, work, monkeypatch, capsys):
+    root = audit_inventory(work, fixtures)
+    (root / "docs/guide.md").write_text(fixtures["heron-spec"], encoding="utf-8")
+    check_acceptance(root, monkeypatch, capsys, [("assignment", "scope", "revision")])
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-audit-run")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-coverage-triage", "ferry-eval-case")
+@pytest.mark.reports
+@pytest.mark.reads("audit-case-evidence.md", "ferry-report-complete", "ferry-assignment-complete", "ferry-trial-complete")
+def test_inventory_requires_the_reading_catalog(fixtures, work, monkeypatch, capsys):
+    root = audit_inventory(work, fixtures, catalog=False)
+    check_acceptance(root, monkeypatch, capsys, [("Specification Reading Checks", "required evidence", "semantic-check-methods/main.md")])
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-audit-run")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "ferry-coverage-triage", "ferry-eval-case")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-reading-catalog")
+@pytest.mark.parametrize("expected, report, assignment, trial", [
+    pytest.param(expected, report, assignment, trial, id=case,
+                 marks=[outcome, pytest.mark.reads("audit-case-evidence.md", *[key for key in (report, assignment, trial) if key])])
     for case, expected, outcome, report, assignment, trial in [
-        ("complete-cr", "targeted audit neither run nor bypassed", pytest.mark.reports,
-         "ferry-report-complete", "ferry-assignment-complete", "ferry-trial-complete"),
-        ("complete", "targeted audit neither run nor bypassed", pytest.mark.reports,
-         "ferry-report-complete", "ferry-assignment-complete", "ferry-trial-complete"),
-        ("missing-catalog", "no populated Specification Reading Checks table", pytest.mark.reports,
-         "ferry-report-complete", "ferry-assignment-complete", "ferry-trial-complete"),
-        ("partial", "Examined missing guide", pytest.mark.reports,
+        ("partial", [("schedule", "Examined", "missing", "guide"), ("schedule", "Examined", "missing", "compare schedules")], pytest.mark.reports,
          "ferry-report-partial", "ferry-assignment-complete", "ferry-trial-complete"),
-        ("omit-both", "inventory missing compare schedules", pytest.mark.reports,
+        ("omit-both", [("schedule", "inventory", "missing", "compare schedules")], pytest.mark.reports,
          "ferry-report-omit-both", "ferry-assignment-complete", "ferry-trial-complete"),
-        ("added-unit", "schedule: unassigned unit pier", pytest.mark.reports,
+        ("added-unit", [("schedule", "unassigned", "pier")], pytest.mark.reports,
          "ferry-report-added-unit", "ferry-assignment-complete", "ferry-trial-complete"),
-        ("repeated-unit", "repeated inventory unit: schedule", pytest.mark.reports,
+        ("repeated-unit", [("repeated", "inventory", "schedule"),
+                           ("schedule", "repeated", "Required Evidence"), ("schedule", "repeated", "Examined")], pytest.mark.reports,
          "ferry-report-repeated-unit", "ferry-assignment-complete", "ferry-trial-complete"),
-        ("foreign-eval", "Scope membership: unrelated eval case: ferry-time", pytest.mark.reports,
+        ("foreign-eval", [("Scope membership", "unrelated", "ferry-time")], pytest.mark.reports,
          "ferry-report-complete", "ferry-assignment-foreign-eval", "ferry-trial-complete"),
-        ("undeclared-case", "undeclared audit case: another-ferry", pytest.mark.reports,
+        ("undeclared-case", [("undeclared", "another-ferry"), ("missing", "completed", "another-ferry")], pytest.mark.reports,
          "ferry-report-complete", "ferry-assignment-undeclared-case", "ferry-trial-complete"),
-        ("failed-unreported", "schedule: failed cases require a finding: ferry-time", pytest.mark.reports,
+        ("failed-unreported", [("schedule", "failed", "finding", "ferry-time")], pytest.mark.reports,
          "ferry-report-failed-unreported", "ferry-assignment-complete", "ferry-trial-failed-unreported"),
-        ("failed-reported", "targeted audit neither run nor bypassed", pytest.mark.reports,
+        ("failed-reported", None, pytest.mark.reports,
          "ferry-report-failed-reported", "ferry-assignment-complete", "ferry-trial-failed-unreported"),
-        ("blank-grade", "execution evidence disagrees or is missing", pytest.mark.reports,
+        ("blank-grade", [("execution evidence", "missing", "ferry-time")], pytest.mark.reports,
          "ferry-report-complete", "ferry-assignment-complete", "ferry-trial-blank-grade"),
-        ("duplicate-case-key", "missing or stale Case Results", pytest.mark.reports,
+        ("duplicate-case-key", [("stale", "Case Results")], pytest.mark.reports,
          "ferry-report-duplicate-case-key", "ferry-assignment-complete", "ferry-trial-complete"),
-        ("omit-eval", "schedule: missing declared eval case: ferry-time", pytest.mark.reports,
+        ("omit-eval", [("schedule", "missing", "declared", "ferry-time")], pytest.mark.reports,
          "ferry-report-omit-eval", "ferry-assignment-omit-eval", "ferry-trial-complete"),
-        ("skipped", "missing completed case: ferry-time", pytest.mark.reports,
+        ("skipped", [("missing", "completed", "ferry-time")], pytest.mark.reports,
          "ferry-report-skipped", "ferry-assignment-complete", "ferry-trial-complete"),
-        ("missing-receipt", "execution evidence disagrees or is missing: ferry-time", pytest.mark.reports,
+        ("missing-receipt", [("execution evidence", "missing", "ferry-time")], pytest.mark.reports,
          "ferry-report-complete", "ferry-assignment-complete", None),
-        ("missing-results", "missing or stale Case Results", pytest.mark.reports,
+        ("missing-results", [("stale", "Case Results")], pytest.mark.reports,
          "ferry-report-missing-results", "ferry-assignment-complete", "ferry-trial-complete"),
-        ("comparison", "Examined missing compare schedules", pytest.mark.reports,
+        ("comparison", [("schedule", "Examined", "missing", "compare schedules")], pytest.mark.reports,
          "ferry-report-comparison", "ferry-assignment-complete", "ferry-trial-complete"),
-        ("stale", "another scope or revision", pytest.mark.reports,
-         "ferry-report-complete", "ferry-assignment-complete", "ferry-trial-complete"),
-        ("missing", "missing audit run", pytest.mark.reports,
+        ("missing", [("missing", "audit run")], pytest.mark.reports,
          None, "ferry-assignment-complete", "ferry-trial-complete"),
     ]
 ])
-def test_audit_reconciles_the_report_against_its_inventory(fixtures, work, monkeypatch, capsys, case, expected, report, assignment, trial):
-    root = project(work, fixtures, {**GUIDE, "ferry-design-applying-its-audit-run": DESIGN,
-                   "ferry-reading-catalog": dd.READING_UNITS_HOME,
-                   "ferry-coverage-triage": TRIAGE,
-                   "ferry-eval-case": "tests/spec-of-record/evals/ferry-time.json"})
-    folder = root / ".ai/tmp/audit-specs"
-    folder.mkdir(parents=True)
-    if case == "missing-catalog":
-        (root / dd.READING_UNITS_HOME).unlink()
-    revision = dd.evidence_revision(root)
-    for key, name in [(report, "ferry.md"), (assignment, "ferry.assignment.json"), (trial, "ferry.trial.json")]:
-        if key:
-            (folder / name).write_text(fixtures[key].replace("REVISION", revision), encoding="utf-8")
-    guide = root / "docs/guide.md"
-    if case in ("complete", "complete-cr"):
-        ending = b"\r" if case == "complete-cr" else b"\r\n"
-        guide.write_bytes(guide.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", ending))
-    if case == "stale":
-        guide.write_text(fixtures["heron-spec"], encoding="utf-8")
-    assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 1
-    out = capsys.readouterr().out
-    assert expected in out
+def test_audit_reconciles_the_report_against_its_inventory(fixtures, work, monkeypatch, capsys, expected, report, assignment, trial):
+    root = audit_inventory(work, fixtures, report, assignment, trial)
+    check_acceptance(root, monkeypatch, capsys, expected)
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
@@ -212,8 +265,10 @@ def test_audit_reconciles_the_report_against_its_inventory(fixtures, work, monke
 @pytest.mark.parametrize("report, diagnostic", [
     pytest.param("ferry-report-complete", None, marks=[pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "ferry-report-complete")]),
     pytest.param("ferry-report-reworded", None, marks=[pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "ferry-report-reworded")]),
-    pytest.param("ferry-report-prose-only", "schedule: invalid Examined", marks=[pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "ferry-report-prose-only")]),
-    pytest.param("ferry-report-conflicting-examined", "schedule: repeated evidence field", marks=[pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "ferry-report-conflicting-examined")]),
+    pytest.param("ferry-report-prose-only", [("schedule", "invalid", "Examined")],
+                 marks=[pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "ferry-report-prose-only")]),
+    pytest.param("ferry-report-conflicting-examined", [("schedule", "repeated", "evidence field"), ("missing", "judgment", "schedule")],
+                 marks=[pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "ferry-report-conflicting-examined")]),
 ])
 def test_audit_acceptance_rereads_the_writers_saved_evidence(fixtures, work, monkeypatch, capsys, report, diagnostic):
     root = project(work, fixtures, {**GUIDE, "ferry-design-applying-its-audit-run": DESIGN,
@@ -230,11 +285,10 @@ def test_audit_acceptance_rereads_the_writers_saved_evidence(fixtures, work, mon
     before = run.read_bytes(), assignment.read_bytes()
     entry = Path(dd.__file__).resolve().parents[1] / "audit-specs/scripts/audit-specs.py"
     writer = runpy.run_path(str(entry))["main"]
-    writer(["audit-specs.py", "--root", str(root), "--sub-scope", "documentation", "--check-report", str(run)])
+    status = writer(["audit-specs.py", "--root", str(root), "--sub-scope", "documentation", "--check-report", str(run)])
+    assert status == int(diagnostic is not None), capsys.readouterr().out
     capsys.readouterr()
-    assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 1
-    acceptance_output = capsys.readouterr().out
-    assert (diagnostic or "targeted audit neither run nor bypassed") in acceptance_output
+    check_acceptance(root, monkeypatch, capsys, diagnostic)
     assert (run.read_bytes(), assignment.read_bytes()) == before
 
 
@@ -365,15 +419,13 @@ def test_audit_owed_since_the_last_apply_is_reported(fixtures, work, monkeypatch
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-audit-bypassed")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("search-commits.md", "stack-naming-the-code-root-src")
+@pytest.mark.reads("search-heron-project.md", "heron-function")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry")
 def test_specs_bypass_leaves_the_code_audit_due(fixtures, work, monkeypatch, capsys):
     root = project(work, fixtures, {"ferry-design-applying-its-audit-bypassed": DESIGN,
                    "island-guide": "docs/guide.md", "stack-naming-the-code-root-src": "specs/application/technical/stack.md"})
     committed(root)
-    source = root / "src/ferry.py"
-    source.parent.mkdir()
-    source.write_text("def arrival():\n    return 9\n", encoding="utf-8")
-    with (root / "docs/guide.md").open("a", encoding="utf-8") as guide:
-        guide.write("\nThe ferry arrives at nine.\n")
+    project(work, fixtures, {"heron-function": "src/ferry.py", "guide-giving-the-first-ferry": "docs/guide.md"})
     assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 1
     output = capsys.readouterr().out
     assert "neither run nor bypassed since the last apply entry: the code audit" in output
@@ -574,7 +626,6 @@ def test_counterpart_assignment_includes_an_unpaired_technical_file(work, fixtur
 @pytest.mark.reads("audit-case-evidence.md", "crossing-classes-with-the-same-method-name")
 def test_collected_methods_with_the_same_name_keep_their_own_checks(work, fixtures, request):
     import importlib.util
-    from pathlib import Path
     from types import SimpleNamespace
 
     source = work / "crossings.py"

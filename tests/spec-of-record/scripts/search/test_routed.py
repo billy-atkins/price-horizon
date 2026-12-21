@@ -3,33 +3,40 @@ its asker's own process wherever else they stand, a worktree copy of the project
 process refuses."""
 import pytest
 
-from search_set import READS_SERVED, SERVED, answer_of, git, project, run_entry, search
+from search_set import answer_of, project, search, SKILL_FOLDER
 
-pytestmark = READS_SERVED
+reads_heron = pytest.mark.reads("search-heron-project.md", "heron-spec")
 
 
 def written(work, fixtures, name="served"):
-    return project(work / name, fixtures, SERVED)
+    return project(work / name, fixtures, {"heron-spec": "specs/target.md"})
 
 
-def held(folder):
-    return sorted((p.relative_to(folder).as_posix(), p.stat().st_mtime_ns) for p in folder.rglob("*") if p.is_file()) if folder.is_dir() else []
+@pytest.fixture(params=["project", "independent", "linked"])
+def route(work, request):
+    """Only the project folder is served, even when a copy shares its repository."""
+    root = work / "main"
+    root.mkdir(parents=True)
+    if request.param == "project":
+        return root, root, search.Served
+    folder = work / "copy"
+    folder.mkdir()
+    if request.param == "linked":
+        metadata = root / ".git" / "worktrees" / "copy"
+        metadata.mkdir(parents=True)
+        (folder / ".git").write_text("gitdir: ../main/.git/worktrees/copy\n", encoding="utf-8")
+        (metadata / "commondir").write_text("../..\n", encoding="utf-8")
+        assert search.project_root_of(folder) == root.resolve()
+    return root, folder, search.Local
 
 
-@pytest.mark.parametrize("where, routed", [("the project's own folder", search.Served), ("a folder of its own", search.Local),
-                                           ("a worktree copy of the project", search.Local)])
-def test_a_search_goes_to_the_serving_process_only_where_its_files_stand_in_the_project_s_own_folder(fixtures, work, where, routed):
-    root = written(work, fixtures)
-    git(root, "init", "-q")
-    git(root, "add", "-A")
-    git(root, "commit", "-q", "-m", "the herons")
-    git(root, "worktree", "add", "-q", str(work / "worktree"))
-    folder = {"the project's own folder": root, "a folder of its own": written(work, fixtures, "elsewhere"),
-              "a worktree copy of the project": work / "worktree"}[where]
+def test_a_search_goes_to_the_serving_process_only_where_its_files_stand_in_the_project_s_own_folder(route):
+    root, folder, routed = route
     assert search.is_served(folder, project=root) == (routed is search.Served)
     assert type(search.search_of(folder, project=root)) is routed
 
 
+@reads_heron
 def test_searches_of_a_folder_not_served_made_at_once_each_answer_in_their_asker_s_process(fixtures, work, served):
     alone = [str(p) for p in search.search_of(written(work, fixtures, "alone")).terms("heron").places]
     root = written(work, fixtures)
@@ -39,6 +46,7 @@ def test_searches_of_a_folder_not_served_made_at_once_each_answer_in_their_asker
     assert not (root / search.PROCESS).exists()
 
 
+@reads_heron
 def test_a_request_without_the_process_s_key_is_refused_as_unauthorized(fixtures, work, served):
     root = written(work, fixtures)
     served(root).terms("heron")
@@ -47,6 +55,7 @@ def test_a_request_without_the_process_s_key_is_refused_as_unauthorized(fixtures
     assert status == 401 and headers.get("WWW-Authenticate") == "Bearer"
 
 
+@reads_heron
 def test_a_request_bearing_the_key_is_answered_naming_the_project_root_and_the_process(fixtures, work, served):
     root = written(work, fixtures)
     served(root).terms("heron")
@@ -57,10 +66,18 @@ def test_a_request_bearing_the_key_is_answered_naming_the_project_root_and_the_p
 
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
-def test_the_entry_script_over_a_project_a_test_wrote_writes_nothing_in_the_project_holding_it(fixtures, work):
+@reads_heron
+def test_the_command_over_another_project_leaves_both_serving_folders_absent(fixtures, work, monkeypatch, capsys):
     root = written(work, fixtures)
-    holding = search.home() / search.PROCESS
-    before = held(holding)
-    ran, printed = run_entry(root, "--show-term-uses", "heron", "--output", "searches/heron.md")
-    assert ran == 0 and "specs/target.md" in (root / "searches" / "heron.md").read_text(encoding="utf-8")
-    assert held(holding) == before and not (root / search.PROCESS).exists()
+    home = work / "installation"
+    home.mkdir()
+    # Keep the installed model available to the real requirements check.
+    model = search.model_folder()
+    monkeypatch.setattr(search, "model_folder", lambda: model)
+    monkeypatch.setattr(search, "home", lambda: home)
+    (root / SKILL_FOLDER).mkdir(parents=True)
+    monkeypatch.chdir(root)
+    ran = search.main(["search", "--show-term-uses", "heron", "--output", "searches/heron.md"])
+    assert ran == 0, capsys.readouterr().out
+    assert "specs/target.md" in (root / "searches" / "heron.md").read_text(encoding="utf-8")
+    assert not (home / search.PROCESS).exists() and not (root / search.PROCESS).exists()
