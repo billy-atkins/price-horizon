@@ -16,6 +16,34 @@ namespace PriceHorizon.ControlPlane;
 internal sealed class InstallationAccess(NpgsqlDataSource database, IConfiguration settings, HttpClient provider,
     InstallationVault control, InstallationVault emergency)
 {
+    // @app-spec specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology § Frontier Models
+    // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Credential and grant checks
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Request evaluation
+    public async Task<IResult> Routing(HttpContext context, CancellationToken ct)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        if (!Person(context))
+            return context.User.Identity?.IsAuthenticated == true || Bearer(context).StartsWith(Prefix, StringComparison.Ordinal)
+                ? Deny(context) : Challenge(context);
+        await using var grant = database.CreateCommand("""
+            SELECT EXISTS (SELECT FROM control_plane.unit_claim_mapping
+                WHERE role='control_plane_admin' AND claim_value=ANY($1))
+            """);
+        grant.Parameters.AddWithValue(context.User.FindAll(settings["CONTROL_GROUP_CLAIM"]!).Select(x => x.Value).ToArray());
+        if (await grant.ExecuteScalarAsync(ct) is not true) return Deny(context);
+        if (await InvalidRequest(context, false, false, ct) is { } invalid) return invalid;
+        await using var inspect = database.CreateCommand("""
+            SELECT CASE WHEN air_gapped OR $1 THEN ARRAY[]::text[]
+                ELSE ARRAY(SELECT route->>'kind' FROM jsonb_array_elements(routes) route ORDER BY 1) END
+            FROM control_plane.routing_source
+            """);
+        inspect.Parameters.AddWithValue(!bool.TryParse(settings["ROUTING_AIR_GAPPED"], out var isolated) || isolated);
+        return await inspect.ExecuteScalarAsync(ct) is string[] kinds
+            ? Results.Ok(new { permittedKinds = kinds })
+            : RefreshApi.Problem(context, 503, "dependency-unavailable", "Routing unavailable");
+    }
+
     private const string Prefix = "phs_";
 
     private static IResult Deny(HttpContext context) =>

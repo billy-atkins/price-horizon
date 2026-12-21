@@ -1,5 +1,7 @@
+// @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes
 // @app-spec specs/application/technical/environments.md § Environments § Local
 // @app-spec specs/application/technical/identity-and-access.md § Platform admin access
+// @app-spec specs/application/technical/model-registry.md § Model registry
 // @app-spec specs/application/technical/secrets-management.md § Secrets management
 // @app-spec specs/application/technical/stack.md § Technical Stack § Web transport
 using Aspire.Hosting.ApplicationModel;
@@ -164,6 +166,12 @@ var database = builder.AddContainer("publication-db", "pgvector/pgvector", "0.8.
         ALTER ROLE "intake_query" PASSWORD :'password';
         \getenv password CONTROL_DB_PASSWORD
         ALTER ROLE "control_plane_reader" PASSWORD :'password';
+        SELECT to_regclass('control_plane.routing_source') IS NULL AS upgrade_routing \gset
+        \i /opt/routing-schema.sql
+        \i /docker-entrypoint-initdb.d/06-routing.sql
+        \if :upgrade_routing
+        SELECT control_plane.migrate_routes(false, '[]');
+        \endif
         COMMIT;
         SQL
           gosu postgres pg_ctl -D "$PGDATA" -m fast -w stop
@@ -172,6 +180,8 @@ var database = builder.AddContainer("publication-db", "pgvector/pgvector", "0.8.
         """.Replace("\r", ""))
     .WithBindMount("postgres/publication-writer.sql", "/docker-entrypoint-initdb.d/00-publication-writer.sql", isReadOnly: true)
     .WithBindMount("../backend/control-plane-service/claim-mapping.sql", "/docker-entrypoint-initdb.d/02-claim-mapping.sql", isReadOnly: true)
+    .WithBindMount("../backend/control-plane-service/routing-schema.sql", "/opt/routing-schema.sql", isReadOnly: true)
+    .WithBindMount("../backend/control-plane-service/routing.sql", "/docker-entrypoint-initdb.d/06-routing.sql", isReadOnly: true)
     .WithBindMount("../backend/control-plane-service/installation.sql", "/docker-entrypoint-initdb.d/02-installation.sql", isReadOnly: true)
     .WithBindMount("postgres/control-plane-local.sql", "/docker-entrypoint-initdb.d/03-control-plane.sql", isReadOnly: true)
     .WithBindMount("postgres/query-reader.sql", "/docker-entrypoint-initdb.d/01-query-reader.sql", isReadOnly: true)
@@ -208,6 +218,8 @@ var interpreter = builder.AddContainer("question-interpreter", "ollama/ollama", 
     .WithHttpEndpoint(targetPort: 11434, name: "http");
 var query = WithVault(builder.AddContainer("query-service", "pricehorizon/query", "latest"), queryVaultId)
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
+    .WithEnvironment("ROUTING_AIR_GAPPED", builder.Configuration["Routing:AirGapped"] ?? "false")
+    .WithEnvironment("ROUTING_PROVIDERS", builder.Configuration["Routing:Providers"] ?? "{}")
     .WithEnvironment("QUERY_ISSUER", issuer)
     .WithEnvironment("QUERY_AUDIENCE", "pricehorizon-query-service")
     .WithEnvironment("QUERY_PERSON_CLIENT", "pricehorizon-web")
@@ -221,7 +233,6 @@ var query = WithVault(builder.AddContainer("query-service", "pricehorizon/query"
         $"{identity.GetEndpoint("http")}/realms/pricehorizon/protocol/openid-connect/certs"))
     .WithEnvironment("WEB_ORIGIN", webOrigin)
     .WithEnvironment("LOCAL_EMBEDDING_ORIGIN", interpreter.GetEndpoint("http"))
-    .WithEnvironment("INTERPRETER_URL", interpreter.GetEndpoint("http"))
     .WithEnvironment("INTERPRETER_MODEL", interpreterModel)
     .WithHttpEndpoint(port: queryPort, targetPort: 8080, name: "http")
     .WithImagePullPolicy(ImagePullPolicy.Never)
@@ -244,6 +255,7 @@ WithVault(builder.AddContainer("control-plane-service", "pricehorizon/control-pl
     .WithEnvironment("CONTROL_GROUP_CLAIM", "groups")
     .WithEnvironment("LOCAL_IDENTITY_ORIGIN", identity.GetEndpoint("http"))
     .WithEnvironment("INTERPRETER_MODEL", interpreterModel)
+    .WithEnvironment("ROUTING_AIR_GAPPED", builder.Configuration["Routing:AirGapped"] ?? "false")
     .WithEnvironment("CONTROL_JWKS_URL", ReferenceExpression.Create(
         $"{identity.GetEndpoint("http")}/realms/pricehorizon/protocol/openid-connect/certs"))
     .WithEnvironment("DB_HOST", dbEndpoint.Property(EndpointProperty.Host))

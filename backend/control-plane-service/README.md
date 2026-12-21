@@ -28,3 +28,27 @@ Supply separate random values for the Aspire secret parameters `support-password
 4. Withdraw support and retry the old session. Verify denial before and after restoration. The infrastructure operator can inspect `control_plane.support_audit` without exposing credentials.
 
 Run `dotnet test tests/backend/control-plane-service` for the hosted contracts. They use isolated test credentials and do not require an external model provider.
+
+A client administrator can inspect the configured choices with a Control Plane bearer token at `GET /installation/model-routing`. Support sessions cannot use this endpoint. A listed choice alone does not prove that dispatch is authorized.
+
+## Customer-managed model routing
+
+The default is local. For a local exercise, the customer can set the Aspire configuration value `Routing:Providers` to a JSON string such as `{"Atlas":"https://atlas.example.invalid"}`. Replace the placeholder with a trusted HTTPS origin for the adapter. Keep credentials out of this mapping. The adapter accepts `POST /api/chat` with `kind`, `model` (the dated version) and the task-specific `input`. It returns the same version in `model` and a JSON string in `message.content`. Query identifies the serving model as `provider@version`.
+
+Only the infrastructure owner publishes choices through PostgreSQL. Each publication replaces the complete set. Omit a kind to keep it local. The supported kinds are `reasoning`, `extraction` and `narration`. This exercise covers the extraction adapter in isolation.
+
+```sql
+SELECT control_plane.publish_routes('[{"kind":"reasoning","provider":"Atlas","version":"2026-06-01"}]'::jsonb);
+```
+
+The Control Plane records revisions in order. Inspect `control_plane.routing_audit` for changes. Query checks the confirmed revision before every outbound attempt. A pending revision blocks dispatch. To withdraw all choices, publish an empty set. Withdrawal takes effect at commit and cannot recall a request already sent.
+
+```sql
+SELECT control_plane.publish_routes('[]'::jsonb);
+```
+
+To block outbound calls independently of the choices, set `Routing:AirGapped` to `true` before starting Aspire or run the following statement on the running installation.
+
+```sql
+UPDATE control_plane.routing_source SET air_gapped = true;
+```
