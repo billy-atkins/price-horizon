@@ -8,10 +8,19 @@ namespace PriceHorizon.Materialization;
 // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
 public sealed class PublicationStore(NpgsqlDataSource source)
 {
+    // @app-spec specs/application/technical/data-model.md § Core Data Model § Vector Database Schema § Driver Signal
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
     public static void Migrate(string connectionString)
     {
+        // Standalone publication databases can predate corpus provisioning.
+        // Leave the vector migration pending until the installation supplies pgvector.
+        using var db = new NpgsqlConnection(connectionString);
+        db.Open();
+        using var check = new NpgsqlCommand("SELECT to_regtype('vector') IS NOT NULL", db);
+        var corpus = check.ExecuteScalar() is true;
         var result = DeployChanges.To.PostgresqlDatabase(connectionString)
-            .WithScriptsEmbeddedInAssembly(typeof(PublicationStore).Assembly)
+            .WithScriptsEmbeddedInAssembly(typeof(PublicationStore).Assembly,
+                name => corpus || !name.EndsWith("006_source_vectors.sql", StringComparison.Ordinal))
             .WithTransaction().Build().PerformUpgrade();
         if (!result.Successful) throw result.Error;
     }
@@ -56,6 +65,9 @@ public sealed class PublicationStore(NpgsqlDataSource source)
         return Begin(id, grid, manifest, authority, subject, ct);
     }
 
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
+    // @app-spec specs/application/technical/materialization-service/reconciliation.md § Product and Geography Reconciliation § Currency normalization
+    // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live forecast inputs
     private async Task Begin(Guid id, ForecastGrid grid, object manifest, string authority, string subject, CancellationToken ct)
     {
         await using var db = await source.OpenConnectionAsync(ct);
@@ -94,6 +106,34 @@ public sealed class PublicationStore(NpgsqlDataSource source)
         create.Parameters.AddWithValue(subject);
         if (await create.ExecuteNonQueryAsync(ct) == 1)
         {
+            // Bind once, before promotion. A later correction may have the same vintage.
+            await using var bind = new NpgsqlCommand("""
+                INSERT INTO publication_source(publication_id,grid_id,created_by_issuer,created_by_subject)
+                SELECT p.id,g.id,$2,$3 FROM forecast_publication p
+                JOIN publication_unit u ON u.id=p.unit_id
+                CROSS JOIN LATERAL jsonb_array_elements(coalesce(p.manifest->'grids',
+                    jsonb_build_array(p.manifest->'grid'))) member
+                JOIN prepared_grid g ON g.unit_code=u.unit_code AND g.grid=member
+                WHERE p.resource_id=$1
+                """, db, tx);
+            bind.Parameters.AddWithValue(id);
+            bind.Parameters.AddWithValue(authority);
+            bind.Parameters.AddWithValue(subject);
+            if (await bind.ExecuteNonQueryAsync(ct) > 0)
+            {
+                // Recheck membership against the predecessor chosen by this transaction.
+                await using var omitted = new NpgsqlCommand("""
+                    SELECT EXISTS (
+                        SELECT competitor,brand,market FROM required_forecast_cells
+                        WHERE publication_id=(SELECT predecessor FROM forecast_publication WHERE resource_id=$1)
+                        EXCEPT
+                        SELECT competitor,brand,market FROM required_forecast_cells
+                        WHERE publication_id=(SELECT id FROM forecast_publication WHERE resource_id=$1))
+                    """, db, tx);
+                omitted.Parameters.AddWithValue(id);
+                if (await omitted.ExecuteScalarAsync(ct) is true)
+                    throw new InvalidDataException("Partial prepared publication.");
+            }
             await BindSupport("list-price", grid.Models.ListPrice);
             await BindSupport("promotion-depth", grid.Models.PromotionDepth);
         }

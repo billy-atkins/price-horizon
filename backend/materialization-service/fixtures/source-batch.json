@@ -1,0 +1,273 @@
+{
+  "Settings": {
+    "Unit": "demo-unit",
+    "Competitor": "demo-competitor",
+    "Brand": "demo-brand",
+    "Market": "demo-market-1",
+    "MembershipRevision": "membership-1",
+    "ConfigurationVersion": "config-1",
+    "ApplicationVersion": "local-publication-1",
+    "Simulation": {
+      "Category": "demo-category",
+      "Market": "demo-market-1",
+      "Source": "demo-demand-promotion-cost-2026-10",
+      "Inputs": {
+        "marketVolume": 8000,
+        "unitCost": 6
+      },
+      "Registry": {
+        "share-response": {
+          "Version": "v1",
+          "Output": "volumeShare",
+          "Unit": "fraction",
+          "Period": "forecast-window",
+          "Lower": 0.19,
+          "Upper": 0.21,
+          "Coverage": 0.9,
+          "Validated": "2026-09-30",
+          "Calibration": "demo-validation-v1",
+          "ReferenceWidth": 0.04,
+          "ReferenceUnit": "fraction",
+          "ReferencePeriod": "forecast-window",
+          "ReferenceCoverage": 0.9,
+          "InputNames": [
+            "businessUnit",
+            "candidateId",
+            "market",
+            "period",
+            "currency",
+            "candidatePrice",
+            "marketVolume",
+            "unitCost"
+          ]
+        },
+        "volume": {
+          "Version": "v1",
+          "Output": "volume",
+          "Unit": "units",
+          "Period": "forecast-window",
+          "Lower": 110,
+          "Upper": 130,
+          "Coverage": 0.9,
+          "Validated": "2026-09-30",
+          "Calibration": "demo-validation-v1",
+          "ReferenceWidth": 40,
+          "ReferenceUnit": "units",
+          "ReferencePeriod": "forecast-window",
+          "ReferenceCoverage": 0.9,
+          "InputNames": [
+            "businessUnit",
+            "candidateId",
+            "market",
+            "period",
+            "currency",
+            "candidatePrice",
+            "marketVolume",
+            "unitCost"
+          ]
+        },
+        "margin": {
+          "Version": "v1",
+          "Output": "unitMargin",
+          "Unit": "USD/unit",
+          "Period": "forecast-window",
+          "Lower": 3,
+          "Upper": 5,
+          "Coverage": 0.9,
+          "Validated": "2026-09-30",
+          "Calibration": "demo-validation-v1",
+          "ReferenceWidth": 4,
+          "ReferenceUnit": "USD/unit",
+          "ReferencePeriod": "forecast-window",
+          "ReferenceCoverage": 0.9,
+          "InputNames": [
+            "businessUnit",
+            "candidateId",
+            "market",
+            "period",
+            "currency",
+            "candidatePrice",
+            "marketVolume",
+            "unitCost"
+          ]
+        }
+      },
+      "Rubric": {
+        "Version": "demo-simulation-v1",
+        "WidthLimit": 0.5,
+        "NarrowScore": 0.9,
+        "WideScore": 0.4,
+        "FreshDays": 30,
+        "FreshScore": 0.9,
+        "StaleScore": 0.5,
+        "ConfidenceWeight": 0.6,
+        "FreshnessWeight": 0.4
+      },
+      "HistoricalVolumes": [
+        {
+          "Source": "demo-category-archive",
+          "Vintage": "2025-11-final",
+          "Category": "demo-category",
+          "Market": "demo-market-1",
+          "Start": "2025-11-01",
+          "End": "2025-12-01",
+          "Unit": "units",
+          "Value": 500
+        }
+      ]
+    },
+    "Models": {
+      "ListPrice": "v1",
+      "PromotionDepth": "v1",
+      "Elasticity": "v2",
+      "CompetitorPriceResponse": "v1"
+    },
+    "DriverRubric": "attribution-1",
+    "DeadZone": 0.01,
+    "ConfidenceRubric": "confidence-1",
+    "ConfidenceMapping": {
+      "Credibility": {
+        "high": 1,
+        "medium": 0.8,
+        "low": 0.4
+      },
+      "CredibilityWeight": 0.3,
+      "FreshnessWeight": 0.4,
+      "AgreementWeight": 0.3,
+      "Agreement": 1,
+      "Disagreement": 0.2,
+      "ConflictCeiling": 0.35
+    },
+    "FreshnessDays": 7,
+    "FreshScore": 0.9,
+    "StaleScore": 0.4,
+    "Evidence": {
+      "Vintage": "demo-2026-10",
+      "Origin": "2026-10-12",
+      "Snapshot": "2026-10-12",
+      "Currency": "USD",
+      "Calendar": "calendar-month",
+      "PriceBasis": "effective-price-per-unit",
+      "SupportedUntil": "2027-11-01"
+    },
+    "WarningThreshold": 0.5,
+    "DriverWeights": {
+      "elasticity": 0.5,
+      "input costs": 0.2,
+      "discretionary spending": 0.1,
+      "competitor plans": 0.1,
+      "tax": 0.1
+    },
+    "Support": {
+      "list-price": {
+        "Version": "v1",
+        "MonthHorizons": [
+          1,
+          3,
+          6,
+          12
+        ],
+        "ValidatedOn": "2026-09-30"
+      },
+      "promotion-depth": {
+        "Version": "v1",
+        "MonthHorizons": [
+          1,
+          3,
+          6,
+          12
+        ],
+        "ValidatedOn": "2026-09-30"
+      },
+      "elasticity": {
+        "Version": "v2",
+        "MonthHorizons": [],
+        "ValidatedOn": "2026-09-30"
+      },
+      "competitor-price-response": {
+        "Version": "v1",
+        "MonthHorizons": [],
+        "ValidatedOn": "2026-09-30"
+      }
+    }
+  },
+  "CompetitorProduct": {
+    "Id": "demo-competitor-sku",
+    "Name": "Example 1",
+    "Category": "demo-category",
+    "PackSize": 1,
+    "Count": 1,
+    "Formulation": "standard"
+  },
+  "Catalog": [
+    {
+      "Id": "demo-brand-sku",
+      "Name": "Example 2",
+      "Category": "demo-category",
+      "PackSize": 1,
+      "Count": 2,
+      "Formulation": "standard"
+    }
+  ],
+  "Threshold": 0.8,
+  "Geographies": [
+    {
+      "Source": "synthetic",
+      "Code": "market-1",
+      "Level": "market",
+      "Market": "demo-market-1",
+      "Currency": "USD"
+    }
+  ],
+  "Rates": [
+    {
+      "From": "EUR",
+      "To": "USD",
+      "Rate": 2,
+      "Vintage": "demo-2026-10"
+    }
+  ],
+  "CompetitorPrices": [
+    {
+      "Source": "synthetic",
+      "Record": "sept",
+      "Geography": "market-1",
+      "Level": "market",
+      "Currency": "EUR",
+      "Period": "2026-09",
+      "ObservedOn": "2026-09-12",
+      "List": 4.5,
+      "Promotion": 0.45,
+      "Rebate": 0,
+      "Surcharge": 0
+    },
+    {
+      "Source": "synthetic",
+      "Record": "oct",
+      "Geography": "market-1",
+      "Level": "market",
+      "Currency": "EUR",
+      "Period": "2026-10",
+      "ObservedOn": "2026-10-12",
+      "List": 5,
+      "Promotion": 0.5,
+      "Rebate": 0,
+      "Surcharge": 0
+    }
+  ],
+  "BrandPrice": {
+    "Source": "synthetic",
+    "Record": "brand",
+    "ProductId": "demo-brand-sku",
+    "Geography": "market-1",
+    "Level": "market",
+    "Currency": "USD",
+    "Period": "2026-10",
+    "ObservedOn": "2026-10-12",
+    "List": 10,
+    "Promotion": 0,
+    "Rebate": 0,
+    "Surcharge": 0
+  },
+  "Documents": []
+}
