@@ -205,7 +205,7 @@
       ```
 
   - **Fixture:** ferry-design-agreed-researched \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.0, its steps drafted, and a log of three entries: entered, goals-agreed and a handed-off-judgment naming its first research report \
+    **Holds:** an earlier ferry design with written steps and a research report, leaving completion of drafting uncertain \
     **Snippet:**
 
       ```markdown

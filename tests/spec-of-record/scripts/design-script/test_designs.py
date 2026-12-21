@@ -486,6 +486,21 @@ def test_current_stamp_is_left_as_it_stands(fixtures, work, monkeypatch, capsys)
     assert "already validated, the stamp current" in capsys.readouterr().out and held(root) == before
 
 
+@pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
+@pytest.mark.reads("design-script-reports.md", "ferry-research-report")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--stamp-validation")
+@pytest.mark.passes
+def test_revalidation_records_attempt_without_redating_current_stamp(fixtures, work, monkeypatch):
+    root = a_design(work, fixtures, "ferry-design-approved-researched", **{"ferry-research-report": RESEARCH})
+    original = dict(dd.read_design(root / DESIGN)[1])["Validated"]
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, dd.HISTORY]) == 0
+    assert acted(monkeypatch, root, dd.stamp_validation, DESIGN) == 0
+    _, fields, _, text = dd.read_design(root / DESIGN)
+    assert dict(fields)["Validated"] == original
+    assert dd.log_entries(text)[-1][0] == "validation-passed"
+
+
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.action("--stamp-validation")
 @pytest.mark.reports
@@ -498,7 +513,14 @@ def test_design_failing_validation_is_not_stamped(fixtures, work, monkeypatch, c
     before = held(root)
     assert acted(monkeypatch, root, dd.stamp_validation, at) == 1
     out = capsys.readouterr().out
-    assert "== stamp-validation, not stamped" in out and said in out and held(root) == before
+    assert "== stamp-validation, not stamped" in out and said in out
+    if key == "ferry-design-agreed-undrafted":
+        text = (root / at).read_text(encoding="utf-8")
+        assert "**Validated:** none" in text and "**Entry:** validation-failed-1" in text
+        assert acted(monkeypatch, root, dd.stamp_validation, at) == 1
+        assert "**Entry:** validation-failed-2" in (root / at).read_text(encoding="utf-8")
+    else:
+        assert held(root) == before
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: settlements-justified]

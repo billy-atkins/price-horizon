@@ -101,7 +101,7 @@
       ```
 
   - **Fixture:** pier-closed-abandoned \
-    **Holds:** the design pier-closed abandoned at version 1.0.0, its parts as the design of the ferry's times holds them, naming no other design, and a log of two entries: entered and goals-agreed \
+    **Holds:** a pier design abandoned before framing, with the choice and abandonment recorded separately \
     **Snippet:**
 
       ```markdown
@@ -128,69 +128,32 @@
 
       ## The Design Frame
 
-      ### Scope
-
-      **Cases:**
-        - **Name:** visitor-planning-a-crossing \
-          **Goals:**
-            - guide-says-when-the-ferry-runs
-
-          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
-
-      The sweep read the guide whole.
-
-      ### Assessed Areas
-
-      **Records:**
-        - **Area:** `docs/guide.md § The Ferry` \
-          **Impact:**
-            - changes
-
-          **Assessment:** `.ai/tmp/design-specs/pier-closed/reports/handed-off-judgment/1.md`
-
-      ### Approach
-
-      **Principles:**
-        - **Name:** times-stated-where-the-ferry-is-named \
-          **Goals:**
-            - guide-says-when-the-ferry-runs
-
-          **Description:** The times stand in the section naming the ferry, and nowhere else.
-
-      ### Frame Outcomes
-
-      **Records:**
-        - **Name:** crossing-planned-from-the-guide \
-          **Goals:**
-            - guide-says-when-the-ferry-runs
-
-          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+      Not yet framed.
 
       ## Design Plan Steps
 
-      **Records:**
-        - **Name:** ferry-times-stated \
-          **What:** `docs/guide.md § The Ferry` \
-          **Why:** The section names the ferry and gives no time. \
-          **Depends On Steps:** none \
-          **Objectives:**
-            - **Name:** section-gives-the-first-and-last-crossing \
-              **Goals:**
-                - guide-says-when-the-ferry-runs
-
-              **Upholds Frame Outcomes:**
-                - crossing-planned-from-the-guide
-
-              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+      Not yet drafted.
 
       ## Design Log Entries
 
       **Records:**
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Activity:** {"subject":"none","value":["no","no","new design"]}
+
         - **Entry:** entered-1 \
           **Timestamp:** 2026-01-01T00:00:00Z \
           **Reason:** taken up
 
         - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** abandonment-chosen-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** abandoned-1 \
           **Timestamp:** 2026-01-01T00:00:01Z \
           **Design Version:** 1.0.0
 

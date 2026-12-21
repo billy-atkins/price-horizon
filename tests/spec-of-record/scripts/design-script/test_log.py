@@ -25,7 +25,34 @@ def log_type():
 def test_entry_takes_its_count_and_the_version_the_log_then_gives(fixtures):
     text, block = dd.with_entry(fixtures["ferry-design-agreed-undrafted"], "plan-change", [])
     assert block.startswith("  - **Entry:** plan-change-1 \\") and "**Design Version:** 1.0.1" in block
-    assert "**Version:** 1.0.1 \\" in text and text.count("**Entry:**") == 3
+    assert "**Version:** 1.0.1 \\" in text and text.count("**Entry:**") == 5
+    assert dd.activity_progress(dd.log_entries(text), {}) == (True, False)
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+def test_progress_survives_a_step_only_change(work, fixtures, monkeypatch, capsys):
+    root = project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
+    for kind in ("plan-change", "drafting-finished", "plan-change"):
+        assert acted(monkeypatch, root, dd.log_entry, [DESIGN, kind]) == 0
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
+    assert "frame agreed: yes; drafting finished: yes" in capsys.readouterr().out
+    assert "**Version:** 1.0.2" in (root / DESIGN).read_text(encoding="utf-8")
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+def test_approval_proves_drafting_was_due(work, fixtures, monkeypatch, capsys):
+    root = project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
+    path = root / DESIGN
+    text, _ = dd.with_entry(path.read_text(encoding="utf-8"), "plan-approval", [("Approval", "approved")])
+    path.write_text(text, encoding="utf-8")
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 1
+    assert "plan-approval-1: current drafting completion missing" in capsys.readouterr().out
 
 
 @pytest.mark.action("--log-entry")
@@ -339,3 +366,99 @@ def test_autopilot_entry_the_log_does_not_allow_is_refused_and_writes_nothing(fi
     assert acted(monkeypatch, root, dd.log_entry, entry) == 1
     out = capsys.readouterr().out
     assert NOT_LOGGED in out and said in out and AUTOPILOT_RULE in out and held(root) == kept
+
+
+def history_case(key, expected=None):
+    """One complete input per case, declared where pytest selects the case."""
+    return pytest.param(key, expected, marks=[pytest.mark.reads("design-script-log.md", key),
+                                             pytest.mark.reports if isinstance(expected, str) else pytest.mark.passes])
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-log.md", "log-early-autopilot")
+@pytest.mark.parametrize("builder", ["design-specs", "implement-specs"])
+def test_legacy_autopilot_proves_only_agreement(work, fixtures, builder):
+    path = DESIGN.replace("design-specs", builder)
+    design = project(work, fixtures, {"log-early-autopilot": path}) / path
+    fields = dd.history_fields(design, design.read_text(encoding="utf-8"))
+    assert dd.activity_data(dict(fields))["value"][:2] == ["yes", "unknown"]
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.parametrize("key, expected", [
+    history_case("log-frame-withdrawn", (False, False)),
+    history_case("log-frame-renewed", (True, False)),
+    history_case("log-draft-renewed", (True, True)),
+])
+def test_frame_renewal_requires_new_drafting(fixtures, key, expected):
+    assert dd.activity_progress(dd.log_entries(fixtures[key]), {}) == expected
+
+
+def check_history(fixtures, work, key, expected, path=DESIGN):
+    problems = dd.activity_problems(work / path, fixtures[key], external=False)
+    if expected is None:
+        assert not problems
+    else:
+        assert any(expected in p for p in problems), problems
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.parametrize("builder", ["design-specs", "implement-specs"])
+@pytest.mark.parametrize("key, expected", [
+    history_case("log-reassessment-unanswered", "missing reassessment choice"),
+    history_case("log-reassessment-declined", "missing reassessment choice"),
+    history_case("log-reassessment-chosen"),
+])
+def test_reassessment_requires_its_step_back_choice(fixtures, work, builder, key, expected):
+    path = DESIGN.replace("design-specs", builder)
+    check_history(fixtures, work, key, expected, path)
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.parametrize("key, expected", [
+    history_case("log-feedback-without-words", "missing activity detail"),
+    history_case("log-feedback-pending"),
+])
+def test_feedback_receipt_keeps_the_users_words(fixtures, work, key, expected):
+    check_history(fixtures, work, key, expected)
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.parametrize("key, expected", [
+    history_case("log-return-with-feedback", "unresolved feedback"),
+    history_case("log-return-after-resolution"),
+])
+def test_return_requires_feedback_resolution(fixtures, work, key, expected):
+    check_history(fixtures, work, key, expected)
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.parametrize("key, expected", [
+    history_case("log-commit-without-review", "missing applied result approval"),
+    history_case("log-commit-another-round", "missing applied result approval"),
+    history_case("log-commit-approved"),
+    history_case("log-completion-without-review", "missing applied result approval"),
+    history_case("log-completion-another-round", "missing applied result approval"),
+    history_case("log-completion-approved"),
+])
+def test_completion_requires_acceptance(fixtures, work, key, expected):
+    check_history(fixtures, work, key, expected)
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.parametrize("key, expected", [
+    history_case("log-branch-unknown-base", "expected a full base commit ID"),
+    history_case("log-branch-other-name", "branch or starting revision differs"),
+    history_case("log-branch-other-base", "branch or starting revision differs"),
+    history_case("log-branch-as-chosen"),
+])
+def test_branch_must_match_its_authorization(fixtures, work, key, expected):
+    check_history(fixtures, work, key, expected)

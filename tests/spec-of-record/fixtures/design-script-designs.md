@@ -1068,7 +1068,7 @@
       ```
 
   - **Fixture:** ferry-design-agreed-undrafted \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.0, its goals and frame agreed and its steps not yet drafted, and a log of two entries: entered and goals-agreed \
+    **Holds:** the ferry design at 1.0.0 with both agreements recorded and drafting still open \
     **Snippet:**
 
       ```markdown
@@ -1140,11 +1140,19 @@
       ## Design Log Entries
 
       **Records:**
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Activity:** {"subject":"none","value":["no","no","new design"]}
+
         - **Entry:** entered-1 \
           **Timestamp:** 2026-01-01T00:00:00Z \
           **Reason:** taken up
 
         - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** frame-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z \
           **Design Version:** 1.0.0
 
@@ -9657,6 +9665,63 @@
       See `§ Quay`.
       ```
       ````
+
+  - **Fixture:** child-of-ferry \
+    **Holds:** the child design header naming the ferry design as its parent \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** child \
+      **Spawned By:** ferry-times-in-the-guide
+      ```
+
+  - **Fixture:** handoff-target-empty \
+    **Holds:** the child before either handoff \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** child \
+      **Spawned By:** none
+
+      ## The Problem
+
+      Awaiting work.
+      ```
+
+  - **Fixture:** handoff-target-first \
+    **Holds:** the child with work-1 \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** child \
+      **Spawned By:** none
+
+      ## The Problem
+
+      work-1
+      ```
+
+  - **Fixture:** handoff-target-both \
+    **Holds:** the child with work-1 and work-2 \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** child \
+      **Spawned By:** none
+
+      ## The Problem
+
+      work-1
+      work-2
+      ```
 
   - **Fixture:** draft-prior-roles \
     **Holds:** a register before the presence change, with the Record Form heading \

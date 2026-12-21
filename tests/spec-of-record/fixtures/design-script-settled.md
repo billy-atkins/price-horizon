@@ -346,7 +346,7 @@
       ```
 
   - **Fixture:** ferry-design-drafted-after-its-first-round \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, a log of four entries: entered, goals-agreed, plan-change and adversarial-review-1, the round's counts taken from its report \
+    **Holds:** an earlier ferry design with a first adversarial review and no separate drafting history \
     **Snippet:**
 
       ```markdown

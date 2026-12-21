@@ -309,7 +309,7 @@
       ```
 
   - **Fixture:** harbor-dredged-complete \
-    **Holds:** the design harbor-dredged, complete at version 1.0.1, its Validated a stamp current with its content, a log of five entries ending in apply, naming no other design \
+    **Holds:** an earlier complete harbor design whose current stamp survives a history ending at apply, before commit events existed \
     **Snippet:**
 
       ```markdown

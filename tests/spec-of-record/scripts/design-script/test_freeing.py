@@ -346,3 +346,19 @@ def test_rerun_no_longer_reaching_the_area_leaves_it_for_research(fixtures, work
     rerun_logged(fixtures, root, monkeypatch, goal, ["`docs/guide.md § The Lighthouse`"])
     assert acted(monkeypatch, root, dd.draft_admissions, [DESIGN, "guide-says-when-the-ferry-runs=" + goal]) == 1
     assert "no longer reaches it" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--free-design")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-workstack.md", "ferry-design-entered-naming-a-gone-design")
+def test_current_history_records_freeing_before_agreement(work, fixtures, monkeypatch):
+    root = workstack(work, fixtures, {"ferry-design-entered-naming-a-gone-design": DESIGN})
+    design = root / DESIGN
+    text = design.read_text(encoding="utf-8")
+    converted, _ = dd.with_entry(text, dd.HISTORY, dd.history_fields(design, text))
+    design.write_text(converted, encoding="utf-8")
+    assert acted(monkeypatch, root, dd.free_design, DESIGN) == 0
+    entry = dd.log_entries(design.read_text(encoding="utf-8"))[-1]
+    assert entry[0] == "dependencies-cleared"
+    assert dd.activity_data(entry[2])["value"] == ["tide-tables-printed"]
