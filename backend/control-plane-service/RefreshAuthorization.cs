@@ -3,10 +3,10 @@ using Npgsql;
 
 namespace PriceHorizon.ControlPlane;
 
-// @app-spec specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § IdP Claim Mapping
-// @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
 internal sealed class RefreshAuthorization(string personClient, string groupClaim)
 {
+    // @app-spec specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § IdP Claim Mapping
+    // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
     public async Task<bool> PermitsAsync(ClaimsPrincipal person, string unit, NpgsqlDataSource source, CancellationToken ct)
     {
         // The configured interactive client cannot issue service-account credentials.

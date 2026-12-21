@@ -6,11 +6,15 @@ using Temporalio.Exceptions;
 
 namespace PriceHorizon.ControlPlane;
 
-// @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path
-// @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
-// @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Requests and retries
 internal static class RefreshApi
 {
+    // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Credential and grant checks
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Operation result
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Request evaluation
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Requests and retries
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Requests and retries § Successful response
     public static async Task<IResult> Handle(string unit, HttpContext context, RefreshAuthorization access,
         NpgsqlDataSource source, ITemporalClient temporal, CancellationToken ct)
     {
@@ -51,6 +55,7 @@ internal static class RefreshApi
         }
     }
 
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
     internal static IResult Problem(HttpContext context, int status, string code, string title, object? errors = null)
     {
         var extensions = new Dictionary<string, object?> { ["code"] = code, ["requestId"] = context.TraceIdentifier };
