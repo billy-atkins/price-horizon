@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authentication;
 using Npgsql;
+using PriceHorizon.Materialization;
 
 namespace PriceHorizon.ControlPlane;
 
@@ -39,6 +40,10 @@ internal static class SourceReviewApi
         }
         try
         {
+            await using var db = await source.OpenConnectionAsync(ct);
+            await using var tx = await db.BeginTransactionAsync(ct);
+            await using var grants = new NpgsqlCommand("SELECT pg_advisory_xact_lock_shared(18480,12)", db, tx);
+            await grants.ExecuteNonQueryAsync(ct);
             if (!await access.PermitsAsync(context.User, unit, source, ct))
                 return RefreshApi.Problem(context, 403, "access-denied", "Unit administration required");
             if (context.Request.Query.Count != 0) return Invalid(context);
@@ -46,9 +51,21 @@ internal static class SourceReviewApi
             {
                 if (context.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpRequestBodyDetectionFeature>()?.CanHaveBody == true)
                     return Invalid(context);
-                await using var list = source.CreateCommand("""
-                    SELECT resource_id,kind,state,evidence,decision FROM source_review WHERE unit_code=$1 ORDER BY id
-                    """);
+                await using var list = new NpgsqlCommand("""
+                    SELECT r.resource_id,r.kind,r.state,
+                        CASE WHEN r.kind='product' THEN r.evidence || coalesce(c.payload,'{}')
+                        WHEN r.kind='extraction' THEN r.evidence || jsonb_build_object('references',ARRAY(
+                            SELECT s.reference FROM source_signal s WHERE s.unit_code=r.unit_code
+                            AND s.payload->>'Entity'=r.evidence->>'Competitor'
+                            AND s.payload->>'Market'=r.evidence->>'Market'
+                            AND ((s.payload->>'PortfolioWide')::boolean OR (s.payload->'Brands') ? (r.evidence->>'Brand'))
+                            AND (coalesce(r.evidence#>>'{fact,Type}','')='' OR s.payload->>'EventType'=r.evidence#>>'{fact,Type}')
+                            ORDER BY s.reference))
+                        ELSE r.evidence END, r.decision
+                    FROM source_review r LEFT JOIN review_catalog c
+                        ON r.kind='product' AND c.unit_code=r.unit_code AND c.evidence_key=r.evidence_key
+                    WHERE r.unit_code=$1 ORDER BY r.id
+                    """, db, tx);
                 list.Parameters.AddWithValue(unit);
                 var items = new List<object>();
                 await using var reader = await list.ExecuteReaderAsync(ct);
@@ -72,8 +89,6 @@ internal static class SourceReviewApi
 
             var issuer = context.User.FindFirst("iss")!.Value;
             var subject = context.User.FindFirst("sub")!.Value;
-            await using var db = await source.OpenConnectionAsync(ct);
-            await using var tx = await db.BeginTransactionAsync(ct);
             await using var gate = new NpgsqlCommand("SELECT pg_advisory_xact_lock(hashtextextended($1,801))", db, tx);
             gate.Parameters.AddWithValue(unit);
             await gate.ExecuteNonQueryAsync(ct);
@@ -99,6 +114,15 @@ internal static class SourceReviewApi
                 if (kind == "extraction" && target == "confirm")
                 {
                     if (!evidence.GetProperty("confirmable").GetBoolean()) return Conflict(context);
+                }
+                else if (kind == "extraction" && target.StartsWith("note:", StringComparison.Ordinal))
+                {
+                    if (!evidence.TryGetProperty("currency", out var currency) ||
+                        SourcePreparation.AnalystNote(target, evidence.GetProperty("fact").Deserialize<ExtractedEvent>()!,
+                            currency.GetString(), unit, "analyst-note-" + id.ToString("N"), DateOnly.FromDateTime(DateTime.UtcNow),
+                            evidence.GetProperty("brands").Deserialize<string[]>()!,
+                            evidence.GetProperty("competitors").Deserialize<string[]>()!,
+                            evidence.GetProperty("markets").Deserialize<string[]>()!) == null) return Conflict(context);
                 }
                 else if (kind == "extraction")
                 {
@@ -152,6 +176,16 @@ internal static class SourceReviewApi
             update.Parameters.AddWithValue(issuer);
             update.Parameters.AddWithValue(subject);
             await update.ExecuteNonQueryAsync(ct);
+            // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry
+            // @app-spec specs/application/technical/identity-and-access.md § Writer identity
+            await using var audit = UnitApi.Command(db, """
+                INSERT INTO control_plane.unit_change(revision,business_unit_id,operation,actor_issuer,actor_subject,
+                    category,request,previous_value,new_value,created_by_issuer,created_by_subject,changed_field)
+                SELECT $1,id,$1,$2,$3,'review',$4::jsonb,$5::jsonb,$6::jsonb,$2,$3,'review.'||($6::jsonb->>'id')
+                FROM control_plane.business_unit WHERE code=$7
+                """, Guid.NewGuid(), issuer, subject, request.GetRawText(),
+                JsonSerializer.Serialize(new { id, kind, state = current }), JsonSerializer.Serialize(new { id, kind, state, target }), unit);
+            if (await audit.ExecuteNonQueryAsync(ct) != 1) return Conflict(context);
             await tx.CommitAsync(ct);
             return Results.NoContent();
         }
@@ -218,7 +252,7 @@ internal static class SourceReviewApi
         {
             type = "object", additionalProperties = false, required = new[] { "state" },
             properties = new { state = new { type = "string", @enum = new[] { "under_review", "resolved", "dismissed" } },
-                target = new { type = "string", description = "Required only for resolution. Product, market, confirm or an ingested signal reference." } },
+                target = new { type = "string", description = "Required only for resolution. Product, market, confirm, an ingested signal reference or note:<amount> in market currency per unit." } },
             @if = new { properties = new { state = new { @const = "resolved" } } },
             then = new { required = new[] { "target" } }, @else = new { not = new { required = new[] { "target" } } }
         }) };

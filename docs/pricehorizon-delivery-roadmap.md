@@ -4,8 +4,7 @@ Use the [portfolio strategy](pricehorizon-portfolio-strategy.md) to set prioriti
 
 ## Remaining implementation audit work
 
-Continue with Unit Administration and Review (finding 7). Its [identity management prerequisite](#completed-work) shares the same branch and pull request. The [local developer experience](#local-developer-experience) can proceed in parallel.
-- [ ] Unit Administration and Review (finding 7). Register units without granting membership. Manage reference data, settings, diagnostics and synthetic source credentials. Connect the browser to the [review queues](../backend/control-plane-service/SourceReviewApi.cs). Verify permissions, retries and audit records. Keep installation routing read-only.
+Continue with Realized Forecast Accuracy. The [local developer experience](#local-developer-experience) can proceed in parallel.
 - [ ] Realized Forecast Accuracy (finding 9). Compare published forecasts with synthetic actuals and expose the evidence and accuracy report. Verify boundary verdicts and coverage gaps. Score a reused forecast once while counting deliveries and receipts separately.
 - [ ] Operational Audit History (findings 10 and 20). Check writer attribution separately from the actor on each event. Complete refresh and release history, authorized search, export, retention and telemetry forwarding. Verify which details each role can see.
 
@@ -55,7 +54,7 @@ The [application spec audit](https://github.com/billy-atkins/price-horizon/pull/
 | Installation controls | [Support access](https://github.com/billy-atkins/price-horizon/pull/233) and [outbound consent and routing](https://github.com/billy-atkins/price-horizon/pull/234). |
 | Forecast Source Preparation (finding 6) | [PR #236](https://github.com/billy-atkins/price-horizon/pull/236) added [synthetic source preparation](../backend/materialization-service/README.md#prepare-synthetic-sources). [Hosted tests](../tests/backend/materialization-service/SourceContract.cs) verify publication, replay, consent withdrawal and vector isolation. |
 | Refresh authorization and responses | [Grant checks](../backend/control-plane-service/RefreshAuthorization.cs) and [refresh methods](../backend/control-plane-service/RefreshApi.cs) now cite the rules they enforce. The [refresh contract](../tests/backend/control-plane-service/RefreshContract.cs) covers withdrawal, challenges and status responses. |
-| Identity Administration (part of finding 7) | [Claim mapping edits](../backend/control-plane-service/IdentityApi.cs) and [browser scenario](../tests/acceptance/Identity.feature) cover grant, correction and withdrawal. [Service tests](../tests/backend/control-plane-service/IdentityContract.cs) verify permissions, replay and scoped audit records. |
+| Identity and unit administration (finding 7) | The [identity](../tests/acceptance/Identity.feature) and [unit](../tests/acceptance/Unit.feature) scenarios cover grants, registration without membership and enabling ScanTrack. Hosted tests check [configuration and replay](../tests/backend/control-plane-service/UnitContract.cs), [review decisions](../tests/backend/control-plane-service/SourceReviewContract.cs), [logging overrides](../tests/backend/query-service/UnitLogging.cs) and [retrieval and publication](../tests/backend/materialization-service/SourceContract.cs). |
 
 ## Maintaining this checklist
 

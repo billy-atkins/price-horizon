@@ -134,6 +134,9 @@ public sealed class SourceContract
         }
     }
 
+    // @app-spec specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings
+    // @app-spec specs/application/product/tenant-administration/data-source-connections.md § Data Source Connections
+    // @app-spec specs/application/product/tenant-administration/reference-data-management.md § Reference Data Management
     // @app-spec specs/application/product/tenant-administration/reference-data-management.md § Reference Data Management § Geography registration
     // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes § External call authorization
     // @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Product and Geography Match
@@ -149,6 +152,8 @@ public sealed class SourceContract
     // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution
     // @app-spec specs/application/technical/project-structure.md § Project Structure § Contract Verification
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live forecast inputs
+    // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Simulation engine
+    // @app-spec specs/application/technical/secrets-management.md § Secrets management
     [Fact]
     public async Task PreparePublishAndReplay()
     {
@@ -161,6 +166,8 @@ public sealed class SourceContract
              $"--Parameters:control-admin-password={secret}", $"--Parameters:control-client-secret={secret}",
              $"--Parameters:materialization-secret={secret}", $"--Parameters:bootstrap-db-password={secret}",
              $"--Parameters:demo-vector-password={secret}", $"--Parameters:other-vector-password={secret}",
+             "--Parameters:scantrack-accounts=" + JsonSerializer.Serialize(new Dictionary<string,string[]> { ["demo-unit"] = [secret] }),
+             $"--Parameters:worker-vault-id={secret}", $"--Parameters:control-vault-id=control-{secret}",
              "--LocalPorts:Identity=30780", "--LocalPorts:Model=30781"], ct);
         await using var app = await builder.BuildAsync(ct);
         await app.StartAsync(ct);
@@ -419,5 +426,83 @@ public sealed class SourceContract
         Assert.Equal(4m, await ExportEffect("export", grid.Evidence.Vintage, 2));
         Assert.Equal(4m, await ExportEffect("factor omitted", grid.Evidence.Vintage, 2));
         Assert.Equal(6m, await ExportEffect("export", "next-vintage", 3));
+
+        var origin = app.GetEndpoint("installation-vault", "http").GetLeftPart(UriPartial.Authority);
+        InstallationVault Vault(string role, string id) => new(role, key => key switch
+        {
+            "VAULT_ADDRESS" or "VAULT_LOCAL_ORIGIN" => origin,
+            "VAULT_PROVIDER" => "OpenBao",
+            "VAULT_LOCAL_ASPIRE" => "Development",
+            "VAULT_SECRET_ID" => id,
+            _ => null
+        });
+        using var control = Vault("control", "control-" + secret);
+        var binding = await control.StageConnectorAsync(grid.Unit, secret, ct);
+        async Task Configure(bool enabled, bool retire)
+        {
+            await using var change = owner.CreateCommand("""
+                INSERT INTO control_plane.unit_change(revision,business_unit_id,operation,actor_issuer,actor_subject,
+                    category,changed_field,request,snapshot,created_by_issuer,created_by_subject)
+                SELECT gen_random_uuid(),id,gen_random_uuid(),'test','user','configure','fixture','{}',$2::jsonb,'test','user'
+                FROM control_plane.business_unit WHERE code=$1
+                """);
+            change.Parameters.AddWithValue(grid.Unit);
+            change.Parameters.AddWithValue(JsonSerializer.Serialize(new
+            {
+                enabled, binding, settings = new { Version = "changed", DeadZone = 0.04m },
+                retired = retire ? new Dictionary<string,bool> { [grid.Competitor] = true } : null
+            }));
+            Assert.Equal(1, await change.ExecuteNonQueryAsync(ct));
+        }
+        using var unopened = Vault("materialization", secret);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => UnitConfiguration.Retrieve(writer, unopened, grid.Unit, ct));
+        await Configure(true, false);
+        for (var restart = 0; restart < 2; restart++)
+        {
+            using var reader = Vault("materialization", secret);
+            Assert.Equal("ScanTrack",Assert.Single(await UnitConfiguration.Retrieve(writer, reader, grid.Unit, ct)).CompetitorPrices[0].Source);
+            Assert.Equal(secret, await reader.ConnectorAsync(grid.Unit, binding, ct));
+            await Assert.ThrowsAsync<HttpRequestException>(() => reader.ConnectorAsync("other-unit", binding, ct));
+        }
+
+        await Publish(attempts[0]!);
+        Assert.Equal(1, await Count(owner, """
+            SELECT count(*) FROM publication_unit u JOIN forecast_publication p ON p.id=u.current_publication
+            WHERE p.manifest->'grid'->>'ConfigurationVersion'='changed'
+              AND (p.manifest->'grid'->>'DeadZone')::numeric=0.04
+              AND EXISTS (SELECT FROM publication_source WHERE publication_id=p.id)
+            """));
+        // The source must cover the entire predecessor, including a second market.
+        var firstMarket = attempts[0]!.Grids.Single();
+        var secondMarket = firstMarket with
+        {
+            Market = "demo-market-2",
+            Simulation = firstMarket.Simulation! with
+            {
+                Market = "demo-market-2",
+                HistoricalVolumes = firstMarket.Simulation.HistoricalVolumes.Select(v =>
+                    v with { Market = "demo-market-2", Value = v.Value + 1 }).ToArray()
+            }
+        };
+        var pair = new PublicationInput([firstMarket,secondMarket]);
+        await Publish(pair);
+        var delivery = await UnitConfiguration.Retrieve(writer,unopened,grid.Unit,ct);
+        Assert.Equal(new[] { grid.Market, "demo-market-2" },delivery.Select(b => b.Settings.Market));
+        var complete = await service.PrepareUnit(delivery,ct);
+        Assert.Equal(2,complete!.Grids.Length);
+        var simulator = complete.Grids.Single(g => g.Market == secondMarket.Market).Simulation!;
+        Assert.Equal(secondMarket.Market,simulator.Market);
+        Assert.Equal(secondMarket.Simulation.HistoricalVolumes,simulator.HistoricalVolumes);
+        await Publish(complete);
+        Assert.Equal(2,await Count(owner, """
+            SELECT count(DISTINCT market) FROM required_forecast_cells c
+            JOIN publication_unit u ON u.current_publication=c.publication_id
+            """));
+        await Configure(false, true);
+        using var disabled = Vault("materialization", secret);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => UnitConfiguration.Retrieve(writer, disabled, grid.Unit, ct));
+        Assert.True(await Count(owner,"SELECT count(*) FROM current_competitor") > 0);
+        await Publish(complete);
+        Assert.Equal(0, await Count(owner,"SELECT count(*) FROM current_competitor"));
     }
 }

@@ -9,6 +9,7 @@
     <PackageReference Include="dbup-postgresql" Version="7.0.1" />
     <PackageReference Include="Npgsql" Version="11.0.0" />
     <PackageReference Include="Temporalio" Version="1.23.0" />
+    <EmbeddedResource Include="fixtures/source-batch.json" LogicalName="ScanTrack.json" />
     <!-- DbUp records this name in its migration journal. -->
     <EmbeddedResource Include="migrations/*.sql" LogicalName="$(RootNamespace).Migrations.%(Filename)%(Extension)" />
   </ItemGroup>

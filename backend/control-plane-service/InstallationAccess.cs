@@ -25,7 +25,7 @@ internal sealed class InstallationAccess(NpgsqlDataSource database, IConfigurati
     public async Task<IResult> Routing(HttpContext context, CancellationToken ct)
     {
         context.Response.Headers.CacheControl = "no-store";
-        if (!Person(context))
+        if (!Person(context, allowWeb: true))
             return context.User.Identity?.IsAuthenticated == true || Bearer(context).StartsWith(Prefix, StringComparison.Ordinal)
                 ? Deny(context) : Challenge(context);
         await using var grant = database.CreateCommand("""
@@ -64,9 +64,10 @@ internal sealed class InstallationAccess(NpgsqlDataSource database, IConfigurati
         value.Scheme.Equals("Bearer", StringComparison.OrdinalIgnoreCase) ? value.Parameter ?? "" : "";
 
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Credential and grant checks
-    private bool Person(HttpContext context) =>
+    private bool Person(HttpContext context, bool allowWeb = false) =>
         context.User.Identity?.IsAuthenticated == true && context.User.HasClaim("typ", "Bearer") &&
-        context.User.HasClaim("azp", settings["CONTROL_PERSON_CLIENT"]!) &&
+        (context.User.HasClaim("azp", settings["CONTROL_PERSON_CLIENT"]!) ||
+         allowWeb && context.User.HasClaim("azp", settings["CONTROL_WEB_CLIENT"]!)) &&
         !string.IsNullOrWhiteSpace(context.User.FindFirst("sub")?.Value);
 
     // Only a transport outage at the configured provider permits local authentication.
@@ -202,7 +203,7 @@ internal sealed class InstallationAccess(NpgsqlDataSource database, IConfigurati
         context.Response.Headers.CacheControl = "no-store";
         var token = Bearer(context);
         var support = token.StartsWith(Prefix, StringComparison.Ordinal);
-        if (!support && !Person(context))
+        if (!support && !Person(context, allowWeb: true))
             return context.User.Identity?.IsAuthenticated == true ? Deny(context) : Challenge(context);
         await using var db = await database.OpenConnectionAsync(ct);
         // A withdrawal waits for a response already being delivered. Once withdrawn, no later read can cross this gate.

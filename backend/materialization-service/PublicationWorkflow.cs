@@ -53,7 +53,16 @@ public sealed class GridPublicationWorkflow
         var id = Workflow.NewGuid();
         var scoringDate = DateOnly.FromDateTime(Workflow.UtcNow);
         var options = PublicationWorkflow.BatchOptions();
-        await Workflow.ExecuteActivityAsync((PublicationActivities a) => a.BeginGrid(id, snapshot, scoringDate), options);
+        if (Workflow.Patched("unit-configuration-v1"))
+        {
+            var original = Workflow.Patched("reviewed-delivery-v1")
+                ? await Workflow.ExecuteActivityAsync((PublicationActivities a) => a.Reconcile(snapshot), options)
+                : snapshot;
+            snapshot = await Workflow.ExecuteActivityAsync((PublicationActivities a) => a.Configure(original), options);
+            await Workflow.ExecuteActivityAsync((PublicationActivities a) => a.BeginConfigured(id, snapshot, original, scoringDate), options);
+        }
+        else
+            await Workflow.ExecuteActivityAsync((PublicationActivities a) => a.BeginGrid(id, snapshot, scoringDate), options);
         var work = from grid in snapshot.Grids
                    from horizon in PublicationInput.Horizons
                    select Workflow.ExecuteActivityAsync((PublicationActivities a) => a.Compute(id, grid, horizon, scoringDate), options);
@@ -62,9 +71,31 @@ public sealed class GridPublicationWorkflow
     }
 }
 
-public sealed class PublicationActivities(PublicationStore store, ModelClient models)
+public sealed class PublicationActivities(PublicationStore store, ModelClient models, SourcePreparation? preparation = null)
 {
+    // @app-spec specs/application/product/tenant-administration/review-queues.md § Review Queues
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
+    [Activity]
+    public Task<PublicationInput> Reconcile(PublicationInput input) =>
+        preparation?.Reconcile(input, Cancellation) ?? Task.FromResult(input);
+
     private static CancellationToken Cancellation => ActivityExecutionContext.Current.CancellationToken;
+
+    // @app-spec specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings
+    // @app-spec specs/application/product/tenant-administration/reference-data-management.md § Reference Data Management
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
+    [Activity]
+    public Task<PublicationInput> Configure(PublicationInput input) => store.Configure(input, Cancellation);
+
+    // @app-spec specs/application/technical/identity-and-access.md § Writer identity
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
+    [Activity]
+    public async Task BeginConfigured(Guid id, PublicationInput input, PublicationInput original, DateOnly scoringDate)
+    {
+        if (await store.Exists(id, Cancellation)) return;
+        var identity = await models.Authenticate(Cancellation);
+        await store.BeginGrid(id, input, scoringDate, identity.Authority, identity.Subject, Cancellation, original);
+    }
 
     // @app-spec specs/application/technical/identity-and-access.md § Writer identity
     [Activity]

@@ -38,7 +38,8 @@ builder.Services.AddSingleton(NpgsqlDataSource.Create(new NpgsqlConnectionString
     Password = databasePassword, Database = "pricehorizon"
 }.ConnectionString));
 builder.Services.AddSingleton<ITemporalClient>(await TemporalClient.ConnectAsync(new(Setting("TEMPORAL_ADDRESS"))));
-builder.Services.AddSingleton(new RefreshAuthorization(Setting("CONTROL_PERSON_CLIENT"), Setting("CONTROL_GROUP_CLAIM")));
+builder.Services.AddSingleton(vault);
+builder.Services.AddSingleton(new RefreshAuthorization(Setting("CONTROL_PERSON_CLIENT"), Setting("CONTROL_GROUP_CLAIM"), Setting("CONTROL_WEB_CLIENT")));
 var introspection = new Uri(Setting("CONTROL_INTROSPECTION"));
 if (introspection.Scheme != "https" && !(local && introspection.GetLeftPart(UriPartial.Authority) == Setting("LOCAL_IDENTITY_ORIGIN").TrimEnd('/')))
     throw new InvalidOperationException("Provider verification requires trusted transport.");
@@ -54,7 +55,7 @@ var webOrigin = Setting("CONTROL_WEB_ORIGIN");
 if (!local && new Uri(webOrigin).Scheme != "https")
     throw new InvalidOperationException("Administration requires a secure web origin.");
 builder.Services.AddCors(options => options.AddPolicy("administration", policy => policy
-    .WithOrigins(webOrigin).WithMethods("GET", "PATCH")
+    .WithOrigins(webOrigin).WithMethods("GET", "PATCH", "POST", "PUT")
     .WithHeaders("Authorization", "Content-Type", "Idempotency-Key")));
 var app = builder.Build();
 // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
@@ -93,15 +94,17 @@ app.UseStatusCodePages(async status =>
 });
 app.UseCors();
 app.UseAuthentication();
+app.MapMethods("/unit-administration", ["GET", "POST"], UnitApi.Handle).RequireCors("administration");
+app.MapMethods("/business-units/{unit}/configuration", ["GET", "PATCH"], UnitApi.Handle).RequireCors("administration");
 app.MapMethods("/identity-configuration", ["GET", "PATCH"], IdentityApi.Handle).RequireCors("administration");
 app.MapGet("/ready", () => Results.Ok());
 app.MapGet("/openapi.json", () => SourceReviewApi.Describe(Path.Combine(app.Environment.ContentRootPath, "openapi.json")));
-app.MapMethods("/business-units/{unit}/forecast-refresh", ["POST", "GET"], RefreshApi.Handle);
+app.MapMethods("/business-units/{unit}/forecast-refresh", ["POST", "GET"], RefreshApi.Handle).RequireCors("administration");
 app.MapPost("/support/sessions", (HttpContext context, InstallationAccess access, CancellationToken ct) => access.SignIn(context, ct));
-app.MapGet("/installation/versions", (HttpContext context, InstallationAccess access, CancellationToken ct) => access.Versions(context, ct));
-app.MapGet("/installation/model-routing", (HttpContext context, InstallationAccess access, CancellationToken ct) => access.Routing(context, ct));
-app.MapGet("/business-units/{unit}/source-reviews", SourceReviewApi.Handle);
-app.MapPut("/business-units/{unit}/source-reviews/{id}", SourceReviewApi.Handle);
+app.MapGet("/installation/versions", (HttpContext context, InstallationAccess access, CancellationToken ct) => access.Versions(context, ct)).RequireCors("administration");
+app.MapGet("/installation/model-routing", (HttpContext context, InstallationAccess access, CancellationToken ct) => access.Routing(context, ct)).RequireCors("administration");
+app.MapGet("/business-units/{unit}/source-reviews", SourceReviewApi.Handle).RequireCors("administration");
+app.MapPut("/business-units/{unit}/source-reviews/{id}", SourceReviewApi.Handle).RequireCors("administration");
 app.Run();
 
 internal sealed class SigningKeys(string issuer) : IConfigurationRetriever<OpenIdConnectConfiguration>

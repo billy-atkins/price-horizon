@@ -12,6 +12,18 @@ internal sealed record Clarification(string Field, string Lifetime, string Promp
 
 internal static class IntakeApi
 {
+    // @app-spec specs/application/product/tenant-administration/application-log-control.md § Application Log Control
+    // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path § Temporary business-unit logging
+    internal static async Task LogTraffic(NpgsqlDataSource db, string unit, ILogger logger, CancellationToken ct)
+    {
+        await using var threshold = db.CreateCommand("SELECT threshold FROM control_plane.unit_logging WHERE code=$1");
+        threshold.Parameters.AddWithValue(unit);
+        var level = await threshold.ExecuteScalarAsync(ct);
+        if (level is "trace") logger.LogTrace("Resolved forecast scope for {Unit}", unit);
+        if (level is "trace" or "debug") logger.LogDebug("Starting forecast selection for {Unit}", unit);
+        if (level is "trace" or "debug" or "info") logger.LogInformation("Question accepted for {Unit}", unit);
+    }
+
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Credential and grant checks
     public static IResult Problem(HttpContext ctx, int status, string code, string detail, object? errors = null)
@@ -44,11 +56,13 @@ internal static class IntakeApi
     }
 
     // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
-    private static async Task<UnitGlossary[]> Units(ClaimsPrincipal user, NpgsqlDataSource db, CancellationToken ct)
+    private static async Task<UnitGlossary[]> Units(ClaimsPrincipal user, NpgsqlDataSource db, CancellationToken ct,
+        Dictionary<string, Dictionary<string, string>>? labels = null)
     {
         await using var cmd = db.CreateCommand("""
-            SELECT DISTINCT u.code,u.name,coalesce(g.entities,ARRAY[]::text[]),g.measures FROM control_plane.unit_claim_mapping m
+            SELECT DISTINCT u.code,u.name,coalesce(g.entities,ARRAY[]::text[]),g.measures,n.names FROM control_plane.unit_claim_mapping m
             JOIN control_plane.business_unit u ON m.business_unit_id=u.id
+            LEFT JOIN control_plane.competitor_names n ON n.code=u.code
             LEFT JOIN query_intake.glossary g ON g.business_unit_id=u.id
             WHERE m.role='query_user' AND m.claim_value=ANY($1) ORDER BY u.code
             """);
@@ -56,8 +70,13 @@ internal static class IntakeApi
         var units = new List<UnitGlossary>();
         await using var rows = await cmd.ExecuteReaderAsync(ct);
         while (await rows.ReadAsync(ct))
-            units.Add(new(rows.GetString(0), rows.GetString(1), rows.GetFieldValue<string[]>(2),
+        {
+            Dictionary<string,string> names = rows.IsDBNull(4) ? [] :
+                JsonSerializer.Deserialize<Dictionary<string,string>>(rows.GetString(4))!;
+            if (labels != null) labels[rows.GetString(0)] = names;
+            units.Add(new(rows.GetString(0), rows.GetString(1), rows.GetFieldValue<string[]>(2).Union(names.Values).ToArray(),
                 rows.IsDBNull(3) ? [] : JsonSerializer.Deserialize<Dictionary<string, string[]>>(rows.GetString(3))!));
+        }
         return units.ToArray();
     }
 
@@ -69,6 +88,9 @@ internal static class IntakeApi
         return CheckParameters(ctx) ?? Results.Ok((await Units(p, db, ct)).Select(u => new { u.Code, u.Name }));
     }
 
+    // @app-spec specs/application/product/tenant-administration/application-log-control.md § Application Log Control
+    // @app-spec specs/application/product/tenant-administration/reference-data-management.md § Reference Data Management
+    // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path § Temporary business-unit logging
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
     // @app-spec specs/application/technical/glossary-and-grounding.md § Guaranteed grounding
@@ -86,7 +108,8 @@ internal static class IntakeApi
     {
         var p = await Person(ctx, config);
         if (p is null) return Problem(ctx, 401, "invalid-token", "Interactive sign-in required");
-        var units = await Units(p, db, ct);
+        var labels = new Dictionary<string, Dictionary<string,string>>();
+        var units = await Units(p, db, ct, labels);
         UnitGlossary? unit = units.Length == 1 ? units[0] : null;
         // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry
         // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Audit attribution
@@ -171,6 +194,9 @@ internal static class IntakeApi
             unit = null;
             return await End("query_denied", Problem(ctx, 403, "query-denied", "Query access denied"));
         }
+        await LogTraffic(db, unit.Code, ctx.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("PriceHorizon.UnitTraffic"), ct);
+        var names = labels[unit.Code];
+        competitor = names.FirstOrDefault(pair => pair.Value == competitor).Key ?? competitor;
         var request = new ForecastRequest(unit.Code, competitor, brand, market,
             intent.RequestedDuration!, Decision: decision)
         {
@@ -330,6 +356,7 @@ internal static class IntakeApi
 
     private sealed record AnswerClaim(string Wording, string[] Fields);
 
+    // @app-spec specs/application/product/tenant-administration/reference-data-management.md § Reference Data Management
     // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Question outcomes and deliveries
     // @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Delivered Answer
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
@@ -343,7 +370,9 @@ internal static class IntakeApi
         var delivery = Guid.NewGuid();
         var regions = (result.Regions ?? []).Select(r => r.Source == "private-live" ? r with { ForecastId = Guid.NewGuid() } : r).ToArray();
         result = result with { Regions = regions, ForecastId = forecastId };
-        var body = Represent(result, delivery, questionId, forecastId, question, interpreterModel,
+        var pinned = result.Question!;
+        var displayName = pinned.Settings?.CompetitorNames?.GetValueOrDefault(pinned.Competitor) ?? pinned.Competitor;
+        var body = Represent(result with { Question = pinned with { Competitor = displayName } }, delivery, questionId, forecastId, question, interpreterModel,
             computedBeforeRetry || result.Source == "private-live" || regions.Any(r => r.Source == "private-live"));
         await using var connection = await db.OpenConnectionAsync(ct);
         await using var tx = await connection.BeginTransactionAsync(ct);

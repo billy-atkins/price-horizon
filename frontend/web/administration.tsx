@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { UnitAdministration } from "./unit-administration";
 import { UserManager } from "oidc-client-ts";
 
 // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
@@ -328,6 +329,10 @@ export function Administration({
               </section>
             </div>
           )}
+          <UnitAdministration
+            base={endpoint.replace(/\/identity-configuration$/, "")}
+            token={user.access_token}
+          />
           <button onClick={() => void manager.signoutRedirect()}>
             Sign out
           </button>

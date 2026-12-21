@@ -7,6 +7,9 @@ using PriceHorizon.Query;
 
 
 var builder = WebApplication.CreateBuilder(args);
+// @app-spec specs/application/product/tenant-administration/application-log-control.md § Application Log Control
+// @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path § Temporary business-unit logging
+builder.Logging.AddFilter("PriceHorizon.UnitTraffic", LogLevel.Trace);
 string Setting(string key) => builder.Configuration[key] ?? throw new InvalidOperationException($"Missing {key}.");
 // @app-spec specs/application/technical/stack.md § Technical Stack § Web transport
 using var vault = new PriceHorizon.Predict.InstallationVault("query", Environment.GetEnvironmentVariable);

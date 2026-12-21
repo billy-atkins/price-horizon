@@ -1,3 +1,5 @@
+// @app-spec specs/application/product/tenant-administration/data-source-connections.md § Data Source Connections
+// @app-spec specs/application/technical/secrets-management.md § Secrets management
 using Npgsql;
 using PriceHorizon.Materialization;
 using PriceHorizon.Predict;
@@ -38,23 +40,26 @@ await using var source = NpgsqlDataSource.Create(database);
 // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
 // @app-spec specs/application/technical/materialization-service/reconciliation.md § Product and Geography Reconciliation
 // @app-spec specs/application/technical/model-registry.md § Model registry
+var origin = new Uri(Setting("LOCAL_EMBEDDING_ORIGIN"));
+if (origin.Scheme is not ("http" or "https") || origin.Host is not ("question-interpreter" or "question-interpreter.dev.internal") ||
+    origin.UserInfo.Length != 0 || origin.PathAndQuery != "/" || origin.Fragment.Length != 0)
+    throw new InvalidOperationException("Expected local language service.");
+using var local = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false })
+    { BaseAddress = origin };
+var dispatch = new ProviderDispatch(source, Environment.GetEnvironmentVariable, () =>
+    new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false, UseProxy = false })
+        { Timeout = TimeSpan.FromSeconds(15) });
+var preparation = new SourcePreparation(source, new SourceModels(local, Setting("INTERPRETER_MODEL"),
+    Setting("SOURCE_EMBEDDING_MODEL"), dispatch));
 if (args is ["prepare-sources", var path])
 {
     using var json = JsonDocument.Parse(await File.ReadAllTextAsync(path));
     var batches = json.RootElement.ValueKind == JsonValueKind.Array
         ? json.RootElement.Deserialize<SourceBatch[]>()!
         : [json.RootElement.Deserialize<SourceBatch>() ?? throw new InvalidDataException("Missing source batch.")];
-    var origin = new Uri(Setting("LOCAL_EMBEDDING_ORIGIN"));
-    if (origin.Scheme is not ("http" or "https") || origin.Host is not ("question-interpreter" or "question-interpreter.dev.internal") ||
-        origin.UserInfo.Length != 0 || origin.PathAndQuery != "/" || origin.Fragment.Length != 0)
-        throw new InvalidOperationException("Expected local language service.");
-    using var local = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false })
-        { BaseAddress = origin };
-    var dispatch = new ProviderDispatch(source, Environment.GetEnvironmentVariable, () =>
-        new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false, UseProxy = false })
-            { Timeout = TimeSpan.FromSeconds(15) });
-    var preparation = new SourcePreparation(source, new SourceModels(local, Setting("INTERPRETER_MODEL"),
-        Setting("SOURCE_EMBEDDING_MODEL"), dispatch));
+    if (batches.Any(b => b.CompetitorPrices.Any(p => p.Source != "synthetic") ||
+        b.BrandPrice?.Source is not (null or "synthetic")))
+        throw new InvalidDataException("Only standalone synthetic imports are accepted. Enable ScanTrack through unit administration.");
     var prepared = await preparation.PrepareUnit(batches, stopping.Token);
     if (prepared == null) Console.WriteLine("No eligible prices. Check the unit review queue.");
     else await UnitRefreshClient.SourceRefreshedAsync(client, prepared, DateTime.UtcNow.Date.AddDays(1));
@@ -65,5 +70,60 @@ var models = new ModelClient(http, new Uri(Setting("TOKEN_URL")), new Uri(Settin
     await vault.StartupAsync("inference"), LocalOrigin("LOCAL_IDENTITY_ORIGIN"), LocalOrigin("LOCAL_MODEL_ORIGIN"));
 Uri? LocalOrigin(string key) => Environment.GetEnvironmentVariable(key) is string origin ? new Uri(origin) : null;
 using var worker = new TemporalWorker(client, new TemporalWorkerOptions(PublicationWorkflow.Queue)
-    .AddWorkflow<PublicationWorkflow>().AddWorkflow<GridPublicationWorkflow>().AddWorkflow<UnitRefreshWorkflow>().AddAllActivities(new PublicationActivities(new(source), models)));
-await worker.ExecuteAsync(stopping.Token);
+    .AddWorkflow<PublicationWorkflow>().AddWorkflow<GridPublicationWorkflow>().AddWorkflow<UnitRefreshWorkflow>().AddAllActivities(new PublicationActivities(new(source), models, preparation)));
+var feeds = RunFeeds(stopping.Token);
+try { await worker.ExecuteAsync(stopping.Token); }
+finally
+{
+    stopping.Cancel();
+    try { await feeds; }
+    catch (OperationCanceledException) when (stopping.IsCancellationRequested) { }
+}
+
+// @app-spec specs/application/product/tenant-administration/data-source-connections.md § Data Source Connections
+// @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
+// @app-spec specs/application/technical/secrets-management.md § Secrets management
+async Task RunFeeds(CancellationToken ct)
+{
+    using var timer = new PeriodicTimer(TimeSpan.FromSeconds(10));
+    while (await timer.WaitForNextTickAsync(ct))
+    {
+        try
+        {
+            await using var pending = source.CreateCommand("""
+                SELECT code, config->>'binding' FROM control_plane.unit_configuration c
+                WHERE config->>'enabled'='true' AND NOT EXISTS (
+                    SELECT FROM scantrack_receipt WHERE unit_code=c.code AND binding=c.config->>'binding')
+                """);
+            var active = new List<(string Unit,string Binding)>();
+            await using (var rows = await pending.ExecuteReaderAsync(ct))
+                while (await rows.ReadAsync(ct)) active.Add((rows.GetString(0),rows.GetString(1)));
+            foreach (var (unit,binding) in active)
+            {
+                try
+                {
+                    var batches = await UnitConfiguration.Retrieve(source,vault,unit,ct);
+                    var prepared = await preparation.PrepareUnit(batches,ct);
+                    var current = await UnitConfiguration.Read(source,unit,ct);
+                    if (prepared == null || current?["enabled"]?.GetValue<bool>() != true ||
+                        current["binding"]?.GetValue<string>() != binding) continue;
+                    await UnitRefreshClient.SourceRefreshedAsync(client,prepared,DateTime.UtcNow.Date.AddDays(1));
+                    await using var mark = source.CreateCommand("""
+                        INSERT INTO scantrack_receipt(unit_code,binding) VALUES($1,$2) ON CONFLICT DO NOTHING
+                        """);
+                    mark.Parameters.AddWithValue(unit);
+                    mark.Parameters.AddWithValue(binding);
+                    await mark.ExecuteNonQueryAsync(ct);
+                }
+                catch (Exception) when (!ct.IsCancellationRequested)
+                {
+                    Console.Error.WriteLine("ScanTrack delivery failed. Retrying the current connection.");
+                }
+            }
+        }
+        catch (NpgsqlException) when (!ct.IsCancellationRequested)
+        {
+            Console.Error.WriteLine("ScanTrack configuration unavailable. Retrying.");
+        }
+    }
+}

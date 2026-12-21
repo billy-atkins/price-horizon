@@ -64,3 +64,4 @@ FROM control_plane.business_unit WHERE code IN ('demo-unit','other-unit');
 -- @app-spec specs/application/technical/materialization-service/reconciliation.md § Product and Geography Reconciliation
 GRANT USAGE ON SCHEMA query_intake TO materialization;
 GRANT SELECT ON query_intake.source_units TO materialization;
+\i /opt/unit-administration.sql

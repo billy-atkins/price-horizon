@@ -31,7 +31,7 @@ public sealed class InstallationVault : IDisposable
             { BaseAddress = address, Timeout = TimeSpan.FromSeconds(5) };
     }
 
-    private async Task<JsonElement> GetAsync(string path, CancellationToken ct)
+    private async Task<JsonElement> GetAsync(string path, CancellationToken ct, HttpContent? content = null)
     {
         using var login = await http.PostAsJsonAsync("/v1/auth/approle/login", new { role_id = role, secret_id = credential }, ct);
         login.EnsureSuccessStatusCode();
@@ -39,7 +39,7 @@ public sealed class InstallationVault : IDisposable
         var policies = auth.GetProperty("auth").GetProperty("policies");
         if (policies.GetArrayLength() != 1 || policies[0].GetString() != role)
             throw new InvalidDataException("Missing scoped vault access.");
-        using var request = new HttpRequestMessage(HttpMethod.Get, path);
+        using var request = new HttpRequestMessage(content == null ? HttpMethod.Get : HttpMethod.Post, path) { Content = content };
         request.Headers.Add("X-Vault-Token", auth.GetProperty("auth").GetProperty("client_token").GetString());
         using var response = await http.SendAsync(request, ct);
         response.EnsureSuccessStatusCode();
@@ -56,6 +56,43 @@ public sealed class InstallationVault : IDisposable
             throw new InvalidDataException("Unexpected credential version.");
         return record.GetProperty("data").GetProperty("value").GetString() is { Length: > 0 } value
             ? value : throw new InvalidDataException("Empty vault credential.");
+    }
+
+    // @app-spec specs/application/technical/secrets-management.md § Secrets management
+    private static string Connector(string unit, Guid binding)
+    {
+        if (!Regex.IsMatch(unit, @"\A[a-zA-Z0-9_-]+\z")) throw new ArgumentException("Invalid connector unit.");
+        return $"/v1/secret/data/connectors/{unit}/scantrack/{binding:N}";
+    }
+
+    // @app-spec specs/application/technical/secrets-management.md § Secrets management
+    public async Task<string> StageConnectorAsync(string unit, string secret, CancellationToken ct)
+    {
+        if (role != "control") throw new InvalidOperationException("Requires connector management.");
+        var binding = Guid.NewGuid();
+        using var body = JsonContent.Create(new { options = new { cas = 0 }, data = new { value = secret } });
+        var staged = await GetAsync(Connector(unit, binding), ct, body);
+        if (staged.GetProperty("version").GetInt32() != 1) throw new InvalidDataException("Unexpected version.");
+        return binding.ToString("N");
+    }
+
+    // @app-spec specs/application/technical/secrets-management.md § Secrets management
+    public async Task<string> ConnectorAsync(string unit, string binding, CancellationToken ct)
+    {
+        if (role is not ("control" or "materialization")) throw new InvalidOperationException("Requires connector access.");
+        var record = await GetAsync(Connector(unit, Guid.ParseExact(binding, "N")) + "?version=1", ct);
+        if (record.GetProperty("metadata").GetProperty("version").GetInt32() != 1)
+            throw new InvalidDataException("Unexpected version.");
+        return record.GetProperty("data").GetProperty("value").GetString() is { Length: > 0 } value
+            ? value : throw new InvalidDataException("Missing connector credential.");
+    }
+
+    // @app-spec specs/application/technical/secrets-management.md § Secrets management
+    public async Task<bool> MatchesConnectorAsync(string unit, string binding, string supplied, CancellationToken ct)
+    {
+        var saved = await ConnectorAsync(unit, binding, ct);
+        return System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+            System.Text.Encoding.UTF8.GetBytes(saved), System.Text.Encoding.UTF8.GetBytes(supplied));
     }
 
     public async Task VerifyIsolationAsync()
@@ -78,6 +115,12 @@ public sealed class InstallationVault : IDisposable
                     path "sys/policies/acl/{{role}}" { capabilities = ["read"] }
                     path "secret/data/{{role}}/*" { capabilities = ["read"] }
                     """;
+                expected += role switch
+                {
+                    "control" => "\npath \"secret/data/connectors/*\" { capabilities = [\"create\", \"read\", \"update\"] }",
+                    "materialization" => "\npath \"secret/data/connectors/*\" { capabilities = [\"read\"] }",
+                    _ => ""
+                };
                 if (policy.GetProperty("policy").GetString()?.Trim().ReplaceLineEndings() != expected.ReplaceLineEndings())
                     throw new InvalidOperationException("Missing scoped vault access.");
                 return;
