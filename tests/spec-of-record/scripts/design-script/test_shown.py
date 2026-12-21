@@ -81,3 +81,15 @@ def test_nothing_is_shown_outside_the_plans_folders(fixtures, work, monkeypatch,
     out = capsys.readouterr().out
     assert "no design of that name stands in a plans folder, so nothing of it is shown" in out
     assert "Name:" not in out and "Design Goals" not in out and held(root) == before
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+def test_progress_reading_does_not_change_the_design(work, fixtures, monkeypatch, capsys):
+    root = project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
+    before = held(root)
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
+    assert "frame agreed: yes; drafting finished: no" in capsys.readouterr().out
+    assert held(root) == before

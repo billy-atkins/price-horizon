@@ -795,7 +795,7 @@
       ```
 
   - **Fixture:** ferry-design-after-frame-steer \
-    **Holds:** a design whose frame's Scope part changed after its goals and frame were reviewed at version 1.0.1 \
+    **Holds:** an earlier ferry design whose material steer withdraws progress after its first step revision \
     **Snippet:**
 
       ```markdown

@@ -620,7 +620,7 @@
       ```
 
   - **Fixture:** log-of-a-step-back-holding-no-diagnosis \
-    **Holds:** the Records of a design's Design Log Entries section, holding the entries entered, goals-agreed and plan-change, then a design-reassessment whose Cause is a step back for a run of flaws, holding its Decision and no Diagnosis \
+    **Holds:** an earlier step-back reassessment with a decision and no diagnosis, testing that the missing diagnosis is still detected \
     **Snippet:**
 
       ```markdown
@@ -668,4 +668,530 @@
           **Cause:** it seemed time \
           **Decision:** split \
           **Diagnosis:** `.ai/tmp/design-specs/ferry-times-in-the-guide/diagnosis/1.md`
+      ```
+
+  - **Fixture:** log-early-autopilot \
+    **Holds:** an earlier log with agreed goals and autopilot enabled before approval \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z
+
+        - **Entry:** autopilot-enabled-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z
+      ```
+
+  - **Fixture:** log-frame-withdrawn \
+    **Holds:** a drafted frame withdrawn after a change to the goals \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Activity:** {"subject":"none","value":["no","no","new design"]}
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z
+
+        - **Entry:** frame-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z
+
+        - **Entry:** drafting-finished-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z
+
+        - **Entry:** frame-invalidated-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Activity:** {"subject":"changed goals"}
+      ```
+
+  - **Fixture:** log-frame-renewed \
+    **Holds:** agreement renewed after the earlier draft was withdrawn \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Activity:** {"subject":"none","value":["no","no","new design"]}
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z
+
+        - **Entry:** frame-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z
+
+        - **Entry:** drafting-finished-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z
+
+        - **Entry:** frame-invalidated-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Activity:** {"subject":"changed goals"}
+
+        - **Entry:** frame-agreed-2 \
+          **Timestamp:** 2026-01-01T00:00:05Z
+      ```
+
+  - **Fixture:** log-draft-renewed \
+    **Holds:** drafting finished again under the renewed agreement \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Activity:** {"subject":"none","value":["no","no","new design"]}
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z
+
+        - **Entry:** frame-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z
+
+        - **Entry:** drafting-finished-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z
+
+        - **Entry:** frame-invalidated-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Activity:** {"subject":"changed goals"}
+
+        - **Entry:** frame-agreed-2 \
+          **Timestamp:** 2026-01-01T00:00:05Z
+
+        - **Entry:** drafting-finished-2 \
+          **Timestamp:** 2026-01-01T00:00:06Z
+      ```
+
+  - **Fixture:** log-reassessment-unanswered \
+    **Holds:** a reassessment following a step back without a recorded answer \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Activity:** {"subject":"none","value":["no","no","new design"]}
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z
+
+        - **Entry:** frame-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z
+
+        - **Entry:** drafting-finished-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z
+
+        - **Entry:** step-back-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Running Work:** none
+
+        - **Entry:** design-reassessment-1 \
+          **Timestamp:** 2026-01-01T00:00:05Z \
+          **Cause:** step back: a run of flaws \
+          **Decision:** a different approach \
+          **Diagnosis:** .ai/tmp/design-specs/ferry-times-in-the-guide/diagnosis/1.md
+      ```
+
+  - **Fixture:** log-reassessment-declined \
+    **Holds:** a reassessment following a step back with the answer `do not reassess` \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Activity:** {"subject":"none","value":["no","no","new design"]}
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z
+
+        - **Entry:** frame-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z
+
+        - **Entry:** drafting-finished-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z
+
+        - **Entry:** step-back-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Running Work:** none
+
+        - **Entry:** step-back-choice-1 \
+          **Timestamp:** 2026-01-01T00:00:05Z \
+          **Activity:** {"subject":"step-back-1","value":"do not reassess"}
+
+        - **Entry:** design-reassessment-1 \
+          **Timestamp:** 2026-01-01T00:00:06Z \
+          **Cause:** step back: a run of flaws \
+          **Decision:** a different approach \
+          **Diagnosis:** .ai/tmp/design-specs/ferry-times-in-the-guide/diagnosis/1.md
+      ```
+
+  - **Fixture:** log-reassessment-chosen \
+    **Holds:** a reassessment following a step back with the answer `design reassessment` \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Activity:** {"subject":"none","value":["no","no","new design"]}
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z
+
+        - **Entry:** frame-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z
+
+        - **Entry:** drafting-finished-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z
+
+        - **Entry:** step-back-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Running Work:** none
+
+        - **Entry:** step-back-choice-1 \
+          **Timestamp:** 2026-01-01T00:00:05Z \
+          **Activity:** {"subject":"step-back-1","value":"design reassessment"}
+
+        - **Entry:** design-reassessment-1 \
+          **Timestamp:** 2026-01-01T00:00:06Z \
+          **Cause:** step back: a run of flaws \
+          **Decision:** a different approach \
+          **Diagnosis:** .ai/tmp/design-specs/ferry-times-in-the-guide/diagnosis/1.md
+      ```
+
+  - **Fixture:** log-feedback-without-words \
+    **Holds:** a feedback receipt naming the apply alone \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z
+
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Activity:** {"subject":"apply-1","value":["yes","yes","apply-1"]}
+
+        - **Entry:** feedback-received-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Activity:** {"subject":"apply-1"}
+      ```
+
+  - **Fixture:** log-feedback-pending \
+    **Holds:** feedback held while the apply is in progress \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z
+
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Activity:** {"subject":"apply-1","value":["yes","yes","apply-1"]}
+
+        - **Entry:** feedback-received-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Activity:** {"subject":"apply-1","value":"Change the departure time"}
+      ```
+
+  - **Fixture:** log-return-with-feedback \
+    **Holds:** return from the apply with a receipt still open \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z
+
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Activity:** {"subject":"apply-1","value":["yes","yes","apply-1"]}
+
+        - **Entry:** feedback-received-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Activity:** {"subject":"apply-1","value":"Change the departure time"}
+
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Reason:** sent back
+      ```
+
+  - **Fixture:** log-return-after-resolution \
+    **Holds:** return from the apply after the receipt was resolved \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z
+
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Activity:** {"subject":"apply-1","value":["yes","yes","apply-1"]}
+
+        - **Entry:** feedback-received-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Activity:** {"subject":"apply-1","value":"Change the departure time"}
+
+        - **Entry:** feedback-resolved-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Activity:** {"subject":"feedback-received-1","value":"taken up"}
+
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Reason:** sent back
+      ```
+
+  - **Fixture:** log-commit-without-review \
+    **Holds:** a commit without a review of the result \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z
+
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Activity:** {"subject":"apply-1","value":["yes","yes","apply-1"]}
+
+        - **Entry:** commit-authorized-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Activity:** {"subject":"apply-1","value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+
+        - **Entry:** committed-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Activity:** {"subject":"commit-authorized-1","value":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}
+      ```
+
+  - **Fixture:** log-commit-another-round \
+    **Holds:** a commit following the answer `another round` \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z
+
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Activity:** {"subject":"apply-1","value":["yes","yes","apply-1"]}
+
+        - **Entry:** result-reviewed-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Activity:** {"subject":"apply-1","value":"another round"}
+
+        - **Entry:** commit-authorized-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Activity:** {"subject":"apply-1","value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+
+        - **Entry:** committed-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Activity:** {"subject":"commit-authorized-1","value":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}
+      ```
+
+  - **Fixture:** log-commit-approved \
+    **Holds:** a commit following the answer `approved` \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z
+
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Activity:** {"subject":"apply-1","value":["yes","yes","apply-1"]}
+
+        - **Entry:** result-reviewed-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Activity:** {"subject":"apply-1","value":"approved"}
+
+        - **Entry:** commit-authorized-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Activity:** {"subject":"apply-1","value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+
+        - **Entry:** committed-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Activity:** {"subject":"commit-authorized-1","value":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}
+      ```
+
+  - **Fixture:** log-completion-without-review \
+    **Holds:** completion without version control without a review of the result \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z
+
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Activity:** {"subject":"apply-1","value":["yes","yes","apply-1"]}
+
+        - **Entry:** applied-without-commit-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Activity:** {"subject":"apply-1"}
+      ```
+
+  - **Fixture:** log-completion-another-round \
+    **Holds:** completion without version control following the answer `another round` \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z
+
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Activity:** {"subject":"apply-1","value":["yes","yes","apply-1"]}
+
+        - **Entry:** result-reviewed-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Activity:** {"subject":"apply-1","value":"another round"}
+
+        - **Entry:** applied-without-commit-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Activity:** {"subject":"apply-1"}
+      ```
+
+  - **Fixture:** log-completion-approved \
+    **Holds:** completion without version control following the answer `approved` \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** apply-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z
+
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Activity:** {"subject":"apply-1","value":["yes","yes","apply-1"]}
+
+        - **Entry:** result-reviewed-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Activity:** {"subject":"apply-1","value":"approved"}
+
+        - **Entry:** applied-without-commit-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Activity:** {"subject":"apply-1"}
+      ```
+
+  - **Fixture:** log-branch-unknown-base \
+    **Holds:** a branch authorization with unknown as the base \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Activity:** {"subject":"none","value":["no","no","new design"]}
+
+        - **Entry:** branch-authorized-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Activity:** {"subject":"guide","value":"unknown"}
+      ```
+
+  - **Fixture:** log-branch-other-name \
+    **Holds:** creation of the other branch at the chosen base after authorization of guide \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Activity:** {"subject":"none","value":["no","no","new design"]}
+
+        - **Entry:** branch-authorized-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Activity:** {"subject":"guide","value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+
+        - **Entry:** branch-created-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Activity:** {"subject":"branch-authorized-1","value":["other","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]}
+      ```
+
+  - **Fixture:** log-branch-other-base \
+    **Holds:** creation of the guide branch at another base after authorization of guide \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Activity:** {"subject":"none","value":["no","no","new design"]}
+
+        - **Entry:** branch-authorized-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Activity:** {"subject":"guide","value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+
+        - **Entry:** branch-created-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Activity:** {"subject":"branch-authorized-1","value":["guide","cccccccccccccccccccccccccccccccccccccccc"]}
+      ```
+
+  - **Fixture:** log-branch-as-chosen \
+    **Holds:** creation of the guide branch at the chosen base after authorization of guide \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Activity:** {"subject":"none","value":["no","no","new design"]}
+
+        - **Entry:** branch-authorized-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Activity:** {"subject":"guide","value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+
+        - **Entry:** branch-created-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Activity:** {"subject":"branch-authorized-1","value":["guide","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]}
       ```

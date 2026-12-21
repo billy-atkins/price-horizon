@@ -32,8 +32,10 @@ def test_entry_of_work_past_the_frame_is_held_back_from_a_blocked_design(fixture
     ]
 ])
 def test_entry_of_work_past_the_frame_is_held_back_from_any_design_naming_an_unfinished_one(fixtures, work, key, at, named):
-    problems = dd.held_back(workstack(work, fixtures, {key: at}) / at, "plan-change")
-    assert len(problems) == 1 and BLOCKED % named in problems[0]
+    design = workstack(work, fixtures, {key: at}) / at
+    for kind in ("plan-change", "drafting-finished", "review-started", "apply-authorized"):
+        problems = dd.held_back(design, kind)
+        assert len(problems) == 1 and BLOCKED % named in problems[0]
 
 
 @pytest.mark.action("--log-entry")

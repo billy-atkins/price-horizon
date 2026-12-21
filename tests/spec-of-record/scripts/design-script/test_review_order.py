@@ -403,3 +403,59 @@ def test_an_assignment_is_written_only_for_a_self_review_over_the_applied_work(f
     assert acted(monkeypatch, root, dd.prepare_assignment, [other]) == 1
     assert "takes a self-review's report" in capsys.readouterr().out
     assert not (root / other).with_suffix(".assignment.json").exists()
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+def test_repeated_edits_require_distinct_authorizations(work, fixtures, monkeypatch, capsys):
+    root = committed(project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN}))
+    for event in (["drafting-finished"], ["apply-authorized"], ["apply"],
+                  ["change-authorized", "Subject=apply-1", "Value=docs/guide.md"],
+                  ["change-authorized", "Subject=apply-1", "Value=docs/guide.md"]):
+        assert acted(monkeypatch, root, dd.log_entry, [DESIGN, *event]) == 0
+    edit = [DESIGN, "direct-edit", "Places=docs/guide.md", "Subject=change-authorized-2"]
+    assert acted(monkeypatch, root, dd.log_entry, edit) == 0
+    before = (root / DESIGN).read_bytes()
+    assert acted(monkeypatch, root, dd.log_entry, edit) == 1
+    assert "reused change-authorized" in capsys.readouterr().out
+    assert (root / DESIGN).read_bytes() == before
+    edit[-1] = "Subject=change-authorized-1"
+    assert acted(monkeypatch, root, dd.log_entry, edit) == 0
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+def test_launch_records_settings_before_a_report_exists(work, fixtures, monkeypatch):
+    root = project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "drafting-finished"]) == 0
+    launch = [DESIGN, "review-started", "Model=agent managed", "Effort=medium", "Subject=adversarial-review-1"]
+    assert acted(monkeypatch, root, dd.log_entry, launch) == 0
+    entry = dd.log_entries((root / DESIGN).read_text(encoding="utf-8"))[-1]
+    assert dd.activity_data(entry[2]) == {"subject": "adversarial-review-1"}
+    assert entry[2]["Effort"] == "medium"
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+def test_stopped_launch_cannot_cover_a_retry(work, fixtures, monkeypatch, capsys):
+    root = project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
+    launch = [DESIGN, "review-started", "Model=agent managed", "Effort=medium", "Subject=adversarial-review-1"]
+    assert acted(monkeypatch, root, dd.log_entry, launch) == 1
+    assert "drafting completion missing" in capsys.readouterr().out
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "drafting-finished"]) == 0
+    assert acted(monkeypatch, root, dd.log_entry, launch) == 0
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "review-stopped", "Subject=review-started-1"]) == 0
+    report = dd.design_folder(root / DESIGN) / "reports/adversarial-review/1.md"
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.touch()
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 1
+    assert "missing activity for review-started" in capsys.readouterr().out
+    assert acted(monkeypatch, root, dd.log_entry, launch) == 0
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0

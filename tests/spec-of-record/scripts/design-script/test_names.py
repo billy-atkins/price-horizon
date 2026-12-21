@@ -433,3 +433,91 @@ def test_workstack_shows_beside_a_design_how_many_of_its_kept_observations_stand
     assert acted(monkeypatch, root, dd.show_workstack, PLANS) == 0
     lines = capsys.readouterr().out.split("\n")
     assert "  %s %s" % (NAME, drawn) in lines and not any("observation" in l for l in lines if NAME not in l)
+
+
+CHILD = PLANS + "/child.md"
+PARENT = "ferry-design-agreed-undrafted"
+HANDOFF_INPUTS = pytest.mark.reads("design-script-designs.md", PARENT, "handoff-target-empty")
+FIRST_WRITE = pytest.mark.reads("design-script-designs.md", "handoff-target-first")
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", PARENT, "child-of-ferry")
+def test_surviving_child_establishes_an_unrecorded_spawn(work, fixtures, monkeypatch, capsys):
+    root = project(work, fixtures, {PARENT: DESIGN, "child-of-ferry": CHILD})
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 1
+    assert "missing activity for design-spawned:child" in capsys.readouterr().out
+
+
+def choose_handoff(root, monkeypatch, number):
+    decision = [DESIGN, "handoff-chosen", f"Subject=work-{number}", "Value=child"]
+    assert acted(monkeypatch, root, dd.log_entry, decision) == 0
+
+
+def place_handoff(root, monkeypatch, number, destination="child"):
+    event = [DESIGN, "handoff-updated", f"Subject=handoff-chosen-{number}", "Value=" + destination]
+    return acted(monkeypatch, root, dd.log_entry, event)
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
+@HANDOFF_INPUTS
+@pytest.mark.parametrize("destination, reason", [
+    ("other", "destination differs"),
+    ("child", "missing destination work"),
+])
+def test_handoff_rejects_unwitnessed_destination(work, fixtures, monkeypatch, capsys, destination, reason):
+    root = project(work, fixtures, {PARENT: DESIGN, "handoff-target-empty": CHILD})
+    choose_handoff(root, monkeypatch, 1)
+    assert place_handoff(root, monkeypatch, 1, destination) == 1
+    assert reason in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.reports
+@HANDOFF_INPUTS
+@FIRST_WRITE
+def test_handoff_detects_missing_update(work, fixtures, monkeypatch, capsys):
+    root = project(work, fixtures, {PARENT: DESIGN, "handoff-target-empty": CHILD})
+    choose_handoff(root, monkeypatch, 1)
+    project(work, fixtures, {"handoff-target-first": CHILD})
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 1
+    assert "missing handoff update for handoff-chosen-1" in capsys.readouterr().out
+
+
+def repeated_handoffs(work, fixtures, monkeypatch):
+    root = project(work, fixtures, {PARENT: DESIGN, "handoff-target-empty": CHILD})
+    for number, key in enumerate(("handoff-target-first", "handoff-target-both"), 1):
+        choose_handoff(root, monkeypatch, number)
+        project(work, fixtures, {key: CHILD})
+        previous = (root / DESIGN).read_bytes()
+        assert place_handoff(root, monkeypatch, number) == 0
+    return root, previous
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.passes
+@HANDOFF_INPUTS
+@FIRST_WRITE
+@pytest.mark.reads("design-script-designs.md", "handoff-target-both")
+def test_handoff_accepts_distinct_writes_to_same_destination(work, fixtures, monkeypatch):
+    root, _ = repeated_handoffs(work, fixtures, monkeypatch)
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.reports
+@HANDOFF_INPUTS
+@FIRST_WRITE
+@pytest.mark.reads("design-script-designs.md", "handoff-target-both")
+def test_handoff_detects_rollback_of_second_update(work, fixtures, monkeypatch, capsys):
+    root, previous = repeated_handoffs(work, fixtures, monkeypatch)
+    (root / DESIGN).write_bytes(previous)
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 1
+    assert "missing or changed handoff for handoff-chosen-2" in capsys.readouterr().out

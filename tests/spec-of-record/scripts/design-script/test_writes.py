@@ -108,3 +108,26 @@ def test_action_that_checks_or_shows_writes_no_file(fixtures, work, monkeypatch,
     before = held(root)
     acted(monkeypatch, root, action, value)
     assert held(root) == before
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+@pytest.mark.parametrize("result", ["failed", "passed", "interrupted"])
+def test_recovery_publishes_each_validation_once(fixtures, work, monkeypatch, result):
+    root = around(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
+    path = dd.validation_folder(root / DESIGN) / "trial.pending"
+    item = {"purpose": "review"}
+    if result != "interrupted":
+        item["outcome"] = result
+    dd.save_attempt(path, item)
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    assert text.count("**Entry:** validation-" + result + "-1") == 1
+    dd.save_attempt(path, item)
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
+    assert (root / DESIGN).read_text(encoding="utf-8") == text
+    dd.save_attempt(path.with_suffix(".recorded"), dict(item, purpose="approval"))
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 1
+    assert (root / DESIGN).read_text(encoding="utf-8") == text

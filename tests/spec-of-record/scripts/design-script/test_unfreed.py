@@ -1,4 +1,4 @@
-"""The log of a design naming a finished or gone design: no entry is appended until it is freed, a finished design
+"""The log of a design naming a finished or gone design: only observation triage can precede freeing, a finished design
 takes an entry as it stood, and the entries of a freeing are appended by the freeing alone."""
 import pytest
 
@@ -7,19 +7,30 @@ from design_script_set import DESIGN, acted, design_documents as dd, held, works
 pytestmark = [pytest.mark.reads("design-script-ferry.md", "island-guide"),
               pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete"),
               pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")]
-FREEING = "its foundation has changed, and no entry is appended to its log until --free-design frees it"
+FREEING = "its foundation has changed, and only observation triage is allowed until --free-design frees it"
 NOT_LOGGED = "== log-entry, not logged"
 
 
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.parametrize("kind", ["entered", "goals-agreed", "plan-change", "user-edit", "another-round", "plan-approval", "apply", "self-review",
-                                  "handed-off-judgment"])
+                                  "handed-off-judgment", "frame-agreed", "drafting-finished", "review-started"])
 @pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")
-def test_no_entry_of_any_kind_is_appended_before_the_freeing(fixtures, work, kind):
+def test_work_entries_wait_for_freeing(fixtures, work, kind):
     root = workstack(work, fixtures, {"ferry-design-drafted-naming-a-complete-design": DESIGN})
     problems = dd.held_back(root / DESIGN, kind)
     assert len(problems) == 1 and "its Depends On Designs names harbor-dredged, finished: " + FREEING in problems[0]
+
+
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-drafted-naming-a-complete-design")
+def test_observation_triage_can_precede_freeing(fixtures, work, monkeypatch):
+    root = workstack(work, fixtures, {"ferry-design-drafted-naming-a-complete-design": DESIGN})
+    entry = [DESIGN, "observation-triaged", "Subject=guide-spacing", "Value=handed on"]
+    assert acted(monkeypatch, root, dd.log_entry, entry) == 0
+    log = dd.log_entries((root / DESIGN).read_text(encoding="utf-8"))
+    assert [kind for kind, _, _ in log[-2:]] == [dd.HISTORY, "observation-triaged"]
 
 
 @pytest.mark.action("--log-entry")

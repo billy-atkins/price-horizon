@@ -12,7 +12,7 @@
       ```
 
   - **Fixture:** ferry-design-drafted-retiring-the-north-quay \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, a log of three entries, its Retired Phrases retiring north quay for north pier \
+    **Holds:** an agreed ferry design retiring north quay for north pier during drafting at 1.0.1 \
     **Snippet:**
 
       ```markdown
@@ -104,11 +104,19 @@
       ## Design Log Entries
 
       **Records:**
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Activity:** {"subject":"none","value":["no","no","new design"]}
+
         - **Entry:** entered-1 \
           **Timestamp:** 2026-01-01T00:00:00Z \
           **Reason:** taken up
 
         - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** frame-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z \
           **Design Version:** 1.0.0
 

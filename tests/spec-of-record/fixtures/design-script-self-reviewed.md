@@ -1093,7 +1093,7 @@
       ```
 
   - **Fixture:** ferry-design-reassessed-after-a-self-review \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 2.0.1, a log of seven entries: entered, goals-agreed, plan-change, self-review-1, a design-reassessment for a changed foundation, goals-agreed and plan-change \
+    **Holds:** a reassessed ferry design with a self-review in the earlier major version and a revision in the next, neither proving current completion \
     **Snippet:**
 
       ```markdown

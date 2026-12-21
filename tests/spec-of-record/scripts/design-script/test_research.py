@@ -549,3 +549,14 @@ def test_keyed_part_is_not_an_assessment_area(fixtures, work, monkeypatch, capsy
 def test_admission_carries_the_stronger_of_two_earlier_goals_verdicts_whatever_their_order(first, second):
     assert dd.admission_rank(second, 1) > dd.admission_rank(first, 0)
     assert dd.admission_rank(second, 0) > dd.admission_rank(first, 1)
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched")
+def test_research_report_does_not_establish_drafting(work, fixtures, monkeypatch, capsys):
+    root = project(work, fixtures, {"ferry-design-agreed-researched": DESIGN})
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, dd.HISTORY]) == 0
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
+    assert "drafting finished: unknown" in capsys.readouterr().out

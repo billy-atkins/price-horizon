@@ -489,6 +489,11 @@ AUDITS = (TRIAGE, *HISTORICAL_TRIAGES)
 AUDIT_SKILLS = {"specs": "audit-specs", "code": "audit-spec-implementation"}
 
 
+def report_fields(fields):
+    """A launch records the settings before any report exists."""
+    return "Model" in fields and "Activity" not in fields
+
+
 def log_type():
     """The Design Log Entry type as its declaration gives it -> ({field: its quoted values, or () for any text},
     {field: whether it holds a count}, {kind: its fields beside Entry and Timestamp, in the kinds table's order}, problems
@@ -688,7 +693,7 @@ BLOCKS_RULE = "specs/methodology/working-files/main.md § A Design Document § W
 # kinds of entry that begin or continue work past a design's frame; and what is said of a design standing in no plans
 # folder
 UNFINISHED_NAME = "unfinished"
-PAST_THE_FRAME = ("plan-change", "design-refactor-refine", "self-review", "another-round", "plan-approval", "step-back", "apply")
+PAST_THE_FRAME = ("drafting-finished", "review-started", "validation", "apply-authorized", "plan-change", "design-refactor-refine", "self-review", "another-round", "plan-approval", "step-back", "apply")
 NO_PLANS_FOLDER = "it stands in no plans folder, so it is read as no design of the workstack and written by no action (%s)" % BLOCKS_RULE
 
 
@@ -721,7 +726,7 @@ def held_back(design, kind):
     """-> why --log-entry appends no entry of kind to the design at this path, by where it stands and what its Depends
     On Designs names, or [] where the entry may be appended: a design in no plans folder, or whose Status is no state,
     is written by no action; one
-    naming a finished or gone design takes no entry until it is freed; and one naming an unfinished design takes no
+    naming a finished or gone design takes only observation triage until freed; one naming an unfinished design takes no
     entry that begins or continues work past its frame. A complete or an abandoned design's names are its history,
     and hold nothing back."""
     names = own_names(design)
@@ -732,11 +737,11 @@ def held_back(design, kind):
     # a design whose own Status is no state takes no entry until the state the user names is written
     if status_unread(status):
         return [status_unread(status)]
-    if status in FINISHED:
+    if status in FINISHED or kind == "observation-triaged":
         return []
     changed = ["%s, %s" % (d, r) for d, r in names if r != UNFINISHED_NAME]
     if changed:
-        return ["its Depends On Designs names %s: its foundation has changed, and no entry is appended to its log until "
+        return ["its Depends On Designs names %s: its foundation has changed, and only observation triage is allowed until "
                 "--free-design frees it (%s)" % ("; ".join(changed), BLOCKS_RULE)]
     blocking = [d for d, r in names if r == UNFINISHED_NAME]
     if blocking and kind in PAST_THE_FRAME:
@@ -1679,6 +1684,8 @@ def entry_problems(kind, fields, values, counts, kinds, logged=False):
         given = [key for key in given if key != "Settled Sub-scopes"]
     # a field the type requires of no entry, Cuts Short among them, is held only where it is given
     optional = optional_entry_fields()
+    if logged and kind == "direct-edit" and ACTIVITY not in keys:
+        given = [key for key in given if key != ACTIVITY]
     if logged and kind in REVIEWS and SETTLED_JUDGMENTS not in keys:
         # Already entered under the form that did not record the round's judgments.
         given = [key for key in given if key != SETTLED_JUDGMENTS]
@@ -1893,7 +1900,7 @@ def check_form(design):
     # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
     entries = log_entries(text)
     given = versions(entries, steer_changes(text))
-    checks = {k for k, fs in log_type()[2].items() if "Model" in fs}
+    checks = {k for k, fs in log_type()[2].items() if report_fields(fs)}
     for i, ((kind, n, f), version) in enumerate(zip(entries, given)):
         stamped = parse_version(f["Design Version"]) if "Design Version" in f else FIRST_VERSION
         if stamped is None:
@@ -3765,7 +3772,7 @@ def design_problems(design):
         found += [(name, "%s (%s)" % (msg, rule)) for rule, msg in
                   union_coverage_problems(repo_root(), design, text, entries, among=read_)
                   + goals_searched_problems(repo_root(), design, text, entries, among=read_)]
-    found += [(name, p) for p in item_citation_problems(text)]
+    found += [(name, p) for p in item_citation_problems(text) + activity_problems(design.resolve(), text)]
     if not approved:
         found += [(name, "its design frame's %s is not yet stated" % p) for p in FRAME if not_stated(frame_parts(text).get(p))]
         if (section(text, "Design Goals") or "").strip() == NOT_YET_STATED:
@@ -3848,9 +3855,443 @@ def item_citation_problems(text):
     return out
 
 
+# @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+HISTORY = "history-started"
+ACTIVITY = "Activity"
+VALIDATIONS = ("validation-passed", "validation-failed", "validation-interrupted")
+AUTHORIZED = {"direct-edit": "change-authorized", "branch-created": "branch-authorized",
+              "commit-failed": "commit-authorized", "committed": "commit-authorized",
+              "design-spawned": "handoff-chosen", "follow-up-logged": "handoff-chosen",
+              "handoff-updated": "handoff-chosen", "feedback-resolved": "feedback-received",
+              "review-stopped": "review-started", "step-back-choice": "step-back"}
+APPLY_ACTIVITY = {"result-reviewed", "feedback-received", "commit-authorized", "change-authorized",
+                  "review-requested", "applied-without-commit"}
+
+
+def activity_fields(subject, value=None):
+    data = {"subject": subject}
+    if value is not None:
+        data["value"] = value
+    return [(ACTIVITY, json.dumps(data, ensure_ascii=False, separators=(",", ":")))]
+
+
+def activity_data(fields):
+    try:
+        data = json.loads(fields.get(ACTIVITY, "null"))
+    except ValueError:
+        return {}
+    if not isinstance(data, dict) or set(data) - {"subject", "value"}:
+        return {}
+    subject, value = data.get("subject"), data.get("value", "")
+    if not isinstance(subject, str) or not subject.strip():
+        return {}
+    if "value" in data:
+        parts = value if isinstance(value, list) else [value]
+        if not parts or not all(isinstance(v, str) and v.strip() for v in parts):
+            return {}
+    return data
+
+
+def activity_progress(entries, changes):
+    """Use None for a milestone the earlier form cannot establish."""
+    agreed, drafted = (None, None) if entries else (False, False)
+    for entry in entries:
+        kind, _, fields = entry
+        if starts_major(entry) or material(entry, changes) or kind == "frame-invalidated":
+            agreed = drafted = False
+        elif kind == HISTORY:
+            initial = activity_data(fields).get("value", [])
+            if isinstance(initial, list) and len(initial) >= 3:
+                agreed, drafted = ({"yes": True, "no": False}.get(v) for v in initial[:2])
+        elif kind == "frame-agreed":
+            if agreed is not True:
+                drafted = False
+            agreed = True
+        elif kind == "drafting-finished" and agreed is True:
+            drafted = True
+    return agreed, drafted
+
+
+def destination_records(design, destination):
+    """Read only the named record, using the source design's naming convention."""
+    parent = design.parent
+    found = {}
+    for folder in parent.parent.iterdir():
+        if folder.name not in ("design-specs", "implement-specs"):
+            continue
+        for path in folder.glob("*.md"):
+            if path != design and rename(path.stem, folder.name, parent.name) == destination:
+                found["design-spawned"] = read(path)
+    follow = parent.parent.parent / "follow-ups.md"
+    if follow.is_file():
+        for item in re.split(r"^### ", read(follow), flags=re.M)[1:]:
+            title, _, body = item.partition("\n")
+            if title.strip() == destination:
+                found["follow-up-logged"] = body
+    return found
+
+
+def linked_activities(design):
+    """Stable identities for existing linked records, including archived children."""
+    links = set()
+    parent = design.parent
+    for folder in parent.parent.iterdir():
+        if not folder.is_dir():
+            continue
+        for catalog in (folder, folder / "archive"):
+            for path in catalog.glob("*.md"):
+                if path == design:
+                    continue
+                header = read(path).split("\n## ", 1)[0]
+                source = re.search(r"^\*\*Spawned By:\*\*\s*([^\s\\]+)", header, re.M)
+                if source and rename(source[1], folder.name, parent.name) == design.stem:
+                    links.add("design-spawned:" + rename(path.stem, folder.name, parent.name))
+    follow = parent.parent.parent / "follow-ups.md"
+    if follow.is_file():
+        for item in re.split(r"^### ", read(follow), flags=re.M)[1:]:
+            title, _, body = item.partition("\n")
+            if re.search(r"(?<![\w-])" + re.escape(design.stem) + r"(?![\w-])", body):
+                links.add("follow-up-logged:" + title.strip())
+    for kind in REVIEWS:
+        for path in (design_folder(design) / "reports" / kind).glob("*.md"):
+            if path.stem.isdigit():
+                links.add("review-started:" + kind + "-" + path.stem)
+    return links
+
+
+def history_fields(design, text):
+    entries, changes = log_entries(text), steer_changes(text)
+    agreed, drafted = ("unknown", "unknown") if entries else ("no", "no")
+    proof = "earlier history" if entries else "new design"
+    for entry in entries:
+        kind, n, fields = entry
+        if starts_major(entry) or material(entry, changes):
+            agreed, drafted = "no", "no"
+        elif kind == "autopilot-enabled":
+            agreed = "yes"
+        elif kind in ("plan-approval", "apply", "adversarial-review"):
+            agreed, drafted = "yes", "yes"
+        elif kind == "entered" and fields.get("Reason", "").startswith("sent back"):
+            agreed, drafted = "unknown", "unknown"
+        else:
+            continue
+        proof = f"{kind}-{n}"
+    previous = entries[-1][2]["Entry"] if entries else "none"
+    baseline = last_commit(repo_root()) or "none"
+    return activity_fields(previous, [agreed, drafted, proof, "revision:" + baseline, *sorted(linked_activities(design))])
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+def activity_problems(design, text, *, external=True):
+    entries, changes = log_entries(text), steer_changes(text)
+    start = next((i for i, e in enumerate(entries) if e[0] == HISTORY), None)
+    if start is None:
+        if any(e[0] in VALIDATIONS or e[0] in ("frame-agreed", "drafting-finished") for e in entries):
+            return ["missing history boundary"]
+        return []
+    first = activity_data(entries[start][2])
+    values = first.get("value")
+    previous = entries[start - 1][2]["Entry"] if start else "none"
+    if (first.get("subject") != previous or not isinstance(values, list) or len(values) < 3
+            or any(x not in ("yes", "no", "unknown") for x in values[:2])):
+        return ["invalid history boundary or initial milestones"]
+    expected = set(values[3:])
+    seen, used, problems, attempts = {}, set(), [], {}
+    current = next((e[2]["Entry"] for e in reversed(entries[:start]) if e[0] == "apply"), None)
+    agreements = activity_progress(entries[:start + 1], changes)
+    permission, abandoned, finished = None, False, False
+    accepted, pending, launches, placements = False, set(), {}, {}
+    step_back = answer = None
+    kinds = log_type()[2]
+    for index, entry in enumerate(entries[start + 1:], start + 1):
+        kind, _, fields = entry
+        key, data = fields["Entry"], activity_data(fields)
+        subject, value = data.get("subject"), data.get("value")
+        if kind == HISTORY:
+            problems.append("history already started")
+        if ACTIVITY in kinds.get(kind, ()) and not data:
+            problems.append(f"{key}: invalid or missing Activity")
+            continue
+        if kind in {"drafting-finished", "autopilot-enabled", "plan-approval", "plan-change"} and agreements[0] is not True:
+            problems.append(f"{key}: current frame agreement missing or unknown")
+        if kind in {"feedback-received", "feedback-resolved", "result-reviewed", "step-back-choice",
+                    "commit-authorized", "handoff-chosen", "handoff-updated", "branch-authorized",
+                    "observation-triaged", "finding-decided", "review-settings", "change-authorized"} and not value:
+            problems.append(f"{key}: missing activity detail")
+        if kind in ("plan-approval", "review-started", "apply-authorized") and agreements[1] is not True:
+            problems.append(f"{key}: current drafting completion missing or unknown")
+        if kind == "branch-authorized" and (not isinstance(value, str) or not re.fullmatch(r"(?:[a-f0-9]{40}|[a-f0-9]{64})", value)):
+            problems.append(f"{key}: expected a full base commit ID")
+        if kind == "handoff-chosen" and not isinstance(value, str):
+            problems.append(f"{key}: expected one destination")
+        if kind == "result-reviewed" and value not in ("approved", "another round", "feedback"):
+            problems.append(f"{key}: invalid applied result answer")
+        if kind == "step-back":
+            step_back, answer = key, None
+        elif kind == "step-back-choice":
+            if value not in ("design reassessment", "approved", "steer"):
+                problems.append(f"{key}: invalid step-back answer")
+            if subject != step_back:
+                problems.append(f"{key}: choice for a different step back")
+            else:
+                answer = value
+        elif kind == DESIGN_REASSESSMENT and fields.get(CAUSE, "").startswith(STEP_BACK + ":"):
+            if answer != "design reassessment":
+                problems.append(f"{key}: missing reassessment choice for {step_back}")
+            step_back = answer = None
+        if kind == "feedback-received":
+            pending.add(key)
+        elif kind == "feedback-resolved":
+            pending.discard(subject)
+        if kind in ("entered", "abandoned", "apply", "result-reviewed", "commit-authorized",
+                    "applied-without-commit", "committed") and pending:
+            if kind != "result-reviewed" or value == "approved":
+                problems.append(f"{key}: unresolved feedback {', '.join(sorted(pending))}")
+        if kind == "result-reviewed":
+            accepted = value == "approved"
+        elif kind in ("entered", "apply", "feedback-received", "review-requested", "direct-edit", "user-edit"):
+            accepted = False
+        if kind in ("commit-authorized", "committed", "applied-without-commit") and not accepted:
+            problems.append(f"{key}: missing applied result approval for {current}")
+        if kind in ("drafting-finished", "frame-agreed") and not agreed_before(entries, index):
+            problems.append(f"{key}: goals not agreed")
+        if kind in ("frame-agreed", "drafting-finished", "frame-invalidated") or starts_major(entry) or material(entry, changes):
+            agreements = activity_progress(entries[:index + 1], changes)
+        if starts_major(entry) or material(entry, changes) or kind == "frame-invalidated":
+            permission = None
+        if kind == "apply-authorized":
+            permission = key
+        elif kind == "apply":
+            if not permission:
+                problems.append(f"{key}: missing apply authorization")
+            current, permission, finished = key, None, False
+        elif kind == "entered":
+            current, permission = None, None
+        if kind in APPLY_ACTIVITY and subject != current:
+            problems.append(f"{key}: expected current apply {current}")
+        if kind in AUTHORIZED:
+            origin = seen.get(subject)
+            if not origin or origin[0] != AUTHORIZED[kind] or subject in used:
+                problems.append(f"{key}: missing or reused {AUTHORIZED[kind]} for {subject}")
+            else:
+                origin_data = activity_data(origin[2])
+                if kind == "branch-created" and value != [origin_data["subject"], origin_data.get("value")]:
+                    problems.append(f"{key}: branch or starting revision differs from {subject}")
+                if origin[0] == "handoff-chosen":
+                    if origin_data.get("value") != value or not isinstance(value, str):
+                        problems.append(f"{key}: destination differs from {subject}")
+                    placements[subject] = [key, origin_data.get("subject"), value]
+                if origin[0] in APPLY_ACTIVITY and origin_data.get("subject") != current:
+                    problems.append(f"{key}: authorization belongs to another apply")
+                if kind == "direct-edit":
+                    approved = origin_data.get("value", [])
+                    allowed = approved if isinstance(approved, list) else approved.split(";")
+                    if {p.strip() for p in allowed} != {p.strip() for p in fields.get("Places", "").split(";")}:
+                        problems.append(f"{key}: edit outside the authorized places")
+                if kind == "committed":
+                    offered = origin_data.get("value")
+                    if not isinstance(offered, str) or not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{40,64}", value):
+                        problems.append(f"{key}: missing offered or committed revision")
+                    elif external:
+                        result = subprocess.run(["git", "show", "-s", "--format=%T", value], cwd=repo_root(),
+                                                capture_output=True, text=True, **NO_WINDOW)
+                        if result.returncode or result.stdout.strip() != offered or "revision:" + value in expected:
+                            problems.append(f"{key}: commit does not match the authorized tree")
+                if kind != "commit-failed":
+                    used.add(subject)
+        if kind in VALIDATIONS:
+            if subject not in ("review", "approval") or not isinstance(value, str) or value in attempts:
+                problems.append(f"{key}: invalid or repeated validation attempt")
+            else:
+                attempts[value] = (subject, kind)
+        if kind in ("design-spawned", "follow-up-logged"):
+            if not isinstance(value, str):
+                problems.append(f"{key}: missing destination")
+            else:
+                expected.add(kind + ":" + value)
+        if kind == "review-started":
+            if subject in launches or subject in seen or not re.fullmatch(r"(adversarial|post-apply)-review-[1-9]\d*", subject):
+                problems.append(f"{key}: invalid or already active review assignment")
+            launches[subject] = key
+        if kind == "review-stopped":
+            assignment = next((a for a, launch in launches.items() if launch == subject), None)
+            if assignment is None:
+                problems.append(f"{key}: no live launch for {subject}")
+            else:
+                del launches[assignment]
+        if kind in REVIEWS:
+            if not launches.pop(key, None) and "review-started:" + key not in expected:
+                problems.append(f"{key}: missing review launch")
+            expected.add("review-started:" + key)
+        if kind == "abandoned":
+            abandoned = True
+            if not any(e[0] == "abandonment-chosen" for e in seen.values()):
+                problems.append(f"{key}: missing abandonment decision")
+        if kind in ("committed", "applied-without-commit"):
+            finished = kind
+        seen[key] = entry
+    if external:
+        expected.update("review-started:" + key for key in launches)
+        for receipt in (design_folder(design) / "scratch" / "placements").glob("*.json"):
+            if placements.get(receipt.stem) != json.loads(read(receipt)):
+                problems.append("missing or changed handoff for " + receipt.stem)
+        for path in validation_folder(design).glob("*.recorded"):
+            if path.stem not in attempts:
+                problems.append("missing validation result for " + path.stem)
+            else:
+                saved = json.loads(read(path))
+                if attempts[path.stem] != (saved.get("purpose"), "validation-" + saved.get("outcome", "interrupted")):
+                    problems.append("conflicting validation result for " + path.stem)
+        actual = linked_activities(design)
+        for decision, (event, _, record) in seen.items():
+            if event != "handoff-chosen" or decision in placements:
+                continue
+            baseline = design_folder(design) / "scratch" / "destinations" / (decision + ".json")
+            data = activity_data(record)
+            if baseline.is_file() and isinstance(data.get("value"), str):
+                before = json.loads(read(baseline))
+                after = destination_records(design, data["value"])
+                work = data["subject"]
+                if any(k in before and body.count(work) > before[k].count(work) for k, body in after.items()):
+                    problems.append("missing handoff update for " + decision)
+        for decision, (entry, work, destination) in placements.items():
+            if not isinstance(destination, str):
+                continue
+            occurrence = entry.rsplit("-", 1)[0] + ":" + destination
+            if entry.startswith("handoff-updated-"):
+                receipt = design_folder(design) / "scratch" / "placements" / (decision + ".json")
+                if not receipt.is_file() and not any(work in body for body in destination_records(design, destination).values()):
+                    problems.append(f"{entry}: missing destination work")
+            elif occurrence not in actual:
+                problems.append(f"{entry}: missing linked destination {destination}")
+        for occurrence in sorted(actual - expected):
+            problems.append("missing activity for " + occurrence)
+        status = dict(read_design(design)[1]).get("Status")
+        if status == "abandoned" and not abandoned:
+            problems.append("missing abandonment")
+        if status == "complete":
+            owed = "committed" if last_commit(repo_root()) else "applied-without-commit"
+            if finished != owed:
+                problems.append("missing " + owed)
+    return problems
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+def validation_folder(design):
+    return design_folder(design) / "scratch" / "validation"
+
+
+def save_attempt(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
+        try:
+            f.write(json.dumps(data).encode())
+            f.flush()
+            os.fsync(f.fileno())
+            f.close()
+            os.replace(f.name, path)
+        finally:
+            f.close()
+            Path(f.name).unlink(missing_ok=True)
+
+
+def reconcile_attempt(design, path):
+    """Under the validation turn, finish one reservation exactly once."""
+    item = json.loads(read(path))
+    outcome = item.get("outcome", "interrupted")
+    raw = design.read_bytes().decode("utf-8")
+    text = raw.replace("\r\n", "\n")
+    if not any(k == HISTORY for k, _, _ in log_entries(text)) or check_log(section(text, LOG) or ""):
+        raise ValueError("repair the log before recovering validation " + path.stem)
+    kind = "validation-" + outcome
+    matches = [(k, activity_data(f).get("subject")) for k, _, f in log_entries(text)
+               if k in VALIDATIONS and activity_data(f).get("value") == path.stem]
+    if matches and matches != [(kind, item["purpose"])]:
+        raise ValueError("conflicting outcome for " + path.stem)
+    if not matches:
+        text, _ = with_entry(text, kind, activity_fields(item["purpose"], path.stem))
+    if item.get("stamp") and content_hash(text) == item["stamp"].split()[-1]:
+        text = re.sub(r"^\*\*Validated:\*\*.*$", lambda m: "**Validated:** " + item["stamp"]
+                      + (" \\" if m.group(0).rstrip().endswith("\\") else ""), text, count=1, flags=re.M)
+    if raw.replace("\r\n", "\n") != text:
+        write_design(design, raw, text)
+    path.replace(path.with_suffix(".recorded"))
+
+
+def validation_turn(design):
+    import search
+    lock = search.FileLock(validation_folder(design) / "turn")
+    lock.take()
+    return lock
+
+
+def recover_attempts(design):
+    for path in sorted(validation_folder(design).glob("*.pending")):
+        reconcile_attempt(design, path)
+
+
+def check_activities(value):
+    design = design_file(value)
+    if design is None:
+        return 2
+    design = design.resolve()
+    if not is_plans_folder(design.parent):
+        return report("check-activities", [(design.stem, NO_PLANS_FOLDER)])
+    try:
+        if any(validation_folder(design).glob("*.pending")):
+            turn = validation_turn(design)
+            try:
+                recover_attempts(design)
+            finally:
+                turn.free()
+        _, _, _, text = read_design(design)
+        errors = check_log(section(text, LOG) or "") + activity_problems(design, text)
+        status = {True: "yes", False: "no", None: "unknown"}
+        agreed, drafted = activity_progress(log_entries(text), steer_changes(text))
+        print(f"frame agreed: {status[agreed]}; drafting finished: {status[drafted]}")
+    except (OSError, ValueError) as error:
+        errors = [str(error)]
+    return report("check-activities", [(design.stem, p) for p in errors])
+
+
+def run_validation(design, purpose):
+    refused = held_back(design, "validation")
+    if refused:
+        return report("validation", [(design.stem, p) for p in refused])
+    folder = validation_folder(design)
+    turn = validation_turn(design)
+    try:
+        recover_attempts(design)
+        receipt = folder / (os.urandom(16).hex() + ".pending")
+        result = {"purpose": purpose}
+        save_attempt(receipt, result)
+        name, fields, _, text = read_design(design)
+        problems = design_problems(design)
+        if purpose == "approval":
+            problems = [(k, v) for k, v in problems if not re.search(r"validation review (has )?stamped", v)]
+            if "Validated" not in dict(fields):
+                problems.append((name, "no Validated field to stamp"))
+            if not problems:
+                result["stamp"] = approval_stamp(text, fields)
+        result["outcome"] = "failed" if problems else "passed"
+        save_attempt(receipt, result)
+        reconcile_attempt(design, receipt)
+        heading = ("stamp-validation, not stamped" if problems else "stamp-validation") if purpose == "approval" else "check-design"
+        return report(heading, problems)
+    except (ValueError, OSError) as error:
+        return report("validation", [(design.stem, str(error))])
+    finally:
+        turn.free()
+
+
 def check_design(value):
     design = design_file(value)
-    return 2 if design is None else report("check-design " + design.stem, design_problems(design))
+    if design is None:
+        return 2
+    if any(k == HISTORY for k, _, _ in log_entries(read(design))):
+        return run_validation(design.resolve(), "review")
+    return report("check-design " + design.stem, design_problems(design))
 
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts
@@ -4081,7 +4522,11 @@ def free_design(value):
     print("freed of %s; its Depends On Designs now %s" % ("; ".join("%s, %s" % c for c in changed), "; ".join(kept) or "none"))
     entries = log_entries(text)
     if not agreed_before(entries, len(entries)):
-        print("its goals are not agreed in its current major version, so no entry is appended: its work goes on from its Problem\n")
+        if any(k == HISTORY for k, _, _ in entries):
+            text, block = with_entry(text, "dependencies-cleared", activity_fields(design.stem, [d for d, _ in changed]))
+            print(block)
+        else:
+            print("its goals are not agreed in its current major version, so no entry is appended: its work goes on from its Problem\n")
         write_design(design, raw, text)
         return 0
     cause = "%s: %s" % (CHANGED_FOUNDATION, "; ".join("%s %s" % c for c in changed))
@@ -4109,7 +4554,8 @@ def archive_design(value):
     `.ai/tmp/<skill-name>/<design>/`, whole, then moving its design document to the `archive/` beneath its plans
     folder, which keeps its record; a deletion cut short leaves the document where it stood, for the action run again
     to finish. It refuses a design whose Status is neither complete nor abandoned, one standing in no plans folder, and
-    one whose name an archived design already holds, and then moves and deletes nothing. It writes no other design;
+    one with activity gaps or pending validation, then one whose name an archived design already holds. On refusal
+    it moves and deletes nothing. It writes no other design;
     -> 0, 1 where it refuses or the folder cannot be deleted, 2 where the design is not found."""
     design = design_file(value)
     if design is None:
@@ -4121,6 +4567,9 @@ def archive_design(value):
     if status not in FINISHED:
         return report("archive-design, not archived", [(design.stem, "its Status is %s, and only a finished design, "
                       "complete or abandoned, is archived (%s)" % (status or "none", BLOCKS_RULE))])
+    gaps = activity_problems(design.resolve(), read(design))
+    if gaps or any(validation_folder(design.resolve()).glob("*.pending")):
+        return report("archive-design, not archived", [(design.stem, p) for p in gaps or ["pending validation"]])
     archived = design.parent / "archive" / design.name
     if archived.exists():
         return report("archive-design, not archived", [(design.stem, "an archived design already holds its name, at %s, "
@@ -4158,6 +4607,11 @@ def show_validation(value):
     return 0
 
 
+def approval_stamp(text, fields):
+    """Keep the original approval time when a successful recheck covers the same content."""
+    return dict(fields)["Validated"] if validation(text, fields)[0] == "validated" else stamp(text)
+
+
 def stamp_validation(value):
     design = design_file(value)
     if design is None:
@@ -4169,6 +4623,8 @@ def stamp_validation(value):
     name, fields, _, text = read_design(design)
     if status_unread(dict(fields).get("Status", "")):
         return report("stamp-validation, not stamped", [(design.stem, status_unread(dict(fields).get("Status", "")))])
+    if any(k == HISTORY for k, _, _ in log_entries(text)):
+        return run_validation(design.resolve(), "approval")
     if validation(text, fields)[0] == "validated" and "Research Carried Forward" not in frame_parts(text):
         print("== stamp-validation\nalready validated, the stamp current: %s\n" % dict(fields)["Validated"])
         return 0
@@ -4179,7 +4635,7 @@ def stamp_validation(value):
         report("stamp-validation, not stamped", problems)
         return 1
     raw = design.read_bytes().decode("utf-8")
-    new, n = re.subn(r"^\*\*Validated:\*\*.*$", lambda m: "**Validated:** " + stamp(text) + (" \\" if m.group(0).rstrip().endswith("\\") else ""), text, count=1, flags=re.M)
+    new, n = re.subn(r"^\*\*Validated:\*\*.*$", lambda m: "**Validated:** " + approval_stamp(text, fields) + (" \\" if m.group(0).rstrip().endswith("\\") else ""), text, count=1, flags=re.M)
     if not n:
         print("== stamp-validation\nno Validated field to stamp\n")
         return 1
@@ -4257,7 +4713,7 @@ def flaw_set(design, entries):
     """-> {(kind, n, Finding)} for each finding a Settlement of the design's checks keeps as a design flaw or an
     implementation flaw, read from the reports of every major version, a report cut short among them."""
     kinds = log_type()[2]
-    return {(k, n, f) for k, n, _ in entries if "Model" in kinds.get(k, ())
+    return {(k, n, f) for k, n, _ in entries if report_fields(kinds.get(k, ()))
             for f, verdict in last_words(load_report(design, k, n)).items() if verdict in FLAWS}
 
 
@@ -4323,7 +4779,7 @@ def diagnosis_problems(root, design, text, count, entry_fields):
 
 def write_design(design, raw, new):
     """Write a design's new text, keeping the line endings its file had."""
-    design.write_bytes((new.replace("\n", "\r\n") if "\r\n" in raw else new).encode("utf-8"))
+    atomic_result(design, (new.replace("\n", "\r\n") if "\r\n" in raw else new).encode("utf-8"))
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry
@@ -4473,6 +4929,32 @@ def log_entry(value):
     # an autopilot entry only where the log allows it, by whether the autopilot stands enabled as it is appended
     # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
     so_far = log_entries(text)
+    active = any(k == HISTORY for k, _, _ in so_far)
+    if kind == "observation-triaged" and not active:
+        # This call can precede freeing. Publish the boundary and the triage in the same write.
+        text, _ = with_entry(text, HISTORY, history_fields(design.resolve(), text))
+        so_far = log_entries(text)
+        active = True
+    if kind == HISTORY:
+        if fields or active:
+            return report("log-entry, not logged", [(design.stem, "history boundary is generated once")])
+        fields = history_fields(design.resolve(), text)
+    elif kind in VALIDATIONS or kind == "dependencies-cleared":
+        return report("log-entry, not logged", [(design.stem, "only the originating action records " + kind)])
+    elif not active and (ACTIVITY in kinds[kind] or kind in ("frame-agreed", "drafting-finished")):
+        if kind == "direct-edit" and ACTIVITY not in held:
+            kinds[kind] = ("Places",)
+        else:
+            return report("log-entry, not logged", [(design.stem, "start activity history first")])
+    if active and any(validation_folder(design.resolve()).glob("*.pending")):
+        return report("log-entry, not logged", [(design.stem, "recover pending validation with --check-activities")])
+    if "Subject" in held:
+        parts = [v for k, v in fields if k == "Value"]
+        fields = [(k, v) for k, v in fields if k not in ("Subject", "Value")]
+        if ACTIVITY not in kinds[kind] or sum(p.split("=", 1)[0].strip() == "Subject" for p in pairs) != 1:
+            return report("log-entry, not logged", [(design.stem, "expected one activity subject")])
+        position = kinds[kind].index(ACTIVITY)
+        fields[position:position] = activity_fields(held["Subject"], parts if len(parts) > 1 else next(iter(parts), None))
     refused = autopilot_problems(so_far, kind)
     if refused:
         return report("log-entry, not logged", [(AUTOPILOT_RULE, p) for p in refused])
@@ -4509,9 +4991,9 @@ def log_entry(value):
                     raise ValueError(mismatch[0] + ". Record audit-failed for a confirmed unusable return.")
     except (ValueError, OSError, RuntimeError) as error:
         return report("log-entry, not logged", [(LOG_RULE, str(error))])
-    # a check's entry, one holding a Model, names its report, which stands in the design's folder before the entry does
+    # a check's entry, distinct from a launch recording its settings, names its report, which stands in the design's folder before the entry does
     read_version = None
-    if "Model" in kinds[kind]:
+    if report_fields(kinds[kind]):
         root = repo_root()
         report_path = report_file(design, kind, count)
         if not report_path.is_file():
@@ -4594,6 +5076,35 @@ def log_entry(value):
     # version its report read
     # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Design's Version
     new, block = with_entry(text, kind, fields, read_version)
+    if active or kind == HISTORY:
+        errors = activity_problems(design.resolve(), new)
+        if errors:
+            return report("log-entry, not logged", [(design.stem, p) for p in errors])
+    if active and kind == "branch-created":
+        branch, base = activity_data(dict(fields))["value"]
+        head = subprocess.run(["git", "show-ref", "--verify", "--hash", "refs/heads/" + branch],
+                              cwd=repo_root(), capture_output=True, text=True, **NO_WINDOW)
+        if head.returncode or head.stdout.strip() != base:
+            return report("log-entry, not logged", [(design.stem, "branch does not point to authorized base")])
+    if active and kind == "handoff-chosen":
+        baseline = design_folder(design.resolve()) / "scratch" / "destinations" / f"{kind}-{count}.json"
+        save_attempt(baseline, destination_records(design.resolve(), activity_data(dict(fields))["value"]))
+    if active and kind in ("design-spawned", "follow-up-logged", "handoff-updated"):
+        execution = activity_data(dict(fields))
+        decision = execution["subject"]
+        work = next(activity_data(f)["subject"] for _, _, f in so_far if f["Entry"] == decision)
+        baseline = design_folder(design.resolve()) / "scratch" / "destinations" / (decision + ".json")
+        before = json.loads(read(baseline)) if baseline.is_file() else {}
+        after = destination_records(design.resolve(), execution["value"])
+        if kind == "handoff-updated":
+            witnessed = any(k in before and body.count(work) > before[k].count(work) for k, body in after.items())
+        else:
+            witnessed = (kind not in before and kind in after
+                         and kind + ":" + execution["value"] in linked_activities(design.resolve()))
+        if not witnessed:
+            return report("log-entry, not logged", [(design.stem, "no matching destination write for " + decision)])
+        receipt = design_folder(design.resolve()) / "scratch" / "placements" / (decision + ".json")
+        save_attempt(receipt, [f"{kind}-{count}", work, execution["value"]])
     write_design(design, raw, new)
     print("== log-entry\n" + block + "\n")
     return 0
@@ -8468,7 +8979,7 @@ def named_reports(design, entries, root):
     records a key a report cites must name."""
     kinds = log_type()[2]
     return {rel_to(report_file(design, k, n), root): load_report(design, k, n)
-            for k, n, _ in (entries[i] for i in of_current_major(entries)) if "Model" in kinds.get(k, ())}
+            for k, n, _ in (entries[i] for i in of_current_major(entries)) if report_fields(kinds.get(k, ()))}
 
 
 def round_change_followed(design, entries, applied, root):
@@ -8979,7 +9490,7 @@ def counted_reports(root, design, entries):
     goals leaves every line counting."""
     kinds = log_type()[2]
     return {rel_to(report_file(design, entries[i][0], entries[i][1]), root) for i in binding(entries, design)
-            if "Model" in kinds.get(entries[i][0], ())}
+            if report_fields(kinds.get(entries[i][0], ()))}
 
 
 def report_context(root, design, design_text, kind, n, entries, reviewer=False):
@@ -9231,7 +9742,7 @@ def coverage_due(design, kind, entries):
     """Whether the entry of a check of this kind, appended after these, sits where the binding research is read
     together: the builder's first check after research is taken in, other than a handed-off judgment's, a round whose
     settling took research in after the plan's last approval among them."""
-    checks = {k for k, fs in log_type()[2].items() if "Model" in fs}
+    checks = {k for k, fs in log_type()[2].items() if report_fields(fs)}
     if kind == JUDGMENT or kind not in checks:
         return False
     research = research_indexes(design, entries, binding(entries, design))
@@ -10770,7 +11281,7 @@ def check_settled_report(value):
     root = repo_root()
     found = report_of(value) if Path(value).is_file() else None
     kinds = log_type()[2]
-    if found is None or "Model" not in kinds.get(found[1], ()):
+    if found is None or not report_fields(kinds.get(found[1], ())):
         sys.stderr.write("--check-settled-report takes a check's report at its path in a design's folder, "
                          ".ai/tmp/<skill-name>/<design>/reports/<kind>/{n}.md: %s\n" % value)
         return 2
@@ -10893,7 +11404,7 @@ def stamp_settled_report(value):
     root = repo_root()
     found = report_of(value) if Path(value).is_file() else None
     kinds = log_type()[2]
-    if found is None or "Model" not in kinds.get(found[1], ()):
+    if found is None or not report_fields(kinds.get(found[1], ())):
         sys.stderr.write("--stamp-settled-report takes a check's report at its path in a design's folder, "
                          ".ai/tmp/<skill-name>/<design>/reports/<kind>/{n}.md: %s\n" % value)
         return 2
@@ -11717,6 +12228,8 @@ FLAGS = (
      "confirm a design document holds the form working-files/main.md sets"),
     ("--check-scope", "DESIGN", check_scope_of_steps,
      "confirm every file and directory a design document's steps' What names lies within the bound of the Scope its header declares, and that none is a working file"),
+    ("--check-activities", "DESIGN", check_activities,
+     "recover interrupted validations, show frame agreement and drafting, and report missing activity evidence"),
     ("--check-design", "DESIGN", check_design,
      "run the validation review on one design document, writing no stamp: its form, its records, the references within it, the lineage from research to its steps and each step's Drafts, each Place against its step's What, each Draft of text by the construct checks and the citations it makes, and each Draft of code by its spec annotations, drawing only on the document, the reports of the handed-off judgments of its current major version its log names, as working-files/main.md § A Design Document § The Record's Checks bounds them, the canon's declarations of its form and, for a Draft, the specs as they stand; the builder runs it at validating before each adversarial round"),
     ("--check-workstack", "PLANS_DIR", check_workstack,
