@@ -4,18 +4,18 @@ Use this checklist to pick up the next piece of work. The [portfolio strategy](p
 
 ## Keeping the list current
 
+- Update this checklist in the change that completes an item. Link the relevant code, test or walkthrough so the evidence is available before the PR merges. Recheck the remaining findings, design count and next step.
 - Each checkbox can close independently. Check it with `[x]` and link the merged change or recorded result, or remove the line once that evidence is available elsewhere.
 - Close a design item when the design is complete. Leave its build and verification items open until their own outcomes are demonstrated. If a design splits, replace its item with the remaining pieces.
 - Move any unresolved audit references to the item that will address them before removing a line. Remove empty headings. Keep design approvals and daily progress in the project’s existing records.
 
 ## Remaining implementation audit work
 
-Start with **Forecast Source Preparation**. The [publication command](../backend/materialization-service/Program.cs) still expects a prepared snapshot. Use synthetic inputs to demonstrate how source records become that snapshot. The [local developer experience](#local-developer-experience) can proceed in parallel.
+Start with **Unit Administration and Review**. Build on the [source review API](../backend/control-plane-service/SourceReviewApi.cs) and its [authorization tests](../tests/backend/control-plane-service/SourceReviewContract.cs). The [local developer experience](#local-developer-experience) can proceed in parallel.
 
-Five findings from the December 2026 implementation audit remain across four designs. Check each against the merged code before agreeing on its scope. The F numbers in [Completed application spec designs](#completed-application-spec-designs) belong to a separate audit.
+Four findings from the December 2026 implementation audit remain across three designs. Check each against the merged code before agreeing on its scope. The F numbers in [Completed application spec designs](#completed-application-spec-designs) belong to a separate audit.
 
-- [ ] **Forecast Source Preparation** (finding 6). Reconcile products and geographies, normalize currencies, extract signals, apply review decisions and isolate vector data by namespace. Exercise extraction through the approved provider boundary.
-- [ ] **Unit Administration and Review** (finding 7). Complete management of unit claims, settings, reference data, sources and review queues. Verify who can make each change. Keep installation routing under customer infrastructure control.
+- [ ] **Unit Administration and Review** (finding 7). Complete management of unit claims, settings, reference data and sources. Connect the administration UI to the review queues and verify who can make each change. Keep installation routing under customer infrastructure control.
 - [ ] **Realized Forecast Accuracy** (finding 9). Compare published forecasts with synthetic actuals and expose the evidence and accuracy report. Verify boundary verdicts and coverage gaps. Score a reused forecast once while counting deliveries and receipts separately.
 - [ ] **Operational Audit History** (findings 10 and 20). Check writer attribution separately from the actor on each event. Complete refresh and release history, authorized search, export, retention and telemetry forwarding. Verify which details each role can see.
 
@@ -47,7 +47,8 @@ Start with the baseline and the Aspire design. The [planned profiles](pricehoriz
 ## Access and data boundaries
 
 - [x] Implement installation identity, support sign-in, emergency access and withdrawal. [PR #233](https://github.com/billy-atkins/price-horizon/pull/233).
-- [x] Enforce customer consent for outbound model calls and record routing changes. [PR #234](https://github.com/billy-atkins/price-horizon/pull/234) verifies the three permitted payloads with synthetic providers. The extraction test calls the adapter directly.
+- [x] Enforce customer consent for outbound model calls and record routing changes. [PR #234](https://github.com/billy-atkins/price-horizon/pull/234) verifies the three permitted payloads with synthetic providers. The [source preparation tests](../tests/backend/materialization-service/SourceContract.cs) also exercise extraction before and after consent withdrawal.
+- [x] **Forecast Source Preparation** (implementation finding 6). [PR #236](https://github.com/billy-atkins/price-horizon/pull/236) added [synthetic source preparation](../backend/materialization-service/README.md#prepare-synthetic-sources), including product and geography matching, currency conversion, signal extraction and review decisions. The [hosted tests](../tests/backend/materialization-service/SourceContract.cs) verify publication, replay and vector isolation between business units.
 - [ ] Decide who may compare retained answers. Identify the intended operator and record the access decision before exposing a comparison.
 
 ## Answer delivery and history
