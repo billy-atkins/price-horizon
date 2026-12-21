@@ -70,6 +70,53 @@ article {
   padding-block: 1rem;
   overflow-wrap: anywhere;
 }
+.admin-link {
+  float: right;
+  color: #125344;
+}
+.identity .grant-layout {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: minmax(16rem, 2fr) minmax(0, 3fr);
+}
+.identity fieldset {
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.identity input,
+.identity select {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.65rem;
+  font: inherit;
+  margin-top: 0.4rem;
+}
+.identity article {
+  border-top: 1px solid #a6b7ad;
+  padding: 1rem 0;
+  overflow-wrap: anywhere;
+}
+.identity button {
+  margin: 0.25rem 0.5rem 0.25rem 0;
+}
+.identity button + button {
+  color: #125344;
+  background: white;
+  border: 1px solid currentColor;
+}
+.identity [role="status"] {
+  padding: 0.9rem;
+  border-left: 4px solid #125344;
+  background: #e2efe9;
+}
+@media (max-width: 44rem) {
+  .identity .grant-layout {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
 .answer-heading {
   display: flex;
   justify-content: space-between;

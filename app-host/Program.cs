@@ -21,6 +21,7 @@ var otherVectorPassword = LocalSecret("other-vector-password");
 var intakePassword = LocalSecret("intake-db-password");
 var queryPersonPassword = LocalSecret("query-person-password");
 var queryTestClientSecret = LocalSecret("query-test-client-secret");
+var identityAdminPassword = LocalSecret("identity-admin-password");
 var adminPassword = LocalSecret("control-admin-password");
 var adminClientSecret = LocalSecret("control-client-secret");
 var controlDbPassword = LocalSecret("control-db-password");
@@ -104,6 +105,7 @@ var webPort = builder.Configuration.GetValue("LocalPorts:Web", modelPort + 1);
 var webOrigin = $"http://localhost:{webPort}";
 var queryPort = builder.Configuration.GetValue("LocalPorts:Query", modelPort + 2);
 var queryOrigin = $"http://localhost:{queryPort}";
+var controlPort = builder.Configuration.GetValue("LocalPorts:Control", modelPort + 3);
 var issuer = $"{identityOrigin}/realms/pricehorizon";
 
 var identity = builder.AddContainer("identity", "quay.io/keycloak/keycloak", "26.8.2")
@@ -115,6 +117,7 @@ var identity = builder.AddContainer("identity", "quay.io/keycloak/keycloak", "26
     .WithEnvironment("LOCAL_QUERY_PERSON_PASSWORD", queryPersonPassword)
     .WithEnvironment("LOCAL_QUERY_TEST_CLIENT_SECRET", queryTestClientSecret)
     .WithEnvironment("LOCAL_SUPPORT_PASSWORD", supportPassword)
+    .WithEnvironment("LOCAL_IDENTITY_ADMIN_PASSWORD", identityAdminPassword)
     .WithEnvironment("LOCAL_CONTROL_ADMIN_PASSWORD", adminPassword)
     .WithEnvironment("LOCAL_CONTROL_CLIENT_SECRET", adminClientSecret)
     .WithEnvironment("LOCAL_CONTROL_WORKLOAD_SECRET", controlWorkloadSecret)
@@ -170,6 +173,7 @@ var database = builder.AddContainer("publication-db", "pgvector/pgvector", "0.8.
         CREATE OR REPLACE VIEW query_intake.source_units AS SELECT code FROM control_plane.business_unit;
         GRANT USAGE ON SCHEMA query_intake TO materialization;
         GRANT SELECT ON query_intake.source_units TO materialization;
+        \i /opt/identity.sql
         \i /opt/routing-schema.sql
         \i /docker-entrypoint-initdb.d/06-routing.sql
         \if :upgrade_routing
@@ -182,6 +186,7 @@ var database = builder.AddContainer("publication-db", "pgvector/pgvector", "0.8.
         exec docker-entrypoint.sh postgres
         """.Replace("\r", ""))
     .WithBindMount("postgres/publication-writer.sql", "/docker-entrypoint-initdb.d/00-publication-writer.sql", isReadOnly: true)
+    .WithBindMount("../backend/control-plane-service/identity.sql", "/opt/identity.sql", isReadOnly: true)
     .WithBindMount("../backend/control-plane-service/claim-mapping.sql", "/docker-entrypoint-initdb.d/02-claim-mapping.sql", isReadOnly: true)
     .WithBindMount("../backend/control-plane-service/routing-schema.sql", "/opt/routing-schema.sql", isReadOnly: true)
     .WithBindMount("../backend/control-plane-service/routing.sql", "/docker-entrypoint-initdb.d/06-routing.sql", isReadOnly: true)
@@ -262,6 +267,8 @@ WithVault(builder.AddContainer("control-plane-service", "pricehorizon/control-pl
     .WithEnvironment("CONTROL_AUDIENCE", "pricehorizon-control-plane")
     .WithEnvironment("CONTROL_PERSON_CLIENT", "local-control-person")
     .WithEnvironment("CONTROL_GROUP_CLAIM", "groups")
+    .WithEnvironment("CONTROL_WEB_CLIENT", "pricehorizon-administration")
+    .WithEnvironment("CONTROL_WEB_ORIGIN", webOrigin)
     .WithEnvironment("LOCAL_IDENTITY_ORIGIN", identity.GetEndpoint("http"))
     .WithEnvironment("INTERPRETER_MODEL", interpreterModel)
     .WithEnvironment("ROUTING_AIR_GAPPED", builder.Configuration["Routing:AirGapped"] ?? "false")
@@ -272,12 +279,13 @@ WithVault(builder.AddContainer("control-plane-service", "pricehorizon/control-pl
     .WithEnvironment("DB_USER", "control_plane_reader")
     .WithEnvironment("TEMPORAL_ADDRESS", ReferenceExpression.Create(
         $"{grpc.Property(EndpointProperty.Host)}:{grpc.Property(EndpointProperty.Port)}"))
-    .WithHttpEndpoint(targetPort: 8080, name: "http")
+    .WithHttpEndpoint(port: controlPort, targetPort: 8080, name: "http")
     .WithHttpHealthCheck("/ready")
     .WaitFor(database).WaitFor(temporal);
 
 builder.AddContainer("web", "pricehorizon/web", "latest")
     .WithImagePullPolicy(ImagePullPolicy.Never)
+    .WithEnvironment("CONTROL_ORIGIN", "http://localhost:" + controlPort)
     .WithEnvironment("QUERY_ORIGIN", queryOrigin)
     .WithEnvironment("OIDC_AUTHORITY", issuer)
     .WithHttpEndpoint(port: webPort, targetPort: 8080, name: "http")

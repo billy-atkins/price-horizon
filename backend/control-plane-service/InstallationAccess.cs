@@ -18,6 +18,8 @@ internal sealed class InstallationAccess(NpgsqlDataSource database, IConfigurati
 {
     // @app-spec specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology § Frontier Models
     // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane
+    // @app-spec specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § IdP Claim Mapping
+    // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Credential and grant checks
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Request evaluation
     public async Task<IResult> Routing(HttpContext context, CancellationToken ct)
@@ -28,7 +30,7 @@ internal sealed class InstallationAccess(NpgsqlDataSource database, IConfigurati
                 ? Deny(context) : Challenge(context);
         await using var grant = database.CreateCommand("""
             SELECT EXISTS (SELECT FROM control_plane.unit_claim_mapping
-                WHERE role='control_plane_admin' AND claim_value=ANY($1))
+                WHERE role='control_plane_admin' AND business_unit_id IS NOT NULL AND claim_value=ANY($1))
             """);
         grant.Parameters.AddWithValue(context.User.FindAll(settings["CONTROL_GROUP_CLAIM"]!).Select(x => x.Value).ToArray());
         if (await grant.ExecuteScalarAsync(ct) is not true) return Deny(context);
@@ -138,6 +140,7 @@ internal sealed class InstallationAccess(NpgsqlDataSource database, IConfigurati
         return null;
     }
 
+    // @app-spec specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § IdP Claim Mapping
     // @app-spec specs/application/technical/identity-and-access.md § Platform admin access
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Credential and grant checks
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Request evaluation
@@ -159,10 +162,13 @@ internal sealed class InstallationAccess(NpgsqlDataSource database, IConfigurati
         await gate.ExecuteNonQueryAsync(ct);
         await using var issue = new NpgsqlCommand("""
             WITH issued AS (
-                INSERT INTO control_plane.support_session(digest, generation, issuer, subject, expires_at)
-                SELECT $1, generation, $2, $3, clock_timestamp() + interval '15 minutes'
+                INSERT INTO control_plane.support_session(digest, generation, issuer, subject, expires_at, platform_grants)
+                SELECT $1, generation, $2, $3, clock_timestamp() + interval '15 minutes', grants.ids
                 FROM control_plane.support_permission
-                WHERE enabled AND generation IS NOT NULL AND ($4 OR operator_group=ANY($5))
+                CROSS JOIN (SELECT ARRAY(SELECT resource_id FROM control_plane.unit_claim_mapping
+                    WHERE NOT $4 AND role='platform_admin' AND business_unit_id IS NULL
+                    AND claim_value=ANY($5)) AS ids) grants
+                WHERE enabled AND generation IS NOT NULL AND ($4 OR cardinality(grants.ids)>0)
                 RETURNING issuer, subject, generation
             )
             INSERT INTO control_plane.support_audit(issuer,subject,generation,action_type)
@@ -186,6 +192,8 @@ internal sealed class InstallationAccess(NpgsqlDataSource database, IConfigurati
         return Results.Ok(new { accessToken = token, generation, expiresIn = 900 });
     }
 
+    // @app-spec specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § IdP Claim Mapping
+    // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
     // @app-spec specs/application/technical/identity-and-access.md § Platform admin access
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Credential and grant checks
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Request evaluation
@@ -226,7 +234,7 @@ internal sealed class InstallationAccess(NpgsqlDataSource database, IConfigurati
                 """ : """
                 SELECT jsonb_build_object('applicationVersion',application_version,'models',models || jsonb_build_object('interpreter',$2::text))::text
                 FROM control_plane.installed_versions WHERE EXISTS (
-                    SELECT FROM control_plane.unit_claim_mapping WHERE role='control_plane_admin' AND claim_value=ANY($1))
+                    SELECT FROM control_plane.unit_claim_mapping WHERE role='control_plane_admin' AND business_unit_id IS NOT NULL AND claim_value=ANY($1))
                 """, db, tx);
             if (support) read.Parameters.AddWithValue(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
             else read.Parameters.AddWithValue(context.User.FindAll(settings["CONTROL_GROUP_CLAIM"]!).Select(x => x.Value).ToArray());

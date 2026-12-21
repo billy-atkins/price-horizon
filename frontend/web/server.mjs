@@ -18,11 +18,15 @@ createServer(async (req, res) => {
       JSON.stringify({
         authority: process.env.OIDC_AUTHORITY,
         query: process.env.QUERY_ORIGIN,
+        control: process.env.CONTROL_ORIGIN,
       }),
     );
     return;
   }
-  const file = resolve(root, "." + (path === "/" ? "/index.html" : path));
+  const file = resolve(
+    root,
+    "." + (path === "/" || path === "/administration" ? "/index.html" : path),
+  );
   if (!file.startsWith(root + sep)) {
     res.writeHead(404).end();
     return;

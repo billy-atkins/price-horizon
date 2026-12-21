@@ -67,6 +67,7 @@ public sealed class InstallationContract
     // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes
     // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes § External call authorization
     // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes § Routing revision history
+    // @app-spec specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § IdP Claim Mapping
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
     // @app-spec specs/application/technical/evaluation-and-monitoring.md § Evaluation and monitoring § Support access integration tests
     // @app-spec specs/application/technical/identity-and-access.md § Platform admin access
@@ -241,6 +242,9 @@ public sealed class InstallationContract
             var problem = await failure.Content.ReadFromJsonAsync<JsonElement>(ct);
             Assert.Equal("/credential", problem.GetProperty("errors")[0].GetProperty("source").GetProperty("pointer").GetString());
         }
+        await Change("UPDATE control_plane.unit_claim_mapping SET claim_value='unmapped' WHERE role='platform_admin'");
+        await Login(op, null, null);
+        await Change("UPDATE control_plane.unit_claim_mapping SET claim_value='local-platform-operators' WHERE role='platform_admin'");
         var session = await Login(op, null, 12);
         await Read(session, true);
         await CheckRouting(session, HttpStatusCode.Forbidden);
