@@ -642,7 +642,68 @@ def is_design(f):
 def is_plans_folder(folder):
     """Whether a directory is a plans folder, a skill's plans directory, `.ai/plans/<skill-name>/`, there yet or not."""
     folder = Path(folder).resolve()
-    return folder.parent.name == "plans" and folder.parent.parent.name == ".ai"
+    return folder.name.casefold() != "briefs" and folder.parent.name == "plans" and folder.parent.parent.name == ".ai"
+
+
+# @canon-spec specs/methodology/working-files/main.md § The Working Files
+def locate_brief(name):
+    """Return the sole matching regular file and its identity at lookup, without reading a brief."""
+    name = name.removeprefix("./")
+    if not name or Path(name).name != name or name in (".", "..") or ":" in name or "\\" in name:
+        raise ValueError("expected a brief filename")
+    home = Path(".ai/plans/briefs")
+    matches = []
+    for folder in (home, home / "archive"):
+        path = folder / name
+        if path.resolve() != Path.cwd() / path:
+            raise ValueError("brief path redirected: %s" % path)
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            continue
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError("no regular brief: %s" % path)
+        matches.append((path, info))
+    if len(matches) != 1:
+        raise ValueError("%s brief: %s" % ("ambiguous" if matches else "missing", name))
+    path, info = matches[0]
+    identity = (str(path), info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+    return path, hashlib.sha256(repr(identity).encode()).hexdigest()
+
+
+# @canon-spec specs/methodology/working-files/main.md § The Working Files
+def find_brief(name):
+    try:
+        path, identity = locate_brief(name)
+    except (OSError, ValueError, RuntimeError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    print(path.as_posix())
+    if path.parent.name == "briefs":
+        print("Selection:", identity)
+    return 0
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What
+def archive_brief(value):
+    """Move only the active file selected at lookup, without replacing an existing destination."""
+    name, selection = value
+    try:
+        path, identity = locate_brief(name)
+        if path.parent.name != "briefs" or identity != selection:
+            raise ValueError("brief already archived or changed: %s" % name)
+        target = path.parent / "archive" / name
+        target.parent.mkdir(exist_ok=True)
+        if os.name == "nt":
+            path.rename(target)  # Windows refuses an existing destination.
+        else:
+            os.link(path, target)
+            path.unlink()
+    except (OSError, ValueError, RuntimeError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    print(target.as_posix())
+    return 0
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What
@@ -657,6 +718,8 @@ def read_designs(folder):
         return []
     out = [read_design(f) for f in sorted(folder.glob("*.md")) if is_design(f)] if folder.is_dir() else []
     for other in sorted(p for p in folder.parent.iterdir() if p.is_dir() and p != folder):
+        if not is_plans_folder(other):
+            continue
         for f in sorted(other.glob("*.md")):
             if not is_design(f):
                 continue
@@ -11729,6 +11792,8 @@ FLAGS = (
      "report a design's own Status where it is no state of a design, and each design its own Depends On Designs names that is finished or gone, and which of the two, read from the plans folders as they stand, listing beside them each unfinished design it names, which blocks it, a named design whose Status is no state said so; reports a design standing in no plans folder, and nothing of a complete or an abandoned design, whose names are its history; writes no file; the builder runs it before any other act on a design, so a misspelled name is seen before --free-design writes anything"),
     ("--free-design", "DESIGN", free_design,
      "free a design of each finished or gone design its Depends On Designs names, writing that design alone: remove each such name and, where its goals are agreed in its current major version, append its design-reassessment entry, its Cause a changed foundation naming each design it was freed from, and, where it stood approved or applying, move its Status to in-progress and append its entered entry; writes nothing to a complete or an abandoned design, to one naming no such design, or to one standing in no plans folder, and refuses a design whose own Status is no state until the user names its state; the builder runs it after --check-design-names, before any other act on the design"),
+    ("--find-brief", "NAME", find_brief, "find a brief by ./NAME in the active and archived briefs together"),
+    ("--archive-brief", "NAME SELECTION", archive_brief, "archive a user-selected ./NAME identified by --find-brief"),
     ("--archive-design", "DESIGN", archive_design,
      "archive a finished design, complete or abandoned: move its design document to the archive/ beneath its plans folder and delete its folder under .ai/tmp/ whole, refusing a design not yet finished, one standing in no plans folder and one whose name an archived design already holds"),
     ("--show-dependents", "DESIGN NAME", show_dependents,
@@ -11792,6 +11857,8 @@ def main(argv, plans=PLANS):
             parser.add_argument(flag, metavar=metavar, nargs="?", const=PLANS, action="append", help=help_text)
         elif flag == "--refresh-links":
             parser.add_argument(flag, metavar=metavar, nargs="?", const=".", action="append", help=help_text)
+        elif flag == "--archive-brief":
+            parser.add_argument(flag, metavar=("NAME", "SELECTION"), nargs=2, action="append")
         elif flag == "--show-dependents":
             parser.add_argument(flag, metavar=("DESIGN", "NAME"), nargs=2, action="append", help=help_text)
         elif flag in ("--log-entry", "--show-audit-choice", "--draft-admissions"):
