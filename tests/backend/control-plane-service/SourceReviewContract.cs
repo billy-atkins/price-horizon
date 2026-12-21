@@ -74,7 +74,11 @@ public sealed class SourceReviewContract
                    ('demo-unit','geography','second','{"lookup":"[\"feed\",\"town\"]","targets":["west","east"]}'),
                    ('demo-unit','product','third','{"Price":{"ObservedOn":"2026-09-12"},"targets":["A","B"]}'),
                    ('demo-unit','geography','fourth','{"lookup":"[\"feed\",\"new-code\"]","targets":["west","east"]}'),
-                   ('demo-unit','geography','fifth','{"lookup":"[\"feed\",\"region\"]","targets":["west","east"]}')
+                   ('demo-unit','geography','fifth','{"lookup":"[\"feed\",\"region\"]","targets":["west","east"]}'),
+                   ('demo-unit','extraction','missing','{"currency":"USD","brands":["brand-a"],"competitors":["peer"],
+                     "markets":["west"],"confirmable":false,"fact":{"Type":"tax change","Entity":"peer",
+                     "EntityType":"Competitor","Geography":"west","Direction":"increase","EffectiveDate":"2026-09-01",
+                     "Quote":"brand-a tax increase","Brands":["brand-a"]}}')
             """);
         const string path = "/business-units/demo-unit/source-reviews";
         Assert.Equal(HttpStatusCode.Unauthorized, (await api.GetAsync(path,ct)).StatusCode);
@@ -83,7 +87,7 @@ public sealed class SourceReviewContract
         api.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await Token("local-control-admin"));
         Assert.Equal(HttpStatusCode.Forbidden, (await api.GetAsync("/business-units/other-unit/source-reviews",ct)).StatusCode);
         var items = await api.GetFromJsonAsync<JsonElement[]>(path, ct);
-        Assert.Equal(5, items!.Length);
+        Assert.Equal(6, items!.Length);
         Assert.Equal("2026-09-12", items[2].GetProperty("evidence").GetProperty("price").GetProperty("observedOn").GetString());
         var description = await api.GetFromJsonAsync<JsonElement>("/openapi.json", ct);
         var paths = description.GetProperty("paths");
@@ -121,5 +125,37 @@ public sealed class SourceReviewContract
                 (state='resolved' AND decision->>'target' IN ('A','west') OR state='dismissed')
             """);
         Assert.Equal(3L, await audit.ExecuteScalarAsync(ct));
+
+        // @app-spec specs/application/product/tenant-administration/review-queues.md § Review Queues
+        // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry
+        Assert.Equal(HttpStatusCode.Conflict, await Decide(5,"resolved","note:-1"));
+        Assert.Equal(HttpStatusCode.NoContent, await Decide(5,"resolved","note:0.50"));
+        Assert.Equal(HttpStatusCode.NoContent, await Decide(5,"resolved","note:0.50"));
+        await using var changes = owner.CreateCommand("""
+            SELECT count(*) FROM control_plane.unit_change c JOIN control_plane.business_unit u ON u.id=c.business_unit_id
+            WHERE u.code='demo-unit' AND category='review' AND actor_subject=c.created_by_subject
+              AND actor_issuer=c.created_by_issuer AND previous_value->>'state'='under_review'
+              AND new_value->>'target'='note:0.50' AND new_value->>'state'='resolved'
+            """);
+        Assert.Equal(1L, await changes.ExecuteScalarAsync(ct));
+
+        // @app-spec specs/application/product/tenant-administration/reference-data-management.md § Reference Data Management § Geography registration
+        // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Requests and retries § Operation replay
+        async Task<HttpStatusCode> Register(string code)
+        {
+            const string configuration = "/business-units/demo-unit/configuration";
+            var current = await api.GetFromJsonAsync<JsonElement>(configuration,ct);
+            using var request = new HttpRequestMessage(HttpMethod.Patch,configuration)
+            {
+                Content = JsonContent.Create(new { revision=current.GetProperty("revision"),action="geography",
+                    source="feed",code,market="region" })
+            };
+            request.Headers.Add("Idempotency-Key",Guid.NewGuid().ToString());
+            using var response = await api.SendAsync(request,ct);
+            return response.StatusCode;
+        }
+        Assert.Equal(HttpStatusCode.OK, await Register("district"));
+        Assert.Equal(HttpStatusCode.OK, await Register("district"));
+        Assert.Equal(HttpStatusCode.Conflict, await Register("new-code"));
     }
 }

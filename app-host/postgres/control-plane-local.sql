@@ -20,6 +20,9 @@ INSERT INTO control_plane.support_permission(enabled,generation,operator_group)
 VALUES (false, 12, 'local-platform-operators');
 INSERT INTO control_plane.installed_versions(application_version,models)
 VALUES ('local-query-1', '{"list-price":"v1","promotion-depth":"v1","elasticity":"v2","competitor-price-response":"v1","volume":"v1","margin":"v1","share-response":"v1"}'::jsonb);
+BEGIN;
+\i /opt/identity.sql
+COMMIT;
 GRANT SELECT ON control_plane.support_permission, control_plane.installed_versions TO control_plane_reader;
 GRANT SELECT, INSERT ON control_plane.support_session TO control_plane_reader;
 GRANT INSERT, SELECT (id, generation) ON control_plane.support_audit TO control_plane_reader;

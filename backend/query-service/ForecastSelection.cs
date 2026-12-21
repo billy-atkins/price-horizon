@@ -11,8 +11,10 @@ using Temporalio.Workflows;
 namespace PriceHorizon.Query;
 
 // @app-spec specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings
+// @app-spec specs/application/product/tenant-administration/reference-data-management.md § Reference Data Management
 public sealed record QuestionSettings(string Version, decimal DeadZone, decimal WarningThreshold)
 {
+    public Dictionary<string, string>? CompetitorNames { get; init; }
     public Dictionary<string, string>? PositionLabels { get; init; }
     public Dictionary<string, decimal>? Materiality { get; init; }
 }
@@ -23,6 +25,31 @@ internal sealed class QuestionConfiguration(IConfiguration configuration, string
     private readonly string version = configuration["QUERY_APPLICATION_VERSION"]
         ?? throw new InvalidOperationException("Missing Query version.");
     private readonly QuestionSettings? settings = configuration.GetSection("ForecastSettings").GetSection(unit).Get<QuestionSettings>();
+
+    // @app-spec specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings
+    // @app-spec specs/application/product/tenant-administration/reference-data-management.md § Reference Data Management
+    public QuestionSettings Resolve(JsonObject overrides, JsonElement manifest)
+    {
+        var grid = manifest.GetProperty("grid");
+        overrides["DeadZone"] ??= settings?.DeadZone ?? grid.GetProperty("DeadZone").GetDecimal();
+        overrides["WarningThreshold"] ??= settings?.WarningThreshold ?? grid.GetProperty("WarningThreshold").GetDecimal();
+        var resolved = overrides.Deserialize<QuestionSettings>(
+            new JsonSerializerOptions { RespectRequiredConstructorParameters = true, RespectNullableAnnotations = true })!;
+        return resolved with
+        {
+            Materiality = Merge(settings?.Materiality, resolved.Materiality),
+            PositionLabels = Merge(settings?.PositionLabels, resolved.PositionLabels),
+            CompetitorNames = Merge(settings?.CompetitorNames, resolved.CompetitorNames)
+        };
+
+        static Dictionary<string,T>? Merge<T>(Dictionary<string,T>? defaults, Dictionary<string,T>? edits)
+        {
+            if (defaults == null) return edits;
+            var values = new Dictionary<string,T>(defaults);
+            foreach (var entry in edits ?? []) values[entry.Key] = entry.Value;
+            return values;
+        }
+    }
 
     public PublicationSnapshot Complete(Guid id, JsonElement manifest, string[] conflicts, DateOnly date, BrandInputs[] prices,
         QuestionSettings? unitSettings = null)
@@ -575,8 +602,8 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
         var id = row.GetGuid(0);
         using var manifest = JsonDocument.Parse(row.GetString(1));
         var conflicts = row.GetFieldValue<string[]>(2);
-        var unitSettings = row.IsDBNull(11) ? null : JsonSerializer.Deserialize<QuestionSettings>(row.GetString(11),
-            new JsonSerializerOptions { RespectRequiredConstructorParameters = true, RespectNullableAnnotations = true });
+        var unitSettings = row.IsDBNull(11) ? null : capture.Resolve(
+            JsonNode.Parse(row.GetString(11))!.AsObject(), manifest.RootElement);
         var prices = new List<BrandInputs>();
         do
         {

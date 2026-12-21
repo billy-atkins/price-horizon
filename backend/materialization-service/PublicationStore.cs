@@ -20,7 +20,8 @@ public sealed class PublicationStore(NpgsqlDataSource source)
         var corpus = check.ExecuteScalar() is true;
         var result = DeployChanges.To.PostgresqlDatabase(connectionString)
             .WithScriptsEmbeddedInAssembly(typeof(PublicationStore).Assembly,
-                name => corpus || !name.EndsWith("006_source_vectors.sql", StringComparison.Ordinal))
+                name => name.EndsWith(".sql", StringComparison.Ordinal) &&
+                    (corpus || !name.EndsWith("006_source_vectors.sql", StringComparison.Ordinal)))
             .WithTransaction().Build().PerformUpgrade();
         if (!result.Successful) throw result.Error;
     }
@@ -43,12 +44,40 @@ public sealed class PublicationStore(NpgsqlDataSource source)
         return await cmd.ExecuteScalarAsync(ct) is not null;
     }
 
+    // @app-spec specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings
+    // @app-spec specs/application/product/tenant-administration/reference-data-management.md § Reference Data Management
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
+    public async Task<PublicationInput> Configure(PublicationInput input, CancellationToken ct)
+    {
+        var first = input.Validate();
+        var config = await UnitConfiguration.Read(source, first.Unit, ct);
+        if (config == null) return input;
+        var retired = config["retired"]?.AsObject();
+        var settings = config["settings"];
+        bool Active(string competitor) => retired?[competitor] == null;
+        ForecastGrid Apply(ForecastGrid grid) => grid with
+        {
+            MembershipRevision = config["membershipVersion"]?.GetValue<string>() ?? grid.MembershipRevision,
+            ConfigurationVersion = settings?["Version"]?.GetValue<string>() ?? grid.ConfigurationVersion,
+            DeadZone = settings?["DeadZone"]?.GetValue<decimal>() ?? grid.DeadZone
+        };
+        return input with
+        {
+            Grids = input.Grids.Where(g => Active(g.Competitor)).Select(Apply).ToArray(),
+            UnitSnapshot = Apply(first),
+            LocalPrices = input.LocalPrices?.Where(p => Active(p.Competitor)).ToArray(),
+            LocalMeasures = input.LocalMeasures?.Where(p => Active(p.Competitor)).ToArray(),
+            RetiredBrands = (input.RetiredBrands ?? []).Concat(input.Grids.Where(g => !Active(g.Competitor))
+                .Select(g => new MembershipKey(g.Competitor, g.Brand))).Distinct().ToArray()
+        };
+    }
+
     public Task Begin(Guid id, ForecastGrid grid, DateOnly scoringDate, string authority, string subject, CancellationToken ct) =>
         Begin(id, grid, new { grid, scoringDate, horizons = PublicationInput.Horizons }, authority, subject, ct);
 
     // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Drill-down mechanics
-    public Task BeginGrid(Guid id, PublicationInput input, DateOnly scoringDate, string authority, string subject, CancellationToken ct)
+    public Task BeginGrid(Guid id, PublicationInput input, DateOnly scoringDate, string authority, string subject, CancellationToken ct, PublicationInput? original = null)
     {
         var grid = input.Validate();
         var manifest = new
@@ -62,13 +91,14 @@ public sealed class PublicationStore(NpgsqlDataSource source)
             scoringDate,
             horizons = PublicationInput.Horizons
         };
-        return Begin(id, grid, manifest, authority, subject, ct);
+        return Begin(id, grid, manifest, authority, subject, ct, original, input.RetiredBrands);
     }
 
     // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
     // @app-spec specs/application/technical/materialization-service/reconciliation.md § Product and Geography Reconciliation § Currency normalization
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live forecast inputs
-    private async Task Begin(Guid id, ForecastGrid grid, object manifest, string authority, string subject, CancellationToken ct)
+    private async Task Begin(Guid id, ForecastGrid grid, object manifest, string authority, string subject, CancellationToken ct,
+        PublicationInput? original = null, MembershipKey[]? retired = null)
     {
         await using var db = await source.OpenConnectionAsync(ct);
         await using var tx = await db.BeginTransactionAsync(ct);
@@ -111,7 +141,7 @@ public sealed class PublicationStore(NpgsqlDataSource source)
                 INSERT INTO publication_source(publication_id,grid_id,created_by_issuer,created_by_subject)
                 SELECT p.id,g.id,$2,$3 FROM forecast_publication p
                 JOIN publication_unit u ON u.id=p.unit_id
-                CROSS JOIN LATERAL jsonb_array_elements(coalesce(p.manifest->'grids',
+                CROSS JOIN LATERAL jsonb_array_elements(coalesce($4::jsonb,p.manifest->'grids',
                     jsonb_build_array(p.manifest->'grid'))) member
                 JOIN prepared_grid g ON g.unit_code=u.unit_code AND g.grid=member
                 WHERE p.resource_id=$1
@@ -119,18 +149,31 @@ public sealed class PublicationStore(NpgsqlDataSource source)
             bind.Parameters.AddWithValue(id);
             bind.Parameters.AddWithValue(authority);
             bind.Parameters.AddWithValue(subject);
-            if (await bind.ExecuteNonQueryAsync(ct) > 0)
+            var keys = original?.Grids.Where(g => !(retired ?? []).Contains(new MembershipKey(g.Competitor, g.Brand)));
+            bind.Parameters.AddWithValue(keys == null ? (object)DBNull.Value : JsonSerializer.Serialize(keys));
+            // A full imported snapshot declares its own membership. A prepared feed must
+            // also account for every cell of its predecessor, even if no input survived.
+            var bound = await bind.ExecuteNonQueryAsync(ct);
+            await using var predecessor = new NpgsqlCommand("""
+                SELECT EXISTS (SELECT FROM publication_source s JOIN forecast_publication p
+                    ON p.predecessor=s.publication_id WHERE p.resource_id=$1)
+                """, db, tx);
+            predecessor.Parameters.AddWithValue(id);
+            if (bound > 0 || original != null && await predecessor.ExecuteScalarAsync(ct) is true)
             {
                 // Recheck membership against the predecessor chosen by this transaction.
                 await using var omitted = new NpgsqlCommand("""
                     SELECT EXISTS (
                         SELECT competitor,brand,market FROM required_forecast_cells
                         WHERE publication_id=(SELECT predecessor FROM forecast_publication WHERE resource_id=$1)
+                        AND NOT EXISTS (SELECT FROM jsonb_array_elements($2::jsonb) r
+                            WHERE r->>'Competitor'=competitor AND r->>'Brand'=brand)
                         EXCEPT
                         SELECT competitor,brand,market FROM required_forecast_cells
                         WHERE publication_id=(SELECT id FROM forecast_publication WHERE resource_id=$1))
                     """, db, tx);
                 omitted.Parameters.AddWithValue(id);
+                omitted.Parameters.AddWithValue(JsonSerializer.Serialize(retired ?? []));
                 if (await omitted.ExecuteScalarAsync(ct) is true)
                     throw new InvalidDataException("Partial prepared publication.");
             }

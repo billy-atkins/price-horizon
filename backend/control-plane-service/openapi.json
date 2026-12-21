@@ -5,6 +5,926 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/unit-administration": {
+      "get": {
+        "operationId": "discoverUnits",
+        "description": "Discover current registration permission and administered codes.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current authorized result",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "registration": {
+                      "type": "boolean"
+                    },
+                    "units": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      }
+                    }
+                  },
+                  "required": [
+                    "registration",
+                    "units"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DependencyUnavailable"
+          }
+        }
+      },
+      "post": {
+        "operationId": "registerUnit",
+        "description": "Requires registration permission. Creates no membership. Retry the exact body and key. Registration keys are scoped to the authenticated actor across this installation and retained for the life of the registration record.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 48,
+                    "pattern": "^[a-z][a-z0-9-]*$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "code",
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current authorized result",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "revision": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "code": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "expires": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "revision",
+                    "code",
+                    "expires"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "description": "configuration-conflict. Reload state before editing again.",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DependencyUnavailable"
+          }
+        }
+      }
+    },
+    "/business-units/{unit}/configuration": {
+      "parameters": [
+        {
+          "name": "unit",
+          "in": "path",
+          "required": true,
+          "description": "Business unit reference code, scoped by current administrative grant",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "readUnitConfiguration",
+        "description": "Read settings and reference data under a current unit administration grant.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current authorized result",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "revision": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "config": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "terms": {
+                          "type": "object"
+                        },
+                        "settings": {
+                          "type": "object"
+                        },
+                        "competitors": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120
+                          }
+                        },
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "effectiveDetail": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "expires": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "revision",
+                    "config"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DependencyUnavailable"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "changeUnitConfiguration",
+        "description": "Requires unit administration. Supply the last read revision and a new key. Retry an uncertain result with identical input and key. Keys are scoped to actor and unit, separately for credential writes (enable and rotate) and other edits. Results are retained for the lifetime of the unit change record.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "revision": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "action": {
+                        "const": "stablePrice"
+                      },
+                      "value": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "required": [
+                      "revision",
+                      "action",
+                      "value"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "revision": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "action": {
+                        "const": "label"
+                      },
+                      "field": {
+                        "type": "string",
+                        "enum": [
+                          "Hold",
+                          "Match",
+                          "Close the Gap",
+                          "Diverge"
+                        ]
+                      },
+                      "value": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      }
+                    },
+                    "required": [
+                      "revision",
+                      "action",
+                      "field",
+                      "value"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "revision": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "action": {
+                        "const": "materiality"
+                      },
+                      "field": {
+                        "type": "string",
+                        "enum": [
+                          "share",
+                          "relative_price_index"
+                        ]
+                      },
+                      "value": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 2
+                      }
+                    },
+                    "required": [
+                      "revision",
+                      "action",
+                      "field",
+                      "value"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "revision": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "action": {
+                        "const": "materiality"
+                      },
+                      "field": {
+                        "type": "string",
+                        "enum": [
+                          "volume",
+                          "margin",
+                          "revenue",
+                          "category_growth",
+                          "price_gap"
+                        ]
+                      },
+                      "value": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 0.02
+                      }
+                    },
+                    "required": [
+                      "revision",
+                      "action",
+                      "field",
+                      "value"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "revision": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "action": {
+                        "const": "alias"
+                      },
+                      "term": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "alias": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      }
+                    },
+                    "required": [
+                      "revision",
+                      "action",
+                      "term",
+                      "alias"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "revision": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "action": {
+                        "const": "rename"
+                      },
+                      "competitor": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      }
+                    },
+                    "required": [
+                      "revision",
+                      "action",
+                      "competitor",
+                      "name"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "revision": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "action": {
+                        "const": "retire"
+                      },
+                      "competitor": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      }
+                    },
+                    "required": [
+                      "revision",
+                      "action",
+                      "competitor"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "revision": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "action": {
+                        "const": "geography"
+                      },
+                      "source": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "code": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "market": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      }
+                    },
+                    "required": [
+                      "revision",
+                      "action",
+                      "source",
+                      "code",
+                      "market"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "revision": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "action": {
+                        "const": "diagnostics"
+                      },
+                      "detail": {
+                        "type": "string",
+                        "enum": [
+                          "debug",
+                          "trace"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "revision",
+                      "action",
+                      "detail"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "revision": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "action": {
+                        "const": "enable"
+                      },
+                      "connector": {
+                        "const": "ScanTrack"
+                      },
+                      "credential": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "writeOnly": true
+                      }
+                    },
+                    "required": [
+                      "revision",
+                      "action",
+                      "connector",
+                      "credential"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "revision": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "action": {
+                        "const": "rotate"
+                      },
+                      "connector": {
+                        "const": "ScanTrack"
+                      },
+                      "credential": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096,
+                        "writeOnly": true
+                      }
+                    },
+                    "required": [
+                      "revision",
+                      "action",
+                      "connector",
+                      "credential"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "revision": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "action": {
+                        "const": "disable"
+                      },
+                      "connector": {
+                        "const": "ScanTrack"
+                      }
+                    },
+                    "required": [
+                      "revision",
+                      "action",
+                      "connector"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current authorized result",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "revision": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "code": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "expires": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "revision",
+                    "code",
+                    "expires"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "description": "configuration-conflict. Reload state before editing again.",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DependencyUnavailable"
+          }
+        }
+      }
+    },
+    "/identity-configuration": {
+      "get": {
+        "operationId": "readIdentityConfiguration",
+        "description": "Requires a pricehorizon-control-plane interactive token and current installation Identity admin grant. No query parameters. Reads a single installation configuration, including all grants and unit codes. No body.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Committed configuration revision",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "businessUnits": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "mappings": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ClaimMapping"
+                      }
+                    }
+                  },
+                  "required": [
+                    "revision",
+                    "businessUnits",
+                    "mappings"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DependencyUnavailable"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "editIdentityConfiguration",
+        "description": "Requires a pricehorizon-control-plane interactive token and current installation Identity admin grant. No query parameters. Submit one mapping change against the current revision. Idempotency keys are scoped to the authenticated issuer and subject for this operation for the installation lifetime. An interrupted response or 503 permits replay of the same key and contents. A conflicting key, duplicate grant or stale change returns 409.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MappingEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Committed configuration revision",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "required": [
+                    "revision"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "description": "mapping-conflict",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "invalid-unit",
+            "headers": {
+              "X-Request-ID": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/DependencyUnavailable"
+          }
+        }
+      }
+    },
     "/business-units/{unit}/forecast-refresh": {
       "parameters": [
         {
@@ -340,6 +1260,251 @@
       }
     },
     "schemas": {
+      "ClaimMapping": {
+        "type": "object",
+        "properties": {
+          "resourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "claimValue": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "An asserted group value. No outer whitespace or control characters."
+          },
+          "role": {
+            "enum": [
+              "query_user",
+              "control_plane_admin",
+              "platform_admin",
+              "identity_admin"
+            ]
+          },
+          "businessUnit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "installationPermission": {
+            "enum": [
+              "register_business_unit",
+              null
+            ]
+          }
+        },
+        "required": [
+          "resourceId",
+          "claimValue",
+          "role",
+          "businessUnit",
+          "installationPermission"
+        ],
+        "additionalProperties": false
+      },
+      "MappingEdit": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "revision": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "action": {
+                "const": "withdraw"
+              },
+              "resourceId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "revision",
+              "action",
+              "resourceId"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "revision": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "action": {
+                "enum": [
+                  "grant",
+                  "correct"
+                ]
+              },
+              "claimValue": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "description": "An asserted group value. No outer whitespace or control characters."
+              },
+              "role": {
+                "enum": [
+                  "query_user",
+                  "control_plane_admin"
+                ]
+              },
+              "businessUnit": {
+                "type": "string"
+              },
+              "resourceId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "revision",
+              "action",
+              "claimValue",
+              "role",
+              "businessUnit"
+            ],
+            "additionalProperties": false,
+            "if": {
+              "properties": {
+                "action": {
+                  "const": "correct"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "resourceId"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "resourceId"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "revision": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "action": {
+                "enum": [
+                  "grant",
+                  "correct"
+                ]
+              },
+              "claimValue": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "description": "An asserted group value. No outer whitespace or control characters."
+              },
+              "role": {
+                "enum": [
+                  "identity_admin",
+                  "platform_admin"
+                ]
+              },
+              "resourceId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "revision",
+              "action",
+              "claimValue",
+              "role"
+            ],
+            "additionalProperties": false,
+            "if": {
+              "properties": {
+                "action": {
+                  "const": "correct"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "resourceId"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "resourceId"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "revision": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "action": {
+                "enum": [
+                  "grant",
+                  "correct"
+                ]
+              },
+              "claimValue": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "description": "An asserted group value. No outer whitespace or control characters."
+              },
+              "role": {
+                "const": "control_plane_admin"
+              },
+              "installationPermission": {
+                "const": "register_business_unit"
+              },
+              "resourceId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "revision",
+              "action",
+              "claimValue",
+              "role",
+              "installationPermission"
+            ],
+            "additionalProperties": false,
+            "if": {
+              "properties": {
+                "action": {
+                  "const": "correct"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "resourceId"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "resourceId"
+                ]
+              }
+            }
+          }
+        ]
+      },
       "Problem": {
         "type": "object",
         "properties": {

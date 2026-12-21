@@ -2,8 +2,14 @@
   "realm": "pricehorizon",
   "enabled": true,
   "sslRequired": "none",
-  "groups": [{ "name": "local-platform-operators" }, { "name": "local-forecast-readers" }, { "name": "local-forecast-admins" }, { "name": "local-intake-readers" }],
+  "groups": [{ "name": "local-identity-admins" }, { "name": "local-platform-operators" }, { "name": "local-forecast-readers" }, { "name": "local-forecast-admins" }, { "name": "local-intake-readers" }],
   "users": [
+    {
+      "username": "local-identity-admin", "firstName": "Local", "lastName": "Identity",
+      "email": "identity@example.invalid", "emailVerified": true, "enabled": true,
+      "groups": ["/local-identity-admins"],
+      "credentials": [{ "type": "password", "value": "${LOCAL_IDENTITY_ADMIN_PASSWORD}", "temporary": false }]
+    },
     {
       "username": "local-support", "firstName": "Local", "lastName": "Operator",
       "email": "support@example.invalid", "emailVerified": true, "enabled": true,
@@ -43,6 +49,20 @@
     }
   ],
   "clients": [
+    {
+      "clientId": "pricehorizon-administration", "protocol": "openid-connect", "publicClient": true,
+      "standardFlowEnabled": true, "directAccessGrantsEnabled": false, "serviceAccountsEnabled": false,
+      "redirectUris": ["${LOCAL_WEB_ORIGIN}/administration"], "webOrigins": ["${LOCAL_WEB_ORIGIN}"],
+      "attributes": { "pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "${LOCAL_WEB_ORIGIN}/" },
+      "protocolMappers": [
+        { "name": "person-subject", "protocol": "openid-connect", "protocolMapper": "oidc-sub-mapper",
+          "config": { "access.token.claim": "true" } },
+        { "name": "audience", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
+          "config": { "included.custom.audience": "pricehorizon-control-plane", "access.token.claim": "true" } },
+        { "name": "groups", "protocol": "openid-connect", "protocolMapper": "oidc-group-membership-mapper",
+          "config": { "claim.name": "groups", "full.path": "false", "access.token.claim": "true" } }
+      ]
+    },
     {
       "clientId": "pricehorizon-web", "protocol": "openid-connect", "publicClient": true,
       "standardFlowEnabled": true, "directAccessGrantsEnabled": false, "serviceAccountsEnabled": false,

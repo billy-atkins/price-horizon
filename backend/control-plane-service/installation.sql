@@ -25,6 +25,7 @@ CREATE TABLE control_plane.support_session (
     generation bigint NOT NULL,
     issuer text NOT NULL,
     subject text NOT NULL,
+    platform_grants uuid[] NOT NULL,
     expires_at timestamptz NOT NULL
 );
 

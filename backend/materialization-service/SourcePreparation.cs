@@ -41,6 +41,7 @@ public sealed class SourcePreparation(NpgsqlDataSource database, SourceModels mo
     {
         if (batches.Length == 0 || batches.Select(b => b.Settings.Unit).Distinct().Count() != 1)
             throw new InvalidDataException("Expected one complete unit.");
+        var decisions = await Decisions(batches[0].Settings.Unit, ct);
         var grids = new List<ForecastGrid>();
         foreach (var batch in batches)
             if (await Prepare(batch, ct) is { } prepared) grids.AddRange(prepared.Grids);
@@ -58,7 +59,52 @@ public sealed class SourcePreparation(NpgsqlDataSource database, SourceModels mo
         check.Parameters.AddWithValue(JsonSerializer.Serialize(grids));
         if (await check.ExecuteScalarAsync(ct) is true)
             throw new InvalidDataException("Refresh omits a published member or market. Supply the complete unit.");
+        if (await Decisions(unit, ct) != decisions) throw new InvalidDataException("Review changed during preparation.");
+        await using var retain = database.CreateCommand("""
+            INSERT INTO retained_delivery(unit_code,grids,batches,decisions)
+            SELECT $1,$2::jsonb,$3::jsonb,$4::jsonb WHERE NOT EXISTS (
+                SELECT FROM retained_delivery WHERE unit_code=$1 AND grids=$2::jsonb AND batches=$3::jsonb AND decisions=$4::jsonb)
+            """);
+        retain.Parameters.AddWithValue(unit);
+        retain.Parameters.AddWithValue(JsonSerializer.Serialize(grids));
+        retain.Parameters.AddWithValue(JsonSerializer.Serialize(batches));
+        retain.Parameters.AddWithValue(decisions);
+        await retain.ExecuteNonQueryAsync(ct);
         return input;
+    }
+
+    // @app-spec specs/application/product/tenant-administration/review-queues.md § Review Queues
+    private async Task<string> Decisions(string unit, CancellationToken ct)
+    {
+        await using var cmd = database.CreateCommand("""
+            SELECT jsonb_build_array(
+                (SELECT jsonb_agg(id ORDER BY id) FROM source_review WHERE unit_code=$1 AND state IN ('resolved','dismissed')),
+                (SELECT jsonb_agg(id ORDER BY id) FROM source_mapping WHERE unit_code=$1))::text
+            """);
+        cmd.Parameters.AddWithValue(unit);
+        return (string)(await cmd.ExecuteScalarAsync(ct))!;
+    }
+
+    // @app-spec specs/application/product/tenant-administration/review-queues.md § Review Queues
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
+    public async Task<PublicationInput> Reconcile(PublicationInput input, CancellationToken ct)
+    {
+        var unit = input.Validate().Unit;
+        await using var find = database.CreateCommand("""
+            SELECT batches,decisions::text FROM retained_delivery
+            WHERE unit_code=$1 AND grids=$2::jsonb ORDER BY id DESC LIMIT 1
+            """);
+        find.Parameters.AddWithValue(unit);
+        find.Parameters.AddWithValue(JsonSerializer.Serialize(input.Grids));
+        await using var row = await find.ExecuteReaderAsync(ct);
+        if (!await row.ReadAsync(ct)) return input;
+        var batches = row.GetString(0);
+        var decisions = row.GetString(1);
+        await row.CloseAsync();
+        if (await Decisions(unit, ct) == decisions) return input;
+        var prepared = await PrepareUnit(JsonSerializer.Deserialize<SourceBatch[]>(batches)!, ct)
+            ?? throw new InvalidDataException("The corrected delivery is incomplete.");
+        return input with { Grids = prepared.Grids };
     }
 
     private static string Key(params string[] values) => JsonSerializer.Serialize(values);
@@ -139,7 +185,7 @@ public sealed class SourcePreparation(NpgsqlDataSource database, SourceModels mo
         await Record("catalog", key, new { product, batch.Catalog, batch.Threshold });
         await Record("match", key, (object?)match ?? JsonSerializer.SerializeToElement<object?>(null));
         var flagged = match != null && match.Confidence < batch.Threshold;
-        var own = await Review("product", key, new { candidate = match, targets = batch.Catalog.Select(p => p.Id) },
+        var own = await Review("product", key, new { product, batch.Catalog, batch.Threshold, candidate = match, targets = batch.Catalog.Select(p => p.Id) },
             flagged, match?.Id);
         var position = new ComparableMatch(own, product.Id, grid.Market,
             own != null ? "accepted" : flagged ? "flagged" : "whitespace");
@@ -257,10 +303,29 @@ public sealed class SourcePreparation(NpgsqlDataSource database, SourceModels mo
                 ? Qualify(doc, fact with { Ambiguous = false }, currency, exchange, grid, reference, extraction, brands, competitors, markets) : null;
             var disposition = await Review("extraction", reference,
                 new { doc.Revision, fact, Competitor = fact.Entity ?? grid.Competitor,
-                    Market = fact.Geography ?? grid.Market, grid.Brand, confirmable = confirmable != null },
+                    Market = fact.Geography ?? grid.Market, grid.Brand, currency, brands, competitors, markets, confirmable = confirmable != null },
                 signal == null, reference);
             if (disposition == null) continue;
             if (disposition == "confirm") signal = confirmable ?? signal;
+            else if (disposition.StartsWith("note:", StringComparison.Ordinal))
+            {
+                await using var origin = Command(db, """
+                    SELECT resource_id, (updated_at AT TIME ZONE 'UTC')::date FROM source_review
+                    WHERE unit_code=$1 AND kind='extraction' AND evidence_key=$2
+                    """, unit, reference);
+                await using var row = await origin.ExecuteReaderAsync(ct);
+                await row.ReadAsync(ct);
+                var revision = "analyst-note-" + row.GetGuid(0).ToString("N");
+                var date = row.GetFieldValue<DateOnly>(1);
+                await row.CloseAsync();
+                var note = AnalystNote(disposition, fact, currency, unit, revision, date, brands, competitors, markets);
+                if (note == null) continue;
+                (doc, extraction, signal) = note.Value;
+                fact = extraction.Events[0];
+                reference = Key(revision, "0");
+                await Record("document", revision, doc);
+                await Record("extraction", revision, extraction);
+            }
             else if (disposition != reference)
             {
                 // The reviewed reference pins an event. Reapply this vintage's conversion,
@@ -331,7 +396,32 @@ public sealed class SourcePreparation(NpgsqlDataSource database, SourceModels mo
     // @app-spec specs/application/technical/materialization-service/reconciliation.md § Product and Geography Reconciliation § Currency normalization
     // @app-spec specs/application/technical/model-registry.md § Model registry
     // @app-spec specs/application/technical/predict-computation.md § Predict Computation § Driver Attribution
-    private static DriverSignal? Qualify(Document doc, ExtractedEvent fact, string? currency, decimal? exchange, ForecastGrid grid, string reference, Extraction extraction, string[] brands, string[] competitors, string[] markets)
+    private static DriverSignal? Qualify(Document doc, ExtractedEvent fact, string? currency, decimal? exchange, ForecastGrid grid,
+        string reference, Extraction extraction, string[] brands, string[] competitors, string[] markets) =>
+        Qualify(doc, fact, currency, exchange, grid.Unit, grid.Evidence.Vintage, reference, extraction, brands, competitors, markets);
+
+    // @app-spec specs/application/product/tenant-administration/review-queues.md § Review Queues
+    // @app-spec specs/application/technical/materialization-service/driver-signal-extraction.md § Vector and semantic mapping, with structured extraction
+    public static (Document, Extraction, DriverSignal)? AnalystNote(string target, ExtractedEvent fact, string? currency,
+        string businessUnit, string revision, DateOnly date, string[] brands, string[] competitors, string[] markets)
+    {
+        if (currency == null || fact.Brands is not { Length: > 0 } || fact.PortfolioWide ||
+            !target.StartsWith("note:", StringComparison.Ordinal) || target.Length > 48 ||
+            !decimal.TryParse(target.AsSpan(5), System.Globalization.NumberStyles.AllowDecimalPoint,
+                System.Globalization.CultureInfo.InvariantCulture, out var amount) || amount <= 0) return null;
+        var quote = FormattableString.Invariant($"{string.Join(", ", fact.Brands)}: {amount} {currency}/unit");
+        var doc = new Document(revision, "analyst", date, quote);
+        var corrected = fact with { Quote = quote, SourceUnit = currency + "/unit", Minimum = amount, Maximum = amount,
+            ConversionFactor = 1, ConversionEvidence = quote, Ambiguous = false, ExtractionConfidence = 1, Malformed = null };
+        var extraction = new Extraction("analyst", [corrected]);
+        var signal = Qualify(doc, corrected, currency, null, businessUnit, "", Key(revision, "0"),
+            extraction, brands, competitors, markets);
+        return signal == null ? null : (doc, extraction, signal);
+    }
+
+    // @app-spec specs/application/product/tenant-administration/review-queues.md § Review Queues
+    // @app-spec specs/application/technical/materialization-service/driver-signal-extraction.md § Vector and semantic mapping, with structured extraction
+    private static DriverSignal? Qualify(Document doc, ExtractedEvent fact, string? currency, decimal? exchange, string businessUnit, string vintage, string reference, Extraction extraction, string[] brands, string[] competitors, string[] markets)
     {
         if (currency == null || fact.ExtractionConfidence is not (>= 0 and <= 1) ||
             fact.Ambiguous || fact.EffectiveDate == null || string.IsNullOrWhiteSpace(fact.Quote) ||
@@ -339,7 +429,7 @@ public sealed class SourcePreparation(NpgsqlDataSource database, SourceModels mo
             fact.Direction is not ("increase" or "decrease" or "neutral") ||
             fact.Geography == null || !markets.Contains(fact.Geography) || fact.Entity == null ||
             !(fact.EntityType == "Competitor" && competitors.Contains(fact.Entity) ||
-              fact.EntityType == "Business Unit" && fact.Entity == grid.Unit)) return null;
+              fact.EntityType == "Business Unit" && fact.Entity == businessUnit)) return null;
 
         static bool Mentions(string text, string value) => System.Text.RegularExpressions.Regex.IsMatch(text,
             @"(?<![\w-])" + System.Text.RegularExpressions.Regex.Escape(value) + @"(?![\w-])",
@@ -406,7 +496,7 @@ public sealed class SourcePreparation(NpgsqlDataSource database, SourceModels mo
                     fact = fact with
                     {
                         ConversionFactor = exchange,
-                        ConversionEvidence = JsonSerializer.Serialize(new Exchange(unit[..^5], currency, exchange.Value, grid.Evidence.Vintage))
+                        ConversionEvidence = JsonSerializer.Serialize(new Exchange(unit[..^5], currency, exchange.Value, vintage))
                     };
                 }
                 else
@@ -450,7 +540,7 @@ public sealed class SourcePreparation(NpgsqlDataSource database, SourceModels mo
                             }
                             fact = fact with { ConversionEvidence = JsonSerializer.Serialize(new
                             {
-                                fact.Quote, Exchange = new Exchange(unit[..3], currency, rate.Value, grid.Evidence.Vintage)
+                                fact.Quote, Exchange = new Exchange(unit[..3], currency, rate.Value, vintage)
                             }) };
                         }
                         if (!supported) return null;
@@ -462,7 +552,7 @@ public sealed class SourcePreparation(NpgsqlDataSource database, SourceModels mo
             _ => "internal analyst note" };
         var signal = new DriverSignal(reference, doc.Revision, type, doc.Published, fact.EffectiveDate.Value,
             fact.Entity, named, fact.PortfolioWide, fact.Geography, fact.Type, fact.Direction,
-            fact.Minimum, fact.Maximum, fact.ConversionFactor, fact.Trigger, fact.EntityType!, grid.Unit, extraction.Model,
+            fact.Minimum, fact.Maximum, fact.ConversionFactor, fact.Trigger, fact.EntityType!, businessUnit, extraction.Model,
             fact.SourceUnit, fact.ConversionEvidence, fact.ExtractionConfidence);
         return signal.ReadyForForecast(currency) ? signal : null;
     }

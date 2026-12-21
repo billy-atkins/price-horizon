@@ -21,6 +21,7 @@ var otherVectorPassword = LocalSecret("other-vector-password");
 var intakePassword = LocalSecret("intake-db-password");
 var queryPersonPassword = LocalSecret("query-person-password");
 var queryTestClientSecret = LocalSecret("query-test-client-secret");
+var identityAdminPassword = LocalSecret("identity-admin-password");
 var adminPassword = LocalSecret("control-admin-password");
 var adminClientSecret = LocalSecret("control-client-secret");
 var controlDbPassword = LocalSecret("control-db-password");
@@ -28,6 +29,8 @@ var controlWorkloadSecret = LocalSecret("control-workload-secret");
 var supportPassword = LocalSecret("support-password");
 var queryVaultId = LocalSecret("query-vault-id");
 var workerVaultId = LocalSecret("worker-vault-id");
+var scanTrackAccounts = builder.AddParameter("scantrack-accounts",
+    () => builder.Configuration["Parameters:scantrack-accounts"] ?? "{}", secret: true);
 var controlVaultId = LocalSecret("control-vault-id");
 var emergencyVaultId = LocalSecret("emergency-vault-id");
 var emergencyPassword = LocalSecret("emergency-password");
@@ -36,6 +39,7 @@ var vault = builder.AddContainer("installation-vault", "openbao/openbao", "2.7.3
     .WithContainerFiles("/tmp", async (_, ct) =>
     [
         new ContainerFile { Name = "ph-seed-QUERY_ID", Contents = (await queryVaultId.Resource.GetValueAsync(ct))!, Mode = UnixFileMode.UserRead },
+        new ContainerFile { Name = "ph-seed-SCANTRACK", Contents = (await scanTrackAccounts.Resource.GetValueAsync(ct))!, Mode = UnixFileMode.UserRead },
         new ContainerFile { Name = "ph-seed-WORKER_ID", Contents = (await workerVaultId.Resource.GetValueAsync(ct))!, Mode = UnixFileMode.UserRead },
         new ContainerFile { Name = "ph-seed-CONTROL_ID", Contents = (await controlVaultId.Resource.GetValueAsync(ct))!, Mode = UnixFileMode.UserRead },
         new ContainerFile { Name = "ph-seed-EMERGENCY_ID", Contents = (await emergencyVaultId.Resource.GetValueAsync(ct))!, Mode = UnixFileMode.UserRead },
@@ -53,14 +57,39 @@ var vault = builder.AddContainer("installation-vault", "openbao/openbao", "2.7.3
     .WithEntrypoint("sh")
     .WithArgs("-ec", """
         seed() { cat "/tmp/ph-seed-$1"; }
-        export BAO_TOKEN=$(cat /proc/sys/kernel/random/uuid)
-        echo 'audit "file" "retrievals" { options { file_path = "/tmp/retrievals" } }' >/tmp/audit.hcl
-        bao server -dev -dev-listen-address=0.0.0.0:8200 -dev-root-token-id="$BAO_TOKEN" -config=/tmp/audit.hcl >/dev/null 2>&1 &
+        umask 077
+        home=/openbao/file
+        cat >/tmp/installation.hcl <<'HCL'
+        audit "file" "retrievals" { options { file_path = "/openbao/file/retrievals" } }
+        storage "raft" {
+          path = "/openbao/file/data"
+          node_id = "pricehorizon-local"
+        }
+        listener "tcp" { address = "0.0.0.0:8200" tls_disable = 1 }
+        cluster_addr = "https://127.0.0.1:8201"
+        api_addr = "http://127.0.0.1:8200"
+        HCL
+        mkdir -p "$home/data"
+        bao server -config=/tmp/installation.hcl >/tmp/server.log 2>&1 &
         server=$!
+        until bao status >/dev/null 2>&1 || test "$?" = 2; do kill -0 "$server"; sleep 1; done
+        if ! test -s "$home/bootstrap"; then
+          bao operator init -key-shares=1 -key-threshold=1 >"$home/bootstrap"
+        fi
+        export BAO_TOKEN=$(awk '/Initial Root Token:/ {print $NF}' "$home/bootstrap")
+        awk '/Unseal Key 1:/ {printf "%s",$NF}' "$home/bootstrap" | bao write sys/unseal key=- >/dev/null
         until bao status >/dev/null 2>&1; do kill -0 "$server"; sleep 1; done
-        bao auth enable approle
+        bao secrets list | grep -q '^secret/' || bao secrets enable -path=secret -version=2 kv
+        bao auth list | grep -q '^approle/' || bao auth enable approle
         grant() {
-          printf '%s\n' 'path "sys/audit" { capabilities = ["read", "sudo"] }' "path \"sys/policies/acl/$1\" { capabilities = [\"read\"] }" "path \"secret/data/$1/*\" { capabilities = [\"read\"] }" | bao policy write "$1" -
+          bao delete "auth/approle/role/$1" >/dev/null
+          {
+          printf '%s\n' 'path "sys/audit" { capabilities = ["read", "sudo"] }' "path \"sys/policies/acl/$1\" { capabilities = [\"read\"] }" "path \"secret/data/$1/*\" { capabilities = [\"read\"] }"
+          case "$1" in
+            control) echo 'path "secret/data/connectors/*" { capabilities = ["create", "read", "update"] }';;
+            materialization) echo 'path "secret/data/connectors/*" { capabilities = ["read"] }';;
+          esac
+          } | bao policy write "$1" -
           bao write "auth/approle/role/$1" token_policies="$1" token_no_default_policy=true token_ttl=1m token_num_uses=1
           bao write "auth/approle/role/$1/role-id" role_id="$1"
           printf %s "$2" | bao write "auth/approle/role/$1/custom-secret-id" secret_id=- >/dev/null
@@ -72,11 +101,13 @@ var vault = builder.AddContainer("installation-vault", "openbao/openbao", "2.7.3
         save query/vector-demo-unit "$(seed DEMO_VECTOR)"
         save query/vector-other-unit "$(seed OTHER_VECTOR)"
         save materialization/database "$(seed WORKER_DB)"
+        save materialization/scantrack "$(seed SCANTRACK)"
+        save control/scantrack "$(seed SCANTRACK)"
         save materialization/inference "$(seed WORKER_MODEL)"
         save control/database "$(seed CONTROL_DB)"
         save control/identity "$(seed CONTROL_CLIENT)"
         save emergency/local-support "$(seed EMERGENCY)"
-        test -s /tmp/retrievals
+        test -s "$home/retrievals"
         grant emergency "$(seed EMERGENCY_ID)"
         grant control "$(seed CONTROL_ID)"
         grant materialization "$(seed WORKER_ID)"
@@ -87,6 +118,9 @@ var vault = builder.AddContainer("installation-vault", "openbao/openbao", "2.7.3
         """.Replace("\r", ""))
     .WithHttpEndpoint(targetPort: 8200, name: "http")
     .WithHttpHealthCheck("/v1/sys/health");
+
+if (installed)
+    vault.WithVolume("pricehorizon-local-vault", "/openbao/file");
 
 IResourceBuilder<ContainerResource> WithVault(IResourceBuilder<ContainerResource> service, IResourceBuilder<ParameterResource> id) =>
     service.WithEnvironment("VAULT_PROVIDER", "OpenBao")
@@ -104,6 +138,7 @@ var webPort = builder.Configuration.GetValue("LocalPorts:Web", modelPort + 1);
 var webOrigin = $"http://localhost:{webPort}";
 var queryPort = builder.Configuration.GetValue("LocalPorts:Query", modelPort + 2);
 var queryOrigin = $"http://localhost:{queryPort}";
+var controlPort = builder.Configuration.GetValue("LocalPorts:Control", modelPort + 3);
 var issuer = $"{identityOrigin}/realms/pricehorizon";
 
 var identity = builder.AddContainer("identity", "quay.io/keycloak/keycloak", "26.8.2")
@@ -115,6 +150,7 @@ var identity = builder.AddContainer("identity", "quay.io/keycloak/keycloak", "26
     .WithEnvironment("LOCAL_QUERY_PERSON_PASSWORD", queryPersonPassword)
     .WithEnvironment("LOCAL_QUERY_TEST_CLIENT_SECRET", queryTestClientSecret)
     .WithEnvironment("LOCAL_SUPPORT_PASSWORD", supportPassword)
+    .WithEnvironment("LOCAL_IDENTITY_ADMIN_PASSWORD", identityAdminPassword)
     .WithEnvironment("LOCAL_CONTROL_ADMIN_PASSWORD", adminPassword)
     .WithEnvironment("LOCAL_CONTROL_CLIENT_SECRET", adminClientSecret)
     .WithEnvironment("LOCAL_CONTROL_WORKLOAD_SECRET", controlWorkloadSecret)
@@ -170,6 +206,8 @@ var database = builder.AddContainer("publication-db", "pgvector/pgvector", "0.8.
         CREATE OR REPLACE VIEW query_intake.source_units AS SELECT code FROM control_plane.business_unit;
         GRANT USAGE ON SCHEMA query_intake TO materialization;
         GRANT SELECT ON query_intake.source_units TO materialization;
+        \i /opt/identity.sql
+        \i /opt/unit-administration.sql
         \i /opt/routing-schema.sql
         \i /docker-entrypoint-initdb.d/06-routing.sql
         \if :upgrade_routing
@@ -182,6 +220,8 @@ var database = builder.AddContainer("publication-db", "pgvector/pgvector", "0.8.
         exec docker-entrypoint.sh postgres
         """.Replace("\r", ""))
     .WithBindMount("postgres/publication-writer.sql", "/docker-entrypoint-initdb.d/00-publication-writer.sql", isReadOnly: true)
+    .WithBindMount("../backend/control-plane-service/unit-administration.sql", "/opt/unit-administration.sql", isReadOnly: true)
+    .WithBindMount("../backend/control-plane-service/identity.sql", "/opt/identity.sql", isReadOnly: true)
     .WithBindMount("../backend/control-plane-service/claim-mapping.sql", "/docker-entrypoint-initdb.d/02-claim-mapping.sql", isReadOnly: true)
     .WithBindMount("../backend/control-plane-service/routing-schema.sql", "/opt/routing-schema.sql", isReadOnly: true)
     .WithBindMount("../backend/control-plane-service/routing.sql", "/docker-entrypoint-initdb.d/06-routing.sql", isReadOnly: true)
@@ -262,6 +302,8 @@ WithVault(builder.AddContainer("control-plane-service", "pricehorizon/control-pl
     .WithEnvironment("CONTROL_AUDIENCE", "pricehorizon-control-plane")
     .WithEnvironment("CONTROL_PERSON_CLIENT", "local-control-person")
     .WithEnvironment("CONTROL_GROUP_CLAIM", "groups")
+    .WithEnvironment("CONTROL_WEB_CLIENT", "pricehorizon-administration")
+    .WithEnvironment("CONTROL_WEB_ORIGIN", webOrigin)
     .WithEnvironment("LOCAL_IDENTITY_ORIGIN", identity.GetEndpoint("http"))
     .WithEnvironment("INTERPRETER_MODEL", interpreterModel)
     .WithEnvironment("ROUTING_AIR_GAPPED", builder.Configuration["Routing:AirGapped"] ?? "false")
@@ -272,12 +314,13 @@ WithVault(builder.AddContainer("control-plane-service", "pricehorizon/control-pl
     .WithEnvironment("DB_USER", "control_plane_reader")
     .WithEnvironment("TEMPORAL_ADDRESS", ReferenceExpression.Create(
         $"{grpc.Property(EndpointProperty.Host)}:{grpc.Property(EndpointProperty.Port)}"))
-    .WithHttpEndpoint(targetPort: 8080, name: "http")
+    .WithHttpEndpoint(port: controlPort, targetPort: 8080, name: "http")
     .WithHttpHealthCheck("/ready")
     .WaitFor(database).WaitFor(temporal);
 
 builder.AddContainer("web", "pricehorizon/web", "latest")
     .WithImagePullPolicy(ImagePullPolicy.Never)
+    .WithEnvironment("CONTROL_ORIGIN", "http://localhost:" + controlPort)
     .WithEnvironment("QUERY_ORIGIN", queryOrigin)
     .WithEnvironment("OIDC_AUTHORITY", issuer)
     .WithHttpEndpoint(port: webPort, targetPort: 8080, name: "http")
