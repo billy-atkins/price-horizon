@@ -59,3 +59,8 @@ INSERT INTO control_plane.unit_claim_mapping
     (claim_value,role,business_unit_id,created_by_issuer,created_by_subject,updated_by_issuer,updated_by_subject)
 SELECT 'local-intake-readers','query_user',id,'local-installation','system','local-installation','system'
 FROM control_plane.business_unit WHERE code IN ('demo-unit','other-unit');
+
+-- @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
+-- @app-spec specs/application/technical/materialization-service/reconciliation.md § Product and Geography Reconciliation
+GRANT USAGE ON SCHEMA query_intake TO materialization;
+GRANT SELECT ON query_intake.source_units TO materialization;

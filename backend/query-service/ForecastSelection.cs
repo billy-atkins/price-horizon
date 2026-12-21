@@ -594,8 +594,18 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
     {
         var cmd = connection.CreateCommand();
         cmd.CommandText = $"""
-            SELECT {projection} FROM query_intake.live_inputs
-            WHERE code=$1 AND competitor=$2 AND brand=$3 AND market=$4 AND metric=$5 AND vintage=$6 AND kind=$7
+            WITH pinned AS (
+                SELECT kind,reference,payload,embedding,embedding_model FROM prepared_inputs
+                WHERE code=$1 AND competitor=$2 AND brand=$3 AND market=$4 AND metric=$5 AND vintage=$6
+                  AND publication_id=$8
+            )
+            SELECT {projection} FROM (
+                SELECT * FROM pinned
+                UNION ALL
+                SELECT kind,reference,payload,embedding,embedding_model FROM query_intake.live_inputs
+            WHERE code=$1 AND competitor=$2 AND brand=$3 AND market=$4 AND metric=$5 AND vintage=$6
+                  AND NOT EXISTS (SELECT FROM pinned)
+            ) inputs WHERE kind=$7
             """;
         cmd.Parameters.AddWithValue(key.Unit);
         cmd.Parameters.AddWithValue(key.Competitor);
@@ -604,10 +614,10 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
         cmd.Parameters.AddWithValue(key.Basis.Metric);
         cmd.Parameters.AddWithValue(key.Vintage);
         cmd.Parameters.AddWithValue(kind);
+        cmd.Parameters.AddWithValue(key.Basis.PublicationId);
         if (kind != "signal")
         {
             cmd.CommandText += " AND EXISTS (SELECT FROM published_forecasts WHERE unit_id=$1 AND publication_id=$8)";
-            cmd.Parameters.AddWithValue(key.Basis.PublicationId);
         }
         return cmd;
     }
@@ -694,7 +704,7 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
         if (result.GetProperty("model").GetString() != model || vector is not { Length: > 0 } || vector.Any(v => !float.IsFinite(v)))
             throw new InvalidDataException("Invalid corpus embedding.");
         await using var cmd = Inputs(db, key, "signal", "payload");
-        cmd.CommandText += " ORDER BY embedding <=> $8::vector";
+        cmd.CommandText += " ORDER BY embedding <=> $9::vector";
         cmd.Parameters.AddWithValue(JsonSerializer.Serialize(vector));
         await using var signals = await cmd.ExecuteReaderAsync(ct);
         var candidates = new List<JsonElement>();

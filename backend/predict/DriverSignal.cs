@@ -5,10 +5,13 @@ namespace PriceHorizon.Predict;
 public sealed record ConfidenceMapping(Dictionary<string, decimal> Credibility, decimal CredibilityWeight,
     decimal FreshnessWeight, decimal AgreementWeight, decimal ConflictCeiling, decimal Agreement, decimal Disagreement);
 
+// @app-spec specs/application/technical/data-model.md § Core Data Model § Vector Database Schema § Driver Signal
 public sealed record DriverSignal(string Reference, string SourceCitation, string SourceType, DateOnly PublishedOn,
     DateOnly EffectiveDate, string Entity, string[] Brands, bool PortfolioWide, string Market, string EventType,
     string Direction, decimal? Minimum, decimal? Maximum, decimal? ConversionFactor, JsonElement? Trigger,
-    string EntityType, string BusinessUnit, string ExtractionModelVersion, string? SourceUnit = null, string? ConversionEvidence = null)
+    string EntityType, string BusinessUnit, string ExtractionModelVersion, string? SourceUnit = null, string? ConversionEvidence = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    decimal? ExtractionConfidence = null)
 {
     // @app-spec specs/application/technical/data-model.md § Core Data Model § Vector Database Schema § Driver Signal
     public string CredibilityTier => SourceType switch

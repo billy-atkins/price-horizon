@@ -120,3 +120,7 @@ CREATE TABLE query_intake.question_audit (
         OR (outcome IN ('answer_produced','position_failed','simulate_failed') AND delivered_answer_id IS NOT NULL
             AND business_unit_id IS NOT NULL))
 );
+
+-- @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
+-- @app-spec specs/application/technical/materialization-service/reconciliation.md § Product and Geography Reconciliation
+CREATE OR REPLACE VIEW query_intake.source_units AS SELECT code FROM control_plane.business_unit;

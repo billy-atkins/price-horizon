@@ -86,11 +86,13 @@ app.UseStatusCodePages(async status =>
 });
 app.UseAuthentication();
 app.MapGet("/ready", () => Results.Ok());
-app.MapGet("/openapi.json", () => Results.File(Path.Combine(app.Environment.ContentRootPath, "openapi.json"), "application/json"));
+app.MapGet("/openapi.json", () => SourceReviewApi.Describe(Path.Combine(app.Environment.ContentRootPath, "openapi.json")));
 app.MapMethods("/business-units/{unit}/forecast-refresh", ["POST", "GET"], RefreshApi.Handle);
 app.MapPost("/support/sessions", (HttpContext context, InstallationAccess access, CancellationToken ct) => access.SignIn(context, ct));
 app.MapGet("/installation/versions", (HttpContext context, InstallationAccess access, CancellationToken ct) => access.Versions(context, ct));
 app.MapGet("/installation/model-routing", (HttpContext context, InstallationAccess access, CancellationToken ct) => access.Routing(context, ct));
+app.MapGet("/business-units/{unit}/source-reviews", SourceReviewApi.Handle);
+app.MapPut("/business-units/{unit}/source-reviews/{id}", SourceReviewApi.Handle);
 app.Run();
 
 internal sealed class SigningKeys(string issuer) : IConfigurationRetriever<OpenIdConnectConfiguration>

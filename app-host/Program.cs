@@ -167,6 +167,9 @@ var database = builder.AddContainer("publication-db", "pgvector/pgvector", "0.8.
         \getenv password CONTROL_DB_PASSWORD
         ALTER ROLE "control_plane_reader" PASSWORD :'password';
         SELECT to_regclass('control_plane.routing_source') IS NULL AS upgrade_routing \gset
+        CREATE OR REPLACE VIEW query_intake.source_units AS SELECT code FROM control_plane.business_unit;
+        GRANT USAGE ON SCHEMA query_intake TO materialization;
+        GRANT SELECT ON query_intake.source_units TO materialization;
         \i /opt/routing-schema.sql
         \i /docker-entrypoint-initdb.d/06-routing.sql
         \if :upgrade_routing
@@ -200,7 +203,16 @@ var grpc = temporal.GetEndpoint("grpc");
 if (installed)
     database.WithVolume("pricehorizon-publication-data", "/var/lib/postgresql");
 
+var interpreter = builder.AddContainer("question-interpreter", "ollama/ollama", "0.40.18")
+    .WithVolume("pricehorizon-intake-models", "/root/.ollama")
+    .WithHttpEndpoint(targetPort: 11434, name: "http");
+
 WithVault(builder.AddContainer("materialization", "pricehorizon/materialization", "latest"), workerVaultId)
+    .WithEnvironment("ROUTING_AIR_GAPPED", builder.Configuration["Routing:AirGapped"] ?? "false")
+    .WithEnvironment("ROUTING_PROVIDERS", builder.Configuration["Routing:Providers"] ?? "{}")
+    .WithEnvironment("LOCAL_EMBEDDING_ORIGIN", interpreter.GetEndpoint("http"))
+    .WithEnvironment("INTERPRETER_MODEL", interpreterModel)
+    .WithEnvironment("SOURCE_EMBEDDING_MODEL", builder.Configuration["SourceEmbeddingModel"] ?? "nomic-embed-text")
     .WithImagePullPolicy(ImagePullPolicy.Never)
     .WithEnvironment("DB_HOST", dbEndpoint.Property(EndpointProperty.Host))
     .WithEnvironment("DB_PORT", dbEndpoint.Property(EndpointProperty.Port))
@@ -213,9 +225,6 @@ WithVault(builder.AddContainer("materialization", "pricehorizon/materialization"
         $"{grpc.Property(EndpointProperty.Host)}:{grpc.Property(EndpointProperty.Port)}"))
     .WaitFor(database).WaitFor(temporal).WaitFor(model);
 
-var interpreter = builder.AddContainer("question-interpreter", "ollama/ollama", "0.40.18")
-    .WithVolume("pricehorizon-intake-models", "/root/.ollama")
-    .WithHttpEndpoint(targetPort: 11434, name: "http");
 var query = WithVault(builder.AddContainer("query-service", "pricehorizon/query", "latest"), queryVaultId)
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
     .WithEnvironment("ROUTING_AIR_GAPPED", builder.Configuration["Routing:AirGapped"] ?? "false")

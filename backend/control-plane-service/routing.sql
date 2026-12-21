@@ -114,7 +114,8 @@ SELECT s.revision, s.routes
 FROM control_plane.routing_source s JOIN control_plane.routing_checkpoint c
 ON s.revision = c.revision AND s.routes = c.routes
 WHERE NOT s.air_gapped;
-GRANT SELECT ON control_plane.confirmed_routes TO intake_query;
+GRANT USAGE ON SCHEMA control_plane TO materialization;
+GRANT SELECT ON control_plane.confirmed_routes TO intake_query, materialization;
 
 -- @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane
 -- @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes
