@@ -12,8 +12,15 @@ using Xunit;
 public sealed class RefreshContract
 {
     // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path
+    // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Refresh request intake
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Unit refresh
     // @app-spec specs/application/technical/project-structure.md § Project Structure § Contract Verification
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Credential and grant checks
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Request evaluation
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Requests and retries
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Requests and retries § Successful response
     [Fact]
     public async Task OnlyCurrentUnitAdministratorsCanTriggerAndObserveTheSharedJob()
     {

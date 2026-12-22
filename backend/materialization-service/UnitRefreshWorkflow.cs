@@ -32,6 +32,8 @@ public static class UnitRefreshClient
 }
 
 // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
+// @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Refresh request intake
+// @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Unit refresh
 [Workflow]
 public sealed class UnitRefreshWorkflow
 {
