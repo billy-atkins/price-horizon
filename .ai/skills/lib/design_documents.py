@@ -808,6 +808,8 @@ def held_back(design, kind):
                 "--free-design frees it (%s)" % ("; ".join(changed), BLOCKS_RULE)]
     blocking = [d for d, r in names if r == UNFINISHED_NAME]
     if blocking and kind in PAST_THE_FRAME:
+        if kind in ("review-started", "validation", "self-review", "another-round") and review_stage(read(Path(design))) == "proposal":
+            return []
         return ["%s %s entry begins or continues work past the frame, and its Depends On Designs names %s, unfinished: a "
                 "blocked design is worked no further than its agreed goals and frame (%s)"
                 % ("an" if kind[0] in "aeiou" else "a", kind, "; ".join(blocking), BLOCKS_RULE)]
@@ -2019,6 +2021,7 @@ def check_form(design):
     # @canon-spec specs/methodology/working-files/main.md § Design Goal
     # a goal cited in the frame's or the steps' prose is one the design holds
     held = {dict(rec).get("Name", "").strip() for rec in records(goals) or []}
+    text = review_text(text)
     steps = section(text, "Design Plan Steps")
     cites = re.findall(r"`§ Design Goals \[Name: ([^\]]+)\]`", (section(text, "The Design Frame") or "") + (steps or ""))
     problems += ["a citation of a goal the design does not hold: " + cited for cited in sorted({c.strip() for c in cites} - held - {"…"})]
@@ -2909,7 +2912,7 @@ def check_scope(design, root):
         if value not in declared:
             problems.append((title, "Scope is not %s: %s" % (scope_list(declared), value)))
             continue
-        for path in sorted(step_places(read_design(design)[3])):
+        for path in sorted(step_places(review_text(read_design(design)[3]))):
             if is_working_file(path):
                 problems.append((title, "a step's What names a working file, which no design changes: " + path))
                 continue
@@ -3126,7 +3129,10 @@ def resolve(path, root, target=""):
 def check_citations(proposal, root, kept=(), extra=""):
     """-> [(ok, path, target, note)] for each cross-file citation, in order, of the proposal and of extra, the file it
     names found and read by citation_file, or, for a citation a step's Draft makes, as draft_readings reads it."""
-    text = read(Path(proposal)).replace("\r\n", "\n") + "\n" + extra
+    text = read(Path(proposal)).replace("\r\n", "\n")
+    if is_design(Path(proposal)):
+        text = review_text(text)
+    text += "\n" + extra
     head = CommitTree(root) if kept else None
     seen, results = set(), []
     readings = draft_readings(text, root, head) if is_design(Path(proposal)) else []
@@ -3321,7 +3327,7 @@ def lineage_problems(design, text, plan=None):
                      % (step, cite(p)) for p in dict.fromkeys(places_) if not any(reaches(p, a) for a in changing)]
     named_anywhere = [p for _, ps in whats for p in ps]
     problems += ["assessed area %s holds changes, and no step's What reaches it" % cite(p)
-                 for p in changing if not any(reaches(w, p) for w in named_anywhere)]
+                 for p in changing if review_stage(text) != "proposal" and not any(reaches(w, p) for w in named_anywhere)]
     read = {path for path, _ in reports}
     unread = collections.OrderedDict()
     for p, area, impact, assessment in areas:
@@ -3804,6 +3810,8 @@ def verdict_lineage(design, text, plan, reports):
             if not supported:
                 problems.append("step %s has no surviving change verdict for its goals at %s" % (step["name"], cite(place)))
             reached.update(supported)
+    if review_stage(text) == "proposal":
+        return problems
     problems.extend("no step reaches the change at " + cite(p) for p, impacts in frame.items() if "changes" in impacts and p not in reached)
     return problems
 
@@ -3821,6 +3829,7 @@ def design_problems(design):
     a Draft's constructs, the specs as they stand; by validating, no goal, no part of its frame and no step section not
     yet stated. Any problem a declaration reports counts, so a type that cannot be read stops a stamp."""
     name, fields, _, text = read_design(design)
+    text = review_text(text)
     found = check_form(design)[1] + steer_table_problems()
     found += [(name, p) for p in lineage_problems(design, text)]
     # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
@@ -3840,7 +3849,9 @@ def design_problems(design):
         found += [(name, "its design frame's %s is not yet stated" % p) for p in FRAME if not_stated(frame_parts(text).get(p))]
         if (section(text, "Design Goals") or "").strip() == NOT_YET_STATED:
             found.append((name, "its design goals are not yet stated"))
-        if (section(text, "Design Plan Steps") or "").strip() == NOT_YET_DRAFTED:
+        if review_stage(text) == "drafting":
+            found.append((name, "current drafting completion missing or unknown"))
+        if review_stage(text) != "proposal" and (section(text, "Design Plan Steps") or "").strip() == NOT_YET_DRAFTED:
             found.append((name, "its steps are not yet drafted"))
     return found
 
@@ -3857,6 +3868,7 @@ def check_cited_headings(proposal):
     if Path(proposal).is_file() and is_design(Path(proposal)):
         root = repo_root()
         text = read(Path(proposal)).replace("\r\n", "\n")
+        text = review_text(text)
         applying = is_applying(text)
         entries = log_entries(text)
         rebuilding = not over_applied(entries) and phase_start(entries, applied=False) > 0
@@ -3976,6 +3988,107 @@ def activity_progress(entries, changes):
     return agreed, drafted
 
 
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+BASIS = "Review Basis"
+
+
+def review_stage(text, *, self_review=False):
+    entries = log_entries(text)
+    if not any(k == HISTORY for k, _, _ in entries) or over_applied(entries):
+        return None
+    agreed, drafted = activity_progress(entries, steer_changes(text))
+    if agreed is not True:
+        return "proposal"
+    # The builder checks the written steps before recording drafting completion.
+    return "steps" if drafted or self_review else "drafting"
+
+
+def launch_stage(entries, assignment):
+    """A returning report answers the assignment it received, even after withdrawal."""
+    stopped = set()
+    for kind, _, fields in reversed(entries):
+        if kind == "review-stopped":
+            stopped.add(activity_data(fields).get("subject"))
+        elif (kind == "review-started" and fields["Entry"] not in stopped
+              and activity_data(fields).get("subject") == assignment):
+            return fields.get(BASIS, "").partition(":")[0] or None
+    return None
+
+
+def review_text(text, stage=None):
+    """Keep earlier steps on disk while reviewing a replacement proposal."""
+    if (stage or review_stage(text)) == "proposal":
+        body = section(text, "Design Plan Steps")
+        if body is not None:
+            start = part_span(text, "Design Plan Steps")[1]
+            return text[:start] + "\n" + NOT_YET_DRAFTED + "\n\n" + text[start + len(body):]
+    return text
+
+
+def review_basis(text, stage):
+    parts = ("The Problem", "Design Goals", "The Design Frame", "Out of Scope", IMPACT)
+    proposal = [section(text, title) for title in parts]
+    digest = hashlib.sha256(json.dumps(proposal).encode()).hexdigest()
+    if stage == "steps":
+        digest += ":" + hashlib.sha256((section(text, "Design Plan Steps") or "").encode()).hexdigest()
+    return stage + ":" + digest
+
+
+def review_evidence(design, entries, changes):
+    """Replay each launch against its own reading. A late settlement cannot revive superseded work."""
+    checked = validated = settled = agreement = None
+    launches, errors = {}, []
+    for entry in entries:
+        kind, n, fields = entry
+        key, basis = fields["Entry"], fields.get(BASIS)
+        if starts_major(entry) or material(entry, changes) or kind == "frame-invalidated":
+            agreement = None
+        if (starts_major(entry) or material(entry, changes)
+                or (kind == "entered" and fields.get("Reason") != "taken up")
+                or kind in ("frame-invalidated", "plan-change", "apply", "another-round", "steer")):
+            checked = validated = settled = None
+            launches.clear()
+        if kind == "frame-agreed" and basis:
+            if agreement != basis:
+                if settled != basis or not basis.startswith("proposal:"):
+                    errors.append(f"{key}: current proposal needs completed independent review")
+                checked = validated = settled = None
+                agreement = basis
+        if kind == "self-review" and basis:
+            rep = load_report(design, kind, n)
+            path = report_file(design, kind, n)
+            output = section(read(path), "Script Output") if path.is_file() else None
+            if "Review Basis: " + basis not in (output or "").splitlines():
+                errors.append(f"{key}: self-review belongs to different work")
+            complete = (STOPPED_AT not in rep["title"] and GOAL_COMPARISON in rep["title"]
+                        and FRAME_COMPARISON in rep["title"] and report_ending(rep) != CUT_SHORT)
+            checked = basis if complete else None
+            launches.clear()
+            validated = None
+            # Proving an unchanged decision preserves its independent reading.
+            if checked != settled:
+                settled = None
+        if kind == "validation-passed" and basis and basis == checked:
+            validated = basis
+        if kind in ("validation-failed", "validation-interrupted"):
+            validated = settled = None
+        if kind == "review-started" and basis:
+            if validated != basis:
+                errors.append(f"{key}: current self-review followed by successful validation required")
+            launches[activity_data(fields).get("subject")] = (key, basis)
+            settled = None
+        if kind == "review-stopped":
+            launches = {k: v for k, v in launches.items() if v[0] != activity_data(fields).get("subject")}
+        if kind == "adversarial-review" and key in launches:
+            _, launch = launches.pop(key)
+            rep = load_report(design, kind, n)
+            if (launch == validated and STOPPED_AT not in rep["title"] and GOAL_COMPARISON in rep["title"]
+                    and FRAME_COMPARISON in rep["title"] and report_ending(rep) == OWN_SETTLING
+                    and fields.get("Design Flaws") == "0"):
+                settled = launch
+    return errors, agreement, settled
+
+
 def destination_records(design, destination):
     """Read only the named record, using the source design's naming convention."""
     parent = design.parent
@@ -4061,6 +4174,10 @@ def activity_problems(design, text, *, external=True):
         return ["invalid history boundary or initial milestones"]
     expected = set(values[3:])
     seen, used, problems, attempts = {}, set(), [], {}
+    errors, agreement, _ = review_evidence(design, entries[start:], changes)
+    problems.extend(errors)
+    if agreement and not over_applied(entries) and agreement != review_basis(text, "proposal"):
+        problems.append("proposal changed since agreement, record frame invalidation")
     current = next((e[2]["Entry"] for e in reversed(entries[:start]) if e[0] == "apply"), None)
     agreements = activity_progress(entries[:start + 1], changes)
     permission, abandoned, finished = None, False, False
@@ -4082,7 +4199,9 @@ def activity_problems(design, text, *, external=True):
                     "commit-authorized", "handoff-chosen", "handoff-updated", "branch-authorized",
                     "observation-triaged", "finding-decided", "review-settings", "change-authorized"} and not value:
             problems.append(f"{key}: missing activity detail")
-        if kind in ("plan-approval", "review-started", "apply-authorized") and agreements[1] is not True:
+        proposal_launch = (kind == "review-started" and agreements[0] is not True
+                           and fields.get(BASIS, "").startswith("proposal:") and str(subject).startswith("adversarial-review-"))
+        if kind in ("plan-approval", "review-started", "apply-authorized") and not proposal_launch and agreements[1] is not True:
             problems.append(f"{key}: current drafting completion missing or unknown")
         if kind == "branch-authorized" and (not isinstance(value, str) or not re.fullmatch(r"(?:[a-f0-9]{40}|[a-f0-9]{64})", value)):
             problems.append(f"{key}: expected a full base commit ID")
@@ -4167,7 +4286,7 @@ def activity_problems(design, text, *, external=True):
             if subject not in ("review", "approval") or not isinstance(value, str) or value in attempts:
                 problems.append(f"{key}: invalid or repeated validation attempt")
             else:
-                attempts[value] = (subject, kind)
+                attempts[value] = (subject, kind, fields.get(BASIS))
         if kind in ("design-spawned", "follow-up-logged"):
             if not isinstance(value, str):
                 problems.append(f"{key}: missing destination")
@@ -4204,7 +4323,9 @@ def activity_problems(design, text, *, external=True):
                 problems.append("missing validation result for " + path.stem)
             else:
                 saved = json.loads(read(path))
-                if attempts[path.stem] != (saved.get("purpose"), "validation-" + saved.get("outcome", "interrupted")):
+                outcome = saved.get("outcome", "interrupted")
+                proof = saved.get("basis") if outcome == "passed" else None
+                if attempts[path.stem] != (saved.get("purpose"), "validation-" + outcome, proof):
                     problems.append("conflicting validation result for " + path.stem)
         actual = linked_activities(design)
         for decision, (event, _, record) in seen.items():
@@ -4273,7 +4394,10 @@ def reconcile_attempt(design, path):
     if matches and matches != [(kind, item["purpose"])]:
         raise ValueError("conflicting outcome for " + path.stem)
     if not matches:
-        text, _ = with_entry(text, kind, activity_fields(item["purpose"], path.stem))
+        fields = activity_fields(item["purpose"], path.stem)
+        if outcome == "passed" and "basis" in item:
+            fields.append((BASIS, item["basis"]))
+        text, _ = with_entry(text, kind, fields)
     if item.get("stamp") and content_hash(text) == item["stamp"].split()[-1]:
         text = re.sub(r"^\*\*Validated:\*\*.*$", lambda m: "**Validated:** " + item["stamp"]
                       + (" \\" if m.group(0).rstrip().endswith("\\") else ""), text, count=1, flags=re.M)
@@ -4331,7 +4455,17 @@ def run_validation(design, purpose):
         save_attempt(receipt, result)
         name, fields, _, text = read_design(design)
         problems = design_problems(design)
+        stage = review_stage(text)
+        if stage in ("proposal", "steps"):
+            result["basis"] = review_basis(text, stage)
         if purpose == "approval":
+            entries = log_entries(text)
+            latest = next((k for k, _, _ in reversed(entries) if k in
+                           ("plan-approval", "another-round", "entered", "plan-change", "steer",
+                            "frame-invalidated", DESIGN_REASSESSMENT, "drafting-finished")), None)
+            if stage and (stage != "steps" or (review_evidence(design, entries, steer_changes(text))[2] != result.get("basis")
+                                               and latest != "plan-approval")):
+                problems.append((name, "approval needs completed independent review of the current steps"))
             problems = [(k, v) for k, v in problems if not re.search(r"validation review (has )?stamped", v)]
             if "Validated" not in dict(fields):
                 problems.append((name, "no Validated field to stamp"))
@@ -5018,6 +5152,23 @@ def log_entry(value):
             return report("log-entry, not logged", [(design.stem, "expected one activity subject")])
         position = kinds[kind].index(ACTIVITY)
         fields[position:position] = activity_fields(held["Subject"], parts if len(parts) > 1 else next(iter(parts), None))
+    if BASIS in held:
+        return report("log-entry, not logged", [(LOG_RULE, "Review Basis is generated by the script")])
+    if active and kind == "review-started" and over_applied(so_far):
+        if not str(activity_data(dict(fields)).get("subject")).startswith("post-apply-review-"):
+            return report("log-entry, not logged", [(design.stem, "expected post-apply review over applied work")])
+    if active and kind in ("frame-agreed", "review-started", "self-review") and not over_applied(so_far):
+        stage = review_stage(text, self_review=kind == "self-review")
+        if kind == "frame-agreed":
+            stage = "proposal"
+        elif stage == "drafting":
+            return report("log-entry, not logged", [(design.stem, "current drafting completion missing or unknown")])
+        if kind == "self-review" and stage == "steps" and (section(text, "Design Plan Steps") or "").strip() == NOT_YET_DRAFTED:
+            return report("log-entry, not logged", [(design.stem, "its steps are not yet drafted")])
+        if kind == "review-started" and not str(activity_data(dict(fields)).get("subject")).startswith("adversarial-review-"):
+            return report("log-entry, not logged", [(design.stem, "expected adversarial review before the apply")])
+        if kind != "frame-agreed" or activity_progress(so_far, steer_changes(text))[0] is not True:
+            fields.append((BASIS, review_basis(text, stage)))
     refused = autopilot_problems(so_far, kind)
     if refused:
         return report("log-entry, not logged", [(AUTOPILOT_RULE, p) for p in refused])
@@ -5094,6 +5245,8 @@ def log_entry(value):
                                                      "version the design's log never held"
                                                      % (rel_to(report_path, root), version_text(read_version)))])
         taken = report_counts(found)
+        if BASIS in dict(fields) and ("Review Basis: " + dict(fields)[BASIS]) not in (section(read(report_path), "Script Output") or "").splitlines():
+            return report("log-entry, not logged", [(design.stem, "self-review belongs to different work")])
         # the kind's fields in their declared order, each count the report's; a field the kind does not give kept, so it
         # is refused as one out of its type
         fields = [(k, str(taken[k])) if counts.get(k) else (k, dict(fields)[k]) for k in kinds[kind]
@@ -5679,6 +5832,8 @@ def goal_judgment_problems(rep, ctx):
         elif not any(v == version and agreed_before(entries, i + 1, version) for i, v in enumerate(history)):
             out.append((FORM_RULE, "the review needs a version the log held with agreed goals"))
     if stopped and not logged:
+        if ctx.get("stage") == "proposal":
+            out.append((FORM_RULE, "a proposal has no steps at which to stop"))
         structural_rules = {
             (WF, "Design Plan Step § Step Objective § Semantic Checks", "Name: objective-serves-its-goals"),
             (WF, "Design Plan Step § Step Objective § Semantic Checks", "Name: objective-states-an-outcome"),
@@ -9149,7 +9304,7 @@ def traced_constructs(ctx, reads=None):
                  for place, name, paths in constructs_in(path, text_of[path], lines)]
         return [f for f in found if reads is None or covered(reads, f[0][0])]
     out, seen = [], set()
-    for step in read_plan(ctx["design_text"])["steps"]:
+    for step in read_plan(review_text(ctx["design_text"]))["steps"]:
         if "What" not in step["fields"]:
             continue
         for path, lineage, _ in named_places(str(record_types.value_of(step["fields"]["What"]))):
@@ -9572,6 +9727,10 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
     rules = {p: ", ".join(r) or FORM_RULE for p, _, _, r in report_parts()}
     # the report's own entry, where the log holds it already, or the entry it is to be appended as, after the rest
     own = next((i for i, (k, m, _) in enumerate(entries) if k == kind and m == n), len(entries))
+    stage = launch_stage(entries, f"{kind}-{n}") if kind == REVIEWS[0] else None
+    stage = stage or review_stage(design_text)
+    if not applied and own == len(entries):
+        design_text = review_text(design_text, stage)
     held = []
 
     def assessed():
@@ -9584,7 +9743,7 @@ def report_context(root, design, design_text, kind, n, entries, reviewer=False):
                          for p in [place_of(a.get("Area", ""))] if p])
         return held[0]
 
-    return {"assessed": assessed, "design_path": design,
+    return {"assessed": assessed, "design_path": design, "stage": stage,
             # a round the user ended: an adversarial round whose phase holds the approval before its entry, or one a
             # set of steers changing the goals or the frame ended while it ran or was settled
             # True, False, or None where a logged round's steer leaves it undecided, held then to neither rule of Causes
@@ -11026,7 +11185,7 @@ def self_review_output(root, design, design_text):
     value = str(design)
     if not over_applied(log_entries(design_text)):
         runs = [("--check-cited-headings", check_cited_headings, value), ("--check-scope", check_scope_of_steps, value)]
-        if retired_phrases(design_text):
+        if review_stage(design_text) != "proposal" and retired_phrases(design_text):
             runs.append(("--show-reach", show_reach, value))
     else:
         commit = last_commit(root)
@@ -11040,6 +11199,9 @@ def self_review_output(root, design, design_text):
                  ("--check-changed-files", check_changed_files, value)]
     out = io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        stage = review_stage(design_text, self_review=True)
+        if stage in ("proposal", "steps"):
+            print("Review Basis: " + review_basis(design_text, stage))
         for flag, run, arg in runs:
             print("$ %s %s" % (flag, rel_to(arg, root)))
             print("exit %d\n" % run(arg))

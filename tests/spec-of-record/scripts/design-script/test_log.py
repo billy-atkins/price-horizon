@@ -462,3 +462,13 @@ def test_completion_requires_acceptance(fixtures, work, key, expected):
 ])
 def test_branch_must_match_its_authorization(fixtures, work, key, expected):
     check_history(fixtures, work, key, expected)
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-log.md", "ferry-proposal")
+def test_initial_goal_agreement_does_not_authorize_joint_agreement(work, fixtures, monkeypatch, capsys):
+    root = project(work, fixtures, {"ferry-proposal": DESIGN})
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-agreed"]) == 1
+    assert "completed independent review" in capsys.readouterr().out

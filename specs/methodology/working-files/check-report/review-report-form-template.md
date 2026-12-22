@@ -2,7 +2,7 @@
 
 **Design:** {the design's Name ([`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report))} \
 **Entry:** {the log entry naming the report, its kind and its count, as `adversarial-review-1` ([`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report))} \
-**Stopped At:** {`the structure`, this field kept only where the adversarial review stopped at the structure ([`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report))} \
+**Stopped At:** {`the structure`, this field kept only where the adversarial review of the steps stopped at the structure ([`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report))} \
 **Goal Comparison:** {in a full pre-approval review, the basis on which its goal coverage can be verified ([`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report))} \
 **Frame Comparison:** {the independent comparison basis for the frame as reviewed ([`specs/methodology/working-files/main.md § A Check's Report § Evidence Owed for Goals`](/specs/methodology/working-files/main.md#evidence-owed-for-goals))}
 
@@ -43,7 +43,7 @@
   - **Part:** {the Name of the frame part ([`specs/methodology/working-files/main.md § A Check's Report § Frame Judgment`](/specs/methodology/working-files/main.md#frame-judgment))} \
     **Wording:** {its complete Description as read ([`specs/methodology/working-files/main.md § A Check's Report § Frame Judgment`](/specs/methodology/working-files/main.md#frame-judgment))} \
     **Direction:** {the passing answer or the finding that establishes the failure ([`specs/methodology/working-files/main.md § A Check's Report § Frame Judgment`](/specs/methodology/working-files/main.md#frame-judgment))} \
-    **Reason:** {what another means preserves or would lose, and whether the wording admits it ([`specs/methodology/working-files/main.md § A Check's Report § Frame Judgment`](/specs/methodology/working-files/main.md#frame-judgment))}
+    **Reason:** {how the part addresses the problem and rests on the research, how the steps deliver it when reviewing steps, what another means preserves or would lose, and whether the wording admits it ([`specs/methodology/working-files/main.md § A Check's Report § Frame Judgment`](/specs/methodology/working-files/main.md#frame-judgment))}
 
 ## Findings
 

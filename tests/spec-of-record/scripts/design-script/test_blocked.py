@@ -80,3 +80,14 @@ def test_entry_of_a_check_is_appended_to_a_blocked_design_once_its_report_is_sta
     entry = [DESIGN, "handed-off-judgment", "Model=a model", "Effort=medium"]
     assert acted(monkeypatch, root, dd.log_entry, entry) == 0
     assert "- **Entry:** handed-off-judgment-1" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-log.md", "blocked-ferry-proposal")
+def test_dependency_allows_proposal_review_and_holds_drafting(work, fixtures):
+    path = workstack(work, fixtures, {"blocked-ferry-proposal": DESIGN}) / DESIGN
+    for kind in ("self-review", "validation", "review-started"):
+        assert dd.held_back(path, kind) == []
+    assert dd.held_back(path, "drafting-finished")

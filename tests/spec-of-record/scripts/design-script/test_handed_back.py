@@ -285,3 +285,17 @@ def test_historical_review_cannot_claim_independent_comparison(fixtures, work, m
 def test_historical_finding_identifies_only_its_reviewed_outcome(fixtures, work, monkeypatch, capsys, action, heading, report, outcome):
     out = refused(work, fixtures, monkeypatch, capsys, action, heading, report, "ferry-design-after-outcome-steer")
     assert "Affected Frame Outcomes names " + outcome in out
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-handed-back")
+@pytest.mark.reads("design-script-log.md", "ferry-proposal")
+@pytest.mark.parametrize("report, status", [
+    pytest.param("ferry-proposal-reading", 0, marks=[pytest.mark.passes,
+                 pytest.mark.reads("design-script-handed-back.md", "ferry-proposal-reading")]),
+    pytest.param("ferry-proposal-missing-outcome", 1, marks=[pytest.mark.reports,
+                 pytest.mark.reads("design-script-handed-back.md", "ferry-proposal-missing-outcome")]),
+])
+def test_proposal_needs_the_whole_frame_without_steps(fixtures, work, monkeypatch, report, status):
+    root = handed_back(work, fixtures, report, design="ferry-proposal")
+    assert acted(monkeypatch, root, dd.check_handed_back, REVIEW) == status

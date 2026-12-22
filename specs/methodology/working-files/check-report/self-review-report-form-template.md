@@ -2,7 +2,7 @@
 
 **Design:** {the design's Name ([`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report))} \
 **Entry:** {the log entry naming the report, its kind and its count, as `self-review-1` ([`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report))} \
-**Stopped At:** {`the structure` when the pre-approval self-review stops at the structure ([`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report))} \
+**Stopped At:** {`the structure` when the self-review of the steps stops at the structure ([`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report))} \
 **Goal Comparison:** {in a full pre-approval review, the basis on which its goal coverage can be verified ([`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report))} \
 **Frame Comparison:** {the independent comparison basis for the frame as reviewed ([`specs/methodology/working-files/main.md § A Check's Report § Evidence Owed for Goals`](/specs/methodology/working-files/main.md#evidence-owed-for-goals))}
 
@@ -35,7 +35,7 @@
   - **Part:** {the Name of the frame part ([`specs/methodology/working-files/main.md § A Check's Report § Frame Judgment`](/specs/methodology/working-files/main.md#frame-judgment))} \
     **Wording:** {its complete Description as read ([`specs/methodology/working-files/main.md § A Check's Report § Frame Judgment`](/specs/methodology/working-files/main.md#frame-judgment))} \
     **Direction:** {the passing answer or the finding that establishes the failure ([`specs/methodology/working-files/main.md § A Check's Report § Frame Judgment`](/specs/methodology/working-files/main.md#frame-judgment))} \
-    **Reason:** {what another means preserves or would lose, and whether the wording admits it ([`specs/methodology/working-files/main.md § A Check's Report § Frame Judgment`](/specs/methodology/working-files/main.md#frame-judgment))}
+    **Reason:** {how the part addresses the problem and rests on the research, how the steps deliver it when reviewing steps, what another means preserves or would lose, and whether the wording admits it ([`specs/methodology/working-files/main.md § A Check's Report § Frame Judgment`](/specs/methodology/working-files/main.md#frame-judgment))}
 
 ## Findings
 
@@ -108,7 +108,7 @@
 **Records:**
   - **Trace:** {its key ([`specs/methodology/working-files/main.md § A Check's Report § Trace`](/specs/methodology/working-files/main.md#trace))} \
     **Mechanism:** {the mechanism traced or asked of, cited by the section holding it, one place as the section A Value Holding Places has a value holding places written ([`specs/methodology/working-files/main.md § A Check's Report § Trace`](/specs/methodology/working-files/main.md#trace))} \
-    **Outcome:** {kept where the report is a self-review's before the apply, unless a `plan-approval` entry of the phase stands before it with no `another-round` entry after it: the outcome the section Whether a Changed Mechanism Serves a Goal gives it, asked of a mechanism the steps change, from the steps' What and Objectives, with no rows ([`specs/methodology/working-files/main.md § A Check's Report § Trace`](/specs/methodology/working-files/main.md#trace))} \
+    **Outcome:** {kept where the report is a self-review of the steps before the apply, unless a `plan-approval` entry of the phase stands before it with no `another-round` entry after it: the outcome the section Whether a Changed Mechanism Serves a Goal gives it, asked of a mechanism the steps change, from the steps' What and Objectives, with no rows ([`specs/methodology/working-files/main.md § A Check's Report § Trace`](/specs/methodology/working-files/main.md#trace))} \
     **Paths:**
       - **Path:** {kept where the report lies over applied work: the path, named by its row's or its transition's cells where the mechanism is a Decision Table or a State Machine, and otherwise by the route it takes ([`specs/methodology/working-files/main.md § A Check's Report § Trace Path`](/specs/methodology/working-files/main.md#trace-path))} \
         **Result:** {what the path does, and whether it upholds what its check judges the mechanism against, as the section Tracing a Mechanism has a path judged after the apply ([`specs/methodology/working-files/main.md § A Check's Report § Trace Path`](/specs/methodology/working-files/main.md#trace-path))}
