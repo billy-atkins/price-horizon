@@ -884,3 +884,25 @@ def test_place_citing_a_step_s_draft_resolves_in_the_design(fixtures, work):
     root.mkdir(parents=True, exist_ok=True)
     place = (DESIGN, "Design Plan Steps", None)
     assert dd.unresolved_places(root, fixtures["ferry-design-applying"], [(place, None)], {}) == []
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: builder-checks-required]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.passes
+def test_worked_cases_follow_each_changed_cause_and_settled_flaw(work, monkeypatch):
+    entries = [("self-review", 1, {}), ("post-apply-review", 1, {}), ("adversarial-review", 2, {})]
+    design = work / DESIGN
+    reports = [
+        {"records": {"Causes": [{"Cause": "winter", "Proposed Change": "step fix"}],
+                     "Findings": [{"Finding": "last-crossing", "Verdict": "implementation flaw"}]}, "settlements": []},
+        {"records": {"Causes": [{"Cause": "spelling", "Proposed Change": [{"Kind": "tactical fix",
+                      "Fix": "The seasonal rule is correct. Restore the winter time copied as 16:50 to 16:05. Summer stays at 18:00."}]}, {"Cause": "unchanged"}],
+                     "Findings": []}, "settlements": []}]
+    monkeypatch.setattr(dd, "load_report", lambda path, kind, n: reports[n - 1])
+    rounds = dd.round_change_followed(design, entries, False, work)
+    ctx = {"entry": "self-review-2", "entries": entries, "round": rounds, "record": [], "applied": False}
+    worked = dict(dd.required_checks(ctx))[dd.WORKED_CASE]
+    assert worked == [(REPORTS + "/post-apply-review/1.md", "Causes", "Cause: winter"),
+                      (REPORTS + "/post-apply-review/1.md", "Findings", "Finding: last-crossing"),
+                      (REPORTS + "/adversarial-review/2.md", "Causes", "Cause: spelling")]
+    assert not dd.round_change_followed(design, entries + [("self-review", 2, {})], False, work)

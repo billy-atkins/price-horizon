@@ -1348,3 +1348,74 @@
       **Settling Reads:**
         - none
       ```
+
+  - **Fixture:** ferry-plan-pass \
+    **Holds:** the ferry plan pass before its self-review, for checking the revision bound to its entry \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** design-refactor-refine-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+        - `docs/guide.md`
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** steers-read-against-the-messages \
+          **Kind:** steers against the user's messages \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+
+          **Result:** The design records no steer, and the user gave none.
+
+        - **Check:** work-handed-on \
+          **Kind:** linked work \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Out of Scope`
+
+          **Result:** The design hands no work on.
+
+        - **Check:** problem-read-against-the-guide \
+          **Kind:** problem re-evaluation \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+
+          **Result:** The section still names the ferry and gives no time.
+
+      ## Delivery Records
+
+      **Records:**
+        - **Delivers:** guide-says-when-the-ferry-runs \
+          **Kind:** goal \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** The section gives the ferry's crossing times.
+
+        - **Delivers:** section-gives-the-first-and-last-crossing \
+          **Kind:** step Objective \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** The section names the first and the last crossing.
+
+        - **Delivers:** crossing-planned-from-the-guide \
+          **Kind:** Frame Outcome \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** A reader plans a crossing from the section alone.
+
+      ## Settlement
+
+      **Earlier Reports:**
+        - none
+      ```

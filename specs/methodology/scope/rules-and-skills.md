@@ -286,8 +286,19 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-order-of-a-designs-work)
 
     **Rule:** [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]`](/specs/methodology/working-files/main.md#script-checks) \
-    **Leaves:** a post-apply review with no self-review current with the work before it, which no check reads \
+    **Leaves:** a post-apply review whose launch lacks a current reading of the applied work \
     **Caught By:**
+      - [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/main.md#script-checks)
+      - the user
+
+  - **Failure:** an adversarial review without an earned start \
+    **Sections:**
+      - [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Work of a Design`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-work-of-a-design)
+
+    **Rule:** [`specs/methodology/working-files/main.md § Design Log Entry § Readiness for Review`](/specs/methodology/working-files/main.md#readiness-for-review) \
+    **Leaves:** a returned adversarial review with no valid launch for the work it read \
+    **Caught By:**
+      - [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/main.md#script-checks)
       - the user
 
   - **Failure:** a draft on goals or a frame the user has not agreed to \
@@ -432,7 +443,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) \
-    **Leaves:** a later action carrying out the decision without a corresponding choice at that step back. An unanswered step back alone establishes no omission \
+    **Leaves:** a required stop followed by a revision or launch without the step back or its answer. An unanswered stop alone establishes no omission \
     **Caught By:**
       - [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/main.md#script-checks)
       - the user

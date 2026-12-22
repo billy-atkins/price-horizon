@@ -445,6 +445,9 @@ def before_launch(work, fixtures, monkeypatch, steps=True):
         design: DESIGN, "island-guide": "docs/guide.md", "notes-citing-nothing": "docs/notes.md",
         "project-registry-of-one-skill": "specs/methodology/skills/registered-skills.md", review: SELF,
         "research-taken-up-searching-both-ways": REPORTS + "/handed-off-judgment/1.md"})
+    if steps:
+        project(work, fixtures, {"ferry-plan-pass": PLAN_PASS})
+        record_plan_pass(root, monkeypatch)
     assert acted(monkeypatch, root, dd.stamp_settled_report, SELF) == 0
     assert acted(monkeypatch, root, dd.log_entry, SELF_REVIEW) == 0
     if steps:
@@ -468,13 +471,17 @@ def finish_round(work, fixtures, monkeypatch, root, report):
 @pytest.mark.action("--log-entry")
 @reading_proposal_or_steps
 @pytest.mark.reads("design-script-log.md", STEP_DESIGN)
-@pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval", "ferry-plan-pass")
 @pytest.mark.passes
 def test_launch_records_settings_before_a_report_exists(work, fixtures, monkeypatch):
     root = before_launch(work, fixtures, monkeypatch)
     assert acted(monkeypatch, root, dd.log_entry, LAUNCH) == 0
     fields = dd.log_entries((root / DESIGN).read_text(encoding="utf-8"))[-1][2]
-    assert dd.activity_data(fields) == {"subject": "adversarial-review-1"}
+    assert dd.activity_data(fields) == {"subject": "adversarial-review-1",
+                                        "value": ["self-review-1", dd.plan_digest(dd.read(root / DESIGN))]}
+    path = root / DESIGN
+    path.write_text(dd.read(path) + "\nA later edit.\n", encoding="utf8")
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
     assert fields["Effort"] == "medium" and fields[dd.BASIS].startswith("steps:")
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
 
@@ -483,7 +490,7 @@ def test_launch_records_settings_before_a_report_exists(work, fixtures, monkeypa
 @pytest.mark.action("--log-entry")
 @reading_proposal_or_steps
 @pytest.mark.reads("design-script-log.md", STEP_DESIGN)
-@pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval", "ferry-plan-pass")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-handed-back.md", "goals-all-met")
 @pytest.mark.reads("design-script-reports.md", "ferry-proposal-settled")
@@ -504,7 +511,7 @@ def test_steps_read_in_full_support_approval(work, fixtures, monkeypatch):
 @pytest.mark.action("--log-entry")
 @reading_proposal_or_steps
 @pytest.mark.reads("design-script-log.md", STEP_DESIGN)
-@pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval", "ferry-plan-pass")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-handed-back.md", "goals-structure")
 def test_withdrawal_preserves_a_returning_step_review(work, fixtures, monkeypatch):
@@ -521,19 +528,21 @@ def test_withdrawal_preserves_a_returning_step_review(work, fixtures, monkeypatc
 @pytest.mark.action("--log-entry")
 @reading_proposal_or_steps
 @pytest.mark.reads("design-script-log.md", STEP_DESIGN)
-@pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval", "ferry-plan-pass")
 @pytest.mark.reports
 def test_stopped_launch_cannot_cover_a_retry(work, fixtures, monkeypatch, capsys):
     root = before_launch(work, fixtures, monkeypatch)
     assert acted(monkeypatch, root, dd.log_entry, LAUNCH) == 0
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "review-stopped", "Subject=review-started-1"]) == 0
+    assert acted(monkeypatch, root, dd.log_entry, LAUNCH) == 0
+    assert acted(monkeypatch, root, dd.log_entry, LAUNCH) == 1
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "review-stopped", "Subject=review-started-2"]) == 0
     report = root / RETURNED
     report.parent.mkdir(parents=True, exist_ok=True)
     report.touch()
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 1
     assert "missing activity for review-started" in capsys.readouterr().out
-    assert acted(monkeypatch, root, dd.log_entry, LAUNCH) == 0
-    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
+    assert acted(monkeypatch, root, dd.log_entry, LAUNCH) == 1
 
 
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
@@ -586,3 +595,76 @@ def test_withdrawn_proposal_cannot_use_a_late_reading(work, fixtures, monkeypatc
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "review-stopped", "Subject=review-started-1"]) == 0
     assert acted(monkeypatch, root, dd.log_entry, LAUNCH) == 1
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-agreed"]) == 1
+
+
+PLAN_PASS = REPORTS + "/design-refactor-refine/1.md"
+
+
+def reading_plan(test):
+    test = pytest.mark.reads("design-script-designs.md", "ferry-plan-before-reading")(test)
+    test = pytest.mark.reads("design-script-ferry.md", "island-guide")(test)
+    test = pytest.mark.reads("design-script-reports.md", "ferry-plan-pass")(test)
+    return pytest.mark.reads("design-script-self-reviewed.md", "ferry-plan-reading")(test)
+
+
+def plan_pass(work, fixtures, monkeypatch):
+    root = project(work, fixtures, {"ferry-plan-before-reading": DESIGN, "ferry-plan-pass": PLAN_PASS,
+                                    "island-guide": "docs/guide.md", "ferry-plan-reading": SELF})
+    record_plan_pass(root, monkeypatch)
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "drafting-finished"]) == 0
+    return root
+
+
+def record_plan_pass(root, monkeypatch):
+    path = root / PLAN_PASS
+    now = "2026-01-01T00:00:03Z "
+    dd.write_report_stamp(path, now + "sha256:" + "0" * 16)
+    dd.write_report_stamp(path, now + dd.report_hash(root, dd.read(path), []))
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "design-refactor-refine", *SELF_REVIEW[2:]]) == 0
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry", "--stamp-settled-report", "--check-activities")
+@pytest.mark.reports
+@reading_plan
+@pytest.mark.parametrize("when", ["before stamp", "before append", "before launch"])
+def test_plan_launch(work, fixtures, monkeypatch, when):
+    root = plan_pass(work, fixtures, monkeypatch)
+    path = root / DESIGN
+    assert acted(monkeypatch, root, dd.log_entry, LAUNCH) == 1
+    assert acted(monkeypatch, root, dd.log_entry, LAUNCH + ["Value=forged"]) == 1
+    for point, action, args in (("before stamp", dd.stamp_settled_report, SELF),
+                                ("before append", dd.log_entry, SELF_REVIEW),
+                                ("before launch", dd.log_entry, LAUNCH)):
+        if point == when:
+            path.write_text(dd.read(path) + "\nA changed plan.\n", encoding="utf8")
+            before = path.read_bytes()
+            assert acted(monkeypatch, root, action, args) == 1
+            assert path.read_bytes() == before
+            return
+        assert acted(monkeypatch, root, action, args) == 0
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]
+@pytest.mark.action("--log-entry", "--check-self-review")
+@pytest.mark.reports
+@reading_the_applied_work
+def test_applied_launch_checks_the_latest_reading(work, fixtures, monkeypatch):
+    root = applied(work, fixtures)
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, dd.HISTORY]) == 0
+    launch = [*LAUNCH[:-1], "Subject=post-apply-review-1"]
+    assert acted(monkeypatch, root, dd.log_entry, launch) == 1
+    assert acted(monkeypatch, root, dd.stamp_settled_report, SELF) == 0
+    assert acted(monkeypatch, root, dd.log_entry, SELF_REVIEW) == 0
+    assert acted(monkeypatch, root, dd.log_entry, launch) == 0
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "review-stopped", "Subject=review-started-1"]) == 0
+    path = root / "docs/guide.md"
+    path.write_text(dd.read(path) + "\nAnother sailing.\n", encoding="utf8")
+    assert acted(monkeypatch, root, dd.log_entry, launch) == 1
+    assert acted(monkeypatch, root, dd.check_self_review, DESIGN) == 1
+    entries = dd.log_entries(dd.read(root / DESIGN))
+    failed = dict(dd.activity_fields("self-review-2", "failed:sha256:0000000000000000"))
+    failed.update({"Entry": "self-review-2", "Implementation Flaws": "1"})
+    entries.append(("self-review", 2, failed))
+    assert dd.unsuccessful_passes(entries) == 1
+    assert dd.reading_before(entries, "self-review") == (None, None)
