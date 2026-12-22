@@ -295,8 +295,9 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame) \
-    **Leaves:** nothing the script reads \
+    **Leaves:** a missing agreement or an agreement without both readings of this proposal. The user can also tell whether the builder explained how it solves each problem \
     **Caught By:**
+      - [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/main.md#script-checks)
       - the user
 
   - **Failure:** goals proposed from a Problem not read again \

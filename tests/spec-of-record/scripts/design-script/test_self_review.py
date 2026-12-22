@@ -431,3 +431,29 @@ def test_entered_applied_path_evidence(fixtures, evidence, supplied, missing):
     problems = dd.trace_problems(dd.read_report(text), trace_context())
     assert problems == ([("Traces", "the Trace of the Decision Table at " + FERRY + " leaves out a path: false")]
                         if missing else [])
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--stamp-settled-report")
+@pytest.mark.passes
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-log.md", "ferry-proposal")
+@pytest.mark.reads("design-script-self-reviewed.md", "ferry-proposal-self-review")
+def test_self_review_binds_the_proposal_before_drafting(fixtures, work, monkeypatch, capsys):
+    root = reviewed(work, fixtures, "ferry-proposal-self-review", design="ferry-proposal")
+    assert "Review Basis:** proposal:" in appended(root, monkeypatch, capsys)
+    assert "Review Basis: proposal:" in (root / SELF).read_text(encoding="utf-8")
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.reports
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-log.md", "ferry-proposal")
+@pytest.mark.reads("design-script-reports.md", "ferry-self-review-structural-stop")
+def test_absent_steps_cannot_stop_a_proposal_at_structure(fixtures, work, monkeypatch, capsys):
+    root = reviewed(work, fixtures, "ferry-self-review-structural-stop", design="ferry-proposal")
+    assert acted(monkeypatch, root, dd.check_settled_report, SELF) == 1
+    assert "proposal has no steps" in capsys.readouterr().out
