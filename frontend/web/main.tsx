@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { UserManager } from "oidc-client-ts";
 import { SimulationView } from "./simulation-view";
+import { Accuracy } from "./accuracy";
 import {
   type AnswerView,
   consumeQuestion,
@@ -148,6 +149,10 @@ function App({
           Administration
         </a>
       </header>
+      <Accuracy
+        query={config.query}
+        token={user?.expired ? undefined : user?.access_token}
+      />
       <h1>Ask a pricing question</h1>
       {!user || user.expired ? (
         <button

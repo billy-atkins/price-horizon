@@ -5,6 +5,330 @@
     "version": "1.0"
   },
   "paths": {
+    "/accuracy-reports": {
+      "get": {
+        "summary": "Read forecast evidence and realized accuracy",
+        "description": "A Platform support session can open GET /accuracy-reports across the installation. A Control plane administrator selects a unit, for example GET /accuracy-reports?businessUnit=demo-unit&from=2026-01-01&until=2026-02-01. Order is business unit then forecast UUID. Dates limit activity by original question time. All forecasts remain visible. Follow links.next unchanged.",
+        "parameters": [
+          {
+            "name": "businessUnit",
+            "in": "query",
+            "description": "Exact authorized unit code. Required for Control plane administrators.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Inclusive UTC date, default 30 days before until.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "description": "Exclusive UTC date, default opening time.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Rows per page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Opaque continuation bound to the principal, selection and snapshot.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page with the full selection’s scored denominator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "forecastId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "businessUnit": {
+                            "type": "string"
+                          },
+                          "origin": {
+                            "enum": [
+                              "batch",
+                              "live"
+                            ]
+                          },
+                          "competitor": {
+                            "type": "string"
+                          },
+                          "brand": {
+                            "type": "string"
+                          },
+                          "market": {
+                            "type": "string"
+                          },
+                          "start": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date"
+                          },
+                          "end": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date"
+                          },
+                          "currency": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "vintage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "signedError": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "verdict": {
+                            "enum": [
+                              "Right",
+                              "Right direction",
+                              "Wrong",
+                              null
+                            ]
+                          },
+                          "evidence": {
+                            "type": "object"
+                          },
+                          "outcome": {
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
+                          "deliveries": {
+                            "type": "object",
+                            "properties": {
+                              "total": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "earlier": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "certified": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "coveredFrom": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "until": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "complete": {
+                                "type": "boolean"
+                              }
+                            }
+                          },
+                          "receipts": {
+                            "type": "object",
+                            "properties": {
+                              "total": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "earlier": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "certified": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "coveredFrom": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "until": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "complete": {
+                                "type": "boolean"
+                              }
+                            }
+                          },
+                          "details": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "description": "Original answers for the selected Control plane unit only.",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "delivery": {
+                                  "type": "string"
+                                },
+                                "asked": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "confirmed": {
+                                  "type": "boolean"
+                                },
+                                "answer": {
+                                  "type": "object"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "links": {
+                      "type": "object",
+                      "properties": {
+                        "next": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "uri"
+                        }
+                      }
+                    },
+                    "scored": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "snapshot": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "from": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "until": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid filters or cursor",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Collection scope changed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Snapshot unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Report temporarily unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/question-context": {
       "get": {
         "responses": {
