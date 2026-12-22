@@ -122,7 +122,13 @@ public sealed class SourcePreparation(NpgsqlDataSource database, SourceModels mo
     // @app-spec specs/application/technical/materialization-service/reconciliation.md § Product and Geography Reconciliation
     // @app-spec specs/application/technical/materialization-service/reconciliation.md § Product and Geography Reconciliation § Currency normalization
     // @app-spec specs/application/technical/materialization-service/reconciliation.md § Product and Geography Reconciliation § Source geography review
-    public async Task<PublicationInput?> Prepare(SourceBatch batch, CancellationToken ct)
+    public Task<PublicationInput?> Prepare(SourceBatch batch, CancellationToken ct) =>
+        OperationalSignal.Measure("materialization", "source-preparation", Guid.NewGuid().ToString(), batch.Settings.Unit,
+            () => PrepareCore(batch, ct));
+
+    // @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Application Log
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
+    private async Task<PublicationInput?> PrepareCore(SourceBatch batch, CancellationToken ct)
     {
         var grid = batch.Settings;
         var unit = grid.Unit;

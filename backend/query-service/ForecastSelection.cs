@@ -51,11 +51,12 @@ internal sealed class QuestionConfiguration(IConfiguration configuration, string
         }
     }
 
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance § Release activation
     public PublicationSnapshot Complete(Guid id, JsonElement manifest, string[] conflicts, DateOnly date, BrandInputs[] prices,
-        QuestionSettings? unitSettings = null)
+        QuestionSettings? unitSettings = null, string? activeVersion = null)
     {
         if (revision.HasChanged) throw new InvalidOperationException("Settings changed during capture.");
-        return new(id, manifest, conflicts, version, unitSettings ?? settings, date, prices);
+        return new(id, manifest, conflicts, activeVersion ?? version, unitSettings ?? settings, date, prices);
     }
 }
 
@@ -71,6 +72,8 @@ public sealed record ForecastRequest(string Unit, string Competitor, string Bran
 // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
 public sealed record QueryAuthority(string Unit, string Issuer, string Subject, string[] Groups, long Expires)
 {
+    public OperationalSignal.Release? Execution { get; init; }
+
     public async Task RequireAsync(NpgsqlDataSource db, string unit, CancellationToken ct)
     {
         await using var check = db.CreateCommand("""
@@ -338,7 +341,7 @@ public sealed class ForecastSelectionWorkflow
                 try
                 {
                     var candidates = await Workflow.ExecuteActivityAsync((SelectionActivities a) =>
-                        a.PositionForecast(request.Decision, basis, member, forecast, labels, price.Observation), options);
+                        a.PositionForecast(request.Decision, basis, member, forecast, labels, price.Observation, request.Authority), options);
                     selected = selected with { Candidates = candidates };
                 }
                 catch (ActivityFailureException error) when (!Workflow.CancellationToken.IsCancellationRequested &&
@@ -364,7 +367,7 @@ public sealed class ForecastSelectionWorkflow
                 try
                 {
                     var groups = await Workflow.ExecuteActivityAsync((SelectionActivities a) =>
-                        a.Consolidate(selected.Candidates!, selected.Simulation!, limits), options);
+                        a.Consolidate(selected.Candidates!, selected.Simulation!, limits, request.Authority), options);
                     selected = selected with { Groups = groups };
                 }
                 catch (ActivityFailureException error) when (!Workflow.CancellationToken.IsCancellationRequested &&
@@ -478,7 +481,16 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
     [Activity]
     public Task<Narration> Narrate(JsonElement rationale, string unit = "", QueryAuthority? authority = null) =>
-        PublishedForecasts.WithHeartbeat(ct => RenderAsync(rationale, unit, authority, ct));
+        TraceStep("narrative", unit, () => PublishedForecasts.WithHeartbeat(ct => RenderAsync(rationale, unit, authority, ct)), authority);
+
+    // @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Application Log
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
+    private static Task<T> TraceStep<T>(string step, string unit, Func<Task<T>> work, QueryAuthority? authority = null)
+    {
+        if (!ActivityExecutionContext.HasCurrent) return work();
+        var info = ActivityExecutionContext.Current.Info;
+        return OperationalSignal.Measure("query", step, info.WorkflowId ?? info.ActivityId, unit, work, attempt: info.Attempt, execution: authority?.Execution);
+    }
 
     // @app-spec specs/application/product/platform-and-compliance-operations/deployment-topology.md § Deployment Topology § Frontier Models
     // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes § External call authorization
@@ -489,7 +501,7 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
     internal async Task<Narration> RenderAsync(JsonElement rationale, string unit, QueryAuthority? authority, CancellationToken ct)
     {
         // Constrain the model to verified clauses. Only the installation fills in the figures.
-        var model = configuration["INTERPRETER_MODEL"] ?? throw new InvalidOperationException("Missing narrative model.");
+        var model = OperationalSignal.Interpreter ?? configuration["INTERPRETER_MODEL"] ?? throw new InvalidOperationException("Missing narrative model.");
         var final = rationale.GetProperty("final");
         var input = new { baseline = rationale.GetProperty("baseline"), final,
             correction = rationale.GetProperty("correction"), contributions = rationale.GetProperty("contributions") };
@@ -520,7 +532,8 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
         response.EnsureSuccessStatusCode();
         var reply = await response.Content.ReadFromJsonAsync<JsonElement>(ct);
         var served = reply.GetProperty("model").GetString();
-        if (string.IsNullOrWhiteSpace(served)) throw new InvalidDataException("Missing narrative model version.");
+        if (string.IsNullOrWhiteSpace(served) || OperationalSignal.Interpreter is string active && served != active)
+            throw new InvalidDataException("Missing or mismatched narrative model version.");
         return ParseNarration(served, reply.GetProperty("message").GetProperty("content").GetString()!, drivers);
     }
 
@@ -543,23 +556,23 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
     [Activity]
     public Task<SimulationResult> Simulate(ForecastRequest question, SelectionResult selected, JsonElement member) =>
-        PublishedForecasts.WithHeartbeat(ct => Simulation.Project(question.Authority is null ? inference :
-            new DelegatedInference(inference, queryDb, question.Unit, question.Authority), question, selected, member.Deserialize<ForecastGrid>()!, ct));
+        TraceStep("simulation", question.Unit, () => PublishedForecasts.WithHeartbeat(ct => Simulation.Project(question.Authority is null ? inference :
+            new DelegatedInference(inference, queryDb, question.Unit, question.Authority), question, selected, member.Deserialize<ForecastGrid>()!, ct)), question.Authority);
 
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Option Consolidation
     [Activity]
-    public OptionGroup[] Consolidate(PositionCandidate[] candidates, SimulationResult simulation, Dictionary<string,decimal>? limits) =>
-        Simulation.Group(candidates, simulation, limits);
+    public OptionGroup[] Consolidate(PositionCandidate[] candidates, SimulationResult simulation, Dictionary<string, decimal>? limits, QueryAuthority? authority = null) =>
+        TraceStep("consolidate", authority?.Unit ?? "", () => Task.FromResult(Simulation.Group(candidates, simulation, limits)), authority).GetAwaiter().GetResult();
 
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
     // @app-spec specs/application/technical/query-service/layered-output-synthesis.md § Layered Output Synthesis (producing the answer) § Positioning engine
     [Activity]
     public PositionCandidate[] PositionForecast(string decision, ForecastBasis basis, JsonElement member,
-        JsonElement forecast, Dictionary<string, string>? labels, OriginPrice? currentPrice) =>
-        Position.Evaluate(decision, basis, member.GetProperty("Evidence").GetProperty("Currency").GetString()!,
+        JsonElement forecast, Dictionary<string, string>? labels, OriginPrice? currentPrice, QueryAuthority? authority = null) =>
+        TraceStep("position", member.GetProperty("Unit").GetString()!, () => Task.FromResult(Position.Evaluate(decision, basis, member.GetProperty("Evidence").GetProperty("Currency").GetString()!,
             currentPrice,
             member.TryGetProperty("PositionMatch", out var match) ? match.Deserialize<ComparableMatch>() : null,
-            forecast, labels);
+            forecast, labels)), authority).GetAwaiter().GetResult();
 
     // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
@@ -577,7 +590,7 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
     [Activity("CaptureForecastSelection")]
     public Task<PublicationSnapshot?> Capture(string unit, string brand, QueryAuthority? authority = null) =>
-        PublishedForecasts.WithHeartbeat(async ct =>
+        TraceStep("capture", unit, () => PublishedForecasts.WithHeartbeat(async ct =>
     {
         if (authority != null) await authority.RequireAsync(queryDb, unit, ct);
         var capture = new QuestionConfiguration(configuration, unit);
@@ -585,7 +598,8 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
         await using var cmd = publicationDb.CreateCommand("""
             SELECT publication_id, manifest, conflicting_models, product, market, observed_on,
                    currency, metric, price, source, margin_targets,
-                   (SELECT settings FROM query_intake.current_settings WHERE code=$1)
+                   (SELECT settings FROM query_intake.current_settings WHERE code=$1),
+                   (SELECT application_version FROM query_intake.active_release)
             FROM current_forecast_publications
             LEFT JOIN (
                 SELECT DISTINCT ON (market) * FROM query_intake.question_prices
@@ -602,6 +616,7 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
         var id = row.GetGuid(0);
         using var manifest = JsonDocument.Parse(row.GetString(1));
         var conflicts = row.GetFieldValue<string[]>(2);
+        var activeVersion = row.GetString(12);
         var unitSettings = row.IsDBNull(11) ? null : capture.Resolve(
             JsonNode.Parse(row.GetString(11))!.AsObject(), manifest.RootElement);
         var prices = new List<BrandInputs>();
@@ -612,8 +627,8 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
                     row.GetString(6), row.GetString(7), row.IsDBNull(8) ? null : row.GetDecimal(8), row.GetString(9)),
                     row.GetFieldValue<decimal[]>(10)));
         } while (await row.ReadAsync(ct));
-        return capture.Complete(id, manifest.RootElement.Clone(), conflicts, scoringDate, prices.ToArray(), unitSettings);
-    });
+        return capture.Complete(id, manifest.RootElement.Clone(), conflicts, scoringDate, prices.ToArray(), unitSettings, authority?.Execution?.Version ?? activeVersion);
+    }), authority);
 
     // Signal connections have access to their namespace only. Check publication membership before opening one.
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live forecast inputs
@@ -652,7 +667,7 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
     // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live forecast inputs
     [Activity]
-    public Task<DatedObservations?> ReadObservations(LiveForecastKey key, QueryAuthority? authority = null) => PublishedForecasts.WithHeartbeat(async ct =>
+    public Task<DatedObservations?> ReadObservations(LiveForecastKey key, QueryAuthority? authority = null) => TraceStep("ReadObservations", key.Unit, () => PublishedForecasts.WithHeartbeat(async ct =>
     {
         if (authority != null) await authority.RequireAsync(queryDb, key.Unit, ct);
         await using var db = await publicationDb.OpenConnectionAsync(ct);
@@ -663,12 +678,12 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
             new JsonSerializerOptions { RespectRequiredConstructorParameters = true, RespectNullableAnnotations = true });
         if (await rows.ReadAsync(ct)) throw new InvalidDataException("Ambiguous observation series.");
         return values;
-    });
+    }), authority);
 
     // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Live forecast inputs
     [Activity]
-    public Task<AdjustmentTerm[]> ReadTerms(LiveForecastKey key, QueryAuthority? authority = null) => PublishedForecasts.WithHeartbeat(async ct =>
+    public Task<AdjustmentTerm[]> ReadTerms(LiveForecastKey key, QueryAuthority? authority = null) => TraceStep("ReadTerms", key.Unit, () => PublishedForecasts.WithHeartbeat(async ct =>
     {
         if (authority != null) await authority.RequireAsync(queryDb, key.Unit, ct);
         await using var db = await publicationDb.OpenConnectionAsync(ct);
@@ -680,7 +695,7 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
         var terms = new List<AdjustmentTerm>();
         while (await rows.ReadAsync(ct)) terms.Add(JsonSerializer.Deserialize<AdjustmentTerm>(rows.GetString(0))!);
         return terms.ToArray();
-    });
+    }), authority);
 
     // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval
@@ -688,7 +703,7 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
     // @app-spec specs/application/technical/secrets-management.md § Secrets management
     [Activity]
-    public Task<JsonElement[]> ReadSignals(LiveForecastKey key, QueryAuthority? authority = null) => PublishedForecasts.WithHeartbeat(async ct =>
+    public Task<JsonElement[]> ReadSignals(LiveForecastKey key, QueryAuthority? authority = null) => TraceStep("ReadSignals", key.Unit, () => PublishedForecasts.WithHeartbeat(async ct =>
     {
         if (authority != null) await authority.RequireAsync(queryDb, key.Unit, ct);
         await using (var published = publicationDb.CreateCommand(
@@ -737,12 +752,12 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
         var candidates = new List<JsonElement>();
         while (await signals.ReadAsync(ct)) candidates.Add(JsonSerializer.Deserialize<JsonElement>(signals.GetString(0)));
         return candidates.OrderBy(s => s.GetProperty("Reference").GetString(), StringComparer.Ordinal).ToArray();
-    });
+    }), authority);
 
     // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source
     [Activity]
-    public Task<PublishedCell?> FindCommitted(LiveForecastKey key, QueryAuthority? authority = null) => PublishedForecasts.WithHeartbeat(async ct =>
+    public Task<PublishedCell?> FindCommitted(LiveForecastKey key, QueryAuthority? authority = null) => TraceStep("FindCommitted", key.Unit, () => PublishedForecasts.WithHeartbeat(async ct =>
     {
         if (authority != null) await authority.RequireAsync(queryDb, key.Unit, ct);
         await using var cmd = queryDb.CreateCommand("SELECT forecast_id,result FROM query_intake.committed_live_forecast WHERE pinned_key=$1::jsonb");
@@ -751,7 +766,7 @@ public sealed class SelectionActivities(NpgsqlDataSource publicationDb, NpgsqlDa
         if (!await row.ReadAsync(ct)) return null;
         using var result = JsonDocument.Parse(row.GetString(1));
         return new PublishedCell(key.Basis.PublicationId, row.GetGuid(0), result.RootElement.Clone());
-    });
+    }), authority);
 
     // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors

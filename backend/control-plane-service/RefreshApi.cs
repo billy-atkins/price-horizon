@@ -37,7 +37,33 @@ internal static class RefreshApi
             var rpc = new RpcOptions { CancellationToken = ct, Timeout = TimeSpan.FromSeconds(10) };
             if (HttpMethods.IsPost(context.Request.Method))
             {
-                await handle.SignalAsync(w => w.RequestAsync(null), new() { Rpc = rpc });
+                await handle.QueryAsync(w => w.Progress(), new() { Rpc = rpc });
+                var key = Guid.NewGuid();
+                if (context.Request.Headers.TryGetValue("Idempotency-Key", out var header) && !Guid.TryParse(header, out key))
+                    return Problem(context, 400, "invalid-request", "Invalid Idempotency-Key");
+                await using var connection = await source.OpenConnectionAsync(ct);
+                await using var tx = await connection.BeginTransactionAsync(ct);
+                await using var gate = new NpgsqlCommand("SELECT pg_advisory_xact_lock(18480,12)", connection, tx);
+                await gate.ExecuteNonQueryAsync(ct);
+                await using var enqueue = new NpgsqlCommand("""
+                    INSERT INTO control_plane.refresh_request(request_id,unit,created_by_issuer,created_by_subject)
+                    SELECT $1,$2,$3,$4 WHERE EXISTS (
+                        SELECT FROM control_plane.unit_claim_mapping m JOIN control_plane.business_unit b ON m.business_unit_id=b.id
+                        WHERE b.code=$2 AND m.role='control_plane_admin' AND m.claim_value=ANY($5))
+                    ON CONFLICT(request_id) DO NOTHING
+                    """, connection, tx);
+                enqueue.Parameters.AddWithValue(key);
+                enqueue.Parameters.AddWithValue(unit);
+                enqueue.Parameters.AddWithValue(context.User.FindFirst("iss")!.Value);
+                enqueue.Parameters.AddWithValue(context.User.FindFirst("sub")!.Value);
+                enqueue.Parameters.AddWithValue(access.Groups(context.User));
+                await enqueue.ExecuteNonQueryAsync(ct);
+                await using var match = new NpgsqlCommand("SELECT unit=$2 AND created_by_issuer=$3 AND created_by_subject=$4 FROM control_plane.refresh_request WHERE request_id=$1", connection, tx);
+                foreach (NpgsqlParameter p in enqueue.Parameters.Take(4)) match.Parameters.AddWithValue(p.Value!);
+                var same = await match.ExecuteScalarAsync(ct);
+                if (same == null) return Problem(context, 403, "access-denied", "Unit administration required");
+                if (same is false) return Problem(context, 409, "conflict", "Request key is already in use");
+                await tx.CommitAsync(ct);
                 var status = $"/business-units/{Uri.EscapeDataString(unit)}/forecast-refresh";
                 return Results.Accepted(status, new { statusUrl = status });
             }
@@ -62,5 +88,49 @@ internal static class RefreshApi
         if (errors is not null) extensions["errors"] = errors;
         return Results.Problem(type: $"https://api.pricehorizon.example/problems/{code}", title: title, statusCode: status,
             detail: title, extensions: extensions);
+    }
+}
+
+// @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path
+// @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
+// @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Refresh request intake
+// @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Unit refresh
+internal sealed class RefreshDispatcher(NpgsqlDataSource source, ITemporalClient temporal) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            try
+            {
+                await using var db = await source.OpenConnectionAsync(ct);
+                await using var tx = await db.BeginTransactionAsync(ct);
+                await using var get = new NpgsqlCommand("""
+                    SELECT id,request_id,unit,created_at,created_by_issuer,created_by_subject
+                    FROM control_plane.refresh_request WHERE dispatched_at IS NULL ORDER BY id LIMIT 1 FOR UPDATE
+                    """, db, tx);
+                await using var r = await get.ExecuteReaderAsync(ct);
+                if (await r.ReadAsync(ct))
+                {
+                    var seq = r.GetInt64(0);
+                    var at = r.GetDateTime(3);
+                    var unit = r.GetString(2);
+                    var trigger = new RefreshTrigger(at, at, "manual", r.GetGuid(1), r.GetString(4), r.GetString(5));
+                    await r.CloseAsync();
+                    await temporal.GetWorkflowHandle<UnitRefreshWorkflow>(UnitRefreshClient.Id(unit))
+                        .SignalAsync(w => w.ManualAsync(seq, trigger), new() { Rpc = new() { CancellationToken = ct, Timeout = TimeSpan.FromSeconds(10) } });
+                    await using var done = new NpgsqlCommand("UPDATE control_plane.refresh_request SET dispatched_at=clock_timestamp() WHERE id=$1", db, tx);
+                    done.Parameters.AddWithValue(seq);
+                    await done.ExecuteNonQueryAsync(ct);
+                    await tx.CommitAsync(ct);
+                    continue;
+                }
+            }
+            catch (Exception e) when (e is RpcException or NpgsqlException or TimeoutException)
+            {
+                if (!ct.IsCancellationRequested) await Task.Delay(1000, ct);
+            }
+            await Task.Delay(100, ct);
+        }
     }
 }

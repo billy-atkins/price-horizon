@@ -2,11 +2,6 @@
 
 Use the [portfolio strategy](pricehorizon-portfolio-strategy.md) to set priorities. The [product](../specs/application/product/architecture.md) and [technical](../specs/application/technical/architecture.md) specifications govern behavior.
 
-## Remaining implementation audit work
-
-Continue with Operational Audit History. The [local developer experience](#local-developer-experience) can proceed in parallel.
-- [ ] Operational Audit History (findings 10 and 20). Check writer attribution separately from the actor on each event. Complete refresh and release history, authorized search, export, retention and telemetry forwarding. Verify which details each role can see.
-
 ## Local developer experience
 
 Start with the baseline and the Aspire design. The [planned profiles](pricehorizon-portfolio-strategy.md#planned-startup-profiles) can then progress independently. Demo has priority.
@@ -44,10 +39,11 @@ Keep CI/CD, cloud infrastructure and release automation for a later phase. Revis
 
 ## Completed work
 
-The [application spec audit](https://github.com/billy-atkins/price-horizon/pull/218) reached a clean baseline in December 2026. The [implementation checklist](#remaining-implementation-audit-work) tracks the remaining work.
+The [application spec audit](https://github.com/billy-atkins/price-horizon/pull/218) reached a clean baseline in December 2026. The next local milestone is the [developer experience baseline](#local-developer-experience).
 
 | Area | Evidence |
 | --- | --- |
+| Operational audit history (findings 10 and 20) | From the repository root with Docker running, use [VerifyHistory.ps1](../tests/backend/control-plane-service/VerifyHistory.ps1) to start isolated fresh and pre-migration databases, apply the upgrade twice across a restart and [check activation replay, rollback and retention](../tests/backend/control-plane-service/OperationalHistory.sql). The baseline commit must be available locally. [Hosted refresh tests](../tests/backend/control-plane-service/RefreshContract.cs) trace exported outcomes to manual requests and verify local collection. [Support checks](../tests/backend/control-plane-service/InstallationContract.cs) cover withdrawal and audit failures. [Browser tests](../tests/acceptance/AuditHistory.cs) cover delayed responses. [Interpreter checks](../tests/backend/query-service/ReleaseInterpreter.cs) use a local test double. Distribution, cloud operations and CI/CD remain deferred. |
 | Answer delivery and replay | [Question evidence](https://github.com/billy-atkins/price-horizon/pull/226), [saved answers](https://github.com/billy-atkins/price-horizon/pull/228) and [explanations on replay](https://github.com/billy-atkins/price-horizon/pull/229). [Browser tests](../tests/frontend/web/session.test.ts) cover interrupted confirmation. |
 | Access and concurrent requests | [Acceptance scenarios](../tests/acceptance/Intake.feature) cover withdrawal during clarification. [Query tests](../tests/backend/query-service/ForecastSelectionContract.cs) cover revoked access, concurrent forecast selection and duplicate receipts. |
 | Installation controls | [Support access](https://github.com/billy-atkins/price-horizon/pull/233) and [outbound consent and routing](https://github.com/billy-atkins/price-horizon/pull/234). |

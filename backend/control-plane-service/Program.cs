@@ -50,6 +50,8 @@ await emergency.VerifyIsolationAsync();
 builder.Services.AddSingleton(services => new InstallationAccess(services.GetRequiredService<NpgsqlDataSource>(),
     builder.Configuration, provider, vault, emergency));
 builder.Services.AddHostedService<RouteRecorder>();
+builder.Services.AddHostedService<RefreshDispatcher>();
+builder.Services.AddHostedService<LocalCollector>();
 // @app-spec specs/application/technical/stack.md § Technical Stack § Web transport
 var webOrigin = Setting("CONTROL_WEB_ORIGIN");
 if (!local && new Uri(webOrigin).Scheme != "https")
@@ -58,19 +60,25 @@ builder.Services.AddCors(options => options.AddPolicy("administration", policy =
     .WithOrigins(webOrigin).WithMethods("GET", "PATCH", "POST", "PUT")
     .WithHeaders("Authorization", "Content-Type", "Idempotency-Key")));
 var app = builder.Build();
+PriceHorizon.OperationalSignal.Database = app.Services.GetRequiredService<NpgsqlDataSource>();
 // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
 // @app-spec specs/application/technical/stack.md § Technical Stack § Web transport
 app.Use(async (context, next) =>
 {
     context.TraceIdentifier = Guid.NewGuid().ToString();
     context.Response.Headers["X-Request-ID"] = context.TraceIdentifier;
+    var started = System.Diagnostics.Stopwatch.GetTimestamp();
     using var scope = app.Logger.BeginScope("Request {RequestId}", context.TraceIdentifier);
     try
     {
         if (!context.Request.IsHttps && !local)
             await RefreshApi.Problem(context, 400, "https-required", "HTTPS required").ExecuteAsync(context);
         else
+        {
+            if (!context.Request.Path.StartsWithSegments("/internal") && context.Request.Path != "/ready")
+                PriceHorizon.OperationalSignal.Bind(await PriceHorizon.OperationalSignal.Capture(context.RequestAborted));
             await next();
+        }
     }
     catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested) { throw; }
     catch (Exception ex) when (!context.Response.HasStarted)
@@ -78,7 +86,26 @@ app.Use(async (context, next) =>
         app.Logger.LogError("Request failed with {ExceptionType}", ex.GetType().Name);
         await RefreshApi.Problem(context, 500, "internal-error", "Unexpected server failure").ExecuteAsync(context);
     }
-    finally { app.Logger.LogInformation("HTTP request {RequestId} finished with status {Status}", context.TraceIdentifier, context.Response.StatusCode); }
+    finally
+    {
+        if (!context.Request.Path.StartsWithSegments("/internal") && context.Request.Path != "/ready")
+        {
+            var success = context.Response.StatusCode < 400;
+            var actor = context.Items["diagnostic-actor"] is ValueTuple<string, string> verified ? verified :
+                (context.User.FindFirst("iss")?.Value, context.User.FindFirst("sub")?.Value);
+            var code = context.Items["diagnostic-unit"] as string ?? context.Request.RouteValues["unit"]?.ToString();
+            var unit = success && !string.IsNullOrWhiteSpace(code) ? code : null;
+            if (PriceHorizon.OperationalSignal.Active is { } release)
+                PriceHorizon.OperationalSignal.Bind(release with
+                {
+                    Actor = await PriceHorizon.OperationalSignal.ActorReference(actor.Item1, actor.Item2),
+                    Scope = success ? [unit ?? "installation"] : []
+                });
+            await PriceHorizon.OperationalSignal.Emit("control", "request", context.TraceIdentifier, unit, null, success,
+                System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+        }
+        app.Logger.LogInformation("HTTP request {RequestId} finished with status {Status}", context.TraceIdentifier, context.Response.StatusCode);
+    }
 });
 // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
 app.UseStatusCodePages(async status =>
@@ -105,6 +132,11 @@ app.MapGet("/installation/versions", (HttpContext context, InstallationAccess ac
 app.MapGet("/installation/model-routing", (HttpContext context, InstallationAccess access, CancellationToken ct) => access.Routing(context, ct)).RequireCors("administration");
 app.MapGet("/business-units/{unit}/source-reviews", SourceReviewApi.Handle).RequireCors("administration");
 app.MapPut("/business-units/{unit}/source-reviews/{id}", SourceReviewApi.Handle).RequireCors("administration");
+foreach (var route in new[] { "/history", "/history/{id:guid}", "/history/export", "/diagnostics" })
+    app.MapGet(route, HistoryApi.Handle).RequireCors("administration");
+app.MapPost("/installation/activation", HistoryApi.Handle);
+app.MapPatch("/history/retention", HistoryApi.Handle);
+foreach (var kind in new[] { "logs", "metrics", "traces" }) app.MapPost("/internal/v1/" + kind, LocalCollector.Receive);
 app.Run();
 
 internal sealed class SigningKeys(string issuer) : IConfigurationRetriever<OpenIdConnectConfiguration>

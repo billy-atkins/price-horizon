@@ -88,9 +88,17 @@ internal static class IntakeApi
         return CheckParameters(ctx) ?? Results.Ok((await Units(p, db, ct)).Select(u => new { u.Code, u.Name }));
     }
 
+    // @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Application Log
+    // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Question outcomes and deliveries
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
+    private static string DeliveryOutcome(SelectionResult result) => result.PositionFailure is not null ? "position_failed" :
+        result.SimulationFailure is not null ? "simulate_failed" : "answer_produced";
+
+    // @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Application Log
     // @app-spec specs/application/product/tenant-administration/application-log-control.md § Application Log Control
     // @app-spec specs/application/product/tenant-administration/reference-data-management.md § Reference Data Management
     // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path § Temporary business-unit logging
+    // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Question outcomes and deliveries
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Orchestration § Question run
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
     // @app-spec specs/application/technical/glossary-and-grounding.md § Guaranteed grounding
@@ -111,25 +119,50 @@ internal static class IntakeApi
         var labels = new Dictionary<string, Dictionary<string,string>>();
         var units = await Units(p, db, ct, labels);
         UnitGlossary? unit = units.Length == 1 ? units[0] : null;
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        if (await OperationalSignal.Capture(ct) is { } release)
+            OperationalSignal.Bind(release with
+            {
+                Actor = await OperationalSignal.ActorReference(p.FindFirst("iss")?.Value, p.FindFirst("sub")?.Value),
+                TraceRoot = ctx.TraceIdentifier,
+                Scope = units.Select(u => u.Code).ToArray()
+            });
+        var intentFinished = false;
+        // @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Application Log
+        // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
+        async Task FinishIntent(bool success)
+        {
+            if (intentFinished) return;
+            intentFinished = true;
+            await OperationalSignal.Emit("query", "intake", ctx.TraceIdentifier, unit?.Code, null,
+                success, System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+        }
+        // @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Application Log
         // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry
         // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Audit attribution
         // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Audit scope
         // @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Question outcomes and deliveries
+        // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
         async Task<IResult> End(string outcome, IResult result)
         {
+            await FinishIntent(outcome == "clarification_needed");
+            var writeStarted = System.Diagnostics.Stopwatch.GetTimestamp();
             await using var cmd = db.CreateCommand("""
-                INSERT INTO query_intake.question_audit(issuer,subject,business_unit_id,outcome)
-                VALUES ($1,$2,(SELECT id FROM control_plane.business_unit WHERE code=$3),$4)
+                INSERT INTO query_intake.question_audit(issuer,subject,business_unit_id,outcome,created_by_issuer,created_by_subject,no_query_grant)
+                VALUES ($1,$2,(SELECT id FROM control_plane.business_unit WHERE code=$3),$4,$1,$2,$5)
                 """);
             cmd.Parameters.AddWithValue(p.FindFirst("iss")!.Value);
             cmd.Parameters.AddWithValue(p.FindFirst("sub")!.Value);
             cmd.Parameters.AddWithValue((object?)unit?.Code ?? (object)DBNull.Value).NpgsqlDbType = NpgsqlTypes.NpgsqlDbType.Text;
             cmd.Parameters.AddWithValue(outcome);
+            cmd.Parameters.AddWithValue(outcome == "query_denied" && units.Length == 0);
             try { await cmd.ExecuteNonQueryAsync(ct); }
             catch (NpgsqlException)
             {
                 return Problem(ctx, 503, "recording-unavailable", "The forecast could not be computed. Please try again.");
             }
+            await OperationalSignal.Emit("query", outcome, ctx.TraceIdentifier, unit?.Code, null,
+                outcome == "clarification_needed", System.Diagnostics.Stopwatch.GetElapsedTime(writeStarted).TotalMilliseconds);
             return result;
         }
         Task<IResult> Ask(string field, string lifetime, string prompt, string[] choices) =>
@@ -156,7 +189,10 @@ internal static class IntakeApi
                 throw new AccessLostException();
         }
         Interpretation? intent;
-        try { intent = await interpreter.InterpretAsync(input.Question, units, ct, input.EntityClarification, VerifyUnits); }
+        try
+        {
+            intent = await interpreter.InterpretAsync(input.Question, units, ct, input.EntityClarification, VerifyUnits, ctx.TraceIdentifier, OperationalSignal.Interpreter);
+        }
         catch (AccessLostException)
         {
             unit = null;
@@ -194,6 +230,7 @@ internal static class IntakeApi
             unit = null;
             return await End("query_denied", Problem(ctx, 403, "query-denied", "Query access denied"));
         }
+        await FinishIntent(true);
         await LogTraffic(db, unit.Code, ctx.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("PriceHorizon.UnitTraffic"), ct);
         var names = labels[unit.Code];
         competitor = names.FirstOrDefault(pair => pair.Value == competitor).Key ?? competitor;
@@ -202,8 +239,10 @@ internal static class IntakeApi
         {
             Authority = new(unit.Code, p.FindFirst("iss")!.Value, p.FindFirst("sub")!.Value,
                 p.FindAll("groups").Select(g => g.Value).ToArray(), expires)
+            { Execution = OperationalSignal.Active }
         };
         var id = ctx.TraceIdentifier;
+        var selectionStart = System.Diagnostics.Stopwatch.GetTimestamp();
         var rpc = new RpcOptions { CancellationToken = ct };
         TemporalClient? temporal = null;
         SelectionResult selection;
@@ -238,6 +277,8 @@ internal static class IntakeApi
         {
             selection = new("predict-failed", "The forecast workflow is unavailable. Please try again.");
         }
+        await OperationalSignal.Emit("query", "forecast-selection", id, unit.Code, null, selection.Reason == null,
+            System.Diagnostics.Stopwatch.GetElapsedTime(selectionStart).TotalMilliseconds);
         if (selection.Source == "query-denied")
         {
             unit = null;
@@ -252,7 +293,8 @@ internal static class IntakeApi
             var current = selection;
             for (var attempt = 0; attempt <= (selection.Regions?.Length ?? 0) + 1; attempt++)
             {
-                var response = await Commit(db, p, current, questionId, input.Question, model, ct, computedBeforeRetry: attempt > 0);
+                var response = await OperationalSignal.Measure("query", DeliveryOutcome(current), id, unit.Code,
+                    () => Commit(db, p, current, questionId, input.Question, model, ct, computedBeforeRetry: attempt > 0), attempt: attempt + 1);
                 if (response is not null) return response;
                 var retry = request with { RetryCapture = selection.PrivateCapture! };
                 current = await temporal!.ExecuteWorkflowAsync((ForecastSelectionWorkflow w) => w.RunAsync(retry),
@@ -405,8 +447,8 @@ internal static class IntakeApi
                 SELECT $1,id,$2::json,$3,$4 FROM query_intake.forecast_reference WHERE forecast_id=$5 AND publication_id=$6
                 RETURNING id
             )
-            INSERT INTO query_intake.question_audit(resource_id,issuer,subject,business_unit_id,outcome,delivered_answer_id)
-            SELECT $7,$3,$4,u.id,$8,saved.id FROM saved CROSS JOIN control_plane.business_unit u
+            INSERT INTO query_intake.question_audit(resource_id,issuer,subject,business_unit_id,outcome,delivered_answer_id,created_by_issuer,created_by_subject)
+            SELECT $7,$3,$4,u.id,$8,saved.id,$3,$4 FROM saved CROSS JOIN control_plane.business_unit u
             WHERE u.code=$9 AND EXISTS (SELECT FROM control_plane.unit_claim_mapping m
                 WHERE m.business_unit_id=u.id AND m.role='query_user' AND m.claim_value=ANY($10))
             """, connection, tx);
@@ -417,8 +459,7 @@ internal static class IntakeApi
         save.Parameters.AddWithValue(forecastId);
         save.Parameters.AddWithValue(result.Basis.PublicationId);
         save.Parameters.AddWithValue(questionId);
-        save.Parameters.AddWithValue(result.PositionFailure is not null ? "position_failed" :
-            result.SimulationFailure is not null ? "simulate_failed" : "answer_produced");
+        save.Parameters.AddWithValue(DeliveryOutcome(result));
         save.Parameters.AddWithValue(result.Question!.Unit);
         save.Parameters.AddWithValue(person.FindAll("groups").Select(c => c.Value).ToArray());
         if (await save.ExecuteNonQueryAsync(ct) != 1 ||

@@ -37,8 +37,11 @@ public sealed class FirstPublication
         }
     }
 
+    // @app-spec specs/application/technical/database-table-style-guide.md § Audit stamps
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Open Questions
+    // @app-spec specs/application/technical/identity-and-access.md § Writer identity
     // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Publication decision
     // @app-spec specs/application/technical/project-structure.md § Project Structure § Contract Verification
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
     [Fact]

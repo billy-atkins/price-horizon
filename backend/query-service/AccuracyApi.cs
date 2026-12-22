@@ -180,7 +180,7 @@ internal static class AccuracyApi
             if (access.Generation is long generation)
             {
                 await using var audit = new NpgsqlCommand(
-                    "INSERT INTO query_intake.accuracy_access(issuer,subject,generation) VALUES ($1,$2,$3)", conn);
+                    "INSERT INTO query_intake.accuracy_access(issuer,subject,generation,created_by_issuer,created_by_subject) VALUES ($1,$2,$3,$1,$2)", conn);
                 audit.Parameters.AddWithValue(access.Issuer);
                 audit.Parameters.AddWithValue(access.Subject);
                 audit.Parameters.AddWithValue(generation);

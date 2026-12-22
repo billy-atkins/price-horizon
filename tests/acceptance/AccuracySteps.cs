@@ -60,9 +60,9 @@ public sealed class AccuracySteps
                     'regions',(SELECT json_agg(json_build_object('forecastId',forecast_id)) FROM query_intake.committed_live_forecast
                                WHERE pinned_key->>'Unit'='demo-unit')),'test','asker'
                 FROM query_intake.forecast_reference CROSS JOIN (VALUES ('First question'),('Second question')) x(wording);
-            INSERT INTO query_intake.question_audit(issuer,subject,delivered_answer_id,business_unit_id,outcome)
+            INSERT INTO query_intake.question_audit(issuer,subject,delivered_answer_id,business_unit_id,outcome,created_by_issuer,created_by_subject)
                 SELECT 'test',CASE WHEN d.representation->>'submittedQuestion'='Second question' THEN 'Luis' ELSE 'Maya' END,
-                    d.id,u.id,'answer_produced' FROM query_intake.delivered_answer d
+                    d.id,u.id,'answer_produced','local-installation','fixture-writer' FROM query_intake.delivered_answer d
                 CROSS JOIN control_plane.business_unit u WHERE u.code='demo-unit';
             INSERT INTO query_intake.delivery_receipt(delivered_answer_id,created_by_issuer,created_by_subject)
                 SELECT id,'test','asker' FROM query_intake.delivered_answer WHERE representation->>'submittedQuestion'='First question';

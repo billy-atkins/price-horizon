@@ -18,6 +18,24 @@ if (args is ["source-refresh", var inputFile])
     await UnitRefreshClient.SourceRefreshedAsync(client, inputs, DateTime.UtcNow.Date.AddDays(1));
     return;
 }
+
+// @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance § Audit log purge
+async Task RunPurges(NpgsqlDataSource source, CancellationToken ct)
+{
+    while (!ct.IsCancellationRequested)
+    {
+        try
+        {
+            await using var command = source.CreateCommand("SELECT control_plane.purge_next()");
+            if (await command.ExecuteScalarAsync(ct) is true) continue;
+        }
+        catch (NpgsqlException) when (!ct.IsCancellationRequested)
+        {
+            Console.Error.WriteLine("History maintenance unavailable. Retrying the durable scan.");
+        }
+        await Task.Delay(TimeSpan.FromMinutes(1), ct);
+    }
+}
 if (args.Length > 0 && args is not ["prepare-sources" or "synthetic-actuals", _])
     throw new ArgumentException("Expected source-refresh <snapshot>, prepare-sources <batch> or synthetic-actuals <periods>.");
 
@@ -35,6 +53,7 @@ using var stopping = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; stopping.Cancel(); };
 PublicationStore.Migrate(database);
 await using var source = NpgsqlDataSource.Create(database);
+PriceHorizon.OperationalSignal.Database = source;
 var accuracy = new AccuracyWorker(source);
 if (args is ["synthetic-actuals", var periods])
 {
@@ -80,11 +99,12 @@ using var worker = new TemporalWorker(client, new TemporalWorkerOptions(Publicat
     .AddWorkflow<PublicationWorkflow>().AddWorkflow<GridPublicationWorkflow>().AddWorkflow<UnitRefreshWorkflow>().AddAllActivities(new PublicationActivities(new(source), models, preparation)));
 var feeds = RunFeeds(stopping.Token);
 var comparisons = accuracy.Run(stopping.Token);
+var purges = RunPurges(source, stopping.Token);
 try { await worker.ExecuteAsync(stopping.Token); }
 finally
 {
     stopping.Cancel();
-    try { await Task.WhenAll(feeds, comparisons); }
+    try { await Task.WhenAll(feeds, comparisons, purges); }
     catch (OperationCanceledException) when (stopping.IsCancellationRequested) { }
 }
 

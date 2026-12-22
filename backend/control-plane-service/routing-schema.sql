@@ -33,7 +33,12 @@ CREATE TABLE IF NOT EXISTS control_plane.routing_checkpoint (
 -- @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry
 -- @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Audit attribution
 -- @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Recorded changes
+-- @app-spec specs/application/technical/database-table-style-guide.md § Audit stamps
+-- @app-spec specs/application/technical/identity-and-access.md § Writer identity
 CREATE TABLE IF NOT EXISTS control_plane.routing_audit (
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    created_by_issuer text NOT NULL DEFAULT 'local-installation',
+    created_by_subject text NOT NULL DEFAULT 'system',
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     actor text NOT NULL DEFAULT 'system' CHECK (actor = 'system'),
     actor_role text NOT NULL DEFAULT 'client_infrastructure' CHECK (actor_role = 'client_infrastructure'),

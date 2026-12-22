@@ -56,8 +56,12 @@ CREATE OR REPLACE TRIGGER accuracy_receipts AFTER DELETE ON query_intake.deliver
 GRANT SELECT (occurred_at) ON query_intake.question_audit TO intake_query;
 
 -- @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry
+-- @app-spec specs/application/technical/database-table-style-guide.md § Audit stamps
 -- @app-spec specs/application/technical/identity-and-access.md § Platform admin access
+-- @app-spec specs/application/technical/identity-and-access.md § Writer identity
 CREATE TABLE IF NOT EXISTS query_intake.accuracy_access (
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    created_by_issuer text NOT NULL, created_by_subject text NOT NULL,
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     issuer text NOT NULL, subject text NOT NULL, generation bigint NOT NULL,
     occurred_at timestamptz NOT NULL DEFAULT clock_timestamp(),
