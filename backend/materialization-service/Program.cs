@@ -18,8 +18,8 @@ if (args is ["source-refresh", var inputFile])
     await UnitRefreshClient.SourceRefreshedAsync(client, inputs, DateTime.UtcNow.Date.AddDays(1));
     return;
 }
-if (args.Length > 0 && args is not ["prepare-sources", _])
-    throw new ArgumentException("Expected source-refresh <snapshot> or prepare-sources <batch>.");
+if (args.Length > 0 && args is not ["prepare-sources" or "synthetic-actuals", _])
+    throw new ArgumentException("Expected source-refresh <snapshot>, prepare-sources <batch> or synthetic-actuals <periods>.");
 
 using var vault = new PriceHorizon.Predict.InstallationVault("materialization", Environment.GetEnvironmentVariable);
 var databasePassword = await vault.StartupAsync("database");
@@ -35,6 +35,13 @@ using var stopping = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; stopping.Cancel(); };
 PublicationStore.Migrate(database);
 await using var source = NpgsqlDataSource.Create(database);
+var accuracy = new AccuracyWorker(source);
+if (args is ["synthetic-actuals", var periods])
+{
+    using var observations = JsonDocument.Parse(await File.ReadAllTextAsync(periods));
+    await accuracy.Import(observations.RootElement, stopping.Token);
+    return;
+}
 // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes § External call authorization
 // @app-spec specs/application/technical/materialization-service/driver-signal-extraction.md § Vector and semantic mapping, with structured extraction
 // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
@@ -72,11 +79,12 @@ Uri? LocalOrigin(string key) => Environment.GetEnvironmentVariable(key) is strin
 using var worker = new TemporalWorker(client, new TemporalWorkerOptions(PublicationWorkflow.Queue)
     .AddWorkflow<PublicationWorkflow>().AddWorkflow<GridPublicationWorkflow>().AddWorkflow<UnitRefreshWorkflow>().AddAllActivities(new PublicationActivities(new(source), models, preparation)));
 var feeds = RunFeeds(stopping.Token);
+var comparisons = accuracy.Run(stopping.Token);
 try { await worker.ExecuteAsync(stopping.Token); }
 finally
 {
     stopping.Cancel();
-    try { await feeds; }
+    try { await Task.WhenAll(feeds, comparisons); }
     catch (OperationCanceledException) when (stopping.IsCancellationRequested) { }
 }
 

@@ -1,6 +1,7 @@
 CREATE SCHEMA query_intake;
 -- @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source
 CREATE TABLE query_intake.committed_live_forecast (
+    committed_at timestamptz NOT NULL DEFAULT transaction_timestamp(),
     forecast_id uuid PRIMARY KEY,
     pinned_key jsonb NOT NULL UNIQUE,
     result jsonb NOT NULL

@@ -4,8 +4,7 @@ Use the [portfolio strategy](pricehorizon-portfolio-strategy.md) to set prioriti
 
 ## Remaining implementation audit work
 
-Continue with Realized Forecast Accuracy. The [local developer experience](#local-developer-experience) can proceed in parallel.
-- [ ] Realized Forecast Accuracy (finding 9). Compare published forecasts with synthetic actuals and expose the evidence and accuracy report. Verify boundary verdicts and coverage gaps. Score a reused forecast once while counting deliveries and receipts separately.
+Continue with Operational Audit History. The [local developer experience](#local-developer-experience) can proceed in parallel.
 - [ ] Operational Audit History (findings 10 and 20). Check writer attribution separately from the actor on each event. Complete refresh and release history, authorized search, export, retention and telemetry forwarding. Verify which details each role can see.
 
 ## Local developer experience
@@ -55,6 +54,7 @@ The [application spec audit](https://github.com/billy-atkins/price-horizon/pull/
 | Forecast Source Preparation (finding 6) | [PR #236](https://github.com/billy-atkins/price-horizon/pull/236) added [synthetic source preparation](../backend/materialization-service/README.md#prepare-synthetic-sources). [Hosted tests](../tests/backend/materialization-service/SourceContract.cs) verify publication, replay, consent withdrawal and vector isolation. |
 | Refresh authorization and responses | [Grant checks](../backend/control-plane-service/RefreshAuthorization.cs) and [refresh methods](../backend/control-plane-service/RefreshApi.cs) now cite the rules they enforce. The [refresh contract](../tests/backend/control-plane-service/RefreshContract.cs) covers withdrawal, challenges and status responses. |
 | Identity and unit administration (finding 7) | The [identity](../tests/acceptance/Identity.feature) and [unit](../tests/acceptance/Unit.feature) scenarios cover grants, registration without membership and enabling ScanTrack. Hosted tests check [configuration and replay](../tests/backend/control-plane-service/UnitContract.cs), [review decisions](../tests/backend/control-plane-service/SourceReviewContract.cs), [logging overrides](../tests/backend/query-service/UnitLogging.cs) and [retrieval and publication](../tests/backend/materialization-service/SourceContract.cs). |
+| Realized forecast accuracy (finding 9) | [Synthetic comparisons](../tests/backend/materialization-service/AccuracyContract.cs) verify verdict boundaries, cutoffs and retries. [Coverage tests](../tests/backend/query-service/AccuracyCoverage.cs) distinguish retained and certified counts. The [browser scenario](../tests/acceptance/Accuracy.feature) checks separate receipts for two deliveries of one forecast, unit isolation and audited report pages. These checks establish accounting behavior. Predictive quality still needs held-out observations. |
 
 ## Maintaining this checklist
 

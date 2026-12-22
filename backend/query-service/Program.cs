@@ -7,6 +7,8 @@ using PriceHorizon.Query;
 
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddDataProtection();
+builder.Services.AddMemoryCache();
 // @app-spec specs/application/product/tenant-administration/application-log-control.md § Application Log Control
 // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path § Temporary business-unit logging
 builder.Logging.AddFilter("PriceHorizon.UnitTraffic", LogLevel.Trace);
@@ -109,6 +111,7 @@ app.Use(async (context, next) =>
 app.UseStatusCodePages(async status =>
     await IntakeApi.Problem(status.HttpContext, status.HttpContext.Response.StatusCode, "request-failed", "Request failed").ExecuteAsync(status.HttpContext));
 app.UseAuthentication();
+app.MapGet("/accuracy-reports", AccuracyApi.Page);
 app.MapGet("/ready", () => Results.Ok());
 app.MapGet("/question-context", IntakeApi.Context);
 app.MapPost("/questions", IntakeApi.Submit);

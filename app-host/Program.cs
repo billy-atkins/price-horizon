@@ -208,6 +208,7 @@ var database = builder.AddContainer("publication-db", "pgvector/pgvector", "0.8.
         GRANT SELECT ON query_intake.source_units TO materialization;
         \i /opt/identity.sql
         \i /opt/unit-administration.sql
+        \i /opt/accuracy.sql
         \i /opt/routing-schema.sql
         \i /docker-entrypoint-initdb.d/06-routing.sql
         \if :upgrade_routing
@@ -229,6 +230,7 @@ var database = builder.AddContainer("publication-db", "pgvector/pgvector", "0.8.
     .WithBindMount("postgres/control-plane-local.sql", "/docker-entrypoint-initdb.d/03-control-plane.sql", isReadOnly: true)
     .WithBindMount("postgres/query-reader.sql", "/docker-entrypoint-initdb.d/01-query-reader.sql", isReadOnly: true)
     .WithBindMount("../backend/query-service/intake.sql", "/docker-entrypoint-initdb.d/04-intake.sql", isReadOnly: true)
+    .WithBindMount("../backend/query-service/accuracy.sql", "/opt/accuracy.sql", isReadOnly: true)
     .WithBindMount("postgres/query-intake-local.sql", "/docker-entrypoint-initdb.d/05-intake-local.sql", isReadOnly: true)
     .WithEndpoint(targetPort: 5432, name: "tcp")
     .WithContainerRuntimeArgs("--health-cmd", "pg_isready -U materialization -d pricehorizon",
