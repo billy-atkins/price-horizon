@@ -491,7 +491,7 @@ AUDIT_SKILLS = {"specs": "audit-specs", "code": "audit-spec-implementation"}
 
 def report_fields(fields):
     """A launch records the settings before any report exists."""
-    return "Model" in fields and "Activity" not in fields
+    return "Model" in fields and "Design Flaws" in fields
 
 
 def log_type():
@@ -1749,7 +1749,7 @@ def entry_problems(kind, fields, values, counts, kinds, logged=False):
         given = [key for key in given if key != "Settled Sub-scopes"]
     # a field the type requires of no entry, Cuts Short among them, is held only where it is given
     optional = optional_entry_fields()
-    if logged and kind == "direct-edit" and ACTIVITY not in keys:
+    if logged and kind in (*READINGS, "direct-edit") and ACTIVITY not in keys:
         given = [key for key in given if key != ACTIVITY]
     if logged and kind in REVIEWS and SETTLED_JUDGMENTS not in keys:
         # Already entered under the form that did not record the round's judgments.
@@ -3822,7 +3822,7 @@ def names_of_text(value):
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
-def design_problems(design):
+def design_problems(design, *, for_review=False):
     """The validation review's checks on one design: its form, its records, the references within it, the lineage from
     research to its steps and each construct a step's Draft holds, drawing only on the document, the reports of the
     handed-off judgments its log names, but those read_entries leaves out, the canon's declarations of its form and, for
@@ -3844,7 +3844,7 @@ def design_problems(design):
         found += [(name, "%s (%s)" % (msg, rule)) for rule, msg in
                   union_coverage_problems(repo_root(), design, text, entries, among=read_)
                   + goals_searched_problems(repo_root(), design, text, entries, among=read_)]
-    found += [(name, p) for p in item_citation_problems(text) + activity_problems(design.resolve(), text)]
+    found += [(name, p) for p in item_citation_problems(text) + activity_problems(design.resolve(), text, for_review=for_review)]
     if not approved:
         found += [(name, "its design frame's %s is not yet stated" % p) for p in FRAME if not_stated(frame_parts(text).get(p))]
         if (section(text, "Design Goals") or "").strip() == NOT_YET_STATED:
@@ -4158,11 +4158,152 @@ def history_fields(design, text):
     return activity_fields(previous, [agreed, drafted, proof, "revision:" + baseline, *sorted(linked_activities(design))])
 
 
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Readiness for Review
+READINGS = ("design-refactor-refine", "self-review")
+
+
+def plan_digest(text):
+    """Keep nested field names and examples. Exclude only header bookkeeping and the log."""
+    lines = text.split("\n")
+    dropping = False
+    header = True
+    kept = []
+    headings = {n: title for title, n in level_two(text)}
+    for i, line in enumerate(lines):
+        if i in headings:
+            header = False
+            dropping = headings[i] == LOG
+        if not dropping and not (header and re.match(r"\*\*(Status|Version|Validated):\*\*", line)):
+            kept.append(line)
+    return content_hash("\n".join(kept), leave_out=(), leave_out_sections=())
+
+
+def reading_before(entries, wanted):
+    """Use only the latest reading of the current revision in this phase."""
+    applied = over_applied(entries)
+    for i in range(len(entries) - 1, phase_start(entries, applied) - 1, -1):
+        kind, n, fields = entries[i]
+        if kind == wanted:
+            data = activity_data(fields)
+            value = data.get("value")
+            if data.get("subject") == f"{kind}-{n}" and isinstance(value, str) and not value.startswith("failed:"):
+                return i, [fields["Entry"], value]
+            break
+        if kind in ("plan-change", HISTORY, "design-refactor-refine", "frame-agreed", "frame-invalidated"):
+            break
+    return None, None
+
+
+def review_digest(kind, entries):
+    if kind == "self-review" and not over_applied(entries):
+        _, proof = reading_before(entries, READINGS[0])
+        return proof and proof[1]
+
+
+def launch_proof(design, text, entries, subject):
+    applied = over_applied(entries)
+    kind = REVIEWS[int(applied)]
+    n = next_count(text, kind)
+    if subject != f"{kind}-{n}" or report_file(design, kind, n).exists():
+        return None
+    i, proof = reading_before(entries, "self-review")
+    if not proof:
+        return None
+    path = report_file(design, "self-review", entries[i][1])
+    if applied:
+        if applied_reading_problems(design, text, entries) or report_stamp(read(path)) != proof[1]:
+            return None
+    else:
+        stage = review_stage(text)
+        if stage not in ("proposal", "steps") or entries[i][2].get(BASIS) != review_basis(text, stage):
+            return None
+        if stage == "proposal":
+            if proof[1] != review_basis(text, stage):
+                return None
+        elif proof[1] != plan_digest(text) or proof[1] != review_digest("self-review", entries[:i]):
+            return None
+        if not path.is_file() or stamp_problems(repo_root(), text, "self-review", entries[:i], path):
+            return None
+    return proof
+
+
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs § A Run at Its Length
+# @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts
+def run_limit(name):
+    body = canon_texts()["specs/methodology/design-workflow/order-of-a-designs-work.md"]
+    fact = body.split("**Name:** " + name + " run length", 1)[1].split("\n\n", 1)[0]
+    return int(fact.split("**Initial Value:**", 1)[1].split()[0])
+
+
+def step_back_due(entries, blocked=False):
+    counts = [0, 0]
+    due = approval = False
+    active = False
+    waiting = None
+    limits = None
+    sent_back, from_send_backs = 0, False
+    for entry in entries:
+        kind, _, fields = entry
+        if starts_major(entry) or kind == "step-back":
+            if from_send_backs and kind == "step-back":
+                sent_back = 0
+            else:
+                counts = [0, 0]
+                due = False
+            from_send_backs = False
+            waiting = fields["Entry"] if kind == "step-back" else None
+            approval = active = False
+        elif kind == "abandonment-chosen":
+            due, from_send_backs, waiting = False, False, None
+        elif kind == "step-back-choice" and activity_data(fields).get("subject") == waiting:
+            waiting = None
+        elif kind in ("committed", "applied-without-commit", "commit-authorized"):
+            sent_back = 0
+        elif kind in ("review-started", "review-stopped", "entered"):
+            if kind == "entered":
+                reason = fields.get("Reason")
+                if reason in SENT_BACK and reason != "sent back for a dependency":
+                    sent_back += 1
+                if reason in ("sent back to the step back", "sent back to reassess") or (
+                        reason == "sent back" and sent_back >= run_limit("send-back")):
+                    from_send_backs = True
+            active = kind == "review-started"
+            approval = False
+        elif kind == "plan-approval":
+            approval = active
+        elif kind == REVIEWS[0]:
+            if limits is None:
+                limits = [run_limit("design flaw"), run_limit("implementation flaw")]
+            for j, key in enumerate(("Design Flaws", "Implementation Flaws")):
+                counts[j] = counts[j] + 1 if fields.get(key, "0") != "0" else 0
+            if any(n >= limit for n, limit in zip(counts, limits)):
+                table = draft_decision_table("A Run at Its Length", "specs/methodology/design-workflow/design-refactor-refine.md")
+                facts = {"The run": "a run of flaws", "Blocked?": blocked, "Approval ended the round?": approval}
+                due |= constructs.evaluate(*table, ["Follows"], facts)["Follows"] == "the step back"
+            approval = active = False
+    return due or from_send_backs or waiting is not None
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Readiness for Review
+def dependency_named(text):
+    field = field_of(text.split("\n## ", 1)[0], DEPENDS_ON)
+    return bool(field and named(record_types.value_of(field)))
+
+
+def readiness(entries, launch, proof, blocked=False):
+    table = draft_decision_table("Readiness for Review", level=3)
+    facts = {"Stop due or unanswered?": step_back_due(entries, blocked), "Launch?": launch, "Current self-review?": bool(proof)}
+    return constructs.evaluate(*table, ["Action"], facts)["Action"]
+
+
 # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-def activity_problems(design, text, *, external=True):
+def activity_problems(design, text, *, external=True, appending=None, for_review=False):
     entries, changes = log_entries(text), steer_changes(text)
+    blocked = dependency_named(text)
     start = next((i for i, e in enumerate(entries) if e[0] == HISTORY), None)
     if start is None:
+        if step_back_due(entries, blocked):
+            return ["step back required: await the user's choice"]
         if any(e[0] in VALIDATIONS or e[0] in ("frame-agreed", "drafting-finished") for e in entries):
             return ["missing history boundary"]
         return []
@@ -4182,6 +4323,8 @@ def activity_problems(design, text, *, external=True):
     agreements = activity_progress(entries[:start + 1], changes)
     permission, abandoned, finished = None, False, False
     accepted, pending, launches, placements = False, set(), {}, {}
+    lapses, acknowledgements = set(), {}
+    repeat = set()
     step_back = answer = None
     kinds = log_type()[2]
     for index, entry in enumerate(entries[start + 1:], start + 1):
@@ -4190,7 +4333,7 @@ def activity_problems(design, text, *, external=True):
         subject, value = data.get("subject"), data.get("value")
         if kind == HISTORY:
             problems.append("history already started")
-        if ACTIVITY in kinds.get(kind, ()) and not data:
+        if ACTIVITY in kinds.get(kind, ()) and not data and not (kind in READINGS and ACTIVITY not in fields):
             problems.append(f"{key}: invalid or missing Activity")
             continue
         if kind in {"drafting-finished", "autopilot-enabled", "plan-approval", "plan-change"} and agreements[0] is not True:
@@ -4295,17 +4438,42 @@ def activity_problems(design, text, *, external=True):
         if kind == "review-started":
             if subject in launches or subject in seen or not re.fullmatch(r"(adversarial|post-apply)-review-[1-9]\d*", subject):
                 problems.append(f"{key}: invalid or already active review assignment")
-            launches[subject] = key
+            prior = entries[:index]
+            _, proof = reading_before(prior, "self-review")
+            # Older starts recorded the assignment alone. Preserve their observed order
+            # without granting that reading a digest usable for a new dispatch.
+            phase = phase_start(prior, over_applied(prior))
+            previous = next((f for k, _, f in reversed(prior[phase:]) if k in (*READINGS, "plan-change")), {})
+            legacy = (value is None and ACTIVITY not in previous and previous.get("Entry", "").startswith("self-review-")
+                      and previous.get("Design Version") == fields.get("Design Version"))
+            earned = (legacy or (proof and value == proof)) and not step_back_due(prior, blocked)
+            launches[subject] = (key, bool(earned))
         if kind == "review-stopped":
-            assignment = next((a for a, launch in launches.items() if launch == subject), None)
+            assignment = next((a for a, launch in launches.items() if launch[0] == subject), None)
             if assignment is None:
                 problems.append(f"{key}: no live launch for {subject}")
             else:
                 del launches[assignment]
         if kind in REVIEWS:
-            if not launches.pop(key, None) and "review-started:" + key not in expected:
-                problems.append(f"{key}: missing review launch")
+            launch = launches.pop(key, None)
+            if (not launch or not launch[1]) and "review-started:" + key not in expected:
+                lapses.add(key)
+            elif launch and launch[1]:
+                repeat.discard(kind)
             expected.add("review-started:" + key)
+        if kind == "review-lapse-acknowledged":
+            if subject not in lapses or not isinstance(value, str):
+                problems.append(f"{key}: expected a witnessed review lapse and the user's acknowledgement")
+            else:
+                lapses.remove(subject)
+                acknowledgements[key] = subject
+        if kind == "review-lapse-decided":
+            if subject not in acknowledgements or not isinstance(value, list) or len(value) != 2 or value[1] not in ("repeat", "continue"):
+                problems.append(f"{key}: expected a pending acknowledgement, the user's words and repeat or continue")
+            else:
+                review = acknowledgements.pop(subject)
+                if value[1] == "repeat":
+                    repeat.add(review.rsplit("-", 1)[0])
         if kind == "abandoned":
             abandoned = True
             if not any(e[0] == "abandonment-chosen" for e in seen.values()):
@@ -4313,6 +4481,17 @@ def activity_problems(design, text, *, external=True):
         if kind in ("committed", "applied-without-commit"):
             finished = kind
         seen[key] = entry
+    if appending in (None, "review-started", "frame-agreed", "plan-approval", "apply", "result-reviewed", "commit-authorized",
+                     "committed", "applied-without-commit", "apply-authorized", *VALIDATIONS):
+        problems.extend(f"{key}: missing review launch proof, user acknowledgement required" for key in sorted(lapses))
+        problems.extend(f"{key}: user decision required after acknowledgement" for key in acknowledgements)
+        if not for_review and appending not in ("review-started", *VALIDATIONS):
+            # Entering the next apply still answers for the plan. Its review comes after writing.
+            review = REVIEWS[int(current is not None and appending != "apply")]
+            if review in repeat:
+                problems.append(f"repeat {review} before approval")
+    if appending in (None, "apply-authorized", "apply", "committed", "applied-without-commit") and step_back_due(entries, blocked):
+        problems.append("step back required: await the user's choice")
     if external:
         expected.update("review-started:" + key for key in launches)
         for receipt in (design_folder(design) / "scratch" / "placements").glob("*.json"):
@@ -4454,7 +4633,7 @@ def run_validation(design, purpose):
         result = {"purpose": purpose}
         save_attempt(receipt, result)
         name, fields, _, text = read_design(design)
-        problems = design_problems(design)
+        problems = design_problems(design, for_review=purpose == "review")
         stage = review_stage(text)
         if stage in ("proposal", "steps"):
             result["basis"] = review_basis(text, stage)
@@ -5139,12 +5318,28 @@ def log_entry(value):
     elif kind in VALIDATIONS or kind == "dependencies-cleared":
         return report("log-entry, not logged", [(design.stem, "only the originating action records " + kind)])
     elif not active and (ACTIVITY in kinds[kind] or kind in ("frame-agreed", "drafting-finished")):
-        if kind == "direct-edit" and ACTIVITY not in held:
-            kinds[kind] = ("Places",)
+        if kind in (*READINGS, "direct-edit") and ACTIVITY not in held:
+            kinds[kind] = tuple(k for k in kinds[kind] if k != ACTIVITY)
         else:
             return report("log-entry, not logged", [(design.stem, "start activity history first")])
     if active and any(validation_folder(design.resolve()).glob("*.pending")):
         return report("log-entry, not logged", [(design.stem, "recover pending validation with --check-activities")])
+    if kind in (*READINGS, "review-started") and (ACTIVITY in held or "Value" in held or (kind in READINGS and "Subject" in held)):
+        return report("log-entry, not logged", [(LOG_RULE, "the script supplies the reading proof")])
+    if kind in (*READINGS, "plan-change", "review-started") and (active or step_back_due(so_far, dependency_named(text))):
+        launch = kind == "review-started"
+        if launch and review_stage(text) == "drafting":
+            return report("log-entry, not logged", [(design.stem, "current drafting completion missing or unknown")])
+        proof = launch_proof(design, text, so_far, held.get("Subject")) if launch else None
+        action = readiness(so_far, launch, proof, dependency_named(text))
+        if action not in ("allow revision", "record the start before dispatch"):
+            if launch and not proof and not over_applied(so_far) and action.startswith("refuse"):
+                action += ": current self-review followed by successful validation required for a plan or proposal"
+            return report("log-entry, not logged", [(LOG_RULE, action)])
+        if launch:
+            fields.extend(("Value", item) for item in proof)
+        if kind == "self-review" and review_stage(text, self_review=True) == "steps" and review_digest(kind, so_far) != plan_digest(text):
+            return report("log-entry, not logged", [(LOG_RULE, "repeat design-refactor-refine on the current plan")])
     if "Subject" in held:
         parts = [v for k, v in fields if k == "Value"]
         fields = [(k, v) for k, v in fields if k not in ("Subject", "Value")]
@@ -5244,6 +5439,13 @@ def log_entry(value):
             return report("log-entry, not logged", [(ENTRY_AT_VERSION_READ, "%s's Reading holds Design Version %s, a "
                                                      "version the design's log never held"
                                                      % (rel_to(report_path, root), version_text(read_version)))])
+        if active and kind in READINGS:
+            value = plan_digest(text)
+            if kind == "self-review" and review_stage(text, self_review=True) == "proposal":
+                value = dict(fields)[BASIS]
+            if kind == "self-review" and over_applied(so_far):
+                value = report_stamp(read(report_path)) or "failed:" + read(negative)
+            fields.extend(activity_fields(f"{kind}-{count}", value))
         taken = report_counts(found)
         if BASIS in dict(fields) and ("Review Basis: " + dict(fields)[BASIS]) not in (section(read(report_path), "Script Output") or "").splitlines():
             return report("log-entry, not logged", [(design.stem, "self-review belongs to different work")])
@@ -5293,7 +5495,7 @@ def log_entry(value):
     # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Design's Version
     new, block = with_entry(text, kind, fields, read_version)
     if active or kind == HISTORY:
-        errors = activity_problems(design.resolve(), new)
+        errors = activity_problems(design.resolve(), new, appending=kind)
         if errors:
             return report("log-entry, not logged", [(design.stem, p) for p in errors])
     if active and kind == "branch-created":
@@ -8632,9 +8834,18 @@ def check_self_review(value):
     design = design_file(value)
     if design is None:
         return 2
-    root = repo_root()
     text = design.read_bytes().decode("utf-8").replace("\r\n", "\n")
     entries = log_entries(text)
+    problems = applied_reading_problems(design, text, entries)
+    problems.extend(activity_problems(design, text, for_review=True))
+    # one action makes the check before the post-apply review and before the commit; the refusal names both rules
+    rules = "%s; %s" % (ORDER_RULE, COMMIT_RULE)
+    return report("check-self-review " + design.stem, [(design.stem, "%s (%s)" % (p, rules)) for p in problems])
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]
+def applied_reading_problems(design, text, entries):
+    root = repo_root()
     applies = [i for i, e in enumerate(entries) if e[0] == "apply"]
     reviews = applied_self_reviews(design, entries)
     problems = []
@@ -8650,9 +8861,7 @@ def check_self_review(value):
             problems.append("the applied work holds changes no reading has read since its last self-review, "
                             "self-review-%d: prove them by passes at proving the fixes before going on" % entries[i][1])
             problems.extend("changed since it was read: " + u for u in sorted(changed))
-    # one action makes the check before the post-apply review and before the commit; the refusal names both rules
-    rules = "%s; %s" % (ORDER_RULE, COMMIT_RULE)
-    return report("check-self-review " + design.stem, [(design.stem, "%s (%s)" % (p, rules)) for p in problems])
+    return problems
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § What the Design Script Checks
@@ -9201,16 +9410,10 @@ def named_reports(design, entries, root):
 
 
 def round_change_followed(design, entries, applied, root):
-    """-> (path, report) of the round whose change a self-review appended after these follows: the last review entry of
-    its phase after the design's last self-review entry, where its report holds a Proposed Change; else None."""
-    last = max((i for i, e in enumerate(entries) if e[0] == "self-review"), default=-1)
-    review = REVIEWS[1] if applied else REVIEWS[0]
-    rounds = [i for i, e in enumerate(entries) if i > max(last, phase_start(entries, applied) - 1) and e[0] in REVIEWS]
-    if not rounds or entries[rounds[-1]][0] != review:
-        return None
-    k, n, _ = entries[rounds[-1]]
-    rep = load_report(design, k, n)
-    return (rel_to(report_file(design, k, n), root), rep) if any(c.get("Proposed Change") for c in rep["records"]["Causes"]) else None
+    """All round changes since the previous reading, including fixes carried to this phase."""
+    last = max((i for i, e in enumerate(entries) if e[0] == "self-review" or starts_major(e)), default=-1)
+    return [(rel_to(report_file(design, k, n), root), load_report(design, k, n))
+            for k, n, _ in entries[last + 1:] if k in REVIEWS]
 
 
 RoundJudgments = collections.namedtuple("RoundJudgments", "reports settlements problems")
@@ -9351,11 +9554,11 @@ def required_checks(ctx, reads=None):
     asked = [(p, "Causes", "Cause: " + c.get("Cause", "")) for p, r in ctx["record"] for c in r["records"]["Causes"]
              for m in c.get("Misses") or [] if isinstance(m, dict) and m.get("Kind") == "question not asked"]
     out += [(MISS_QUESTION, asked)] if asked else []
-    if ctx["round"]:
-        path, rep = ctx["round"]
-        worked = [(path, "Causes", "Cause: " + c.get("Cause", "")) for c in rep["records"]["Causes"] if c.get("Proposed Change")]
+    worked = []
+    for path, rep in ctx["round"] or ():
+        worked += [(path, "Causes", "Cause: " + c.get("Cause", "")) for c in rep["records"]["Causes"] if c.get("Proposed Change")]
         worked += [(path, "Findings", "Finding: " + k) for k, w in last_words(rep).items() if w == "implementation flaw"]
-        out += [(WORKED_CASE, worked)] if worked else []
+    out += [(WORKED_CASE, list(dict.fromkeys(worked)))] if worked else []
     # the self-review before a rebuilt design's first adversarial round: each Root Cause, and each Flaw, of the
     # diagnosis the design is rebuilt from, a flaw a later change fixed among them
     starts = [i for i in major_starts(entries) if i < own]
@@ -11540,7 +11743,7 @@ def report_stamp_files(root, design_text, kind, entries, design=None):
     return sorted(p for p in files if not is_working_file(p))
 
 
-def report_hash(root, report_text, files, judgments=None, report_path=None):
+def report_hash(root, report_text, files, judgments=None, report_path=None, digest=None):
     """-> the content hash of a report's text, its stamp's own field left out, and of each file given, read as it
     stands."""
     if report_path is not None and (section(report_text, "Check Inventory") or report_path.with_suffix(".assignment.json").is_file()):
@@ -11548,6 +11751,8 @@ def report_hash(root, report_text, files, judgments=None, report_path=None):
     others = [(p, (Path(root) / p).read_bytes() if (Path(root) / p).is_file() else None) for p in files]
     if judgments is not None:
         others.extend((rel_to(path, root), data) for path, data in judgments.reports.items())
+    if digest:
+        others.append(("plan", digest.encode()))
     return content_hash(report_text, leave_out=REPORT_STAMPED, leave_out_sections=(), others=others)
 
 
@@ -11640,6 +11845,9 @@ def stamp_settled_report(value):
         return 2
     text = read(design).replace("\r\n", "\n")
     entries = log_entries(text)
+    digest = review_digest(kind, entries)
+    if kind == "self-review" and review_stage(text, self_review=True) == "steps" and digest != plan_digest(text):
+        return report("stamp-settled-report, not stamped", [(LOG_RULE, "repeat design-refactor-refine on the current plan")])
     if any(k == kind and m == n for k, m, _ in entries):
         sys.stderr.write("--stamp-settled-report takes a report whose entry the log does not hold yet: %s\n" % value)
         return 2
@@ -11724,7 +11932,7 @@ def stamp_settled_report(value):
     # the field is written before the hash is taken, so the text hashed is the text the appending reads
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     write_report_stamp(path, now + " sha256:" + "0" * 16)
-    write_report_stamp(path, now + " " + report_hash(root, path.read_text(encoding="utf-8"), files, judgments, path))
+    write_report_stamp(path, now + " " + report_hash(root, path.read_text(encoding="utf-8"), files, judgments, path, digest))
     print("== stamp-settled-report %s\n**Validated:** %s\n" % (rel_to(path, root), report_stamp(path.read_text(encoding="utf-8"))))
     return 0
 
@@ -11742,7 +11950,7 @@ def stamp_problems(root, design_text, kind, entries, path, judgments=None):
             files = report_stamp_files(root, design_text, kind, entries, owner[0] if owner else None)
         except TestDecisionError as error:
             return [(TEST_RUN_RULE, str(error))]
-        if stamped.split(" ")[1] == report_hash(root, held, files, judgments, path):
+        if stamped.split(" ")[1] == report_hash(root, held, files, judgments, path, review_digest(kind, entries)):
             return []
     why = "holds no stamp" if stamped is None else "holds a stamp no longer current with it and the files it takes in"
     return [(STAMPED_REPORT_RULE, "%s %s: validate it by --stamp-settled-report before its entry is appended"
