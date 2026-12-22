@@ -141,7 +141,9 @@ internal sealed class InstallationAccess(NpgsqlDataSource database, IConfigurati
         return null;
     }
 
+    // @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Application Log
     // @app-spec specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § IdP Claim Mapping
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
     // @app-spec specs/application/technical/identity-and-access.md § Platform admin access
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Credential and grant checks
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Request evaluation
@@ -172,8 +174,8 @@ internal sealed class InstallationAccess(NpgsqlDataSource database, IConfigurati
                 WHERE enabled AND generation IS NOT NULL AND ($4 OR cardinality(grants.ids)>0)
                 RETURNING issuer, subject, generation
             )
-            INSERT INTO control_plane.support_audit(issuer,subject,generation,action_type)
-            SELECT issuer,subject,generation,'diagnostic support session' FROM issued RETURNING generation
+            INSERT INTO control_plane.support_audit(issuer,subject,generation,action_type,created_by_issuer,created_by_subject)
+            SELECT issuer,subject,generation,'diagnostic support session',issuer,subject FROM issued RETURNING generation
             """, db, tx);
         issue.Parameters.AddWithValue(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
         issue.Parameters.AddWithValue(issuer);
@@ -190,10 +192,13 @@ internal sealed class InstallationAccess(NpgsqlDataSource database, IConfigurati
             return RefreshApi.Problem(context, 400, "invalid-request", "Invalid sign-in request", error.Data["errors"]);
         }
         await tx.CommitAsync(ct);
+        context.Items["diagnostic-actor"] = (issuer, subject);
         return Results.Ok(new { accessToken = token, generation, expiresIn = 900 });
     }
 
+    // @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Application Log
     // @app-spec specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § IdP Claim Mapping
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
     // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
     // @app-spec specs/application/technical/identity-and-access.md § Platform admin access
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Credential and grant checks
@@ -223,24 +228,32 @@ internal sealed class InstallationAccess(NpgsqlDataSource database, IConfigurati
             await using var tx = await db.BeginTransactionAsync(ct);
             await using var read = new NpgsqlCommand(support ? """
                 WITH audited AS (
-                    INSERT INTO control_plane.support_audit(issuer,subject,generation,action_type)
-                    SELECT s.issuer,s.subject,s.generation,'pinned_versions_viewed'
+                    INSERT INTO control_plane.support_audit(issuer,subject,generation,action_type,created_by_issuer,created_by_subject)
+                    SELECT s.issuer,s.subject,s.generation,'pinned_versions_viewed',s.issuer,s.subject
                     FROM control_plane.support_session s JOIN control_plane.support_permission p USING (generation)
                     WHERE p.enabled AND s.digest=$1 AND s.expires_at>clock_timestamp()
+                      AND (cardinality(s.platform_grants)=0 OR EXISTS (SELECT FROM control_plane.unit_claim_mapping m
+                          WHERE m.role='platform_admin' AND m.business_unit_id IS NULL AND m.resource_id=ANY(s.platform_grants)))
                       AND EXISTS (SELECT FROM control_plane.installed_versions)
                     RETURNING id
                 )
-                SELECT jsonb_build_object('applicationVersion',application_version,'models',models || jsonb_build_object('interpreter',$2::text))::text
-                FROM control_plane.installed_versions WHERE EXISTS (SELECT FROM audited)
+                SELECT jsonb_build_object('applicationVersion',application_version,'models',jsonb_build_object('interpreter',$2::text) || models)::text
+                , s.issuer, s.subject
+                FROM control_plane.installed_versions CROSS JOIN control_plane.support_session s
+                WHERE s.digest=$1 AND EXISTS (SELECT FROM audited)
                 """ : """
-                SELECT jsonb_build_object('applicationVersion',application_version,'models',models || jsonb_build_object('interpreter',$2::text))::text
+                SELECT jsonb_build_object('applicationVersion',application_version,'models',jsonb_build_object('interpreter',$2::text) || models)::text
                 FROM control_plane.installed_versions WHERE EXISTS (
                     SELECT FROM control_plane.unit_claim_mapping WHERE role='control_plane_admin' AND business_unit_id IS NOT NULL AND claim_value=ANY($1))
                 """, db, tx);
             if (support) read.Parameters.AddWithValue(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
             else read.Parameters.AddWithValue(context.User.FindAll(settings["CONTROL_GROUP_CLAIM"]!).Select(x => x.Value).ToArray());
             read.Parameters.AddWithValue(settings["INTERPRETER_MODEL"] ?? throw new InvalidOperationException("Missing interpreter pin."));
-            if (await read.ExecuteScalarAsync(ct) is not string versions) return Deny(context);
+            await using var rows = await read.ExecuteReaderAsync(ct);
+            if (!await rows.ReadAsync(ct)) return Deny(context);
+            var versions = rows.GetString(0);
+            if (support) context.Items["diagnostic-actor"] = (rows.GetString(1), rows.GetString(2));
+            await rows.CloseAsync();
             if (await InvalidRequest(context, false, false, ct) is { } invalid) return invalid;
             await tx.CommitAsync(ct);
             context.Response.ContentType = "application/json";

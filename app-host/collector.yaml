@@ -1,0 +1,30 @@
+# @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Application Log
+# @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
+receivers:
+  otlp_json_file/logs:
+    include: [/signals/*.logs.json]
+    start_at: beginning
+  otlp_json_file/traces:
+    include: [/signals/*.traces.json]
+    start_at: beginning
+  otlp_json_file/metrics:
+    include: [/signals/*.metrics.json]
+    start_at: beginning
+exporters:
+  otlp_http/local:
+    endpoint: ${env:LOCAL_OTLP_ENDPOINT}
+    encoding: json
+    compression: none
+    headers:
+      X-Installation: ${env:LOCAL_SINK}
+service:
+  pipelines:
+    logs:
+      receivers: [otlp_json_file/logs]
+      exporters: [otlp_http/local]
+    traces:
+      receivers: [otlp_json_file/traces]
+      exporters: [otlp_http/local]
+    metrics:
+      receivers: [otlp_json_file/metrics]
+      exporters: [otlp_http/local]

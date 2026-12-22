@@ -539,7 +539,8 @@ public sealed class ForecastSelectionContract
 
             await using var audit = db.CreateCommand("""
                 SELECT action_type, outcome, delivered_answer_id, (SELECT count(*) FROM forecast_bundle),
-                    (SELECT count(*) FROM query_intake.committed_live_forecast)
+                    (SELECT count(*) FROM query_intake.committed_live_forecast),
+                    created_at IS NOT NULL AND created_by_issuer=issuer AND created_by_subject=subject
                 FROM query_intake.question_audit WHERE id > $1
                 """);
             audit.Parameters.AddWithValue(priorAudit);
@@ -550,6 +551,7 @@ public sealed class ForecastSelectionContract
             Assert.True(rows.IsDBNull(2));
             Assert.Equal(priorBundles, rows.GetInt64(3));
             Assert.Equal(1L, rows.GetInt64(4));
+            Assert.True(rows.GetBoolean(5));
             Assert.False(await rows.ReadAsync(ct));
 
             var workflowId = failed.GetProperty("requestId").GetString()!;

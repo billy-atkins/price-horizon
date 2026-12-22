@@ -115,6 +115,8 @@ public sealed class PublicationActivities(PublicationStore store, ModelClient mo
         await store.Begin(id, grid, scoringDate, identity.Authority, identity.Subject, Cancellation);
     }
 
+    // @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Application Log
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
     // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
     [Activity]
@@ -124,7 +126,9 @@ public sealed class PublicationActivities(PublicationStore store, ModelClient mo
         ForecastResult result;
         try
         {
-            result = await new ForecastComputer(models).ComputeAsync(grid, months, scoringDate, Cancellation);
+            result = await OperationalSignal.Measure("materialization", "cell-" + months, ActivityExecutionContext.Current.Info.WorkflowId ?? id.ToString(), grid.Unit,
+                () => new ForecastComputer(models).ComputeAsync(grid, months, scoringDate, Cancellation),
+                attempt: ActivityExecutionContext.Current.Info.Attempt);
         }
         catch (ModelInferenceException problem)
         {
@@ -134,5 +138,22 @@ public sealed class PublicationActivities(PublicationStore store, ModelClient mo
     }
 
     [Activity]
-    public Task<bool> Publish(Guid id) => store.Publish(id, Cancellation);
+    public Task<bool> Publish(Guid id) => store.Publish(id, Cancellation, ActivityExecutionContext.Current.Info.WorkflowId);
+
+    // @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Application Log
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Publication decision
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Refresh request intake
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Unit refresh
+    [Activity]
+    public async Task<string> RecordRun(string id, string unit, bool success, RefreshTrigger[] triggers)
+    {
+        OperationalSignal.Bind(await OperationalSignal.Capture(Cancellation));
+        var result = await store.RecordRun(id, unit, success, triggers, Cancellation);
+        foreach (var trigger in triggers)
+            await OperationalSignal.Emit("materialization", trigger.Kind + "-" + result, id, unit,
+                trigger.Request?.ToString(), success,
+                Math.Max(0, (DateTime.UtcNow - trigger.First).TotalMilliseconds));
+        return result;
+    }
 }

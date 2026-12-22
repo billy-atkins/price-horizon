@@ -44,12 +44,38 @@ public sealed class PublicationStore(NpgsqlDataSource source)
         return await cmd.ExecuteScalarAsync(ct) is not null;
     }
 
+    // @app-spec specs/application/product/platform-and-compliance-operations/versioned-upgrades.md § Versioned Upgrades
     // @app-spec specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings
     // @app-spec specs/application/product/tenant-administration/reference-data-management.md § Reference Data Management
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance § Release activation
     // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
     public async Task<PublicationInput> Configure(PublicationInput input, CancellationToken ct)
     {
         var first = input.Validate();
+        await using var installation = await source.OpenConnectionAsync(ct);
+        if (await HasHistory(installation, ct))
+        {
+            await using var release = new NpgsqlCommand("SELECT application_version,models FROM control_plane.installed_versions WHERE revision>0", installation);
+            await using var active = await release.ExecuteReaderAsync(ct);
+            if (await active.ReadAsync(ct))
+            {
+                var version = active.GetString(0);
+                var pins = JsonSerializer.Deserialize<Dictionary<string, string>>(active.GetString(1))!;
+                ForecastGrid Pin(ForecastGrid grid) => grid with
+                {
+                    ApplicationVersion = version,
+                    Models = new(pins["list-price"], pins["promotion-depth"], pins["elasticity"], pins["competitor-price-response"]),
+                    Simulation = grid.Simulation is { } simulation ? simulation with
+                    {
+                        Registry = simulation.Registry.ToDictionary(pair => pair.Key, pair => pins.TryGetValue(pair.Key, out var pin)
+                            ? pair.Value with { Version = pin } : pair.Value)
+                    } : null
+                };
+                input = input with { Grids = input.Grids.Select(Pin).ToArray(), UnitSnapshot = Pin(first) };
+                first = input.Validate();
+            }
+        }
+        await installation.CloseAsync();
         var config = await UnitConfiguration.Read(source, first.Unit, ct);
         if (config == null) return input;
         var retired = config["retired"]?.AsObject();
@@ -235,7 +261,8 @@ public sealed class PublicationStore(NpgsqlDataSource source)
     }
 
     // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization
-    public async Task<bool> Publish(Guid id, CancellationToken ct)
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Publication decision
+    public async Task<bool> Publish(Guid id, CancellationToken ct, string? runId = null)
     {
         await using var db = await source.OpenConnectionAsync(ct);
         await using var tx = await db.BeginTransactionAsync(ct);
@@ -278,7 +305,50 @@ public sealed class PublicationStore(NpgsqlDataSource source)
         await using var outcome = new NpgsqlCommand("SELECT published FROM forecast_publication WHERE resource_id=$1", db, tx);
         outcome.Parameters.AddWithValue(id);
         var published = (bool)(await outcome.ExecuteScalarAsync(ct))!;
+        if (runId != null && await HasHistory(db, ct))
+        {
+            await using var record = new NpgsqlCommand("""
+                INSERT INTO control_plane.refresh_run(run_id,unit,result)
+                SELECT $1,u.unit_code,CASE WHEN p.published THEN 'published'
+                    WHEN u.current_publication IS DISTINCT FROM p.predecessor THEN 'superseded' ELSE 'failed' END
+                FROM publication_unit u JOIN forecast_publication p ON u.id=p.unit_id WHERE p.resource_id=$2
+                ON CONFLICT DO NOTHING
+                """, db, tx);
+            record.Parameters.AddWithValue(runId);
+            record.Parameters.AddWithValue(id);
+            await record.ExecuteNonQueryAsync(ct);
+        }
         await tx.CommitAsync(ct);
         return published;
+    }
+
+    private static async Task<bool> HasHistory(NpgsqlConnection db, CancellationToken ct)
+    {
+        await using var check = new NpgsqlCommand("SELECT EXISTS (SELECT FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='control_plane' AND c.relname='refresh_run')", db);
+        return await check.ExecuteScalarAsync(ct) is true;
+    }
+
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Publication decision
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Refresh request intake
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Unit refresh
+    public async Task<string> RecordRun(string id, string unit, bool success, RefreshTrigger[] triggers, CancellationToken ct)
+    {
+        await using var db = await source.OpenConnectionAsync(ct);
+        string result = success ? "published" : "failed";
+        if (!await HasHistory(db, ct)) return result;
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO control_plane.refresh_run(run_id,unit,result,first_trigger,last_trigger,triggers,completed_at)
+            VALUES($1,$2,$3,$4,$5,$6::jsonb,clock_timestamp())
+            ON CONFLICT (run_id) DO UPDATE SET first_trigger=excluded.first_trigger,last_trigger=excluded.last_trigger,
+                triggers=excluded.triggers,completed_at=coalesce(refresh_run.completed_at,excluded.completed_at)
+            RETURNING result
+            """, db);
+        command.Parameters.AddWithValue(id);
+        command.Parameters.AddWithValue(unit);
+        command.Parameters.AddWithValue(result);
+        command.Parameters.AddWithValue(NpgsqlTypes.NpgsqlDbType.TimestampTz, (object?)triggers.Min(t => (DateTime?)t.First) ?? DBNull.Value);
+        command.Parameters.AddWithValue(NpgsqlTypes.NpgsqlDbType.TimestampTz, (object?)triggers.Max(t => (DateTime?)t.Last) ?? DBNull.Value);
+        command.Parameters.AddWithValue(JsonSerializer.Serialize(triggers, JsonSerializerOptions.Web));
+        return (string)(await command.ExecuteScalarAsync(ct))!;
     }
 }

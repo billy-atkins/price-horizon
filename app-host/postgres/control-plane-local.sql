@@ -33,3 +33,7 @@ GRANT INSERT, SELECT (id, generation) ON control_plane.support_audit TO control_
 INSERT INTO control_plane.routing_source DEFAULT VALUES;
 INSERT INTO control_plane.routing_checkpoint(revision, routes) VALUES (0, '[]');
 INSERT INTO control_plane.routing_progress(acknowledged, first_use) VALUES (0, true);
+
+-- @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry
+-- @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Audit attribution
+CREATE TABLE control_plane.initial_setup AS SELECT clock_timestamp() AS installed_at, session_user::text AS principal;

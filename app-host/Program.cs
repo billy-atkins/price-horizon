@@ -211,6 +211,7 @@ var database = builder.AddContainer("publication-db", "pgvector/pgvector", "0.8.
         \i /opt/accuracy.sql
         \i /opt/routing-schema.sql
         \i /docker-entrypoint-initdb.d/06-routing.sql
+        \i /docker-entrypoint-initdb.d/07-operations.sql
         \if :upgrade_routing
         SELECT control_plane.migrate_routes(false, '[]');
         \endif
@@ -220,6 +221,7 @@ var database = builder.AddContainer("publication-db", "pgvector/pgvector", "0.8.
         fi
         exec docker-entrypoint.sh postgres
         """.Replace("\r", ""))
+    .WithBindMount("../backend/control-plane-service/operations.sql", "/docker-entrypoint-initdb.d/07-operations.sql", isReadOnly: true)
     .WithBindMount("postgres/publication-writer.sql", "/docker-entrypoint-initdb.d/00-publication-writer.sql", isReadOnly: true)
     .WithBindMount("../backend/control-plane-service/unit-administration.sql", "/opt/unit-administration.sql", isReadOnly: true)
     .WithBindMount("../backend/control-plane-service/identity.sql", "/opt/identity.sql", isReadOnly: true)
@@ -249,6 +251,21 @@ var interpreter = builder.AddContainer("question-interpreter", "ollama/ollama", 
     .WithVolume("pricehorizon-intake-models", "/root/.ollama")
     .WithHttpEndpoint(targetPort: 11434, name: "http");
 
+// @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Application Log
+// @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
+var localSink = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+var spool = Directory.CreateTempSubdirectory("pricehorizon-signals-");
+var clientPort = builder.Configuration.GetValue<int?>("Diagnostics:LocalOtlpPort");
+if (clientPort is < 1 or > 65535) throw new InvalidOperationException("Invalid local OTLP port.");
+var destination = clientPort is int port ? $"http://host.docker.internal:{port}" : "http://control-plane-service:8080/internal";
+var signalKey = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+builder.AddContainer("local-collector", "otel/opentelemetry-collector-contrib", "0.166.0")
+    .WithBindMount("collector.yaml", "/etc/pricehorizon.yaml", isReadOnly: true)
+    .WithBindMount(spool.FullName, "/signals", isReadOnly: true)
+    .WithEnvironment("LOCAL_OTLP_ENDPOINT", destination)
+    .WithEnvironment("LOCAL_SINK", clientPort == null ? localSink : "client")
+    .WithArgs("--config=/etc/pricehorizon.yaml");
+
 WithVault(builder.AddContainer("materialization", "pricehorizon/materialization", "latest"), workerVaultId)
     .WithEnvironment("ROUTING_AIR_GAPPED", builder.Configuration["Routing:AirGapped"] ?? "false")
     .WithEnvironment("ROUTING_PROVIDERS", builder.Configuration["Routing:Providers"] ?? "{}")
@@ -256,6 +273,8 @@ WithVault(builder.AddContainer("materialization", "pricehorizon/materialization"
     .WithEnvironment("INTERPRETER_MODEL", interpreterModel)
     .WithEnvironment("SOURCE_EMBEDDING_MODEL", builder.Configuration["SourceEmbeddingModel"] ?? "nomic-embed-text")
     .WithImagePullPolicy(ImagePullPolicy.Never)
+    .WithBindMount(spool.FullName, "/signals")
+    .WithEnvironment("LOCAL_SIGNAL_KEY", signalKey)
     .WithEnvironment("DB_HOST", dbEndpoint.Property(EndpointProperty.Host))
     .WithEnvironment("DB_PORT", dbEndpoint.Property(EndpointProperty.Port))
     .WithEnvironment("TOKEN_URL", ReferenceExpression.Create(
@@ -287,6 +306,8 @@ var query = WithVault(builder.AddContainer("query-service", "pricehorizon/query"
     .WithEnvironment("INTERPRETER_MODEL", interpreterModel)
     .WithHttpEndpoint(port: queryPort, targetPort: 8080, name: "http")
     .WithImagePullPolicy(ImagePullPolicy.Never)
+    .WithBindMount(spool.FullName, "/signals")
+    .WithEnvironment("LOCAL_SIGNAL_KEY", signalKey)
     .WithEnvironment("DB_HOST", dbEndpoint.Property(EndpointProperty.Host))
     .WithEnvironment("DB_PORT", dbEndpoint.Property(EndpointProperty.Port))
     .WithHttpHealthCheck("/ready")
@@ -311,11 +332,15 @@ WithVault(builder.AddContainer("control-plane-service", "pricehorizon/control-pl
     .WithEnvironment("ROUTING_AIR_GAPPED", builder.Configuration["Routing:AirGapped"] ?? "false")
     .WithEnvironment("CONTROL_JWKS_URL", ReferenceExpression.Create(
         $"{identity.GetEndpoint("http")}/realms/pricehorizon/protocol/openid-connect/certs"))
+    .WithBindMount(spool.FullName, "/signals")
+    .WithEnvironment("LOCAL_SIGNAL_KEY", signalKey)
     .WithEnvironment("DB_HOST", dbEndpoint.Property(EndpointProperty.Host))
     .WithEnvironment("DB_PORT", dbEndpoint.Property(EndpointProperty.Port))
     .WithEnvironment("DB_USER", "control_plane_reader")
     .WithEnvironment("TEMPORAL_ADDRESS", ReferenceExpression.Create(
         $"{grpc.Property(EndpointProperty.Host)}:{grpc.Property(EndpointProperty.Port)}"))
+    .WithEnvironment("LOCAL_SINK", clientPort == null ? localSink : "")
+    .WithEnvironment("LOCAL_MODEL_RUNTIME", interpreter.GetEndpoint("http"))
     .WithHttpEndpoint(port: controlPort, targetPort: 8080, name: "http")
     .WithHttpHealthCheck("/ready")
     .WaitFor(database).WaitFor(temporal);
@@ -328,7 +353,16 @@ builder.AddContainer("web", "pricehorizon/web", "latest")
     .WithHttpEndpoint(port: webPort, targetPort: 8080, name: "http")
     .WaitFor(query).WaitFor(identity);
 
-builder.Build().Run();
+try { builder.Build().Run(); }
+finally
+{
+    try
+    {
+        foreach (var file in spool.EnumerateFiles("*.json")) file.Delete();
+        spool.Delete();
+    }
+    catch (IOException) { Console.Error.WriteLine("Local diagnostic spool still in use."); }
+}
 
 IResourceBuilder<ParameterResource> LocalSecret(string name)
 {

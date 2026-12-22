@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { History } from "./history";
 import { UnitAdministration } from "./unit-administration";
 import { UserManager } from "oidc-client-ts";
 
@@ -329,6 +330,11 @@ export function Administration({
               </section>
             </div>
           )}
+          <History
+            key={user.access_token}
+            base={endpoint.replace(/\/identity-configuration$/, "")}
+            token={user.access_token}
+          />
           <UnitAdministration
             base={endpoint.replace(/\/identity-configuration$/, "")}
             token={user.access_token}

@@ -87,6 +87,7 @@ builder.Services.AddHttpClient<QuestionInterpreter>(client =>
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
     policy.WithOrigins(Setting("WEB_ORIGIN")).WithMethods("POST", "GET").WithHeaders("Authorization", "Content-Type")));
 var app = builder.Build();
+PriceHorizon.OperationalSignal.Database = app.Services.GetRequiredService<NpgsqlDataSource>();
 app.UseCors();
 // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
 // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Operation result
