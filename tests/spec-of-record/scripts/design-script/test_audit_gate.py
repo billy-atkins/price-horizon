@@ -44,7 +44,7 @@ def gate(root, monkeypatch, capsys, *due):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -61,7 +61,7 @@ def gate(root, monkeypatch, capsys, *due):
 def test_preparation_and_a_report_alone_never_confirm_hand_back(
         fixtures, work, monkeypatch, capsys, audit, request_entry, path, scope, stage):
     root = both_owed(work, fixtures, monkeypatch)
-    project(work, fixtures, {READINGS: dd.READING_UNITS_HOME, "project-code-checks": "specs/methodology/code-reading-checks.md"})
+    project(work, fixtures, {READINGS: dd.spec_text.READING_CHECKS, "project-code-checks": "specs/methodology/code-reading-checks.md"})
     logged(root, monkeypatch, BYPASS_SPECS if audit == "code" else BYPASS_CODE)
     if stage != "absent":
         logged(root, monkeypatch, request_entry)
@@ -76,7 +76,7 @@ def test_preparation_and_a_report_alone_never_confirm_hand_back(
     assert expected.get(stage, "audit-requested-1 " + path + ": outcome unknown") in gate(root, monkeypatch, capsys, audit)
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
 @pytest.mark.parametrize("peer_fails", [False, True])
@@ -98,7 +98,7 @@ def test_bypass_while_waiting_for_retry_rechecks_each_peer(fixtures, work, monke
     assert "0 problems" in gate(root, monkeypatch, capsys)
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
 @pytest.mark.passes("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
@@ -115,7 +115,7 @@ def test_standalone_report_cannot_supply_credit_or_answer_a_request_after_bypass
     assert SPECS_RUN + ": outcome unknown" in gate(root, monkeypatch, capsys, "specs")
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry", "--stamp-settled-report")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -135,7 +135,7 @@ def test_last_failure_does_not_hide_a_report_awaiting_triage(fixtures, work, mon
     assert "awaiting triage" not in settled
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry", "--stamp-settled-report")
 @pytest.mark.passes("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
@@ -151,7 +151,7 @@ def test_last_failure_does_not_hide_a_report_awaiting_triage(fixtures, work, mon
 ])
 def test_full_code_triage_checks_currency_without_targeted_credit(fixtures, work, monkeypatch, capsys, replacement, path, problems):
     root = both_owed(work, fixtures, monkeypatch)
-    project(work, fixtures, {READINGS: dd.READING_UNITS_HOME, "project-code-checks": "specs/methodology/code-reading-checks.md"})
+    project(work, fixtures, {READINGS: dd.spec_text.READING_CHECKS, "project-code-checks": "specs/methodology/code-reading-checks.md"})
     logged(root, monkeypatch, CODE)
     run = root / CODE_RUN
     assert dd.prepare_audit_assignment(root, ["code"], run) == 0
@@ -175,7 +175,7 @@ def test_full_code_triage_checks_currency_without_targeted_credit(fixtures, work
 
 def complete_specs(work, fixtures, monkeypatch):
     root = both_owed(work, fixtures, monkeypatch, SETTLED)
-    project(work, fixtures, {READINGS: dd.READING_UNITS_HOME, "ferry-coverage-triage": TRIAGE,
+    project(work, fixtures, {READINGS: dd.spec_text.READING_CHECKS, "ferry-coverage-triage": TRIAGE,
                              "ferry-eval-case": "tests/spec-of-record/evals/ferry-time.json"})
     revision = dd.evidence_revision(root, ["documentation"])
     path = root / FERRY
@@ -186,7 +186,7 @@ def complete_specs(work, fixtures, monkeypatch):
     return root
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.passes("--check-audits", "audits-run-or-bypassed")

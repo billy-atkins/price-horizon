@@ -2,13 +2,13 @@
 
 **Records:**
   - **Fixture:** bakery-working-files \
-    **Holds:** a Markdown file titled Working Files whose section The Working Files holds a table of two rows naming the folder `.bakery/drafts/` and the file `.bakery/oven-log.md` \
+    **Holds:** a Markdown file titled Working Files whose section Kinds of Working File holds a table of two rows naming the folder `.bakery/drafts/` and the file `.bakery/oven-log.md` \
     **Snippet:**
 
       ```markdown
       # Working Files
 
-      ## The Working Files
+      ## Kinds of Working File
 
       | File | Holds |
       |---|---|
@@ -17,13 +17,13 @@
       ```
 
   - **Fixture:** bakery-working-files-untabled \
-    **Holds:** a Markdown file titled Working Files whose section The Working Files holds one sentence and no table \
+    **Holds:** a Markdown file titled Working Files whose section Kinds of Working File holds one sentence and no table \
     **Snippet:**
 
       ```markdown
       # Working Files
 
-      ## The Working Files
+      ## Kinds of Working File
 
       The bakery keeps its drafts apart.
       ```

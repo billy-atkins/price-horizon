@@ -5,7 +5,11 @@
 
 | File | Description |
 |---|---|
-| `main.md` | How a reader reads its assigned files or units in full, uses a candidate list as a guide, sets a passage beside its source and names the side that is wrong. How a summary distorts its source and how searches by citation, wording and meaning find passages still stating a replaced fact. Each specification audit's scopes, reach and governing sections, what it leaves to another audit, what its script decides and what its reader judges. The unit each audit reads at a time where the check reads the whole of its sub-scopes. |
+| `making-a-semantic-check.md` | How a reader reads its assigned files or units in full, uses a candidate list as a guide, sets a passage beside its source and names the side that is wrong. |
+| `how-a-summary-distorts-its-source.md` | How a summary distorts its source, with an example of each distortion. |
+| `passage-still-stating-replaced-wording.md` | How searches by citation, wording and meaning find passages still stating a replaced fact. |
+| `specification-reading-checks.md` | Each specification audit's scopes, reach and governing sections, what it leaves to another audit, what its script decides and what its reader judges. |
+| `reading-units.md` | The unit each audit reads at a time where the check reads the whole of its sub-scopes. |
 | `directory-summary-currency.md` | How an audit checks a directory's `architecture.md` against all the files it covers and each `index.md` row against its own file, and how a review of a design's work checks each summary and file pair it owes. How each clause is read beside its source for distortions and how to tell whether an omission would give a reader of the overview alone a false picture or leave that reader unable to follow a later section. |
 | `counterpart-currency.md` | How a product file is read against the technical files that build its capabilities, from each side and for an entry that cites nothing back. |
 | `scenario-coverage.md` | How a product file's test scenarios are read against the prose they test, both ways. |

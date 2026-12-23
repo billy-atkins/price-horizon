@@ -29,7 +29,7 @@ def refused(root, monkeypatch, capsys, entry, reason):
     assert held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -37,7 +37,7 @@ def test_request_before_apply_is_refused(fixtures, work, monkeypatch, capsys):
     refused(applying(work, fixtures, "ferry-design-drafted"), monkeypatch, capsys, SPECS, "outside an apply")
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -46,7 +46,7 @@ def test_earlier_triage_kinds_are_read_only(fixtures, work, monkeypatch, capsys,
     refused(applying(work, fixtures), monkeypatch, capsys, [DESIGN, kind], "read-only historical triage")
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -64,7 +64,7 @@ def test_invalid_audit_identity_starts_no_run(fixtures, work, monkeypatch, capsy
     refused(applying(work, fixtures), monkeypatch, capsys, entry, reason)
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -79,7 +79,7 @@ def test_existing_report_or_assignment_reserves_the_destination(fixtures, work, 
     refused(root, monkeypatch, capsys, SPECS, "already exists: " + path.relative_to(root).as_posix())
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -91,7 +91,7 @@ def test_retry_cannot_reuse_even_an_unwritten_report_or_assignment(fixtures, wor
     refused(root, monkeypatch, capsys, request_audit(path=path), "reuses an audit request, report or assignment")
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -110,7 +110,7 @@ def test_unanswered_request_must_receive_its_own_outcome(fixtures, work, monkeyp
     refused(root, monkeypatch, capsys, entry, reason)
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -129,7 +129,7 @@ def test_returned_report_still_needs_triage(fixtures, work, monkeypatch, capsys,
     refused(root, monkeypatch, capsys, entry, reason)
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry", "--stamp-settled-report")
 @pytest.mark.reports("--log-entry", "audit-events-identify-one-run")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -150,7 +150,7 @@ def test_stamped_triage_cannot_settle_the_other_completed_request(fixtures, work
         refused(root, monkeypatch, capsys, audit_response("audit-triaged", 2), "exact Audit Report of audit-requested-2")
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry", "--stamp-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -182,7 +182,7 @@ def test_second_request_can_supply_the_first_stamped_triage(fixtures, work, monk
         assert entries[-1][2]["Audit Report"] == SPECS_RUN
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry", "--free-design")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-workstack.md", "ferry-design-applying-naming-an-unfinished-design", "quay-rebuilt-in-progress")

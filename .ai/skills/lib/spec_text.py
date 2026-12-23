@@ -392,7 +392,7 @@ FIXTURE_FILES = "fixture-files"
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
-READING_CHECKS = "specs/methodology/semantic-check-methods/main.md"
+READING_CHECKS = "specs/methodology/semantic-check-methods/specification-reading-checks.md"
 CODE_READING_CHECKS = "specs/methodology/code-reading-checks.md"
 # Each skill is responsible only for its own methodology table.
 OWNED_CHECK_TABLES = {
@@ -513,9 +513,9 @@ SERVING_VALUES = {THE_FILE: (OVERVIEW, TEST_SET_FILE, FIXTURE_FILE, TESTS_FILE),
 # where the sets of tests stand, each a folder of them holding its declaring file, which names its script's files by
 # these names; the marker naming the fixture files a test reads
 TEST_SETS, TEST_DECLARES, SET_FILE_NAMES, READS_MARKER = TESTS + "/scripts", "conftest.py", ("SCRIPT_FILES", "FORM_FILES"), "reads"
-# @canon-spec specs/methodology/working-files/main.md § The Working Files
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 # the table of the working files the working-files scope names, by its column
-WORKING_FILES_HOME, WORKING_FILES_SECTION, WORKING_FILES_COLUMN = "specs/methodology/working-files/main.md", "The Working Files", "File"
+WORKING_FILES_HOME, WORKING_FILES_SECTION, WORKING_FILES_COLUMN = "specs/methodology/working-files/kinds-of-working-file.md", "Kinds of Working File", "File"
 
 
 def scope_rows(text):
@@ -542,16 +542,14 @@ def scope_rows(text):
 
 
 def named_by(cell):
-    """-> ([path], [home]) a Named By cell names: each path it writes in backticks, a directory's ending in a slash and
-    `the main file of` a directory naming that directory's main file, and each citation of a section, the home naming
+    """-> ([path], [home]) a Named By cell names: each path it writes in backticks, a directory's ending in a slash,
+    and each citation of a section, the home naming
     the paths it stands for."""
     paths, homes = [], []
     for m in re.finditer(r"`([^`]+)`", cell):
         span = m.group(1).strip()
         if " § " in span:
             homes.append(span)
-        elif re.search(r"the main file of\s*$", cell[:m.start()]):
-            paths.append(span.rstrip("/") + "/main.md")
         else:
             paths.append(span)
     return paths, homes
@@ -608,8 +606,8 @@ def run_sub_scopes():
     return [s for s in canon_leaves() if s != CODE]
 
 
-# @canon-spec specs/methodology/working-files/main.md § The Working Files
-# @canon-spec specs/methodology/working-files/main.md § The Working Files
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 # the script's copy of the working files the table of their home names, a directory's ending in a slash, held to that
 # table by the audit's check so a difference is reported for the user to review; the paths every skill writes to
 SCRATCH_SPACE = ".ai/tmp/"

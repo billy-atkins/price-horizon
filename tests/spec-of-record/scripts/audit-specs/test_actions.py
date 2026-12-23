@@ -11,7 +11,7 @@ import pytest
 from audit_set import ENTRY, entry_script, layout, project, spec_text
 
 # a project breaking no rule holds each table of its data the audit reads, each of the harbor's own
-PROJECT = {"project-reading-checks": "specs/methodology/semantic-check-methods/main.md",
+PROJECT = {"project-reading-checks": "specs/methodology/semantic-check-methods/specification-reading-checks.md",
            "project-methods-index": "specs/methodology/semantic-check-methods/index.md",
            "project-audit-checks": "specs/methodology/audit-script-checks.md",
            "project-code-checks": "specs/methodology/code-reading-checks.md",
@@ -23,7 +23,7 @@ PROJECT = {"project-reading-checks": "specs/methodology/semantic-check-methods/m
            "project-ignore-file": ".gitignore", "project-scope-index": "specs/methodology/scope/index.md",
            "project-skipped-steps": "specs/methodology/scope/rules-and-skills.md",
            "project-working-files-index": "specs/methodology/working-files/index.md",
-           "project-working-files": "specs/methodology/working-files/main.md",
+           "project-working-files": "specs/methodology/working-files/kinds-of-working-file.md",
            "project-spec-style-index": "specs/methodology/spec-style/index.md",
            "project-clear-prose": "specs/methodology/spec-style/clear-prose.md",
            "project-finished-style": "specs/methodology/spec-style/what-a-finished-spec-reads-like.md",
@@ -208,7 +208,7 @@ def test_preparing_the_assignment_collects_declared_cases(work, fixtures):
     import json
 
     root = project(work, fixtures, {"ferry-eval-case": "tests/spec-of-record/evals/ferry-time.json",
-                                    "ferry-reading-catalog": "specs/methodology/semantic-check-methods/main.md"})
+                                    "ferry-reading-catalog": "specs/methodology/semantic-check-methods/specification-reading-checks.md"})
     report = root / ".ai/tmp/audit-specs/report.md"
     assert entry_script().prepare_assignment(argparse.Namespace(sub_scope=["documentation"], base=None), root, every_path, report) == 0
     assignment = json.loads(report.with_suffix(".assignment.json").read_text(encoding="utf-8"))
@@ -221,7 +221,7 @@ def test_preparing_the_assignment_collects_declared_cases(work, fixtures):
 def test_preparing_an_assignment_records_each_selected_sub_scope_once(work, fixtures):
     import json
 
-    root = project(work, fixtures, {"ferry-reading-catalog": "specs/methodology/semantic-check-methods/main.md"})
+    root = project(work, fixtures, {"ferry-reading-catalog": "specs/methodology/semantic-check-methods/specification-reading-checks.md"})
     report = root / ".ai/tmp/audit-specs/report.md"
     entry_script().prepare_assignment(argparse.Namespace(sub_scope=["documentation", "documentation"], base=None), root, every_path, report)
     assignment = json.loads(report.with_suffix(".assignment.json").read_text(encoding="utf-8"))
@@ -232,7 +232,7 @@ def test_preparing_an_assignment_records_each_selected_sub_scope_once(work, fixt
 @pytest.mark.passes
 @pytest.mark.reads("audit-case-evidence.md", "ferry-reading-catalog")
 def test_each_run_prepares_only_its_own_assignment(work, fixtures):
-    root = project(work, fixtures, {"ferry-reading-catalog": "specs/methodology/semantic-check-methods/main.md"})
+    root = project(work, fixtures, {"ferry-reading-catalog": "specs/methodology/semantic-check-methods/specification-reading-checks.md"})
     directory = root / ".ai/tmp/audit-specs"
     args = argparse.Namespace(sub_scope=["documentation"], base=None)
     for name in ("first.md", "second.md"):
@@ -262,7 +262,7 @@ def test_preparing_an_assignment_preserves_the_original(work, capsys):
 def test_script_cases_cannot_disappear_with_the_pytest_settings(work, fixtures, capsys):
     # the set's conftest names the guide, so the set lies in documentation and a run given it covers the tests
     root = project(work, fixtures, {
-        "ferry-reading-catalog": "specs/methodology/semantic-check-methods/main.md",
+        "ferry-reading-catalog": "specs/methodology/semantic-check-methods/specification-reading-checks.md",
         "guide-set-conftest": "tests/spec-of-record/scripts/guide/conftest.py",
         "guide-set-tests": "tests/spec-of-record/scripts/guide/test_guide.py",
     })
@@ -288,7 +288,7 @@ def test_writer_checks_saved_audit_evidence(work, fixtures, capsys, report, sele
     entry = entry_script()
     scope = ["documentation"]
     root = project(work, fixtures, {"island-guide": "docs/guide.md", "ferry-eval-case": "tests/spec-of-record/evals/ferry-time.json",
-                   "ferry-reading-catalog": entry.design_documents.READING_UNITS_HOME})
+                   "ferry-reading-catalog": entry.design_documents.spec_text.READING_CHECKS})
     run = root / ".ai/tmp/audit-specs/ferry.md"
     run.parent.mkdir(parents=True)
     revision = entry.design_documents.evidence_revision(root, scope)
@@ -360,7 +360,7 @@ def saved_run(fixtures, work, report="ferry-report-complete", assignment="ferry-
     its run): the run's report, assignment and trial written there for the files' revision, each a fixture or none."""
     dd = entry_script().design_documents
     placed = {"island-guide": "docs/guide.md", "ferry-eval-case": "tests/spec-of-record/evals/ferry-time.json"}
-    root = project(work, fixtures, dict(placed, **({"ferry-reading-catalog": dd.READING_UNITS_HOME} if catalog else {})))
+    root = project(work, fixtures, dict(placed, **({"ferry-reading-catalog": dd.spec_text.READING_CHECKS} if catalog else {})))
     folder = root / ".ai/tmp/audit-specs"
     folder.mkdir(parents=True)
     revision = dd.evidence_revision(root)
@@ -450,7 +450,7 @@ def units_of(assignment, check):
     return {unit.split(" -> ")[0] for unit in assignment["judgments"][check]}
 
 
-FERRY = {"ferry-targeted-catalog": "specs/methodology/semantic-check-methods/main.md",
+FERRY = {"ferry-targeted-catalog": "specs/methodology/semantic-check-methods/specification-reading-checks.md",
          "ferry-guide-two-crossings": "docs/guide.md", "ferry-notes": "docs/notes.md"}
 
 

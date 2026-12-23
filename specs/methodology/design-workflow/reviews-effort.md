@@ -11,4 +11,4 @@ A review's reasoning effort is the level the user chose ([`specs/methodology/des
 | false | true | Start with the available settings the user accepted. |
 | false | false | Await the user's decision. |
 
-Record the launch settings as [`specs/methodology/working-files/main.md § Design Log Entry`](/specs/methodology/working-files/main.md#design-log-entry) specifies. Confirm an effective value only where the agent exposes it.
+Record the launch settings as [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry) specifies. Confirm an effective value only where the agent exposes it.

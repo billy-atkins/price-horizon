@@ -93,7 +93,7 @@ def test_fixture_file_is_named_by_the_canon_s_specs(fixtures, work):
     assert tree.scope_naming(FIXTURE_FILE) == "canon-specs" and tree.read_by(FIXTURE_FILE) == {"fixture-files"}
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 @reads_the_guide_set
 @pytest.mark.action("--log-entry")
 @pytest.mark.parametrize("scope, status, expected", [
@@ -122,7 +122,7 @@ def test_audit_choice_shows_the_sub_scopes_a_fixture_file_a_step_names_lies_in(f
             "- A. Required only (Default)\n") in capsys.readouterr().out and held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 @reads_the_guide_set
 @pytest.mark.action("--show-audit-choice")
 @pytest.mark.reports
@@ -133,7 +133,7 @@ def test_settled_choice_leaving_out_a_required_sub_scope_is_refused(fixtures, wo
     assert "the settled sub-scopes leave out documentation, which the design's audit requires" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 @reads_the_guide_set
 @pytest.mark.action("--show-audit-choice")
 @pytest.mark.passes

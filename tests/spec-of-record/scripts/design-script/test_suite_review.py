@@ -184,7 +184,7 @@ def test_report_checked_apart_runs_no_test_and_writes_nothing(fixtures, work, mo
     assert {p: b for p, b in held(root).items() if not p.startswith(SEARCH_INDEX)} == before
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")

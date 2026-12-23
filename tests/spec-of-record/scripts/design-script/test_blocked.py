@@ -82,7 +82,7 @@ def test_entry_of_a_check_is_appended_to_a_blocked_design_once_its_report_is_sta
     assert "- **Entry:** handed-off-judgment-1" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-log.md", "blocked-ferry-proposal")

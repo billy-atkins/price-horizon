@@ -128,7 +128,7 @@ def test_saved_code_report_requires_every_examined_unit(auditor, application, fi
 
     (application / "bird.py").write_text(fixtures["heron-function"], encoding="utf-8")
     for catalog, filename in [("project-code-checks", "specs/methodology/code-reading-checks.md"),
-                              ("ferry-reading-catalog", dd.READING_UNITS_HOME)]:
+                              ("ferry-reading-catalog", dd.spec_text.READING_CHECKS)]:
         path = work / filename
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(fixtures[catalog], encoding="utf-8")

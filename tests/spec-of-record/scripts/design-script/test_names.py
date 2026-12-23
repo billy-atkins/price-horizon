@@ -505,7 +505,7 @@ HANDOFF_INPUTS = pytest.mark.reads("design-script-designs.md", PARENT, "handoff-
 FIRST_WRITE = pytest.mark.reads("design-script-designs.md", "handoff-target-first")
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", PARENT, "child-of-ferry")
@@ -525,7 +525,7 @@ def place_handoff(root, monkeypatch, number, destination="child"):
     return acted(monkeypatch, root, dd.log_entry, event)
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @HANDOFF_INPUTS
@@ -540,7 +540,7 @@ def test_handoff_rejects_unwitnessed_destination(work, fixtures, monkeypatch, ca
     assert reason in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities")
 @pytest.mark.reports
 @HANDOFF_INPUTS
@@ -563,7 +563,7 @@ def repeated_handoffs(work, fixtures, monkeypatch):
     return root, previous
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities")
 @pytest.mark.passes
 @HANDOFF_INPUTS
@@ -574,7 +574,7 @@ def test_handoff_accepts_distinct_writes_to_same_destination(work, fixtures, mon
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities")
 @pytest.mark.reports
 @HANDOFF_INPUTS

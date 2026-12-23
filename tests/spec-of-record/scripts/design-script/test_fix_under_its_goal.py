@@ -30,7 +30,7 @@ def reported(monkeypatch, capsys, root, report):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: settlements-justified]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
 @pytest.mark.parametrize("report", [
@@ -46,7 +46,7 @@ def test_fix_approved_as_its_required_by_gives_passes(fixtures, work, monkeypatc
     assert "== check-settled-report %s\n0 problems" % FIRST in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: settlements-justified]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("report, said", [
@@ -65,7 +65,7 @@ def test_fix_approved_against_its_required_by_is_refused(fixtures, work, monkeyp
     assert said in reported(monkeypatch, capsys, rounds(work, fixtures, report), FIRST)
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: orders-follow-their-lineage]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -77,7 +77,7 @@ def test_finding_landing_on_a_fix_approved_under_its_goal_runs_its_line_on(fixtu
     assert "== check-settled-report %s\n0 problems" % SECOND in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: orders-follow-their-lineage]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("first, second, said", [

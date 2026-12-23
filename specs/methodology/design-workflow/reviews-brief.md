@@ -10,7 +10,7 @@ Report: {report file}
 
 1. Read specs/AGENTS.md, then specs/methodology/glossary/glossary.md, then {the design document whole | the design document as specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Post-Apply Review has it read}.
 2. Do the {adversarial | post-apply} review as specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § {The Adversarial Review | The Post-Apply Review} sets it, as specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the {adversarial | post-apply} review] has it.
-3. Write the report from specs/methodology/working-files/check-report/review-report-form-template.md, writing only the parts specs/methodology/working-files/main.md § A Check's Report § Who Writes Each Part gives the reviewer, and check them as that section has them checked before handing the report back.
+3. Write the report from specs/methodology/working-files/checks-report/review-report-form-template.md, writing only the parts specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part gives the reviewer, and check them as that section has them checked before handing the report back.
 ```
 
 ## A Research Brief
@@ -29,13 +29,13 @@ Places to read: {each directly assigned place and the goals to judge there, one 
 Share: {each place of your share, one to a line; or none, where the research is not shared}
 Searches: {each Search, its key, what it is for, the goals it serves, its kind, its target, what it asks and, where the research is shared, the paths of your share it is narrowed to, one to a line}
 
-A kind of search, and what each is for, as .ai/skills/search-spec-of-record-scope/ gives them: citers, for every place citing a section, a part or a file; cited sections, for each cited section with the places citing it; lines, for the lines a citation names; terms, for a word, a phrase or an identifier in whatever form it takes, a phrase's words found together and apart within a sentence, asked by default or for exact as specs/methodology/working-files/main.md § A Check's Report § Search § Who Asks for Exact has its kind of search ask; code structure, for the code holding a structure; meaning, for a rule or a fact that may be said in other words, asked as a statement a rule might say and never as a question, as specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research has it asked; pattern, only for a flaw in formatting or structure.
+A kind of search, and what each is for, as .ai/skills/search-spec-of-record-scope/ gives them: citers, for every place citing a section, a part or a file; cited sections, for each cited section with the places citing it; lines, for the lines a citation names; terms, for a word, a phrase or an identifier in whatever form it takes, a phrase's words found together and apart within a sentence, asked by default or for exact as specs/methodology/working-files/checks-report/search.md § Search § Who Asks for Exact has its kind of search ask; code structure, for the code holding a structure; meaning, for a rule or a fact that may be said in other words, asked as a statement a rule might say and never as a question, as specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research has it asked; pattern, only for a flaw in formatting or structure.
 
-A target, and when each is asked, as specs/methodology/working-files/main.md § A Check's Report § Search sets it: current-operative-files, the operative files as they stand, for research, except while a design's uncommitted changes are kept; committed-operative-files, the operative files as the last commit held them, for research made while such changes are kept and for a question of the state before a design's work; current-fixture-files and committed-fixture-files, the fixture files of the tests the same two ways, only where a Search asks for the fixture files; working-files, for the working files named.
+A target, and when each is asked, as specs/methodology/working-files/checks-report/search.md § Search sets it: current-operative-files, the operative files as they stand, for research, except while a design's uncommitted changes are kept; committed-operative-files, the operative files as the last commit held them, for research made while such changes are kept and for a question of the state before a design's work; current-fixture-files and committed-fixture-files, the fixture files of the tests the same two ways, only where a Search asks for the fixture files; working-files, for the working files named.
 
 1. Read specs/AGENTS.md, then specs/methodology/glossary/glossary.md, then the design document whole.
 2. Do the research as specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research sets it, as specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: a judgment the builder hands off] has it.
-3. Write the report from specs/methodology/working-files/check-report/research-report-form-template.md, writing only the parts specs/methodology/working-files/main.md § A Check's Report § Who Writes Each Part gives the cold agent, and check them as that section has them checked before handing the report back.
+3. Write the report from specs/methodology/working-files/checks-report/research-report-form-template.md, writing only the parts specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part gives the cold agent, and check them as that section has them checked before handing the report back.
 ```
 
 ## A Summary Brief
@@ -48,7 +48,7 @@ You are a cold agent making summaries for a Spec of Record design's apply. You a
 Index: {the directory's index.md}
 Entries: {each file and subdirectory of the directory the design added or changed, one to a line, a subdirectory changed where its own index.md changed}
 
-1. Read specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail and specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § How a Summary Distorts Its Source.
+1. Read specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail and specs/methodology/semantic-check-methods/how-a-summary-distorts-its-source.md § How a Summary Distorts Its Source.
 2. Read the index named, then each entry named, whole, as it stands, a subdirectory by its own index.md.
 3. For each entry, write the Description of its row, describing it as written in the index's own manner.
 4. Hand back each Description beside the index's current one for that entry, or none where the index holds no row for it, and nothing else.

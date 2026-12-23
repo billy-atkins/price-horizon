@@ -47,7 +47,7 @@ def test_every_tracked_file_a_scope_names_lies_in_a_sub_scope_for_a_run_and_unde
             if not tree.sub_scopes_of(p, s) or not set(tree.sub_scopes_of(p, s)) <= set(tree.leaves())] == []
 
 
-# @canon-spec specs/methodology/working-files/main.md § The Working Files
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 def test_the_shared_codes_copy_of_the_working_files_places_every_tracked_file_as_the_tree_does(tree, tracked_files):
     assert [p for p in tracked_files if spec_text.is_working_file(p) != tree.is_working_file(p)] == []
 

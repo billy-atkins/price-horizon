@@ -217,7 +217,7 @@ def test_retired_wording_is_found_in_no_fixture_file_outside_the_steps_bound(fix
     assert "docs/guide.md\n  line 7 holds north quay" in out and "1 problem" in out and "tests/spec-of-record" not in out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: searches-cover-their-matches]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
 @pytest.mark.passes
 @pytest.mark.parametrize("action, heading", HANDED)
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -230,7 +230,7 @@ def test_reviewers_search_holding_each_place_it_gives_passes(fixtures, work, mon
     assert heading + REVIEW + "\n0 problems" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: searches-cover-their-matches]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", [
     pytest.param(dd.check_handed_back, "== check-handed-back ", marks=pytest.mark.action("--check-handed-back")),
@@ -299,7 +299,7 @@ def test_research_searching_each_goal_both_ways_is_handed_back(fixtures, work, m
     assert "== check-handed-back %s\n0 problems" % RESEARCH in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: searches-cover-their-matches]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", [
     pytest.param(dd.check_handed_back, "== check-handed-back ", marks=pytest.mark.action("--check-handed-back")),
@@ -318,7 +318,7 @@ def test_research_whose_search_gives_a_place_its_places_leave_out_is_refused(fix
     assert heading + RESEARCH in out and "Search ferry-times-by-terms gives `docs/notes.md`, which its Places do not cover" in out and kept(root) == before
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: searches-cover-their-matches]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -332,7 +332,7 @@ def test_research_searching_by_terms_asked_for_exact_is_refused(fixtures, work, 
             in capsys.readouterr().out)
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: searches-cover-their-matches]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -351,8 +351,8 @@ def researched(work, fixtures, report="research-taken-up-searching-both-ways", n
     return searched(work, fixtures, "ferry-design-drafted-researched", notes=notes, **{report: RESEARCH, **more})
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 @pytest.mark.action("--check-design")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -397,8 +397,8 @@ def test_design_whose_research_searches_both_ways_is_stamped_validated(fixtures,
     assert dd.validation(text, header)[0] == "validated"
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 @pytest.mark.action("--check-design")
 @pytest.mark.parametrize("report, notes, said, rule", [
     # the Search by terms, run over the files as they stand, gives the notes naming the quay
@@ -435,7 +435,7 @@ UNCITED = ("its Steering Decisions hold the steer research-the-island, whose Cha
            "Impact on the Application Specs does not cite")
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
 @pytest.mark.action("--check-design")
 @pytest.mark.parametrize("design, said", [
     # a canon design whose user chose no research of the application: its bound leaves the application's file out
@@ -457,7 +457,7 @@ def test_canon_design_sweep_is_bounded_by_the_users_choice_to_research_the_appli
     assert found == said
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design")
 @pytest.mark.parametrize("design, said", [
     # the choice cited from the Impact, held beside the part its research changes
@@ -478,7 +478,7 @@ def test_application_research_is_cited_only_as_its_steer_holds_it(fixtures, work
     assert dd.application_research_chosen(text)[1] == said
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design")
 @pytest.mark.parametrize("design, said", [
     # the value held beside the part its research changes
@@ -495,7 +495,7 @@ def test_application_research_is_held_only_beside_the_assessed_areas(fixtures, w
     assert dd.check_steers(dd.section(text, "Steering Decisions"), logged={"research-the-island"}) == said
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
 @pytest.mark.action("--check-design")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -521,7 +521,7 @@ def test_research_searching_by_terms_for_no_word_is_reported(fixtures, work, mon
     assert "Search ferry-times-by-terms asks nothing: its term or passage reduces to no word" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
 @pytest.mark.action("--check-design")
 @pytest.mark.passes
 @pytest.mark.reports
@@ -548,7 +548,7 @@ def tactical(work, fixtures, report):
     return searched(work, fixtures, "ferry-design-drafted", **{report: REVIEW})
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
 @pytest.mark.action("--check-settled-report", "--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -564,8 +564,8 @@ def test_tactical_fix_changing_each_place_its_search_of_the_design_found_passes(
     assert "- **Entry:** adversarial-review-1" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: searches-cover-their-matches]
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.parametrize("report, said", [
     pytest.param(report, said, marks=[pytest.mark.reports("--check-settled-report", rule), pytest.mark.reads("design-script-searched.md", report)])
@@ -591,7 +591,7 @@ def applied(work, fixtures, design, report):
     return project(work, fixtures, {report: POST_APPLY})
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
 @pytest.mark.parametrize("design, report", [
@@ -611,7 +611,7 @@ def test_tactical_fix_over_applied_work_covering_each_search_it_owes_passes(fixt
     assert "== check-settled-report %s\n0 problems" % POST_APPLY in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.reports
 @pytest.mark.parametrize("report, said, unsaid", [
@@ -633,7 +633,7 @@ def test_tactical_fix_over_applied_work_leaving_the_fixture_files_out_is_reporte
     assert all(s in out for s in said) and unsaid not in out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: cold-parts-kept]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -647,7 +647,7 @@ def test_builder_adds_the_searches_part_to_a_review_whose_reviewer_made_none(fix
     assert "== check-settled-report %s\n0 problems" % REVIEW in out and "cold agent" not in out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: cold-parts-kept]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")

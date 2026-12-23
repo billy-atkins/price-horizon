@@ -6,9 +6,7 @@
     **Snippet:**
 
       ```markdown
-      ## Semantic Check Methods
-
-      ### Specification Reading Checks
+      ## Specification Reading Checks
 
       | Audit | Reach | Enforces |
       |---|---|---|
@@ -21,9 +19,7 @@
     **Snippet:**
 
       ```markdown
-      ## Semantic Check Methods
-
-      ### Specification Reading Checks
+      ## Specification Reading Checks
 
       | Audit | Reach | Enforces |
       |---|---|---|
@@ -36,9 +32,7 @@
     **Snippet:**
 
       ```markdown
-      ## Semantic Check Methods
-
-      ### Specification Reading Checks
+      ## Specification Reading Checks
 
       | Audit | Reach | Enforces |
       |---|---|---|

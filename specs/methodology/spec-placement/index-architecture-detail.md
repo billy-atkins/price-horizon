@@ -8,7 +8,6 @@ Every directory under [`specs/`](/specs) organizes its files by altitude. New co
 | Altitude | File | Holds |
 |---|---|---|
 | Navigation | `index.md` | a title and a table naming each file and subdirectory with its description, no content of its own |
-| Main | `main.md` | what the directory's specs share, its front matter among it, and, in a document laid out as a folder, the document's text not laid out as file units ([`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes)). It is held only where the directory has such content to hold. |
 | Overview | `architecture.md` | a self-contained description of the directory's shape, every directory beneath it included, and of what [`§ What an Overview Describes`](#what-an-overview-describes) names beyond it, in its own words, naming every major piece and how they relate. It is held only where that shape is worth describing as a whole, which not every directory's is. |
 | Detail | everything else | one file per file unit ([`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes)), holding the actual mechanism, schema, or experience, at whatever depth the subject needs |
 

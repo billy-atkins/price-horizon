@@ -23,7 +23,7 @@ Before adding a paragraph that states a general rule, check whether that rule al
 |---|---|---|
 | "one file" | true | beside them, under the nearest section enclosing them all |
 | "one file" | false | at the file's top level |
-| "several files" | - | in the `main.md` of the narrowest folder covering them, made where the folder holds none, or in a file unit of its own in that folder ([`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes)) |
+| "several files" | - | in a file unit of its own in the narrowest folder covering them ([`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes)) |
 
 ### One Case to a Sentence
 

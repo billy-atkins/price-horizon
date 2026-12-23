@@ -827,7 +827,7 @@ def test_a_unit_the_canons_table_gives_and_the_script_does_not_carry_out_is_refu
     assert dd.unit_table_held()
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.parametrize("changed, case, missing_reader", [
     pytest.param(GUIDE_TESTS, "reader-only", True, marks=[
         pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "reader-only-assignment", "reader-only-review")]),

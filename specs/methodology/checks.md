@@ -38,7 +38,7 @@ Check is an abstract record type ([`specs/methodology/modeling-constructs.md § 
 
 **Records:**
   - **Name:** audit-check-declares-its-reach \
-    **Tests:** each reading audit of [`specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Specification Reading Checks`](/specs/methodology/semantic-check-methods/main.md#specification-reading-checks) and [`specs/methodology/code-reading-checks.md § Code Reading Checks`](/specs/methodology/code-reading-checks.md#code-reading-checks) declares in its row a Reach of this section's table keyed by Reach \
+    **Tests:** each reading audit of [`specs/methodology/semantic-check-methods/specification-reading-checks.md § Specification Reading Checks`](/specs/methodology/semantic-check-methods/specification-reading-checks.md#specification-reading-checks) and [`specs/methodology/code-reading-checks.md § Code Reading Checks`](/specs/methodology/code-reading-checks.md#code-reading-checks) declares in its row a Reach of this section's table keyed by Reach \
     **Reads:**
       - `canon-specs`
 
@@ -55,7 +55,7 @@ Script Check is the record type of a script check ([`specs/methodology/glossary/
 
 ## Semantic Check
 
-Semantic Check is the record type of a semantic check ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). [`specs/methodology/semantic-check-methods/main.md § Semantic Check Methods`](/specs/methodology/semantic-check-methods/main.md#semantic-check-methods) says how each semantic check that more than one skill needs is made. Its records stand as [`§ Check`](#check) places a check's records, and give the fields that type declares, then its own:
+Semantic Check is the record type of a semantic check ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). [`specs/methodology/semantic-check-methods/making-a-semantic-check.md § Making a Semantic Check`](/specs/methodology/semantic-check-methods/making-a-semantic-check.md#making-a-semantic-check) says how each semantic check that more than one skill needs is made. Its records stand as [`§ Check`](#check) places a check's records, and give the fields that type declares, then its own:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Extends:** `§ Check` \

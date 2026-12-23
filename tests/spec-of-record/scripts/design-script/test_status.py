@@ -20,7 +20,7 @@ def naming_a_quay_with_no_state(work, fixtures):
     return workstack(work, fixtures, {DRAFTED: DESIGN, QUAY: PLANS + "/quay-rebuilt.md"})
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 @pytest.mark.action("--check-design-names")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, shown", OWN)
@@ -33,7 +33,7 @@ def test_own_status_no_state_is_reported_beside_the_names(fixtures, work, monkey
     assert "blocked by quay-rebuilt, unfinished" in out and "\n1 problem\n" in out and held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 @pytest.mark.action("--check-design-names")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-workstack.md", DRAFTED, QUAY)
@@ -44,7 +44,7 @@ def test_named_design_whose_status_is_no_state_blocks_the_design_naming_it(fixtu
     assert "blocked by quay-rebuilt, unfinished, its Status `completed`, no state, until its own builder writes a state" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 @pytest.mark.reports
 @pytest.mark.parametrize("action", [
     pytest.param(dd.free_design, marks=pytest.mark.action("--free-design")),
@@ -58,7 +58,7 @@ def test_design_whose_status_is_no_state_is_written_by_no_action(fixtures, work,
     assert "its Status is %s, which is no state of a design" % shown in capsys.readouterr().out and held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.parametrize("kind", ["entered", "goals-agreed", "self-review"])
@@ -68,7 +68,7 @@ def test_design_whose_status_is_no_state_takes_no_entry(fixtures, work, kind, ke
     assert len(problems) == 1 and "its Status is %s, which is no state of a design" % shown in problems[0]
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 @pytest.mark.action("--show-workstack")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-workstack.md", DRAFTED, QUAY)
@@ -79,7 +79,7 @@ def test_workstack_lists_a_design_whose_status_is_no_state_apart_and_its_depende
     assert any(line.startswith("  frame or wait: %s" % NAME) for line in lines[blocked + 1:])
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 @pytest.mark.action("--show-workstack")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-workstack.md", DRAFTED)
@@ -88,7 +88,7 @@ def test_workstack_holding_every_status_a_state_lists_none_apart(fixtures, work)
     assert lines[lines.index(NO_STATE) + 1] == "  none"
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities")
 @pytest.mark.passes
 def test_abandonment_before_drafting_preserves_decision_and_outcome(work, fixtures, monkeypatch):

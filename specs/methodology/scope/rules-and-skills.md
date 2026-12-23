@@ -1,6 +1,6 @@
 ## Rules and Skills
 
-The methodology's files state Spec of Record's methodology rules. The shared design workflow follows [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine). The skills that [`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills) registers sequence their own work, record what goes wrong while following it, and check whether a result conforms. A cold agent needs them to follow the methodology in practice. [`specs/AGENTS.md`](/specs/AGENTS.md) states the constitutional principles and routes each task to its governing procedure. The methodology's files and [`specs/AGENTS.md`](/specs/AGENTS.md), with the specifications' main file, make up the core canon ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). The skills, with the code they share and the files of their scripts' tests, the fixture files those tests read among them, are the rest of the canon. [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs) names the paths each holds. Where a skill and a methodology rule disagree, the methodology rule governs, and the skill is what needs correcting.
+The methodology's files state Spec of Record's methodology rules. The shared design workflow follows [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine). The skills that [`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills) registers sequence their own work, record what goes wrong while following it, and check whether a result conforms. A cold agent needs them to follow the methodology in practice. [`specs/AGENTS.md`](/specs/AGENTS.md) states the constitutional principles and routes each task to its governing procedure. The methodology's files and [`specs/AGENTS.md`](/specs/AGENTS.md) make up the core canon ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). The skills, with the code they share and the files of their scripts' tests, the fixture files those tests read among them, are the rest of the canon. [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs) names the paths each holds. Where a skill and a methodology rule disagree, the methodology rule governs, and the skill is what needs correcting.
 
 **Where a rule lives.** What a rule governs decides where it lives, never where it stands today. The questions mean these:
 - **A specification rule?** Whether the rule governs what the specifications or the code hold, rather than how the work is done, which an operating rule governs.
@@ -19,13 +19,13 @@ So a way of doing the work, as how a check is made, lives in a skill while one s
 
 A skill keeps a rule in the form [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill`](/specs/methodology/skills/authoring-a-skill.md#authoring-a-skill) gives a rule it keeps, naming beside it the check the skill makes of it.
 
-A rule without a check is a suggestion, so every rule of Spec of Record is enforced. A rule added or changed takes its check with it, in the same change. A check of the files or the code is run where [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](/specs/methodology/design-workflow/design-refactor-refine.md#the-scope-a-check-runs-over) runs it, over the work as well as over the audit's units. [`specs/methodology/spec-style/clear-prose.md § Clear Prose`](/specs/methodology/spec-style/clear-prose.md#clear-prose), as it reaches the working files, stands without a check. The user holds the working files to it in reading them, since an audit of files that never last would cost more than it finds. [`specs/methodology/spec-style/markdown.md § Blank Lines`](/specs/methodology/spec-style/markdown.md#blank-lines), and the layout [`specs/methodology/modeling-constructs.md § Fields`](/specs/methodology/modeling-constructs.md#fields) gives a block of fields, stand without a check where they reach the skills' own output that no design's log entry names, or a plan no validation reads: a design once it is complete or abandoned, and any plan other than a design document. Each such file is read by the work it was written for, so an audit of them would cost more than it finds. A check's report a design's log entry names is held to them, since the skill writing the design reads its records by that layout and checks it as it validates the report ([`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-laid-out]`](/specs/methodology/working-files/main.md#script-checks-1)).
+A rule without a check is a suggestion, so every rule of Spec of Record is enforced. A rule added or changed takes its check with it, in the same change. A check of the files or the code is run where [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](/specs/methodology/design-workflow/design-refactor-refine.md#the-scope-a-check-runs-over) runs it, over the work as well as over the audit's units. [`specs/methodology/spec-style/clear-prose.md § Clear Prose`](/specs/methodology/spec-style/clear-prose.md#clear-prose), as it reaches the working files, stands without a check. The user holds the working files to it in reading them, since an audit of files that never last would cost more than it finds. [`specs/methodology/spec-style/markdown.md § Blank Lines`](/specs/methodology/spec-style/markdown.md#blank-lines), and the layout [`specs/methodology/modeling-constructs.md § Fields`](/specs/methodology/modeling-constructs.md#fields) gives a block of fields, stand without a check where they reach the skills' own output that no design's log entry names, or a plan no validation reads: a design once it is complete or abandoned, and any plan other than a design document. Each such file is read by the work it was written for, so an audit of them would cost more than it finds. A check's report a design's log entry names is held to them, since the skill writing the design reads its records by that layout and checks it as it validates the report ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-laid-out]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)).
 
-**A specification rule.** [`specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Specification Reading Checks`](/specs/methodology/semantic-check-methods/main.md#specification-reading-checks) names the reading for each rule, and [`specs/methodology/code-reading-checks.md § Code Reading Checks`](/specs/methodology/code-reading-checks.md#code-reading-checks) names the readings of code. It is checked against the files it governs by one of the audit skill's reading audits. A rule of [`specs/methodology/code.md`](/specs/methodology/code.md) is checked instead by a check of [`.ai/skills/audit-spec-implementation/`](/.ai/skills/audit-spec-implementation) that reads the code. Each skill assigns its checks under [`specs/AGENTS.md § Constitutional Principles § Agents Reason, Scripts Do the Rest`](/specs/AGENTS.md#agents-reason-scripts-do-the-rest). A script that lists places for a reading audit to look decides nothing.
+**A specification rule.** [`specs/methodology/semantic-check-methods/specification-reading-checks.md § Specification Reading Checks`](/specs/methodology/semantic-check-methods/specification-reading-checks.md#specification-reading-checks) names the reading for each rule, and [`specs/methodology/code-reading-checks.md § Code Reading Checks`](/specs/methodology/code-reading-checks.md#code-reading-checks) names the readings of code. It is checked against the files it governs by one of the audit skill's reading audits. A rule of [`specs/methodology/code.md`](/specs/methodology/code.md) is checked instead by a check of [`.ai/skills/audit-spec-implementation/`](/.ai/skills/audit-spec-implementation) that reads the code. Each skill assigns its checks under [`specs/AGENTS.md § Constitutional Principles § Agents Reason, Scripts Do the Rest`](/specs/AGENTS.md#agents-reason-scripts-do-the-rest). A script that lists places for a reading audit to look decides nothing.
 
-**An operating rule in the core canon.** It is checked where it leaves a trace in the files the audits read: the scope's tree ([`specs/methodology/scope/what-spec-of-record-governs.md § The Shape of the Scope`](/specs/methodology/scope/what-spec-of-record-governs.md#the-shape-of-the-scope)), the skills registry ([`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills)), a skill's form ([`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill`](/specs/methodology/skills/authoring-a-skill.md#authoring-a-skill)), a follow-up. A plan's form leaves its trace outside those files. The skill that writes the plan checks the plan's form, through the skill's script and steps. A rule whose step records its result in a check's report leaves its trace in that report ([`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report)). The skill writing the design checks it there through its script as it validates the report, before the check's entry is appended, as it checks a plan's form through its script. Where a rule leaves no trace, as reading fresh leaves none, since no record shows when a place was read, the rule is carried out as a named step in the entry point, the shared design workflow, or a registered skill. For reading fresh, see [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Reading Fresh`](/specs/methodology/design-workflow/design-refactor-refine.md#reading-fresh). A skipped step is found by what it leaves wrong in the files.
+**An operating rule in the core canon.** It is checked where it leaves a trace in the files the audits read: the scope's tree ([`specs/methodology/scope/what-spec-of-record-governs.md § The Shape of the Scope`](/specs/methodology/scope/what-spec-of-record-governs.md#the-shape-of-the-scope)), the skills registry ([`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills)), a skill's form ([`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill`](/specs/methodology/skills/authoring-a-skill.md#authoring-a-skill)), a follow-up. A plan's form leaves its trace outside those files. The skill that writes the plan checks the plan's form, through the skill's script and steps. A rule whose step records its result in a check's report leaves its trace in that report ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)). The skill writing the design checks it there through its script as it validates the report, before the check's entry is appended, as it checks a plan's form through its script. Where a rule leaves no trace, as reading fresh leaves none, since no record shows when a place was read, the rule is carried out as a named step in the entry point, the shared design workflow, or a registered skill. For reading fresh, see [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Reading Fresh`](/specs/methodology/design-workflow/design-refactor-refine.md#reading-fresh). A skipped step is found by what it leaves wrong in the files.
 
-**Which check enforces each section.** Every section of [`specs/AGENTS.md`](/specs/AGENTS.md), of the main file of [`specs/`](/specs) and of the methodology's files is covered, except the methodology's `architecture.md` and `index.md`, its worked examples under `examples/`, each form template, told by its name ([`specs/methodology/scope/form-templates.md § Form Templates`](/specs/methodology/scope/form-templates.md#form-templates)), and each record section of `Script Checks` or `Semantic Checks`, which hold no rule of their own. A section is covered where a reading audit of [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) names it as one the audit enforces, or where a Skipped Step's Sections names it as one stating operating rules ([`§ Rules and Skills § Skipped Steps`](#skipped-steps)). A check's record standing directly under a section names that section too ([`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check)). It names no section below that one. A core-canon operating rule's check is a step under a registered skill's `## Workflow` that applies the rule. That step gives the rule a point-of-use citation. For a section of [`specs/methodology/code.md`](/specs/methodology/code.md), [`.ai/skills/audit-spec-implementation/`](/.ai/skills/audit-spec-implementation) names the check that enforces it instead, or a Skipped Step's Sections names it as one stating operating rules.
+**Which check enforces each section.** Every section of [`specs/AGENTS.md`](/specs/AGENTS.md) and of the methodology's files is covered, except the methodology's `architecture.md` and `index.md`, its worked examples under `examples/`, each form template, told by its name ([`specs/methodology/scope/form-templates.md § Form Templates`](/specs/methodology/scope/form-templates.md#form-templates)), and each record section of `Script Checks` or `Semantic Checks`, which hold no rule of their own. A section is covered where a reading audit of [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) names it as one the audit enforces, or where a Skipped Step's Sections names it as one stating operating rules ([`§ Rules and Skills § Skipped Steps`](#skipped-steps)). A check's record standing directly under a section names that section too ([`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check)). It names no section below that one. A core-canon operating rule's check is a step under a registered skill's `## Workflow` that applies the rule. That step gives the rule a point-of-use citation. For a section of [`specs/methodology/code.md`](/specs/methodology/code.md), [`.ai/skills/audit-spec-implementation/`](/.ai/skills/audit-spec-implementation) names the check that enforces it instead, or a Skipped Step's Sections names it as one stating operating rules.
 
 **A section read in parts.** An audit that reads only part of a section it names says which part. The audits that name one section read all of it between them, each part once. So the checks whose records stand directly under a section enforce all of it between them, each of its rules held to by at least one. Until a section's checks move into records, the entries of the check tables and the audits naming the section count among the checks standing under it. A Skipped Step is no check: naming the section in its Sections names it as one stating operating rules, whose check is the step carrying them out. An entry in a check table, or a Skipped Step, covers the section it names and the sections under it. Once the entry moves into records, each of those sections is covered by the records standing directly under it. Where a step names the section too, the step carries what leaves no trace in the files, and the audits read the rest.
 
@@ -59,7 +59,11 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** a semantic check made without reading how it is made \
     **Sections:**
-      - [`specs/methodology/semantic-check-methods/main.md § Semantic Check Methods`](/specs/methodology/semantic-check-methods/main.md#semantic-check-methods)
+      - [`specs/methodology/semantic-check-methods/making-a-semantic-check.md § Making a Semantic Check`](/specs/methodology/semantic-check-methods/making-a-semantic-check.md#making-a-semantic-check)
+      - [`specs/methodology/semantic-check-methods/how-a-summary-distorts-its-source.md § How a Summary Distorts Its Source`](/specs/methodology/semantic-check-methods/how-a-summary-distorts-its-source.md#how-a-summary-distorts-its-source)
+      - [`specs/methodology/semantic-check-methods/passage-still-stating-replaced-wording.md § A Passage Still Stating Replaced Wording`](/specs/methodology/semantic-check-methods/passage-still-stating-replaced-wording.md#a-passage-still-stating-replaced-wording)
+      - [`specs/methodology/semantic-check-methods/specification-reading-checks.md § Specification Reading Checks`](/specs/methodology/semantic-check-methods/specification-reading-checks.md#specification-reading-checks)
+      - [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units)
       - [`specs/methodology/semantic-check-methods/directory-summary-currency.md § Directory Summary Currency`](/specs/methodology/semantic-check-methods/directory-summary-currency.md#directory-summary-currency)
       - [`specs/methodology/semantic-check-methods/counterpart-currency.md § Counterpart Currency`](/specs/methodology/semantic-check-methods/counterpart-currency.md#counterpart-currency)
       - [`specs/methodology/semantic-check-methods/scenario-coverage.md § Scenario Coverage`](/specs/methodology/semantic-check-methods/scenario-coverage.md#scenario-coverage)
@@ -79,7 +83,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/methodology/semantic-check-methods/code-against-its-specs.md § The Code Against Its Specs`](/specs/methodology/semantic-check-methods/code-against-its-specs.md#the-code-against-its-specs)
       - [`specs/methodology/semantic-check-methods/technical-overview-against-the-code.md § The Technical Overview Against the Code`](/specs/methodology/semantic-check-methods/technical-overview-against-the-code.md#the-technical-overview-against-the-code)
 
-    **Rule:** [`specs/methodology/semantic-check-methods/main.md § Semantic Check Methods`](/specs/methodology/semantic-check-methods/main.md#semantic-check-methods) \
+    **Rule:** [`specs/methodology/semantic-check-methods/making-a-semantic-check.md § Making a Semantic Check`](/specs/methodology/semantic-check-methods/making-a-semantic-check.md#making-a-semantic-check) \
     **Leaves:** a breach the check reads for, left in the files unfound \
     **Caught By:**
       - [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs) reading audits
@@ -157,7 +161,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Adversarial Review § The Plan's Approval`](/specs/methodology/design-workflow/design-refactor-refine.md#the-plans-approval) \
     **Leaves:** a recorded approval without current frame agreement and completed drafting. An offer alone can leave no evidence \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/main.md#script-checks)
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/design-log-entry.md#script-checks)
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the validation review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
       - the user
 
@@ -206,7 +210,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Weighing a Review's Findings`](/specs/methodology/design-workflow/design-refactor-refine.md#weighing-a-reviews-findings) \
     **Leaves:** a kept finding in the round's report holding no rationale or no possible fix, a possible fix in neither of its forms, or a dropped finding holding no reason \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** a finding judged wrong raised again with no new argument \
     **Sections:**
@@ -242,7 +246,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review`](/specs/methodology/design-workflow/design-refactor-refine.md#the-self-review) \
     **Leaves:** an applied self-review's report short of a Delivery Record, or a later review finding what the self-review claimed to have examined \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
       - the user
 
   - **Failure:** a round's change proven by rereading it alone \
@@ -267,10 +271,10 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Sections:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Check's Report § Kinds of Builder Check`](/specs/methodology/working-files/main.md#kinds-of-builder-check) \
+    **Rule:** [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) \
     **Leaves:** a self-review's report recording no differential test of a changed script \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: builder-checks-required]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** a direct edit of a script's file approved with no result of its tests shown \
     **Sections:**
@@ -285,20 +289,20 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Sections:**
       - [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-order-of-a-designs-work)
 
-    **Rule:** [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]`](/specs/methodology/working-files/main.md#script-checks) \
+    **Rule:** [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]`](/specs/methodology/working-files/design-log-entry.md#script-checks) \
     **Leaves:** a post-apply review whose launch lacks a current reading of the applied work \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/main.md#script-checks)
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/design-log-entry.md#script-checks)
       - the user
 
   - **Failure:** an adversarial review without an earned start \
     **Sections:**
       - [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Work of a Design`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-work-of-a-design)
 
-    **Rule:** [`specs/methodology/working-files/main.md § Design Log Entry § Readiness for Review`](/specs/methodology/working-files/main.md#readiness-for-review) \
+    **Rule:** [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Readiness for Review`](/specs/methodology/working-files/design-log-entry.md#readiness-for-review) \
     **Leaves:** a returned adversarial review with no valid launch for the work it read \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/main.md#script-checks)
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/design-log-entry.md#script-checks)
       - the user
 
   - **Failure:** a draft on goals or a frame the user has not agreed to \
@@ -308,7 +312,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame) \
     **Leaves:** a missing agreement or an agreement without both readings of this proposal. The user can also tell whether the builder explained how it solves each problem \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/main.md#script-checks)
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/design-log-entry.md#script-checks)
       - the user
 
   - **Failure:** goals proposed from a Problem not read again \
@@ -318,7 +322,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame) \
     **Leaves:** the first self-review of a major version recording no `problem re-evaluation` Builder Check, or one whose Places Checked leave out a place the Problem cites \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: builder-checks-required]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** a settlement stating no cause or no miss \
     **Sections:**
@@ -327,7 +331,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Propose`](/specs/methodology/design-workflow/design-refactor-refine.md#propose) \
     **Leaves:** a round's Settlement holding no Cause, or a flaw's Cause holding no Miss \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** a round settled finding by finding \
     **Sections:**
@@ -389,7 +393,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Tracing a Mechanism`](/specs/methodology/design-workflow/design-refactor-refine.md#tracing-a-mechanism) \
     **Leaves:** a self-review's report over applied work holding no Trace of a table or a machine a section the diff changed holds, or a Trace leaving a path out \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: traces-name-their-paths]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** another mechanism left untraced \
     **Sections:**
@@ -413,9 +417,9 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** a set of steers closed with no steer entry \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/main.md#when-a-steer-is-recorded)
+      - [`specs/methodology/working-files/steering-decision.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/steering-decision.md#when-a-steer-is-recorded)
 
-    **Rule:** [`specs/methodology/working-files/main.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/main.md#when-a-steer-is-recorded) \
+    **Rule:** [`specs/methodology/working-files/steering-decision.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/steering-decision.md#when-a-steer-is-recorded) \
     **Leaves:** a Steering Decision no `steer` entry names once its set has closed \
     **Caught By:**
       - the user
@@ -445,12 +449,12 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) \
     **Leaves:** a required stop followed by a revision or launch without the step back or its answer. An unanswered stop alone establishes no omission \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/main.md#script-checks)
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/design-log-entry.md#script-checks)
       - the user
 
   - **Failure:** a design reassessment chosen at the step back made with no diagnosis \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Diagnosis`](/specs/methodology/working-files/main.md#a-diagnosis)
+      - [`specs/methodology/working-files/diagnosis.md § A Diagnosis`](/specs/methodology/working-files/diagnosis.md#a-diagnosis)
 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) \
     **Leaves:** a design rebuilt after the step back whose log holds, before the rebuilt goals' `goals-agreed` entry, no `design-reassessment` entry whose Cause is a step back and whose Diagnosis names a diagnosis \
@@ -480,7 +484,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Sections:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Design Document § Frame Part`](/specs/methodology/working-files/main.md#frame-part) \
+    **Rule:** [`specs/methodology/working-files/design-document/frame-part.md § Frame Part`](/specs/methodology/working-files/design-document/frame-part.md#frame-part) \
     **Leaves:** a case of the frame's Scope, a principle of the Approach or a Frame Outcome whose Goals names no goal \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the validation review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
@@ -498,10 +502,10 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Sections:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Check's Report § Finding`](/specs/methodology/working-files/main.md#finding) \
+    **Rule:** [`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding) \
     **Leaves:** a marked finding naming no goal, Frame Outcome or step Objective and citing no rule it breaks, or naming an anchor its reviewed design and permitted goal evidence cannot identify \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: findings-anchored-in-the-design]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-anchored-in-the-design]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** the autopilot run otherwise than its rules have it \
     **Sections:**
@@ -531,8 +535,8 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/methodology/design-workflow/design-refactor-refine.md#the-test) \
     **Leaves:** a Settlement holding no Required By, or not the Justifying Goals or Justifying Rules it names, or, where its finding is kept, no Fix Authority \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]`](/specs/methodology/working-files/main.md#script-checks-1)
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: settlements-justified]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** a tertiary fix made without the user's call \
     **Sections:**
@@ -541,8 +545,8 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/methodology/design-workflow/design-refactor-refine.md#order-and-lineage) \
     **Leaves:** a tertiary Settlement, or one whose change reaches a tertiary place, holding a Fix Authority other than the user's or no User Decision \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: settlements-justified]`](/specs/methodology/working-files/main.md#script-checks-1)
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: orders-follow-their-lineage]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** an order left unassigned or made shallower \
     **Sections:**
@@ -551,8 +555,8 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/methodology/design-workflow/design-refactor-refine.md#order-and-lineage) \
     **Leaves:** a Settlement or a Changed Place holding no Order, or one shallower than its lineage gives \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]`](/specs/methodology/working-files/main.md#script-checks-1)
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: orders-follow-their-lineage]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** a departure given no reason \
     **Sections:**
@@ -561,7 +565,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Order and Lineage`](/specs/methodology/design-workflow/design-refactor-refine.md#order-and-lineage) \
     **Leaves:** a Settlement departing from a finding it settles, in verdict, in where it lies or in lineage, holding no Departure Reason, a writer's design flaw whose verdict its confirming research report settled aside \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: departures-reasoned]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: departures-reasoned]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** a reported design flaw settled unconfirmed \
     **Sections:**
@@ -570,7 +574,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § A Design Flaw`](/specs/methodology/design-workflow/design-refactor-refine.md#a-design-flaw) \
     **Leaves:** a finding its writer marks a design flaw brought to the user, or settled as another verdict, with no research distilled from its issue confirming its verdict \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: departures-reasoned]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: departures-reasoned]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the builder's self-review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
 
   - **Failure:** a finding settled or dropped against the test \
@@ -609,14 +613,14 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides`](/specs/methodology/design-workflow/design-refactor-refine.md#who-decides) \
     **Leaves:** a settlement of a review observation holding no sift, a kept sift naming no record of the design keeping it, or a builder's triage of an audit naming no report of the audit run it triages or leaving out a review observation that report holds \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: settlements-justified]`](/specs/methodology/working-files/main.md#script-checks-1)
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: audit-observations-carried]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** an observation the builder noticed outside a check, one the user should be made aware of, left unrecorded \
     **Sections:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
-    **Rule:** [`specs/methodology/working-files/main.md § Kept Observation`](/specs/methodology/working-files/main.md#kept-observation) \
+    **Rule:** [`specs/methodology/working-files/kept-observation.md § Kept Observation`](/specs/methodology/working-files/kept-observation.md#kept-observation) \
     **Leaves:** nothing the script reads \
     **Caught By:**
       - the user
@@ -625,19 +629,19 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Sections:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
-    **Rule:** [`specs/methodology/working-files/main.md § Steering Decision § Telling a Steer Apart § Steer, Direction, Feedback, Other Work or the User's Edit`](/specs/methodology/working-files/main.md#steer-direction-feedback-other-work-or-the-users-edit) \
+    **Rule:** [`specs/methodology/working-files/steering-decision.md § Steering Decision § Telling a Steer Apart § Steer, Direction, Feedback, Other Work or the User's Edit`](/specs/methodology/working-files/steering-decision.md#steer-direction-feedback-other-work-or-the-users-edit) \
     **Leaves:** a file changed outside the steps' bound that no entry names, or a self-review's report leaving a user's edit unchecked \
     **Caught By:**
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-changed-files`
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-changed-files`
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: builder-checks-required]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
       - the user
 
   - **Failure:** a design's changes read from outside their home \
     **Sections:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Design Document § Applying and Committing`](/specs/methodology/working-files/main.md#applying-and-committing) \
+    **Rule:** [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) \
     **Leaves:** a rule reading a design's changes otherwise \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the post-apply review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
@@ -706,7 +710,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Group`](/specs/methodology/design-workflow/design-refactor-refine.md#group) \
     **Leaves:** a round's Settling Reads, with the Read Assessments the log's handed-off judgments hold, leaving out a place a marked finding's Evidence names \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** a self-review's reads missing a miss's place \
     **Sections:**
@@ -715,7 +719,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Self-Review`](/specs/methodology/design-workflow/design-refactor-refine.md#the-self-review) \
     **Leaves:** a self-review's Reads leaving out a place a Miss of the phase names \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-cover-the-misses]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-cover-the-misses]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** a settlement naming no earlier report \
     **Sections:**
@@ -724,7 +728,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Reading the Earlier Reports`](/specs/methodology/design-workflow/design-refactor-refine.md#reading-the-earlier-reports) \
     **Leaves:** a round's Settlement leaving out an earlier report of its phase \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: earlier-reports-listed]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: earlier-reports-listed]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** a tactical fix short of its Search's matches \
     **Sections:**
@@ -733,17 +737,17 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Propose`](/specs/methodology/design-workflow/design-refactor-refine.md#propose) \
     **Leaves:** a tactical fix made at fewer than every place its Search matched \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]`](/specs/methodology/working-files/main.md#script-checks-1)
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: searches-cover-their-matches]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** a tactical fix made with no Search \
     **Sections:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Check's Report § Proposed Change`](/specs/methodology/working-files/main.md#proposed-change) \
+    **Rule:** [`specs/methodology/working-files/checks-report/cause.md § Proposed Change`](/specs/methodology/working-files/checks-report/cause.md#proposed-change) \
     **Leaves:** a Cause's Proposed Change of the Kind tactical fix naming no Search \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** a Trace or a continuing Cause stating no outcome \
     **Sections:**
@@ -752,16 +756,16 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § Whether a Changed Mechanism Serves a Goal`](/specs/methodology/design-workflow/design-refactor-refine.md#whether-a-changed-mechanism-serves-a-goal) \
     **Leaves:** a Trace of a self-review before the adversarial review, asked of a mechanism the steps change with no rows, or a Cause continuing an earlier one, stating no outcome of the table \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** a full review passing over a goal or frame part or leaving its judgment unsupported \
     **Sections:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Check's Report § Goal Judgment`](/specs/methodology/working-files/main.md#goal-judgment) \
+    **Rule:** [`specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment`](/specs/methodology/working-files/checks-report/goal-judgment.md#goal-judgment) \
     **Leaves:** absent or unsubstantiated evidence of the reviewed wording, its coverage, the alternative or its consequence, including an answer grounded only in an earlier report \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles), for whether the finding establishes the failed answer
 
   - **Failure:** the goals and frame test left unasked, unrecorded or not borne out \
@@ -771,7 +775,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § Whether a Changed Mechanism Serves a Goal`](/specs/methodology/design-workflow/design-refactor-refine.md#whether-a-changed-mechanism-serves-a-goal) \
     **Leaves:** the self-review's report before an adversarial round with no Trace of a mechanism the test reaches, the round's report settling a decision drawing findings again with no Cause continuing an earlier one, or either holding an outcome the goals and the frame do not bear out \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: traces-name-their-paths]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
       - the user
 
@@ -782,14 +786,14 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research`](/specs/methodology/design-workflow/design-refactor-refine.md#research) \
     **Leaves:** a named or matched place outside the design with an assigned goal for which research provides no verdict \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-assessed]`](/specs/methodology/working-files/main.md#script-checks-1)
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: research-covers-its-matches]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** a sweep unrecorded \
     **Sections:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Design Document`](/specs/methodology/working-files/main.md#a-design-document) \
+    **Rule:** [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document) \
     **Leaves:** a frame's Scope recording no method for its sweep \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
@@ -802,13 +806,13 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Leaves:** Assessed Areas missing a passage, within the sweep's bound, stating part of a rule the change states or a use of a term it defines or redefines \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** a working file changed by a design's step \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § The Working Files`](/specs/methodology/working-files/main.md#the-working-files)
+      - [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file)
 
-    **Rule:** [`specs/methodology/working-files/main.md § The Working Files`](/specs/methodology/working-files/main.md#the-working-files) \
+    **Rule:** [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file) \
     **Leaves:** a step's What naming the working file \
     **Caught By:**
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-scope`
@@ -816,61 +820,72 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** a design or its records out of their form \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Design Document`](/specs/methodology/working-files/main.md#a-design-document)
-      - [`specs/methodology/working-files/main.md § Design Goal`](/specs/methodology/working-files/main.md#design-goal)
-      - [`specs/methodology/working-files/main.md § Design Plan Step`](/specs/methodology/working-files/main.md#design-plan-step)
-      - [`specs/methodology/working-files/main.md § Design Log Entry`](/specs/methodology/working-files/main.md#design-log-entry)
-      - [`specs/methodology/working-files/main.md § Retired Phrase`](/specs/methodology/working-files/main.md#retired-phrase)
-      - [`specs/methodology/working-files/main.md § Steering Decision`](/specs/methodology/working-files/main.md#steering-decision)
-      - [`specs/methodology/working-files/main.md § Kept Observation`](/specs/methodology/working-files/main.md#kept-observation)
-      - [`specs/methodology/working-files/main.md § A Stamp`](/specs/methodology/working-files/main.md#a-stamp)
+      - [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document)
+      - [`specs/methodology/working-files/design-document/designs-version.md § The Design's Version`](/specs/methodology/working-files/design-document/designs-version.md#the-designs-version)
+      - [`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own`](/specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md#spawning-a-change-of-its-own)
+      - [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What`](/specs/methodology/working-files/design-document/what-blocks-what.md#what-blocks-what)
+      - [`specs/methodology/working-files/design-document/form-the-methodology-is-still-adding.md § A Form the Methodology Is Still Adding`](/specs/methodology/working-files/design-document/form-the-methodology-is-still-adding.md#a-form-the-methodology-is-still-adding)
+      - [`specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds`](/specs/methodology/working-files/design-document/change-needing-both-kinds.md#a-change-needing-both-kinds)
+      - [`specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares`](/specs/methodology/working-files/design-document/scope-a-design-declares.md#the-scope-a-design-declares)
+      - [`specs/methodology/working-files/design-document/frame-part.md § Scope Case`](/specs/methodology/working-files/design-document/frame-part.md#scope-case)
+      - [`specs/methodology/working-files/design-document/frame-part.md § Approach Principle`](/specs/methodology/working-files/design-document/frame-part.md#approach-principle)
+      - [`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`](/specs/methodology/working-files/design-document/assessed-area.md#assessed-area)
+      - [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#the-states-a-design-moves-through)
+      - [`specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code`](/specs/methodology/working-files/design-document/design-changing-code.md#a-design-changing-code)
+      - [`specs/methodology/working-files/design-goal.md § Design Goal`](/specs/methodology/working-files/design-goal.md#design-goal)
+      - [`specs/methodology/working-files/design-plan-step.md § Design Plan Step`](/specs/methodology/working-files/design-plan-step.md#design-plan-step)
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)
+      - [`specs/methodology/working-files/retired-phrase.md § Retired Phrase`](/specs/methodology/working-files/retired-phrase.md#retired-phrase)
+      - [`specs/methodology/working-files/steering-decision.md § Steering Decision`](/specs/methodology/working-files/steering-decision.md#steering-decision)
+      - [`specs/methodology/working-files/kept-observation.md § Kept Observation`](/specs/methodology/working-files/kept-observation.md#kept-observation)
+      - [`specs/methodology/working-files/stamp.md § A Stamp`](/specs/methodology/working-files/stamp.md#a-stamp)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Design Document`](/specs/methodology/working-files/main.md#a-design-document) \
+    **Rule:** [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document) \
     **Leaves:** a design document out of its form \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the validation review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
 
   - **Failure:** a design's records out of their record types \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § Design Goal`](/specs/methodology/working-files/main.md#design-goal)
-      - [`specs/methodology/working-files/main.md § Design Plan Step`](/specs/methodology/working-files/main.md#design-plan-step)
-      - [`specs/methodology/working-files/main.md § Design Log Entry`](/specs/methodology/working-files/main.md#design-log-entry)
-      - [`specs/methodology/working-files/main.md § Retired Phrase`](/specs/methodology/working-files/main.md#retired-phrase)
-      - [`specs/methodology/working-files/main.md § Steering Decision`](/specs/methodology/working-files/main.md#steering-decision)
-      - [`specs/methodology/working-files/main.md § Kept Observation`](/specs/methodology/working-files/main.md#kept-observation)
+      - [`specs/methodology/working-files/design-goal.md § Design Goal`](/specs/methodology/working-files/design-goal.md#design-goal)
+      - [`specs/methodology/working-files/design-plan-step.md § Design Plan Step`](/specs/methodology/working-files/design-plan-step.md#design-plan-step)
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)
+      - [`specs/methodology/working-files/retired-phrase.md § Retired Phrase`](/specs/methodology/working-files/retired-phrase.md#retired-phrase)
+      - [`specs/methodology/working-files/steering-decision.md § Steering Decision`](/specs/methodology/working-files/steering-decision.md#steering-decision)
+      - [`specs/methodology/working-files/kept-observation.md § Kept Observation`](/specs/methodology/working-files/kept-observation.md#kept-observation)
 
     **Rule:** [`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form) \
     **Leaves:** a step, a step Objective, a goal, a Frame Outcome, an Assessed Area, a steer, a log entry, a retired phrase or a kept observation out of its record type \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the validation review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
-      - [`specs/methodology/working-files/main.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]`](/specs/methodology/working-files/main.md#script-checks-3)
+      - [`specs/methodology/working-files/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]`](/specs/methodology/working-files/kept-observation.md#script-checks)
 
   - **Failure:** a logged entry edited, moved or inserted after its event \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § Design Log Entry`](/specs/methodology/working-files/main.md#design-log-entry)
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)
 
-    **Rule:** [`specs/methodology/working-files/main.md § Design Log Entry`](/specs/methodology/working-files/main.md#design-log-entry) \
+    **Rule:** [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry) \
     **Leaves:** the log, an entry's record of its event changed or standing where its event did not happen \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]`](/specs/methodology/working-files/main.md#script-checks)
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]`](/specs/methodology/working-files/design-log-entry.md#script-checks)
       - the user
 
   - **Failure:** a check cut short left unsettled \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § Design Log Entry § When an Entry Is Appended`](/specs/methodology/working-files/main.md#when-an-entry-is-appended)
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended`](/specs/methodology/working-files/design-log-entry.md#when-an-entry-is-appended)
 
-    **Rule:** [`specs/methodology/working-files/main.md § Design Log Entry § When an Entry Is Appended`](/specs/methodology/working-files/main.md#when-an-entry-is-appended) \
+    **Rule:** [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended`](/specs/methodology/working-files/design-log-entry.md#when-an-entry-is-appended) \
     **Leaves:** a report of a check cut short holding a finding no Settlement settles, or stating no ending \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]`](/specs/methodology/working-files/main.md#script-checks-1)
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: findings-settled-once]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-settled-once]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
       - the user
 
   - **Failure:** a design's own working files left out of the form its apply lands \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § The Working Files`](/specs/methodology/working-files/main.md#the-working-files)
+      - [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file)
 
-    **Rule:** [`specs/methodology/working-files/main.md § The Working Files`](/specs/methodology/working-files/main.md#the-working-files) \
+    **Rule:** [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file) \
     **Leaves:** the design's working files in a form no longer in force, which its later checks refuse \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the validation review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
@@ -879,9 +894,9 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** log entries out of their count or their order \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § Design Log Entry`](/specs/methodology/working-files/main.md#design-log-entry)
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)
 
-    **Rule:** [`specs/methodology/working-files/main.md § Design Log Entry`](/specs/methodology/working-files/main.md#design-log-entry) \
+    **Rule:** [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry) \
     **Leaves:** log entries out of their count or their order \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the validation review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
@@ -890,9 +905,9 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** a design's dependencies out of sync with the workstack \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Design Document § The Record's Checks`](/specs/methodology/working-files/main.md#the-records-checks)
+      - [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Design Document § What Blocks What`](/specs/methodology/working-files/main.md#what-blocks-what) \
+    **Rule:** [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What`](/specs/methodology/working-files/design-document/what-blocks-what.md#what-blocks-what) \
     **Leaves:** designs whose Depends On Designs lead back to one another, or a design its builder goes on working while its Depends On Designs names a finished or gone design, each entry but the one freeing it refused \
     **Caught By:**
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-workstack`
@@ -902,9 +917,9 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** a design's Status out of sync with the workstack \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Design Document § The Record's Checks`](/specs/methodology/working-files/main.md#the-records-checks)
+      - [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Design Document § The States It Moves Through`](/specs/methodology/working-files/main.md#the-states-it-moves-through) \
+    **Rule:** [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#the-states-a-design-moves-through) \
     **Leaves:** a design whose Depends On Designs names an unfinished design standing approved or applying, or worked past its agreed goals and frame, each entry that begins or continues that work refused \
     **Caught By:**
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-workstack`
@@ -914,7 +929,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** a design's citation of another file unresolved \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Design Document § The Record's Checks`](/specs/methodology/working-files/main.md#the-records-checks)
+      - [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks)
 
     **Rule:** [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation) \
     **Leaves:** a citation of another file that does not resolve \
@@ -926,9 +941,9 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** a step's place out of the design's Scope \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Design Document § The Record's Checks`](/specs/methodology/working-files/main.md#the-records-checks)
+      - [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Design Document § The Scope a Design Declares`](/specs/methodology/working-files/main.md#the-scope-a-design-declares) \
+    **Rule:** [`specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares`](/specs/methodology/working-files/design-document/scope-a-design-declares.md#the-scope-a-design-declares) \
     **Leaves:** a step's What naming a place the design's Scope does not let it change \
     **Caught By:**
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-scope`
@@ -938,38 +953,38 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** a construct or a table in an Objective \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § Design Plan Step § Step Objective`](/specs/methodology/working-files/main.md#step-objective)
+      - [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective`](/specs/methodology/working-files/design-plan-step.md#step-objective)
 
-    **Rule:** [`specs/methodology/working-files/main.md § Design Plan Step § Step Objective`](/specs/methodology/working-files/main.md#step-objective) \
+    **Rule:** [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective`](/specs/methodology/working-files/design-plan-step.md#step-objective) \
     **Leaves:** a step Objective holding a construct or a table \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the validation review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
 
   - **Failure:** an Objective stating no outcome \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § Design Plan Step § Step Objective`](/specs/methodology/working-files/main.md#step-objective)
+      - [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective`](/specs/methodology/working-files/design-plan-step.md#step-objective)
 
-    **Rule:** [`specs/methodology/working-files/main.md § Design Plan Step § Step Objective`](/specs/methodology/working-files/main.md#step-objective) \
+    **Rule:** [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective`](/specs/methodology/working-files/design-plan-step.md#step-objective) \
     **Leaves:** an Objective stating a means: how its step is implemented, a construct, a place in a file, a name the apply writes, wording that is not the user's, or a list of the edits its step makes, an Objective written too specifically \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § Design Plan Step § Step Objective § Semantic Checks [Name: objective-states-an-outcome]`](/specs/methodology/working-files/main.md#semantic-checks-4)
+      - [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective § Semantic Checks [Name: objective-states-an-outcome]`](/specs/methodology/working-files/design-plan-step.md#semantic-checks)
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the builder's self-review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
 
   - **Failure:** a passage the post-apply review reads left false \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Design Document § The Standing Objective`](/specs/methodology/working-files/main.md#the-standing-objective)
+      - [`specs/methodology/working-files/design-document/standing-objective.md § The Standing Objective`](/specs/methodology/working-files/design-document/standing-objective.md#the-standing-objective)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Design Document § The Standing Objective`](/specs/methodology/working-files/main.md#the-standing-objective) \
+    **Rule:** [`specs/methodology/working-files/design-document/standing-objective.md § The Standing Objective`](/specs/methodology/working-files/design-document/standing-objective.md#the-standing-objective) \
     **Leaves:** a passage in the reach the post-apply review reads, within the steps' bound or outside it, left false with a step's change \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the post-apply review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
 
   - **Failure:** a change none of the design's changes \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Design Document § Applying and Committing`](/specs/methodology/working-files/main.md#applying-and-committing)
+      - [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Design Document § Applying and Committing`](/specs/methodology/working-files/main.md#applying-and-committing) \
+    **Rule:** [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) \
     **Leaves:** a change that is none of the design's changes \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the post-apply review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
@@ -978,9 +993,9 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** an accepted tactical fix owned by the design sent back \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Design Document § Changes After Approval`](/specs/methodology/working-files/main.md#changes-after-approval)
+      - [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Design Document § Changes After Approval`](/specs/methodology/working-files/main.md#changes-after-approval) \
+    **Rule:** [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) \
     **Leaves:** nothing the script reads \
     **Caught By:**
       - the user
@@ -1008,9 +1023,9 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** a steer recorded out of its form \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § Steering Decision`](/specs/methodology/working-files/main.md#steering-decision)
+      - [`specs/methodology/working-files/steering-decision.md § Steering Decision`](/specs/methodology/working-files/steering-decision.md#steering-decision)
 
-    **Rule:** [`specs/methodology/working-files/main.md § Steering Decision`](/specs/methodology/working-files/main.md#steering-decision) \
+    **Rule:** [`specs/methodology/working-files/steering-decision.md § Steering Decision`](/specs/methodology/working-files/steering-decision.md#steering-decision) \
     **Leaves:** a Decision not giving the essence of what its steer decided \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
@@ -1018,9 +1033,9 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** a revising steer not naming the steer it revises \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/main.md#when-a-steer-is-recorded)
+      - [`specs/methodology/working-files/steering-decision.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/steering-decision.md#when-a-steer-is-recorded)
 
-    **Rule:** [`specs/methodology/working-files/main.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/main.md#when-a-steer-is-recorded) \
+    **Rule:** [`specs/methodology/working-files/steering-decision.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/steering-decision.md#when-a-steer-is-recorded) \
     **Leaves:** a revising steer's Decision not naming the steer it revises \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
@@ -1028,9 +1043,9 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** a steer quoting only part of the user's words \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § Steering Decision § Telling a Steer Apart`](/specs/methodology/working-files/main.md#telling-a-steer-apart)
+      - [`specs/methodology/working-files/steering-decision.md § Steering Decision § Telling a Steer Apart`](/specs/methodology/working-files/steering-decision.md#telling-a-steer-apart)
 
-    **Rule:** [`specs/methodology/working-files/main.md § Steering Decision § Telling a Steer Apart § Steer, Direction, Feedback, Other Work or the User's Edit`](/specs/methodology/working-files/main.md#steer-direction-feedback-other-work-or-the-users-edit) \
+    **Rule:** [`specs/methodology/working-files/steering-decision.md § Steering Decision § Telling a Steer Apart § Steer, Direction, Feedback, Other Work or the User's Edit`](/specs/methodology/working-files/steering-decision.md#steer-direction-feedback-other-work-or-the-users-edit) \
     **Leaves:** a Steer quoting only part of the user's words that decided \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the builder's self-review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
@@ -1038,9 +1053,9 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** a steer of a Type other than its own \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § Steering Decision § A Steer's Type`](/specs/methodology/working-files/main.md#a-steers-type)
+      - [`specs/methodology/working-files/steering-decision.md § Steering Decision § A Steer's Type`](/specs/methodology/working-files/steering-decision.md#a-steers-type)
 
-    **Rule:** [`specs/methodology/working-files/main.md § Steering Decision § A Steer's Type`](/specs/methodology/working-files/main.md#a-steers-type) \
+    **Rule:** [`specs/methodology/working-files/steering-decision.md § Steering Decision § A Steer's Type`](/specs/methodology/working-files/steering-decision.md#a-steers-type) \
     **Leaves:** a steer of a Type other than its own \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
@@ -1049,7 +1064,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
   - **Failure:** a set of steers changing the goals or the frame applied unconfirmed \
     **Sections:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
-      - [`specs/methodology/working-files/main.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/main.md#when-a-steer-is-recorded)
+      - [`specs/methodology/working-files/steering-decision.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/steering-decision.md#when-a-steer-is-recorded)
 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame) \
     **Leaves:** nothing in the files \
@@ -1058,28 +1073,28 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** an unanswered question read as agreed \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/main.md#when-a-steer-is-recorded)
+      - [`specs/methodology/working-files/steering-decision.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/steering-decision.md#when-a-steer-is-recorded)
 
-    **Rule:** [`specs/methodology/working-files/main.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/main.md#when-a-steer-is-recorded) \
+    **Rule:** [`specs/methodology/working-files/steering-decision.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/steering-decision.md#when-a-steer-is-recorded) \
     **Leaves:** nothing in the files \
     **Caught By:**
       - the user
 
   - **Failure:** an earlier steering decision rewritten \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/main.md#when-a-steer-is-recorded)
+      - [`specs/methodology/working-files/steering-decision.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/steering-decision.md#when-a-steer-is-recorded)
 
-    **Rule:** [`specs/methodology/working-files/main.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/main.md#when-a-steer-is-recorded) \
+    **Rule:** [`specs/methodology/working-files/steering-decision.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/steering-decision.md#when-a-steer-is-recorded) \
     **Leaves:** nothing in the files \
     **Caught By:**
       - the user
 
   - **Failure:** a design lagging a steer \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/main.md#when-a-steer-is-recorded)
-      - [`specs/methodology/working-files/main.md § Steering Decision § Revisiting a Steer`](/specs/methodology/working-files/main.md#revisiting-a-steer)
+      - [`specs/methodology/working-files/steering-decision.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/steering-decision.md#when-a-steer-is-recorded)
+      - [`specs/methodology/working-files/steering-decision.md § Steering Decision § Revisiting a Steer`](/specs/methodology/working-files/steering-decision.md#revisiting-a-steer)
 
-    **Rule:** [`specs/methodology/working-files/main.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/main.md#when-a-steer-is-recorded) \
+    **Rule:** [`specs/methodology/working-files/steering-decision.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/steering-decision.md#when-a-steer-is-recorded) \
     **Leaves:** a design not yet carrying out a directive it records, or departing from an agreement with no revision recorded citing it \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
@@ -1097,19 +1112,19 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** a design's part holding less than its form asks \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Design Document`](/specs/methodology/working-files/main.md#a-design-document)
+      - [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Design Document`](/specs/methodology/working-files/main.md#a-design-document) \
-    **Leaves:** an Out of Scope naming another working file, or a canon design's Impact on the Application Specs holding less beside its items than [`specs/methodology/working-files/main.md § A Design Document § A Change Needing Both Kinds`](/specs/methodology/working-files/main.md#a-change-needing-both-kinds) has it hold \
+    **Rule:** [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document) \
+    **Leaves:** an Out of Scope naming another working file, or a canon design's Impact on the Application Specs holding less beside its items than [`specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds`](/specs/methodology/working-files/design-document/change-needing-both-kinds.md#a-change-needing-both-kinds) has it hold \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the builder's self-review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
 
   - **Failure:** a hand-off that nothing holds \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Design Document`](/specs/methodology/working-files/main.md#a-design-document)
+      - [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Design Document § Spawning a Change of Its Own`](/specs/methodology/working-files/main.md#spawning-a-change-of-its-own) \
+    **Rule:** [`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own`](/specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md#spawning-a-change-of-its-own) \
     **Leaves:** an item of Out of Scope or of Impact on the Application Specs handing on work no design or follow-up holds \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the builder's self-review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
@@ -1117,9 +1132,9 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** a decision of the user's left out of the steers \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/main.md#when-a-steer-is-recorded)
+      - [`specs/methodology/working-files/steering-decision.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/steering-decision.md#when-a-steer-is-recorded)
 
-    **Rule:** [`specs/methodology/working-files/main.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/main.md#when-a-steer-is-recorded) \
+    **Rule:** [`specs/methodology/working-files/steering-decision.md § Steering Decision § When a Steer Is Recorded`](/specs/methodology/working-files/steering-decision.md#when-a-steer-is-recorded) \
     **Leaves:** a design's steers missing a decision the user gave \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the builder's self-review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
@@ -1127,25 +1142,53 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** a report not recording its settlement \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)
+      - [`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-reading-and-the-settlement)
+      - [`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp)
+      - [`specs/methodology/working-files/checks-report/check-ending.md § Ending Statement Owed`](/specs/methodology/working-files/checks-report/check-ending.md#ending-statement-owed)
+      - [`specs/methodology/working-files/checks-report/check-ending.md § Check Ending`](/specs/methodology/working-files/checks-report/check-ending.md#check-ending)
+      - [`specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/checks-report/value-holding-places.md#a-value-holding-places)
+      - [`specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record`](/specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md#over-applied-work-and-a-phases-record)
+      - [`specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md § A Judgment Settled with a Round`](/specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md#a-judgment-settled-with-a-round)
+      - [`specs/methodology/working-files/checks-report/reviewer-reading.md § Reviewer Reading`](/specs/methodology/working-files/checks-report/reviewer-reading.md#reviewer-reading)
+      - [`specs/methodology/working-files/checks-report/evidence-owed-for-goals.md § Evidence Owed for Goals`](/specs/methodology/working-files/checks-report/evidence-owed-for-goals.md#evidence-owed-for-goals)
+      - [`specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment`](/specs/methodology/working-files/checks-report/goal-judgment.md#goal-judgment)
+      - [`specs/methodology/working-files/checks-report/frame-judgment.md § Frame Judgment`](/specs/methodology/working-files/checks-report/frame-judgment.md#frame-judgment)
+      - [`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding)
+      - [`specs/methodology/working-files/checks-report/finding.md § Report Evidence`](/specs/methodology/working-files/checks-report/finding.md#report-evidence)
+      - [`specs/methodology/working-files/checks-report/finding.md § Possible Fix`](/specs/methodology/working-files/checks-report/finding.md#possible-fix)
+      - [`specs/methodology/working-files/checks-report/finding.md § Where a Finding Lies`](/specs/methodology/working-files/checks-report/finding.md#where-a-finding-lies)
+      - [`specs/methodology/working-files/checks-report/finding.md § Kinds of Fix`](/specs/methodology/working-files/checks-report/finding.md#kinds-of-fix)
+      - [`specs/methodology/working-files/checks-report/search.md § Search`](/specs/methodology/working-files/checks-report/search.md#search)
+      - [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment`](/specs/methodology/working-files/checks-report/read-assessment.md#read-assessment)
+      - [`specs/methodology/working-files/checks-report/trace.md § Trace`](/specs/methodology/working-files/checks-report/trace.md#trace)
+      - [`specs/methodology/working-files/checks-report/trace.md § Trace Path`](/specs/methodology/working-files/checks-report/trace.md#trace-path)
+      - [`specs/methodology/working-files/checks-report/trace.md § Mechanism Outcomes`](/specs/methodology/working-files/checks-report/trace.md#mechanism-outcomes)
+      - [`specs/methodology/working-files/checks-report/builder-check.md § Builder Check`](/specs/methodology/working-files/checks-report/builder-check.md#builder-check)
+      - [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check)
+      - [`specs/methodology/working-files/checks-report/delivery-record.md § Delivery Record`](/specs/methodology/working-files/checks-report/delivery-record.md#delivery-record)
+      - [`specs/methodology/working-files/checks-report/cause.md § Cause`](/specs/methodology/working-files/checks-report/cause.md#cause)
+      - [`specs/methodology/working-files/checks-report/cause.md § Miss`](/specs/methodology/working-files/checks-report/cause.md#miss)
+      - [`specs/methodology/working-files/checks-report/cause.md § Proposed Change`](/specs/methodology/working-files/checks-report/cause.md#proposed-change)
+      - [`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Check's Report`](/specs/methodology/working-files/main.md#a-checks-report) \
+    **Rule:** [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report) \
     **Leaves:** a check's report not recording how its findings were settled \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: findings-settled-once]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-settled-once]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** an audit's triage not recording what the design caused \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Verdicts`](/specs/methodology/working-files/main.md#verdicts)
+      - [`specs/methodology/working-files/checks-report/finding.md § Verdicts`](/specs/methodology/working-files/checks-report/finding.md#verdicts)
 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit`](/specs/methodology/design-workflow/design-refactor-refine.md#an-audit) \
     **Leaves:** the builder's triage of an audit not recording each finding as caused by the design or not \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: findings-settled-once]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-settled-once]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** a report handed back unchecked \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Who Writes Each Part`](/specs/methodology/working-files/main.md#who-writes-each-part)
+      - [`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)
 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Adversarial Review`](/specs/methodology/design-workflow/design-refactor-refine.md#the-adversarial-review) \
     **Leaves:** a report out of its form as settling starts \
@@ -1155,16 +1198,16 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** a reviewer's part of a report changed by the builder \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Who Writes Each Part`](/specs/methodology/working-files/main.md#who-writes-each-part)
+      - [`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Check's Report § Who Writes Each Part`](/specs/methodology/working-files/main.md#who-writes-each-part) \
+    **Rule:** [`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part) \
     **Leaves:** a part its cold agent wrote no longer matching the fingerprint its Hand-back holds \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: cold-parts-kept]`](/specs/methodology/working-files/main.md#script-checks-1)
+      - [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)
 
   - **Failure:** a cause or a miss the files do not bear out \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § What the Design Script Checks`](/specs/methodology/working-files/main.md#what-the-design-script-checks)
+      - [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#what-the-design-script-checks)
 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Group`](/specs/methodology/design-workflow/design-refactor-refine.md#group) \
     **Leaves:** a Cause's decision or a Miss the files do not bear out \
@@ -1175,7 +1218,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** a verdict the files do not bear out \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § What the Design Script Checks`](/specs/methodology/working-files/main.md#what-the-design-script-checks)
+      - [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#what-the-design-script-checks)
 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/methodology/design-workflow/design-refactor-refine.md#the-test) \
     **Leaves:** a Finding's Verdict the files do not bear out \
@@ -1186,9 +1229,9 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** a Builder Check's Result the files do not bear out \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Check's Report § What the Design Script Checks`](/specs/methodology/working-files/main.md#what-the-design-script-checks)
+      - [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#what-the-design-script-checks)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Check's Report § Kinds of Builder Check`](/specs/methodology/working-files/main.md#kinds-of-builder-check) \
+    **Rule:** [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) \
     **Leaves:** a Builder Check's Result the files do not bear out \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
@@ -1197,9 +1240,9 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** a log entry out of its type \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § Design Log Entry`](/specs/methodology/working-files/main.md#design-log-entry)
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)
 
-    **Rule:** [`specs/methodology/working-files/main.md § Design Log Entry`](/specs/methodology/working-files/main.md#design-log-entry) \
+    **Rule:** [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry) \
     **Leaves:** a log entry out of its type, refused as it is appended \
     **Caught By:**
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--log-entry`
@@ -1208,55 +1251,55 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
 
   - **Failure:** a design applied over uncommitted changes \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Design Document § Uncommitted Changes`](/specs/methodology/working-files/main.md#uncommitted-changes)
+      - [`specs/methodology/working-files/design-document/uncommitted-changes.md § Uncommitted Changes`](/specs/methodology/working-files/design-document/uncommitted-changes.md#uncommitted-changes)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Design Document § Uncommitted Changes`](/specs/methodology/working-files/main.md#uncommitted-changes) \
+    **Rule:** [`specs/methodology/working-files/design-document/uncommitted-changes.md § Uncommitted Changes`](/specs/methodology/working-files/design-document/uncommitted-changes.md#uncommitted-changes) \
     **Leaves:** nothing the script reads \
     **Caught By:**
       - the user
 
   - **Failure:** a design's changes committed with another's \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Design Document § Applying and Committing`](/specs/methodology/working-files/main.md#applying-and-committing)
+      - [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Design Document § Applying and Committing`](/specs/methodology/working-files/main.md#applying-and-committing) \
+    **Rule:** [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) \
     **Leaves:** nothing the script reads \
     **Caught By:**
       - the user
 
   - **Failure:** a design's changes committed unbidden \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Design Document § Applying and Committing`](/specs/methodology/working-files/main.md#applying-and-committing)
+      - [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing)
 
     **Rule:** [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) \
     **Leaves:** the resulting commit without authorization for the same work. The presence of a recorded authorization alone cannot establish that the user spoke \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/main.md#script-checks)
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/design-log-entry.md#script-checks)
       - the user
 
   - **Failure:** a commit message not naming each edit \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Design Document § Applying and Committing`](/specs/methodology/working-files/main.md#applying-and-committing)
+      - [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Design Document § Applying and Committing`](/specs/methodology/working-files/main.md#applying-and-committing) \
+    **Rule:** [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) \
     **Leaves:** a commit message leaving out a direct edit or an edit of the user's \
     **Caught By:**
       - the user
 
   - **Failure:** a send-back setting aside its kept changes \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Design Document § The States It Moves Through § A Send-back`](/specs/methodology/working-files/main.md#a-send-back)
+      - [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Design Document § The States It Moves Through § A Send-back`](/specs/methodology/working-files/main.md#a-send-back) \
+    **Rule:** [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back) \
     **Leaves:** nothing the script reads \
     **Caught By:**
       - the user
 
   - **Failure:** a sent-back design's kept changes read as the last commit \
     **Sections:**
-      - [`specs/methodology/working-files/main.md § A Design Document § The States It Moves Through § A Send-back`](/specs/methodology/working-files/main.md#a-send-back)
+      - [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Design Document § The States It Moves Through § A Send-back`](/specs/methodology/working-files/main.md#a-send-back) \
+    **Rule:** [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back) \
     **Leaves:** changes that are none of the design's \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the post-apply review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
@@ -1335,7 +1378,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) \
     **Leaves:** the settled sub-scopes and the audit's revision-specific coverage evidence \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]`](/specs/methodology/working-files/main.md#script-checks)
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]`](/specs/methodology/working-files/design-log-entry.md#script-checks)
 
   - **Failure:** a citation naming a heading that does not exist \
     **Sections:**
@@ -1465,7 +1508,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Sections:**
       - [`specs/methodology/spec-placement/product-module.md § A Product Module`](/specs/methodology/spec-placement/product-module.md#a-product-module)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Design Document § A Design Changing Code § One Product Module`](/specs/methodology/working-files/main.md#one-product-module) \
+    **Rule:** [`specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code § One Product Module`](/specs/methodology/working-files/design-document/design-changing-code.md#one-product-module) \
     **Leaves:** a design changing code whose steps' What reaches beyond one module \
     **Caught By:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the adversarial review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
@@ -1540,10 +1583,10 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Sections:**
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
-    **Rule:** [`specs/methodology/working-files/main.md § A Design Document`](/specs/methodology/working-files/main.md#a-design-document) \
+    **Rule:** [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document) \
     **Leaves:** a Problem or a frame's Scope holding less than the words its design's Source and its steers quote ask for, a list of the builder's standing where the user said all, every or everywhere \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § A Design Document § Semantic Checks [Name: problem-holds-what-the-user-asked]`](/specs/methodology/working-files/main.md#semantic-checks)
+      - [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Semantic Checks [Name: problem-holds-what-the-user-asked]`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#semantic-checks)
       - the user
 
   - **Failure:** a targeted run reading another change than the one since the last run \
@@ -1554,7 +1597,7 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit`](/specs/methodology/design-workflow/design-refactor-refine.md#an-audit) \
     **Leaves:** a part of the design's change no targeted run read \
     **Caught By:**
-      - [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]`](/specs/methodology/working-files/main.md#script-checks)
+      - [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]`](/specs/methodology/working-files/design-log-entry.md#script-checks)
 
   - **Failure:** an amended unit left holding a breach the canon already decides \
     **Sections:**

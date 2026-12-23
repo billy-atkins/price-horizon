@@ -223,7 +223,7 @@
       ```
 
   - **Fixture:** project-working-files-index \
-    **Holds:** an index titled Working Files, a table of one row naming a file `main.md` \
+    **Holds:** an index titled Working Files, a table of one row naming a file `kinds-of-working-file.md` \
     **Snippet:**
 
       ```markdown
@@ -234,17 +234,17 @@
 
       | File | Description |
       |---|---|
-      | `main.md` | The files the guide's keepers write as they work |
+      | `kinds-of-working-file.md` | The files the guide's keepers write as they work |
       ```
 
   - **Fixture:** project-working-files \
-    **Holds:** a Markdown file titled Working Files whose section The Working Files holds a table of three rows naming the paths the skills write to, the folder `.ai/plans/`, the file `.ai/follow-ups.md` and the folder `.ai/tmp/` \
+    **Holds:** a Markdown file titled Working Files whose section Kinds of Working File holds a table of three rows naming the paths the skills write to, the folder `.ai/plans/`, the file `.ai/follow-ups.md` and the folder `.ai/tmp/` \
     **Snippet:**
 
       ```markdown
       # Working Files
 
-      ## The Working Files
+      ## Kinds of Working File
 
       | File | Holds |
       |---|---|
@@ -369,20 +369,18 @@
     **Snippet:**
 
       ```markdown
-      ## Semantic Check Methods
-
-      ### Specification Reading Checks
+      ## Specification Reading Checks
 
       | Audit | Reach | Enforces |
       |---|---|---|
       | Registry | `local` | [`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills) |
       | Glossary | `local` | [`specs/methodology/glossary/glossary.md § Glossary`](/specs/methodology/glossary/glossary.md#glossary) |
       | Rules and skills | `local` | [`specs/methodology/scope/rules-and-skills.md § Rules and Skills`](/specs/methodology/scope/rules-and-skills.md#rules-and-skills) |
-      | Working files | `local` | [`specs/methodology/working-files/main.md § The Working Files`](/specs/methodology/working-files/main.md#the-working-files) |
+      | Working files | `local` | [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file) |
       | Clear prose | `local` | [`specs/methodology/spec-style/clear-prose.md § Clear Prose`](/specs/methodology/spec-style/clear-prose.md#clear-prose-1) |
       | Finished style | `local` | [`specs/methodology/spec-style/what-a-finished-spec-reads-like.md § What a Finished Spec Reads Like`](/specs/methodology/spec-style/what-a-finished-spec-reads-like.md#what-a-finished-spec-reads-like-1) |
       | External references | `local` | [`specs/methodology/external-references.md § External References`](/specs/methodology/external-references.md#external-references) |
-      | Methods | `local` | [`specs/methodology/semantic-check-methods/main.md § Semantic Check Methods`](/specs/methodology/semantic-check-methods/main.md#semantic-check-methods) |
+      | Methods | `local` | [`specs/methodology/semantic-check-methods/specification-reading-checks.md § Specification Reading Checks`](/specs/methodology/semantic-check-methods/specification-reading-checks.md#specification-reading-checks) |
       | Checks | `local` | [`specs/methodology/code-reading-checks.md § Code Reading Checks`](/specs/methodology/code-reading-checks.md#code-reading-checks) |
       | Audit checks | `local` | [`specs/methodology/audit-script-checks.md § Audit Script Checks`](/specs/methodology/audit-script-checks.md#audit-script-checks) |
       | Checks recorded | `local` | [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) |
@@ -439,5 +437,5 @@
 
       | File | Description |
       |---|---|
-      | `main.md` | Reading checks |
+      | `specification-reading-checks.md` | Reading checks |
       ```

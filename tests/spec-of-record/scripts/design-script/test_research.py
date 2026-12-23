@@ -35,7 +35,7 @@ def unchanged(root, monkeypatch, action, value, code=1):
     assert held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-assessed]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", HANDED)
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -48,7 +48,7 @@ def test_read_lying_in_no_assessed_area_is_reported(fixtures, work, monkeypatch,
     assert heading + RESEARCH in out and "%s, a place its Reads hold, lies within no Read Assessment's Area" % LIGHTHOUSE in out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-assessed]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -60,7 +60,7 @@ def test_reads_each_in_an_assessed_area_the_design_aside_pass(fixtures, work, mo
     assert "== check-handed-back %s\n0 problems" % RESEARCH in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.reports
 @pytest.mark.parametrize("report, said", [
@@ -83,7 +83,7 @@ def assessed_again(work, fixtures, report, design="ferry-design-agreed-researche
     return researched(work, fixtures, design, **{"ferry-research-report": RESEARCH, report: SECOND})
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", HANDED)
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -97,7 +97,7 @@ def test_area_assessed_again_naming_no_cause_is_reported(fixtures, work, monkeyp
     assert "Read Assessment %s assesses again an Area %s already assesses, and names no cause in its Assessed Again For" % (FERRY, RESEARCH) in out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.reports
 @pytest.mark.parametrize("report, said", [
@@ -115,7 +115,7 @@ def test_area_assessed_again_for_what_is_no_cause_is_reported(fixtures, work, mo
     assert said in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
 @pytest.mark.passes
 @pytest.mark.parametrize("action, heading", [
     pytest.param(dd.check_handed_back, "== check-handed-back ", marks=pytest.mark.action("--check-handed-back")),
@@ -135,7 +135,7 @@ def test_area_assessed_again_for_its_cause_or_first_assessed_passes(fixtures, wo
     assert heading + SECOND + "\n0 problems" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -149,7 +149,7 @@ def test_checks_entry_before_the_goals_agreement_is_refused(fixtures, work, monk
     assert "a check's entry with no goals-agreed entry before it in its major version" in out
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -162,8 +162,8 @@ def test_checks_entry_once_the_goals_are_agreed_is_appended(fixtures, work, monk
     assert "- **Entry:** handed-off-judgment-1" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
 @pytest.mark.parametrize("action, heading", [
     pytest.param(dd.check_design_form, "== check-design-form " + NAME, marks=[pytest.mark.action("--check-design-form"), pytest.mark.reports("--check-design-form")]),
     pytest.param(dd.check_design, "== check-design " + NAME, marks=[pytest.mark.action("--check-design"), pytest.mark.reports("--check-design")]),
@@ -182,7 +182,7 @@ def test_log_holding_a_checks_entry_out_of_its_gates_is_reported(fixtures, work,
     assert heading in out and said in out and "[Name: %s]" % rule in out
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -198,7 +198,7 @@ def test_checks_entry_stands_at_the_version_its_report_read(fixtures, work, monk
     assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 0
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -223,7 +223,7 @@ def test_header_version_other_than_its_log_gives_is_reported(fixtures, work, mon
     assert "Version is 1.2.0, where its log gives 1.0.1" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
 @pytest.mark.parametrize("action, heading", [
     pytest.param(dd.check_design_form, "== check-design-form " + NAME, marks=pytest.mark.action("--check-design-form")),
     pytest.param(dd.check_design, "== check-design " + NAME, marks=pytest.mark.action("--check-design")),
@@ -243,8 +243,8 @@ def test_audit_entry_in_a_log_naming_sub_scopes_alone(fixtures, work, monkeypatc
     assert heading in out and said in out
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
 @pytest.mark.action("--log-entry")
 @pytest.mark.parametrize("settled, said", [
     pytest.param("the-attic", "Settled Sub-scopes names the-attic, not one of", marks=pytest.mark.reports("--log-entry", "sub-scopes-named")),
@@ -259,8 +259,8 @@ def test_audit_request_naming_no_sub_scope_or_dropping_a_changed_one_is_refused(
     assert "== log-entry, not logged" in out and said in out
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -302,7 +302,7 @@ def test_audit_entry_holding_settled_sub_scopes_other_than_where_its_audit_is_fu
     assert "== log-entry, not logged" in out and "Settled Sub-scopes" in out
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 @pytest.mark.action("--log-entry")
 @pytest.mark.parametrize("audit, recorded, code, said", [
     pytest.param("specs", "ferry-assignment-recording-skills-alone", 1, "audit assignment does not match the requested scope: core-canon, documentation",
@@ -332,7 +332,7 @@ def test_hand_back_checks_the_run_against_the_requested_scope(fixtures, work, mo
         assert held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -355,7 +355,7 @@ def test_rejected_hand_back_leaves_the_request_recoverable(fixtures, work, monke
     assert acted(monkeypatch, root, dd.log_entry, request_audit(audit, path[:-3] + "-retry.md", scope)) == 0
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry", "--stamp-settled-report")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
@@ -380,8 +380,8 @@ def test_gate_detects_scope_replaced_after_hand_back(fixtures, work, monkeypatch
     assert "another scope or revision" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", [
     pytest.param(dd.check_design, "== check-design " + NAME, marks=pytest.mark.action("--check-design")),
@@ -455,7 +455,7 @@ def test_later_research_keeps_other_goals_and_narrow_none(fixtures):
     assert dd.at_place(evidence, dd.place_of(LIGHTHOUSE))[second] == ({"applies"}, RESEARCH)
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-assessed]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-times-and-fares-drafted")
@@ -467,7 +467,7 @@ def test_missing_goal_at_hand_back(fixtures, work, monkeypatch, capsys):
     assert "lacks a verdict for passenger-fares" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-assessed]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
 @pytest.mark.action("--take-up-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-times-and-fares-drafted")
@@ -479,8 +479,8 @@ def test_take_up_both_verdicts_can_be_retried(fixtures, work, monkeypatch):
     unchanged(root, monkeypatch, dd.take_up_report, RESEARCH, code=0)
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-assessed]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.parametrize("key,message", [
     pytest.param(key, message, marks=[pytest.mark.reports("--check-handed-back", rule),
@@ -499,7 +499,7 @@ def test_hand_back_refuses_invalid_scope_or_replacement(fixtures, work, monkeypa
     assert message in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -511,7 +511,7 @@ def test_later_share_must_identify_its_scope(fixtures, work, monkeypatch, capsys
     assert "Research Scope" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-assessed]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.passes
 @pytest.mark.parametrize("key", [
@@ -529,7 +529,7 @@ def test_search_only_hand_back(fixtures, work, monkeypatch, key):
     unchanged(root, monkeypatch, dd.check_handed_back, RESEARCH, code=0)
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-assessed]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -542,7 +542,7 @@ def test_keyed_part_is_not_an_assessment_area(fixtures, work, monkeypatch, capsy
     assert "must be a file or section" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 @pytest.mark.action("--draft-admissions")
 @pytest.mark.passes
 @pytest.mark.parametrize("first, second", [(["none"], ["changes"]), (["applies"], ["changes"]), (["none"], ["applies"])])
@@ -551,7 +551,7 @@ def test_admission_carries_the_stronger_of_two_earlier_goals_verdicts_whatever_t
     assert dd.admission_rank(second, 0) > dd.admission_rank(first, 1)
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched")

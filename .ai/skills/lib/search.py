@@ -109,7 +109,7 @@ OF_A_COMMIT = (COMMITTED_OPERATIVE, COMMITTED_FIXTURE)
 # the index of each kind of durable file, a file of its own in the scratch space, so neither holds the other's text
 INDEX = {spec_text.OPERATIVE: "index.sqlite", spec_text.FIXTURE: "fixture-files-index.sqlite"}
 HELD = "working-files-held"   # a working file the index holds and the search in hand was not given, its content kept
-# @canon-spec specs/methodology/working-files/main.md § The Working Files
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 def working_files():
     """-> the paths of the working files, as the tree of scopes reads them, a directory's without its closing slash."""
     return tuple(w.rstrip("/") for w in spec_text.WORKING_FILE_PATHS)
@@ -1450,7 +1450,7 @@ def rule_comparison_units(root, sources, changed=None):
 
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
-# @canon-spec specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § A Passage Still Stating Replaced Wording
+# @canon-spec specs/methodology/semantic-check-methods/passage-still-stating-replaced-wording.md § A Passage Still Stating Replaced Wording
 def zoom_out_reach(root, places, code=False, replaced=()):
     """-> {path: 1-based lines} the zoom-out reaches from `places`, {path: the 1-based lines a change wrote}: around,
     the parent of each section whole; up, each ancestor's text before its first child heading; across, each place
@@ -1534,7 +1534,7 @@ def zoom_out_reach(root, places, code=False, replaced=()):
     return reach
 
 
-# @canon-spec specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Reading Units
+# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 def skill_form_units(root, sources, files, full_run):
     """The registered skills, their governing declarations, and the sections that own check records."""
     tree = spec_text.scope_tree(root)
@@ -3339,7 +3339,7 @@ KEEP = 60           # seconds a finished or withdrawn search's status is kept wh
 STAND = 60          # seconds a dispose gives the running search to finish before it ends the process outright
 RUN = 3600          # seconds a search may run before its process is ended outright
 POLL = 5            # the most seconds a poll of a status asks the process to wait for the search to end
-# @canon-spec specs/methodology/working-files/main.md § The Working Files
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 PROCESS = ".ai/tmp/" + SKILL + "-process"   # the serving process's own folder among the working files, apart from SCRATCH
 # the bounds a test may shorten, which the SDK hands each process it starts
 BOUNDS = ("IDLE", "TRIES", "STARTS", "READY", "LIVE", "KEEP", "STAND", "RUN", "POLL")

@@ -5,7 +5,7 @@ import pytest
 from audit_set import messages, scope, spec_checks
 
 # the reaches come from the canon beside the script, a form; each test places only the project's tables of checks
-AUDITS, CODE_CHECKS = "specs/methodology/semantic-check-methods/main.md", "specs/methodology/code-reading-checks.md"
+AUDITS, CODE_CHECKS = "specs/methodology/semantic-check-methods/specification-reading-checks.md", "specs/methodology/code-reading-checks.md"
 
 
 # @canon-spec specs/methodology/checks.md § Check § Script Checks [Name: audit-check-declares-its-reach]
