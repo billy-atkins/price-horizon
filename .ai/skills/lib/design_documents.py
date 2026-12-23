@@ -1409,8 +1409,12 @@ def check_frame_records(plural, body, field="Records", label=None):
             continue
         for source in (record_types.value_of(values["Assessments"]) if "Assessments" in values else []):
             rec = as_record(source) if isinstance(source, list) else {}
-            if list(rec)[1:] != ["Goal", "Report"] or not place_of(rec.get("Report", "")):
-                problems.append("assessed area %s needs a goal and its original report in each Assessment" % key)
+            keys = list(rec)[1:]
+            # an older source names its one Report
+            held = [l for l in str(rec.get(keys[-1], "")).split("\n") if l.strip()] if keys else []
+            if (keys not in (["Goal", "Reports"], ["Goal", "Report"]) or not held or len(place_list("\n".join(held))) != len(held)
+                    or keys[-1] == "Report" and len(held) != 1):
+                problems.append("assessed area %s needs a goal and its original reports in each Assessment" % key)
         for k in (("Area", "Assessment") if legacy_area else ("Area",)):
             if not place_of(str(record_types.value_of(values[k]))):
                 problems.append("assessed area %s's %s is no one place cited with its path" % (key, k))
@@ -10538,12 +10542,14 @@ def modern_research(rep):
 
 
 def citer_gaps(evidence, ctx):
-    """Every changed area is a seed, including assessments from later corrections."""
+    """Every changed area is a seed, including assessments from later corrections. A fixture file is named only among
+    the fixture files, so its citers are asked of them."""
     seen = set()
     for (area, goal), (impact, _) in evidence.items():
         if "changes" not in impact:
             continue
-        search = {"Kind": "citers", "Query": cite(area).strip("`"), "Target": CURRENT_FILES}
+        target = CURRENT_FIXTURES if durable_kind(area[0]) == FIXTURE else CURRENT_FILES
+        search = {"Kind": "citers", "Query": cite(area).strip("`"), "Target": target}
         places, nothing, why, _ = run_search(search, ctx)
         if why or nothing:
             yield "cannot check citers of %s: %s" % (cite(area), why or nothing)

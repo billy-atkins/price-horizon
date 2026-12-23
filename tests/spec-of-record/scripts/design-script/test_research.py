@@ -651,6 +651,21 @@ def test_citer_gap_and_cycle_are_checked_once(monkeypatch):
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 @pytest.mark.action("--check-design")
+@pytest.mark.passes
+@pytest.mark.parametrize("path, target", [
+    ("docs/guide.md", dd.CURRENT_FILES),
+    (dd.FIXTURES + "/ferry.md", dd.CURRENT_FIXTURES),
+])
+def test_citers_are_asked_of_the_files_holding_the_area(monkeypatch, path, target):
+    asked = []
+    monkeypatch.setattr(dd, "run_search", lambda s, ctx: (asked.append(s["Target"]) or [], None, None, False))
+    data = {(dd.place_of("`%s § The Ferry`" % path), "goal"): ({"changes"}, "first")}
+    assert not list(dd.citer_gaps(data, {"design_rel": DESIGN}))
+    assert asked == [target]
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--check-design")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")

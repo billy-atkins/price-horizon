@@ -17,6 +17,14 @@ def reading(key, *rest):
     return pytest.param(key, *rest, marks=pytest.mark.reads("design-script-designs.md", key))
 
 
+def source_problems(fixtures, held):
+    """-> what the form check reports of a design's assessed areas, its one source's report written as held."""
+    text = fixtures[SOURCED]
+    before = "**Report:** `%s`" % (REPORT % 1)
+    assert before in text
+    return dd.check_frame_records(dd.AREAS, dd.frame_parts(text.replace(before, held))[dd.AREAS])
+
+
 def lineage(fixtures, monkeypatch, key, winter):
     """-> what the lineage check reports of the design of this key, the winter subsection's verdict for the fares of
     the Impact given."""
@@ -73,3 +81,30 @@ def test_merged_sources_are_individually_required(fixtures, monkeypatch):
     monkeypatch.setattr(dd, "admitted_research", lambda *args: (dict(evidence), [], []))
     assert dd.verdict_lineage(None, amended, dd.read_plan(amended), []) == []
     assert any("every contributing goal" in p for p in dd.verdict_lineage(None, text, dd.read_plan(text), []))
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.action("--check-design-form")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", SOURCED)
+@pytest.mark.parametrize("held", [
+    "**Report:** `%s`" % (REPORT % 1),
+    "**Reports:**\n          - `%s`" % (REPORT % 1),
+    "**Reports:**\n          - `%s`\n          - `%s`" % (REPORT % 1, REPORT % 2),
+])
+def test_source_holding_its_reports_passes_its_form(fixtures, held):
+    assert source_problems(fixtures, held) == []
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", SOURCED)
+@pytest.mark.parametrize("held", [
+    "**Reports:** none",
+    "**Reports:**\n          - `%s`\n          - the second report" % (REPORT % 1),
+    "**Evidence:** `%s`" % (REPORT % 1),
+])
+def test_source_holding_no_report_place_is_reported(fixtures, held):
+    assert source_problems(fixtures, held) == [
+        "assessed area `%s` needs a goal and its original reports in each Assessment" % FERRY]
