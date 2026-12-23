@@ -264,7 +264,7 @@ Running the procedure, rather than recalling the rules, puts each rule in mind a
 | Using an abbreviation, or recording one the house coins | `specs/methodology/glossary/using-an-abbreviation.md § Using an Abbreviation` |
 | Deciding product spec versus technical spec | `specs/methodology/spec-placement/product-or-technical.md § Product or Technical` |
 | Writing a spec or the documentation, or reviewing a design changing either, as its persona | `specs/methodology/spec-placement/personas.md § Personas` |
-| Deciding index, main, architecture, or detail file | `specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail` |
+| Deciding index, architecture, or detail file | `specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail` |
 | Placing a new file, deciding whether content is a file unit of its own, deciding whether a subject area earns a subfolder, or naming a spec file or folder | `specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes` |
 | Writing the technical stack or an environment | `specs/methodology/spec-placement/technical-stack.md § The Technical Stack`, `specs/methodology/spec-placement/environments.md § Environments` |
 | Naming a new product capability domain | `specs/methodology/spec-placement/naming-a-capability-domain.md § Naming a Capability Domain` |
