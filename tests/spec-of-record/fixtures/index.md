@@ -5,6 +5,7 @@
 
 | File | Description |
 |---|---|
+| `follow-ups.md` | Duplicate tide entries, stale and external header links, a missing location and an unclosed code fence before a second entry. |
 | `audit-case-evidence.md` | Ferry and quay assignments, grades and completed cases link individual cases to checks and evidence. Ferry assignments pair the same comparison with different scopes, and one schedule judgment holds empty inventory and examination lists. Applied self-reviews cover the guide, spring tides, fixture instructions, changes to fixtures and their readers, an index-only change, and the fares guide with its harbour opened earlier or its weekday fare raised. A table of what a change's unit is gives a changed entry its whole section. A project's table of reading checks requires its placement check. Script evidence includes completed cases naming an XML receipt, a JSON result offered for a script case, identical method names in different classes and a parameter that exercises one of two cited checks. The records of three runs of the audit of the specs stand ended with nothing unanswered: over the documentation, over the skills alone, and over the core canon with the documentation. |
 | `mermaid-previews.md` | Raw Mermaid input and Markdown sources with successive blocks, a long heading, and an empty diagram selection |
 | `audit-abbreviations.md` | A leaflet naming the proving drawer in full or as PD; indexes of specs holding an application folder that names `ovens.md`; and oven files recording an abbreviation as DKO, as PD, or as D O with a space |
