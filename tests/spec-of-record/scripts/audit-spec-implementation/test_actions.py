@@ -128,14 +128,14 @@ def test_saved_code_report_requires_every_examined_unit(auditor, application, fi
 
     (application / "bird.py").write_text(fixtures["heron-function"], encoding="utf-8")
     for catalog, filename in [("project-code-checks", "specs/methodology/code-reading-checks.md"),
-                              ("ferry-reading-catalog", dd.READING_UNITS_HOME)]:
+                              ("ferry-reading-catalog", dd.spec_text.READING_CHECKS)]:
         path = work / filename
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(fixtures[catalog], encoding="utf-8")
     run = Path(".ai/tmp/audit-spec-implementation/standalone.md")
-    if dd.prepare_audit_assignment(work, ["code"], work / run):
+    if dd.prepare_audit_assignment(work, work / run):
         pytest.fail("could not prepare the code assignment")
-    body = fixtures[key].replace("REVISION", dd.evidence_revision(work, ["code"]))
+    body = fixtures[key].replace("REVISION", dd.evidence_revision(work))
     run.write_text(body, encoding="utf-8")
     capsys.readouterr()
     status = auditor.main(["audit-spec-implementation.py", "--check-report", run.as_posix()])

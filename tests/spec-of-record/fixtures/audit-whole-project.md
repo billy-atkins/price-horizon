@@ -157,15 +157,6 @@
       Three boats take the moorings described above.
       ```
 
-  - **Fixture:** project-moorings-with-no-blank-line \
-    **Holds:** a Markdown file on a harbor's moorings whose title is followed on the next line by its sentence, with no blank line between \
-    **Snippet:**
-
-      ```markdown
-      # Moorings
-      Each boat takes one mooring.
-      ```
-
   - **Fixture:** project-registry-of-three-skills \
     **Holds:** a registry titled Registered Skills, a table headed Skill and The Rules It Serves of three rows registering the skills `harbor-guide`, `audit-specs` and `audit-spec-implementation` \
     **Snippet:**
@@ -331,7 +322,7 @@
       ```
 
   - **Fixture:** project-audit-skill \
-    **Holds:** the registered skill with its Workflow \
+    **Holds:** the registered skill with its Workflow and its view of the harbor project's reading checks \
     **Snippet:**
 
       ```markdown
@@ -345,6 +336,46 @@
       ## Workflow
 
       **Read the terms.** Walk the moorings knowing each term of `specs/methodology/glossary/glossary.md § Glossary`.
+
+      ## The audits
+
+      **Reference Key:** Check \
+      **Required:** Reads, Method
+
+      | Check | Reads | Unit | Read With | Found By | Method |
+      |---|---|---|---|---|---|
+      | Registry | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/registry.md` |
+      | Glossary | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/glossary.md` |
+      | Rules and skills | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/rules-and-skills.md` |
+      | Working files | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/working-files.md` |
+      | Clear prose | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/clear-prose.md` |
+      | Finished style | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/finished-style.md` |
+      | External references | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/external-references.md` |
+      | Methods | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/methods.md` |
+      | Checks | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/checks.md` |
+      | Audit checks | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/audit-checks.md` |
+      | Checks recorded | `canon-specs` |  |  |  | `specs/methodology/semantic-check-methods/checks-recorded.md` |
+      ```
+
+  - **Fixture:** project-audit-skill-without-its-view \
+    **Holds:** the registered skill with its Workflow and a section The audits holding no table \
+    **Snippet:**
+
+      ```markdown
+      ---
+      name: audit-specs
+      description: Audit the harbor guide against its rules. Use when the guide changes.
+      ---
+
+      # Audit the Harbor
+
+      ## Workflow
+
+      **Read the terms.** Walk the moorings knowing each term of `specs/methodology/glossary/glossary.md § Glossary`.
+
+      ## The audits
+
+      Every reading check an audit of the harbor makes.
       ```
 
   - **Fixture:** project-verify-skill \
@@ -365,7 +396,7 @@
       ```
 
   - **Fixture:** project-reading-checks \
-    **Holds:** the Specification Reading Checks table for the harbor project, each row declaring the reach `local` \
+    **Holds:** the Specification Reading Checks table for the harbor project, each row reading `canon-specs` \
     **Snippet:**
 
       ```markdown
@@ -373,19 +404,19 @@
 
       ### Specification Reading Checks
 
-      | Audit | Reach | Enforces |
+      | Audit | Reads | Enforces |
       |---|---|---|
-      | Registry | `local` | [`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills) |
-      | Glossary | `local` | [`specs/methodology/glossary/glossary.md § Glossary`](/specs/methodology/glossary/glossary.md#glossary) |
-      | Rules and skills | `local` | [`specs/methodology/scope/rules-and-skills.md § Rules and Skills`](/specs/methodology/scope/rules-and-skills.md#rules-and-skills) |
-      | Working files | `local` | [`specs/methodology/working-files/main.md § The Working Files`](/specs/methodology/working-files/main.md#the-working-files) |
-      | Clear prose | `local` | [`specs/methodology/spec-style/clear-prose.md § Clear Prose`](/specs/methodology/spec-style/clear-prose.md#clear-prose-1) |
-      | Finished style | `local` | [`specs/methodology/spec-style/what-a-finished-spec-reads-like.md § What a Finished Spec Reads Like`](/specs/methodology/spec-style/what-a-finished-spec-reads-like.md#what-a-finished-spec-reads-like-1) |
-      | External references | `local` | [`specs/methodology/external-references.md § External References`](/specs/methodology/external-references.md#external-references) |
-      | Methods | `local` | [`specs/methodology/semantic-check-methods/main.md § Semantic Check Methods`](/specs/methodology/semantic-check-methods/main.md#semantic-check-methods) |
-      | Checks | `local` | [`specs/methodology/code-reading-checks.md § Code Reading Checks`](/specs/methodology/code-reading-checks.md#code-reading-checks) |
-      | Audit checks | `local` | [`specs/methodology/audit-script-checks.md § Audit Script Checks`](/specs/methodology/audit-script-checks.md#audit-script-checks) |
-      | Checks recorded | `local` | [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) |
+      | Registry | `canon-specs` | [`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills) |
+      | Glossary | `canon-specs` | [`specs/methodology/glossary/glossary.md § Glossary`](/specs/methodology/glossary/glossary.md#glossary) |
+      | Rules and skills | `canon-specs` | [`specs/methodology/scope/rules-and-skills.md § Rules and Skills`](/specs/methodology/scope/rules-and-skills.md#rules-and-skills) |
+      | Working files | `canon-specs` | [`specs/methodology/working-files/main.md § The Working Files`](/specs/methodology/working-files/main.md#the-working-files) |
+      | Clear prose | `canon-specs` | [`specs/methodology/spec-style/clear-prose.md § Clear Prose`](/specs/methodology/spec-style/clear-prose.md#clear-prose-1) |
+      | Finished style | `canon-specs` | [`specs/methodology/spec-style/what-a-finished-spec-reads-like.md § What a Finished Spec Reads Like`](/specs/methodology/spec-style/what-a-finished-spec-reads-like.md#what-a-finished-spec-reads-like-1) |
+      | External references | `canon-specs` | [`specs/methodology/external-references.md § External References`](/specs/methodology/external-references.md#external-references) |
+      | Methods | `canon-specs` | [`specs/methodology/semantic-check-methods/main.md § Semantic Check Methods`](/specs/methodology/semantic-check-methods/main.md#semantic-check-methods) |
+      | Checks | `canon-specs` | [`specs/methodology/code-reading-checks.md § Code Reading Checks`](/specs/methodology/code-reading-checks.md#code-reading-checks) |
+      | Audit checks | `canon-specs` | [`specs/methodology/audit-script-checks.md § Audit Script Checks`](/specs/methodology/audit-script-checks.md#audit-script-checks) |
+      | Checks recorded | `canon-specs` | [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) |
       ```
 
   - **Fixture:** project-code-checks \

@@ -63,7 +63,7 @@ The passage attaches "for now" to an adopted decision.
 
 [`§ What a Finished Spec Reads Like`](#what-a-finished-spec-reads-like) is not a rule against explaining trade-offs. A genuine engineering trade-off belongs in the spec with its why, written as [`specs/methodology/spec-style/rules-what-and-why.md § A Rule's What and Why`](/specs/methodology/spec-style/rules-what-and-why.md#a-rules-what-and-why) has a why written. It teaches a reader how to make the same kind of call correctly in a new situation.
 
-For additional reasoning a future designer may need when considering an alternative, apply `specs/methodology/spec-placement/design-decision.md § Design Decision`.
+For additional reasoning a future designer may need when considering an alternative, apply [`specs/methodology/spec-placement/design-decision.md § Design Decision`](/specs/methodology/spec-placement/design-decision.md#design-decision).
 
 **The test.** Whether a comparison passes is decided by two questions:
 - **States a timeless principle?** The comparison states a design principle a cold reader can apply elsewhere.
