@@ -44,7 +44,8 @@ The Role table identifies the decisions a draft can change under [`specs/methodo
 **A field holding records.** A field holding records ([`§ Constructs § Record Form`](#record-form)) holds each record as an item of its list. One record is one item. A nested record may hold fields of records in turn. So nesting reaches any depth. Each level's items stand two spaces beyond the key holding them. Each nested record is written inside the record holding it, as [`§ Constructs § Record Form § Held by Value`](#held-by-value) has a record held by value.
 
 **Checks.** A fenced `markdown` block is read as [`specs/methodology/spec-style/markdown.md § Markdown`](/specs/methodology/spec-style/markdown.md#markdown) has it. So the blocks of fields it holds are checked too. A block of fields is reported for:
-- a line of a block of fields that a line opening a field's key directly follows, ending with no backslash or with other than one space before it;
+- a missing backslash at the end of a line immediately before the next field key;
+- other than one space before the final backslash on a line immediately before the next field key;
 - a backslash ending any other line of a block of fields;
 - a field's list whose items stand other than two spaces beyond its key, a list standing at its key's indentation among them.
 
@@ -653,7 +654,9 @@ Facts pass between tasks by name. A task's work, and its guard, read what the fi
 An instance is reported for:
 - no Runs When field;
 - two tasks sharing a name;
-- a task's name holding a comma or the word `and`, or ending in the word `ended`;
+- a task's name holding a comma;
+- a task's name holding the word `and`;
+- a task's name ending in the word `ended`;
 - a work that is neither `none`, alone or leaving facts, nor a citation resolving to an Algorithm, a Decision Table or a DAG;
 - a work citing a part of a construct;
 - a DAG holding itself through the tasks it cites;
@@ -1365,7 +1368,8 @@ The section's fields are one block of fields ([`§ Fields`](#fields)), Records h
 - a record type declared with no Reference Key, its own or its base's;
 - a record type declared with a Reference Key naming a field the type does not give;
 - a record type declared with a Reference Key naming a field the type does not require;
-- a record type declared with a Default Value given where its field is required or left empty where it is not;
+- a Default Value given for a required field, including a conditionally required field;
+- an empty Default Value for an optional field;
 - a type holding itself through fields whose Required is `true`, each citing a record type's definition, its own or through other types' fields in turn, a field citing a record section being none of them;
 - a field whose Values cite the definition of a type whose record section a Values cites;
 - its section titled with an article;
