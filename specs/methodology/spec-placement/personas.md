@@ -1,6 +1,6 @@
 ## Personas
 
-The methodology, the main file of [`specs/`](/specs) and [`specs/architecture.md`](/specs/architecture.md), the documentation, the product specs, the technical specs and the code the application specs govern are each written as their persona would write them. What an agent writes as a persona reads as that person's. A joke told by a rodeo clown reads differently from one told by a fifth grader. The adversarial review and the post-apply review of a design changing any of them are each framed as the same persona. The persona then stands on both sides of the authoring. Where a design changes both product and technical specs, each review's one reviewer reads each side's changes as that side's persona. The reviewer reports each persona's findings apart. Two lenses chosen for pulling against each other are then not blended into one.
+The methodology, [`specs/architecture.md`](/specs/architecture.md), the documentation, the product specs, the technical specs and the code the application specs govern are each written as their persona would write them. What an agent writes as a persona reads as that person's. A joke told by a rodeo clown reads differently from one told by a fifth grader. The adversarial review and the post-apply review of a design changing any of them are each framed as the same persona. The persona then stands on both sides of the authoring. Where a design changes both product and technical specs, each review's one reviewer reads each side's changes as that side's persona. The reviewer reports each persona's findings apart. Two lenses chosen for pulling against each other are then not blended into one.
 
 The persona each kind of writing is written as:
 
@@ -12,7 +12,6 @@ The persona each kind of writing is written as:
 | Writing | Persona | Why |
 |---|---|---|
 | the methodology | the methodology owner | |
-| the main file of [`specs/`](/specs) | the methodology owner | |
 | [`specs/architecture.md`](/specs/architecture.md) | the methodology owner | |
 | the documentation | the methodology owner | |
 | the product specs | the product owner | |

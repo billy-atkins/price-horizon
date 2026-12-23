@@ -58,98 +58,98 @@ from spec_text import APPLICATION_SPECS, CANON_SPECS, CODE, DOCUMENTATION, FIXTU
 from spec_text import resolve as resolve_citation
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Scope a Design Declares
+# @canon-spec specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares
 # the table of the scopes a design may declare, read from the canon beside the script, and the scopes any design's
 # steps may name beside its own Scope's bound
-DECLARED_HOME = ("specs/methodology/working-files/main.md", "A Design Document § The Scope a Design Declares")
+DECLARED_HOME = ("specs/methodology/working-files/design-document/scope-a-design-declares.md", "The Scope a Design Declares")
 ANY_DESIGN_NAMES = (DOCUMENTATION, OTHER)
-# @canon-spec specs/methodology/working-files/main.md § A Design Document
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 PLANS =".ai/plans/design-specs"  # set by the entry script calling main
-# @canon-spec specs/methodology/working-files/main.md § A Design Document
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 CODE_PLANS = "implement-specs"  # the plans folder of the designs changing code, whose Scope is code
-# @canon-spec specs/methodology/working-files/main.md § A Design Document
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 FIELDS = ("Name", "Version", "Status", "Source", "Scope", "Spawned By", "Depends On Designs", "Validated")
 DESIGN_SCOPE = "Scope"  # the header's field declaring the design's Scope
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Design's Version
+# @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
 # a design holding no version is read as 0.1.0, the version's default, left out
 UNVERSIONED = tuple(f for f in FIELDS if f != "Version")
-# @canon-spec specs/methodology/working-files/main.md § A Design Document
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 # the one field naming the designs a design depends on
 DEPENDS_ON = "Depends On Designs"
-# @canon-spec specs/methodology/working-files/main.md § A Stamp
+# @canon-spec specs/methodology/working-files/stamp.md § A Stamp
 # a UTC timestamp and a content hash; a design document's Validated stamp leaves out the Validated and Status fields.
 STAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z sha256:[0-9a-f]{16}$")
-# @canon-spec specs/methodology/working-files/main.md § A Stamp
+# @canon-spec specs/methodology/working-files/stamp.md § A Stamp
 TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
-# @canon-spec specs/methodology/working-files/main.md § A Design Document
-# @canon-spec specs/methodology/working-files/main.md § A Stamp
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
+# @canon-spec specs/methodology/working-files/stamp.md § A Stamp
 UNSTAMPED = ("Validated", "Status")
-# @canon-spec specs/methodology/working-files/main.md § A Design Document
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 LOG = "Design Log Entries"
-# @canon-spec specs/methodology/working-files/main.md § A Design Document
-# @canon-spec specs/methodology/working-files/main.md § Kept Observation
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
+# @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation
 OBSERVATIONS = "Observations"
-# @canon-spec specs/methodology/working-files/main.md § A Stamp
+# @canon-spec specs/methodology/working-files/stamp.md § A Stamp
 # an entry appended, an observation kept or a triage recorded after the stamp leaves it current
 UNSTAMPED_SECTIONS = (LOG, OBSERVATIONS)
-# @canon-spec specs/methodology/working-files/main.md § A Design Document
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 IMPACT = "Impact on the Application Specs"  # a canon design's, and no other design's
-# @canon-spec specs/methodology/working-files/main.md § A Design Document
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 RETIRED = "Retired Phrases"
-# @canon-spec specs/methodology/working-files/main.md § A Design Document
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 SECTIONS = ("The Problem", "Design Goals", "Name Bindings", "The Design Frame", "Steering Decisions", "Design Plan Steps", RETIRED, IMPACT, LOG, "Out of Scope", OBSERVATIONS)
-# @canon-spec specs/methodology/working-files/main.md § A Design Document
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 # the log is required once its first entry is appended, so a design with none holds no section; the Observations once
 # the builder keeps its first observation
 OPTIONAL = ("Name Bindings", "Steering Decisions", RETIRED, LOG, OBSERVATIONS)
-# @canon-spec specs/methodology/working-files/main.md § A Design Document
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 # the goals, required as the frame is, but in a design complete or abandoned
 UNTIL_FINISHED = ("Design Goals",)
-# @canon-spec specs/methodology/working-files/main.md § A Design Document
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 # the design frame's level-three headings, in order, and the text a part not yet stated holds, which no design
 # approved or further holds; two of them record sections
 FRAME = ("Scope", "Assessed Areas", "Approach", "Frame Outcomes")
 AREAS, OUTCOMES = "Assessed Areas", "Frame Outcomes"
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Approach Principle
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Scope Case
+# @canon-spec specs/methodology/working-files/design-document/frame-part.md § Approach Principle
+# @canon-spec specs/methodology/working-files/design-document/frame-part.md § Scope Case
 # the frame's Scope's cases and the Approach's principles, each by its frame part, its field, its label and its own type's
 # Plural Name
 FRAME_RECORDS = (("Scope", "Cases", "a case", "Scope Cases"), ("Approach", "Principles", "a principle", "Approach Principles"))
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Frame Part
+# @canon-spec specs/methodology/working-files/design-document/frame-part.md § Frame Part
 # the types extending the Frame Part, each part named and resting on goals
 FRAME_PART_TYPES = ("Frame Outcomes", "Scope Cases", "Approach Principles")
 NOT_YET_STATED = "Not yet stated."
-# @canon-spec specs/methodology/working-files/main.md § A Design Document
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 # the text a step section holds until drafting states the steps, which no design approved or further holds
 NOT_YET_DRAFTED = "Not yet drafted."
-# @canon-spec specs/methodology/working-files/main.md § Steering Decision
+# @canon-spec specs/methodology/working-files/steering-decision.md § Steering Decision
 # where the Steering Decision type is declared: its fields and its Type's values are read from that declaration,
 # this tooling holding no copy of them
-STEER_HOME = ("specs/methodology/working-files/main.md", "Steering Decision")
-# @canon-spec specs/methodology/working-files/main.md § Design Goal
-GOAL_HOME = ("specs/methodology/working-files/main.md", "Design Goal")
-# @canon-spec specs/methodology/working-files/main.md § Design Plan Step
-STEP_HOME = ("specs/methodology/working-files/main.md", "Design Plan Step")
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
-LOG_HOME = ("specs/methodology/working-files/main.md", "Design Log Entry")
-# @canon-spec specs/methodology/working-files/main.md § Retired Phrase
-RETIRED_HOME = ("specs/methodology/working-files/main.md", "Retired Phrase")
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area
-AREA_HOME = ("specs/methodology/working-files/main.md", "A Design Document § Assessed Area")
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Frame Outcome
-OUTCOME_HOME = ("specs/methodology/working-files/main.md", "A Design Document § Frame Outcome")
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Scope Case
-CASE_HOME = ("specs/methodology/working-files/main.md", "A Design Document § Scope Case")
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Approach Principle
-PRINCIPLE_HOME = ("specs/methodology/working-files/main.md", "A Design Document § Approach Principle")
-# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Step Objective
-OBJECTIVE_HOME = ("specs/methodology/working-files/main.md", "Design Plan Step § Step Objective")
-# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft
-DRAFT_HOME = ("specs/methodology/working-files/main.md", "Design Plan Step § Design Plan Step Draft")
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Read Assessment
-ASSESSMENT_HOME = ("specs/methodology/working-files/main.md", "A Check's Report § Read Assessment")
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Read Assessment § Read Assessment Impacts
-IMPACTS_HOME = ("specs/methodology/working-files/main.md", "A Check's Report § Read Assessment § Read Assessment Impacts")
+STEER_HOME = ("specs/methodology/working-files/steering-decision.md", "Steering Decision")
+# @canon-spec specs/methodology/working-files/design-goal.md § Design Goal
+GOAL_HOME = ("specs/methodology/working-files/design-goal.md", "Design Goal")
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step
+STEP_HOME = ("specs/methodology/working-files/design-plan-step.md", "Design Plan Step")
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+LOG_HOME = ("specs/methodology/working-files/design-log-entry.md", "Design Log Entry")
+# @canon-spec specs/methodology/working-files/retired-phrase.md § Retired Phrase
+RETIRED_HOME = ("specs/methodology/working-files/retired-phrase.md", "Retired Phrase")
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
+AREA_HOME = ("specs/methodology/working-files/design-document/assessed-area.md", "Assessed Area")
+# @canon-spec specs/methodology/working-files/design-document/frame-part.md § Frame Outcome
+OUTCOME_HOME = ("specs/methodology/working-files/design-document/frame-part.md", "Frame Outcome")
+# @canon-spec specs/methodology/working-files/design-document/frame-part.md § Scope Case
+CASE_HOME = ("specs/methodology/working-files/design-document/frame-part.md", "Scope Case")
+# @canon-spec specs/methodology/working-files/design-document/frame-part.md § Approach Principle
+PRINCIPLE_HOME = ("specs/methodology/working-files/design-document/frame-part.md", "Approach Principle")
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective
+OBJECTIVE_HOME = ("specs/methodology/working-files/design-plan-step.md", "Design Plan Step § Step Objective")
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft
+DRAFT_HOME = ("specs/methodology/working-files/design-plan-step.md", "Design Plan Step § Design Plan Step Draft")
+# @canon-spec specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment
+ASSESSMENT_HOME = ("specs/methodology/working-files/checks-report/read-assessment.md", "Read Assessment")
+# @canon-spec specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Read Assessment Impacts
+IMPACTS_HOME = ("specs/methodology/working-files/checks-report/read-assessment.md", "Read Assessment § Read Assessment Impacts")
 
 
 def declaration(home):
@@ -209,24 +209,24 @@ def steer_type():
 
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts
-# @canon-spec specs/methodology/working-files/main.md § Steering Decision
+# @canon-spec specs/methodology/working-files/steering-decision.md § Steering Decision
 # the field a Steering Decision holds where a `steer` entry names it, and its values naming the goals or a part of the
 # frame, a steer changing one of them material
 CHANGES = "Changes"
-# @canon-spec specs/methodology/working-files/main.md § Steering Decision § A Steer's Type
+# @canon-spec specs/methodology/working-files/steering-decision.md § Steering Decision § A Steer's Type
 # the old names of a steer's types, each read as the type it was renamed
 OLD_STEER_TYPES = {"selection": "agreement", "perspective": "directive"}
-# @canon-spec specs/methodology/working-files/main.md § Steering Decision
+# @canon-spec specs/methodology/working-files/steering-decision.md § Steering Decision
 # the values of Changes naming the goals or a part of the frame, a steer changing one of them material
 MATERIAL = ("the goals", "the Scope", "the Assessed Areas", "the Approach", "the Frame Outcomes")
-# @canon-spec specs/methodology/working-files/main.md § Steering Decision
+# @canon-spec specs/methodology/working-files/steering-decision.md § Steering Decision
 # the value of Changes for a steer approving an item of the design's Out of Scope as it is written
 OUT_OF_SCOPE_ITEM = "Out of Scope item"
-# @canon-spec specs/methodology/working-files/main.md § Steering Decision
+# @canon-spec specs/methodology/working-files/steering-decision.md § Steering Decision
 # the value of Changes for a steer recording the user's choice to research the application in a canon design, held
 # beside the Assessed Areas and ranked with that part, so material() reads its set as changing the frame
 APPLICATION_RESEARCH = "application research"
-# @canon-spec specs/methodology/working-files/main.md § Steering Decision
+# @canon-spec specs/methodology/working-files/steering-decision.md § Steering Decision
 # the part of the frame beside which that value is held
 ASSESSED_AREAS = "the Assessed Areas"
 
@@ -254,7 +254,7 @@ def material(entry, changes):
     return entry[0] == "steer" and any(p in MATERIAL for n in set_names(entry) for p in changes_parts(changes.get(n)))
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Design's Version
+# @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
 VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 # a design starts in initial development, at 0.1.0, the version's default, left out in the header and on an entry; the
 # user's agreement to its goals raises it to 1.0.0
@@ -274,10 +274,10 @@ def version_text(version):
     return "%d.%d.%d" % version
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 # the entry recording a design reassessment, and the old entry an earlier log holds in its place
 DESIGN_REASSESSMENT, OLD_REASSESSMENT = "design-reassessment", "reassessment"
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 # the Cause a `design-reassessment` entry holds: the word opening each of its two forms, what a changed foundation says
 # of each design the design was freed from, what brings a design to the step back, and the fields the entry holds
 # only where its Cause is a step back
@@ -288,7 +288,7 @@ STEP_BACK_CAUSES = ("a run of flaws", "a run of send-backs", "passes that did no
 STEP_BACK_FIELDS = ("Decision", "Diagnosis")
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def read_cause(value):
     """-> a `design-reassessment` entry's Cause as (the word opening its form, what it holds): for a changed
     foundation, [(design, `finished` or `gone`)], each design the design was freed from; for a step back, what brought
@@ -303,7 +303,7 @@ def read_cause(value):
     return None
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def cause_fields(fields, given):
     """-> the fields a `design-reassessment` entry holding fields, {field: value}, takes of those its kind gives, by
     its Cause: its Cause alone for a changed foundation; every field for a step back; and, for an entry holding no
@@ -323,14 +323,14 @@ SENT_BACK = ("sent back", "sent back for a dependency", "sent back to the step b
 FREED = "freed"
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Design's Version
+# @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
 def starts_major(entry):
     """Whether a log entry, (kind, count, {field: value}), starts a major version: a `design-reassessment` entry, or an
     old log's `reassessment` entry, read as one, deciding other than `go on`."""
     return entry[0] == DESIGN_REASSESSMENT or (entry[0] == OLD_REASSESSMENT and entry[2].get("Decision", "").strip() != "go on")
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Design's Version
+# @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
 def raised(version, entry, changes):
     """-> the version after a log entry raises it, the counter its part of the design gives raised and each counter
     after it cleared: in initial development, the major 0, a goals-agreed entry raises the version to 1.0.0 and a
@@ -364,7 +364,7 @@ def design_version(entries, changes):
     return (versions(entries, changes) or [FIRST_VERSION])[-1]
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def entry_version(entry):
     """-> the version an entry is stamped at, its Design Version, or 0.1.0, the default, where it holds none: the
     version of the design its work read, a check's taken from its report, and any other's the version as it was
@@ -372,7 +372,7 @@ def entry_version(entry):
     return parse_version(entry[2].get(VERSIONED, "")) or FIRST_VERSION
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Over Applied Work, and a Phase's Record
+# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
 def major_starts(entries):
     """-> the indexes of the entries raising the major as a design reassessment: each entry starts_major gives with a
     `goals-agreed` entry before it, a design reassessment in initial development raising nothing."""
@@ -384,7 +384,7 @@ def major_starts(entries):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Over Applied Work, and a Phase's Record
+# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
 def major_start(entries):
     """-> where the design's current major version starts among its log entries: after its last design reassessment
     raising the major, or at the log's start."""
@@ -397,7 +397,7 @@ def current_major(entries):
     return (1 if any(e[0] == GOALS_AGREED for e in entries) else 0) + len(major_starts(entries))
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Over Applied Work, and a Phase's Record
+# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
 def of_current_major(entries):
     """-> the indexes of the log entries of the design's current major version, by the major of the version each is
     stamped at, so research handed off before a design reassessment and handed back after it is of the major version it read."""
@@ -405,7 +405,7 @@ def of_current_major(entries):
     return [i for i, e in enumerate(entries) if entry_version(e)[0] == major]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Over Applied Work, and a Phase's Record
+# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
 def cut_short(entries):
     """-> the (kind, count) of each check a `reassessment` entry's or a `steer` entry's Cuts Short names, separated by
     semicolons: a check a reassessment on the user's word, or the user's call at a set's close, cut short, whose report
@@ -441,11 +441,11 @@ def binding(entries, design=None):
 
 
 # the script checks of the log the design script carries out, by the rules naming them
-GOALS_AGREED_RULE = "specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]"
-ENTRY_AT_VERSION_READ = "specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]"
+GOALS_AGREED_RULE = "specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]"
+ENTRY_AT_VERSION_READ = "specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]"
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
 def agreed_before(entries, i, read=None):
     """Whether a `goals-agreed` entry of a major version stands before the entry at index i. Given read, the version a
     check's work read, the major version is that version's, wherever the entry stands in the log: the entries from the
@@ -463,7 +463,7 @@ def agreed_before(entries, i, read=None):
     return any(e[0] == GOALS_AGREED for e in entries[start:starts[major - 1] if major <= len(starts) else i])
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
 def gate_problems(entries, checks):
     """-> problems with the log's order over the whole log: each check's entry, one of the kinds in checks, with no
     `goals-agreed` entry before it in its major version, the one of the Design Version it is stamped at, or, where it
@@ -480,7 +480,7 @@ def goal_type():
     return tuple(row[0] for row in rows), problems
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 REQUEST, TRIAGE, BYPASS = "audit-requested", "audit-triaged", "audit-bypass"
 AUDIT_OUTCOMES = ("audit-completed", "audit-failed", "audit-interrupted")
 UNFINISHED_CALL = "audit-unfinished-call"  # the user's choice on an audit handed back with judgments unanswered
@@ -520,7 +520,7 @@ def log_type():
     return values, counts, kinds, problems
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 # the field an entry holds its design's version in, right after its Timestamp, stamped by --log-entry
 VERSIONED = "Design Version"
 SETTLED_JUDGMENTS = "Settled Judgments"
@@ -603,16 +603,16 @@ def records(body):
     return [[(f["key"], str(record_types.value_of(f))) for f in it["fields"]] if it["fields"] is not None else [] for it in items]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The States It Moves Through
+# @canon-spec specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through
 STATES = ("not-started", "in-progress", "approved", "applying", "complete", "abandoned")
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What
+# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 # the states a design finishes in
 FINISHED = ("complete", "abandoned")
-STATUS_RULE = ("specs/methodology/working-files/main.md § Design Log Entry § Script Checks "
+STATUS_RULE = ("specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks "
                "[Name: status-a-state-of-a-design]")
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
 def status_unread(status):
     """-> why a design's own Status is taken for no state, or None where it is one of STATES: a Status missing, or
     written as none of the states a design moves through, is read as no state, never as an unfinished design, so no
@@ -643,14 +643,14 @@ def is_design(f):
     return read(f).lstrip("\ufeff").startswith("# Design Document")
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What
+# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 def is_plans_folder(folder):
     """Whether a directory is a plans folder, a skill's plans directory, `.ai/plans/<skill-name>/`, there yet or not."""
     folder = Path(folder).resolve()
     return folder.name.casefold() != "briefs" and folder.parent.name == "plans" and folder.parent.parent.name == ".ai"
 
 
-# @canon-spec specs/methodology/working-files/main.md § The Working Files
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 def locate_brief(name):
     """Return the sole matching regular file and its identity at lookup, without reading a brief."""
     name = name.removeprefix("./")
@@ -676,7 +676,7 @@ def locate_brief(name):
     return path, hashlib.sha256(repr(identity).encode()).hexdigest()
 
 
-# @canon-spec specs/methodology/working-files/main.md § The Working Files
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 def find_brief(name):
     try:
         path, identity = locate_brief(name)
@@ -689,7 +689,7 @@ def find_brief(name):
     return 0
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What
+# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 def archive_brief(value):
     """Move only the active file selected at lookup, without replacing an existing destination."""
     name, selection = value
@@ -711,7 +711,7 @@ def archive_brief(value):
     return 0
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What
+# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 def read_designs(folder):
     """-> every design of the workstack, each standing in a plans folder, its file directly in it: those in folder,
     named by file name, and those in each other skill's plans folder beside it, named by that folder's name, a slash
@@ -750,8 +750,8 @@ def named(value):
     return [n.strip().strip("`") for n in value.split(";") if n.strip()]
 
 
-BLOCKS_RULE = "specs/methodology/working-files/main.md § A Design Document § What Blocks What"
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What
+BLOCKS_RULE = "specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What"
+# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 # what a name of a design standing unfinished in a plans folder is read as, beside FINISHED_NAME and GONE_NAME; the
 # kinds of entry that begin or continue work past a design's frame; and what is said of a design standing in no plans
 # folder
@@ -760,7 +760,7 @@ PAST_THE_FRAME = ("drafting-finished", "review-started", "validation", "apply-au
 NO_PLANS_FOLDER = "it stands in no plans folder, so it is read as no design of the workstack and written by no action (%s)" % BLOCKS_RULE
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What
+# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 def read_name(designs, name):
     """-> what a name in a Depends On Designs means, read from the designs of the plans folders as they stand,
     {name: {field: value}} as read_designs names them: GONE_NAME where no design of that name stands in a plans
@@ -771,7 +771,7 @@ def read_name(designs, name):
     return FINISHED_NAME if designs[name].get("Status", "") in FINISHED else UNFINISHED_NAME
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What
+# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 def own_names(design):
     """-> [(name, what it means)] for each design the Depends On Designs of the design at this path names, each read
     by read_name from the plans folders as they stand, in the order the field holds them; or None where the design
@@ -784,7 +784,7 @@ def own_names(design):
     return [(d, read_name(designs, d)) for d in named(held)]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What
+# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 def held_back(design, kind):
     """-> why --log-entry appends no entry of kind to the design at this path, by where it stands and what its Depends
     On Designs names, or [] where the entry may be appended: a design in no plans folder, or whose Status is no state,
@@ -796,7 +796,7 @@ def held_back(design, kind):
     if names is None:
         return [NO_PLANS_FOLDER]
     status = dict(read_design(Path(design))[1]).get("Status", "")
-    # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+    # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
     # a design whose own Status is no state takes no entry until the state the user names is written
     if status_unread(status):
         return [status_unread(status)]
@@ -816,7 +816,7 @@ def held_back(design, kind):
     return []
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def read_entries(entries, changes, design=None):
     """-> the indexes, among a design's log entries as log_entries gives them, of each `handed-off-judgment` entry whose
     report the validation review reads: each binding it, of the design's current major version and not cut short, but one standing after the log's last `plan-approval` entry, where neither an `entered` entry nor
@@ -831,7 +831,7 @@ def read_entries(entries, changes, design=None):
     return [i for i in binding(entries, design) if (last is None or i < last) and entries[i][0] == JUDGMENT]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Stamp
+# @canon-spec specs/methodology/working-files/stamp.md § A Stamp
 def stamped_entry_lines(lines):
     """-> the 0-based lines of each log entry naming a report the validation review reads, which a design's stamp takes
     in, though it leaves out the rest of its Design Log Entries."""
@@ -851,7 +851,7 @@ def stamped_entry_lines(lines):
     return {head + 1 + n for i in read_entries(entries, steer_changes("\n".join(lines))) for n in spans[i]}
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Stamp
+# @canon-spec specs/methodology/working-files/stamp.md § A Stamp
 def content_hash(text, leave_out=UNSTAMPED, leave_out_sections=UNSTAMPED_SECTIONS, others=()):
     """SHA-256 of the text as UTF-8, line endings a line feed, the lines holding the left-out fields dropped, and each
     left-out section, its heading through the next heading of its level, but for each log entry naming a report the
@@ -975,7 +975,7 @@ def section(text, title):
     return text[span[1]:]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 def not_stated(body):
     """-> whether a frame part reads `Not yet stated.`."""
     if body is None:
@@ -984,7 +984,7 @@ def not_stated(body):
     return b == NOT_YET_STATED or scope_holding_sub_scopes_alone(b)
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § What the Design Script Checks
+# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks
 def scope_holding_sub_scopes_alone(b):
     """-> whether a frame's Scope written before research searched every operative file reads `Not yet stated.` with its
     Search Sub-scopes field alone after it, which is read as not yet stated."""
@@ -998,8 +998,8 @@ def frame_parts(text):
     return {title: body.strip() for title, body in level_three(section(text, "The Design Frame") or "")}
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
-# @canon-spec specs/methodology/working-files/main.md § Steering Decision
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec specs/methodology/working-files/steering-decision.md § Steering Decision
 def check_steers(body, logged=()):
     """-> problems with a Steering Decisions section: a Records field, and each record its type's fields in order,
     those it requires always present, Changes present where a `steer` entry names the record, by logged, and absent
@@ -1040,12 +1040,12 @@ def check_steers(body, logged=()):
     return problems
 
 
-# @canon-spec specs/methodology/working-files/main.md § Kept Observation
+# @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation
 # where the Kept Observation type is declared, its fields read from that declaration and its Triages from the table
 # beneath it
-OBSERVATION_HOME = ("specs/methodology/working-files/main.md", "Kept Observation")
-TRIAGES_HOME = ("specs/methodology/working-files/main.md", "Kept Observation § Triages")
-OBSERVATION_RULE = "specs/methodology/working-files/main.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]"
+OBSERVATION_HOME = ("specs/methodology/working-files/kept-observation.md", "Kept Observation")
+TRIAGES_HOME = ("specs/methodology/working-files/kept-observation.md", "Kept Observation § Triages")
+OBSERVATION_RULE = "specs/methodology/working-files/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]"
 # a triage taking a route, and the triage the user has given none
 ROUTED, OPEN_TRIAGE = ("folded in", "handed on"), "open"
 
@@ -1070,7 +1070,7 @@ def observation_records(text):
                                        for it in items]
 
 
-# @canon-spec specs/methodology/working-files/main.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+# @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
 def observation_problems(design, text):
     """-> problems with a design's Observations, where it holds the section: a Records field, each record its type's
     fields in order, those it requires present, its Name a slug no other record shares, its Triages each one the canon
@@ -1125,7 +1125,7 @@ def observation_problems(design, text):
 
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Goal
+# @canon-spec specs/methodology/working-files/design-goal.md § Design Goal
 def check_goals(body):
     """-> problems with a Design Goals section: `Not yet stated.`, or a Records field and each record its type's
     fields in order, its Name a slug, no two sharing a Name."""
@@ -1212,7 +1212,7 @@ def read_steps(text):
     return steps
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft
 def step_drafts(values, at):
     """-> each record a step's Drafts field holds, read through the one reader, {"place", "path", "lineage", "selector", "operation", "info",
     "text", "line", "lines", "place_line"}: its Place's one citation, the file it names and the section's lineage, or
@@ -1235,7 +1235,7 @@ def step_drafts(values, at):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Step Objective
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective
 def objective_constructs(objective, text):
     """-> the 1-based lines of the design opening each construct or table a step Objective holds, which it holds none
     of: a **Construct:** field, or a table's first line."""
@@ -1246,8 +1246,8 @@ def objective_constructs(objective, text):
             if lines[n].lstrip().startswith("**Construct:**") or (table(n) and (k == 0 or not table(own[k - 1])))]
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Plan Step
-# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft
 def check_steps(body, text=None):
     """-> problems with a Design Plan Steps section: `Not yet drafted.`, or a Records field and each record its type's
     fields in order, each it requires among them, Objectives a list of Step Objective records and the last field, its
@@ -1321,7 +1321,7 @@ def check_steps(body, text=None):
     return problems
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft
 def draft_record_problems(name, field):
     """-> problems with a step's Drafts field: a list of Design Plan Step Draft records, each its type's fields in
     order, each it requires among them, its Place one citation used once among its step's Drafts, and its Snippet one
@@ -1364,11 +1364,11 @@ def draft_record_problems(name, field):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Approach Principle
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Frame Outcome
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Frame Part
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Scope Case
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
+# @canon-spec specs/methodology/working-files/design-document/frame-part.md § Approach Principle
+# @canon-spec specs/methodology/working-files/design-document/frame-part.md § Frame Outcome
+# @canon-spec specs/methodology/working-files/design-document/frame-part.md § Frame Part
+# @canon-spec specs/methodology/working-files/design-document/frame-part.md § Scope Case
 def check_frame_records(plural, body, field="Records", label=None):
     """-> problems with the frame's Assessed Areas or Frame Outcomes, or with the Cases of the frame's Scope or the Approach's
     Principles, each read by field against its own kind's type, its base's fields first, under its label: `Not yet
@@ -1533,7 +1533,7 @@ def read_plan(text):
     return plan
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def reference_problems(text, plan):
     """-> problems with the references within a design, the References check a design's record is held to: each Name a Frame Outcome's Goals, a step's Depends On Steps, and a step Objective's Goals and Upholds Frame
     Outcomes hold, and a case's and a principle's Goals, naming a part the design holds; no Name two kinds of part take; each goal served by a step Objective
@@ -1589,15 +1589,15 @@ def reference_problems(text, plan):
 
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
 # the fields holding sub-scopes, each a list of Sub-scopes
 SUB_SCOPE_FIELDS = ("Settled Sub-scopes",)
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 # the field naming the kind of the audit an audit's entry settles, targeted or full
 AUDIT_KIND = "Audit Kind"
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
 def sub_scope_problems(an, kind, field, value):
     """-> problems with a field holding sub-scopes: each of its semicolon-separated items a sub-scope a full audit run of
     the specs is given, taken one at a time."""
@@ -1606,7 +1606,7 @@ def sub_scope_problems(an, kind, field, value):
             for item in (s.strip() for s in value.split(";")) if item not in given]
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @dataclass
 class Attempt:
     entry: str
@@ -1627,7 +1627,7 @@ class Attempt:
     def kind(self):
         return TRIAGE if self.path else self.entry.rsplit("-", 1)[0]
 
-    # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+    # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
     def answer(self, kind, number, audit, path, choice=None, unanswered=0):
         entry = f"{kind}-{number}"
         if (audit, path) != (self.audit, self.path):
@@ -1635,7 +1635,7 @@ class Attempt:
         if kind == TRIAGE:
             if self.outcome != "audit-completed" or self.triage is not None:
                 raise ValueError(f"{entry} requires a completed request awaiting triage: {self.entry}")
-            # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
+            # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
             if self.unanswered and self.choice != "accept":
                 raise ValueError(f"{entry} triages {self.entry}, handed back with {self.unanswered} judgments unanswered, "
                                  f"with no {UNFINISHED_CALL} entry holding the Audit Choice accept")
@@ -1650,14 +1650,14 @@ class Attempt:
             self.outcome, self.unanswered = kind, unanswered
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @dataclass(frozen=True)
 class Bypass:
     entry: str
     audit: str
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 def report_destinations(skill, path):
     """The report and its companion, checked without consulting the filesystem during replay."""
     folder = ".ai/tmp/%s/" % skill
@@ -1672,7 +1672,7 @@ def report_destinations(skill, path):
     return report_path, report_path.with_suffix(".assignment.json")
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 def audit_destination(root, skill, path, fresh=False):
     """Verify the live destination at dispatch, hand-back or use. An alias cannot redirect either file."""
     root = Path(root).resolve()
@@ -1690,8 +1690,8 @@ def audit_destination(root, skill, path, fresh=False):
     return root / report_path
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def audit_history(entries, *, finished=False):
     """Replay the log alone. Keep every decision by entry and the current apply's latest one per type."""
     attempts, latest, occupied = {}, {}, set()
@@ -1762,7 +1762,7 @@ def audit_history(entries, *, finished=False):
     return attempts, latest
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def entry_fields(kind, fields, kinds, logged):
     """-> the fields one log entry owes, in its kind's order: those the table gives its kind, less each its own
     values leave out. A `design-reassessment` entry owes those its Cause gives it. Every other entry leaves out the
@@ -1824,7 +1824,7 @@ def entry_problems(kind, fields, values, counts, kinds, logged=False):
     return problems
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 def check_log(body, finished=False):
     """-> problems with a Design Log Entries section: a Records field, and each entry its kind's fields, its Entry
     its kind and its count among its kind from 1 in the order the entries stand, and its Timestamp a UTC time no
@@ -1901,7 +1901,7 @@ def steer_table_problems():
         + [p for plural in PLAN_TYPES for p in plan_type(plural)[2]] + impact_members()[1]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 def reliance_problems(scope, depends_on, own):
     """-> the problem of a design whose Scope holds a Reliances field, which its form does not take, a design naming
     the designs it depends on in its Depends On Designs alone: it names each design a Reliance names that depends_on,
@@ -1918,8 +1918,8 @@ def reliance_problems(scope, depends_on, own):
                                               % "; ".join(missing) if missing else "")]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Design's Version
+# @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 def header_problems(design, fields, text):
     """-> problems with the header of the design at this path, its fields [(key, value)] as read_design gives them and
     text its text, each naming the field it is a problem of: a field its form does not take, one it requires left
@@ -1952,11 +1952,11 @@ def header_problems(design, fields, text):
     declared = declared_scopes()
     if values.get(DESIGN_SCOPE, "") not in declared:
         problems.append("Scope is not %s: %s" % (scope_list(declared), values.get(DESIGN_SCOPE, "")))
-    # @canon-spec specs/methodology/working-files/main.md § A Design Document § A Design Changing Code
+    # @canon-spec specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code
     # the folder sets whether the Scope is code
     if values.get(DESIGN_SCOPE) and (values[DESIGN_SCOPE] == CODE) != (design.resolve().parent.name == CODE_PLANS):
         problems.append("Scope is code for a design under .ai/plans/%s/ and for no other: %s" % (CODE_PLANS, values[DESIGN_SCOPE]))
-    # @canon-spec specs/methodology/working-files/main.md § A Design Document § A Form the Methodology Is Still Adding
+    # @canon-spec specs/methodology/working-files/design-document/form-the-methodology-is-still-adding.md § A Form the Methodology Is Still Adding
     # no design is validated by hand
     validated = values.get("Validated", "")
     if validated.lower() != "none" and not STAMP.match(validated):
@@ -1970,7 +1970,7 @@ def header_problems(design, fields, text):
     return problems
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 def sections_owed(sections, values):
     """-> the sections the form gives a design holding these level-two headings and these header values, in the
     form's order: each it holds, and each it requires that it does not, the goals required but in a design complete or
@@ -1980,8 +1980,8 @@ def sections_owed(sections, values):
             and (s != IMPACT or values.get(DESIGN_SCOPE) == CANON_SPECS)]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document
-# @canon-spec specs/methodology/working-files/main.md § Design Goal
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
+# @canon-spec specs/methodology/working-files/design-goal.md § Design Goal
 def goals_problems(goals, values):
     """-> problems with a design's Design Goals section, goals its body, or None where the design holds none, and
     values its header's: the problems check_goals gives of its records, and goals not yet stated in a design approved
@@ -2003,8 +2003,8 @@ def check_form(design):
     problems += header_problems(design, fields, text)
     # each entry's Design Version the version of the design its work read: a check's a version the log held before it,
     # any other's the version as it was appended; none written at 0.1.0, its default
-    # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Design's Version
-    # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
+    # @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
+    # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
     entries = log_entries(text)
     given = versions(entries, steer_changes(text))
     checks = {k for k, fs in log_type()[2].items() if report_fields(fs)}
@@ -2021,7 +2021,7 @@ def check_form(design):
         elif kind not in checks and stamped != version:
             problems.append("log entry %s-%d's Design Version is %s, where its log gives %s"
                             % (kind, n, version_text(stamped), version_text(version)))
-    # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
+    # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
     # read over the whole log
     problems += gate_problems(entries, checks)
     log = section(text, LOG)
@@ -2046,21 +2046,21 @@ def check_form(design):
     for part, field, label, plural in FRAME_RECORDS:
         problems += check_frame_records(plural, frame.get(part), field, label)
     problems += reliance_problems(frame.get("Scope"), values.get(DEPENDS_ON, ""), design.resolve().parent.name)
-    # @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+    # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
     # a steer entry names a Steering Decision the design holds
     body = section(text, "Steering Decisions")
     logged = [n for e in entries if e[0] == "steer" for n in set_names(e)]
     problems += check_steers(body, logged) if body is not None else []
-    # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+    # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
     # a canon design's choice to research the application cited by its Impact, and no other steer cited there
     problems += application_research_chosen(text)[1]
     problems += ["a steer entry names a Steering Decision the design does not hold: " + s
                  for s in sorted(set(logged) - set(steer_changes(text)))]
-    # @canon-spec specs/methodology/working-files/main.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+    # @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
     problems += observation_problems(design, text)
     goals = section(text, "Design Goals")
     problems += goals_problems(goals, values)
-    # @canon-spec specs/methodology/working-files/main.md § Design Goal
+    # @canon-spec specs/methodology/working-files/design-goal.md § Design Goal
     # a goal cited in the frame's or the steps' prose is one the design holds
     held = {dict(rec).get("Name", "").strip() for rec in records(goals) or []}
     text = review_text(text)
@@ -2078,7 +2078,7 @@ def check_form(design):
     table, table_problems = layout.rules()
     problems += [msg for _, _, _, msg in table_problems]
     problems += ["line %d: %s" % (line, msg) for _, line, msg in layout.findings(text, table) + record_types.block_findings(text)]
-    # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+    # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
     # each step's Drafts: each Place against its step's What, and each Draft read where it stands
     # the project the design stands in, whose specs a Draft is checked among
     base = as_given(design).parents[3]
@@ -2086,7 +2086,7 @@ def check_form(design):
     return 1, [(name, p) for p in problems]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def projected_definitions(home):
     """Read complete tables after standing the step, including individual row changes."""
     from spec_text import sections, strip_fences
@@ -2105,14 +2105,14 @@ def projected_definitions(home):
     return drafted
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft
 def drafts_a_definition(draft):
     """Whether a Draft stands for a construct's definition: its Place cites a section of the constructs' file the
     script holds a table of fields for."""
     return draft["path"] == constructs.HOME and draft["lineage"] in constructs.FIELD_TABLES
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def draft_place_problems(step, what, drafts, root):
     """-> {id(draft): problem} for each Draft of a step whose Place lies within no place its step's What names: within
     one is that place or a section beneath it, or, under a directory the What names, a file not yet standing at that
@@ -2153,7 +2153,7 @@ def own_text_alone(lines):
     return heads == [0]
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Keyed Item Operations
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Keyed Item Operations
 def keyed_edit(files, draft, bounds, tables):
     """Locate one source interval and verify the complete replacement against the declared key."""
     path, section = draft["path"], draft["lineage"]
@@ -2442,9 +2442,9 @@ def held_text(path, files):
     return files[path] if path in files else canon_texts().get(path)
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
 @functools.lru_cache(maxsize=2)
-def draft_decision_table(title, home="specs/methodology/working-files/main.md", level=5):
+def draft_decision_table(title, home="specs/methodology/working-files/design-plan-step.md", level=5):
     body = section_at_level(canon_texts()[home], title, level) or ""
     for _, kind, fields, tables, _ in constructs.declarations(body, {}):
         if kind == "Decision Table" and tables:
@@ -2456,11 +2456,11 @@ def draft_decision_table(title, home="specs/methodology/working-files/main.md", 
     raise ValueError(f"{home} § {title}: missing Decision Table")
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Fixture Citations in a Draft
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands § Fixture Citations in a Draft
 @functools.lru_cache(maxsize=1)
 def fixture_citation_policy():
     """Read the citation classification once from the canon that ships with the checker."""
-    home = "specs/methodology/working-files/main.md"
+    home = "specs/methodology/working-files/design-plan-step.md"
     title = "Fixture Citations in a Draft"
     try:
         values, rows, conditions = draft_decision_table(title)
@@ -2547,7 +2547,7 @@ def fixture_examples(path, text, files, source, selected=None):
             yield n, n + 1, literals
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft
 def specimen_blocks(body):
     """A worked Markdown file owns its own heading tree inside its fence."""
     from spec_text import sections
@@ -2593,10 +2593,10 @@ def heading_findings(files, spans, root):
     return out
 
 
-DRAFT_RULE = "working-files/main.md § Design Plan Step § Design Plan Step Draft"
+DRAFT_RULE = "working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft"
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def annotation_findings(code, files, keyed_sections=(), source_path=""):
     """Report missing files and headings cited in a code Draft, and unresolved canon-spec
     selectors in collections affected by this step or an earlier step."""
@@ -2710,7 +2710,7 @@ def unnecessary_draft(draft, before, after):
     return draft["place"] + ": " + " / ".join(reports) if reports else None
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
 def prior_decisions(source):
     """Use the prior checker's defaults for a role first declared during application."""
     if isinstance(source, CommitTree):
@@ -2901,11 +2901,11 @@ def draft_problems(design, text, root):
     return problems
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Scope a Design Declares
+# @canon-spec specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares
 def declared_scopes():
     """-> the scopes a design may declare, each Scope the table of its home gives, in its order, read from the canon
     beside the script."""
-    body = section_at_level(canon_texts().get(DECLARED_HOME[0], ""), DECLARED_HOME[1].split(" § ")[-1], 3) or ""
+    body = section_at_level(canon_texts().get(DECLARED_HOME[0], ""), DECLARED_HOME[1]) or ""
     table = re.search(r"^\| *Scope *\|[^\n]*\n\|[-| ]+\|\n((?:\|[^\n]*\n?)+)", body, re.M)
     return re.findall(r"^\|\s*`([^`]+)`", table.group(1), re.M) if table else []
 
@@ -2920,7 +2920,7 @@ def design_scope_of(design_text):
     return m.group(1).strip("`") if m else None
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Scope a Design Declares
+# @canon-spec specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares
 def within_bound(tree, path, scope):
     """Whether a path a design's step names lies within the bound of the design's Scope, read from the Scope alone: a
     file of the Scope, or one a scope above it names, an overview of `specs` for a design of either kind of specs;
@@ -2964,7 +2964,7 @@ def check_scope(design, root):
     return len(designs), problems
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What
+# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 def check_stack(folder):
     """-> (report lines, [(file name, problem)]): each Spawned By tree in the plans folders and the standalone
     designs. For Depends On Designs, each name a design not yet finished holds is read by read_name from the plans
@@ -2978,12 +2978,12 @@ def check_stack(folder):
     Designs or in Spawned By. A name a complete or an abandoned design holds is its history, and reads as nothing."""
     read = read_designs(folder)
     designs = {name: dict(fields) for name, fields, _, _ in read}
-    # @canon-spec specs/methodology/working-files/main.md § A Design Document
+    # @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
     # the header's fields are the ones a design document's table of parts gives
     out_of_form = {name: constructs.block_faults([k for k, _ in fields if k not in FIELDS], FIELDS, owner="its form")
                    for name, fields, _, _ in read}
     checked = {name: validation(text, fields)[0] for name, fields, _, text in read}
-    # @canon-spec specs/methodology/working-files/main.md § Kept Observation
+    # @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation
     # the kept observations of each design whose Triage is open, counted beside it
     open_kept = {name: sum(1 for r in observation_records(text) or [] if r.get("Triage", OPEN_TRIAGE) == OPEN_TRIAGE)
                  for name, _, _, text in read}
@@ -3095,7 +3095,7 @@ def check_stack(folder):
     lines.append("Work next:")
     lines += ["  %s: %s, %d waiting on it" % (action(n), label(n), len(behind(n, set()))) for n in ready] or ["  none"]
     held = sorted(n for n in unfinished if blocked_by(n))
-    # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
+    # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: status-a-state-of-a-design]
     # a design whose Status is no state is listed on its own, so no design waits on one nothing shows
     lines.append("Status no state, each one a design whose state the user names before any act on it:")
     lines += ["  %s: %s" % (n, ("`%s`" % status(n)) if status(n) else "no Status")
@@ -3124,12 +3124,9 @@ def cross_file_citations(text):
 
 
 def folder_file(folder, target=""):
-    """-> the file of a document laid out as a folder holding the section `target` names, its main file tried first
-    where it holds one; with no target, its main file where it holds one; else None."""
-    files = sorted((p for p in folder.glob("*.md") if p.name != "index.md"), key=lambda p: (p.name != "main.md", p.name))
-    if not target:
-        return next((p for p in files if p.name == "main.md"), None)
-    return next((p for p in files if target in lineages(read(p))), None)
+    """-> the file of a document laid out as a folder holding the section `target` names, else None."""
+    files = sorted(p for p in folder.glob("*.md") if p.name != "index.md")
+    return next((p for p in files if target and target in lineages(read(p))), None)
 
 
 def resolve(path, root, target=""):
@@ -3153,12 +3150,10 @@ def resolve(path, root, target=""):
     if len(hits) == 1:
         return hits[0], ""
     # a document laid out as a folder, named by its bare file name, is read through its files: the one holding the
-    # section named, its main file first where it holds one; a main file's bare name names no one document, every
-    # folder's main file sharing the name, and a folder's index file is never a document
-    if not hits and path.endswith(".md") and PurePosixPath(path).name not in ("main.md", "index.md"):
+    # section named, and a folder's index file is never a document
+    if not hits and path.endswith(".md") and PurePosixPath(path).name != "index.md":
         index, _ = resolve(path[:-3] + "/index.md", root)
-        # a section none of its files holds is reported at its main file, where it holds one, as no such heading
-        found = index is not None and (folder_file(index.parent, target) or folder_file(index.parent))
+        found = index is not None and folder_file(index.parent, target)
         if found:
             return found, ""
     if not hits:
@@ -3167,7 +3162,7 @@ def resolve(path, root, target=""):
     return None, "ambiguous shorthand, %d files match: %s" % (len(hits), names)
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The States It Moves Through § A Send-back
+# @canon-spec specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back
 def check_citations(proposal, root, kept=(), extra=""):
     """-> [(ok, path, target, note)] for each cross-file citation, in order, of the proposal and of extra, the file it
     names found and read by citation_file, or, for a citation a step's Draft makes, as draft_readings reads it."""
@@ -3213,7 +3208,7 @@ def check_citations(proposal, root, kept=(), extra=""):
     return results
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § Where a Draft Stands
 def draft_readings(text, root, head=None):
     """-> a reading for each place a step's Draft cites from, {"start", "end", "files", "own", "skip"}, its offsets in
     the design's text: its Place, read in the files as the steps before it leave them, "own" the place its Draft
@@ -3325,8 +3320,8 @@ def reaches(a, b):
             or b[0].endswith("/") and a[0].startswith(b[0]))
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def lineage_problems(design, text, plan=None):
     """-> each break of the lineage from research to the steps, the Lineage check a design's record is held to, read against the Read Assessments of the reports of the handed-off judgments the design's log names,
     but those read_entries leaves out: a place a step's What names reaching no Assessed Area whose Impact holds
@@ -3439,7 +3434,7 @@ def search_reaches_area(search, area):
     return any(covers(area, hit) for hit in place_list(search.get("Places", "")))
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 def earlier_research(design, text, plan, entries, root):
     """-> (sources, eligible, judged_names) of the research each major version of a design bound: sources each report's
     path to (its entry's index, its file, the report read); eligible each (major, area, goal record) to the path of the
@@ -3464,8 +3459,8 @@ def earlier_research(design, text, plan, entries, root):
     return sources, eligible, judged_names
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 def report_set(value):
     return {value} if isinstance(value, str) else set(value)
 
@@ -3831,7 +3826,7 @@ def admitted_research(design, text, plan):
     return evidence, searches, problems
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward
 def draft_admissions(value):
     """Draft links for the builder to explain, retaining every earlier question independently."""
     design, pairs = design_file(value[0]), value[1:]
@@ -3912,14 +3907,14 @@ def at_place(evidence, place):
     return {goal: verdict for goal, (_, verdict) in selected.items()}
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
 def own_at(evidence, place):
     """-> {goal: verdict} the place holds of its own, given at that place itself: what its frame entry answers. A
     verdict it only inherits from an area covering it is answered at that area, by its entry and a step naming it."""
     return {goal: verdict for (area, goal), verdict in evidence.items() if area == place}
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def verdict_lineage(design, text, plan, reports):
     evidence, _, problems = admitted_research(design, text, plan)
     fold_verdicts(plan, reports, evidence)
@@ -3980,7 +3975,7 @@ def names_of_text(value):
     return [l.strip(" -`") for l in str(value or "").split("\n") if l.strip(" -`")]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def design_problems(design, approval=None, *, for_review=False):
     """The validation review's checks on one design: its form, its records, the references within it, the lineage from
     research to its steps and each construct a step's Draft holds, drawing only on the document, the reports of the
@@ -3991,8 +3986,8 @@ def design_problems(design, approval=None, *, for_review=False):
     text = review_text(text)
     found = check_form(design)[1] + steer_table_problems()
     found += [(name, p) for p in lineage_problems(design, text)]
-    # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
-    # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: research-covers-its-matches]
+    # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+    # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
     # over the research reports the validation review reads, of a design not yet approved alone: once the plan is
     # approved the frame is frozen and the files come to hold the apply's writing, so research taken in from then on
     # is held as the entry of the round taking it in is appended
@@ -4015,8 +4010,8 @@ def design_problems(design, approval=None, *, for_review=False):
     return found
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The States It Moves Through § A Send-back
-# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § Step Objective
+# @canon-spec specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective
 def check_cited_headings(proposal):
     """--check-cited-headings: each heading a proposal cites resolved against the files as they stood before its
     apply. Those are the files as they stand, but in two cases, each read at the last commit: for a design that is
@@ -4063,7 +4058,7 @@ def check_design_form(value):
     return 2 if design is None else report("check-design-form " + design.stem, check_form(design)[1])
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Scope a Design Declares
+# @canon-spec specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares
 def check_scope_of_steps(value):
     """--check-scope DESIGN: the places the design's steps' What names against the bound of its Scope; -> 1 where one
     lies outside it, 0 where none does, 2 where the design is not found."""
@@ -4071,11 +4066,11 @@ def check_scope_of_steps(value):
     return 2 if design is None else report("check-scope " + design.stem, check_scope(design, Path.cwd())[1])
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 STEER_CITED = re.compile(r"§ Steering Decisions \[Name: ([^\]]+)\]")
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def item_citation_problems(text):
     """The Out of Scope check a design's record is held to: each item of the design's Out of Scope, a list item opening
     at the line's start, cites a steer of its Steering Decisions whose Changes holds `Out of Scope item`, read of this
@@ -4090,7 +4085,7 @@ def item_citation_problems(text):
 
 
 # @canon-spec specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 HISTORY = "history-started"
 ACTIVITY = "Activity"
 VALIDATIONS = ("validation-passed", "validation-failed", "validation-interrupted")
@@ -4147,7 +4142,7 @@ def activity_progress(entries, changes):
     return agreed, drafted
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 BASIS = "Review Basis"
 
 
@@ -4317,7 +4312,7 @@ def history_fields(design, text):
     return activity_fields(previous, [agreed, drafted, proof, "revision:" + baseline, *sorted(linked_activities(design))])
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Readiness for Review
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Readiness for Review
 READINGS = ("design-refactor-refine", "self-review")
 
 
@@ -4443,19 +4438,19 @@ def step_back_due(entries, blocked=False):
     return due or from_send_backs or waiting is not None
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Readiness for Review
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Readiness for Review
 def dependency_named(text):
     field = field_of(text.split("\n## ", 1)[0], DEPENDS_ON)
     return bool(field and named(record_types.value_of(field)))
 
 
 def readiness(entries, launch, proof, blocked=False):
-    table = draft_decision_table("Readiness for Review", level=3)
+    table = draft_decision_table("Readiness for Review", LOG_HOME[0], level=3)
     facts = {"Stop due or unanswered?": step_back_due(entries, blocked), "Launch?": launch, "Current self-review?": bool(proof)}
     return constructs.evaluate(*table, ["Action"], facts)["Action"]
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def activity_problems(design, text, *, external=True, appending=None, for_review=False):
     entries, changes = log_entries(text), steer_changes(text)
     blocked = dependency_named(text)
@@ -4699,7 +4694,7 @@ def activity_problems(design, text, *, external=True, appending=None, for_review
     return problems
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def validation_folder(design):
     return design_folder(design) / "scratch" / "validation"
 
@@ -4939,7 +4934,7 @@ def check_workstack(value):
     return folder if not isinstance(folder, Path) else report("check-workstack", check_stack(folder)[1])
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Kinds of Builder Check
+# @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 def show_design(value):
     """--show-design DESIGN: shows the header and the goals of one design standing in a plans folder, and nothing else
     of it, so a builder learns what a design it links to decides without opening it. DESIGN is the design's file, or
@@ -4985,7 +4980,7 @@ def show_design(value):
     return 1 if problems else 0
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What § Freeing a Design
+# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Freeing a Design
 def check_design_names(value):
     """--check-design-names DESIGN: reports the design's own Status where it is no state of a design, and each design
     its own Depends On Designs names that is finished or gone, and which of the two, read from the plans folders as
@@ -5022,8 +5017,8 @@ def check_design_names(value):
     return 1 if problems else 0
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What § Freeing a Design
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Freeing a Design
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def free_design(value):
     """--free-design DESIGN: frees the design of each finished or gone design its Depends On Designs names, read from
     the plans folders as they stand, writing that design alone, once: it removes each such name; where the user's
@@ -5085,7 +5080,7 @@ def _clear_read_only(remove, path, _):
     remove(path)
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What
+# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 def archive_design(value):
     """--archive-design DESIGN: archives a finished design, deleting its folder of working files,
     `.ai/tmp/<skill-name>/<design>/`, whole, then moving its design document to the `archive/` beneath its plans
@@ -5153,7 +5148,7 @@ def stamp_validation(value):
     design = design_file(value)
     if design is None:
         return 2
-    # @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What
+    # @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
     # a design in no plans folder is written by no action
     if own_names(design) is None:
         return report("stamp-validation, not stamped", [(design.stem, NO_PLANS_FOLDER)])
@@ -5183,7 +5178,7 @@ def stamp_validation(value):
     return 0
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Design's Version
+# @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
 def with_version(text, version):
     """-> a design's text with its header's Version set to version, the field added right after its Name where it holds
     none, and left out at 0.1.0, its default."""
@@ -5198,17 +5193,17 @@ def with_version(text, version):
     return head + sep + rest
 
 
-LOG_RULE = WF_LOG = "specs/methodology/working-files/main.md § Design Log Entry"
+LOG_RULE = WF_LOG = "specs/methodology/working-files/design-log-entry.md § Design Log Entry"
 CUTS_SHORT = "Cuts Short"
-DIAGNOSIS_RULE = "specs/methodology/working-files/main.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]"
-# @canon-spec specs/methodology/working-files/main.md § A Diagnosis
+DIAGNOSIS_RULE = "specs/methodology/working-files/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]"
+# @canon-spec specs/methodology/working-files/diagnosis.md § A Diagnosis
 # a diagnosis's Title fields, as its parts table gives them, and the fields a Root Cause record requires, as its
 # record type declares them
 DIAGNOSIS_FIELDS = ("Design", "Design Reassessment", "Flaw Set", "Earlier Diagnoses")
 ROOT_CAUSE_FIELDS = ("Root Cause", "Question", "Description", "Account")
 
 
-# @canon-spec specs/methodology/working-files/main.md § The Working Files
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 def design_folder(design):
     """-> a design's folder of working files, `.ai/tmp/<skill-name>/<design>/`."""
     return design.parents[2] / "tmp" / design.parent.name / design.stem
@@ -5248,7 +5243,7 @@ def read_diagnosis(text):
             block(section(text, "Scope") or ""), [title for title, _ in level_two(text)])
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
+# @canon-spec specs/methodology/working-files/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
 def flaw_set(design, entries):
     """-> {(kind, n, Finding)} for each finding a Settlement of the design's checks keeps as a design flaw or an
     implementation flaw, read from the reports of every major version, a report cut short among them."""
@@ -5260,7 +5255,7 @@ def flaw_set(design, entries):
 FLAW_KEY = re.compile(r"([a-z-]+)/(\d+)\.md\s*(?:§[^\[]*)?\[Finding:\s*([^\]]+?)\s*\]")
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
+# @canon-spec specs/methodology/working-files/diagnosis.md § A Diagnosis § Script Checks [Name: diagnosis-whole-and-in-form]
 def diagnosis_problems(root, design, text, count, entry_fields):
     """-> problems with the diagnosis a `design-reassessment` entry whose Cause is a step back names, the entry being
     appended to the design's text as its count among its kind: one standing in the design's folder at
@@ -5322,14 +5317,14 @@ def write_design(design, raw, new):
     atomic_result(design, (new.replace("\n", "\r\n") if "\r\n" in raw else new).encode("utf-8"))
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def next_count(text, kind):
     """-> the count an entry of kind appended to a design's text takes, among its kind from 1."""
     return 1 + len(re.findall(r"^\s*- \*\*Entry:\*\* %s-\d+(?: \\)?\s*$" % re.escape(kind), section(text, LOG) or "", re.M))
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Design's Version
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def with_entry(text, kind, fields, read_version=None):
     """-> (a design's text with an entry of kind holding fields, [(field, value)], appended to its log, the entry as
     it is written): the entry takes its count among its kind and the UTC time it is appended; the header's Version is
@@ -5362,14 +5357,14 @@ def with_entry(text, kind, fields, read_version=None):
     return text[:m[1]] + body.rstrip("\n") + "\n\n" + block + "\n" + ("\n" if end < len(text) else "") + text[end:], block
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 # the entries enabling the autopilot, disabling it and stopping it at a call, and the entry disabling it beside them
 AUTOPILOT_ENABLED, AUTOPILOT_DISABLED, AUTOPILOT_USER_ANSWER = "autopilot-enabled", "autopilot-disabled", "autopilot-user-answer"
-AUTOPILOT_RULE = ("specs/methodology/working-files/main.md § Design Log Entry § Script Checks "
+AUTOPILOT_RULE = ("specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks "
                   "[Name: autopilot-entries-where-the-log-allows]")
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
 def autopilot_enabled(entries):
     """Whether the autopilot stands enabled after a design's log entries: an `autopilot-enabled` entry stands with no
     `autopilot-disabled` or `design-reassessment` entry after it."""
@@ -5377,7 +5372,7 @@ def autopilot_enabled(entries):
     return last is not None and not any(e[0] in (AUTOPILOT_DISABLED, DESIGN_REASSESSMENT) for e in entries[last + 1:])
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
 def autopilot_problems(entries, kind):
     """-> why the log does not allow an autopilot entry of kind appended after these entries, or [] where it does, or
     where kind is no autopilot entry's: an `autopilot-enabled` entry before the `goals-agreed` entry of the design's
@@ -5396,10 +5391,10 @@ def autopilot_problems(entries, kind):
     return []
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § When an Entry Is Appended
+# @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended
 def log_entry(value):
     """--log-entry DESIGN KIND [FIELD=VALUE ...]: appends an entry to the design's log, its count among its kind and
     the UTC time it is appended. It refuses an entry out of its type; an entry the freeing of a design alone appends;
@@ -5454,7 +5449,7 @@ def log_entry(value):
                                                  % (CHANGED_FOUNDATION, STEP_BACK))])
     # the entries of a design freed for a changed foundation are appended by the freeing alone, with the names it
     # removes
-    # @canon-spec specs/methodology/working-files/main.md § A Design Document § What Blocks What § Freeing a Design
+    # @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Freeing a Design
     freeing = (kind == DESIGN_REASSESSMENT and (read_cause(held[CAUSE]) or ("",))[0] == CHANGED_FOUNDATION) \
         or (kind == "entered" and held.get("Reason") == FREED)
     if freeing:
@@ -5467,7 +5462,7 @@ def log_entry(value):
     raw = design.read_bytes().decode("utf-8")
     text = raw.replace("\r\n", "\n")
     # an autopilot entry only where the log allows it, by whether the autopilot stands enabled as it is appended
-    # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
+    # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: autopilot-entries-where-the-log-allows]
     so_far = log_entries(text)
     active = any(k == HISTORY for k, _, _ in so_far)
     if kind == "observation-triaged" and not active:
@@ -5532,12 +5527,12 @@ def log_entry(value):
     if refused:
         return report("log-entry, not logged", [(AUTOPILOT_RULE, p) for p in refused])
     # each kept observation held to its form as each entry is appended, through the apply as before it
-    # @canon-spec specs/methodology/working-files/main.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
+    # @canon-spec specs/methodology/working-files/kept-observation.md § Kept Observation § Script Checks [Name: kept-observations-in-their-form]
     kept = observation_problems(design, text)
     if kept:
         return report("log-entry, not logged", [(OBSERVATION_RULE, p) for p in kept])
     count = next_count(text, kind)
-    # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+    # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
     if kind in AUDIT_OUTCOMES + (REQUEST, TRIAGE, BYPASS, UNFINISHED_CALL):
         if not is_applying(text):
             return report("log-entry, not logged", [(LOG_RULE, f"{kind} stands outside an apply")])
@@ -5551,7 +5546,7 @@ def log_entry(value):
             for key in ("Audit", "Audit Report"):
                 held.setdefault(key, origin.get(key, ""))
             # the count the report names, taken from the run and never from its writer
-            # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
+            # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
             if kind == "audit-completed" and held["Audit"] == "specs":
                 count_left = kept_answers().unanswered(repo_root() / held["Audit Report"])
                 if count_left is None:
@@ -5581,7 +5576,7 @@ def log_entry(value):
                                                           "the design's folder: " + rel_to(report_path, root))])
         # no check's entry before the agreement of its major version's goals, the major version its report's Reading
         # records, or, where the Reading records none, the design's current one
-        # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
+        # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: goals-agreed-before-checks]
         if not agreed_before(so_far + [(kind, count, {})], len(so_far), report_version(load_report(design, kind, count))):
             return report("log-entry, not logged", [(GOALS_AGREED_RULE, "a check's entry with no goals-agreed entry "
                                                      "before it in its major version, the one its report's Reading "
@@ -5603,7 +5598,7 @@ def log_entry(value):
             fields.append((SETTLED_JUDGMENTS, "; ".join(keys) or "none"))
         found = load_report(design, kind, count)
         # the entry stamped at the version its report read, one the log held
-        # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
+        # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-at-the-version-read]
         read_version = report_version(found)
         versions_held = [FIRST_VERSION] + versions(so_far, steer_changes(text))
         if read_version is not None and read_version not in versions_held:
@@ -5639,7 +5634,7 @@ def log_entry(value):
         if dict(fields).get("Reason") not in reasons:
             problems.append("an entered entry's Reason is not one of %s: %s" % (", ".join(reasons), dict(fields).get("Reason")))
     # The request covers the design at dispatch. A triage answers that request even if the work has changed since.
-    # @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+    # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
     settled = dict(fields).get("Settled Sub-scopes")
     if kind == REQUEST and settled and not problems:
         required = required_sub_scopes(repo_root(), text)
@@ -5663,7 +5658,7 @@ def log_entry(value):
         keep_files(root, copy, evidence_revision(root))
     # the version after this entry raises it, written to the header, and stamped on the entry, a check's at the
     # version its report read
-    # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Design's Version
+    # @canon-spec specs/methodology/working-files/design-document/designs-version.md § The Design's Version
     new, block = with_entry(text, kind, fields, read_version)
     if active or kind == HISTORY:
         errors = activity_problems(design.resolve(), new, appending=kind)
@@ -5701,22 +5696,22 @@ def log_entry(value):
 
 # ---------------------------------------------------------------- a check's report
 
-WF = "specs/methodology/working-files/main.md"
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report
+REPORT_FORM = "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md"
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report
 # where a report's form is declared: its parts are read from that declaration and its record types through the one
 # reader of the record types the specs declare
-REPORT_HOME = (WF, "A Check's Report")
-FORM_RULE = WF + " § A Check's Report"
-COUNT_RULE = WF + " § Design Log Entry § What a Check Counts"
+REPORT_HOME = (REPORT_FORM, "Parts of a Check's Report")
+FORM_RULE = "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report"
+COUNT_RULE = "specs/methodology/working-files/design-log-entry.md § Design Log Entry § What a Check Counts"
 FIELDS_RULE = "specs/methodology/modeling-constructs.md § Fields"
 BLANK_LINES_RULE = "specs/methodology/spec-style/markdown.md § Blank Lines"
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report
 REPORT_TITLE = "# Check's Report"
 # the title's fields, and the one an adversarial review's report whose round stopped at the structure holds, with its
 # one value
 TITLE_FIELDS = ("Design", "Entry")
 STOPPED_AT, THE_STRUCTURE = "Stopped At", "the structure"
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Goal Judgment
+# @canon-spec specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment
 GOAL_COMPARISON, GOAL_JUDGMENTS = "Goal Comparison", "Goal Judgments"
 COMPARED_GOALS, REVIEWER_ACCOUNT = "compared with reviewed goals", "reviewer's account only"
 FRAME_COMPARISON, FRAME_JUDGMENTS = "Frame Comparison", "Frame Judgments"
@@ -5728,15 +5723,15 @@ JUDGMENT = "handed-off-judgment"
 READ_VERSION = "Design Version"
 REVIEW_READING, OWN_READING = "Reviewer Readings", "Reads"
 SETTLEMENT_FIELDS = ("Validated", "Ending", "Earlier Reports", "Settling Reads", "Settlements")
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § A Report's Stamp
+# @canon-spec specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp
 # the Settlement's field holding the report's stamp, which the stamp leaves out
 REPORT_STAMPED = ("Validated",)
-STAMPED_REPORT_RULE = WF + " § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]"
-RECORDED_JUDGMENTS_RULE = WF + " § A Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]"
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § The Reading and the Settlement
+STAMPED_REPORT_RULE = "specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]"
+RECORDED_JUDGMENTS_RULE = "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]"
+# @canon-spec specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement
 # the endings a report's Settlement states, the first held alone and each other followed by a comma and what ended it
 OWN_SETTLING, DECIDED, CUT_SHORT = "its own settling", "decided", "cut short"
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Who Writes Each Part
+# @canon-spec specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part
 # the parts a cold agent writes in a review's or a handed-off judgment's report, its Title among them, the parts the
 # builder and the design script write in it, and the parts holding records, each by its type's Plural Name
 REVIEWER_PARTS = ("Title", "Reading", GOAL_JUDGMENTS, FRAME_JUDGMENTS, "Findings", "Searches", "Read Assessments", "Traces", "Builder Checks",
@@ -5749,48 +5744,48 @@ HAND_BACK = "Hand-back"
 FINGERPRINT = re.compile(r"^- (?P<part>[A-Z][A-Za-z -]*?): (?P<sha>[0-9a-f]{64})(?:, (?P<n>\d+) lines)?$")
 RECORD_PARTS = (GOAL_JUDGMENTS, FRAME_JUDGMENTS, "Findings", "Searches", "Read Assessments", "Traces", "Builder Checks",
                 "Delivery Records", "Causes")
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Finding
+# @canon-spec specs/methodology/working-files/checks-report/finding.md § Finding
 # a Finding's fields naming the parts of the design it bears on, by their Names, and the one citing the rules it breaks
 ANCHORS = {"Affected Goals": "goals", "Affected Frame Outcomes": "outcomes", "Affected Step Objectives": "objectives"}
 BROKEN_RULES = "Broken Rules"
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Verdicts
+# @canon-spec specs/methodology/working-files/checks-report/finding.md § Verdicts
 MARKS = ("design flaw", "implementation flaw", "nit")
 FLAWS = MARKS[:2]
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement § Orders
+# @canon-spec specs/methodology/working-files/checks-report/settlement.md § Settlement § Orders
 ORDERS = ("primary", "secondary", "tertiary")
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement § Requirements
+# @canon-spec specs/methodology/working-files/checks-report/settlement.md § Settlement § Requirements
 # what requires a Settlement's findings, by the Justifying fields each member names
 REQUIRED_BY = {"the goals": ("Justifying Goals",), "the rules": ("Justifying Rules",),
                "the goals and the rules": ("Justifying Goals", "Justifying Rules"), "nothing": ()}
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement § Fix Authorities
+# @canon-spec specs/methodology/working-files/checks-report/settlement.md § Settlement § Fix Authorities
 AUTHORITIES = ("the builder's", "the user's")
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement
+# @canon-spec specs/methodology/working-files/checks-report/settlement.md § Settlement
 # a finding's lineage, a Finding's as its writer traces it and a Settlement's as the builder settles it, the field
 # holding the builder's reason for a departure from a finding's writer, and the one naming the research report
 # confirming a verdict other than the design flaw a finding's writer marked
 LANDS_ON, DEPARTURE_REASON, CONFIRMED_BY = "Lands On", "Departure Reason", "Confirmed By"
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement § User Decisions
+# @canon-spec specs/methodology/working-files/checks-report/settlement.md § Settlement § User Decisions
 # the user's approval of a fix, at whatever order it stands: under a goal the design holds where a goal requires it,
 # and as a fix no goal requires otherwise; neither changes the order of a finding landing on the fix
 UNDER_ITS_GOAL, FIX_APPROVED = "approved under its goal", "fix approved"
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § What the Design Script Checks
+# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks
 # the fields a Settlement holds with its two indicators, none of which a report settled before them holds
 INDICATORS = ("Required By", "Fix Authority", "User Decision")
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Kinds of Fix
+# @canon-spec specs/methodology/working-files/checks-report/finding.md § Kinds of Fix
 # the kinds of fix that change the design plan, each revising whole the decision it changes
 FIXES_OF_THE_PLAN = ("design fix", "step fix")
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement § User Decisions
+# @canon-spec specs/methodology/working-files/checks-report/settlement.md § Settlement § User Decisions
 # the decisions under which a Settlement's findings take no fix whose places it must record: no fix is made, or, under
 # the approval carrying them after the apply, a tactical fix made in place where one is made at all
 UNFIXED = ("left as it stands", "sent back", "carried by the approval", "carried by a steer", "cut at the secondary",
            "hand on", "taken by the step back", "taken by a changed foundation")
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 # the fields a Settlement holds with its assessment and its order, none of which a report settled before them holds
 ASSESSED = ("Justifying Goals", "Justifying Rules", "Assessment", "Order", "Places") + INDICATORS
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Verdicts
+# @canon-spec specs/methodology/working-files/checks-report/finding.md § Verdicts
 # each count of a check's entry, by the last word in its report it counts
 COUNTED = {"Design Flaws": "design flaw", "Implementation Flaws": "implementation flaw", "Nits": "nit", "Dropped": "dropped"}
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report
 # the fields holding places, by the Plural Name of the type giving them or the part holding them; the one holding a
 # single place, and those holding `none` where they hold no place
 PLACE_FIELDS = {"Reading": ("Reads",), "Settlement": ("Earlier Reports", "Settling Reads"),
@@ -5806,7 +5801,7 @@ NONE_HELD = {("Reading", "Reads"), ("Settlement", "Earlier Reports"), ("Settleme
              ("Reviewer Readings", "Collecting Reads"),
              ("Reviewer Readings", "Earlier Reports"), ("Reviewer Readings", "Weighing Reads"), ("Searches", "Places"),
              ("Findings", BROKEN_RULES)}
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Kinds of Builder Check
+# @canon-spec specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check
 # the checks every self-review requires, and those it requires for each item its phase gives
 EVERY_SELF_REVIEW = ("steers against the user's messages", "linked work")
 USER_EDIT, WORKED_CASE, MISS_QUESTION, DIFFERENTIAL = "user edit", "worked case", "miss's question", "differential test"
@@ -5862,14 +5857,10 @@ def report_parts():
 # @canon-spec specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
 def canon_rule(rule, root=None):
     """-> a rule the shared readers name by its file's name alone, cited with its path: a document laid out as a folder
-    named by its bare file name resolves to the file of its folder holding the section named, its main file first
-    where it holds one, and a main file's bare name, which every folder's main file shares, names no one document and is left
-    as written. The folder is read from the root given, or from the canon of the files the script's own code stands in."""
+    named by its bare file name resolves to the file of its folder holding the section named. The folder is read from the root given, or from the canon of the files the script's own code stands in."""
     if rule.startswith("specs/"):
         return rule
     name, sep, rest = rule.partition(" § ")
-    if name == "main.md":
-        return rule
     from spec_text import own_files
     base = Path(root) if root is not None else own_files()
     folder = base / "specs/methodology" / name[:-3]
@@ -5947,7 +5938,7 @@ def read_report(text):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § The Reading and the Settlement
+# @canon-spec specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement
 def report_version(rep):
     """-> the version of the design a report's check read, its Reading's Design Version, or None where it holds none,
     a report written before the field."""
@@ -5987,7 +5978,7 @@ def cite(place):
     return "`%s%s%s`" % (path, " § " + lineage if lineage else "", " [%s]" % selector if selector else "")
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § A Value Holding Places
+# @canon-spec specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places
 def covers(a, b):
     """Whether place a covers place b: a file each of its sections, a section each section beneath it, and a part a
     keyed instance holds itself alone, each matched as it is cited."""
@@ -6004,7 +5995,7 @@ def covered(listed, place):
     return any(covers(a, place) for a in listed)
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: places-in-their-form]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
 def places_problems(rep, types, taken_up=frozenset()):
     """-> [(rule, message)]: each value holding places in a report out of the form the canon gives a report, a list
     of citations with their paths, one to an item, or one such citation alone; `none` where its field holds it; a
@@ -6041,7 +6032,7 @@ def places_problems(rep, types, taken_up=frozenset()):
     return [(FORM_RULE, p) for p in out]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § A Value Holding Places
+# @canon-spec specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places
 def report_places(rep, taken_up=frozenset()):
     """-> [(place, the key of the Search holding it or None)]: each place a report's values holding places cite, in
     every part, a value standing at a line taken_up gives passed over."""
@@ -6074,7 +6065,7 @@ def search_commits(rep):
             if search_target(s)[1]}
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § A Value Holding Places
+# @canon-spec specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places
 def unresolved_places(root, design_text, places, search_commits):
     """Each place of a report's values holding places that resolves in no version its check could read: its
     file, then the section its lineage names, then the part its key names within that section, looked up in the files as they
@@ -6157,7 +6148,7 @@ def last_words(rep):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
 def report_counts(rep):
     """-> each count of a check's entry from its report, each Finding counted once, by the Verdict of the
     Settlement settling it."""
@@ -6183,7 +6174,7 @@ def cause_key(value, report_rel):
     return None
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 def goal_judgment_problems(rep, ctx):
     """Check the report author's account. Accepted cold parts never reach this check."""
     title = rep["title"]
@@ -6208,9 +6199,9 @@ def goal_judgment_problems(rep, ctx):
         if ctx.get("stage") == "proposal":
             out.append((FORM_RULE, "a proposal has no steps at which to stop"))
         structural_rules = {
-            (WF, "Design Plan Step § Step Objective § Semantic Checks", "Name: objective-serves-its-goals"),
-            (WF, "Design Plan Step § Step Objective § Semantic Checks", "Name: objective-states-an-outcome"),
-            (WF, "A Design Document § Frame Outcome § Semantic Checks", "Name: outcome-upheld"),
+            ("specs/methodology/working-files/design-plan-step.md", "Design Plan Step § Step Objective § Semantic Checks", "Name: objective-serves-its-goals"),
+            ("specs/methodology/working-files/design-plan-step.md", "Design Plan Step § Step Objective § Semantic Checks", "Name: objective-states-an-outcome"),
+            ("specs/methodology/working-files/design-document/frame-part.md", "Frame Outcome § Semantic Checks", "Name: outcome-upheld"),
         }
         failures = [f for f in rep["records"]["Findings"] if f.get("Verdict") in MARKS]
         affected = {n for f in failures for k in ("Affected Step Objectives", "Affected Frame Outcomes")
@@ -6281,7 +6272,7 @@ def frame_finding_places(finding):
             for place in place_list(evidence.get("Places", ""))}
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 def frame_judgment_problems(rep, ctx, findings, frame_known):
     """Compare the frame of the version read when available. Failures cite the exact part judged."""
     out = []
@@ -6326,7 +6317,7 @@ def frame_judgment_problems(rep, ctx, findings, frame_known):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 def form_problems(rep, ctx, types, parts):
     """-> [(rule, message)]: a report out of the form the canon gives a report: its title, its parts in their order
     and those its kind and its settling require, its Reading's and its Settlement's fields, and each record of the type
@@ -6444,8 +6435,8 @@ def form_problems(rep, ctx, types, parts):
                 logged = [r for r in rows if logged_form({k: v for k, v, _ in r})]
                 rows = [r for r in rows if r not in logged]
                 was = dict(spec, fields=list(LOGGED_SEARCH_FIELDS), required=list(LOGGED_SEARCH_FIELDS[:4]), values={}, defaults={})
-                spec_checks._check_records(logged, was, WF, "the report", lambda i: i + 1, got, "its %s" % plural)
-            spec_checks._check_records(rows, spec, WF, "the report", lambda i: i + 1, got, "its %s" % plural)
+                spec_checks._check_records(logged, was, REPORT_FORM, "the report", lambda i: i + 1, got, "its %s" % plural)
+            spec_checks._check_records(rows, spec, REPORT_FORM, "the report", lambda i: i + 1, got, "its %s" % plural)
             found += [g for g in got if not (before and plural == "Causes" and legacy_places(g[3]))]
     out += [(canon_rule(r), "line %d: %s" % (line, msg)) for r, _, line, msg in found]
     # each field its conditions require, and no other
@@ -6565,7 +6556,7 @@ def form_problems(rep, ctx, types, parts):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-laid-out]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-laid-out]
 def layout_problems(rep, root, taken_up=frozenset()):
     """-> [(rule, message)]: the report laid out otherwise than the canon's rules of a block of fields and of blank
     lines have a block of fields laid out, each line taken_up gives passed over."""
@@ -6574,7 +6565,7 @@ def layout_problems(rep, root, taken_up=frozenset()):
             if line - 1 not in taken_up]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: findings-settled-once]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-settled-once]
 def settled_problems(rep, ctx):
     """-> [(rule, message)]: a Finding settled by no Settlement, or by more than one."""
     times = collections.Counter(k for s in rep["settlements"] for k in settled_findings(s))
@@ -6583,7 +6574,7 @@ def settled_problems(rep, ctx):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: audit-observations-carried]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
 def audit_carried_problems(rep, ctx):
     """-> [(rule, message)]: a triage of an audit leaving out its run's report or a review observation it holds,
     checked as it is appended, a triage the log holds having been checked so then."""
@@ -6592,12 +6583,12 @@ def audit_carried_problems(rep, ctx):
     return [(ctx["rule"]("Findings"), p) for p in audit_observation_problems(rep, ctx)]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: audit-observations-carried]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
 RUN_OBSERVATIONS = "Review Observations"
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: audit-observations-carried]
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 def triage_read(rep):
     """Identify exactly one audit report across all current and historical report directories."""
     folders = tuple(".ai/tmp/%s/" % name for name in {*AUDIT_SKILLS.values(), *HISTORICAL_TRIAGES})
@@ -6611,8 +6602,8 @@ def triage_read(rep):
     return runs[0]
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def triaged_report(root, rep, run):
     path = triage_read(rep)
     if run.path and path != run.path:
@@ -6621,8 +6612,8 @@ def triaged_report(root, rep, run):
     return audit_destination(root, skill, path)
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: audit-observations-carried]
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 def audit_observation_problems(rep, ctx):
     """Match the next shared triage by its Reads before the builder supplies the request at append."""
     if ctx["kind"] in HISTORICAL_TRIAGES:
@@ -6683,7 +6674,7 @@ def own_places(s):
     return [p for p in (s.get("Places") if isinstance(s.get("Places"), list) else []) if isinstance(p, dict)]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: settlements-justified]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]
 def findings_of(rep, s):
     """-> the Findings of a report a Settlement settles, in the order the report holds them."""
     keys = set(settled_findings(s))
@@ -6722,7 +6713,7 @@ def users_call(s, rep, report_rel, kind):
     return None
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: settlements-justified]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]
 def justified_problems(rep, ctx):
     """-> [(rule, message)]: a Settlement holding Justifying Goals or Justifying Rules other than its Required By names,
     or naming in its Justifying Goals a goal the design does not hold; one holding its Fix Authority the builder's where
@@ -6747,7 +6738,7 @@ def justified_problems(rep, ctx):
         out += [(rule, "%s's Justifying Goals name %s, which is no design goal's Name at settlement" % (where, g))
                 for g in names_of_text(s.get("Justifying Goals", ""))
                 if not resolve_report_name(plan, "goal", g, settled_at)]
-        # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement § Sifts
+        # @canon-spec specs/methodology/working-files/checks-report/settlement.md § Settlement § Sifts
         # a review observation takes the builder's sift and no fix, but where the Settlement departs from a finding its
         # writer marked, which stays the user's call, a writer's design flaw whose verdict research confirmed aside; a
         # report settled before the sift settles one as a finding
@@ -6784,11 +6775,11 @@ def justified_problems(rep, ctx):
     return out + [(rule, c) for c in cond]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Settlement § Sifts
+# @canon-spec specs/methodology/working-files/checks-report/settlement.md § Settlement § Sifts
 SIFTS = ("kept", "passed over")
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: settlements-justified]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]
 def kept_as_problems(s, rep, ctx, where):
     """-> [message]: a kept Sift naming in its Kept As no record of the design's Observations, or, for a Finding it
     settles, no record whose Source names that Finding by the report and its key."""
@@ -6804,7 +6795,7 @@ def kept_as_problems(s, rep, ctx, where):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: departures-reasoned]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: departures-reasoned]
 def departure_problems(rep, ctx):
     """-> [(rule, message)]: a Settlement departing from a finding it settles, in Verdict, in Lies In or in Lands On,
     holding no Departure Reason, a departure in Verdict from a writer's design flaw to the verdict its Confirmed By's
@@ -6851,7 +6842,7 @@ def departure_problems(rep, ctx):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 def legacy_places(message):
     """-> whether a record check's message is one a Proposed Change's Places draws where written as a list of paths,
     as a report settled before a Changed Place was a record writes it."""
@@ -6923,7 +6914,7 @@ def place_order_problems(value, settles, where, rule, known_findings=None):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: orders-follow-their-lineage]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
 def order_problems(rep, ctx, named):
     """-> [(rule, message)]: a Settlement or a Changed Place stating an order other than its lineage gives, as the
     canon has the design script work it out: a Settlement's from its own Lands On and from the Lands On of each finding
@@ -6970,7 +6961,7 @@ def order_problems(rep, ctx, named):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-keys-name-records]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
 def key_problems(rep, ctx, named, handed_back=False):
     """-> [(rule, message)]: a key the report cites naming no record a report of the design's current major version holds, this
     report among them: a Finding a Settlement settles, the Cause it lies in and the Search a Proposed Change cites, each
@@ -7069,7 +7060,7 @@ def line_places(path, text, steps=None):
     return lambda n: (path, "Design Plan Steps", "Name: " + steps[n]) if n in steps else (path, holding.get(n), None)
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Applying and Committing
+# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing
 def design_changes(root, design_text):
     """-> the paths of a design's changes, read the one way: with version control, the files changed against the last
     commit, a file added, edited or removed, the untracked files among them; with none, the files and directories its
@@ -7197,7 +7188,7 @@ def choice_options(required, default):
     return options
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 # the audit an entry's kind runs, and the kind running an audit
 AUDIT_KINDS = {"specs": "audit-specs", "code": "verify-spec-implementation"}
 # the copy of the files under review the design script keeps in a design's folder as the design enters applying,
@@ -7288,7 +7279,7 @@ def show_audit_choice(value, settled=()):
     return 0
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 def required_sub_scopes(root, design_text, tree=None):
     """-> the sub-scopes a design's audit requires: the design's sub-scopes a full audit run of the specs is given, `code`,
     the code audit's, aside."""
@@ -7323,7 +7314,7 @@ def evidence_revision(root):
 
 
 # @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
-# @canon-spec specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Specification Reading Checks
+# @canon-spec specs/methodology/semantic-check-methods/specification-reading-checks.md § Specification Reading Checks
 # the column of the reading audits' table naming the scopes each reads
 READS = "Reads"
 
@@ -7355,7 +7346,7 @@ def prescribed_readings(root, scope, require_catalog=False):
     required = {}
     import spec_checks
     catalogs = (
-        (spec_text.READING_CHECKS, "Specification Reading Checks", 3, "Audit", covered - {CODE}),
+        (spec_text.READING_CHECKS, "Specification Reading Checks", 2, "Audit", covered - {CODE}),
         (spec_text.CODE_READING_CHECKS, "Code Reading Checks", 2, "Check", covered_scopes(tree, scope) & {CODE}),
     )
     for path, title, level, column, selected in catalogs:
@@ -7379,7 +7370,7 @@ def prescribed_readings(root, scope, require_catalog=False):
     return required
 
 
-# @canon-spec specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Reading Units
+# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 def scoped_evidence_sources(root, scope):
     """The routed file universe and caller comparisons, from the project search over the audited tree."""
     import search
@@ -7445,7 +7436,7 @@ def unique_evidence_fields(pairs):
 
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def evidence_gaps(root, text, scope, obligations=None, no_units=(), assignment=None, read_revision=None,
                   impact_scope=None):
     """Reconcile the inventory established before reading with each returned judgment; given `read_revision`, the
@@ -7526,9 +7517,9 @@ def evidence_gaps(root, text, scope, obligations=None, no_units=(), assignment=N
     return gaps
 
 
-# @canon-spec specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Reading Units
+# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 # each check is told by a copy of its name in that table's Audit column, and takes the unit its row gives
 def independent_readings(root, scope, owed=None):
     """Scope membership and citation comparisons never come from a submitted report. With `owed` given, for an
@@ -7686,8 +7677,8 @@ def owed_script_comparisons(comparisons, owed):
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def assigned_evidence(root, report_path, text, scope, code=False, audit=False):
     """Check an audit or applied self-review against the assignment saved before reading."""
     import json
@@ -7849,7 +7840,7 @@ def impact_matches(queries, files, ctx):
 
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def declared_eval_cases(root, scope, manifest):
     """Preserve the association between each versioned eval task and all checks that require it."""
     assigned = manifest.get("cases")
@@ -7868,7 +7859,7 @@ def declared_eval_cases(root, scope, manifest):
     return set(cases), gaps
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def eval_case_checks(root, scope):
     """Return the declared eval identities and their checks for the requested sub-scopes."""
     cases, gaps = {}, []
@@ -7891,7 +7882,7 @@ def eval_case_checks(root, scope):
     return cases, gaps
 
 
-# @canon-spec specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Reading Units
+# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Case Results
 def collected_script_cases(root, report_path, reading_scope=None):
     """Collect the script case associations and the fixture-to-reader comparisons on this revision."""
@@ -8107,7 +8098,7 @@ def rule_comparisons(root, edits, prescribed, code):
     import spec_checks
     import spec_text
     path, title, level, key = ((spec_text.CODE_READING_CHECKS, "Code Reading Checks", 2, "Check") if code else
-                               (spec_text.READING_CHECKS, "Specification Reading Checks", 3, "Audit"))
+                               (spec_text.READING_CHECKS, "Specification Reading Checks", 2, "Audit"))
     if not prescribed:
         return {}
     current = read(root / path) if (root / path).is_file() else ""
@@ -8297,7 +8288,7 @@ def prepare_audit_assignment(root, report_path, base=None):
     return 0
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def script_assignment_gaps(collected, assigned):
     """Preserve every link to a governing check, including several checks sharing one test."""
     if not isinstance(assigned, dict):
@@ -8318,7 +8309,7 @@ def script_assignment_gaps(collected, assigned):
     return gaps
 
 
-# @canon-spec specs/methodology/working-files/main.md § The Working Files
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 def audit_owner(root, report):
     """Resolve an audit under the working folder of an active design, or a standalone audit."""
     parts = report.resolve().relative_to(root.resolve() / ".ai" / "tmp").parts
@@ -8420,7 +8411,7 @@ def audit_tests(root, path):
     return report("audit tests", problems)
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def case_evidence_gaps(report_path, text, manifest, script_cases=(), eval_cases=(), root=None):
     """Each assigned case needs a completed result from the same revision and evidence of its execution."""
     import json
@@ -8523,7 +8514,7 @@ def case_evidence_gaps(report_path, text, manifest, script_cases=(), eval_cases=
     return gaps
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def audit_run(root, design, run):
     """Resolve the settled report from the entry's own sequence and directory."""
     triage = report_file(design, run.kind, run.triage)
@@ -8548,7 +8539,7 @@ def audit_report_gaps(root, run, scope, code=False):
     return assigned_evidence(root, run, evidence, sorted(set(scope)), code=code or CODE in scope, audit=True)
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
 def assignment_scope_problems(path, requested, targeted=False):
     """At hand-back compare the recorded scope, leaving evidence completeness and currency to the gate."""
     assignment = path.with_suffix(".assignment.json")
@@ -8574,8 +8565,8 @@ def kept_answers():
     return audit_run
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
 def audit_run_gaps(root, design, run, required):
     """-> what keeps a run from standing for its audit: an outcome or a triage still awaited, a required sub-scope
     left out, a run that cannot be read, and then the run's own evidence, for the specs its kept answers as the files
@@ -8597,8 +8588,8 @@ def audit_run_gaps(root, design, run, required):
     return problems + audit_report_gaps(root, path, run.scope)
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
 def check_audits(value):
     """--check-audits DESIGN: each targeted audit owed, the specs audit where the design changed a file of a sub-scope
     a run of it is given and the code audit where it changed code, has entries whose Audit Kind is `targeted`, whose
@@ -8672,7 +8663,7 @@ def check_audits(value):
     return report(heading, problems)
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def earlier_run_gaps(root, run, manifest):
     """-> the gaps in an earlier targeted run's evidence, read as complete for the Revision it read."""
     try:
@@ -8688,10 +8679,10 @@ def earlier_run_gaps(root, run, manifest):
 
 
 TEST_RUN_RULE = "specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run"
-ORDER_RULE = ("specs/methodology/working-files/main.md § Design Log Entry § Script Checks "
+ORDER_RULE = ("specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks "
               "[Name: post-apply-review-started-after-the-self-review]")
 # the rule of the same check made as the commit is offered or approved
-COMMIT_RULE = ("specs/methodology/working-files/main.md § Design Log Entry § Script Checks "
+COMMIT_RULE = ("specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks "
                "[Name: commit-offered-after-the-last-reading]")
 
 
@@ -8878,7 +8869,7 @@ def applied_self_reviews(design, entries):
             if e[0] == "self-review" and i > applies[-1]]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § A Report's Stamp
+# @canon-spec specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp
 def changed_since_stamp(root, design, design_text, entries):
     """-> the units no reading has read as they stand, or None where no self-review after the last apply keeps its
     units' digests: each unit of the design's changes, and of the files the last stamp took in, whose digest differs
@@ -8904,7 +8895,7 @@ def changed_since_stamp(root, design, design_text, entries):
 
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § A Report's Stamp
+# @canon-spec specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp
 def stamped_digests(root, design, design_text, entries, report_path):
     """-> {unit: digest} for each unit of each file a self-review's stamp takes in, written into the report's Script
     Output by --stamp-settled-report, each the digest the unit had as this reading read it: for a unit its assignment
@@ -9003,8 +8994,8 @@ def prepare_assignment(value):
     return 0
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: commit-offered-after-the-last-reading]
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: commit-offered-after-the-last-reading]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]
 def check_self_review(value):
     """--check-self-review DESIGN: run before a post-apply review starts, as awaiting the commit is entered and as the
     user's approval of the commit is acted on; refuses where the design's log, after its last apply entry, holds no
@@ -9023,7 +9014,7 @@ def check_self_review(value):
     return report("check-self-review " + design.stem, [(design.stem, "%s (%s)" % (p, rules)) for p in problems])
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]
 def applied_reading_problems(design, text, entries):
     root = repo_root()
     applies = [i for i, e in enumerate(entries) if e[0] == "apply"]
@@ -9044,13 +9035,13 @@ def applied_reading_problems(design, text, entries):
     return problems
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § What the Design Script Checks
+# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks
 # the field a canon design's Scope held before research searched every operative file, naming the sub-scopes its
 # research was settled on: read only for the ground of a Search logged before a Search held a Kind
 SEARCH_SUB_SCOPES = "Search Sub-scopes"
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § What the Design Script Checks
+# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks
 def search_ground(root, design_rel, design_text, target, kept):
     """-> a function giving a Search's ground as {path: text}, read once: the design document and the files of each
     scope a design may declare that a file its steps' What names lies in, read as a reader naming the scope reads it,
@@ -9087,7 +9078,7 @@ def search_ground(root, design_rel, design_text, target, kept):
     return ground
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Search
+# @canon-spec specs/methodology/working-files/checks-report/search.md § Search
 # the fields a Search held before its record held a Kind, under which a report the log holds is still read
 LOGGED_SEARCH_FIELDS = ("Search", "For", "Pattern", "Places", "Goals")
 # the kind of search giving a part of a ranking, every other giving every place
@@ -9105,7 +9096,7 @@ def earlier_targets(root):
     held = earlier_targets.held
     key = str(root)
     if key not in held:
-        out, path = {}, Path(root) / WF
+        out, path = {}, Path(root) / "specs/methodology/working-files/checks-report/search.md"
         lines = read(path).replace("\r\n", "\n").split("\n") if path.is_file() else []
         at = next((i for i, l in enumerate(lines) if EARLIER_NAMES.match(l)), None)
         for line in lines[at + 2:] if at is not None else []:
@@ -9166,7 +9157,7 @@ def reviewer_keys(rep):
     return tuple(k for k in (as_record(r).get("Reviewer", "") + "-" for r in rep["raw"].get(REVIEW_READING, []) if r and r[0][0] is not None) if k != "-")
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: searches-cover-their-matches]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
 def navigation(search):
     return unquoted(search.get("Navigation", "false")) == "true"
 
@@ -9196,7 +9187,7 @@ def search_fact(operation, places, start=1):
     return None
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Read Assessment § Goal Verdict
+# @canon-spec specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict
 def answer_inputs(verdict, searches):
     """Return additional places and precisely the observations that support this answer."""
     context, facts = [], []
@@ -9273,7 +9264,7 @@ def serves_no_goal(s, rep, ctx):
     return False
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: searches-cover-their-matches]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
 def search_form_problems(s, where):
     """-> [message]: a Search written in the form out of what its fields' conditions give: its Snapshot no snapshot
     code, its Narrowed To wanting where its Target is the working files, and, where its Kind is a ranking's, its
@@ -9303,7 +9294,7 @@ def search_place(place):
     return place_of("`%s`" % m.group(1)) if m else None
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § What the Design Script Checks
+# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks
 def run_search(s, ctx):
     """-> (the places a Search written in the form gives, where its question names nothing, None), run through the
     search the skills share exactly as it was asked: its Kind and its Query, a search by terms asking for exact where
@@ -9373,7 +9364,7 @@ def run_search(s, ctx):
     return held[asked]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Search
+# @canon-spec specs/methodology/working-files/checks-report/search.md § Search
 EXACT_DEFAULT = "false"   # the default value the canon's Search record gives its Exact, read where a Search holds none
 
 
@@ -9383,7 +9374,7 @@ def asked_exact(s, historical=False):
     return value == "true" or (historical and value == "yes")
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Search § Who Asks for Exact
+# @canon-spec specs/methodology/working-files/checks-report/search.md § Search § Who Asks for Exact
 def exact_owed(s, rep):
     """-> (the kind of search a Search by terms is, as the canon's table of who asks for exact names it, whether that
     kind asks for exact): a round's tactical fix's where a tactical fix's Proposed Change names it, or it is the Search
@@ -9401,7 +9392,7 @@ def exact_owed(s, rep):
     return "the builder's, a reviewer's or another cold agent's own", False
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: searches-cover-their-matches]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
 def search_problems(rep, ctx):
     """-> [(rule, message)]: each Search of a report read as its own report is checked. A Search
     whose Kind gives every place is run as it was asked and each place it gives must stand among its Places, each
@@ -9495,7 +9486,7 @@ def search_matches(s, ctx):
     return found
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-assessed]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
 def reads_assessed_problems(rep, ctx):
     """-> [(rule, message)]: in a report holding Read Assessments, a place outside the design document its Reads holds,
     the places the builder named, lying within no Read Assessment's Area of its own, as the canon has one place cover
@@ -9585,7 +9576,7 @@ def reads_assessed_problems(rep, ctx):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: findings-anchored-in-the-design]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-anchored-in-the-design]
 def anchor_problems(rep, ctx):
     """-> [(rule, message)]: a Finding whose Verdict is a mark naming in its Affected Goals, Affected Frame Outcomes and
     Affected Step Objectives no part of the design and citing in its Broken Rules no rule it breaks, or naming a goal, a
@@ -9593,7 +9584,7 @@ def anchor_problems(rep, ctx):
     the design as its report is handed back and as it is taken up, and by no check after, where ctx["taken_up"] gives
     its line: a part of the design the builder removes while settling leaves the taken-up Finding naming it standing."""
     plan, out = read_plan(ctx["design_text"]), []
-    rule = WF + " § A Check's Report § Finding"
+    rule = "specs/methodology/working-files/checks-report/finding.md § Finding"
     for f in rep["records"]["Findings"]:
         if f.get("Verdict") not in MARKS or f["_line"] in ctx["taken_up"]:
             continue
@@ -9644,7 +9635,7 @@ def log_entries(text):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Over Applied Work, and a Phase's Record
+# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
 def over_applied(entries):
     """Whether an entry appended after these lies over applied work: after the design's last apply entry, with no
     entered entry after that."""
@@ -9652,7 +9643,7 @@ def over_applied(entries):
     return bool(applies) and not any(e[0] == "entered" for e in entries[applies[-1] + 1:])
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Over Applied Work, and a Phase's Record
+# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
 def phase_start(entries, applied):
     """-> where the phase an entry appended after these stands in starts: a post-apply review's after the design's last
     apply entry, and an adversarial review's after its last `design-reassessment` entry, an old reassessment read as
@@ -9664,7 +9655,7 @@ def phase_start(entries, applied):
                default=0)
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Over Applied Work, and a Phase's Record
+# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
 def phase_record(design, entries, applied, root):
     """-> [(path, report)] for each report of the phase's record: the reports binding the design whose entries stand in
     the phase, its review entries' and its handed-off judgments', of the current major version and none cut short; no steer
@@ -9675,7 +9666,7 @@ def phase_record(design, entries, applied, root):
             for i, (k, n, _) in enumerate(entries) if i >= start and i in held and k in (review, JUDGMENT)]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Over Applied Work, and a Phase's Record
+# @canon-spec specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record
 def carried_reports(entries, design=None):
     """-> [(kind, n)] for each check's entry over an apply the design was sent back from whose report binds the design
     still: one of the current major version and not cut short, standing after that
@@ -9701,7 +9692,7 @@ def load_report(design, kind, n):
     return read_report(read(path)) if path.is_file() else read_report("")
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § What the Design Script Checks
+# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks
 def named_reports(design, entries, root):
     """-> {path: report} for each report a check's entry of the design's current major version names, the reports whose
     records a key a report cites must name."""
@@ -9743,7 +9734,7 @@ def judgment_key_problems(keys):
     return problems
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: recorded-judgments-name-eligible-reports]
 def round_judgments(design, entries, recorded=None):
     """Select once at settlement; on recheck resolve only the round's recorded keys. Keep the exact report
     bytes whose Settlements were read so the stamp and the log writer can use the same evidence."""
@@ -10010,7 +10001,7 @@ def recorded_trace_requirements(rep, ctx):
     return selected, errors[:1]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: traces-name-their-paths]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
 def trace_problems(rep, ctx):
     """-> [(rule, message)]: a construct a self-review's phase traces with no Trace, or a Trace leaving out a path."""
     out, rule = [], ctx["rule"]
@@ -10037,7 +10028,7 @@ def own_reads(rep):
     return place_list(next((record_types.value_of(f) for f in rep["blocks"].get("Reading", []) if f["key"] == OWN_READING), ""))
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: builder-checks-required]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
 def builder_check_problems(rep, ctx):
     """-> [(rule, message)]: a Builder Check required of a self-review missing, or not covering its items."""
     out, rule = [], ctx["rule"]
@@ -10057,7 +10048,7 @@ def builder_check_problems(rep, ctx):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-cover-the-misses]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-cover-the-misses]
 def miss_read_problems(rep, ctx):
     """-> [(rule, message)]: a place a Miss of the phase names that the Reads of a self-review following a round's
     change leave out."""
@@ -10074,14 +10065,14 @@ def settlement_block(rep):
     return {f["key"]: record_types.value_of(f) for f in rep["blocks"].get("Settlement", [])}
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Ending Statement Owed
+# @canon-spec specs/methodology/working-files/checks-report/check-ending.md § Ending Statement Owed
 def owes_ending(kind):
     """Whether the report of a check of this kind states how its check ended: a review's round, a research share or a
     handed-off judgment, and the audit's triage, but not the builder's own pass or self-review."""
     return kind in REVIEWS + (JUDGMENT,) + AUDITS
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Check Ending
+# @canon-spec specs/methodology/working-files/checks-report/check-ending.md § Check Ending
 def report_ending(rep):
     """-> the ending a report's Settlement states, `its own settling`, `decided` or `cut short`; None where it states
     none, or one out of the field's form."""
@@ -10094,7 +10085,7 @@ def report_ending(rep):
     return None
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: earlier-reports-listed]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: earlier-reports-listed]
 def earlier_report_problems(rep, ctx):
     """-> [(rule, message)]: a report of the phase's record a round's Earlier Reports leave out."""
     earlier = place_list(settlement_block(rep).get("Earlier Reports", ""))
@@ -10102,7 +10093,7 @@ def earlier_report_problems(rep, ctx):
             for p, _ in ctx["record"] if not covered(earlier, (p, None, None))]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settling-reads-cover-the-evidence]
 def settling_read_problems(rep, ctx):
     """-> [(rule, message)]: a place the Evidence of a marked Finding names that a round's Settling Reads leave out and
     no Read Assessment's Area covers, of the reports of the handed-off judgments the design's log names."""
@@ -10114,7 +10105,7 @@ def settling_read_problems(rep, ctx):
             for p in sorted(evidence, key=place_key) if not covered(reads, p)]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
 def tactical_fix_problems(rep, ctx):
     """-> [(rule, message)]: a tactical fix naming a Search by meaning, or one of files its defect cannot stand in, the
     operative files as they stand with no path it is narrowed to in a report over applied work and the working files with
@@ -10150,8 +10141,8 @@ def tactical_fix_problems(rep, ctx):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Delivery Record
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/working-files/checks-report/delivery-record.md § Delivery Record
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 def delivery_problems(rep, plan):
     """-> each goal, step Objective and Frame Outcome of the plan an applied self-review's report leaves without a
     Delivery Record naming a place, and each record naming none of them."""
@@ -10184,7 +10175,7 @@ def cover_problems(rep, ctx):
     return problems
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
 def steer_cut(design_text, kind, n, read_at=None):
     """Whether a set of steers ended a round, read from the version and the log's order together -> True, False, or None
     where the log cannot tell: a set whose highest Changes holds the goals or a part of the frame, its steer entry
@@ -10205,7 +10196,7 @@ def steer_cut(design_text, kind, n, read_at=None):
     return any(material(e, changes) and entry_version(e) > read_at for e in before)
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: orders-follow-their-lineage]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
 def counted_reports(root, design, entries):
     """-> the reports of the checks' entries among these of the design's current major version and not
     cut short, whose changes count in a later finding's order; a set of steers changing the
@@ -10343,9 +10334,9 @@ def entry_report_problems(root, design, design_text, kind, n, report_text=None, 
 
 
 # the script checks of research the design script carries out, by the rules naming them
-CAUSE_RULE = WF + " § A Check's Report § Script Checks [Name: area-reassessments-name-their-cause]"
-RESEARCH_COVERS_RULE = WF + " § A Check's Report § Script Checks [Name: research-covers-its-matches]"
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Read Assessment
+CAUSE_RULE = "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]"
+RESEARCH_COVERS_RULE = "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]"
+# @canon-spec specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment
 # the field a Read Assessment names the cause of assessing an area again in
 ASSESSED_AGAIN_FOR = "Assessed Again For"
 
@@ -10382,7 +10373,7 @@ def assessment_verdicts(assessment):
     return [dict(assessment, Goal=goals[0])] if len(goals) == 1 else []
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
 def cause_problems(rep, ctx, design, entries, named):
     """-> [(rule, message)]: in a research report as its cold agent hands it back and as the builder takes it up, each
     Read Assessment assessing again an Area a binding research report the log holds already assesses, holding no
@@ -10463,7 +10454,7 @@ def cause_problems(rep, ctx, design, entries, named):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def coverage_due(design, kind, entries):
     """Whether the entry of a check of this kind, appended after these, sits where the binding research is read
     together: the builder's first check after research is taken in, other than a handed-off judgment's, a round whose
@@ -10476,7 +10467,7 @@ def coverage_due(design, kind, entries):
     return bool(research) and research[-1] > last_other
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: research-covers-its-matches]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 def union_coverage_problems(root, design, design_text, entries, ctx=None, among=None, approval=None):
     """Replay evidence requests and check current answers independently of match coverage.
     Historical plans retain their original reading. Navigation contributes no proof."""
@@ -10561,7 +10552,7 @@ def citer_gaps(evidence, ctx):
                 yield "citer %s of %s needs coverage for %s" % (cite(place), cite(area), goal)
 
 
-GOALS_SEARCHED_RULE = WF + " § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]"
+GOALS_SEARCHED_RULE = "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]"
 # the kinds of search a goal is named by over the sweep's bound, each with how it is told: by terms, which gives
 # every place and so searches every file it is asked over, and by meaning, which ranks every file it is asked over and
 # counts as searching only the files its places show
@@ -10571,8 +10562,8 @@ COVERING_KINDS = (("terms", "by terms"), (MEANING, "by meaning"))
 APPLICATION_SCOPES = (APPLICATION_SPECS, CODE)
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def application_research_chosen(design_text):
     """-> (chosen, [message]): whether the user chose to research the application, a canon design's Impact on the
     Application Specs citing a steer it holds whose Changes holds `application research`, and each steer the record's
@@ -10619,7 +10610,7 @@ def sweep_bound(design_text):
     raise ValueError(f"{SWEEP_BOUND_HOME} § The Sweep's Bound: missing Decision Table")
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
 def covering_files(root):
     """-> the operative files a design's research is asked to have searched: those the last commit holds, or those
     standing where the project is under no version control or holds no commit yet. No search is run and no index
@@ -10628,7 +10619,7 @@ def covering_files(root):
     return searching.operative_files(root, committed=last_commit(root) is not None)
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
 def goals_searched_problems(root, design, design_text, entries, among=None, files=None):
     """-> [(rule, message)]: among the research binding a design, read together, each goal the design holds named by
     no Search by terms of the operative files naming no commit, or by none by meaning, and each goal whose Searches of
@@ -11772,14 +11763,14 @@ def report_of(value):
     return (design, path.parent.name, int(path.stem)) if design.is_file() else None
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: findings-anchored-in-the-design]
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: places-in-their-form]
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: reads-assessed]
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-keys-name-records]
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-laid-out]
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: searches-cover-their-matches]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: area-reassessments-name-their-cause]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-anchored-in-the-design]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: reads-assessed]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-laid-out]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
 def check_handed_back(value):
     """--check-handed-back REPORT: a review's report, before its settlement, or a handed-off judgment's, before the builder
     takes it in, the cold agent's part held to its form, its Searches run again, each place it read assessed where it
@@ -11845,10 +11836,10 @@ def handed_back_problems(root, design, kind, n, value):
     return problems
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: places-in-their-form]
-PLACES_RULE = WF + " § A Check's Report § Script Checks [Name: places-in-their-form]"
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: cold-parts-kept]
-COLD_PARTS_KEPT = WF + " § A Check's Report § Script Checks [Name: cold-parts-kept]"
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+PLACES_RULE = "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]"
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
+COLD_PARTS_KEPT = "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]"
 
 
 def part_texts(text):
@@ -11911,7 +11902,7 @@ def fingerprinted(texts):
     return {m["part"]: int(m["n"]) if m["n"] else None for m in found if m}
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Who Writes Each Part
+# @canon-spec specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part
 def cold_lines(rep, kind):
     """-> the 0-based lines of a review's or a handed-off judgment's report that its cold agent wrote, which each check
     made after the take-up passes over: each part its Hand-back holds a fingerprint of, from its heading to the next
@@ -11968,7 +11959,7 @@ def cold_parts_problems(rep, kind):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Who Writes Each Part § The Report's Workflow
+# @canon-spec specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § The Report's Workflow
 def cleared_report(text, kind):
     """-> a report's text holding the parts its cold agent wrote alone, every part the builder and the take-up wrote
     cleared: its Hand-back, its Script Output, its Causes, its Settlement, and the builder's Searches, those after a
@@ -11982,7 +11973,7 @@ def cleared_report(text, kind):
     return "\n".join(lines).rstrip("\n") + "\n"
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Who Writes Each Part § The Report's Workflow
+# @canon-spec specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § The Report's Workflow
 def returned_report(root, design, kind, n, path):
     """-> [(rule, message)] where a part the cold agent wrote of a review's or a handed-off judgment's report taken up
     no longer matches the fingerprint the take-up wrote of it, changed or removed since, the report then written back
@@ -12004,10 +11995,10 @@ def returned_report(root, design, kind, n, path):
                                         "cleared: the cold agent puts the refused part right and hands it back" % rel_to(path, root))]
 
 
-REPORT_WORKFLOW = WF + " § A Check's Report § Who Writes Each Part § The Report's Workflow"
+REPORT_WORKFLOW = "specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § The Report's Workflow"
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: cold-parts-kept]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
 def take_up_report(value):
     """--take-up-report REPORT: the builder takes up a review's or a handed-off judgment's report its cold agent handed
     back: the hand-back check run again and, where it passes, the report's Hand-back part written, a fingerprint of each
@@ -12061,7 +12052,7 @@ def check_settled_report(value):
     return report("check-settled-report " + rel_to(value, root), problems)
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § A Report's Stamp
+# @canon-spec specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp
 def report_stamp_files(root, design_text, kind, entries, design=None):
     """-> the paths of the other files a report's stamp takes in beside its text: for a self-review over applied work,
     each file the design's changes hold, the working files aside, read from version control, which ignores the design
@@ -12130,8 +12121,8 @@ def write_report_stamp(path, value):
         path.write_bytes((new.replace("\n", "\r\n") if "\r\n" in raw else new).encode("utf-8"))
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § A Report's Stamp
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
+# @canon-spec specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp
 def unsuccessful_passes(entries):
     """Recover the current run of nonconverging passes from the persisted design log."""
     count = 0
@@ -12273,7 +12264,7 @@ def stamp_settled_report(value):
     return 0
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]
 def stamp_problems(root, design_text, kind, entries, path, judgments=None):
     """Report selection errors or a missing or stale stamp. Hash the same judgment bytes the selector read."""
     held = path.read_text(encoding="utf-8")
@@ -12303,8 +12294,8 @@ def retired_phrases(text):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry
-# @canon-spec specs/methodology/working-files/main.md § Retired Phrase
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/retired-phrase.md § Retired Phrase
 def places(value):
     """-> [(path, section or None)] for a Places or a Stays Right value: places separated by semicolons, each a path,
     its section after it, written as the path in backticks then a section sign and the section, as a citation of the
@@ -12318,7 +12309,7 @@ def places(value):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § Retired Phrase
+# @canon-spec specs/methodology/working-files/retired-phrase.md § Retired Phrase
 def phrase_places(root, phrases, committed=False, fixtures=None):
     """-> [(path, line number, line, phrase, replacement)] for each line of an operative file holding a retired phrase
     in whatever form it takes, a plural and an identifier among them, outside the places it stays right: found by the
@@ -12360,8 +12351,8 @@ def phrase_places(root, phrases, committed=False, fixtures=None):
     return sorted(out)
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Applying and Committing
-# @canon-spec specs/methodology/working-files/main.md § Design Plan Step § What a Step Rests On
+# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing
+# @canon-spec specs/methodology/working-files/design-plan-step.md § Design Plan Step § What a Step Rests On
 def step_places(design_text):
     """-> the paths a design's steps' What names, read from its text, every reader of where a design may change and
     create taking this one reading: each standing file holding a place a step's What names, and each directory a
@@ -12417,8 +12408,8 @@ def created_paths():
     return {path for status, path in git_changes() or [] if status == "??" or status[0] == "A"}
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § Applying and Committing
+# @canon-spec specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
 def within_steps(path, places, created):
     """-> whether path lies within the steps' bound, places the paths step_places reads: a standing file a step's What
     names, or a file created under a directory it names, a path ending in a slash, `./` naming the project's root,
@@ -12432,7 +12423,7 @@ def step_files(places, created):
     return sorted({t for t in places if not t.endswith("/")} | {p for p in created if within_steps(p, places, created)})
 
 
-# @canon-spec specs/methodology/working-files/main.md § Retired Phrase
+# @canon-spec specs/methodology/working-files/retired-phrase.md § Retired Phrase
 def show_reach(value):
     """--show-reach DESIGN: each line of an operative file holding a retired phrase in whatever form it takes, those
     outside the steps' bound marked, and each such line of a fixture file within that bound, found by the search the skills
@@ -12600,7 +12591,7 @@ def refresh_links(value):
     return 0
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § What the Design Script Checks
+# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks
 # the constructs a self-review traces by its paths, the ones a construct's own block decides
 WHOLE = ("Decision Table", "State Machine")
 
@@ -12994,19 +12985,19 @@ FLAGS = (
     ("--check-cited-headings", "PROPOSAL", check_cited_headings,
      "confirm every cross-file citation in the proposal points to a heading that exists"),
     ("--check-design-form", "DESIGN", check_design_form,
-     "confirm a design document holds the form working-files/main.md sets"),
+     "confirm a design document holds the form working-files/design-document/parts-of-a-design-document.md sets"),
     ("--check-scope", "DESIGN", check_scope_of_steps,
      "confirm every file and directory a design document's steps' What names lies within the bound of the Scope its header declares, and that none is a working file"),
     ("--check-activities", "DESIGN", check_activities,
      "recover interrupted validations, show frame agreement and drafting, and report missing activity evidence"),
     ("--check-design", "DESIGN", check_design,
-     "run the validation review on one design document, writing no stamp: its form, its records, the references within it, the lineage from research to its steps and each step's Drafts, each Place against its step's What, each Draft of text by the construct checks and the citations it makes, and each Draft of code by its spec annotations, drawing only on the document, the reports of the handed-off judgments of its current major version its log names, as working-files/main.md § A Design Document § The Record's Checks bounds them, the canon's declarations of its form and, for a Draft, the specs as they stand; the builder runs it at validating before each adversarial round"),
+     "run the validation review on one design document, writing no stamp: its form, its records, the references within it, the lineage from research to its steps and each step's Drafts, each Place against its step's What, each Draft of text by the construct checks and the citations it makes, and each Draft of code by its spec annotations, drawing only on the document, the reports of the handed-off judgments of its current major version its log names, as working-files/design-document/design-documents-checks.md § A Design Document's Checks bounds them, the canon's declarations of its form and, for a Draft, the specs as they stand; the builder runs it at validating before each adversarial round"),
     ("--check-workstack", "PLANS_DIR", check_workstack,
      "report what is out of sync in the workstack, each name in a Depends On Designs read from the plans folders as they stand: a field of a design's header its form does not take, an approved or applying design naming an unfinished design, and a loop in Depends On Designs or Spawned By; a name of a finished or gone design is no problem of the workstack, and a complete or an abandoned design's names are its history; the builder runs it before each validation; reads the skill's plans folder, and those beside it, unless given another plans folder, and no design standing outside the plans folders"),
     ("--show-workstack", "PLANS_DIR", show_workstack,
      "draw the workstack and list what to work next, each name in a Depends On Designs read from the plans folders as they stand: a design blocked by each unfinished design it names, a design waiting to be freed of each finished or gone design it names, the blocked designs apart, each design whose Status is no state apart with its Status, never listed to work next, and each finished design, each to archive by --archive-design; beside each design holding kept observations whose triage is open, how many it holds, and nothing beside one holding none; writes no file; reads the skill's plans folder, and those beside it, unless given another plans folder, and no design standing outside the plans folders"),
     ("--show-design", "DESIGN", show_design,
-     "show the header and the goals of a design standing in a plans folder, given by its file or by its name as a Depends On Designs names it, and nothing else of it, so a builder learns what a design it links to decides without opening it; of a design whose header or goals do not hold the form working-files/main.md sets, show each field it can read and name each that is missing or not valid; of a design standing in no plans folder, show nothing and say so; writes no file and brings no design to its form"),
+     "show the header and the goals of a design standing in a plans folder, given by its file or by its name as a Depends On Designs names it, and nothing else of it, so a builder learns what a design it links to decides without opening it; of a design whose header or goals do not hold the form working-files/design-document/parts-of-a-design-document.md sets, show each field it can read and name each that is missing or not valid; of a design standing in no plans folder, show nothing and say so; writes no file and brings no design to its form"),
     ("--check-design-names", "DESIGN", check_design_names,
      "report a design's own Status where it is no state of a design, and each design its own Depends On Designs names that is finished or gone, and which of the two, read from the plans folders as they stand, listing beside them each unfinished design it names, which blocks it, a named design whose Status is no state said so; reports a design standing in no plans folder, and nothing of a complete or an abandoned design, whose names are its history; writes no file; the builder runs it before any other act on a design, so a misspelled name is seen before --free-design writes anything"),
     ("--free-design", "DESIGN", free_design,
@@ -13026,11 +13017,11 @@ FLAGS = (
     ("--log-entry", "DESIGN KIND [FIELD=VALUE ...]", log_entry,
      "append a design log entry with its sequence number, UTC time and version. Checks take counts and version from their stamped reports at reports/<kind>/{n}.md. For audit-requested supply Audit, an unused Audit Report and, for full specs runs, Settled Sub-scopes. Supply Audit Kind=targeted or full. For audit-completed, audit-failed, audit-interrupted and audit-triaged supply Request=audit-requested-N. The script takes Audit and Audit Report from that request. A triage also takes Model, Effort and Led To. For audit-bypass supply Audit. Refuses invalid fields, out-of-order audit events, stale report stamps, malformed observations and work blocked by the design's state or dependencies. Runs no tests"),
     ("--check-handed-back", "REPORT", check_handed_back,
-     "check a review's report at its path in a design's folder before its settlement, or a handed-off judgment's before the builder takes it in: the cold agent's part, its title, its Reading, its Findings, its Searches and its Read Assessments, held to the form working-files/main.md § A Check's Report gives it and to its layout, its values holding places in their form, each Search run again, each place it read lying within a Read Assessment's Area and each area it assesses again naming a cause that counts where it holds Read Assessments, and each marked Finding naming the parts of the design it bears on, or the rules it breaks; writes no file; the cold agent runs it before handing the report back, and the builder as settling starts"),
+     "check a review's report at its path in a design's folder before its settlement, or a handed-off judgment's before the builder takes it in: the cold agent's part, its title, its Reading, its Findings, its Searches and its Read Assessments, held to the form working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report gives it and to its layout, its values holding places in their form, each Search run again, each place it read lying within a Read Assessment's Area and each area it assesses again naming a cause that counts where it holds Read Assessments, and each marked Finding naming the parts of the design it bears on, or the rules it breaks; writes no file; the cold agent runs it before handing the report back, and the builder as settling starts"),
     ("--take-up-report", "REPORT", take_up_report,
-     "take up a review's or a handed-off judgment's report its cold agent handed back, as working-files/main.md § A Check's Report § Who Writes Each Part § The Report's Workflow has it: the hand-back check run again and, where it passes, the report's Hand-back part written, a fingerprint of each part the cold agent wrote; where it reports, nothing is written and the report goes back to its cold agent"),
+     "take up a review's or a handed-off judgment's report its cold agent handed back, as working-files/checks-report/who-writes-each-part.md § Who Writes Each Part § The Report's Workflow has it: the hand-back check run again and, where it passes, the report's Hand-back part written, a fingerprint of each part the cold agent wrote; where it reports, nothing is written and the report goes back to its cold agent"),
     ("--check-settled-report", "REPORT", check_settled_report,
-     "check a check's report at its path in a design's folder once it is settled, by every check --stamp-settled-report makes of it as it validates the report: its form, its layout, its values holding places in their form, each finding settled once, each key naming a record, each Search's matches covered, each marked Finding anchored in the design, and its records covering what working-files/main.md § A Check's Report § What the Design Script Checks has the script check of them; of a report a cold agent wrote it reads the builder's parts alone, holding each part that agent wrote to the fingerprint the take-up wrote of it and to nothing the design or the files have come to hold since; writes no file and runs no test, a self-review's report read with the Script Output --stamp-settled-report would write into it but for the tests' run; the builder runs it as often as it likes while settling, before it validates the report"),
+     "check a check's report at its path in a design's folder once it is settled, by every check --stamp-settled-report makes of it as it validates the report: its form, its layout, its values holding places in their form, each finding settled once, each key naming a record, each Search's matches covered, each marked Finding anchored in the design, and its records covering what working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks has the script check of them; of a report a cold agent wrote it reads the builder's parts alone, holding each part that agent wrote to the fingerprint the take-up wrote of it and to nothing the design or the files have come to hold since; writes no file and runs no test, a self-review's report read with the Script Output --stamp-settled-report would write into it but for the tests' run; the builder runs it as often as it likes while settling, before it validates the report"),
     ("--stamp-settled-report", "REPORT", stamp_settled_report,
      "validate a check's settled report at its path in a design's folder: every check --check-settled-report makes of it, and, for a self-review over applied work, --check-tests run over the design's changes, its output written into the report's Script Output with the script checks'; where nothing is reported, write the report's stamp into its Settlement's Validated field, taking in, for such a self-review, the text of each file the design's changes hold; where anything is, write no stamp and clear one the report held; takes no report whose entry the log holds; the builder runs it once a check's settling ends, before it appends the entry through --log-entry"),
     ("--draft-admissions", "DESIGN OLD=NEW ...", draft_admissions,
@@ -13044,13 +13035,13 @@ FLAGS = (
     ("--check-changed-files", "DESIGN", check_changed_files,
      "list each file changed against the last commit outside the working files and the steps' bound, marking the user's edits and the direct edits the log names; the builder runs it at its self-review before the post-apply review"),
     ("--check-audits", "DESIGN", check_audits,
-     "refuse a design until each targeted audit owed since its last apply has its runs or an explicit user bypass, reading only targeted runs' entries and never a full audit's: each run's evidence complete for the Revision it read, the last run's current, and the runs' changes joined from the last commit to the revision committed, with no gap or overlap between them; the specs audit owed where it changed a file of a sub-scope a full audit run of it is given and the code audit where it changed code, its changes read as working-files/main.md § A Design Document § Applying and Committing has them read; writes no file; the builder runs it before it brings the user the commit, or, with no version control, before the design becomes applied"),
+     "refuse a design until each targeted audit owed since its last apply has its runs or an explicit user bypass, reading only targeted runs' entries and never a full audit's: each run's evidence complete for the Revision it read, the last run's current, and the runs' changes joined from the last commit to the revision committed, with no gap or overlap between them; the specs audit owed where it changed a file of a sub-scope a full audit run of it is given and the code audit where it changed code, its changes read as working-files/design-document/applying-and-committing.md § Applying and Committing has them read; writes no file; the builder runs it before it brings the user the commit, or, with no version control, before the design becomes applied"),
     ("--prepare-assignment", "REPORT", prepare_assignment,
      "write an applied self-review's or a pass's independent assignment beside its report from the units it owes: those "
      "the apply touched for the first self-review, and for each pass the units whose digest differs from the one the "
      "last self-review's stamp keeps, those no reading has read as they stand"),
     ("--check-self-review", "DESIGN", check_self_review,
-     "refuse to let a post-apply review start, or the commit be offered or made, where the design's log, after its last apply entry, holds no self-review entry, or where the applied work holds a unit no reading has read as it stands, naming each, as working-files/main.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review] and [Name: commit-offered-after-the-last-reading] have it; writes no file; the builder runs it before each post-apply review starts, as awaiting the commit is entered and as it acts on the user's approval of the commit"),
+     "refuse to let a post-apply review start, or the commit be offered or made, where the design's log, after its last apply entry, holds no self-review entry, or where the applied work holds a unit no reading has read as it stands, naming each, as working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review] and [Name: commit-offered-after-the-last-reading] have it; writes no file; the builder runs it before each post-apply review starts, as awaiting the commit is entered and as it acts on the user's approval of the commit"),
     ("--check-work", "DESIGN", check_work,
      "run the specs' and the code's script checks over the design's work, the files changed against the last commit, whatever they touch: each finding the scope holds now that it did not hold then, each tree by the checks as they stood in it, matched by its rule, its file and its message, its repeats counted, a matched finding on a line the change added reported too; then, apart, each candidate in the reach the builder zooms out to from what the change wrote, the places citing it found by the search the skills share; with no version control, every finding the scope holds; writes no file; the builder runs it at its self-review, and the post-apply review runs it"),
     ("--check-tests", "[FILE ...]", check_tests,

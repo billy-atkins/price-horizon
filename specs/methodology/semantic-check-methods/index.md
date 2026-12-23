@@ -5,7 +5,11 @@
 
 | File | Description |
 |---|---|
-| `main.md` | How a reader uses searches and candidate lists to guide a full reading of the assigned files or units, compares a passage with its source and identifies which side is wrong. How a summary distorts its source and how searches by citation, wording and meaning uncover passages still stating a replaced fact. Each specification audit's scopes and governing sections, the known limits a method states, how the audits divide the reading, what a script decides and what the reader judges. The unit one judgment of each audit is about, what is read with it and what finds it. |
+| `making-a-semantic-check.md` | How a reader uses searches and candidate lists to guide a full reading of the assigned files or units, compares a passage with its source and identifies which side is wrong. |
+| `how-a-summary-distorts-its-source.md` | How a summary distorts its source, with an example of each distortion. |
+| `passage-still-stating-replaced-wording.md` | How searches by citation, wording and meaning uncover passages still stating a replaced fact. |
+| `specification-reading-checks.md` | Each specification audit's scopes and governing sections, the known limits a method states, how the audits divide the reading, what a script decides and what the reader judges. |
+| `reading-units.md` | The unit one judgment of each audit is about, what is read with it and what finds it. |
 | `directory-summary-currency.md` | How a summary is checked a pair at a time, a directory's `architecture.md` or an `index.md` row against one file it covers: the pair an audit's reader is handed, and the pairs a review of a design's work owes. How each clause is read beside its source for distortions and how to tell whether an omission would give a reader of the overview alone a false picture or leave that reader unable to follow a later section. The known limit of a reader holding one file. |
 | `counterpart-currency.md` | How a product file is read against the technical files that build its capabilities, from each side and for an entry that cites nothing back. |
 | `scenario-coverage.md` | How a product file's test scenarios are read against the prose they test, both ways. |

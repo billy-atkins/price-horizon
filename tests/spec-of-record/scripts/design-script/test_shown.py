@@ -83,7 +83,7 @@ def test_nothing_is_shown_outside_the_plans_folders(fixtures, work, monkeypatch,
     assert "Name:" not in out and "Design Goals" not in out and held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")

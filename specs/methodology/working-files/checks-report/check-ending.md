@@ -1,0 +1,36 @@
+## Ending Statement Owed
+
+Which kinds of report state, in their Settlement, how their check ended. A report stating none is read for whether it binds as [`specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record`](/specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md#over-applied-work-and-a-phases-record) reads it.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Check \
+**Input Values:**
+  - Check: "a review's round", "a research share", "another handed-off judgment", "the audit's triage", "a self-review", "a Design, Refactor, Refine pass"
+
+| Check | Owes the statement? |
+|---|---|
+| "a review's round", "a research share", "another handed-off judgment", "the audit's triage" | true |
+| "a self-review", "a Design, Refactor, Refine pass" | false |
+
+## Check Ending
+
+What a check's ending decides, for each kind of check owing the statement: how it ended, the change it makes, its Causes, whether it binds and where its findings, nits among them, go, each known as the check is settled. A judgment settled with a round takes its round's ending, as [`specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md § A Judgment Settled with a Round`](/specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md#a-judgment-settled-with-a-round) has it settled. So another handed-off judgment in this table is one settled on its own. The user stops or continues each check at a set's close, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides § A Set of Steers`](/specs/methodology/design-workflow/design-refactor-refine.md#a-set-of-steers) has the call made, and at the step back, where a check is also cut short, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) has it. A design reassessment for a changed foundation cuts short every check of the design whose settling has not ended as the design is freed, one still running, one handed back and not yet taken up and one being settled alike, on no call of the user's: the builder stops each researcher and reviewer still working as it frees the design, and each such check binds nothing, its findings going nowhere.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Check, Ended by \
+**Input Values:**
+  - Check: "a review's round", "a research share", "another handed-off judgment", "the audit's triage"
+  - Ended by: "its own settling", "a set ending the round, its settling continued", "the plan's approval", "a set's close, the check stopped", "the step back, the check stopped", "a run's length", "a design reassessment chosen at the step back", "a design reassessment for a changed foundation"
+
+| Check | Ended by | Ending | Change made | Causes | Binds? | Findings go to |
+|---|---|---|---|---|---|---|
+| "a review's round" | "its own settling" | its own settling | its own | as the Causes part of [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report) has them | true | its own change |
+| "a review's round" | "a set ending the round, its settling continued" | decided | none | none | true | the set's change |
+| "a review's round" | "the plan's approval" | decided | none | none | true | the approved plan |
+| "a research share", "another handed-off judgment", "the audit's triage" | "its own settling" | its own settling | none | none | true | its own settlement |
+| - | "a set's close, the check stopped" | cut short | none | none | false | the set's change |
+| - | "the step back, the check stopped" | cut short | none | none | false | what the user decides at the step back, or the set's change where a set of steers closes there instead |
+| - | "a run's length" | cut short | none | none | false | what the user decides at the step back, or the set's change where a set of steers closes there instead |
+| - | "a design reassessment chosen at the step back" | cut short | none | none | false | the diagnosis |
+| - | "a design reassessment for a changed foundation" | cut short | none | none | false | nowhere |
+| "a research share", "another handed-off judgment", "the audit's triage" | "a set ending the round, its settling continued", "the plan's approval" | no such ending | none | none | false | nowhere |

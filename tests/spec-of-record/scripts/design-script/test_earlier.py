@@ -152,7 +152,7 @@ def test_entry_reason_of_earlier_rules_is_appended_in_no_entry(fixtures, work, m
     assert "== log-entry, not logged" in out and "an entered entry's Reason is not one of" in out and held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched")

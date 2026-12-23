@@ -65,7 +65,7 @@ You are a cold agent reading one share of a Spec of Record audit of the specs. Y
 Share: {share file}
 Answers: {answers file}
 
-Read specs/AGENTS.md, then specs/methodology/glossary/glossary.md. Your share names judgments. For each it gives the check and where its method is found, the unit and the exact place read with it. For each file it gives the script's candidates. Read a check's method before you judge by it. Read each unit and each place in full, and run no search for more to judge, as specs/methodology/semantic-check-methods/main.md § Semantic Check Methods has a reader read: the share holds everything you judge. You may search to confirm what a unit says about other text. Judge the files as they stand, and read what they replaced only where the share names it.
+Read specs/AGENTS.md, then specs/methodology/glossary/glossary.md. Your share names judgments. For each it gives the check and where its method is found, the unit and the exact place read with it. For each file it gives the script's candidates. Read a check's method before you judge by it. Read each unit and each place in full, and run no search for more to judge, as specs/methodology/semantic-check-methods/making-a-semantic-check.md § Making a Semantic Check has a reader read: the share holds everything you judge. You may search to confirm what a unit says about other text. Judge the files as they stand, and read what they replaced only where the share names it.
 
 Answer every judgment of your share. Write your answers to your answers file as you finish each file of the share, in the form specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § A Reader's Answers gives.
 

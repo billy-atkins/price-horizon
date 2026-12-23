@@ -72,7 +72,7 @@
       ```markdown
       # Audit the Harbor
 
-      ### Specification Reading Checks
+      ## Specification Reading Checks
 
       | Audit | Enforces |
       |---|---|
@@ -86,7 +86,7 @@
       ```markdown
       # Audit the Harbor
 
-      ### Specification Reading Checks
+      ## Specification Reading Checks
 
       | Audit | Reads |
       |---|---|

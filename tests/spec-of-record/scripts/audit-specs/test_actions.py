@@ -10,7 +10,7 @@ import pytest
 from audit_set import ENTRY, entry_script, project, spec_text
 
 # a project breaking no rule holds each table of its data the audit reads, each of the harbor's own
-PROJECT = {"project-reading-checks": "specs/methodology/semantic-check-methods/main.md",
+PROJECT = {"project-reading-checks": "specs/methodology/semantic-check-methods/specification-reading-checks.md",
            "project-methods-index": "specs/methodology/semantic-check-methods/index.md",
            "project-audit-checks": "specs/methodology/audit-script-checks.md",
            "project-code-checks": "specs/methodology/code-reading-checks.md",
@@ -22,7 +22,7 @@ PROJECT = {"project-reading-checks": "specs/methodology/semantic-check-methods/m
            "project-ignore-file": ".gitignore", "project-scope-index": "specs/methodology/scope/index.md",
            "project-skipped-steps": "specs/methodology/scope/rules-and-skills.md",
            "project-working-files-index": "specs/methodology/working-files/index.md",
-           "project-working-files": "specs/methodology/working-files/main.md",
+           "project-working-files": "specs/methodology/working-files/kinds-of-working-file.md",
            "project-spec-style-index": "specs/methodology/spec-style/index.md",
            "project-clear-prose": "specs/methodology/spec-style/clear-prose.md",
            "project-finished-style": "specs/methodology/spec-style/what-a-finished-spec-reads-like.md",

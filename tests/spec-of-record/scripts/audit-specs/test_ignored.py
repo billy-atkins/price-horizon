@@ -6,7 +6,7 @@ import pytest
 
 from audit_set import scope, spec_checks
 
-WORKING_FILES = "specs/methodology/working-files/main.md"
+WORKING_FILES = "specs/methodology/working-files/kinds-of-working-file.md"
 
 
 @pytest.fixture(autouse=True)
@@ -14,7 +14,7 @@ def git_temp_folder(work, monkeypatch):
     monkeypatch.setattr(tempfile, "tempdir", str(work))
 
 
-# @canon-spec specs/methodology/working-files/main.md § The Working Files
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.parametrize("ignore", [
@@ -26,7 +26,7 @@ def test_each_working_file_ignored_passes(fixtures, ignore):
     assert spec_checks.ignored_findings(scope(fixtures, placed)) == []
 
 
-# @canon-spec specs/methodology/working-files/main.md § The Working Files
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("table, ignore, message", [
@@ -41,4 +41,4 @@ def test_each_working_file_ignored_passes(fixtures, ignore):
 def test_a_working_file_left_unignored_is_reported(fixtures, table, ignore, message):
     placed = {table: WORKING_FILES, ignore: ".gitignore"}
     findings = spec_checks.ignored_findings(scope(fixtures, placed))
-    assert [(rule, detail) for rule, _, _, detail in findings] == [(WORKING_FILES + " § The Working Files", message)]
+    assert [(rule, detail) for rule, _, _, detail in findings] == [(WORKING_FILES + " § Kinds of Working File", message)]

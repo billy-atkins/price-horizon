@@ -28,7 +28,7 @@ def lineage(fixtures, monkeypatch, key, winter):
     return dd.verdict_lineage(None, text, dd.read_plan(text), [])
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design")
 @pytest.mark.passes
 @pytest.mark.parametrize("key, winter", [reading(SOURCED, "none"), reading(APPLYING, "applies")])
@@ -36,7 +36,7 @@ def test_change_a_place_inherits_asks_no_entry_of_it(fixtures, monkeypatch, key,
     assert lineage(fixtures, monkeypatch, key, winter) == []
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", HOLDING)
@@ -45,7 +45,7 @@ def test_entry_holding_an_inherited_verdict_is_reported(fixtures, monkeypatch):
         "Assessments must identify every contributing goal and original report for `%s`" % WINTER]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, said", [
@@ -56,7 +56,7 @@ def test_place_changed_by_a_verdict_of_its_own_still_needs_its_entry_and_a_step(
     assert said in lineage(fixtures, monkeypatch, key, "changes")
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", SOURCED)

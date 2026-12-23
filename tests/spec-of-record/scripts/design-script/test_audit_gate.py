@@ -46,7 +46,7 @@ def gate(root, monkeypatch, capsys, *due):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -74,7 +74,7 @@ def test_preparation_and_a_report_alone_never_confirm_hand_back(fixtures, work, 
     assert expected.get(stage, "audit-requested-1 " + CODE_RUN + ": outcome unknown") in gate(root, monkeypatch, capsys, "code")
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports("--log-entry", "unfinished-audit-has-the-users-choice")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -93,8 +93,8 @@ def test_a_specs_audits_completion_is_logged_only_once_its_run_has_ended(fixture
     assert "**Unanswered:** 0" in (root / DESIGN).read_text(encoding="utf-8")
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
 @pytest.mark.action("--check-audits", "--log-entry", "--stamp-settled-report")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reports("--log-entry", "unfinished-audit-has-the-users-choice")
@@ -120,7 +120,7 @@ def test_an_audit_handed_back_with_judgments_unanswered_is_triaged_only_once_the
     assert "targeted audit neither run nor bypassed" in gate(root, monkeypatch, capsys, "specs")
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
 @pytest.mark.parametrize("peer_fails", [False, True])
@@ -142,7 +142,7 @@ def test_bypass_while_waiting_for_retry_rechecks_each_peer(fixtures, work, monke
     assert "0 problems" in gate(root, monkeypatch, capsys)
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
 @pytest.mark.passes("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
@@ -159,7 +159,7 @@ def test_standalone_report_cannot_supply_credit_or_answer_a_request_after_bypass
     assert SPECS_RUN + ": outcome unknown" in gate(root, monkeypatch, capsys, "specs")
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry", "--stamp-settled-report")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -181,7 +181,7 @@ def test_last_failure_does_not_hide_a_report_awaiting_triage(fixtures, work, mon
     assert "awaiting triage" not in settled
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry", "--stamp-settled-report")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
@@ -225,7 +225,7 @@ def complete_specs(work, fixtures, monkeypatch):
     return root
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", SETTLED)

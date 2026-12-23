@@ -813,7 +813,7 @@ def declarations(body, sections, problems=None):
     return out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: traces-name-their-paths]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
 def paths(name, fields, tables):
     """-> the paths a Decision Table or a State Machine allows, each named by its cells separated by commas: a Decision
     Table's rows by their condition cells, which tell its rows apart, and the rows of a State Machine's Transitions
@@ -4108,7 +4108,7 @@ def _column_rows(lines, i):
     return rows
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def field_table_of(text):
     """The rows of the first table of fields a definition's text holds, each as (Field, Required, Default Value,
     Values), as FIELD_TABLES holds a definition's rows, read as field_table_findings reads a definition as the specs
@@ -4118,7 +4118,7 @@ def field_table_of(text):
     return tuple(row for _, row in _field_rows(lines, heads[0])[0]) if heads else ()
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def column_tables_of(text):
     """The columns of each Column | Holds table a definition's text holds, in order, read as column_table_findings
     reads a definition's tables as the specs stand."""
@@ -4127,7 +4127,7 @@ def column_tables_of(text):
             if l.startswith("|") and _cells(l) == ["Column", "Holds"] and not (i and lines[i - 1].startswith("|"))]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @contextlib.contextmanager
 def drafted_copy(drafted, conventions=None):
     """The script's copy of the definitions as `drafted` leaves them, {a definition's key in FIELD_TABLES: {"fields", "columns"}}:
@@ -4172,8 +4172,8 @@ def drafted_copy(drafted, conventions=None):
         record_types.FORM_FIELD_KEYS.update(form_keys)
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
-DRAFT_CHECK = "working-files/main.md § A Design Document § The Record's Checks [Check: Drafts]"
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+DRAFT_CHECK = "working-files/design-document/design-documents-checks.md § A Design Document's Checks [Check: Drafts]"
 
 
 def draft_conventions(home):

@@ -76,7 +76,7 @@ def test_action_and_options_must_be_explicit(survey, args):
     assert error.value.code == 2
 
 
-# @canon-spec specs/methodology/working-files/main.md § The Working Files
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 @pytest.mark.action("--show-next-run")
 @pytest.mark.passes
 @pytest.mark.reads("survey-project-for-specs.md", "previous-runs")
@@ -93,7 +93,7 @@ def test_run_sequence_is_per_project(survey, work, monkeypatch, capsys, fixtures
     assert capsys.readouterr().out.strip() == "11"
 
 
-# @canon-spec specs/methodology/working-files/main.md § The Working Files
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 @pytest.mark.action("--show-next-run")
 @pytest.mark.reports
 def test_run_rejects_path_instead_of_project_name(survey):

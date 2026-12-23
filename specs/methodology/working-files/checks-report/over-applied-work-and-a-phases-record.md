@@ -1,0 +1,24 @@
+## Over Applied Work, and a Phase's Record
+
+A report lies over an apply where its entry stands after that `apply` entry and before the next `entered` entry, and over applied work where its entry stands after the design's last `apply` entry, with no `entered` entry after that. A report is of the design's current major version where the entry naming it holds that major version ([`specs/methodology/working-files/design-document/designs-version.md § The Design's Version`](/specs/methodology/working-files/design-document/designs-version.md#the-designs-version)). The reports a design is held to, for its findings, the lineage of its fixes, its phase's record and its runs, are its own reports of its current major version. Another design's reports never bind it, and neither a commit nor a steer unbinds one of its own. A line of fixes is read through every report of the current major version, so it runs on across a send-back and a later apply.
+
+A report's findings bind the design while what it read stands, sorted by its answers to the questions:
+- **Of the current major version?** Whether the report is of the design's current major version.
+- **Cut short?** Whether the report's Settlement states its check was cut short, as [`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-reading-and-the-settlement) has the statement made; for a report owing no statement, or written before the statement, whether a `reassessment` or `steer` entry's Cuts Short names its entry ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)).
+- **Over an apply?** Whether the report lies over an apply.
+- **Replaced by a later apply?** Whether a `post-apply-review` entry stands after an `apply` entry later than the one it lies over, the next apply's writing having replaced what it read.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Of the current major version?, Cut short?, Over an apply?, Replaced by a later apply?
+
+| Of the current major version? | Cut short? | Over an apply? | Replaced by a later apply? | Binds the Design |
+|---|---|---|---|---|
+| false | - | - | - | false |
+| true | true | - | - | false |
+| true | false | true | true | false |
+| true | false | true | false | true |
+| true | false | false | - | true |
+
+So a design reassessment unbinds every report before it, since it starts a major version and the design it read is made afresh. A check cut short binds nothing, kept as history, and a set's rebuild hands its brief again where it needs the check. A report no longer binding the design stays in the design's folder as the record of how the design came to be while the design is worked, read as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Reading the Earlier Reports`](/specs/methodology/design-workflow/design-refactor-refine.md#reading-the-earlier-reports) has it read. Once the design is archived its folder is gone, and its log still names its reports and diagnoses as the history of how it came to be, which nothing reads.
+
+A phase's record is the reports binding the design whose entries stand in the phase, those of its review entries and of each `handed-off-judgment` entry among them, so the Misses of the phase are those its record holds. An adversarial review's phase starts after the design's last `design-reassessment` entry, or its last `entered` entry whose Reason is a send-back's, `sent back`, `sent back for a dependency` or `sent back to the step back`, whichever stands later, or at the log's start, and a post-apply review's after the design's last `apply` entry. So a report over an apply the design was sent back from joins the record of no phase after the send-back. The builder's self-review before the plan's next approval reads it for the findings it carries, as [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) has a carried finding checked. The runs are not bounded by a phase: an adversarial round counts in them across a send-back, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) has a run set back only by a round finding no flaw of its kind or by the step back. A self-review follows a round's change where the last review entry of its phase before it, after the design's last `self-review` entry, names a report holding a Proposed Change.

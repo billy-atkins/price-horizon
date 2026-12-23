@@ -16,11 +16,12 @@ import spec_text
 
 READING_CHECKS = spec_text.READING_CHECKS
 METHODS = "specs/methodology/semantic-check-methods/"
+READING_UNITS = METHODS + "reading-units.md"
 LIMITS_HOME = "specs/methodology/design-workflow/audit-assignment.md"
 # @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § The Limits of a Share
 # the files the entry cost counts for every reader, before its brief, its share and its checks' methods
 ENTRY = ("specs/AGENTS.md", "specs/methodology/glossary/glossary.md")
-# @canon-spec specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Reading Units
+# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 # the checks whose pairs the script finds by a search or a file's directory, by their names in the table's Audit column
 RULE_LIVES, HOME_HOLDS, SUMMARIES = "Where a rule lives", "Whether the home holds the fact", "Directory summary currency"
 RUN = ".assignment.json"  # the run's file beside its report, where the design script reads a run's revisions
@@ -113,16 +114,16 @@ def methods(root, texts):
     if not (Path(root) / READING_CHECKS).is_file():
         return {}
     body = "\n".join(texts.lines(READING_CHECKS) or [])
-    table = spec_checks.first_table(spec_text.read(Path(root) / READING_CHECKS), "Specification Reading Checks", "Audit", 3)
+    table = spec_checks.first_table(spec_text.read(Path(root) / READING_CHECKS), "Specification Reading Checks", "Audit")
     out = {}
     for row in (table[1] if table else []):
         check = row[0]
         slug = METHODS + re.sub(r"[^a-z0-9]+", "-", check.lower()).strip("-") + ".md"
         cited = [m.group(1) for m in spec_checks.CITATION.finditer(row[table[0].index("Enforces")])]
         line = next((l for l in body.split("\n") if l.startswith("| %s |" % check)), "")
-        own = texts.text("%s § Semantic Check Methods § Specification Reading Checks § %s" % (READING_CHECKS, check), "rule")
+        own = texts.text("%s § Specification Reading Checks § %s" % (READING_CHECKS, check), "rule")
         method = "\n".join((line, own, texts.text(slug)))
-        where = ["%s § Semantic Check Methods § Specification Reading Checks § %s" % (READING_CHECKS, check), slug] + cited
+        where = ["%s § Specification Reading Checks § %s" % (READING_CHECKS, check), slug] + cited
         out[check] = (where, method, [texts.text(c, "rule") for c in cited])
     return out
 
@@ -144,7 +145,7 @@ def key_of(check, unit, place):
     return "%s | %s" % (check, unit) + (" -> " + place if place else "")
 
 
-# @canon-spec specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Reading Units
+# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 def same_saying(root, texts, passages):
     """-> {(unit, place)} for Where a rule lives: each passage, `path:first-last`, asked of the search by meaning by
     its own text, which finds a rule restated where a section asked whole does not, and the first five places the
@@ -184,7 +185,7 @@ def same_saying(root, texts, passages):
     return pairs
 
 
-# @canon-spec specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Reading Units
+# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 def cited_parts(root, texts, pairs):
     """-> [(unit, passage)] for each file cited whole and passage citing it: the unit is the lines of the units of
     the file holding the first three places the search by meaning, asked by the passage in its own words and narrowed
@@ -662,7 +663,7 @@ def start(root, report, scope, base=None, afresh=False):
     return run, run.pack()
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Audit Credit
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Audit Credit
 def gaps(root, report, accepted=False):
     """-> why a run's evidence is not current: each judgment of its list that, as the files stand, neither holds a
     good kept answer nor stands, its text unchanged, among the unanswered judgments of a report the user accepted.
@@ -692,7 +693,7 @@ def unanswered(report):
     return len(data.get("unanswered", {})) if data.get("ended") else None
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report
 def observation_records(observations):
     """-> the lines of a report's Review Observations part: each observation a record in a Finding's form, keyed by its
     place in the run, or `none`."""
@@ -719,8 +720,9 @@ def checks_view(root):
     its unit, what is read with it and how that is found, each from the checks' and the reading units' tables, and
     where its method stands."""
     text = spec_text.read(Path(root) / READING_CHECKS)
-    checks = spec_checks.first_table(text, "Specification Reading Checks", "Audit", 3)
-    units = spec_checks.first_table(text, "Reading Units", "Audit", 3)
+    checks = spec_checks.first_table(text, "Specification Reading Checks", "Audit")
+    home = Path(root) / READING_UNITS
+    units = spec_checks.first_table(spec_text.read(home), "Reading Units", "Audit") if home.is_file() else None
     by = {row[0]: row[1:] + ["", "", ""] for row in (units[1] if units else [])}
     rows = []
     for row in (checks[1] if checks else []):

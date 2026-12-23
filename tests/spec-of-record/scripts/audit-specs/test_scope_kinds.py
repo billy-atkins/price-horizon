@@ -7,7 +7,7 @@ from audit_set import scope, spec_checks, spec_text
 
 pytestmark = [pytest.mark.reads("audit-scope-table.md", "bakery-agent-instructions", "bakery-opening-hours")]
 TABLE = "specs/methodology/scope/what-spec-of-record-governs.md"
-WORKING_FILES = "specs/methodology/working-files/main.md"
+WORKING_FILES = "specs/methodology/working-files/kinds-of-working-file.md"
 BAKERY = {"scope-table-of-every-scope": TABLE, "bakery-agent-instructions": "AGENTS.md", "bakery-readme": "README.md",
           "bakery-opening-hours": "docs/opening-hours.md"}
 WITHOUT_CODE = [pair for pair in spec_text.SCOPES if pair[0] != "code"]

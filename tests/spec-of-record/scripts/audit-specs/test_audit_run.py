@@ -8,7 +8,7 @@ import pytest
 from audit_set import ENTRY, audit_run, project, spec_text
 
 REPORT = ".ai/tmp/audit-specs/tides.md"
-CHECKS, METHOD = "specs/methodology/semantic-check-methods/main.md", "specs/methodology/semantic-check-methods/finished-style.md"
+CHECKS, METHOD = "specs/methodology/semantic-check-methods/specification-reading-checks.md", "specs/methodology/semantic-check-methods/finished-style.md"
 LIMITS, STYLE, GUIDE = "specs/methodology/design-workflow/audit-assignment.md", "docs/style.md", "docs/tides.md"
 TIDES = {"tide-reading-checks-style-alone": CHECKS, "tide-style-method": METHOD, "tide-limits": LIMITS,
          "tide-style": STYLE, "tide-guide": GUIDE}
@@ -226,7 +226,7 @@ def test_a_report_counts_the_answers_refused(work, fixtures):
     assert "- Answers the script's check refused: 6" in (root / REPORT).read_text(encoding="utf-8")
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report
 @pytest.mark.action("--join-answers")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -295,7 +295,7 @@ def test_a_run_ends_when_a_pass_adds_no_answer_and_its_report_names_each_judgmen
     assert "- Judgments on the list: 3" in (root / REPORT).read_text(encoding="utf-8")
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Audit Credit
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Audit Credit
 @pytest.mark.action("--join-answers")
 @pytest.mark.reports
 @pytest.mark.reads(*READS)
@@ -373,7 +373,7 @@ def test_the_entry_script_reports_a_run_ended_with_judgments_unanswered(work, fi
     assert done.returncode == 1 and "2 judgments unanswered of 3" in done.stdout
 
 
-# @canon-spec specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Reading Units
+# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-guide", "tide-notes-citing",
@@ -405,7 +405,7 @@ HARBOR_PROJECT = dict(PAIRS, **{
     "tide-product-harbor": HARBOR, "tide-product-overview": OVERVIEW})
 
 
-# @canon-spec specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Reading Units
+# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-product-index-of-a-folder",
@@ -417,7 +417,7 @@ def test_a_full_run_reads_a_file_with_its_directorys_overview_and_its_row_of_the
     assert [SUMMARY, HARBOR, OVERVIEW] in full and [SUMMARY, HARBOR, "specs/harbor/index.md row `posting.md`"] in full
 
 
-# @canon-spec specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Reading Units
+# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-product-index-of-a-folder",
@@ -435,7 +435,7 @@ def test_a_targeted_run_reads_a_changed_line_of_the_overview_with_the_places_say
     assert not [unit for _, unit, _ in changed if unit == OVERVIEW + " § Moorings"]
 
 
-# @canon-spec specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Reading Units
+# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-almanac",
@@ -497,7 +497,7 @@ def test_a_line_naming_what_its_share_does_not_hold_is_refused_and_lists_nothing
     assert list(run.data["judgments"]) == [KEY + NEAP] == list(run.data["unanswered"])
 
 
-# @canon-spec specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Reading Units
+# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
