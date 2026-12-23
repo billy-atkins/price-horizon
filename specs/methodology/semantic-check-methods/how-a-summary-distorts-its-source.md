@@ -6,7 +6,7 @@ A summary shortens its source. Each clause that turns a paragraph into a phrase 
 - **A count given where the source lists.** See example [`§ How a Summary Distorts Its Source § Example of a summary that closes an open list`](#example-of-a-summary-that-closes-an-open-list).
 - **A reference left pointing at nothing.** See example [`§ How a Summary Distorts Its Source § Example of a comparison with a missing reference`](#example-of-a-comparison-with-a-missing-reference).
 
-The reader takes each clause of the summary with its source open and asks two questions. What did the source say that the clause does not? Does the difference change what a reader concludes?
+The reader takes each clause of the summary with its source open. What did the source say that the clause does not? Does the difference change what a reader concludes?
 
 The checks that read for these faults are [`specs/methodology/semantic-check-methods/directory-summary-currency.md § Directory Summary Currency`](/specs/methodology/semantic-check-methods/directory-summary-currency.md#directory-summary-currency), [`specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency`](/specs/methodology/semantic-check-methods/diagram-currency.md#diagram-currency), and [`specs/methodology/semantic-check-methods/whether-the-home-holds-the-fact.md § Whether the Home Holds the Fact`](/specs/methodology/semantic-check-methods/whether-the-home-holds-the-fact.md#whether-the-home-holds-the-fact) wherever a citing passage says in its own words what the cited section states. The other checks compare no two versions of one passage, so they do not read for them.
 

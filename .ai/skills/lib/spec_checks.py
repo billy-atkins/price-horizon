@@ -1377,9 +1377,9 @@ LONG_SENTENCE_WORDS, LONG_SENTENCE_MARKS = 40, 6
 SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+(?=[A-Z*`(\"])")
 
 
-# A path into the application specs, which in the canon may be an example drawn from inside the
-# house: a candidate for the reading of Clear Prose, never a finding. The files every project's application specs hold, by the methodology's own rules,
-# and paths written as examples, are no candidates.
+# A path into the application specs, which in the canon may be an example drawn from inside the house: a candidate for
+# the reading of Clear Prose, never a finding. The files every project's application specs hold, by the methodology's
+# own rules, and paths written as examples, are no candidates.
 APPLICATION_PATH = re.compile(r"specs/application/[\w./-]+\.md")
 # @canon-spec specs/methodology/spec-placement/environments.md § Environments
 # @canon-spec specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail
@@ -1794,8 +1794,9 @@ CHECK_HOMES = (SCRIPT_CHECK_HOME, "specs/methodology/checks.md § Semantic Check
 SCRIPT_CHECK_CARRIED_OUT = "skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]"
 
 
-# the record of the check holding a form template in the core canon to its form; a placeholder, a token in braces; a field a template lays out, its key and its placeholder; a citation a placeholder
-# holds, its file and its section; and a heading
+# the record of the check holding a form template in the core canon to its form; a placeholder, a token in braces; a
+# field a template lays out, its key and its placeholder; a citation a placeholder holds, its file and its section; and
+# a heading
 FORM_TEMPLATE_RULE = "scope/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]"
 PLACEHOLDER = re.compile(r"\{[^{}]*\}")
 TEMPLATE_FIELD = re.compile(r"^\s*(?:- )?\*\*([^*]+):\*\*\s*(\{.*\})")
@@ -1884,8 +1885,10 @@ def form_template_findings(scope):
 CHECKS = "specs/methodology/checks.md"
 AUDIT_REACH = "checks.md § Check § Script Checks [Name: audit-check-declares-its-reach]"
 REACH = "Reach"
+
+
 def reaches():
-    """-> the reaches a reading audit may declare, the Reach of each row of the table keyed by Reach in the checks'
+    """-> the reaches a code reading check may declare, the Reach of each row of the table keyed by Reach in the checks'
     section of the canon beside the script, a form, in their order; none where the table is missing."""
     text = spec_text.canon_texts().get(CHECKS)
     table = first_table(text, "Check", REACH) if text else None
@@ -1897,31 +1900,27 @@ def reaches():
 
 # @canon-spec specs/methodology/checks.md § Check § Script Checks [Name: audit-check-declares-its-reach]
 def reach_findings(scope):
-    """Each row of the specification and the code reading checks' tables holding no Reach, or one outside the reaches
-    the checks' section gives: a finding at the row's line, naming the audit and the values a reach takes."""
-    root, out = scope.root, []
-    allowed = reaches()
-    for path, title, level, key in ((READING_CHECKS, "Specification Reading Checks", 2, "Audit"),
-                                    (CODE_READING_CHECKS, "Code Reading Checks", 2, "Check")):
-        home = in_place(root, path)
-        if not home.exists():
+    """Each row of the code reading checks' table holding no Reach, or one outside the reaches the checks' section
+    gives: a finding at the row's line, naming the check and the values a reach takes."""
+    home = in_place(scope.root, CODE_READING_CHECKS)
+    text = read(home) if home.exists() else ""
+    table = first_table(text, "Code Reading Checks", "Check", 2)
+    if table is None:
+        return []
+    header, rows = table
+    allowed, out = reaches(), []
+    k = header.index(REACH) if REACH in header else None
+    lines = text.split("\n")
+    for cells in rows:
+        value = cells[k].strip("`").strip() if k is not None and k < len(cells) else ""
+        if value in allowed:
             continue
-        text = read(home)
-        table = first_table(text, title, key, level)
-        if table is None:
-            continue
-        header, rows = table
-        k = header.index(REACH) if REACH in header else None
-        lines = text.split("\n")
-        for cells in rows:
-            value = cells[k].strip("`").strip() if k is not None and k < len(cells) else ""
-            if value in allowed:
-                continue
-            line = next((n for n, l in enumerate(lines, 1) if l.startswith("| " + cells[0] + " |")), 0)
-            said = "declares no reach" if not value else "declares the reach %s" % cells[k]
-            out.append((AUDIT_REACH, path, line, "%s %s, where a reading audit declares one of %s" % (
-                cells[0], said, ", ".join("`%s`" % r for r in allowed) or "the reaches the checks' section gives")))
+        line = next((n for n, l in enumerate(lines, 1) if l.startswith("| " + cells[0] + " |")), 0)
+        said = "declares no reach" if not value else "declares the reach %s" % cells[k]
+        out.append((AUDIT_REACH, CODE_READING_CHECKS, line, "%s %s, where a code reading check declares one of %s" % (
+            cells[0], said, ", ".join("`%s`" % r for r in allowed) or "the reaches the checks' section gives")))
     return out
+
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]
 def script_check_carried_out_findings(scope):

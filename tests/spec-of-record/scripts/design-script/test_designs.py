@@ -293,8 +293,8 @@ def audit_choice_shown(work, fixtures, monkeypatch, capsys, key):
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
-def test_a_run_is_given_the_leaves_but_code():
-    assert dd.run_sub_scopes() == ["core-canon", "skills", "application-specs", "documentation", "working-files", "other"]
+def test_a_run_is_given_the_leaves_but_code_and_the_working_files():
+    assert dd.run_sub_scopes() == ["core-canon", "skills", "application-specs", "documentation", "other"]
 
 
 # the targeted audit is shown first, recommended, reading the change since the last commit, and the full audit beside

@@ -6,6 +6,10 @@ This check reads each use of a glossary term, and each abbreviation.
 
 **A word used in its ordinary sense.** [`specs/methodology/glossary/glossary.md § Glossary`](/specs/methodology/glossary/glossary.md#glossary) says when a file may use a glossary word in the word's ordinary sense. Such a use is no finding.
 
+**A term with no entry.** [`specs/methodology/glossary/writing-an-entry.md § Writing an Entry`](/specs/methodology/glossary/writing-an-entry.md#writing-an-entry) says which terms earn an entry and which earn none. A term that earns none is no finding for lacking an entry, and no review observation.
+
 **The fixes.** A second definition is cut, and what its file says about the term stays. A term used in the methodology's sense but with a different meaning is reworded. Where that different meaning keeps coming up, the glossary may be the side that is wrong, and it is corrected.
 
-**An abbreviation.** The reader reads each abbreviation against [`specs/methodology/glossary/using-an-abbreviation.md § Using an Abbreviation`](/specs/methodology/glossary/using-an-abbreviation.md#using-an-abbreviation). Two breaches are easy to miss: an abbreviation inside the house used in a specification or an instruction, and one the methodology or the application coins without recording it. No script can tell that a short form was coined by the house.
+**An abbreviation.** The reader reads each abbreviation against [`specs/methodology/glossary/using-an-abbreviation.md § Using an Abbreviation`](/specs/methodology/glossary/using-an-abbreviation.md#using-an-abbreviation). What is easy to miss: an abbreviation inside the house used in a specification or an instruction, and one the methodology or the application coins without recording it. No script can tell that a short form was coined by the house.
+
+**In an audit of the specs.** The reader is handed one unit, as [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units) gives this check. It judges each term the unit uses against the glossary, which every reader of an audit of the specs has read. It judges the unit for its abbreviations too.

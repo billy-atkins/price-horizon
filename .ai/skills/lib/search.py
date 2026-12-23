@@ -85,7 +85,7 @@ EMBED_BATCH = 16  # the texts the model takes at once within a run, which sets t
 # on reads each ranking further. A tier never reorders the places an earlier one gave, so parts asked one after
 # another make up one ranking.
 TIERS = ((CANDIDATES, 40), (CANDIDATES * 4, 160), (CANDIDATES * 16, 640), (CANDIDATES * 64, None))
-DEEPEST = 4096    # the most places the index's nearest-vector search gives at once
+DEEPEST = 4096    # the most rows of a ranking read at once
 PASSAGE = 1000    # the most characters of a passage, which the model reads whole
 SENTENCE = 40     # the fewest characters of a passage or a sentence worth ranking
 MAX_NAME = 150    # the longest a result's key grows, the words asked cut to fit
@@ -352,9 +352,9 @@ def _sqlite_present(root):
 
 
 REQUIREMENTS = [
-    Requirement("a Python whose SQLite loads extensions and has full-text search", "the index is an SQLite database that searches text itself and loads the extension finding the nearest vectors",
+    Requirement("a Python whose SQLite loads extensions and has full-text search", "the index is an SQLite database that searches text itself and loads the extension holding the vectors",
                 "install Python from python.org, or another build whose sqlite3 module has enable_load_extension and FTS5", _sqlite_present),
-    Requirement("sqlite-vec", "finds the passages whose vectors stand nearest a passage's, inside the index",
+    Requirement("sqlite-vec", "writes each passage's vector in the form the index holds",
                 present="sqlite_vec"),
     Requirement("fastembed", "runs the model on this machine that turns a passage into the vector a search by meaning ranks by",
                 present="fastembed"),
@@ -948,16 +948,17 @@ CODE_FENCES = {"python": "python", "py": "python", "typescript": "typescript", "
 def stems(text):
     """-> the stems of a text's words in their order, each reduced by the tokenizer the index reduces its words by, so
     a phrase's words are matched against a sentence as the index matches them."""
-    if stems.db is None:
-        stems.db = sqlite3.connect(":memory:")
-        stems.db.execute("create virtual table said using fts5(x, tokenize='porter unicode61')")
-        stems.db.execute("create virtual table said_terms using fts5vocab(said, instance)")
-    stems.db.execute("delete from said")
-    stems.db.execute("insert into said(rowid, x) values (1, ?)", (normalize(text),))
-    return [term for (term,) in stems.db.execute("select term from said_terms order by offset")]
+    db = getattr(stems.held, "db", None)  # one to a thread: the serving process searches in more than one
+    if db is None:
+        db = stems.held.db = sqlite3.connect(":memory:")
+        db.execute("create virtual table said using fts5(x, tokenize='porter unicode61')")
+        db.execute("create virtual table said_terms using fts5vocab(said, instance)")
+    db.execute("delete from said")
+    db.execute("insert into said(rowid, x) values (1, ?)", (normalize(text),))
+    return [term for (term,) in db.execute("select term from said_terms order by offset")]
 
 
-stems.db = None
+stems.held = threading.local()
 
 
 def together_in(got, wanted):
@@ -2111,19 +2112,39 @@ def prerequisite_roles(text):
     return {s for word in waived for s in stems(word)}, {s for word in governed for s in stems(word)}
 
 
+_KEPT_SCORES = {}
+
+
 class PassageScores:
-    """Query evidence for distinct passage and sentence views in the permitted files."""
+    """Query evidence for distinct passage and sentence views in the permitted files, and the views standing nearest
+    a vector. What the files alone decide, the views, their vectors, the citation links and each view's background,
+    is read once and kept by the process while the files stand, since the serving process opens a search for each
+    call. Only how near each view stands to what was asked is worked out at each search."""
 
     def __init__(self, engine, narrowed, units):
         import numpy as np
         self.np = np
         self.engine = engine
+        kept = _KEPT_SCORES  # one state at a time: the last index, target, snapshot and narrowing asked
+        state = (str(engine.root), str(engine.scratch), engine.target, engine.commit, engine.snapshot_code(), repr(narrowed))
+        if kept.get("state") != state:
+            self._read(narrowed)
+            self._backgrounds()
+            self._citation_links()
+            kept.clear()  # replaced only once all three are read, so a reading that fails keeps nothing half read
+            kept.update(state=state, held={k: v for k, v in vars(self).items() if k not in ("np", "engine")})
+        vars(self).update(kept["held"])
+        queries = np.stack([np.frombuffer(raw, dtype="<f4") for group in units for _, raw in group])
+        self.similarity = np.einsum("vf,qf->vq", self.matrix, queries).max(axis=1)
+
+    def _read(self, narrowed):
+        np, engine = self.np, self.engine
         self.texts, self.views, self.sections = {}, {}, collections.defaultdict(list)
         self.locations = {}
         self.edges = collections.defaultdict(set)
-        self.background = {}
         vectors = []
         starts = []
+        sentence_views, sentence_starts, self.sentence_pids = [], [], []
         rows = engine.db.execute("""
             select p.id, f.path, p.lineage, p.line_start, p.line_end, p.text, e.vector
             from files f join passages p on p.sha=f.sha join embeddings e on e.text_sha=p.text_sha
@@ -2139,18 +2160,21 @@ class PassageScores:
             self.locations[pid] = (path, first, last, text)
             views = self.views[pid] = {text: len(vectors)}
             vectors.append(np.frombuffer(vector, dtype="<f4"))
+            first_sentence = len(sentence_views)
             for part, raw in engine.db.execute("""
                     select s.text, e.vector from sentences s join embeddings e on e.text_sha=s.text_sha
                     where s.pid=? order by s.id""", (pid,)):
                 if part not in views:
                     views[part] = len(vectors)
                     vectors.append(np.frombuffer(raw, dtype="<f4"))
+                sentence_views.append(views[part])
+            if len(sentence_views) > first_sentence:
+                sentence_starts.append(first_sentence)
+                self.sentence_pids.append(pid)
         self.starts = np.array(starts, dtype=int)
-        self.ordinal = {pid: i for i, pid in enumerate(self.views)}
+        self.pids = list(self.views)
+        self.sentence_views, self.sentence_starts = np.array(sentence_views, dtype=int), np.array(sentence_starts, dtype=int)
         self.matrix = np.asarray(vectors, dtype=np.float32).reshape(-1, DIMENSIONS)
-        queries = np.stack([np.frombuffer(raw, dtype="<f4") for group in units for _, raw in group])
-        self.similarity = np.einsum("vf,qf->vq", self.matrix, queries).max(axis=1)
-        self._citation_links()
 
     def _citation_links(self):
         """Bind explicit applications to individual provisions. Ambiguous or routing citations keep their words."""
@@ -2245,15 +2269,35 @@ class PassageScores:
                             if left[1] in self.views[left[0]] and right[1] in self.views[right[0]]:
                                 self.edges[left[0]].add((left[1], right[0], right[1]))
 
+    def _backgrounds(self):
+        """Each view's background, how near the ten other passages nearest it stand: decided by the files alone, so
+        worked out for every view at once, a block of views at a time."""
+        np = self.np
+        passages = len(self.starts)
+        k = min(10, passages - 1)
+        self.background = np.zeros(len(self.matrix), dtype=np.float32)
+        if not k:
+            return
+        owner = np.searchsorted(self.starts, np.arange(len(self.matrix)), side="right") - 1
+        for first in range(0, len(self.matrix), 512):
+            block = slice(first, min(first + 512, len(self.matrix)))
+            nearby = np.maximum.reduceat(self.matrix[block] @ self.matrix.T, self.starts, axis=1)
+            nearby[np.arange(nearby.shape[0]), owner[block]] = -np.inf
+            self.background[block] = np.partition(nearby, -k, axis=1)[:, -k:].mean(axis=1)
+
+    def nearest(self, vector):
+        """-> (the passages in the order their own vectors stand nearest a vector, the passages in the order their
+        nearest sentences do), read from the vectors kept, which hold every passage and sentence of the files."""
+        np = self.np
+        near = self.matrix @ np.frombuffer(vector, dtype="<f4")
+        by_passage = [self.pids[i] for i in np.argsort(-near[self.starts], kind="stable")]
+        if not len(self.sentence_starts):
+            return by_passage, []
+        best = np.maximum.reduceat(near[self.sentence_views], self.sentence_starts)
+        return by_passage, [self.sentence_pids[i] for i in np.argsort(-best, kind="stable")]
+
     def evidence(self, pid, view):
         at = self.views[pid][view]
-        if at not in self.background:
-            np = self.np
-            distances = np.einsum("vf,f->v", self.matrix, self.matrix[at])
-            nearby = np.maximum.reduceat(distances, self.starts)
-            nearby[self.ordinal[pid]] = -np.inf
-            k = min(10, len(nearby) - 1)
-            self.background[at] = np.partition(nearby, -k)[-k:].mean() if k else 0
         return 2 * self.similarity[at] - self.background[at]
 
     def order(self, candidates, query):
@@ -2720,12 +2764,13 @@ class Search:
         return hashlib.sha256("\1".join(asked).encode()).hexdigest()
 
     def kept_answer(self, kind, query, narrowed, exact=False):
-        """-> the answer the search kept for this question, or None where it kept none that still stands: the same kind of
-        search, Query, asking for exact or by default, Target, with the Commit, and paths, kept under the snapshot code the Target's files now take and under
-        the code of the search's own reading, built from what this script and each module of the shared code it imports hold
-        as the files running it have them, with the index's form and the model's name. An answer is kept only of a kind
-        resting on its Target's files alone: none of a search by meaning, and none of a search of the structure `constructs`.
-        Each other answer the search computes is kept so, with the index."""
+        """-> the answer the search kept for this question, or None where it kept none that still stands: the same kind
+        of search, Query, asking for exact or by default, Target, with the Commit, and paths, kept under the snapshot
+        code the Target's files now take and under the code of the search's own reading, built from what this script and
+        each module of the shared code it imports hold as the files running it have them, with the index's form and the
+        model's name. An answer is kept only of a kind resting on its Target's files alone: none of a search by meaning,
+        and none of a search of the structure `constructs`. Each other answer the search computes is kept so, with the
+        index."""
         if not self._keeps(kind, query):
             return None
         row = self.db.execute("select snapshot, reading, operative, held from answers where asked=?", (self._asked(kind, query, narrowed, exact),)).fetchone()
@@ -3197,7 +3242,7 @@ class Search:
         vectors = iter(self._vectors([u for group in units for u in group]))
         units = [[(u, next(vectors)) for u in group] for group in units]
         scorer = PassageScores(self, narrowed, units)
-        stands, passage_of = {}, {}
+        stands = {}
 
         def where(pid):
             """-> the file and the section a passage stands in, or None where it stands in no file of the target or
@@ -3206,13 +3251,6 @@ class Search:
                 rows = self.db.execute("select f.path, p.lineage from passages p join files f on f.sha=p.sha where p.id=? order by f.path", (pid,))
                 stands[pid] = next((tuple(row) for row in rows if self._within(row[0], narrowed) and tuple(row) != own), None)
             return stands[pid]
-
-        def holding(sids):
-            """-> the passages a ranking of sentences stands in, each once, at its best sentence's place."""
-            for sid in sids:
-                if sid not in passage_of:
-                    passage_of[sid] = self.db.execute("select pid from sentences where id=?", (sid,)).fetchone()[0]
-            return list(dict.fromkeys(passage_of[sid] for sid in sids))
 
         def rankings(text, vector):
             """-> the rankings of the passages against one text: by its words and by its vector, each against every
@@ -3225,17 +3263,17 @@ class Search:
                 rows = [r[0] for r in self.db.execute("select pid from passage_terms where passage_terms match ? order by bm25(passage_terms) limit ?", (query, pool))] if words else []
                 return len(rows), rows
 
+            by_passage, by_sentence = scorer.nearest(vector)
+
             def passage_vectors(pool):
-                rows = [r[0] for r in self.db.execute("select rowid from passage_vectors where embedding match ? and k = ? order by distance", (vector, pool))]
-                return len(rows), rows
+                return len(by_passage[:pool]), by_passage[:pool]
 
             def sentence_terms(pool):
                 rows = [r[0] for r in self.db.execute("select pid from sentence_terms where sentence_terms match ? order by bm25(sentence_terms) limit ?", (query, pool))] if words else []
                 return len(rows), list(dict.fromkeys(rows))
 
             def sentence_vectors(pool):
-                rows = [r[0] for r in self.db.execute("select rowid from sentence_vectors where embedding match ? and k = ? order by distance", (vector, pool))]
-                return len(rows), holding(rows)
+                return len(by_sentence[:pool]), by_sentence[:pool]
 
             return passage_terms, passage_vectors, sentence_terms, sentence_vectors
 
@@ -3249,7 +3287,7 @@ class Search:
                 read, ranking = fetch(pool)
                 kept = []
                 for pid in ranking:
-                    if where(pid) is None or where(pid) == own:
+                    if where(pid) is None:
                         continue
                     kept.append(pid)
                     if len(kept) == depth:

@@ -7,6 +7,7 @@ file of the canon or a copy of the skills' code: the script reads each form from
 stands in, and what it checks from the project. A test file takes these names by `from design_script_set import ...`,
 the name this file is registered under as the runner reads it.
 """
+import json
 import os
 import shutil
 import subprocess
@@ -68,15 +69,48 @@ def audit_response(kind, request=1):
     return fields
 
 
+def ended_run(root, fixtures, path=SPECS_RUN, record="ferry-run-ended-over-documentation"):
+    """Place beside the report at `path` the record a fixture holds of a run of the audit of the specs that has ended
+    with no judgment listed and none left unanswered, for a test of what follows a run and not of the run."""
+    place = (root / path).with_suffix(".assignment.json")
+    place.parent.mkdir(parents=True, exist_ok=True)
+    place.write_text(fixtures[record], encoding="utf-8", newline="\n")
+
+
 def returned_audit(work, fixtures, monkeypatch, triage, run="audit-run-noticing-nothing"):
     """Log the request before placing the auditor's report, then hand it back for the builder's triage."""
     root = project(work, fixtures, {"island-guide": "docs/guide.md", "ferry-design-applying": DESIGN})
     if acted(monkeypatch, root, design_documents.log_entry, request_audit()):
         pytest.fail("could not set up the audit request")
     project(work, fixtures, {run: SPECS_RUN, triage: TRIAGE})
+    ended_run(root, fixtures)
     if acted(monkeypatch, root, design_documents.log_entry, audit_response("audit-completed")):
         pytest.fail("could not set up the audit hand-back")
     return root
+
+
+def reader_run(root, path, base=None, scope=("documentation",), left=0):
+    """Run an audit of the specs by readers to its end, its report at `path`, a targeted run reading the change since
+    `base` where one is given: each candidate declined and each judgment answered as satisfied, but the last `left`
+    of them, which no reader answers -> the run's own record, which names the Revision it read."""
+    import json
+    import audit_run
+    run, shares = audit_run.start(root, path, list(scope), base)
+    owed = sorted(run.owed())
+    unread = set(owed[len(owed) - left:]) if left else set()
+    while True:  # a run holding nothing to read ends as its answers are joined
+        for share in shares:
+            lines = [{"kind": "candidate", "candidate": name, "judgment": None, "reason": "Read, and nothing found."}
+                     for name in share["candidates"]]
+            judged = {(run.data["judgments"][key][0], run.texts.place(run.data["judgments"][key][1])[0])
+                      for key, _ in share["judgments"].values()}
+            lines += [{"kind": "satisfied", "check": check, "file": file,
+                       "except": [name for name, (key, _) in share["judgments"].items() if key in unread]}
+                      for check, file in sorted(judged)]
+            (root / share["answers"]).write_text("".join(json.dumps(line) + "\n" for line in lines), encoding="utf-8")
+        shares = run.join()
+        if not shares:
+            return run.data
 
 
 def project(work, fixtures, placed):

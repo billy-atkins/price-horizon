@@ -790,6 +790,7 @@ def test_observations_are_left_out_of_the_designs_stamp(fixtures):
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
 def test_audit_triage_holding_each_of_its_runs_observations_passes(fixtures, work, monkeypatch, capsys, triage, run):
     root = returned_audit(work, fixtures, monkeypatch, triage, run)
     assert acted(monkeypatch, root, dd.check_settled_report, TRIAGE) == 0
@@ -818,6 +819,7 @@ def test_audit_triage_holding_each_of_its_runs_observations_passes(fixtures, wor
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
 def test_audit_triage_leaving_out_its_runs_observations_is_reported(fixtures, work, monkeypatch, capsys, triage, run, said):
     root = returned_audit(work, fixtures, monkeypatch, triage, run)
     before = held(root)

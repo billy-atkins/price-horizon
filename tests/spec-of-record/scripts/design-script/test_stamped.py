@@ -13,6 +13,7 @@ pytestmark = [pytest.mark.reads("design-script-designs.md", "ferry-design-applyi
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
 @pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
 def test_report_whose_checks_pass_is_stamped(fixtures, work, monkeypatch, capsys):
     root = returned_audit(work, fixtures, monkeypatch, "audit-report-finding-nothing")
     assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
@@ -29,6 +30,7 @@ def test_report_whose_checks_pass_is_stamped(fixtures, work, monkeypatch, capsys
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
 @pytest.mark.reads("design-script-reports.md", "audit-report-stamped-ending-otherwise")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
 def test_report_a_check_reports_is_not_stamped_and_its_stamp_cleared(fixtures, work, monkeypatch, capsys):
     root = returned_audit(work, fixtures, monkeypatch, "audit-report-stamped-ending-otherwise")
     assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 1
@@ -54,6 +56,7 @@ def test_file_that_is_no_report_in_a_designs_folder_is_refused(fixtures, work, m
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
 @pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
 def test_entry_naming_a_report_stamped_and_unchanged_is_appended(fixtures, work, monkeypatch, capsys):
     root = returned_audit(work, fixtures, monkeypatch, "audit-report-finding-nothing")
     assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
@@ -73,6 +76,7 @@ def test_entry_naming_a_report_stamped_and_unchanged_is_appended(fixtures, work,
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
 def test_entry_naming_a_report_unstamped_or_stale_is_refused(fixtures, work, monkeypatch, capsys, report, said):
     root = returned_audit(work, fixtures, monkeypatch, report)
     before = held(root)

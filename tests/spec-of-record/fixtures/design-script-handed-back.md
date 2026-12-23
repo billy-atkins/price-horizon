@@ -1031,7 +1031,7 @@
       ```
 
   - **Fixture:** research-handed-back \
-    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.0: its Reads the guide's section The Ferry, one Search by meaning naming the design's goal and one Read Assessment of that section, and no part the builder writes \
+    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.0: its Reads the guide's section The Ferry, one Search by terms naming the design's goal and one Read Assessment of that section, and no part the builder writes \
     **Snippet:**
 
       ```markdown
@@ -1055,14 +1055,13 @@
       ## Searches
 
       **Records:**
-        - **Search:** ferry-times-by-meaning \
-          **For:** every place saying when the ferry runs \
+        - **Search:** ferry-quay-by-terms \
+          **For:** the quay the ferry leaves from \
           **Goals:**
             - guide-says-when-the-ferry-runs
 
-          **Kind:** meaning \
-          **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
-          **Ranking Part:** 1 to 20 \
+          **Kind:** terms \
+          **Query:** north quay \
           **Snapshot:** 0123456789abcdef \
           **Places:**
             - `docs/guide.md § The Ferry`
@@ -1076,7 +1075,9 @@
               **Impact:**
                 - changes
 
-              **Reason:** The section names the ferry and is where its times are to stand.
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
       ```
 
   - **Fixture:** review-handed-back-making-no-search \

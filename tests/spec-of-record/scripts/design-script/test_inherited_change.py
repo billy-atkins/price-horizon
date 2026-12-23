@@ -54,3 +54,22 @@ def test_entry_holding_an_inherited_verdict_is_reported(fixtures, monkeypatch):
 ])
 def test_place_changed_by_a_verdict_of_its_own_still_needs_its_entry_and_a_step(fixtures, monkeypatch, key, said):
     assert said in lineage(fixtures, monkeypatch, key, "changes")
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.action("--check-design")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", SOURCED)
+def test_merged_sources_are_individually_required(fixtures, monkeypatch):
+    text = fixtures[SOURCED]
+    before = "**Report:** `%s`" % (REPORT % 1)
+    after = "**Reports:**\n          - `%s`\n          - `%s`" % (REPORT % 1, REPORT % 2)
+    assert before in text
+    amended = text.replace(before, after)
+    evidence = {}
+    key = (dd.place_of("`%s`" % FERRY), "guide-says-when-the-ferry-runs")
+    for i in (1, 2):
+        dd.combine_answer(evidence, key, {"changes"}, REPORT % i)
+    monkeypatch.setattr(dd, "admitted_research", lambda *args: (dict(evidence), [], []))
+    assert dd.verdict_lineage(None, amended, dd.read_plan(amended), []) == []
+    assert any("every contributing goal" in p for p in dd.verdict_lineage(None, text, dd.read_plan(text), []))

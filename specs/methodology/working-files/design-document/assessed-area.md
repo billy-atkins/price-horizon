@@ -12,11 +12,11 @@ A design's Assessed Areas sit in its frame's record section of this type, after 
 |---|---|---|---|---|---|
 | Area | true | true | | text | the area, a file or a section, one place as [`specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/checks-report/value-holding-places.md#a-value-holding-places) has a value holding places written |
 | Impact | false | true | | text | the combined list of the impacts, other than `none`, of the effective verdicts the area holds of its own |
-| Assessments | false | true | | a list of [`§ Assessed Area § Assessment Source`](#assessment-source) | the original report for each contributing goal |
+| Assessments | false | true | | a list of [`§ Assessed Area § Assessment Source`](#assessment-source) | every contributing goal with all its original reports |
 
 ### Assessment Source
 
-The original report supporting one contributing goal in a frame area.
+The original evidence for one current goal at an area. Keep the goal once. The report list contains exactly the distinct original reports with surviving contributions. Two earlier questions from one report share its citation and retain their own attribution through the question links. Read an older single Report as a list of one.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Assessment Sources \
@@ -25,19 +25,33 @@ The original report supporting one contributing goal in a frame area.
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
 | Goal | true | true | | text | the current name of the contributing goal |
-| Report | false | true | | text | the original report containing the effective verdict the area holds of its own for this goal |
+| Reports | false | true | | text | a nonempty list of original report citations, one per source, as [`specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/checks-report/value-holding-places.md#a-value-holding-places) gives a list |
 
 ### Research Carried Forward
 
-After agreement to rebuilt goals, the builder judges which rebuilt goal carries the question of each earlier goal. The design script's `--draft-admissions`, given those pairs, records the admissions in the frame under Research Carried Forward, after Assessed Areas. It reads every field but the Basis from the files and lists for research each area and goal it cannot admit, with why. The builder then compares the question, the area and its surrounding evidence, dependencies and the ground of each search, and revises each Basis where the question differs. The current major's verdicts supersede an admission for the same area and goal. The same comparison applies after a step back and after freeing a changed dependency. Carry no findings, misses, settlements or round counts through an admission.
+The builder records the question each agreed goal carries and why the earlier answer can still bear on it. Keep one record per link in the design's Research Carried Forward. An omitted link grants no reuse across major versions. A split or combined goal can have several links. Judge each independently.
 
-The Verdicts field holds [`§ Assessed Area § Research Carried Forward § Verdict Admission`](#verdict-admission) records. Compare the area's present fingerprint with the one captured at the original take-up. For a report predating that fingerprint, an original search covering the area can establish that the target still has the same contents. Where the original state or an older joint verdict's attribution cannot be verified, send that question to focused research.
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+**Plural Name:** Question Links \
+**Reference Key:** Link
 
-The Searches field holds [`§ Assessed Area § Research Carried Forward § Search Admission`](#search-admission) records. Reuse a search on unchanged ground. On changed ground record the corresponding rerun and research newly reached places. For a ranked rerun, compare the requested starting position and limit with the original request and record that comparison in Basis. Ranking Part describes the positions actually returned. If the original request cannot be established, research the outstanding question. The approved frame freezes the verified inputs. An already approved plan keeps its historical validation inputs.
+| Field | Unique | Required | Default Value | Values | Holds |
+|---|---|---|---|---|---|
+| Link | true | true | | text | the link's key |
+| Earlier Major | false | true | | text | the original major version number |
+| Original Goal | false | true | | text | the goal name under which the question was judged |
+| Goal | false | true | | text | the agreed goal that carries the question |
+| Basis | false | true | | text | which question survives, why and what it depends on |
+
+The design script derives the evidence behind a link from the original reports, files and search requests. Keep the detail in the design's temporary folder under [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file). A reader can inspect an answer by goal and place. Missing or stale detail is rebuilt from verified inputs. A missing input leaves the corresponding question open.
+
+For each contribution apply [`§ Assessed Area § Research Carried Forward § Eligibility of an Earlier Verdict`](#eligibility-of-an-earlier-verdict). A place newly reached by one search can already be covered by another assignment. Check the question against all current support before calling it a gap. A current verdict supersedes the corresponding earlier one. No contribution can hide another's gap.
+
+The original report keeps its historical reading. Older plans with Verdicts and Searches retain their original interpretation and validation inputs. Approval freezes the verified inputs for that plan. Reassessment, freeing and a step back carry no findings, misses, settlements or round counts through a link.
 
 #### Verdict Admission
 
-One verdict admission from an original research report.
+A historical verdict admission. Preserve this form for records written before Question Links.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Verdict Admissions \
@@ -60,7 +74,7 @@ One verdict admission from an original research report.
 
 #### Search Admission
 
-One search admission from an original research report.
+A historical search admission. Preserve this form for records written before Question Links.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Search Admissions \
