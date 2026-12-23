@@ -211,6 +211,8 @@ def test_the_view_is_refused_a_skill_holding_no_section_on_the_audits(fixtures, 
 
 @pytest.mark.parametrize("given, said", [
     ([], "usage: audit-specs.py"),
+    pytest.param(["--write-checks-view", "--root", "elsewhere"], "holds no specs/ directory",
+                 marks=[pytest.mark.action("--write-checks-view"), pytest.mark.reports]),
     pytest.param(["--check-scope", "--root", "elsewhere"], "holds no specs/ directory",
                  marks=[pytest.mark.action("--check-scope"), pytest.mark.reports]),
 ])

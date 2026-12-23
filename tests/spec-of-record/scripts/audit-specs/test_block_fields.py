@@ -5,8 +5,9 @@ import pytest
 
 from audit_set import spec_checks
 
-FOLLOWED = ("a line of a block of fields that a line opening a field's key directly follows, ending with no backslash "
-            "or with other than one space before it")
+MISSING_BREAK = ("A backslash is missing before the next field key. "
+                 "End this line with exactly one space followed by a backslash.")
+BREAK_SPACING = "other than one space before the final backslash on a line immediately before the next field key"
 LAST = "a backslash ending a line of a block of fields that no line opening a field's key follows"
 LIST = "a field's list whose items stand other than two spaces beyond its key: Fillings"
 
@@ -29,12 +30,12 @@ def test_blocks_of_fields_in_form_pass(fixtures):
 @pytest.mark.parametrize("key, found", [
     pytest.param(key, found, marks=[*checks, pytest.mark.reads("audit-block-fields.md", key)])
     for key, found, checks in [
-        ("block-field-line-without-backslash", [(3, FOLLOWED)], ()),
-        ("block-field-line-with-two-spaces-before-backslash", [(3, FOLLOWED)], ()),
+        ("block-field-line-without-backslash", [(3, MISSING_BREAK)], ()),
+        ("block-field-line-with-two-spaces-before-backslash", [(3, BREAK_SPACING)], ()),
         ("block-field-last-line-with-backslash", [(4, LAST)], ()),
         ("block-field-list-indented-four-spaces", [(5, LIST), (6, LIST)], ()),
-        ("block-field-nested-line-without-backslash", [(5, FOLLOWED)], (pytest.mark.reports('specs/methodology/modeling-constructs.md § Fields § A Nested Construct'),)),
-        ("block-field-in-markdown-block-without-backslash", [(6, FOLLOWED)], ()),
+        ("block-field-nested-line-without-backslash", [(5, MISSING_BREAK)], (pytest.mark.reports('specs/methodology/modeling-constructs.md § Fields § A Nested Construct'),)),
+        ("block-field-in-markdown-block-without-backslash", [(6, MISSING_BREAK)], ()),
     ]
 ])
 def test_a_block_of_fields_out_of_its_form_is_reported(fixtures, key, found):
