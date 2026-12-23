@@ -49,6 +49,7 @@ import citation_links
 import constructs
 import layout
 import reading
+import follow_ups
 import record_types
 import spec_text
 from spec_text import OWNED_CHECK_TABLES, section_at_level, REGISTRY, canon_texts, lineages, parse_citation, md_files, read, registry, scope_paths, sections, skill_dirs, spec_texts
@@ -4245,6 +4246,8 @@ def review_evidence(design, entries, changes):
     return errors, agreement, settled
 
 
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 def destination_records(design, destination):
     """Read only the named record, using the source design's naming convention."""
     parent = design.parent
@@ -4257,13 +4260,13 @@ def destination_records(design, destination):
                 found["design-spawned"] = read(path)
     follow = parent.parent.parent / "follow-ups.md"
     if follow.is_file():
-        for item in re.split(r"^### ", read(follow), flags=re.M)[1:]:
-            title, _, body = item.partition("\n")
-            if title.strip() == destination:
-                found["follow-up-logged"] = body
+        matches = [item for item in follow_ups.read_items(follow) if item.name == destination]
+        if len(matches) == 1:
+            found["follow-up-logged"] = follow_ups.item_revision(matches[0])
     return found
 
 
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def linked_activities(design):
     """Stable identities for existing linked records, including archived children."""
     links = set()
@@ -4275,16 +4278,17 @@ def linked_activities(design):
             for path in catalog.glob("*.md"):
                 if path == design:
                     continue
-                header = read(path).split("\n## ", 1)[0]
+                source_text = read(path)
+                end = next((h.line - 1 for h in reading.headings(source_text) if h.level == 2), None)
+                header = "\n".join(source_text.splitlines()[:end])
                 source = re.search(r"^\*\*Spawned By:\*\*\s*([^\s\\]+)", header, re.M)
                 if source and rename(source[1], folder.name, parent.name) == design.stem:
                     links.add("design-spawned:" + rename(path.stem, folder.name, parent.name))
     follow = parent.parent.parent / "follow-ups.md"
     if follow.is_file():
-        for item in re.split(r"^### ", read(follow), flags=re.M)[1:]:
-            title, _, body = item.partition("\n")
-            if re.search(r"(?<![\w-])" + re.escape(design.stem) + r"(?![\w-])", body):
-                links.add("follow-up-logged:" + title.strip())
+        for item in follow_ups.read_items(follow):
+            if follow_ups.mentions(item, design.stem):
+                links.add("follow-up-logged:" + item.name)
     for kind in REVIEWS:
         for path in (design_folder(design) / "reports" / kind).glob("*.md"):
             if path.stem.isdigit():
@@ -4672,18 +4676,45 @@ def activity_problems(design, text, *, external=True, appending=None, for_review
                 before = json.loads(read(baseline))
                 after = destination_records(design, data["value"])
                 work = data["subject"]
-                if any(k in before and body.count(work) > before[k].count(work) for k, body in after.items()):
+                if (before.get("approved") and before["approved"] == after.get("follow-up-logged")
+                        or any(k == "design-spawned" and k in before and body.count(work) > before[k].count(work)
+                               for k, body in after.items())):
                     problems.append("missing handoff update for " + decision)
         for decision, (entry, work, destination) in placements.items():
             if not isinstance(destination, str):
                 continue
             occurrence = entry.rsplit("-", 1)[0] + ":" + destination
+            receipt = design_folder(design) / "scratch" / "placements" / (decision + ".json")
             if entry.startswith("handoff-updated-"):
-                receipt = design_folder(design) / "scratch" / "placements" / (decision + ".json")
-                if not receipt.is_file() and not any(work in body for body in destination_records(design, destination).values()):
+                baseline = design_folder(design) / "scratch" / "destinations" / (decision + ".json")
+                if baseline.is_file() and "approved" in json.loads(read(baseline)):
+                    expected.add("follow-up-logged:" + destination)
+                if receipt.is_file():
+                    continue
+                records = destination_records(design, destination)
+                if appending == "handoff-updated" and entry == entries[-1][2]["Entry"] and "follow-up-logged" in records:
+                    # log_entry verifies the approved revision before writing this new receipt.
+                    continue
+                if work not in records.get("design-spawned", ""):
                     problems.append(f"{entry}: missing destination work")
+            elif entry.startswith("follow-up-logged-") and receipt.is_file():
+                continue
             elif occurrence not in actual:
                 problems.append(f"{entry}: missing linked destination {destination}")
+        # A later rename leaves the original placement receipt intact. Match only
+        # a unique remaining entry carrying both that design and its work.
+        if any(link.startswith("follow-up-logged:") for link in actual - expected):
+            follow = design.parents[2] / "follow-ups.md"
+            items = follow_ups.read_items(follow)
+            for decision, (entry, work, destination) in placements.items():
+                if "follow-up-logged:" + destination not in expected:
+                    continue
+                receipt = design_folder(design) / "scratch" / "placements" / (decision + ".json")
+                if not receipt.is_file():
+                    continue
+                matches = [i.name for i in items if follow_ups.mentions(i, design.stem) and follow_ups.mentions(i, work)]
+                if len(matches) == 1:
+                    expected.add("follow-up-logged:" + matches[0])
         for occurrence in sorted(actual - expected):
             problems.append("missing activity for " + occurrence)
         status = dict(read_design(design)[1]).get("Status")
@@ -5395,6 +5426,7 @@ def autopilot_problems(entries, kind):
 
 # @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended
 def log_entry(value):
@@ -5682,8 +5714,14 @@ def log_entry(value):
         baseline = design_folder(design.resolve()) / "scratch" / "destinations" / (decision + ".json")
         before = json.loads(read(baseline)) if baseline.is_file() else {}
         after = destination_records(design.resolve(), execution["value"])
-        if kind == "handoff-updated":
-            witnessed = any(k in before and body.count(work) > before[k].count(work) for k, body in after.items())
+        if kind == "follow-up-logged" or kind == "handoff-updated" and "approved" in before:
+            witnessed = (("follow-up-logged" in before) == (kind == "handoff-updated")
+                         and after.get("follow-up-logged") is not None
+                         and after["follow-up-logged"] == before.get("approved")
+                         and after["follow-up-logged"] != before.get("follow-up-logged"))
+        elif kind == "handoff-updated":
+            witnessed = any(k == "design-spawned" and k in before and body.count(work) > before[k].count(work)
+                            for k, body in after.items())
         else:
             witnessed = (kind not in before and kind in after
                          and kind + ":" + execution["value"] in linked_activities(design.resolve()))

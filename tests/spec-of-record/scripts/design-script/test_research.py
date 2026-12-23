@@ -707,6 +707,23 @@ def test_citer_coverage_follows_the_sweep_bound(fixtures, work, monkeypatch, des
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 @pytest.mark.action("--check-design")
+@pytest.mark.passes
+def test_citer_search_uses_the_changed_files_scope(monkeypatch):
+    searches = {}
+
+    def search(request, ctx):
+        searches[request["Query"]] = request["Target"]
+        return [], [], None, False
+
+    monkeypatch.setattr(dd, "run_search", search)
+    index = "tests/spec-of-record/fixtures/index.md"
+    data = {(dd.place_of(place), "goal"): ({"changes"}, "first") for place in (FERRY, f"`{index}`")}
+    assert not list(dd.citer_gaps(data, {"design_rel": DESIGN}, lambda path: True))
+    assert searches == {FERRY.strip("`"): dd.CURRENT_FILES, index: dd.CURRENT_FIXTURES}
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--check-design")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
