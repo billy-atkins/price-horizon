@@ -8605,10 +8605,10 @@ def text_units(path, text, logic=None):
                 out["%s [%s]" % (name, key)] = (digest(span), span)
                 inner |= span
             out[name] = (digest(own - inner), own - inner)
-    elif PurePosixPath(path).suffix in search.LANGUAGES:
-        # the units of code the search reads, in each language it parses, those standing at the top of the file
-        language, stem, joined = search.LANGUAGES[PurePosixPath(path).suffix], PurePosixPath(path).stem, "\n".join(lines)
-        found = (search.read_python(joined, stem) if language == "python" else search.read_tree_sitter(joined, stem, language))[0]
+    elif language := (search.LANGUAGES.get(PurePosixPath(path).suffix.lower()) or search.languages.variant(path)):
+        found, _, gap, _ = search.read_units("\n".join(lines), PurePosixPath(path).stem, language)
+        if gap and (gap != search.TAG_LIMIT or not any(kind not in ("file", "module") for _, kind, _, _ in found)):
+            raise ValueError(f"{path}: cannot verify enclosing units: {gap}")
         # a constant the search names stays in the rest of the module, which holds what no definition does
         held = [(name, first, last) for name, kind, first, last in found if kind not in ("module", "file", "constant")]
         spans, inner = {}, set()
@@ -9078,6 +9078,8 @@ def run_search(s, ctx):
             result = engine.pattern(query, narrowed)
         else:
             raise ValueError("no kind of search giving every place: %s" % (kind or "none named"))
+        if kind == "code structure" and result.coverage != "verified" and (ctx.get("complete") or not result.places):
+            raise ValueError(f"incomplete structural coverage for {query}: {result.coverage}")
         if ctx.get("complete") and (result.completeness != "complete" or any(not search_place(x) for x in result.places)):
             raise ValueError("incomplete search or unreadable place")
         places = [p for p in (search_place(x) for x in result.places) if p]

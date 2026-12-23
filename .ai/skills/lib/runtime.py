@@ -1,0 +1,118 @@
+"""Launch a checked, immutable Spec of Record environment. Only --update publishes one."""
+import importlib.metadata
+import json
+import os
+from pathlib import Path
+import platform
+import subprocess
+import sys
+import tempfile
+import uuid
+
+import external_references as refs
+
+
+def home():
+    base = Path(os.environ.get("SPEC_OF_RECORD_HOME") or
+                (Path(os.environ.get("LOCALAPPDATA", Path.home())) if os.name == "nt"
+                 else Path.home() / ".local" / "share") / "spec-of-record")
+    return base / (sys.platform + "-" + platform.machine().lower())
+
+
+def atomic_write(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf-8") as out:
+        out.write(value)
+        out.flush()
+        os.fsync(out.fileno())
+    os.replace(out.name, path)
+
+
+def active():
+    value = (home() / "active").read_text(encoding="utf-8").strip()
+    return home() / uuid.UUID(value).hex
+
+
+def executable(folder):
+    return folder / ("env/Scripts/python.exe" if os.name == "nt" else "env/bin/python")
+
+
+def inventory():
+    versions = {"Python": platform.python_version()}
+    for name in refs.PACKAGES:
+        try:
+            versions[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            pass
+    return versions
+
+
+def environment(folder):
+    env = {k: v for k, v in os.environ.items()
+           if not k.startswith(("PYTHON", "UV_")) and k not in ("VIRTUAL_ENV", "CONDA_PREFIX")}
+    env.update(PYTHONNOUSERSITE="1", PYTHONDONTWRITEBYTECODE="1", UV_NO_CONFIG="1",
+               UV_PYTHON_INSTALL_DIR=str(home() / "python"), UV_CACHE_DIR=str(home() / "cache"),
+               SOR_GENERATION=str(folder), PATH=str(executable(folder).parent) + os.pathsep + env.get("PATH", ""))
+    return env
+
+
+def verify(folder):
+    python = executable(folder)
+    output = subprocess.check_output([python, "-E", "-s", "-B", __file__, "--inventory"],
+                                     env=environment(folder), text=True)
+    errors = list(refs.mismatches(json.loads(output)))
+    if errors:
+        raise RuntimeError("\n".join(errors))
+
+
+def update(uv):
+    """Never change an environment in use. Simultaneous publishers cannot replace each other's work."""
+    base = home()
+    base.mkdir(parents=True, exist_ok=True)
+    uv = str(Path(uv).resolve(strict=True))
+    folder = base / uuid.uuid4().hex
+    env = environment(folder)
+    with (base / "updating").open("x") as lock:
+        try:
+            folder.mkdir()
+            def manage(*args):
+                subprocess.run([uv, *args], check=True, cwd=folder, env=env)
+            refs.check_version("uv", subprocess.check_output([uv, "--version"], text=True, env=env).split()[1])
+            series = refs.required_version("Python")
+            manage("python", "install", series, "--no-bin", *(["--no-registry"] if os.name == "nt" else []))
+            manage("venv", "--managed-python", "--python", series, "--no-project", "env")
+            python = executable(folder)
+            manage("pip", "install", "--python", python, *map(refs.pip_requirement, refs.PACKAGES))
+            verify(folder)
+            subprocess.run([python, "-I", "-B", "-c",
+                            "import sqlite3,sqlite_vec,tree_sitter,tree_sitter_language_pack,fastembed,pytest,markdown_it,uniseg;"
+                            "db=sqlite3.connect(':memory:');db.enable_load_extension(True);sqlite_vec.load(db);"
+                            "db.execute('create virtual table probe using fts5(body)')"], check=True, env=env)
+            atomic_write(base / "active", folder.name)
+            print("Active private interpreter:", python)
+        finally:
+            lock.close()
+            (base / "updating").unlink()
+
+
+def main(args):
+    if args == ["--inventory"]:
+        print(json.dumps(inventory()))
+        return 0
+    try:
+        if len(args) == 2 and args[0] == "--update":
+            update(args[1])
+            return 0
+        folder = active()
+        verify(folder)
+        if not args:
+            print(executable(folder))
+            return 0
+        return subprocess.call([executable(folder), "-E", "-s", "-B", *args], env=environment(folder))
+    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
+        print(f"Private runtime: {error}. Run setup-spec-of-record to check or update it.", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

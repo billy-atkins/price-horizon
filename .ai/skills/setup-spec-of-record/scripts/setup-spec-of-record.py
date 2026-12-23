@@ -16,6 +16,8 @@ sys.path.insert(0, str(ROOT / ".ai" / "skills" / "lib"))
 
 
 import external_references
+import languages
+import runtime
 
 
 def command_line(args):
@@ -97,6 +99,52 @@ def offline_search(root, scratch):
     return "verified the places a model-backed search answered with"
 
 
+def verify_grammar(name, parser):
+    """Use search's effective queries, including corrections for broken provider tags."""
+    import search
+    from tree_sitter import QueryCursor
+    tree = parser.parse(b"")
+    if name in ("typescript", "tsx", "javascript", "csharp", "go", "python"):
+        return
+    tags, relations = search.compiled_queries(name, parser.language)
+    for query in (tags, relations):
+        if query is not None:
+            QueryCursor(query).matches(tree.root_node)
+    if tags is None or name not in search.TAGGED_CALLS | search.TAGGED_REFERENCES:
+        print(f"LIMITED {name}: check structural coverage in results.")
+
+
+def prepare_languages(root, argv):
+    import argparse
+    parser = argparse.ArgumentParser(allow_abbrev=False)
+    for option in ("--add-language", "--remove-language"):
+        parser.add_argument(option, action="append", default=[])
+    parser.add_argument("--prepare-languages", action="store_true")
+    args = parser.parse_args(argv)
+    if args.add_language or args.remove_language:
+        try:
+            languages.change(root, args.add_language, args.remove_language)
+        except (OSError, ValueError) as error:
+            print(f"Cannot update language selection: {error}")
+            return 1
+    selected = sorted(languages.selected(root))
+    print("Selected languages:", ", ".join(selected) or "none")
+    if not args.prepare_languages:
+        return 0
+    pack = languages.pack()
+    failed = []
+    for name in selected:
+        try:
+            pack.download([name])
+            from tree_sitter import Parser
+            verify_grammar(name, Parser(pack.language_cache_only(name)))
+            print("Ready:", name)
+        except Exception as error:
+            failed.append(name)
+            print(f"Unavailable {name}: {error}. Retry setup-spec-of-record.py --prepare-languages.")
+    return int(bool(failed))
+
+
 def check_workspace(root):
     failures = []
 
@@ -111,8 +159,8 @@ def check_workspace(root):
         return True
 
     print(f"Python  {sys.executable} ({sys.version.split()[0]})")
-    if sys.version_info < (3, 10):
-        print("FAILED  Python 3.10 or later is required. Select or install a supported Python and rerun setup.\n"
+    if sys.version_info < (3, 11):
+        print("FAILED  Python 3.11 or later is required. Select or install a supported Python and rerun setup.\n"
               "BLOCKED  Package and model checks, workspace checks and test collection.")
         return 1
     git_ok = check("Git", lambda: run(["git", "--version"], root), "Install Git or correct PATH for this Python process.")
@@ -160,28 +208,26 @@ def check_workspace(root):
             elif not req.present(root):
                 raise RuntimeError(req.why)
             return "available"
-        remedy = (command_line([sys.executable, "-m", "pip", "install", pins[requirement.name]])
+        remedy = ("Update the private runtime through setup-spec-of-record for " + pins[requirement.name]
                   if requirement.module else requirement.install)
         if not check(requirement.name, probe, remedy):
             packages_ok = False
 
     def verify_parsers():
-        for language in ("typescript", "tsx", "c_sharp"):
+        selected = sorted(languages.selected(root) - {"python"})
+        for language in selected:
             try:
-                parsed = search.tree_sitter_parser(language).parse(b"class Sample {}")
-                if parsed.root_node.has_error:
-                    raise ValueError("could not parse a class")
+                verify_grammar(language, search.tree_sitter_parser(language))
             except Exception as error:
                 raise RuntimeError(f"{language}: {error}") from error
-        return "parsed TypeScript, TSX and C#"
+        return ", ".join(selected) or "no external parser required"
 
     if packages_ok:
-        repair = command_line([sys.executable, "-m", "pip", "install", "--upgrade",
-                               pins["tree-sitter"], pins["tree-sitter-typescript"], pins["tree-sitter-c-sharp"]])
-        packages_ok = check("Parser compatibility", verify_parsers, repair)
+        check("Parser compatibility", verify_parsers, "Run setup-spec-of-record.py --prepare-languages.")
 
     pytest_ok = check("pytest", lambda: external_references.check_version("pytest"),
-                      command_line([sys.executable, "-m", "pip", "install", pins["pytest"]]))
+                      "Update the private runtime for " + pins["pytest"])
+
     if packages_ok:
         install = [sys.executable, "-B", root / ".ai/skills/search-spec-of-record-scope/scripts/search-spec-of-record-scope.py",
                    "--install-model"]
@@ -197,14 +243,25 @@ def check_workspace(root):
     return int(bool(failures))
 
 
-FLAGS = (("--check-workspace", "", check_workspace, "verify local rendering, search and test readiness"),)
+FLAGS = (
+    ("--runtime", "ARGS", runtime.main, "check, update or launch the private environment"),
+    ("--check-workspace", "", check_workspace, "verify local rendering, search and test readiness"),
+    ("--add-language", "NAME", prepare_languages, "record a project language"),
+    ("--remove-language", "NAME", prepare_languages, "remove a manual selection"),
+    ("--prepare-languages", "", prepare_languages, "prepare selected grammars"),
+)
 
 
 def main(argv, root=ROOT):
     for flag, _, action, _ in FLAGS:
-        if argv == [flag]:
-            return action(root)
-    print("Usage: setup-spec-of-record.py --check-workspace")
+        if argv and argv[0] == flag:
+            if action is runtime.main:
+                return action(argv[1:])
+            if action is prepare_languages:
+                return action(root, argv)
+            if argv == [flag]:
+                return action(root)
+    print("Usage: setup-spec-of-record.py --runtime [ARGS] | --check-workspace | [--add-language NAME] [--remove-language NAME] [--prepare-languages]")
     return 2
 
 

@@ -6,7 +6,6 @@ from __future__ import annotations
 import argparse
 import os
 import re
-import subprocess
 import sys
 import tempfile
 from collections import Counter, defaultdict
@@ -24,23 +23,9 @@ FLAGS = (
 
 # ---- what a file is, by its extension alone -------------------------------------------------------------------------
 
-CODE = {
-    ".c": "C", ".h": "C", ".cc": "C++", ".cpp": "C++", ".cxx": "C++", ".hpp": "C++", ".hh": "C++", ".cs": "C#",
-    ".fs": "F#", ".fsx": "F#", ".vb": "Visual Basic", ".java": "Java", ".kt": "Kotlin", ".kts": "Kotlin",
-    ".scala": "Scala", ".groovy": "Groovy", ".gradle": "Groovy", ".clj": "Clojure", ".go": "Go", ".rs": "Rust",
-    ".swift": "Swift", ".m": "Objective-C", ".mm": "Objective-C", ".py": "Python", ".pyi": "Python", ".rb": "Ruby",
-    ".php": "PHP", ".pl": "Perl", ".pm": "Perl", ".lua": "Lua", ".r": "R", ".jl": "Julia", ".dart": "Dart",
-    ".ex": "Elixir", ".exs": "Elixir", ".erl": "Erlang", ".hs": "Haskell", ".ml": "OCaml", ".elm": "Elm",
-    ".js": "JavaScript", ".mjs": "JavaScript", ".cjs": "JavaScript", ".jsx": "JavaScript", ".ts": "TypeScript",
-    ".mts": "TypeScript", ".cts": "TypeScript", ".tsx": "TypeScript", ".vue": "Vue", ".svelte": "Svelte",
-    ".html": "HTML", ".htm": "HTML", ".css": "CSS", ".scss": "CSS", ".sass": "CSS", ".less": "CSS",
-    ".sh": "Shell", ".bash": "Shell", ".zsh": "Shell", ".ps1": "PowerShell", ".psm1": "PowerShell",
-    ".psd1": "PowerShell", ".bat": "Batch", ".cmd": "Batch", ".sql": "SQL", ".tf": "HCL", ".hcl": "HCL",
-    ".tfvars": "HCL", ".proto": "Protocol Buffers", ".graphql": "GraphQL", ".gql": "GraphQL", ".sol": "Solidity",
-    ".zig": "Zig", ".nim": "Nim", ".cr": "Crystal", ".asm": "Assembly", ".s": "Assembly", ".f90": "Fortran",
-    ".cob": "COBOL", ".pas": "Pascal", ".ada": "Ada", ".razor": "Razor", ".cshtml": "Razor", ".jsp": "JSP",
-    ".erb": "ERB", ".haml": "Haml", ".twig": "Twig", ".hbs": "Handlebars", ".j2": "Jinja", ".feature": "Gherkin",
-}
+import languages
+
+CODE = languages.CODE
 DOCS = {".md", ".markdown", ".mdx", ".rst", ".adoc", ".asciidoc", ".txt", ".org", ".tex", ".rtf"}
 DOC_NAMES = {"readme", "license", "licence", "copying", "notice", "authors", "contributors", "changelog", "changes",
              "history", "contributing", "code_of_conduct", "security", "maintainers", "codeowners"}
@@ -66,26 +51,20 @@ def kind(name: str) -> tuple[str, str]:
     """-> (code, its language) | (docs, docs) | (other, other) | (declaration, its extension or its name)."""
     path = PurePosixPath(name)
     ext = path.suffix.lower()
+    if ext in (".h", ".m"):
+        return "code", f"unresolved {ext}"
     if ext in CODE:
-        return "code", CODE[ext]
+        return "code", languages.CODE[ext]
     if ext in DOCS or path.stem.lower() in DOC_NAMES and ext in ("", ".txt", ".md"):
         return "docs", "docs"
     if ext in OTHER:
         return "other", "other"
+    if variant := languages.variant(path):
+        return "code", variant
     return "declaration", ext or name
 
 
 # ---- the folders a survey opens ------------------------------------------------------------------------------------
-
-def git(args: list[str], stdin: str | None = None, allowed=(0,)) -> subprocess.CompletedProcess:
-    try:
-        result = subprocess.run(["git", *args], input=stdin, capture_output=True, text=True, encoding="utf-8")
-    except OSError as error:
-        raise RuntimeError(f"Cannot run Git to read ignore rules. Check Git on PATH: {error}") from error
-    if result.returncode not in allowed:
-        raise RuntimeError(result.stderr.strip() or f"git {args} failed ({result.returncode})")
-    return result
-
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 def walk(root: Path, start: str, excludes: list[str]) -> dict:
@@ -93,18 +72,8 @@ def walk(root: Path, start: str, excludes: list[str]) -> dict:
     checked in one call to git. No file is opened. A folder holding a repository of its own is not walked: it is a
     project of its own."""
     found = {"files": [], "nested": [], "licensed": []}
-    with tempfile.TemporaryDirectory() as scratch:
-        # inside a repository its own git reads the rules as the project does; outside one, a scratch repository
-        root = root.resolve(strict=True)
-        inside = git(["-C", str(root), "rev-parse", "--is-inside-work-tree"], allowed=(0, 128))
-        if inside.stdout.strip() == "true":
-            ask = ["-C", str(root), "check-ignore", "-z", "--stdin"]
-        else:
-            if (root / ".git").exists() or "not a git repository" not in inside.stderr:
-                raise RuntimeError(inside.stderr.strip() or "Cannot determine the project's Git ignore rules")
-            git(["init", "-q", "--bare", scratch])
-            ask = ["-C", str(root), f"--git-dir={scratch}", f"--work-tree={root}",
-                   "check-ignore", "--no-index", "-z", "--stdin"]
+    root = root.resolve(strict=True)
+    with languages.ignore_rules(root) as ignored_paths:
         found["rules"] = "the project's ignore rules, read by git"
         frontier = [start]
         while frontier:
@@ -124,8 +93,7 @@ def walk(root: Path, start: str, excludes: list[str]) -> dict:
             ignored: set[str] = set()
             asked = [d + "/" for _, ds, _ in listing for d in ds] + [f for _, _, fs in listing for f in fs]
             if asked:
-                checked = git(ask, "\0".join(asked) + "\0", allowed=(0, 1))
-                ignored = {p.rstrip("/") for p in checked.stdout.split("\0") if p}
+                ignored = ignored_paths(asked)
             frontier = []
             for folder, dirs, files in listing:
                 files = [f for f in files if f not in ignored]
@@ -143,6 +111,7 @@ class Tree:
     def __init__(self, root: Path, found: dict):
         files, nested = found["files"], found["nested"]
         self.root = root
+        self.examples: dict[str, str] = {}
         self.counts: dict[str, Counter] = defaultdict(Counter)  # folder -> {language, docs or other: files below}
         self.declared: dict[str, list[str]] = defaultdict(list)  # folder -> its own declaration files
         self.declared_below: Counter = Counter()  # folder -> declaration files in it and below
@@ -156,6 +125,9 @@ class Tree:
         for rel in files:
             folder, _, name = rel.rpartition("/")
             what, label = kind(name)
+            if what == "code":
+                variant = languages.variant(rel) or label
+                self.examples[variant] = min(rel, self.examples.get(variant, rel))
             ancestors = self.ancestors(folder)
             for a in ancestors:
                 self.counts[a][label if what == "code" else what] += 1
@@ -348,13 +320,16 @@ def survey(root: Path, start: str, excludes: list[str], budget: int) -> tuple[st
              f"{len(found['files']):,} files seen, none of them opened, by {found['rules']}" +
              (f", less {', '.join(f'`{e}/`' for e in excludes)}" if excludes else "") + ". The project is in " +
              tree.tally(tree.counts[start], top=12) + ".", "",
-             "Every folder the project keeps is walked and no file is opened. Code is named by its language, never "
-             "counted or listed. A declaration file is one in no programming language: where builds, workspaces, containers, "
+             "Every folder the project keeps is walked and no file is opened. Folder summaries group code by language. "
+             "A declaration file is one in no programming language: where builds, workspaces, containers, "
              f"pipelines and tools declare themselves. Each folder holding one is a line, within a budget of {budget} "
              "lines; `--folder <path>` maps a folder the budget closes. Every README is listed after the folders. Folders of "
              "one shape are one line. A size is shown from 10 KB.", "",
              "## Folders", ""]
     lines += tree.render(start, budget)
+    if tree.examples:
+        lines += ["", "## Language evidence", "", "One example path per variant in the mapped folders.", ""]
+        lines.extend(f"- `{variant}` from `{path}`" for variant, path in sorted(tree.examples.items()))
     readmes = [f for f in tree.readmes if not start or f.startswith(start + "/")]
     if readmes:
         lines += ["", "## READMEs", "", f"{len(readmes):,} READMEs, each to be read in full."]

@@ -65,6 +65,7 @@ import tokenize
 from pathlib import Path
 
 import code_checks
+import languages
 import constructs
 import external_references
 import reading
@@ -75,7 +76,7 @@ SCRATCH = ".ai/tmp/" + SKILL
 OLD_RESULTS = "results"  # the folder of the scratch space an earlier version wrote its results to, cleared as stale
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 DIMENSIONS = 384
-SCHEMA = "15"
+SCHEMA = "18"
 RANKED = 20       # the places a search by meaning gives where its caller asks for no part of its ranking
 CANDIDATES = 50   # the first tier of candidate passages from each ranking
 EMBED_RUN = 256   # the texts given the model in one run, their vectors written before the next
@@ -161,6 +162,7 @@ def code_reading():
     entry = lib.parent / SKILL / "scripts" / (SKILL + ".py")
     if entry.is_file():
         seen["\0entry"] = hashlib.sha256(entry.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    seen["runtime"] = str((sys.executable, sys.version, os.environ.get("SOR_GENERATION")))
     held = "\n".join(f"{name}\0{sha}" for name, sha in sorted(seen.items())) + "\n" + SCHEMA + "/" + MODEL
     return hashlib.sha256(held.encode()).hexdigest()[:16]
 
@@ -188,14 +190,7 @@ NONE_READ, GIT = "none read", "git"
 
 def version_control(root):
     """Find repository membership from markers up to Git’s configured ceiling."""
-    folder = os.path.abspath(root)
-    ceilings = {os.path.normcase(os.path.abspath(c)) for c in os.environ.get("GIT_CEILING_DIRECTORIES", "").split(os.pathsep) if c}
-    while not os.path.exists(os.path.join(folder, ".git")):
-        parent = os.path.dirname(folder)
-        if parent == folder or os.path.normcase(parent) in ceilings:
-            return NONE_READ
-        folder = parent
-    return GIT
+    return GIT if languages.under_git(root) else NONE_READ
 
 
 def asked(command, root, **given):
@@ -244,7 +239,7 @@ class Requirement:
     @property
     def install(self):
         if self.module:
-            return "python -m pip install " + external_references.pip_requirement(self.name)
+            return "update the private runtime through setup-spec-of-record for " + external_references.pip_requirement(self.name)
         return self._install
 
     def package_present(self, root):
@@ -360,10 +355,8 @@ REQUIREMENTS = [
                 present="fastembed"),
     Requirement("tree-sitter", "parses code in the stack's languages into units, so code is searched as code",
                 present="tree_sitter"),
-    Requirement("tree-sitter-typescript", "the grammar the parser reads TypeScript by",
-                present="tree_sitter_typescript"),
-    Requirement("tree-sitter-c-sharp", "the grammar the parser reads C# by",
-                present="tree_sitter_c_sharp"),
+    Requirement("tree-sitter-language-pack", "identifies source languages and reads selected grammars offline",
+                present="tree_sitter_language_pack"),
     Requirement("markdown-it-py", "reads Markdown as CommonMark and its tables as GitHub Flavored Markdown, so a search by terms finds a phrase's words apart only where prose stands",
                 present="markdown_it"),
     Requirement("uniseg", "bounds a sentence as Unicode Standard Annex #29 bounds it, so a phrase's words are found apart only within one sentence",
@@ -752,6 +745,95 @@ TREE_SITTER = {
     },
 }
 TREE_SITTER["tsx"] = TREE_SITTER["typescript"]
+TREE_SITTER["javascript"] = dict(TREE_SITTER["typescript"], extends=("class_heritage",))
+TREE_SITTER["go"] = dict(TREE_SITTER["typescript"], new=("composite_literal", "type"), unit={"method_declaration": "method",
+    "function_declaration": "function", "type_spec": "type"}, names=("identifier", "field_identifier", "type_identifier"))
+TREE_SITTER["python"] = dict(TREE_SITTER["typescript"], unit={"function_definition": "function",
+    "class_definition": "class"}, call=("call", "function"))
+
+# A compiled tag query does not establish which structural questions it can answer.
+# The catalog controls exercise these three operations together on each named grammar.
+TAGGED_CALLS = frozenset((
+    "abl actionscript ada agda aiken al amber apex applescript arduino asm awk "
+    "ballerina bash basic bass bicep bpftrace brightscript bsl c c3 cairo cfml "
+    "chatito chuck circom clarity clojure cmake cobol commonlisp cpp crystal cuda "
+    "cue cython d dart earthfile elisp elixir elm elvish enforce erlang faust "
+    "fennel fish forth fortran freebasic fsharp func gap gcode gdscript gdshader "
+    "gleam glsl gn gnuplot gotmpl gren groovy hack hare haskell haxe hlsl hoon "
+    "idris ispc jai janet java jq jsonnet julia kcl koka kotlin koto kusto latex "
+    "lean leo less llvm lua luau m68k magik make matlab meson metamath mlir mojo "
+    "moonbit motoko move nasm netlinx nickel nim nix nqc nushell objc ocaml odin "
+    "opencl openscad pascal perl pest php picat pkl pony postgres postscript "
+    "powershell prolog promela puppet purescript ql qmljs r racket razor reason "
+    "rego rescript robot roc ruby rust sas scala scheme scss slang slint slisp "
+    "smalltalk sml snakemake solidity sourcepawn sql sql_bigquery squirrel stan "
+    "starlark sway swift systemtap systemverilog t32 tact tcl teal templ tera tql "
+    "twig typst unison uxntal v vala vb vhdl vim vrl wast wat wdl wesl wgsl "
+    "wgsl_bevy wolfram x86asm xquery yuck yul zig zsh "
+).split())
+TAGGED_REFERENCES = frozenset((
+    "abnf alloy angular astro avro baml batch bitbake blade caddy capnp cedar "
+    "cedarschema concerto corn css cylc cypher dbml devicetree dhall dockerfile dot "
+    "dotenv dtd ebnf eiffel elsa facility fga fidl firrtl flatbuffers fluent foam "
+    "fsharp_signature fusion ghostty glimmer goctl gpr graphql haml "
+    "haskell_persistent hcl hdl heex hocon html htmldjango http hurl hyprlang idl "
+    "just kconfig kitty lalrpop ld linkerscript liquid llvm_mir menhir nearley nginx "
+    "ninja ocaml_interface ocamllex ohm penrose prisma proto proverif prql pug "
+    "qmldir query quint rasi rbs re2c regex rpmspec slim smali smithy snl souffle "
+    "sparql spicedb ssh_config styled superhtml svelte sxhkdrc sysml systemrdl "
+    "tablegen terraform thrift tlaplus tmux tsql typespec typoscript udev ungrammar "
+    "varlink verilog vue werk wit xml xresources yang yara ziggy_schema "
+).split())
+TAG_LIMIT = "operation coverage unverified for this grammar"
+EXTRA_CALLS = {"powershell": ("command", "command_name"), "haskell": ("apply", "function"),
+                 "erlang": ("call", "expr"), "starlark": ("call", "function")}
+
+
+# Only claim a relationship when a syntax node distinguishes it from an ordinary
+# call or reference. For example, a Java interface list may contain several types.
+JAVA_NEW = "(object_creation_expression type: (type_identifier) @constructs)"
+JAVA_BASE = "(superclass (type_identifier) @extends)"
+RUBY_NEW = '((call receiver: (constant) @constructs method: (identifier) @method) (#eq? @method "new"))'
+RELATION_QUERIES = {
+    "java": (JAVA_NEW, JAVA_BASE, "(super_interfaces (type_list (type_identifier) @implements))"),
+    "apex": (JAVA_NEW, JAVA_BASE, "(interfaces (type_list (type_identifier) @implements))"),
+    "php": ("(object_creation_expression (name) @constructs)", "(base_clause (name) @extends)",
+            "(class_interface_clause (name) @implements)"),
+    "hack": ("(new_expression (qualified_identifier (identifier) @constructs))",
+             "(extends_clause (type_specifier (qualified_identifier (identifier) @extends)))",
+             "(implements_clause (type_specifier (qualified_identifier (identifier) @implements)))"),
+    "dart": ("(new_expression (type_identifier) @constructs)", JAVA_BASE, "(interfaces (type_identifier) @implements)"),
+    "haxe": ("(call_expression constructor: (type_name) @constructs)",
+             "(class_declaration super_class_name: (type_name) @extends)",
+             "(class_declaration interface_name: (type_name) @implements)"),
+    "actionscript": ("(new_expression (identifier) @constructs)", "(class_declaration superclass: (identifier) @extends)",
+                     "(class_declaration interfaces: (identifier) @implements)"),
+    "cpp": ("(new_expression type: (type_identifier) @constructs)", "(base_class_clause (type_identifier) @extends)"),
+    "ruby": (RUBY_NEW, "(superclass (constant) @extends)"),
+    "crystal": (RUBY_NEW, "(class_def superclass: (constant) @extends)"),
+    "scala": ("(instance_expression (type_identifier) @constructs)", "(extends_clause type: (type_identifier) @extends)"),
+    "solidity": ("(new_expression name: (type_name (user_defined_type (identifier) @constructs)))",
+                 "(inheritance_specifier ancestor: (user_defined_type (identifier) @extends))"),
+    "gdscript": ('((attribute . (identifier) @constructs (attribute_call (identifier) @method)) (#eq? @method "new"))',
+                 "(extends_statement (type (identifier) @extends))"),
+    "rust": ("(struct_expression name: (type_identifier) @constructs)", "(impl_item trait: (type_identifier) @implements)"),
+    "d": ("(new_expression (type (identifier) @constructs))",),
+    "vala": ("(new_instance (function_call identifier: (identifier) @constructs))",),
+    "kotlin": ("(delegation_specifier (constructor_invocation (user_type (type_identifier) @extends)))",),
+}
+RELATIONS = {lang: {op for op in ("constructs", "extends", "implements")
+                    if any("@" + op in pattern for pattern in patterns)}
+             for lang, patterns in RELATION_QUERIES.items()}
+
+
+def operation_gap(language, operation, note):
+    if note == TAG_LIMIT and language in TAGGED_REFERENCES and operation in ("defines", "references"):
+        return ""
+    if note == TAG_LIMIT and operation in RELATIONS.get(language, ()):
+        return ""
+    if note == TAG_LIMIT and language in TAGGED_CALLS and operation in ("defines", "calls", "references"):
+        return ""
+    return note
 
 
 def comment_annotations(lines):
@@ -831,27 +913,273 @@ _PARSERS = {}
 
 
 def tree_sitter_parser(language):
-    if language not in _PARSERS:
-        from tree_sitter import Language, Parser
-        if language in ("typescript", "tsx"):
-            import tree_sitter_typescript as grammar
-            pointer = grammar.language_tsx() if language == "tsx" else grammar.language_typescript()
-        else:
-            import tree_sitter_c_sharp as grammar
-            pointer = grammar.language()
-        _PARSERS[language] = Parser(Language(pointer))
-    return _PARSERS[language]
+    from tree_sitter import Parser
+    name = languages.canonical(language)
+    if name not in _PARSERS:
+        _PARSERS[name] = Parser(languages.pack().language_cache_only(name))
+    return _PARSERS[name]
+
+
+# Some grammars describe applications as lists, commands or clauses, without a call tag.
+CALL_QUERIES = {
+    "caddy": '(directive_reverse_proxy (network_address_optional_port) @name) @reference.host',
+    "nginx": '((attribute (keyword) @key (value) (value) @name @reference.variable) '
+             '(#eq? @key "set") (#match? @name "^[$]"))',
+    "hyprlang": '((declaration value: (string_literal) @name) @reference.variable (#match? @name "^ *[$]"))',
+    "bass": '((list . (symbol) @name) @reference.call (#not-any-of? @name "def" "defn" "defop"))',
+    "hoon": '(gateCall . (name) @name) @reference.call',
+    "ocamllex": '(named_regexp regexp: (regexp_name) @name @reference.regexp)',
+    "razor": '(invocation_expression function: (identifier) @name) @reference.call',
+    "slisp": '(apply_stmt . (symbol) @name) @reference.call',
+    "xresources": '(define_directive value: (expansion) @name @reference.macro)',
+    "basic": '(gosub_statement target: (line_number) @name) @reference.call',
+    "bitbake": '(variable_expansion (identifier) @name) @reference.variable',
+    "koka": '(opexpr (atom (name) @name) call: (arguments)) @reference.call',
+    "menhir": '(producer (actual (symbol) @name)) @reference.rule',
+    "nickel": '(applicative t1: (applicative) @name) @reference.call',
+    "promela": '(expr "run" (aname (uname) @name)) @reference.call',
+    "proverif": '(process_final_item (ident) @name) @reference.process',
+    "unison": '(block_term . (regular_identifier) @name (regular_identifier)) @reference.call',
+    "verilog": '(checker_instantiation (checker_identifier (simple_identifier) @name)) @reference.module',
+    "latex": '(generic_command command: (command_name) @name) @reference.call',
+    "scss": '(include_statement (identifier) @name) @reference.call',
+    "typst": '(let value: (call item: (ident) @name)) @reference.call',
+    "clojure": '((list_lit . (sym_lit) @name) @reference.call (#not-any-of? @name "def" "defn" "fn" "let"))',
+    "elvish": '(command head: (identifier) @name) @reference.call',
+    "fennel": '(list . (symbol) @name) @reference.call',
+    "fish": '(command name: (word) @name) @reference.call',
+    "fsharp": '(application_expression . (long_identifier_or_op) @name) @reference.call',
+    "janet": '(tuple . (symbol) @name) @reference.call',
+    "jq": '(query function: (funcname) @name) @reference.call',
+    "lean": '(app fn: (identifier) @name) @reference.call',
+    "nushell": '(command head: (cmd_identifier) @name) @reference.call',
+    "picat": '(predicate_rule goal: (atom) @name) @reference.call',
+    "prolog": '(infix_operator right: (atomic (atom) @name)) @reference.call',
+    "purescript": '(exp_apply . (exp_name) @name) @reference.call',
+    "racket": '((list . (symbol) @name) @reference.call (#not-any-of? @name "define" "let" "lambda" "quote"))',
+    "reason": '(call_expression function: (value_identifier) @name) @reference.call',
+    "rescript": '(call_expression function: (value_identifier) @name) @reference.call',
+    "scheme": '((list . (symbol) @name) @reference.call (#not-any-of? @name "define" "let" "lambda" "quote"))',
+    "sml": '(app_exp . (vid_exp) @name) @reference.call',
+    "stan": '(function_statement name: (identifier) @name) @reference.call',
+    "vhdl": '(procedure_call_statement procedure: (simple_name) @name) @reference.call',
+    "xquery": '(function_call local: (identifier) @name) @reference.call',
+    "zsh": '(command name: (command_name) @name) @reference.call',
+}
+
+# The provider may tag only the header, leaving calls outside their enclosing unit.
+UNIT_QUERIES = {
+    "glimmer": '(block_statement (block_statement_start (block_params (identifier) @name))) @definition.variable '
+               '(path_expression (identifier) @name) @reference.variable',
+    "kitty": '(keyboard_shortcut sequence: (key_sequence) @name) @definition.binding '
+             '(launch command: (string) @name) @reference.command',
+    "ghostty": '(keybind trigger: (keybind_trigger) @name) @definition.binding '
+               '(keybind_action action_name: (action_name) @name) @reference.command',
+    "tmux": '(environment_assignment name: (variable_name) @name) @definition.variable '
+            '((environment_assignment value: (value) @name @reference.variable) (#match? @name "^[$]"))',
+    "sparql": '(select_clause bound_variable: (var) @name) @definition.variable '
+              '(select_clause . (var) @name @reference.variable)',
+    "query": '(program (named_node (capture name: (identifier) @name))) @definition.capture '
+             '(parameters (capture name: (identifier) @name)) @reference.capture',
+    "regex": '(pattern (term (named_capturing_group (group_name) @name))) @definition.group '
+             '(backreference_escape (group_name) @name) @reference.group',
+    "alloy": '(attribute name: (identifier) @name) @definition.variable (expression (identifier) @name) @reference.variable',
+    "tsql": '(expression_elem (as_column_alias (column_alias (id_) @name))) @definition.column '
+            '(full_column_name (id_) @name) @reference.column',
+    "foam": '(key_value keyword: (identifier) @name) @definition.variable (macro (identifier) @name) @reference.variable',
+    "hocon": '(pair (path) @name) @definition.variable (substitution (path) @name) @reference.variable',
+    "hurl": '(variable_definition (variable_name) @name) @definition.variable (expr (variable_name) @name) @reference.variable',
+    "llvm_mir": '(basic_block (label (identifier) @name)) @definition.label (bb_ref) @name @reference.label',
+    "qmldir": '((module_definition (command (keyword) @key (unit) @name)) @definition.module (#eq? @key "module")) '
+              '((command (keyword) @key (unit) @name) @reference.module (#any-of? @key "depends" "import"))',
+    "slim": '(element (attr_shortcuts (attr_shortcut_id (css_identifier) @name))) @definition.element '
+            '(attr_shortcut_class (css_identifier) @name) @reference.class',
+    "haml": '(tag (id) @name) @definition.element (class (class_name) @name) @reference.class',
+    "ssh_config": '(host_declaration argument: (pattern) @name) @definition.host (parameter argument: (string) @name) @reference.host',
+    "sxhkdrc": '(binding (hotkey) @name) @definition.binding (command) @name @reference.command',
+    "corn": '(pair (path) @name) @definition.variable (input) @name @reference.variable',
+    "cypher": '(node_pattern (variable) @name) @definition.variable (node_label (label_name) @name) @reference.label',
+    "rasi": '(rule_set (selectors (id_selector widget: (identifier) @name))) @definition.class '
+            '(reference_value name: (identifier) @name) @reference.variable',
+    "tql": '(assignment left: (selector (field_selector (identifier) @name))) @definition.variable '
+           '(call_expression (entity (identifier) @name)) @reference.call',
+    "werk": '(let . (identifier) @name) @definition.variable (interpolation (exp (identifier) @name)) @reference.variable',
+    "xml": '(elementdecl . (Name) @name) @definition.element (children (Name) @name) @reference.element',
+    "agda": '(function (lhs . (_) @name)) @definition.function '
+            '(rhs (expr . (_) @name (_))) @reference.call',
+    "cylc": '(graph_string_content . (graph_task name: (task_name) @name)) @definition.task '
+            '(graph_string_content (graph_arrow) . (graph_task name: (task_name) @name) @reference.task)',
+    "baml": '(class_declaration name: (identifier) @name) @definition.class '
+            '(type_path (identifier) @name) @reference.type',
+    "gcode": '(o_word (number) @name) @definition.label '
+             '((line (word (m_word (number) @cmd)) (word (parameter_word (parameter_identifier) @p (number) @name))) '
+             '@reference.call (#eq? @cmd "98") (#eq? @p "P"))',
+    "gotmpl": '(define_action name: (interpreted_string_literal) @name) @definition.template '
+              '(template_action name: (interpreted_string_literal) @name) @reference.call',
+    "htmldjango": '(paired_statement (tag_name) . (variable (variable_name) @name)) @definition.block '
+                  '(paired_statement (variable) (variable (variable_name) @name @reference.variable))',
+    "liquid": '(assignment_statement variable_name: (identifier) @name) @definition.variable '
+              '(assignment_statement value: (identifier) @name @reference.variable)',
+    "smali": '(class_definition (class_directive (class_identifier (identifier) @name))) @definition.class '
+             '(super_directive (class_identifier (identifier) @name)) @reference.class',
+    "souffle": '(monotonic_rule head: (atom relation: (qualified_name) @name)) @definition.rule '
+               '(conjunction (atom relation: (qualified_name) @name)) @reference.rule',
+    "typoscript": '(copy_line (identifier) @name) @definition.variable (copy_identifier) @name @reference.variable',
+    "uxntal": '(subroutine (label (identifier) @name)) @definition.function '
+              '(subroutine (identifier) @name @reference.call)',
+    "vrl": '(assignment left: (assign_target (ident) @name)) @definition.variable '
+           '(function_call function_name: (ident) @name) @reference.call',
+    "abnf": '(rule . (rulename) @name) @definition.rule (element (rulename) @name) @reference.rule',
+    "gpr": '(project_declaration name: (name) @name) @definition.project '
+           '(project_declaration (string_literal) @name @reference.project)',
+    "pug": '(mixin_definition (mixin_name) @name) @definition.function (tag (tag_name) @name) @reference.tag',
+    "html": '((element (start_tag (attribute (attribute_name) @key (quoted_attribute_value (attribute_value) @name)))) '
+            '@definition.element (#eq? @key "id")) '
+            '((attribute (attribute_name) @key (quoted_attribute_value (attribute_value) @name)) '
+            '@reference.class (#eq? @key "class"))',
+    "css": '(rule_set (selectors (class_selector (class_name (identifier) @name)))) @definition.class '
+           '((call_expression (function_name) @fn (arguments (plain_value) @name)) @reference.variable (#eq? @fn "var"))',
+    "graphql": '(operation_definition (name) @name) @definition.function (field (name) @name) @reference.field',
+    "dockerfile": '(from_instruction as: (image_alias) @name) @definition.stage '
+                  '(image_spec name: (image_name) @name) @reference.image',
+    "dot": '(source_file id: (id (identifier) @name)) @definition.graph '
+           '(node_id (id (identifier) @name)) @reference.node',
+    "linkerscript": '(assignment . (symbol) @name) @definition.variable '
+                    '(assignment (symbol) (symbol) @name @reference.variable)',
+    "tlaplus": '(operator_definition name: (identifier) @name) @definition.operator '
+               '(identifier_ref) @name @reference.variable',
+    "bpftrace": '(action_block (probes_list (probe function: (wildcard_identifier) @name))) @definition.function '
+                '(call_expression function: (identifier) @name) @reference.call',
+    "m68k": '(label name: (symbol) @name) @definition.label '
+            '((instruction mnemonic: (instruction_mnemonic) @op operands: (operand_list (symbol) @name)) '
+            '@reference.call (#match? @op "(?i)^(jsr|bsr)$"))',
+    "nasm": '(source_line (label name: (word) @name)) @definition.label '
+            '((actual_instruction instruction: (word) @op operands: (operands (operand (word) @name))) '
+            '@reference.call (#match? @op "(?i)^call$"))',
+    "x86asm": '(label (label_name (identifier) @name)) @definition.label '
+              '((ins (mnemonic) @op (operand_args (operand (operand_ident) @name))) '
+              '@reference.call (#match? @op "(?i)^callq?$"))',
+    "gnuplot": '(def_func . (function name: (identifier) @name)) @definition.function '
+               '(def_func (function) (function name: (identifier) @name) @reference.call)',
+    "stan": '(function_definition (function_declarator name: (identifier) @name)) @definition.function',
+    "cobol": '(program_definition (identification_division (program_name) @name)) @definition.module '
+             '(call_statement x: (string) @name) @reference.call',
+    "commonlisp": '(defun (defun_header function_name: (sym_lit) @name)) @definition.function '
+                  '(list_lit . (sym_lit) @name) @reference.call',
+    "r": '(binary_operator lhs: (identifier) @name rhs: (function_definition)) @definition.function '
+         '(call function: (identifier) @name) @reference.call',
+    "vim": '(function_definition (function_declaration name: (identifier) @name)) @definition.function '
+           '(call_expression function: (identifier) @name) @reference.call',
+    "fortran": '(subroutine (subroutine_statement name: (name) @name)) @definition.function '
+               '(subroutine_call subroutine: (identifier) @name) @reference.call '
+               '(function (function_statement name: (name) @name)) @definition.function '
+               '(call_expression . (identifier) @name) @reference.call',
+    "idris": '(function (lhs (funvar subject: (loname) @name))) @definition.function '
+             '(rhs . (exp_name) @name (exp_name)) @reference.call',
+    "forth": '(word_definition . (start_definition) . (word) @name) @definition.function '
+             '(word_definition (word) (word) @name) @reference.call',
+}
+
+
+SIBLING_BODIES = {
+    ("dart", "function_signature"): "function_body",
+    ("dart", "method_signature"): "function_body",
+    ("postscript", "literal"): "procedure",
+    ("gn", "primary_expression"): "primary_expression",
+    ("yul", "statement"): "statement",
+}
+LABEL_LANGUAGES = {"asm", "nasm", "m68k", "t32", "gcode", "batch"}
+
+
+@functools.lru_cache(maxsize=256)
+def compiled_queries(language, grammar):
+    """Share compiled patterns across files. Each traversal gets its own cursor."""
+    from tree_sitter import Query
+    from tree_sitter_language_pack import get_tags_query
+    query = UNIT_QUERIES.get(language) or get_tags_query(languages.canonical(language))
+    if language in ("angular", "astro", "blade", "heex", "superhtml", "svelte", "vue"):
+        elements = UNIT_QUERIES["html"].replace("(element ", "(tag ") if language == "heex" else UNIT_QUERIES["html"]
+        query = (query or "") + "\n" + elements
+    elif language == "styled":
+        query = UNIT_QUERIES["css"]
+    if language in CALL_QUERIES:
+        query = (query or "") + "\n" + CALL_QUERIES[language]
+    relations = RELATION_QUERIES.get(language)
+    return (Query(grammar, query) if query else None,
+            Query(grammar, "\n".join(relations)) if relations else None)
+
+
+def tag_roles(language, tree):
+    """Index captures by node, keeping a role's own name separate from names in its body."""
+    from tree_sitter import QueryCursor
+    query, relations = compiled_queries(language, tree_sitter_parser(language).language)
+    if query is None:
+        return {}, "no bundled tag query"
+    roles = {}
+    for _, match in QueryCursor(query).matches(tree.root_node):
+        for key, nodes in match.items():
+            if not key.startswith(("definition.", "reference.")):
+                continue
+            for node in nodes:
+                for name in match.get("name", ()):
+                    if node.start_byte <= name.start_byte and name.end_byte <= node.end_byte:
+                        roles.setdefault(node.id, []).append((key, name))
+    if relations is not None:
+        for role, nodes in QueryCursor(relations).captures(tree.root_node).items():
+            if role in RELATIONS[language]:
+                for name in nodes:
+                    roles.setdefault(name.id, []).append((role, name))
+    # Some queries match both a function signature and a call at the same identifier.
+    # Compare source spans so recursive calls elsewhere in the body survive.
+    definitions = {(name.start_byte, name.end_byte) for entries in roles.values()
+                   for role, name in entries if role.startswith("definition.")}
+    for key, entries in roles.items():
+        if language == "batch" and any(role == "reference.label" for role, _ in entries):
+            entries = [(role, name) for role, name in entries if role != "definition.label"]
+        roles[key] = [(role, name) for role, name in sorted(entries, key=lambda entry: entry[0])
+                      if role != "reference.call" or (name.start_byte, name.end_byte) not in definitions]
+    return roles, ""
+
+
+def read_units(text, stem, language):
+    return indexed_units(text, stem, language)[0]
+
+
+def indexed_units(text, stem, language):
+    """Return the reading and whether reusing it depends on an external parser."""
+    if language == "python":
+        units, structures, note = read_python(text, stem)
+        if not note:
+            return (units, structures, "", python_comment_lines(text)), False
+    try:
+        parsed = read_tree_sitter(text, stem, language)
+        if language == "python" and parsed[2]:
+            return (parsed[0], parsed[1], f"Python syntax version gap: {note}. {parsed[2]}", parsed[3]), True
+        return parsed, True
+    except Exception as error:
+        why = "syntax version unsupported by native Python, " if language == "python" else ""
+        return ([(stem, "file", 1, text.count("\n") + 1)], [],
+                why + f"{language} parser unavailable: {squeeze(str(error))}", None), True
 
 
 def read_tree_sitter(text, stem, language):
     """-> (units, structures, note, comment lines) for a file in a language tree-sitter parses."""
-    spec = TREE_SITTER[language]
+    if language == "csharp":
+        language = "c_sharp"
+    spec = TREE_SITTER.get(language, TREE_SITTER["typescript"])
     source = text.encode("utf-8")
     tree = tree_sitter_parser(language).parse(source)
+    roles, gap = {}, ""
+    if language not in ("typescript", "tsx", "javascript", "c_sharp", "go", "python"):
+        try:
+            roles, gap = tag_roles(language, tree)
+        except Exception as error:
+            gap = "tag query failed: " + squeeze(str(error))
+        gap = gap or TAG_LIMIT
     units, structures, comments = [(stem, "module", 1, text.count("\n") + 1)], [], set()
 
     def word(node):
-        return source[node.start_byte:node.end_byte].decode("utf-8", "replace")
+        return source[node.start_byte:node.end_byte].decode("utf-8", "replace").strip()
 
     def last_name(node):
         """-> the name a callee or a type is written with: its last identifier."""
@@ -868,23 +1196,67 @@ def read_tree_sitter(text, stem, language):
 
     def walk(node, unit):
         here = unit
-        if node.type == "comment":
+        if language == "rust" and node.type == "impl_item":
+            here = last_name(node.child_by_field_name("type")) or unit
+        if node.type == "comment" or node.type.endswith("_comment"):
             for n in range(node.start_point[0] + 1, node.end_point[0] + 2):
                 comments.add(n)
             return
-        if node.type in spec["skip"]:
+        if node.type == "template_string" and language in ("javascript", "typescript", "tsx"):
+            for part in node.named_children:
+                if part.type == "template_substitution":
+                    walk(part, here)
             return
-        if node.type in spec["unit"]:
-            name_node = node.child_by_field_name("name")
-            if name_node is not None:
-                name = (unit + "." if unit != stem else "") + word(name_node)
-                units.append((name, spec["unit"][node.type], node.start_point[0] + 1, node.end_point[0] + 1))
-                structures.append(("defines", word(name_node), name, node.start_point[0] + 1))
-                here = name
-        if node.type == spec["call"][0]:
-            target = last_name(node.child_by_field_name(spec["call"][1]))
+        if node.type in spec["skip"] and not (language in ("bitbake", "werk") and node.type == "string"):
+            return
+        declared = spec["unit"].get(node.type)
+        if node.type == "variable_declarator":
+            value = node.child_by_field_name("value")
+            if value and value.type in ("arrow_function", "function_expression", "generator_function"):
+                declared = "function"
+        name_node = node.child_by_field_name("name")
+        if language == "r" and node.type == "function_definition":
+            name_node = None  # R calls the "function" keyword the name. The binding owns the body.
+        if not declared and language != "gnuplot" and node.type in (
+                "function_definition", "function_item", "method_declaration", "function_declaration",
+                "class_definition", "struct_item", "function"):
+            declared = {"class_definition": "class", "method_declaration": "method"}.get(node.type, "function")
+        if declared and name_node is not None:
+            receiver = node.child_by_field_name("receiver") if language == "go" else None
+            owner = last_name(receiver) if receiver else unit if unit != stem else None
+            here = (owner + "." if owner else "") + word(name_node)
+            units.append((here, declared, node.start_point[0] + 1, node.end_point[0] + 1))
+            structures.append(("defines", word(name_node), here, name_node.start_point[0] + 1))
+        entries = roles.get(node.id, ())
+        for role, tag in entries:
+            symbol, line = word(tag), tag.start_point[0] + 1
+            if language in ("cobol", "gotmpl", "gpr") and tag.type in ("string", "interpreted_string_literal", "string_literal"):
+                symbol = symbol.strip("\"'")
+            if role in RELATIONS.get(language, ()):
+                structures.append((role, symbol, here, line))
+            elif language == "dart" and node.type == "function_signature" and node.parent.type == "method_signature":
+                continue
+            elif role.startswith("definition.") and here == unit:
+                here = (unit + "." if unit != stem else "") + symbol
+                units.append((here, role.split(".")[1], node.start_point[0] + 1, node.end_point[0] + 1))
+                structures.append(("defines", symbol, here, line))
+            elif role.startswith("reference."):
+                structures.append(("references", symbol, here, line))
+                if role == "reference.call":
+                    structures.append(("calls", symbol, here, line))
+        if language == "python" and node.type == "class_definition":
+            bases = node.child_by_field_name("superclasses")
+            for base in bases.named_children if bases else ():
+                if base.type != "keyword_argument" and (target := last_name(base)):
+                    structures.append(("extends", target, here, base.start_point[0] + 1))
+        call_kind, field = EXTRA_CALLS.get(language, spec["call"])
+        if node.type == call_kind:
+            callee = node.child_by_field_name(field)
+            target = word(callee) if language in EXTRA_CALLS and callee else last_name(callee)
             if target:
                 structures.append(("calls", target, unit, node.start_point[0] + 1))
+                if language in EXTRA_CALLS:
+                    structures.append(("references", target, unit, callee.start_point[0] + 1))
         if node.type == spec["new"][0]:
             target = last_name(node.child_by_field_name(spec["new"][1]))
             if target:
@@ -897,11 +1269,37 @@ def read_tree_sitter(text, stem, language):
                         structures.append((structure, target, unit, node.start_point[0] + 1))
         if node.type in spec["names"]:
             structures.append(("references", word(node), unit, node.start_point[0] + 1))
+        # Some grammars put the body beside its header. Keep ownership local to this
+        # sibling list and close it at the next label or the end of the paired body.
+        if language not in LABEL_LANGUAGES and language not in ("dart", "postscript", "gn", "yul"):
+            for child in node.children:
+                walk(child, here)
+            return
+        sibling_owner, body, label = None, None, None
         for child in node.children:
-            walk(child, here)
+            if language in LABEL_LANGUAGES and any(
+                    role == "definition.label" for role, _ in roles.get(child.id, ())):
+                sibling_owner, label = None, None
+            start = len(units)
+            walk(child, sibling_owner if sibling_owner and (not body or child.type == body) else here)
+            if label is not None and child.is_named and not child.type.endswith("comment"):
+                units[label] = (*units[label][:3], child.end_point[0] + 1)
+            if child.type == body:
+                sibling_owner, body = None, None
+            if len(units) > start:
+                if language in LABEL_LANGUAGES and units[start][1] == "label":
+                    sibling_owner = units[start][0]
+                    label = start
+                elif (language, child.type) in SIBLING_BODIES:
+                    body = SIBLING_BODIES[language, child.type]
+                    following = child.next_named_sibling
+                    if following and following.type == body and (language not in ("gn", "yul") or
+                            following.named_children and following.named_children[0].type == "block"):
+                        sibling_owner = units[start][0]
+                        units[start] = (*units[start][:3], following.end_point[0] + 1)
 
     walk(tree.root_node, stem)
-    note = "its parser met text it could not read, and what it read is listed" if tree.root_node.has_error else ""
+    note = "its parser met text it could not read, and what it read is listed" if tree.root_node.has_error else gap
     return units, sorted(set(structures)), note, comments
 
 
@@ -948,16 +1346,16 @@ CODE_FENCES = {"python": "python", "py": "python", "typescript": "typescript", "
 def stems(text):
     """-> the stems of a text's words in their order, each reduced by the tokenizer the index reduces its words by, so
     a phrase's words are matched against a sentence as the index matches them."""
-    if stems.db is None:
-        stems.db = sqlite3.connect(":memory:")
-        stems.db.execute("create virtual table said using fts5(x, tokenize='porter unicode61')")
-        stems.db.execute("create virtual table said_terms using fts5vocab(said, instance)")
-    stems.db.execute("delete from said")
-    stems.db.execute("insert into said(rowid, x) values (1, ?)", (normalize(text),))
-    return [term for (term,) in stems.db.execute("select term from said_terms order by offset")]
+    if not hasattr(_tokenizers, "db"):
+        _tokenizers.db = sqlite3.connect(":memory:")
+        _tokenizers.db.execute("create virtual table said using fts5(x, tokenize='porter unicode61')")
+        _tokenizers.db.execute("create virtual table said_terms using fts5vocab(said, instance)")
+    _tokenizers.db.execute("delete from said")
+    _tokenizers.db.execute("insert into said(rowid, x) values (1, ?)", (normalize(text),))
+    return [term for (term,) in _tokenizers.db.execute("select term from said_terms order by offset")]
 
 
-stems.db = None
+_tokenizers = threading.local()
 
 
 def together_in(got, wanted):
@@ -976,12 +1374,12 @@ def words_apart(sentence, groups):
     return not together_in(got, [s for g in groups for s in g])
 
 
-def prose_sentences(text, kind, language):
+def prose_sentences(text, kind, language, selected=None):
     """-> [(first line, last line, sentence)] of each sentence of prose a file holds, its lines counted from 1: in
     Markdown, the prose `markdown_prose` reads; in code, the prose of its comments and docstrings; in any other file,
     none."""
     if kind == "markdown":
-        runs = markdown_prose(text)
+        runs = markdown_prose(text, selected=selected)
     elif kind == "code":
         runs = code_prose(text, language)
     else:
@@ -999,7 +1397,7 @@ def code_prose(text, language):
     return []
 
 
-def markdown_prose(text, offset=0):
+def markdown_prose(text, offset=0, selected=None):
     """-> [run], each run a list of (line, its text), of the prose a Markdown text holds, as CommonMark reads its blocks
     and GitHub Flavored Markdown its tables: a paragraph, its lines one run, a list's item among them; a field's value in
     a record form, which the hard line break ending it bounds; and a table's cell. A heading holds no prose. A fenced
@@ -1021,9 +1419,19 @@ def markdown_prose(text, offset=0):
             # the fence's own line stands above its content, which starts on the line after it
             above = offset + tok.map[0] + 1
             if named in MARKDOWN_FENCES:
-                runs += markdown_prose(tok.content, above)
+                runs += markdown_prose(tok.content, above, selected)
             elif named in CODE_FENCES:
-                runs += [[(line + above, said) for line, said in run] for run in code_prose(tok.content, CODE_FENCES[named])]
+                language = CODE_FENCES[named]
+                if selected is None or language == "python" or languages.canonical(language) in selected:
+                    runs += [[(line + above, said) for line, said in run] for run in code_prose(tok.content, language)]
+                else:
+                    # Leading standalone comments need no grammar and cannot be inside a prior string.
+                    for i, line in enumerate(tok.content.splitlines(), 1):
+                        stripped = line.strip()
+                        if stripped and not stripped.startswith("//"):
+                            break
+                        if stripped:
+                            runs.append([(above + i, stripped.lstrip("/").strip())])
     return runs
 
 
@@ -1212,6 +1620,7 @@ class Result:
         # whether a search by terms was asked for exact, giving only where a phrase's words stand together
         self.exact = bool(exact) and kind == "terms"
         self.completeness, self.places, self.notes = completeness, list(places), list(notes)
+        self.coverage = "unverified"
         # the commit its asker named to the search, and the last commit where a search of the committed files named
         # none: a result holds the first only where one was asked for, so a record copied from it pins no search
         self.target, self.commit, self.last_commit = target, commit, None
@@ -1249,6 +1658,8 @@ class Result:
         if self.completeness == "ranked":
             out += f"    **Ranking Part:** {self.ranking_part()} \\\n"
         out += "    **Places:**" + ("\n" + items(self.places) if self.places else " none\n")
+        if self.coverage != "unverified":
+            out += "\n    **Coverage:** " + json.dumps(self.coverage, ensure_ascii=False) + "\n"
         if self.notes:
             out += "\n    **Notes:**\n" + items(self.notes)
         return out
@@ -1307,6 +1718,14 @@ class Result:
         narrowed = re.search(r"^    \*\*Narrowed To:\*\*\n((?:      - .*\n)*)", text, re.M)
         if narrowed:
             held["Narrowed To"] = [line.strip()[2:].strip().strip("`") for line in narrowed.group(1).splitlines()]
+        match = re.search(r"^    \*\*Coverage:\*\* (.+)$", text, re.M)
+        if match:
+            try:
+                held["Coverage"] = json.loads(match.group(1))
+            except ValueError:
+                held["Coverage"] = None
+        else:
+            held["Coverage"] = "unverified"
         return held
 
     @staticmethod
@@ -1320,6 +1739,12 @@ class Result:
             return [f"{path.name}: it is not a search's result in the form the skill states"]
         problems = []
         held = Result.recorded(text)
+        coverage = held["Coverage"]
+        if coverage not in ("verified", "unverified") and not (
+                isinstance(coverage, list) and coverage and all(
+                    isinstance(row, list) and len(row) == 5 and all(isinstance(v, str) and v for v in row)
+                    for row in coverage)):
+            problems.append(f"{path.name}: invalid Coverage")
         for field in Result.FIELDS:
             if field not in held and field not in ("Exact", "Commit", "Last Commit", "Operative Snapshot", "Ranking Part"):
                 problems.append(f"{path.name}: it holds no {field}")
@@ -1382,7 +1807,15 @@ class Result:
             where = where.resolve()
             where = where.relative_to(root).as_posix() if where.is_relative_to(root) else where.as_posix()
         count = len(self.places)
-        return "\n".join([f"{where or '(not written)'}", f"{count} place{'' if count == 1 else 's'}, {self.completeness}: places to read, never findings"])
+        detail = ["coverage gap: " + " | ".join(row) for row in self.coverage] if isinstance(self.coverage, list) else []
+        status = self.completeness
+        if self.kind == "code structure":
+            status = "coverage verified" if self.coverage == "verified" else "coverage unverified"
+            if detail:
+                files = len({row[0] for row in self.coverage})
+                inspection = "1 file requires" if files == 1 else f"{files} files require"
+                status = f"coverage incomplete — {inspection} inspection"
+        return "\n".join([f"{where or '(not written)'}", f"{count} place{'' if count == 1 else 's'}, {status}: places to read, never findings", *detail])
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -1403,7 +1836,7 @@ def under(base, root):
                 yield (Path(folder) / name).relative_to(root).as_posix()
 
 
-def listed(tree, root, kind=spec_text.OPERATIVE):
+def listed(tree, root, kind=spec_text.OPERATIVE, *, explore=False):
     """-> [path from the root] of every durable file of a kind a tree holds, the files as they stand or a commit's.
     The operative files are the files of each scope the canon's tree of scopes names, read from the scope's own listing,
     and the stack's code roots less the paths it excludes, no fixture file among them. The fixture files are the
@@ -1420,7 +1853,9 @@ def listed(tree, root, kind=spec_text.OPERATIVE):
     # @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
     stack = code_checks.code_roots(tree) if kind == spec_text.OPERATIVE else None
     if stack:
-        out.update(rel for _, rel in code_checks.code_files(tree, *stack) if "__pycache__" not in rel.split("/"))
+        out.update(rel for _, rel in code_checks.stack_files(tree, *stack) if "__pycache__" not in rel.split("/"))
+    elif explore and kind == spec_text.OPERATIVE:
+        out.update(languages.project_paths(tree))
     return sorted(rel for rel in out if spec_text.durable_kind(rel) == kind)
 
 
@@ -2351,7 +2786,7 @@ class Search:
         tree, kind = self.tree if target in OF_A_COMMIT else self.root, DURABLE_KIND[target]
         if self.cover is not None:
             return sorted(f for f in self.cover if spec_text.durable_kind(f) == kind and (target not in OF_A_COMMIT or (tree / f).is_file()))
-        return listed(tree, self.root, kind)
+        return listed(tree, self.root, kind, explore=True)
 
     def _working(self, paths):
         """-> [path from the root] of every working file under the paths given, as they stand."""
@@ -2390,7 +2825,7 @@ class Search:
                     pass
             db.executescript(f"""
                 create table placed(target text, path text, sha text, size integer, mtime_ns integer, stamp text, primary key(target, path));
-                create table contents(sha text primary key, kind text, language text, note text);
+                create table contents(sha text primary key, kind text, language text, note text, uses_parser integer);
                 create table lines(sha text, n integer, text text, stands text, primary key(sha, n));
                 create table parts(sha text, lineage text, key text, line_start integer, line_end integer);
                 create index parts_sha on parts(sha, lineage);
@@ -2455,6 +2890,61 @@ class Search:
             else:
                 print(f"index: {listed} files covered, {self.read_count} read again, {self.seconds:.2f} seconds", file=sys.stderr)
 
+    def _selection(self, paths, target, tree):
+        base = tree or self.root
+        manual = sorted(languages.manual(self.root)) if target == CURRENT_OPERATIVE else []
+        declared = code_checks.stack_languages(base) if target in (CURRENT_OPERATIVE, COMMITTED_OPERATIVE) else []
+        suffixes = sorted({Path(p).suffix.lower() for p in paths})
+        field = "selection:" + target
+        prior = self.db.execute("select value from meta where key=?", (field,)).fetchone()
+        previous = json.loads(prior[0]) if prior else {}
+        names = previous.get("names", {})
+        identity = [own_reading(), str(languages.runtime.home()), languages.runtime.inventory(), manual, declared]
+        if previous.get("identity") != identity or previous.get("suffixes") != suffixes:
+            names = {ext: name for ext in suffixes if (name := languages.variant("source" + ext))}
+        if target == self.target:
+            # The search can index its own tooling without making it an application dependency.
+            possible = (path for path in paths if Path(path).suffix.lower() in names)
+            observed = {names[Path(path).suffix.lower()] for path in languages.application_paths(base, possible)}
+            self.selected_languages = observed | set(manual) | set(declared)
+        state = {"identity": identity, "suffixes": suffixes, "names": names}
+        cache = languages.pack()
+        folder = Path(cache.cache_dir())
+        files = []
+        for file in sorted(folder.glob("*")):
+            try:
+                stat = file.stat()
+            except FileNotFoundError:
+                continue  # Concurrent setup replaced the entry. The next refresh sees its final state.
+            files.append([file.name, stat.st_size, stat.st_mtime_ns])
+        state["cache"] = files
+        state["available"] = cache.downloaded_languages()
+        # A permission change need not touch the grammar file. Recheck the bindings
+        # actually used by this target, including failures, before reusing answers.
+        prior_reads = self.db.execute(
+            "select distinct c.language, c.note like '%parser unavailable%' from contents c "
+            "join placed f on f.sha=c.sha where f.target=? and c.uses_parser=1", (target,))
+        if previous.get("cache") != files:
+            compiled_queries.cache_clear()
+            _PARSERS.clear()
+        changed = False
+        for language, failed in prior_reads:
+            _PARSERS.pop(languages.canonical(language), None)
+            try:
+                tree_sitter_parser(language)
+                blocked = False
+            except Exception:
+                blocked = True
+            changed |= bool(failed) != blocked
+        if changed:
+            compiled_queries.cache_clear()
+        state["retry"] = previous.get("retry", 0) + changed
+        encoded = json.dumps(state, sort_keys=True)
+        if not prior or prior[0] != encoded:
+            self.db.execute("insert or replace into meta values(?,?)", (field, encoded))
+        digest = hashlib.sha256(encoded.encode()).hexdigest()
+        return {ext: name + digest for ext, name in names.items()}
+
     def _bring(self, target, own=False):
         """Bring one target's files up to date -> whether any changed, with the count listed where `own`. A file as it
         stands is read only where its size or the time it was changed differs from what the index holds, and a
@@ -2462,16 +2952,21 @@ class Search:
         index. A working file the search in hand was not given keeps its content in the index, held apart, so a search
         given it again reads it only where it changed."""
         db, tree = self.db, self.tree if target in OF_A_COMMIT else None
+        listed, left, read, moved = self.covered(target), set(), 0, False
+        evidence = self._selection(listed, target, tree)
         sources = (WORKING, HELD) if target == WORKING else (target,)
         held = {}
         for source in sources:
             for p, sha, size, mtime, stamp in db.execute("select path, sha, size, mtime_ns, stamp from placed where target=?", (source,)):
                 held[p] = (sha, size, mtime, stamp, source)
-        listed, left, read, moved = self.covered(target), set(), 0, False
         stack = code_checks.code_roots(tree or self.root) if self.cover is None else None
         self._roots = stack[0] if stack else []
+        # Keep the source snapshot independent of the interpretation of identical bytes.
         for rel in listed:
             was = held.get(rel)
+            suffix = Path(rel).suffix.lower()
+            variant = "test definition" if suffix in languages.TEST_DEFINITIONS else evidence.get(suffix, "")
+            key = hashlib.sha256((rel + "\0" + variant).encode()).hexdigest() if variant else ""
             if tree is not None:
                 stamp, size, mtime = tree.store["files"][rel], 0, 0
                 same = was and was[3] == stamp
@@ -2484,15 +2979,15 @@ class Search:
                 same = was and was[1] == size and was[2] == mtime
                 if same and self.verify_contents:
                     data = (self.root / rel).read_bytes()
-                    same = hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest() == was[0]
-            if same:
+                    same = hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest() == was[0][:64]
+            if same and was[0][64:] == key:
                 if was[4] != target:
                     db.execute("update placed set target=? where target=? and path=?", (target, was[4], rel))
                     moved = True
                 continue
             data = ((tree if tree is not None else self.root) / rel).read_bytes()  # a commit's files are held already
             read += 1
-            sha = hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+            sha = hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest() + key
             if not db.execute("select 1 from contents where sha=?", (sha,)).fetchone():
                 self._index(sha, rel, data)
             if was:
@@ -2551,10 +3046,11 @@ class Search:
         try:
             text = data.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
         except UnicodeDecodeError:
-            db.execute("insert into contents values(?,?,?,?)", (sha, "binary", "", "it is no text, and nothing in it is searched"))
+            db.execute("insert into contents values(?,?,?,?,0)", (sha, "binary", "", "it is no text, and nothing in it is searched"))
             return
         lines = text.split("\n")
         kind, language, note, stands = "text", "", "", [""] * len(lines)
+        uses_parser = False
         if suffix == ".md":
             kind = "markdown"
             plain = strip_links(text)
@@ -2566,14 +3062,14 @@ class Search:
             db.executemany("insert into citations values(?,?,?,?,?,?,?,?,?,'')", [(sha,) + c for c in markdown_citations(rows, heads)])
             db.executemany("insert into passages(sha, lineage, line_start, line_end, text, text_sha) values(?,?,?,?,?,?)",
                            [(sha, p[0], p[1], p[2], p[3], hashlib.sha256(p[3].encode()).hexdigest()) for p in markdown_passages(rows, heads)])
-        elif suffix in LANGUAGES or suffix in NO_UNITS or self._is_code(rel):
-            kind, language = "code", LANGUAGES.get(suffix, "")
+        elif suffix in languages.TEST_DEFINITIONS:
+            # Step implementations are indexed in their own programming language.
+            kind = "text"
+        elif suffix in languages.CODE or suffix in NO_UNITS or self._is_code(rel) or languages.variant(rel):
+            kind, language = "code", LANGUAGES.get(suffix) or languages.variant(rel) or ""
             comments = None
-            if language == "python":
-                units, structures, note = read_python(text, stem)
-                comments = python_comment_lines(text)
-            elif language:
-                units, structures, note, comments = read_tree_sitter(text, stem, language)
+            if language:
+                (units, structures, note, comments), uses_parser = indexed_units(text, stem, language)
             else:
                 units, structures = [(stem, "file", 1, len(lines))], []
                 note = (f"{NO_UNITS[suffix]} has no units, so the file is one unit and no structure is searched in it" if suffix in NO_UNITS
@@ -2594,7 +3090,7 @@ class Search:
                                        (sha, "", first, first + doc.count("\n") + 1, piece, hashlib.sha256(piece.encode()).hexdigest()))
                 except (SyntaxError, ValueError):
                     pass
-        db.execute("insert into contents values(?,?,?,?)", (sha, kind, language, note))
+        db.execute("insert into contents values(?,?,?,?,?)", (sha, kind, language, note, uses_parser))
         db.executemany("insert into lines values(?,?,?,?)", [(sha, i + 1, line, stands[i] if i < len(stands) else "") for i, line in enumerate(lines)])
         self._terms("terms", sha, [(normalize(line), i + 1) for i, line in enumerate(lines) if line.strip()])
         self._terms("term_pairs", sha, [(normalize(line + " " + lines[i + 1]), i + 1) for i, line in enumerate(lines[:-1]) if line.strip() and lines[i + 1].strip()])
@@ -2694,6 +3190,15 @@ class Search:
         self.repeated.clear()
         if self.target == WORKING and not result.narrowed:
             result.narrowed = list(self.paths)
+        if result.kind == "code structure":
+            gaps = self.db.execute("select f.path, c.language, c.note from files f join contents c on c.sha=f.sha "
+                                   "where c.kind='code' and c.note != '' order by f.path")
+            result.coverage = [[path, lang or "unknown", result.query.split()[0], note,
+                                ("check the project language version and inspect source manually" if "syntax version" in note
+                                 else "run setup-spec-of-record.py --prepare-languages" if "unavailable" in note
+                                 else "inspect source for unsupported syntax or operations")]
+                               for path, lang, note in gaps if self._within(path, result.narrowed)
+                               and operation_gap(lang, result.query.split()[0], note)] or "verified"
         result.name = result.key()
         return result
 
@@ -2709,7 +3214,7 @@ class Search:
         if target not in self._codes:
             held = hashlib.sha256()
             for path, sha in self.db.execute("select path, sha from placed where target=? order by path", (target,)):
-                held.update(f"{path}\0{sha}\n".encode())
+                held.update(f"{path}\0{sha[:64]}\n".encode())
             self._codes[target] = held.hexdigest()[:16]
         return self._codes[target]
 
@@ -2717,7 +3222,8 @@ class Search:
         """-> the name the search keeps an answer under: the kind of search, what was asked, whether a search by terms
         was asked for exact, the target, with the commit its asker named, and the paths it was narrowed to."""
         asked = [kind, squeeze(query), "exact" if exact else "", self.target, self.commit if self.named else "", "\0".join(narrowed), "\0".join(self.paths)]
-        return hashlib.sha256("\1".join(asked).encode()).hexdigest()
+        selection = self.db.execute("select value from meta where key=?", ("selection:" + self.target,)).fetchone()
+        return hashlib.sha256("\1".join(asked + [selection[0] if selection else ""]).encode()).hexdigest()
 
     def kept_answer(self, kind, query, narrowed, exact=False):
         """-> the answer the search kept for this question, or None where it kept none that still stands: the same kind of
@@ -3029,7 +3535,7 @@ class Search:
         held = self.__dict__.setdefault("_prose_of", {})
         if row[0] not in held:
             text = "\n".join(r[0] for r in self.db.execute("select text from lines where sha=? order by n", (row[0],)))
-            held[row[0]] = prose_sentences(text, row[1], row[2])
+            held[row[0]] = prose_sentences(text, row[1], row[2], self.selected_languages)
         return held[row[0]]
 
     def _together_in_prose(self, path, n, form, broken=False):
@@ -3145,8 +3651,8 @@ class Search:
                 notes.append(f"`{path}` line {line}: the unit `{unit}`")
             if structure in ("extends", "implements") and any(r[4] == "c_sharp" for r in rows):
                 notes.append("C#'s syntax does not tell a class extended from an interface implemented, so each name in a type's base list is listed for both.")
-        blind = self.db.execute("select f.path, c.note from files f join contents c on c.sha=f.sha where c.kind='code' and c.note != '' order by f.path").fetchall()
-        blind = [(p, n) for p, n in blind if self._within(p, narrowed)]
+        blind = self.db.execute("select f.path, c.note, c.language from files f join contents c on c.sha=f.sha where c.kind='code' and c.note != '' order by f.path").fetchall()
+        blind = [(p, n) for p, n, lang in blind if self._within(p, narrowed) and operation_gap(lang, structure, n)]
         if blind:
             notes.append("Files no structure was searched in, or not wholly:")
             notes += [f"`{p}`: {n}" for p, n in blind]
@@ -3483,9 +3989,14 @@ def started_by(pid, started):
             entry = Entry()
             entry.dwSize = ctypes.sizeof(Entry)
             more = k.Process32FirstW(snapshot, ctypes.byref(entry))
+            # A Windows venv launches a redirector and then its interpreter. Include the
+            # Python children across that boundary, preserving the process birth checks.
+            python_children = {}
             while more:
                 if entry.th32ParentProcessID == int(pid):
                     rows.append(entry.th32ProcessID)
+                if entry.szExeFile.casefold() in ("python.exe", "pythonw.exe"):
+                    python_children.setdefault(entry.th32ParentProcessID, []).append(entry.th32ProcessID)
                 more = k.Process32NextW(snapshot, ctypes.byref(entry))
         finally:
             _kernel().CloseHandle(snapshot)
@@ -3505,6 +4016,19 @@ def started_by(pid, started):
         when = process_started(child)
         if when and (not str(when).isdigit() or not str(started).isdigit() or int(when) >= int(started)):
             out.append((child, when))
+    if os.name == "nt" and sys.prefix != sys.base_prefix:
+        seen = {int(pid), *(child for child, _ in out)}
+        python_ids = {child for group in python_children.values() for child in group}
+        for parent, birth in out:
+            if parent == os.getpid() or parent not in python_ids:
+                continue
+            for child in python_children.get(parent, []):
+                if child in seen or child == os.getpid():
+                    continue
+                when = process_started(child)
+                if when and int(when) >= int(birth):
+                    seen.add(child)
+                    out.append((child, when))
     return out
 
 
@@ -3517,6 +4041,11 @@ def end_outright(pid, started):
     if not started or process_started(pid) != started:
         return False
     children = [child for child in started_by(pid, started) if child[0] != os.getpid()]
+    if os.name == "nt" and sys.prefix != sys.base_prefix:
+        # A redirector can publish its PID before the selected interpreter has started.
+        time.sleep(0.1)
+        children = list(dict.fromkeys(children + [item for item in started_by(pid, started)
+                                                 if item[0] != os.getpid()]))
     ended = _end_one(pid, started)
     for child, when in children:
         _end_one(child, when)
@@ -3857,11 +4386,11 @@ def _uncarried(item):
 def _value_data(value):
     if not isinstance(value, Result):
         return {"value": value}
-    return {"result": {"kind": value.kind, "query": value.query, "narrowed": value.narrowed, "run_as": value.run_as, "completeness": value.completeness,
+    return {"result": {"coverage": value.coverage, "kind": value.kind, "query": value.query, "narrowed": value.narrowed, "run_as": value.run_as, "completeness": value.completeness,
                        "places": [_carried(p) for p in value.places], "notes": [_carried(n) for n in value.notes], "target": value.target,
                        "commit": value.commit, "last_commit": value.last_commit, "snapshot": value.snapshot, "operative": value.operative,
                        "names_nothing": value.names_nothing, "kept": value.kept, "exact": value.exact, "part": list(value.part) if value.part else None,
-                       "name": value.name}}
+                       "name": value.name or value.key()}}
 
 
 def _value_of(data):
@@ -3871,7 +4400,10 @@ def _value_of(data):
     result = Result(held["kind"], held["query"], held["narrowed"], held["run_as"], held["completeness"], [_uncarried(p) for p in held["places"]],
                     [_uncarried(n) for n in held["notes"]], target=held["target"], commit=held["commit"], part=tuple(held["part"]) if held["part"] else None,
                     names_nothing=held["names_nothing"], exact=held["exact"])
+    result.coverage = held.get("coverage", "unverified")
     result.last_commit, result.snapshot, result.operative, result.kept, result.name = held["last_commit"], held["snapshot"], held["operative"], held["kept"], held["name"]
+    if result.name != result.key():
+        raise ValueError("Served result content or coverage does not match its key")
     return result
 
 
@@ -3919,7 +4451,8 @@ class Served(Searcher):
             # what the search requires is asked here before any process is started, so a search lacking it stops at once
             check_requirements(self.root)
             self._checked = True
-        body = {"call": call, "args": list(args), "kwargs": kwargs or {}, "search": self._given()}
+        body = {"call": call, "args": list(args), "kwargs": kwargs or {}, "search": self._given(),
+                "generation": os.environ.get("SOR_GENERATION")}
         losses, starts, key = 0, {"count": 0, "at": None, "first": None}, secrets.token_hex(16)
         while True:
             address = self._up(starts)
@@ -4058,7 +4591,7 @@ def served_code(root):
     return held.resolve() if held.is_file() else Path(__file__).resolve()
 
 
-DETACHED_PROCESS, NEW_PROCESS_GROUP, BREAKAWAY_FROM_JOB, NO_WINDOW = 0x00000008, 0x00000200, 0x01000000, 0x08000000
+NEW_PROCESS_GROUP, BREAKAWAY_FROM_JOB, NO_WINDOW = 0x00000200, 0x01000000, 0x08000000
 
 # the working folder of every process the serving machinery starts: the folder holding the search's own code, which no
 # caller removes, so no such process holds a project's serving folder open by standing in it
@@ -4076,7 +4609,9 @@ def _start(argv, cwd, detached=True):
         base = getattr(sys, "_base_executable", sys.executable)
         if argv[0] == sys.executable and base and os.path.normcase(base) != os.path.normcase(sys.executable):
             given.update(executable=base, env=dict(os.environ, __PYVENV_LAUNCHER__=sys.executable))
-        flags = DETACHED_PROCESS | NEW_PROCESS_GROUP if detached else NO_WINDOW
+        # A detached console application can leave its children without a console to inherit.
+        # Give both the server and its watcher a non-interactive console with no visible window.
+        flags = NO_WINDOW | (NEW_PROCESS_GROUP if detached else 0)
         try:
             return subprocess.Popen(argv, creationflags=flags | BREAKAWAY_FROM_JOB, **given)
         except OSError:   # the starter's job lets no process leave it
@@ -4247,6 +4782,8 @@ class Service:
             # the search's own code is weighed as each search is requested, before the version it names
             try:
                 changed = code_reading() != self.began_with
+                if isinstance(body, dict) and body.get("generation"):
+                    changed |= body["generation"] != os.environ.get("SOR_GENERATION")
             except OSError:
                 changed = True
             if changed:

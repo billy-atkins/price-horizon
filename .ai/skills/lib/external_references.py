@@ -44,5 +44,21 @@ def check_version(name, actual=None):
     return f"{actual} (required {series}.x)"
 
 
+PACKAGES = ("fastembed", "sqlite-vec", "tree-sitter", "tree-sitter-language-pack", "markdown-it-py", "uniseg", "pytest")
+
+
+def mismatches(installed):
+    """Compare a candidate's inventory with the checkout without importing its packages."""
+    for name in ("Python", *PACKAGES):
+        actual = installed.get(name)
+        if not actual:
+            yield f"absent {name}, require {required_version(name)}.x"
+            continue
+        try:
+            check_version(name, actual)
+        except RuntimeError as error:
+            yield str(error)
+
+
 def pip_requirement(name):
     return f"{name}=={required_version(name)}.*"

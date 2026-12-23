@@ -75,6 +75,8 @@ The work resumes once that design is applied and finished.
 
 ## Tests
 
+A Gherkin `.feature` file defines test scenarios in searchable text. It contributes no programming language, code annotation obligation, declaration, call or gap in structural search coverage, even under a code root. The source files that implement tests and scenario steps are code in their own programming languages.
+
 A test checks a spec rather than carrying it out. It is governed code all the same. It cites what it checks, as [`§ Citing the Specs From Code`](#citing-the-specs-from-code) gives:
 - a test generated from a capability's acceptance scenarios cites that capability's `Test Scenarios` section ([`specs/methodology/acceptance-scenarios.md § Acceptance Scenarios`](/specs/methodology/acceptance-scenarios.md#acceptance-scenarios));
 - a test checking a mechanism cites the technical section stating it.

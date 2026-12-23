@@ -41,21 +41,21 @@
     **Relation:** adopts \
     **Covers:** parsing source code for structural search
 
-  - **Name:** tree-sitter-c-sharp \
-    **Title:** the Tree-sitter C# grammar \
-    **Version:** 0.24 \
-    **URL:** `https://pypi.org/project/tree-sitter-c-sharp/0.24.0/` \
+  - **Name:** tree-sitter-language-pack \
+    **Title:** Tree-sitter Language Pack, Xberg \
+    **Version:** 2.2 \
+    **URL:** `https://pypi.org/project/tree-sitter-language-pack/2.2.0/` \
     **Access:** free \
     **Relation:** adopts \
-    **Covers:** parsing C# source code
+    **Covers:** discovering grammar names, obtaining selected parsers during setup and reading cached languages and tag queries offline
 
-  - **Name:** tree-sitter-typescript \
-    **Title:** the Tree-sitter TypeScript and TSX grammars \
-    **Version:** 0.23 \
-    **URL:** `https://pypi.org/project/tree-sitter-typescript/0.23.2/` \
+  - **Name:** uv \
+    **Title:** uv, Astral \
+    **Version:** 0.13 \
+    **URL:** `https://pypi.org/project/uv/0.13.10/` \
     **Access:** free \
     **Relation:** adopts \
-    **Covers:** parsing TypeScript and TSX source code
+    **Covers:** provisioning the private Python installation and its environments
 
   - **Name:** uniseg \
     **Title:** uniseg \
@@ -187,8 +187,8 @@
 
   - **Name:** Python \
     **Title:** the Python language and its standard library, the Python Software Foundation \
-    **Version:** 3.13 \
-    **URL:** `https://docs.python.org/3.13/` \
+    **Version:** 3.11 \
+    **URL:** `https://docs.python.org/3.11/` \
     **Access:** free \
     **Relation:** adopts \
     **Covers:** the language the skills' scripts are written in and its standard libraries

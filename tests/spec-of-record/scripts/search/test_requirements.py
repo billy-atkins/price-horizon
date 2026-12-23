@@ -65,7 +65,7 @@ def test_check_requirements_names_what_is_missing_with_the_command_installing_it
     assert ask(project(work / "heron", fixtures, HERON), "--check-requirements") == 1
     printed = capsys.readouterr().out
     assert "the search cannot run" in printed and "1 is missing" in printed and printed.count("  MISSING  ") == 1
-    assert "  MISSING  fastembed: " in printed and "to install it: python -m pip install fastembed" in printed
+    assert "  MISSING  fastembed: " in printed and "to install it: update the private runtime through setup-spec-of-record for fastembed" in printed
 
 
 @pytest.mark.action("--show-term-uses")
@@ -97,4 +97,4 @@ def test_install_model_is_refused_where_the_package_that_downloads_it_is_missing
     monkeypatch.setitem(sys.modules, "fastembed", None)
     assert ask(project(work / "heron", fixtures, HERON), "--install-model") == 1
     printed = capsys.readouterr().out
-    assert "required fastembed release is missing" in printed and "python -m pip install fastembed==" in printed
+    assert "required fastembed release is missing" in printed and "update the private runtime through setup-spec-of-record for fastembed==" in printed

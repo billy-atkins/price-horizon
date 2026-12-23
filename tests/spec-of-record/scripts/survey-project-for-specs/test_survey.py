@@ -122,3 +122,33 @@ def test_brief_sections_and_paths(survey, work, fixtures, capsys, before, after,
     brief.write_text(fixtures["brief"].replace(before, after), encoding="utf-8")
     assert survey.main(["--check-brief", str(brief), "--map", str(source)]) == int(bool(expected))
     assert expected in capsys.readouterr().err
+
+
+@pytest.mark.action("--write-map")
+@pytest.mark.passes
+@pytest.mark.reads("survey-project-for-specs.md", "mixed-map")
+def test_variant_evidence_survives_summary_limits(survey, fixtures, work):
+    paths = fixtures["mixed-map"].splitlines()
+    for rel in paths:
+        path = work / rel
+        path.parent.mkdir(exist_ok=True)
+        path.touch()
+    assert [survey.kind(p)[1] for p in paths] == ["TypeScript", "TypeScript", "Go"]
+    (work / "acceptance.feature").touch()
+    assert survey.kind("acceptance.feature") == ("declaration", ".feature")
+    assert survey.languages.selected(work) == {"typescript", "tsx", "go"}
+    for ext in ("py", "rb", "rs", "cs", "js", "cpp", "c", "java", "kt", "hs", "php", "lua", "h"):
+        (work / f"sample.{ext}").touch()
+    (work / "src" / "z.tsx").touch()
+    output = work / "map.md"
+    args = ["--write-map", str(output), "--root", str(work), "--lines", "1"]
+    assert survey.main(args) == 0
+    summary, evidence = output.read_text(encoding="utf-8").split("## Language evidence")
+    assert "more languages" in summary
+    for path in paths:
+        assert f"`{survey.languages.variant(path)}` from `{path}`" in evidence
+    assert "`unresolved .h` from `sample.h`" in evidence
+    assert "acceptance.feature" not in evidence and "z.tsx" not in evidence
+    assert survey.main(args + ["--folder", "src"]) == 0
+    focused = output.read_text(encoding="utf-8").split("## Language evidence")[1]
+    assert "`tsx` from `src/a.tsx`" in focused and "services/main.go" not in focused

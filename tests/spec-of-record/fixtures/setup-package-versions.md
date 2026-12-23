@@ -27,10 +27,10 @@
         - **Name:** tree-sitter \
           **Version:** 99.41
 
-        - **Name:** tree-sitter-c-sharp \
+        - **Name:** tree-sitter-language-pack \
           **Version:** 99.41
 
-        - **Name:** tree-sitter-typescript \
+        - **Name:** uv \
           **Version:** 99.41
 
         - **Name:** uniseg \

@@ -13,6 +13,12 @@ The search's code is `.ai/skills/lib/search.py`, shared code. One process serves
 
 ## Workflow
 
+Use the private launch in the `setup-spec-of-record` skill. On first use search collects path variants and the stack's languages. Index updates reconcile changes with persistent manual choices. A project without a stack can explore provisional sources, excluding ignored files, vendored output and nested repositories. Only declared roots establish formal application scope. Search never downloads grammars. Use setup's `--prepare-languages` for missing support.
+
+To trace a Gherkin step, search for its words in the `.feature` file and binding, then use code structure to find the implementing method (`specs/methodology/code.md § Tests`).
+
+For a code structure result, inspect Coverage even when there are no places. Only verified coverage can establish absence. A gap identifies the path, variant, operation, reason and repair. Other matches remain usable. Repeat the query after repair. A previous result without coverage is unverified.
+
 The Python search library also supplies the candidates used by the reading methods. `candidate_groups` returns grouped specification candidates for the supplied tree. `list_candidates` returns implementation candidates for that tree. `construct_candidates` searches the texts supplied by the construct reader, including a proposed revision. The audit commands format these results for their selected scope.
 
 **Choose the kind of search.** The kinds of search, each an action of the script:
@@ -349,9 +355,10 @@ What a search gave, held in memory for a caller asking through the search's code
 | Narrowed To | false | false | the whole | text | a list, the paths the search was narrowed to, which a search of the working files always holds |
 | Snapshot | false | true | | text | the snapshot code (`specs/methodology/glossary/glossary.md`) of the files of the Target as the search answered: one code for the whole Target whatever the search was narrowed to, and for the paths named where the Target is "working-files"; written as sixteen hexadecimal digits |
 | Run As | false | true | | text | what the script ran for the Query, `as asked` where it added nothing |
-| Completeness | false | true | | "complete", "ranked" | whether the Places are every place of the Kind or a part of a ranking |
+| Completeness | false | true | | "complete", "ranked" | within the examined coverage, whether the Places are every place of the Kind or a part of a ranking |
 | Ranking Part | false | where the Completeness is "ranked" | | text | the part of the ranking the Places are, by the numbers its places hold in the ranking, as `1 to 20`; `none` where the ranking holds no place there |
 | Places | false | true | | text | a list, the places to read, each in the form `§ A Place` states; in a result of the Kind "cited sections" each is a citing place followed by `cites` and the citation it cites, the list ordered by what is cited; `none` where it found nothing |
+| Coverage | false | false | unverified | text | a JSON array of gaps, each an array of five strings giving path, variant, operation, reason and recovery action, or the JSON string "verified" when every requested operation was checked throughout the target |
 | Notes | false | false | none | text | a list, an item to each place the script says more of |
 | Operative Snapshot | false | where the Target is "working-files" | | text | the snapshot code of the current operative files as the search of the working files read against them, written as sixteen hexadecimal digits |
 

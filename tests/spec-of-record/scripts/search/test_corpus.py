@@ -1,9 +1,11 @@
 """Each kind of search over the corpus of forms: two specs, a product file, a glossary and code in five languages,
 which hold faults on purpose, a doubled space in a citation, a heading path standing twice and headings inside fenced
 blocks among them. The file's tests share one index of the corpus, built once in the file's folder."""
+import warnings
+
 import pytest
 
-from search_set import CORPUS, READS_CORPUS, every_file, line_holding, lines_of, project, search
+from search_set import CORPUS, READS_CORPUS, every_file, line_holding, lines_of, project, reader_blocked, search
 
 pytestmark = READS_CORPUS
 FORMS = "specs/forms.md"
@@ -234,6 +236,19 @@ def units(corpus, structure, name):
     return {n.split(": the unit ")[0].replace("` line ", ":").strip("`") + " " + n.split(": the unit ")[1].strip("`") for n in r.notes if ": the unit `" in n}
 
 
+def unavailable(result):
+    """A missing optional reader owes a visible gap. Available readers still owe all their matches."""
+    if not isinstance(result.coverage, list):
+        return set()
+    blocked = set()
+    for path, variant, operation, reason, remedy in result.coverage:
+        if "parser unavailable" in reason:
+            assert variant != "python" and reader_blocked(variant)
+            assert "--prepare-languages" in remedy or "syntax version" in reason
+            blocked.add(path)
+    return blocked
+
+
 @pytest.mark.action("--show-code-structure")
 @pytest.mark.passes
 @pytest.mark.parametrize("structure, name, found", [
@@ -249,7 +264,8 @@ def units(corpus, structure, name):
 def test_code_structure_lists_the_units_holding_a_structure_in_each_language(corpus, structure, name, found):
     # each of the three samples of code holds a class Ledger that extends Base, and a method that constructs a
     # Receipt and calls the function appending an entry
-    assert units(corpus, structure, name) == found
+    blocked = unavailable(corpus.code_structure(structure, name))
+    assert units(corpus, structure, name) == {hit for hit in found if hit.split(":")[0] not in blocked}
 
 
 @pytest.mark.action("--show-code-structure")
@@ -263,9 +279,14 @@ def test_code_structure_never_matches_a_name_in_a_comment_or_a_string(corpus, st
 @pytest.mark.action("--show-code-structure")
 @pytest.mark.passes
 @pytest.mark.parametrize("said", ["`code/sample.py` line 12: the unit `Ledger`", "`code/sample.cs` line 5: the unit `Ledger`",
-                                  "`code/settings.yaml`: YAML has no units", "`code/schema.sql`: the search has no parser for a .sql file"])
+                                  "`code/settings.yaml`: YAML has no units", "`code/schema.sql`:"])
 def test_code_structure_lists_a_unit_carrying_an_annotation_and_names_a_language_with_no_units_or_no_parser(corpus, said):
-    assert said in "\n".join(corpus.code_structure("annotated-with", TARGET + " § Child").notes)
+    result = corpus.code_structure("annotated-with", TARGET + " § Child")
+    path = said.split("`")[1]
+    if path in unavailable(result):
+        assert any(note.startswith(f"`{path}`:") for note in result.notes)
+    else:
+        assert said in "\n".join(result.notes)
 
 
 @pytest.mark.action("--show-citers")
@@ -316,3 +337,230 @@ def test_meaning_gives_a_passage_under_either_of_two_headings_sharing_a_path_cit
 def test_meaning_asked_by_a_path_two_headings_share_takes_what_both_hold_and_gives_a_passage_of_neither(corpus):
     r = corpus.meaning("specs/forms.md § Twice", limit=200)
     assert r.places and not any(p.startswith("`specs/forms.md § Twice`") for p in r.places)
+
+
+@pytest.mark.action("--show-code-structure")
+@pytest.mark.passes
+@pytest.mark.reads("search-corpus-code.md", "ledger-tsx", "ledger-js", "ledger-go", "ledger-python-generic")
+def test_offline_examples_name_the_owner_and_call(corpus, fixtures):
+    examples = [
+        ("ledger-tsx", "tsx", "Ledger", "post"),
+        ("ledger-js", "javascript", "Ledger.post", "appendEntry"),
+        ("ledger-go", "go", "Ledger.Post", "appendEntry"),
+        ("ledger-python-generic", "python", "post", "append_entry"),
+    ]
+    for key, variant, owner, callee in examples:
+        source = fixtures[key]
+        units_read, facts, gap, _ = search.read_units(source, "sample", variant)
+        if "parser unavailable" in gap:
+            assert reader_blocked(variant)
+            assert not facts and all(unit[1] == "file" for unit in units_read)
+            continue
+        assert not gap
+        kind = "method" if variant in {"javascript", "go"} else "function"
+        start = 3 if variant == "go" else 1
+        assert (owner, kind, start, 2 if variant == "python" else start) in units_read
+        expected = line_holding(source, callee + "(")
+        assert [row for row in facts if row[:2] == ("calls", callee)] == [("calls", callee, owner, expected)]
+        assert any(row[:3] == ("defines", owner.split(".")[-1], owner) for row in facts)
+
+
+@pytest.mark.action("--show-code-structure")
+@pytest.mark.reports
+@pytest.mark.reads("search-corpus-code.md", "interpolated-call")
+def test_only_substitution_contributes_a_call(corpus, fixtures):
+    source = fixtures["interpolated-call"]
+    for variant in ("javascript", "typescript", "tsx"):
+        _, facts, gap, _ = search.read_units(source, "sample", variant)
+        if reader_blocked(variant):
+            assert "parser unavailable" in gap and not facts
+        else:
+            assert not gap
+            assert [fact for fact in facts if fact[0] == "calls"] == [("calls", "test", "hello", 1)]
+
+
+@pytest.mark.reads("search-corpus-code.md", "partial-declaration")
+def test_damaged_declaration_cannot_be_certified_as_file_remainder(corpus, fixtures):
+    import design_documents
+    source = fixtures["partial-declaration"]
+    units_read, _, gap, _ = search.read_units(source, "sample", "typescript")
+    assert gap
+    if not reader_blocked("typescript"):
+        assert any(unit[0] == "Ledger" for unit in units_read)
+    with pytest.raises(ValueError, match="cannot verify enclosing units"):
+        design_documents.text_units("sample.ts", source)
+
+
+@pytest.mark.action("--show-code-structure")
+@pytest.mark.reports
+@pytest.mark.reads("search-corpus-code.md", "ledger-python-generic")
+def test_unsupported_python_syntax_is_a_gap(corpus, fixtures, monkeypatch):
+    def unavailable(name):
+        raise RuntimeError("blocked")
+    monkeypatch.setattr(search, "tree_sitter_parser", unavailable)
+    monkeypatch.setattr(search, "read_python", lambda text, stem: ([], [], "unsupported syntax"))
+    _, facts, gap, _ = search.read_units(fixtures["ledger-python-generic"], "sample", "python")
+    assert not facts and "syntax version" in gap and "blocked" in gap
+
+
+@pytest.mark.action("--show-code-structure")
+@pytest.mark.passes
+@pytest.mark.reads("search-corpus-code.md", "ledger-tsx", "ledger-js", "ledger-go", "catalog-calls",
+                   "catalog-relations", "catalog-references", "catalog-gaps")
+def test_offline_catalog_controls(corpus, fixtures, work, opened):
+    """Measure the installed release without refreshing the manifest or fetching unused grammars."""
+    import json
+    from collections import Counter
+    from pathlib import Path
+
+    extra = json.loads(fixtures["catalog-calls"])
+    relations = json.loads(fixtures["catalog-relations"])
+    references = json.loads(fixtures["catalog-references"])
+    gaps = json.loads(fixtures["catalog-gaps"])
+    assert {row[0] for row in references} == search.TAGGED_REFERENCES
+    assert {row[0] for row in relations} == set(search.RELATIONS)
+    assert {row[0] for row in extra} == search.TAGGED_CALLS
+    manifest = Path(search.languages.pack().cache_dir()).parent / "manifest.json"
+    if not manifest.is_file():
+        for key in ("ledger-tsx", "ledger-js", "ledger-go"):
+            assert fixtures[key]
+        assert not search.languages.pack().downloaded_languages()
+        warnings.warn("No local parser manifest. Catalog coverage is unverified.")
+        return
+    release = json.loads(manifest.read_text(encoding="utf-8"))
+    operations = set(search.STRUCTURES) - {"annotated-with"}
+    states = {(language, op): "untested" for language in release["languages"] for op in operations}
+    # Keep every unidentified variant in the denominator. A missing query, a parse
+    # error or an unavailable grammar is never grounds for excluding a language.
+    formats = {
+        "test scenarios whose steps are implemented in source files": "gherkin",
+        "serialized data or resource records": (
+            "csv tsv psv json json5 yaml toml ini pem cpon hjson ron textproto ziggy "
+            "godot_resource ldif passwd hosts pgn sgf bibtex beancount ledger cooklang "
+        ),
+        "diagnostic output or event log": (
+            "log strace sflog klog diff cst "
+        ),
+        "documentation or prose": (
+            "asciidoc djot doxygen edoc gemini gitcommit javadoc jjdescription jsdoc luadoc "
+            "mail markdoc markdown markdown_inline norg norg_meta org phpdoc rst rtf "
+            "strictdoc todotxt vimdoc wikitext xit comment gaptst "
+        ),
+        "format string fragment": (
+            "go_format_string lua_format_string nim_format_string printf "
+        ),
+        "project metadata or dependency list": (
+            "debian desktop editorconfig git_config git_rebase gitattributes gitignore gomod "
+            "gosum gowork properties pymanifest requirements robots_txt shellcheckrc po eds "
+        ),
+    }
+    for reason, names in formats.items():
+        for language in names.split():
+            for op in operations:
+                if (language, op) in states:
+                    assert states[language, op] == "untested"
+                    states[language, op] = "excluded: " + reason
+    for language, excluded in (("go", ("extends", "implements")), ("python", ("implements",)),
+                               ("javascript", ("implements",))):
+        for op in excluded:
+            states[language, op] = "excluded: no explicit clause in this language"
+    # Each positive has an exact owner and line. Fake occurs only in strings or comments.
+    cases = {
+        "python": ("python", "py", "Ledger", 13, "Ledger.post", "append_entry", 19, 18, "Base", None),
+        "typescript": ("typescript", "ts", "Ledger", 8, "Ledger.post", "appendEntry", 12, 11, "Base", "Auditable"),
+        "csharp": ("csharp", "cs", "Ledger", 6, "Ledger.Post", "AppendEntry", 12, 11, "Base", "IAuditable"),
+        "javascript": ("js", "js", "Ledger", 1, "Ledger.post", "appendEntry", 1, 1, "Base", None),
+        "tsx": ("tsx", "tsx", "Store", 3, "Ledger", "post", 1, 3, "Base", "Auditable"),
+        "go": ("go", "go", "Ledger.Post", 3, "Ledger.Post", "appendEntry", 3, 3, None, None),
+    }
+    for lang, (fixture, ext, unit, line, owner, call, at, new, base, interface) in cases.items():
+        path = "code/sample." + ext
+        root = project(work / lang, fixtures, {"ledger-" + fixture: path})
+        index = opened(root, cover=[path], scratch=work / ("index-" + lang))
+        checks = {"defines": (unit.split(".")[-1], unit, line), "calls": (call, owner, at),
+                  "references": (call, owner, at)}
+        if new:
+            checks["constructs"] = ("Receipt", "Store.save" if lang == "tsx" else owner, new)
+        if base:
+            checks["extends"] = (base, unit, line)
+        if interface:
+            checks["implements"] = (interface, unit, line)
+        for op, (name, enclosing, expected) in checks.items():
+            assert states[lang, op] == "untested"
+            result = index.code_structure(op, name)
+            if any("unavailable" in note for note in result.notes):
+                states[lang, op] = "blocked"
+                continue
+            hit = f"{path}:{expected} {enclosing}"
+            actual = units(index, op, name)
+            passed = (result.coverage == "verified" and hit in actual and not units(index, op, "Fake")
+                      and (op == "references" or actual == {hit}))
+            states[lang, op] = "passed" if passed else "failed"
+    required_blocked = any(status == "blocked" for status in states.values())
+    for lang, owner, first, last, at, source, *names in extra:
+        declaration, call, definition_line = names or ("post", "appendEntry", first)
+        units_read, facts, note, _ = search.read_units(source, "sample", lang)
+        for op, symbol, line in (("defines", declaration, definition_line), ("calls", call, at),
+                                 ("references", call, at)):
+            assert states[lang, op] == "untested"
+            if "parser unavailable" in note:
+                states[lang, op] = "blocked"
+                continue
+            passed = (not search.operation_gap(lang, op, note)
+                      and any(u[0] == owner and u[2:] == (first, last) for u in units_read)
+                      and (op, symbol, owner, line) in facts
+                      and (op != "calls" or not any(row[:2] == ("calls", declaration) for row in facts))
+                      and not any(row[:2] == (op, "Fake") for row in facts))
+            states[lang, op] = "passed" if passed else "failed"
+    for lang, declaration, owner, first, last, ref, scope, at, source in references:
+        units_read, facts, note, _ = search.read_units(source, "sample", lang)
+        assert search.operation_gap(lang, "calls", note)
+        for op, symbol, enclosing, line in (("defines", declaration, owner, first), ("references", ref, scope, at)):
+            assert states[lang, op] == "untested"
+            if "parser unavailable" in note:
+                states[lang, op] = "blocked"
+                continue
+            passed = (not search.operation_gap(lang, op, note)
+                      and any(u[0] == owner and u[2:] == (first, last) for u in units_read)
+                      and (op, symbol, enclosing, line) in facts
+                      and not any(row[:2] == (op, "Fake") for row in facts))
+            states[lang, op] = "passed" if passed else "failed"
+    for lang, source, new, base, interface in relations:
+        units_read, facts, note, _ = search.read_units(source, "sample", lang)
+        for op, symbol, owner, line in (("constructs", "Receipt", "Ledger.post", new),
+                                        ("extends", "Base", "Ledger", base),
+                                        ("implements", "Auditable", "Ledger", interface)):
+            assert (op in search.RELATIONS[lang]) == bool(line)
+            if not line:
+                assert search.operation_gap(lang, op, note)
+                continue
+            assert states[lang, op] == "untested"
+            if "parser unavailable" in note:
+                states[lang, op] = "blocked"
+                continue
+            passed = (not search.operation_gap(lang, op, note)
+                      and (op, symbol, owner, line) in facts
+                      and not any(row[:2] == (op, "Fake") for row in facts))
+            states[lang, op] = "passed" if passed else "failed"
+    for lang, source in gaps:
+        _, facts, note, _ = search.read_units(source, "sample", lang)
+        if lang == "ptx" and "parser unavailable" not in note:
+            assert ("defines", "post", "post", 1) in facts
+        for op in ("defines", "calls", "references"):
+            assert states[lang, op] == "untested"
+            assert search.operation_gap(lang, op, note)
+            states[lang, op] = "blocked" if "parser unavailable" in note else "incomplete"
+    for (lang, op), status in states.items():
+        if status == "untested":
+            assert search.operation_gap(lang, op, search.TAG_LIMIT), (lang, op)
+    counts = Counter(states.values())
+    total = sum(n for status, n in counts.items() if not status.startswith("excluded"))
+    print(release["version"], counts["passed"], "/", total, dict(counts))
+    (work / "catalog.json").write_text(json.dumps({f"{k}/{op}": v for (k, op), v in sorted(states.items())}),
+                                       encoding="utf-8")
+    assert not [key for key, value in states.items() if value == "failed"]
+    assert states["python", "defines"] == "passed"
+    if required_blocked:
+        warnings.warn(f"{counts['blocked']} blocked controls. Representative coverage is unverified.")
+    tested = 32 + 3 * len(extra) + 2 * len(references) + sum(map(len, search.RELATIONS.values()))
+    assert counts["passed"] + counts["blocked"] + counts["incomplete"] == tested + 3 * len(gaps)

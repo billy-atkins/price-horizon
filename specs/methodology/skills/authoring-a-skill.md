@@ -161,10 +161,10 @@ Script tests store each fixture in a record of the [`specs/methodology/skills/au
 
 #### A Run
 
-**Starting a run.** The design script's `--check-tests` runs the tests, as [`§ Authoring a Skill § Script Tests § When Script Tests Run`](#when-script-tests-run) has it. By hand, from the folder holding the files to be tested, which is the project root unless they stand in a copy of the project's files:
+**Starting a run.** The design script's `--check-tests` runs the tests, as [`§ Authoring a Skill § Script Tests § When Script Tests Run`](#when-script-tests-run) has it. For a manual run use the absolute bootstrap path from the `setup-spec-of-record` skill. Run from the root holding the files to be tested, including when that root is a copy. Keep any pytest filters after the test path.
 
 ```
-python -B -m pytest tests/spec-of-record
+<bootstrap> -E -s -B .ai/skills/setup-spec-of-record/scripts/setup-spec-of-record.py --runtime -B -m pytest tests/spec-of-record
 ```
 
 A run by hand takes pytest's own ways of choosing tests, a file, a test or a word of a test's name. It also takes `--action` with a flag, for the tests naming that action, `--script-check` with a check's Name, for the tests citing that check.
