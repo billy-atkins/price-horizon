@@ -63,8 +63,9 @@
 **Records:**
   - **Search:** {its key, its reviewer's file's name before it where a reviewer ran it ([`specs/methodology/working-files/main.md § A Check's Report § Search`](/specs/methodology/working-files/main.md#search))} \
     **For:** {the fact whose home it sought, the defect whose every place it found, or what the research it serves sought: a rule's reach, the frame's sweep or what restates a change ([`specs/methodology/working-files/main.md § A Check's Report § Search`](/specs/methodology/working-files/main.md#search))} \
+    **Navigation:** {true only to locate text, with Goals set to `none`, otherwise omit ([`specs/methodology/working-files/main.md § A Check's Report § Search`](/specs/methodology/working-files/main.md#search))} \
     **Goals:**
-      - {a list, each item the Name of a design goal (the section Design Goal) the search serves, so a change at the goals finds the searches it reaches; or `none` alone, where the Search was made for a check, a finding or a defect naming no goal of the design ([`specs/methodology/working-files/main.md § A Check's Report § Search`](/specs/methodology/working-files/main.md#search))}
+      - {`none` alone when Navigation is `true`, otherwise the Name of each design goal the search serves, one per item ([`specs/methodology/working-files/main.md § A Check's Report § Search`](/specs/methodology/working-files/main.md#search))}
 
     **Kind:** {the kind of search made, a Kind of a search's result, whose form the search's skill states ([`specs/methodology/working-files/main.md § A Check's Report § Search`](/specs/methodology/working-files/main.md#search))} \
     **Query:** {what was asked, as it was given the search: a citation, a term, a structure with its name, a passage, or, where the Kind is pattern, a regular expression ([`specs/methodology/working-files/main.md § A Check's Report § Search`](/specs/methodology/working-files/main.md#search))} \
@@ -74,6 +75,7 @@
     **Narrowed To:**
       - {kept where the Target is working-files, and wherever the search was narrowed: a list, the paths the search was narrowed to, which a search of the working files always names; a Search a tactical fix names holds no path of the operative files or of the fixture files ([`specs/methodology/working-files/main.md § A Check's Report § Search`](/specs/methodology/working-files/main.md#search))}
 
+    **Requested Window:** {for meaning, the requested start and count even for no results, as `start 1 count 40` ([`specs/methodology/working-files/main.md § A Check's Report § Search`](/specs/methodology/working-files/main.md#search))} \
     **Ranking Part:** {kept where the Kind is meaning: the part of the ranking read, by the numbers its places hold in the ranking, as `1 to 40`; `none` where the ranking held no place there, the Places then `none` ([`specs/methodology/working-files/main.md § A Check's Report § Search`](/specs/methodology/working-files/main.md#search))} \
     **Snapshot:** {the snapshot code the search's result carried, in the form a search's result writes one, which the search's skill states, standing for the files of its Target as the search was made, so Searches holding one code were made against the same files ([`specs/methodology/working-files/main.md § A Check's Report § Search`](/specs/methodology/working-files/main.md#search))} \
     **Places:**
@@ -91,6 +93,8 @@
           - {`none` alone, or `applies`, `changes`, or both ([`specs/methodology/working-files/main.md § A Check's Report § Read Assessment § Goal Verdict`](/specs/methodology/working-files/main.md#goal-verdict))}
 
         **Reason:** {quote the evidence and explain how it establishes this goal's Impact ([`specs/methodology/working-files/main.md § A Check's Report § Read Assessment § Goal Verdict`](/specs/methodology/working-files/main.md#goal-verdict))} \
+        **Context:** {other places this answer needs, one per item, or `none` ([`specs/methodology/working-files/main.md § A Check's Report § Read Assessment § Goal Verdict`](/specs/methodology/working-files/main.md#goal-verdict))} \
+        **Search Evidence:** {search key and fact per item, as `callers empty` or `reach rank 7`, or `none` ([`specs/methodology/working-files/main.md § A Check's Report § Read Assessment § Goal Verdict`](/specs/methodology/working-files/main.md#goal-verdict))} \
         **Assessed Again For:** {on replacement, cite the qualifying steer entry or Finding for this exact Area and goal ([`specs/methodology/working-files/main.md § A Check's Report § Read Assessment § Goal Verdict`](/specs/methodology/working-files/main.md#goal-verdict))}
 
 ## Hand-back

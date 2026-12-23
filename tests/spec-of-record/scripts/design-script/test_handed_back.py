@@ -51,7 +51,12 @@ def test_cold_part_in_its_form_passes(fixtures, work, monkeypatch, capsys, repor
     root = handed_back(work, fixtures, report, at)
     before = held(root)
     assert acted(monkeypatch, root, dd.check_handed_back, at) == 0
-    assert "== check-handed-back %s\n0 problems" % at in capsys.readouterr().out and held(root) == before
+    assert "== check-handed-back %s\n0 problems" % at in capsys.readouterr().out
+    # A fresh research search can populate its private index. All other files must be unchanged.
+    after = held(root)
+    if at == RESEARCH:
+        after = {p: b for p, b in after.items() if not p.startswith(".ai/tmp/search-spec-of-record-scope/")}
+    assert after == before
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
