@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** canon-design-targeting-a-fixture-file \
-    **Holds:** the design ferry-times-in-the-guide whose Scope is canon-specs in progress at version 1.0.1, its steps naming the fixture file tests/spec-of-record/fixtures/guide.md, and a log of three entries \
+    **Holds:** a canon design revising the guide fixture at 1.0.1 after agreeing the frame, before drafting ends \
     **Snippet:**
 
       ```markdown
@@ -87,11 +87,19 @@
       ## Design Log Entries
 
       **Records:**
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Activity:** {"subject":"none","value":["no","no","new design"]}
+
         - **Entry:** entered-1 \
           **Timestamp:** 2026-01-01T00:00:00Z \
           **Reason:** taken up
 
         - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** frame-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z \
           **Design Version:** 1.0.0
 

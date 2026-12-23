@@ -7,6 +7,11 @@ using PriceHorizon.Query;
 
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddDataProtection();
+builder.Services.AddMemoryCache();
+// @app-spec specs/application/product/tenant-administration/application-log-control.md § Application Log Control
+// @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path § Temporary business-unit logging
+builder.Logging.AddFilter("PriceHorizon.UnitTraffic", LogLevel.Trace);
 string Setting(string key) => builder.Configuration[key] ?? throw new InvalidOperationException($"Missing {key}.");
 // @app-spec specs/application/technical/stack.md § Technical Stack § Web transport
 using var vault = new PriceHorizon.Predict.InstallationVault("query", Environment.GetEnvironmentVariable);
@@ -82,6 +87,7 @@ builder.Services.AddHttpClient<QuestionInterpreter>(client =>
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
     policy.WithOrigins(Setting("WEB_ORIGIN")).WithMethods("POST", "GET").WithHeaders("Authorization", "Content-Type")));
 var app = builder.Build();
+PriceHorizon.OperationalSignal.Database = app.Services.GetRequiredService<NpgsqlDataSource>();
 app.UseCors();
 // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
 // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Operation result
@@ -106,6 +112,7 @@ app.Use(async (context, next) =>
 app.UseStatusCodePages(async status =>
     await IntakeApi.Problem(status.HttpContext, status.HttpContext.Response.StatusCode, "request-failed", "Request failed").ExecuteAsync(status.HttpContext));
 app.UseAuthentication();
+app.MapGet("/accuracy-reports", AccuracyApi.Page);
 app.MapGet("/ready", () => Results.Ok());
 app.MapGet("/question-context", IntakeApi.Context);
 app.MapPost("/questions", IntakeApi.Submit);

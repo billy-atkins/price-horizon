@@ -1,6 +1,7 @@
 CREATE SCHEMA query_intake;
 -- @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Parallel evidence retrieval § Forecast source
 CREATE TABLE query_intake.committed_live_forecast (
+    committed_at timestamptz NOT NULL DEFAULT transaction_timestamp(),
     forecast_id uuid PRIMARY KEY,
     pinned_key jsonb NOT NULL UNIQUE,
     result jsonb NOT NULL
@@ -106,7 +107,11 @@ CREATE TABLE query_intake.delivery_receipt (
 -- @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Audit attribution
 -- @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Audit scope
 -- @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Question outcomes and deliveries
+-- @app-spec specs/application/technical/database-table-style-guide.md § Audit stamps
+-- @app-spec specs/application/technical/identity-and-access.md § Writer identity
 CREATE TABLE query_intake.question_audit (
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    created_by_issuer text NOT NULL, created_by_subject text NOT NULL,
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     resource_id uuid NOT NULL UNIQUE DEFAULT gen_random_uuid(),
     occurred_at timestamptz NOT NULL DEFAULT transaction_timestamp(),

@@ -1,6 +1,106 @@
 ## Test Fixtures
 
 **Records:**
+  - **Fixture:** ferry-plan-reading \
+    **Holds:** a complete self-review of the ferry plan before dispatch, including the goal and frame judgments \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** self-review-1 \
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+        - `docs/guide.md`
+
+      ## Goal Judgments
+
+      **Records:**
+        - **Goal:** guide-says-when-the-ferry-runs \
+          **Wording:** The guide says when the ferry runs. \
+          **Outcome Only:** met \
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** steers-read-against-the-messages \
+          **Kind:** steers against the user's messages \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+
+          **Result:** The design records no steer, and the user gave none.
+
+        - **Check:** work-handed-on \
+          **Kind:** linked work \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Out of Scope`
+
+          **Result:** The design hands no work on.
+
+        - **Check:** problem-read-against-the-guide \
+          **Kind:** problem re-evaluation \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+
+          **Result:** The section still names the ferry and gives no time.
+
+      ## Delivery Records
+
+      **Records:**
+        - **Delivers:** guide-says-when-the-ferry-runs \
+          **Kind:** goal \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** The section gives the ferry's crossing times.
+
+        - **Delivers:** section-gives-the-first-and-last-crossing \
+          **Kind:** step Objective \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** The section names the first and the last crossing.
+
+        - **Delivers:** crossing-planned-from-the-guide \
+          **Kind:** Frame Outcome \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** A reader plans a crossing from the section alone.
+
+      ## Settlement
+
+      **Earlier Reports:**
+        - none
+      ```
+
   - **Fixture:** entered-ferry-review-missing-the-recorded-table \
     **Holds:** a pre-apply ferry review with a recorded obligation for the ferry table and no Trace for it \
     **Snippet:**
@@ -110,6 +210,151 @@
             - `docs/guide.md § The Ferry`
 
           **Result:** The new decision table distinguishes winter from the other seasons.
+
+      ## Settlement
+
+      **Earlier Reports:**
+        - none
+      ```
+
+  - **Fixture:** unchanged-proposal-second-review \
+    **Holds:** a second complete builder reading of the same proposal after the independent round \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** self-review-2 \
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+        - `docs/guide.md`
+
+      ## Goal Judgments
+
+      **Records:**
+        - **Goal:** guide-says-when-the-ferry-runs \
+          **Wording:** The guide says when the ferry runs. \
+          **Outcome Only:** met \
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** steers-read-against-the-messages \
+          **Kind:** steers against the user's messages \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+
+          **Result:** The design records no steer, and the user gave none.
+
+        - **Check:** work-handed-on \
+          **Kind:** linked work \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Out of Scope`
+
+          **Result:** The design hands no work on.
+
+      ## Settlement
+
+      **Earlier Reports:**
+        - none
+      ```
+
+  - **Fixture:** ferry-proposal-self-review \
+    **Holds:** the builder’s reading of the goals and frame before drafting \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** self-review-1 \
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+        - `docs/guide.md`
+
+      ## Goal Judgments
+
+      **Records:**
+        - **Goal:** guide-says-when-the-ferry-runs \
+          **Wording:** The guide says when the ferry runs. \
+          **Outcome Only:** met \
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** steers-read-against-the-messages \
+          **Kind:** steers against the user's messages \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+
+          **Result:** The design records no steer, and the user gave none.
+
+        - **Check:** work-handed-on \
+          **Kind:** linked work \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Out of Scope`
+
+          **Result:** The design hands no work on.
+
+        - **Check:** problem-read-against-the-guide \
+          **Kind:** problem re-evaluation \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+
+          **Result:** The section still names the ferry and gives no time.
 
       ## Settlement
 
@@ -1093,7 +1338,7 @@
       ```
 
   - **Fixture:** ferry-design-reassessed-after-a-self-review \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 2.0.1, a log of seven entries: entered, goals-agreed, plan-change, self-review-1, a design-reassessment for a changed foundation, goals-agreed and plan-change \
+    **Holds:** a reassessed ferry design with a self-review in the earlier major version and a revision in the next, neither proving current completion \
     **Snippet:**
 
       ```markdown
@@ -1528,7 +1773,7 @@
             - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Causes [Cause: times-by-season]`
             - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]`
 
-          **Result:** It holds.
+          **Result:** A single last crossing put winter visitors on a cancelled sailing. The guide now gives the first and last sailing for each season. At the winter cutoff the visitor takes the earlier boat, while the summer visitor still sees the later one.
 
       ## Settlement
 
@@ -1611,7 +1856,7 @@
             - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Causes [Cause: times-by-season]`
             - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-last-crossing-in-winter]`
 
-          **Result:** It holds.
+          **Result:** The seasonal rule already sets winter at 16:05 and summer at 18:00. I corrected the transposed winter time of 16:50. The summer departure stays at 18:00.
 
       ## Settlement
 
@@ -1694,7 +1939,7 @@
           **Places Checked:**
             - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Causes [Cause: times-by-season]`
 
-          **Result:** It holds.
+          **Result:** Moving the last boat to 16:05 all year fixes the winter example but hides the summer sailing at 18:00. A single cutoff still gives the wrong answer for one season.
 
       ## Settlement
 

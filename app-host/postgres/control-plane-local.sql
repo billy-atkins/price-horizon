@@ -20,6 +20,9 @@ INSERT INTO control_plane.support_permission(enabled,generation,operator_group)
 VALUES (false, 12, 'local-platform-operators');
 INSERT INTO control_plane.installed_versions(application_version,models)
 VALUES ('local-query-1', '{"list-price":"v1","promotion-depth":"v1","elasticity":"v2","competitor-price-response":"v1","volume":"v1","margin":"v1","share-response":"v1"}'::jsonb);
+BEGIN;
+\i /opt/identity.sql
+COMMIT;
 GRANT SELECT ON control_plane.support_permission, control_plane.installed_versions TO control_plane_reader;
 GRANT SELECT, INSERT ON control_plane.support_session TO control_plane_reader;
 GRANT INSERT, SELECT (id, generation) ON control_plane.support_audit TO control_plane_reader;
@@ -30,3 +33,7 @@ GRANT INSERT, SELECT (id, generation) ON control_plane.support_audit TO control_
 INSERT INTO control_plane.routing_source DEFAULT VALUES;
 INSERT INTO control_plane.routing_checkpoint(revision, routes) VALUES (0, '[]');
 INSERT INTO control_plane.routing_progress(acknowledged, first_use) VALUES (0, true);
+
+-- @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry
+-- @app-spec specs/application/technical/data-model.md § Core Data Model § Audit Log § Audit Log Entry § Audit attribution
+CREATE TABLE control_plane.initial_setup AS SELECT clock_timestamp() AS installed_at, session_user::text AS principal;

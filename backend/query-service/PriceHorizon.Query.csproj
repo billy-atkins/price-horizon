@@ -5,6 +5,7 @@
     <LocalRegistry>Docker</LocalRegistry>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../materialization-service/OperationalSignal.cs" Link="OperationalSignal.cs" />
     <InternalsVisibleTo Include="Query.Tests" />
     <ProjectReference Include="../predict/PriceHorizon.Predict.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />

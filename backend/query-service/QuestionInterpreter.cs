@@ -29,12 +29,16 @@ internal sealed class QuestionInterpreter(HttpClient client, IConfiguration conf
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Open Questions
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
     public async Task<Interpretation?> InterpretAsync(string question, UnitGlossary[] units, CancellationToken ct,
-        string? entityClarification = null, Func<CancellationToken, Task>? authorize = null)
+        string? entityClarification = null, Func<CancellationToken, Task>? authorize = null, string? run = null, string? pinned = null)
     {
         for (var attempt = 0; ; attempt++)
         {
             if (authorize != null) await authorize(ct);
-            try { return await ReadAsync(question, entityClarification, units, ct, authorize); }
+            try
+            {
+                return await OperationalSignal.Measure("query", "interpret", run ?? Guid.NewGuid().ToString(), null,
+                    () => ReadAsync(question, entityClarification, units, ct, authorize, pinned), attempt: attempt + 1);
+            }
             catch (Exception error) when (!ct.IsCancellationRequested && error is HttpRequestException
                 or JsonException or KeyNotFoundException or InvalidOperationException or TaskCanceledException)
             {
@@ -51,7 +55,7 @@ internal sealed class QuestionInterpreter(HttpClient client, IConfiguration conf
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Decision cues
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Decision type
     private async Task<Interpretation> ReadAsync(string question, string? entityClarification, UnitGlossary[] units,
-        CancellationToken ct, Func<CancellationToken,Task>? authorize)
+        CancellationToken ct, Func<CancellationToken, Task>? authorize, string? pinned)
     {
         if (external != null && authorize != null)
         {
@@ -61,14 +65,14 @@ internal sealed class QuestionInterpreter(HttpClient client, IConfiguration conf
             if (reply != null) return Parse(reply.Content, reply.Model);
             await authorize(ct);
         }
-        return await ReadLocalAsync(question, entityClarification, units, ct);
+        return await ReadLocalAsync(question, entityClarification, units, ct, pinned);
     }
 
     // @app-spec specs/application/technical/glossary-and-grounding.md § Guaranteed grounding
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Decision cues
     // @app-spec specs/application/technical/query-service/intent-and-retrieval.md § Dynamic Retrieval and Weighting (when the question is asked) § Intent parsing and decoupling § Decision type
-    private async Task<Interpretation> ReadLocalAsync(string question, string? entityClarification, UnitGlossary[] units, CancellationToken ct)
+    private async Task<Interpretation> ReadLocalAsync(string question, string? entityClarification, UnitGlossary[] units, CancellationToken ct, string? pinned)
     {
         const string instruction = """
             Extract the user's requested competitor, own brand, market and forecast lead time.
@@ -105,13 +109,19 @@ internal sealed class QuestionInterpreter(HttpClient client, IConfiguration conf
             },
             required = new[] { "entities", "measures", "tactical", "strategic", "competitor", "brand", "market", "leadTime" }
         };
-        var payload = new { model = configuration["INTERPRETER_MODEL"], stream = false, format = schema,
+        var payload = new
+        {
+            model = pinned ?? configuration["INTERPRETER_MODEL"],
+            stream = false,
+            format = schema,
             options = new { temperature = 0, num_thread = 2, num_ctx = 2048, num_predict = 240 },
             messages = new[] { new { role = "system", content = instruction }, new { role = "user", content = input } } };
         using var response = await client.PostAsJsonAsync("api/chat", payload, ct);
         response.EnsureSuccessStatusCode();
         using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct), cancellationToken: ct);
         var raw = doc.RootElement.GetProperty("message").GetProperty("content").GetString();
+        if (pinned != null && (!doc.RootElement.TryGetProperty("model", out var served) || served.GetString() != pinned))
+            throw new InvalidOperationException("Active interpreter unavailable.");
         return Parse(raw, doc.RootElement.TryGetProperty("model", out var model) ? model.GetString() : null);
     }
 

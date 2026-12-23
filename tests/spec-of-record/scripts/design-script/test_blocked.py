@@ -32,8 +32,10 @@ def test_entry_of_work_past_the_frame_is_held_back_from_a_blocked_design(fixture
     ]
 ])
 def test_entry_of_work_past_the_frame_is_held_back_from_any_design_naming_an_unfinished_one(fixtures, work, key, at, named):
-    problems = dd.held_back(workstack(work, fixtures, {key: at}) / at, "plan-change")
-    assert len(problems) == 1 and BLOCKED % named in problems[0]
+    design = workstack(work, fixtures, {key: at}) / at
+    for kind in ("plan-change", "drafting-finished", "review-started", "apply-authorized"):
+        problems = dd.held_back(design, kind)
+        assert len(problems) == 1 and BLOCKED % named in problems[0]
 
 
 @pytest.mark.action("--log-entry")
@@ -78,3 +80,14 @@ def test_entry_of_a_check_is_appended_to_a_blocked_design_once_its_report_is_sta
     entry = [DESIGN, "handed-off-judgment", "Model=a model", "Effort=medium"]
     assert acted(monkeypatch, root, dd.log_entry, entry) == 0
     assert "- **Entry:** handed-off-judgment-1" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-log.md", "blocked-ferry-proposal")
+def test_dependency_allows_proposal_review_and_holds_drafting(work, fixtures):
+    path = workstack(work, fixtures, {"blocked-ferry-proposal": DESIGN}) / DESIGN
+    for kind in ("self-review", "validation", "review-started"):
+        assert dd.held_back(path, kind) == []
+    assert dd.held_back(path, "drafting-finished")

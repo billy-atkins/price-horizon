@@ -12,8 +12,15 @@ using Xunit;
 public sealed class RefreshContract
 {
     // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § Configuration change path
+    // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Refresh request intake
+    // @app-spec specs/application/technical/materialization-service/forecast-materialization.md § Forecast materialization § Unit refresh
     // @app-spec specs/application/technical/project-structure.md § Project Structure § Contract Verification
     // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Credential and grant checks
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Credentials and errors § Request evaluation
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Requests and retries
+    // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Requests and retries § Successful response
     [Fact]
     public async Task OnlyCurrentUnitAdministratorsCanTriggerAndObserveTheSharedJob()
     {
@@ -25,7 +32,7 @@ public sealed class RefreshContract
             [$"--Parameters:workload-secret={password}", $"--Parameters:publication-db-password={password}",
              $"--Parameters:bootstrap-db-password={bootstrapPassword}", $"--Parameters:control-admin-password={password}", $"--Parameters:control-client-secret={password}",
              $"--Parameters:control-workload-secret={password}", $"--Parameters:query-test-client-secret={password}",
-             $"--Parameters:query-person-password={password}", "--LocalPorts:Identity=21480", "--LocalPorts:Model=21481"], ct);
+              $"--Parameters:identity-admin-password={password}", $"--Parameters:query-person-password={password}", "--LocalPorts:Identity=21480", "--LocalPorts:Model=21481"], ct);
         await using var app = await builder.BuildAsync(ct);
         await app.StartAsync(ct);
         await app.ResourceNotifications.WaitForResourceHealthyAsync("control-plane-service", ct);
@@ -111,7 +118,22 @@ public sealed class RefreshContract
         });
         var history = await handle.FetchHistoryAsync();
         Assert.Equal(3, history.Events.Count(e => e.ChildWorkflowExecutionStartedEventAttributes is not null));
-        Assert.True((await Progress()).LastCompleted!.Succeeded);
+        var receipt = (await Progress()).LastCompleted!;
+        Assert.True(receipt.Succeeded);
+        Assert.NotNull(receipt.CoveredFrom);
+        Assert.True(receipt.CoveredThrough > receipt.CoveredFrom);
+        await using var coverage = source.CreateCommand("""
+            SELECT jsonb_array_length(triggers),first_trigger,last_trigger
+            FROM control_plane.refresh_run WHERE run_id=$1
+            """);
+        coverage.Parameters.AddWithValue(receipt.RunId);
+        await using (var rows = await coverage.ExecuteReaderAsync(ct))
+        {
+            Assert.True(await rows.ReadAsync(ct));
+            Assert.Equal(3, rows.GetInt32(0));
+            Assert.Equal(receipt.CoveredFrom, rows.GetDateTime(1));
+            Assert.Equal(receipt.CoveredThrough, rows.GetDateTime(2));
+        }
         Assert.NotEqual(seedPublication, await Publication());
         const string withdrawSql = "DELETE FROM control_plane.unit_claim_mapping WHERE claim_value='local-forecast-admins'";
         await using (var forbidden = source.CreateCommand(withdrawSql))
@@ -120,8 +142,65 @@ public sealed class RefreshContract
         {
             Username = "postgres", Password = bootstrapPassword
         }.ConnectionString);
+        // @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Application Log
+        // @app-spec specs/application/product/tenant-administration/audit-log-visibility.md § Audit Log Visibility § Reviewing audit activity
+        // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
+        // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance § Audit readers
+        // @app-spec specs/application/technical/identity-and-access.md § Platform admin access
+        // @app-spec specs/application/technical/rest-api-style-guide.md § REST API Style Guide § Collections
+        async Task<HttpResponseMessage> History(string path, string token)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, path);
+            request.Headers.Authorization = new("Bearer", token);
+            return await api.SendAsync(request, ct);
+        }
+        var identityAdmin = await Token("local-control-person", "local-identity-admin");
+        await using (var denials = fixtureAdmin.CreateCommand("""
+            INSERT INTO query_intake.question_audit(issuer,subject,outcome,created_by_issuer,created_by_subject,no_query_grant)
+            SELECT 'test',reason,'query_denied','test',reason,reason='no-grants'
+            FROM (VALUES('no-grants'),('partial-loss'),('token-expired')) cases(reason)
+            """))
+            await denials.ExecuteNonQueryAsync(ct);
+        using var refusals = await History("/history/export?action=question_asked", identityAdmin);
+        refusals.EnsureSuccessStatusCode();
+        var visible = await refusals.Content.ReadFromJsonAsync<JsonElement[]>(ct);
+        Assert.Equal("no-grants", Assert.Single(visible!).GetProperty("actor").GetString());
+        var search = $"/history?unit={unit}&setting=Out-of-cycle%20materialization&limit=1";
+        using var first = await History(search, admin);
+        first.EnsureSuccessStatusCode();
+        var page = await first.Content.ReadFromJsonAsync<JsonElement>(ct);
+        Assert.Single(page.GetProperty("data").EnumerateArray());
+        var continuation = page.GetProperty("links").GetProperty("next").GetString()!;
+        using var second = await History(continuation, admin);
+        second.EnsureSuccessStatusCode();
+        using var export = await History(search.Replace("/history?", "/history/export?") + "&snapshot=" + page.GetProperty("snapshot").GetString(), admin);
+        export.EnsureSuccessStatusCode();
+        var exported = await export.Content.ReadFromJsonAsync<JsonElement[]>(ct);
+        Assert.True(exported!.Length >= 3);
+        Assert.All(exported, row => Assert.False(row.TryGetProperty("answer", out _)));
+        using var runs = await History($"/history/export?unit={unit}&action=refresh_completed", admin);
+        runs.EnsureSuccessStatusCode();
+        var outcomes = await runs.Content.ReadFromJsonAsync<JsonElement[]>(ct);
+        var completed = Assert.Single(outcomes!, e => e.GetProperty("evidence").GetProperty("runId").GetString() == receipt.RunId);
+        Assert.Equal("published", completed.GetProperty("outcome").GetString());
+        var covered = completed.GetProperty("evidence").GetProperty("triggers").EnumerateArray().ToArray();
+        Assert.Equal(3, covered.Length);
+        Assert.All(covered, trigger => Assert.Contains(exported, row =>
+            row.GetProperty("after").GetString() == trigger.GetProperty("requestId").GetString()));
+        using var denied = await History("/diagnostics", admin);
+        Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+        await using var diagnostics = fixtureAdmin.CreateCommand("""
+            SELECT count(DISTINCT attributes->>'Kind') FROM control_plane.signal WHERE attributes->>'Service'='materialization'
+                AND attributes->>'Step' LIKE 'manual-%' AND attributes->>'Initiator' IS NOT NULL
+                AND NOT attributes ?| ARRAY['Question','Price','Credentials','Claims']
+            """);
+        for (var i = 0; i < 30 && (long)(await diagnostics.ExecuteScalarAsync(ct))! < 3L; i++)
+            await Task.Delay(300, ct);
+        Assert.True((long)(await diagnostics.ExecuteScalarAsync(ct))! == 3, "Expected a redacted manual trigger through the local collector.");
         await using var withdraw = fixtureAdmin.CreateCommand(withdrawSql);
         Assert.Equal(1, await withdraw.ExecuteNonQueryAsync(ct));
+        using var revoked = await History(continuation, admin);
+        Assert.Equal(HttpStatusCode.Forbidden, revoked.StatusCode);
         await ExpectProblem(HttpMethod.Get, unit, admin, HttpStatusCode.Forbidden, "access-denied");
         await ExpectProblem(HttpMethod.Post, unit, admin, HttpStatusCode.Forbidden, "access-denied");
         Assert.Equal(Signals(history), Signals(await handle.FetchHistoryAsync()));

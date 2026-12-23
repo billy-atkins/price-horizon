@@ -551,7 +551,7 @@
       ```
 
   - **Fixture:** ferry-design-freed-of-a-complete-design \
-    **Holds:** the design ferry-times-in-the-guide at version 2.0.0, freed of the design harbor-dredged: its Depends On Designs none, and a log of four entries, entered, goals-agreed, plan-change and a design-reassessment for a changed foundation naming harbor-dredged finished \
+    **Holds:** a ferry design whose changed foundation withdraws the earlier progress on freeing \
     **Snippet:**
 
       ```markdown

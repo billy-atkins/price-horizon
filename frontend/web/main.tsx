@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { UserManager } from "oidc-client-ts";
 import { SimulationView } from "./simulation-view";
+import { Accuracy } from "./accuracy";
 import {
   type AnswerView,
   consumeQuestion,
@@ -9,6 +10,7 @@ import {
   type Clarification,
   type Context,
 } from "./session";
+import { Administration, administrationSession } from "./administration";
 import "./style.css";
 
 async function connect() {
@@ -141,7 +143,16 @@ function App({
   }
   return (
     <main>
-      <header>PriceHorizon</header>
+      <header>
+        PriceHorizon{" "}
+        <a className="admin-link" href="/administration">
+          Administration
+        </a>
+      </header>
+      <Accuracy
+        query={config.query}
+        token={user?.expired ? undefined : user?.access_token}
+      />
       <h1>Ask a pricing question</h1>
       {!user || user.expired ? (
         <button
@@ -558,6 +569,10 @@ export function AnswerPanel({ view }: { view: AnswerView }) {
   );
 }
 if (typeof document !== "undefined") {
-  const connection = await connect();
-  createRoot(document.getElementById("root")!).render(<App {...connection} />);
+  const root = createRoot(document.getElementById("root")!);
+  if (location.pathname === "/administration") {
+    root.render(<Administration {...await administrationSession()} />);
+  } else {
+    root.render(<App {...await connect()} />);
+  }
 }

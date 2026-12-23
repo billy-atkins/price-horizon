@@ -26,12 +26,18 @@ public sealed record ExtractedEvent(string Quote, string Type, DateOnly? Effecti
 // @app-spec specs/application/technical/stack.md § Technical Stack § Web transport
 public sealed class SourceModels(HttpClient local, string interpreter, string embedding, ProviderDispatch dispatch)
 {
+    private string ActiveInterpreter => OperationalSignal.Interpreter ?? interpreter;
     public string Embedding => embedding;
 
     // @app-spec specs/application/technical/data-model.md § Core Data Model § Vector Database Schema § Driver Signal
     // @app-spec specs/application/technical/materialization-service/driver-signal-extraction.md § Vector and semantic mapping, with structured extraction
     // @app-spec specs/application/technical/model-registry.md § Model registry
-    public async Task<float[]> Embed(string text, CancellationToken ct)
+    public Task<float[]> Embed(string text, CancellationToken ct) =>
+        OperationalSignal.Measure("materialization", "Embed", Guid.NewGuid().ToString(), null, () => EmbedCore(text, ct));
+
+    // @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Application Log
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance § Release activation
+    private async Task<float[]> EmbedCore(string text, CancellationToken ct)
     {
         using var response = await local.PostAsJsonAsync("api/embed", new { model = embedding, input = text }, ct);
         response.EnsureSuccessStatusCode();
@@ -46,7 +52,12 @@ public sealed class SourceModels(HttpClient local, string interpreter, string em
     // @app-spec specs/application/technical/data-model.md § Core Data Model § Pipeline and Answer Artifacts § Product and Geography Match
     // @app-spec specs/application/technical/materialization-service/reconciliation.md § Product and Geography Reconciliation
     // @app-spec specs/application/technical/model-registry.md § Model registry
-    public async Task<ProductCandidate?> Match(Product competitor, Product[] catalog, CancellationToken ct)
+    public Task<ProductCandidate?> Match(Product competitor, Product[] catalog, CancellationToken ct) =>
+        OperationalSignal.Measure("materialization", "Match", Guid.NewGuid().ToString(), null, () => MatchCore(competitor, catalog, ct));
+
+    // @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Application Log
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance § Release activation
+    private async Task<ProductCandidate?> MatchCore(Product competitor, Product[] catalog, CancellationToken ct)
     {
         // A partial attribute match still goes through the review threshold.
         var ranked = catalog.Select(p =>
@@ -85,7 +96,12 @@ public sealed class SourceModels(HttpClient local, string interpreter, string em
     // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes § External call authorization
     // @app-spec specs/application/technical/materialization-service/driver-signal-extraction.md § Vector and semantic mapping, with structured extraction
     // @app-spec specs/application/technical/model-registry.md § Model registry
-    public async Task<Extraction> Extract(Document doc, string[] entities, string[] geographies, CancellationToken ct)
+    public Task<Extraction> Extract(Document doc, string[] entities, string[] geographies, CancellationToken ct) =>
+        OperationalSignal.Measure("materialization", "Extract", Guid.NewGuid().ToString(), null, () => ExtractCore(doc, entities, geographies, ct));
+
+    // @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Application Log
+    // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance § Release activation
+    private async Task<Extraction> ExtractCore(Document doc, string[] entities, string[] geographies, CancellationToken ct)
     {
         var call = LanguageCall.Extraction(doc.Text, entities, geographies);
         var reply = await dispatch.AttemptAsync(call, _ => Task.CompletedTask, ct);
@@ -117,14 +133,17 @@ public sealed class SourceModels(HttpClient local, string interpreter, string em
                 """;
             using var response = await local.PostAsJsonAsync("api/chat", new
             {
-                model = interpreter, stream = false, format = "json", options = new { temperature = 0 },
+                model = ActiveInterpreter,
+                stream = false,
+                format = "json",
+                options = new { temperature = 0 },
                 messages = new[] { new { role = "system", content = instruction },
                     new { role = "user", content = call.Input.GetRawText() } }
             }, ct);
             response.EnsureSuccessStatusCode();
             var json = await response.Content.ReadFromJsonAsync<JsonElement>(ct);
-            if (json.GetProperty("model").GetString() != interpreter) throw new JsonException("Unexpected local model.");
-            reply = new(interpreter, json.GetProperty("message").GetProperty("content").GetString()!);
+            if (json.GetProperty("model").GetString() != ActiveInterpreter) throw new JsonException("Unexpected local model.");
+            reply = new(ActiveInterpreter, json.GetProperty("message").GetProperty("content").GetString()!);
         }
         using var parsed = JsonDocument.Parse(reply.Content);
         var events = new List<ExtractedEvent>();
@@ -162,13 +181,16 @@ public sealed class SourceModels(HttpClient local, string interpreter, string em
             """;
         using var check = await local.PostAsJsonAsync("api/chat", new
         {
-            model = interpreter, stream = false, format = "json", options = new { temperature = 0 },
+            model = ActiveInterpreter,
+            stream = false,
+            format = "json",
+            options = new { temperature = 0 },
             messages = new[] { new { role = "system", content = scopeInstruction },
                 new { role = "user", content = call.Input.GetRawText() } }
         }, ct);
         check.EnsureSuccessStatusCode();
         var result = await check.Content.ReadFromJsonAsync<JsonElement>(ct);
-        if (result.GetProperty("model").GetString() != interpreter) throw new JsonException("Unexpected local model.");
+        if (result.GetProperty("model").GetString() != ActiveInterpreter) throw new JsonException("Unexpected local model.");
         var claims = new List<ScopeClaim>();
         try
         {
@@ -185,7 +207,7 @@ public sealed class SourceModels(HttpClient local, string interpreter, string em
                 }
         }
         catch (JsonException) { /* Unverified broad events go to review. */ }
-        return new(reply.Model, events.ToArray(), interpreter, claims.ToArray());
+        return new(reply.Model, events.ToArray(), ActiveInterpreter, claims.ToArray());
     }
 }
 

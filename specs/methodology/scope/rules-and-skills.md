@@ -155,8 +155,9 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Adversarial Review § The Plan's Approval`](/specs/methodology/design-workflow/design-refactor-refine.md#the-plans-approval) \
-    **Leaves:** a design document the validation review refuses to stamp where the goals or the frame are not yet stated or the steps not yet drafted, a `plan-approval` entry ahead of its major version's first `plan-change` entry where the approval came before that version's drafting ended, and nothing in the files where it came after a change to the goals or the frame but before the user agreed to them again \
+    **Leaves:** a recorded approval without current frame agreement and completed drafting. An offer alone can leave no evidence \
     **Caught By:**
+      - [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/main.md#script-checks)
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the validation review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
       - the user
 
@@ -285,8 +286,19 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-order-of-a-designs-work)
 
     **Rule:** [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: post-apply-review-started-after-the-self-review]`](/specs/methodology/working-files/main.md#script-checks) \
-    **Leaves:** a post-apply review with no self-review current with the work before it, which no check reads \
+    **Leaves:** a post-apply review whose launch lacks a current reading of the applied work \
     **Caught By:**
+      - [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/main.md#script-checks)
+      - the user
+
+  - **Failure:** an adversarial review without an earned start \
+    **Sections:**
+      - [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Work of a Design`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-work-of-a-design)
+
+    **Rule:** [`specs/methodology/working-files/main.md § Design Log Entry § Readiness for Review`](/specs/methodology/working-files/main.md#readiness-for-review) \
+    **Leaves:** a returned adversarial review with no valid launch for the work it read \
+    **Caught By:**
+      - [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/main.md#script-checks)
       - the user
 
   - **Failure:** a draft on goals or a frame the user has not agreed to \
@@ -294,8 +306,9 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#the-goals-and-the-frame) \
-    **Leaves:** nothing the script reads \
+    **Leaves:** a missing agreement or an agreement without both readings of this proposal. The user can also tell whether the builder explained how it solves each problem \
     **Caught By:**
+      - [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/main.md#script-checks)
       - the user
 
   - **Failure:** goals proposed from a Problem not read again \
@@ -430,8 +443,9 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)
 
     **Rule:** [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) \
-    **Leaves:** a log holding, after a run's last round, no entry of the call the user made at the step back \
+    **Leaves:** a required stop followed by a revision or launch without the step back or its answer. An unanswered stop alone establishes no omission \
     **Caught By:**
+      - [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/main.md#script-checks)
       - the user
 
   - **Failure:** a design reassessment chosen at the step back made with no diagnosis \
@@ -1215,8 +1229,9 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/methodology/working-files/main.md § A Design Document § Applying and Committing`](/specs/methodology/working-files/main.md#applying-and-committing)
 
     **Rule:** [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) \
-    **Leaves:** nothing the script reads \
+    **Leaves:** the resulting commit without authorization for the same work. The presence of a recorded authorization alone cannot establish that the user spoke \
     **Caught By:**
+      - [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]`](/specs/methodology/working-files/main.md#script-checks)
       - the user
 
   - **Failure:** a commit message not naming each edit \

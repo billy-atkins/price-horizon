@@ -2,7 +2,7 @@
 to its Cause, and its diagnosis to its form as the entry is appended."""
 import pytest
 
-from design_script_set import DESIGN, NAME, REPORTS, acted, design_documents as dd, held, project
+from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, held, project
 
 DIAGNOSIS = ".ai/tmp/design-specs/%s/diagnosis/1.md" % NAME
 STEP_BACK = [("Cause", "step back: a run of flaws"), ("Decision", "a different approach"), ("Diagnosis", DIAGNOSIS)]
@@ -25,7 +25,34 @@ def log_type():
 def test_entry_takes_its_count_and_the_version_the_log_then_gives(fixtures):
     text, block = dd.with_entry(fixtures["ferry-design-agreed-undrafted"], "plan-change", [])
     assert block.startswith("  - **Entry:** plan-change-1 \\") and "**Design Version:** 1.0.1" in block
-    assert "**Version:** 1.0.1 \\" in text and text.count("**Entry:**") == 3
+    assert "**Version:** 1.0.1 \\" in text and text.count("**Entry:**") == 5
+    assert dd.activity_progress(dd.log_entries(text), {}) == (True, False)
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+def test_progress_survives_a_step_only_change(work, fixtures, monkeypatch, capsys):
+    root = project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
+    for kind in ("plan-change", "drafting-finished", "plan-change"):
+        assert acted(monkeypatch, root, dd.log_entry, [DESIGN, kind]) == 0
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
+    assert "frame agreed: yes; drafting finished: yes" in capsys.readouterr().out
+    assert "**Version:** 1.0.2" in (root / DESIGN).read_text(encoding="utf-8")
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+def test_approval_proves_drafting_was_due(work, fixtures, monkeypatch, capsys):
+    root = project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
+    path = root / DESIGN
+    text, _ = dd.with_entry(path.read_text(encoding="utf-8"), "plan-approval", [("Approval", "approved")])
+    path.write_text(text, encoding="utf-8")
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 1
+    assert "plan-approval-1: current drafting completion missing" in capsys.readouterr().out
 
 
 @pytest.mark.action("--log-entry")
@@ -339,3 +366,212 @@ def test_autopilot_entry_the_log_does_not_allow_is_refused_and_writes_nothing(fi
     assert acted(monkeypatch, root, dd.log_entry, entry) == 1
     out = capsys.readouterr().out
     assert NOT_LOGGED in out and said in out and AUTOPILOT_RULE in out and held(root) == kept
+
+
+def history_case(key, expected=None):
+    """One complete input per case, declared where pytest selects the case."""
+    return pytest.param(key, expected, marks=[pytest.mark.reads("design-script-log.md", key),
+                                             pytest.mark.reports if isinstance(expected, str) else pytest.mark.passes])
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-log.md", "log-early-autopilot")
+@pytest.mark.parametrize("builder", ["design-specs", "implement-specs"])
+def test_legacy_autopilot_proves_only_agreement(work, fixtures, builder):
+    path = DESIGN.replace("design-specs", builder)
+    design = project(work, fixtures, {"log-early-autopilot": path}) / path
+    fields = dd.history_fields(design, design.read_text(encoding="utf-8"))
+    assert dd.activity_data(dict(fields))["value"][:2] == ["yes", "unknown"]
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.parametrize("key, expected", [
+    history_case("log-frame-withdrawn", (False, False)),
+    history_case("log-frame-renewed", (True, False)),
+    history_case("log-draft-renewed", (True, True)),
+])
+def test_frame_renewal_requires_new_drafting(fixtures, key, expected):
+    assert dd.activity_progress(dd.log_entries(fixtures[key]), {}) == expected
+
+
+def check_history(fixtures, work, key, expected, path=DESIGN):
+    problems = dd.activity_problems(work / path, fixtures[key], external=False)
+    if expected is None:
+        assert not problems
+    else:
+        assert any(expected in p for p in problems), problems
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.parametrize("builder", ["design-specs", "implement-specs"])
+@pytest.mark.parametrize("key, expected", [
+    history_case("log-reassessment-unanswered", "missing reassessment choice"),
+    history_case("log-reassessment-declined", "missing reassessment choice"),
+    history_case("log-reassessment-chosen"),
+])
+def test_reassessment_requires_its_step_back_choice(fixtures, work, builder, key, expected):
+    path = DESIGN.replace("design-specs", builder)
+    check_history(fixtures, work, key, expected, path)
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.parametrize("key, expected", [
+    history_case("log-feedback-without-words", "missing activity detail"),
+    history_case("log-feedback-pending"),
+])
+def test_feedback_receipt_keeps_the_users_words(fixtures, work, key, expected):
+    check_history(fixtures, work, key, expected)
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.parametrize("key, expected", [
+    history_case("log-return-with-feedback", "unresolved feedback"),
+    history_case("log-return-after-resolution"),
+])
+def test_return_requires_feedback_resolution(fixtures, work, key, expected):
+    check_history(fixtures, work, key, expected)
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.parametrize("key, expected", [
+    history_case("log-commit-without-review", "missing applied result approval"),
+    history_case("log-commit-another-round", "missing applied result approval"),
+    history_case("log-commit-approved"),
+    history_case("log-completion-without-review", "missing applied result approval"),
+    history_case("log-completion-another-round", "missing applied result approval"),
+    history_case("log-completion-approved"),
+])
+def test_completion_requires_acceptance(fixtures, work, key, expected):
+    check_history(fixtures, work, key, expected)
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities")
+@pytest.mark.parametrize("key, expected", [
+    history_case("log-branch-unknown-base", "expected a full base commit ID"),
+    history_case("log-branch-other-name", "branch or starting revision differs"),
+    history_case("log-branch-other-base", "branch or starting revision differs"),
+    history_case("log-branch-as-chosen"),
+])
+def test_branch_must_match_its_authorization(fixtures, work, key, expected):
+    check_history(fixtures, work, key, expected)
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-log.md", "ferry-proposal")
+def test_initial_goal_agreement_does_not_authorize_joint_agreement(work, fixtures, monkeypatch, capsys):
+    root = project(work, fixtures, {"ferry-proposal": DESIGN})
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "frame-agreed"]) == 1
+    assert "completed independent review" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
+@pytest.mark.parametrize("rounds", ["ddd", "iiiii", "iibbb", "diddd", "iidiiiii"])
+def test_stop_precedes_revision(rounds):
+    entries = []
+    for n, result in enumerate(rounds, 1):
+        entries.append(("review-started", n, {}))
+        counts = {"Design Flaws": str(int(result in "db")), "Implementation Flaws": str(int(result in "ib"))}
+        entries.append(("adversarial-review", n, counts))
+    assert dd.readiness(entries[:-1], False, None) == "allow revision"
+    assert dd.step_back_due(entries)
+    assert not dd.step_back_due(entries[:-1] + [("plan-approval", 1, {})] + entries[-1:])
+    assert dd.step_back_due([("plan-approval", 1, {})] + entries)
+    entries.extend([("review-stopped", 1, {}), ("entered", 1, {"Reason": "sent back"})])
+    assert dd.step_back_due(entries)
+    entries.append(("step-back", 1, {"Entry": "step-back-1"}))
+    assert dd.step_back_due(entries)
+    entries.append(("step-back-choice", 1, dict(dd.activity_fields("step-back-1", "steer"))))
+    assert not dd.step_back_due(entries)
+    entries.append(("step-back", 2, {"Entry": "step-back-2"}))
+    assert dd.step_back_due(entries + [entries[-2]])
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities", "--log-entry")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+@pytest.mark.parametrize("kind", ["adversarial-review", "post-apply-review"])
+@pytest.mark.parametrize("choice", ["continue", "repeat"])
+def test_lapse_waits_for_both_user_answers(work, fixtures, monkeypatch, capsys, kind, choice):
+    root = committed(project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN}))
+    path = root / DESIGN
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "drafting-finished"]) == 0
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "autopilot-enabled", "Words=enable autopilot"]) == 0
+    if kind == "post-apply-review":
+        for event in ("apply-authorized", "apply"):
+            assert acted(monkeypatch, root, dd.log_entry, [DESIGN, event]) == 0
+    fields = [("Model", "agent managed"), ("Effort", "medium"), ("Design Flaws", "0"),
+              ("Implementation Flaws", "0"), ("Nits", "0"), ("Dropped", "0"), ("Led To", "changing"),
+              (dd.SETTLED_JUDGMENTS, "none")]
+    path.write_text(dd.with_entry(dd.read(path), kind, fields)[0], encoding="utf8")
+    ack = [DESIGN, "review-lapse-acknowledged", "Value=I understand"]
+    assert acted(monkeypatch, root, dd.log_entry, ack + ["Subject=" + kind + "-2"]) == 1
+    assert acted(monkeypatch, root, dd.log_entry, ack + ["Subject=" + kind + "-1"]) == 0
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 1
+    decision = [DESIGN, "review-lapse-decided", "Subject=review-lapse-acknowledged-1", "Value=" + ("Keep the result" if choice == "continue" else "Run it again")]
+    assert acted(monkeypatch, root, dd.log_entry, decision + ["Value=" + choice]) == 0
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == int(choice == "repeat")
+    if choice == "repeat":
+        assert "repeat " + kind + " before approval" in capsys.readouterr().out
+        assert not dd.activity_problems(path, dd.read(path), external=False, for_review=True)
+        if kind == "post-apply-review":
+            assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "entered", "Reason=sent back"]) == 0
+            assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
+            for event in (["plan-approval", "Approval=approved"], ["apply-authorized"], ["apply"]):
+                assert acted(monkeypatch, root, dd.log_entry, [DESIGN, *event]) == 0
+            assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 1
+            assert "repeat post-apply-review before approval" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-taken-up.md", "review-taken-up-cut-short-by-a-freeing")
+def test_settled_rounds_survive_unreturned_attempts_and_send_backs(fixtures):
+    def returned(n, verdict):
+        rep = dd.read_report(fixtures["review-taken-up-cut-short-by-a-freeing"])
+        assert dd.report_ending(rep) == dd.CUT_SHORT
+        assert dd.report_counts(rep)["Implementation Flaws"] == 1
+        rep["settlements"][0]["Verdict"] = verdict
+        return ("adversarial-review", n, {k: str(v) for k, v in dd.report_counts(rep).items()})
+
+    rounds = [returned(n, "design flaw") for n in (1, 2)]
+    stopped = [("review-started", 3, {}), ("review-stopped", 1, {})]
+    third = returned(3, "design flaw")
+    assert dd.step_back_due(rounds + stopped + [third])
+    assert not dd.step_back_due(rounds + stopped + [third], blocked=True)
+    assert not dd.step_back_due(rounds + [returned(3, "dropped"), returned(4, "design flaw")])
+    stop = [("step-back", 1, {"Entry": "step-back-1"}),
+            ("step-back-choice", 1, dict(dd.activity_fields("step-back-1", "steer")))]
+    assert not dd.step_back_due(rounds + stop + [third])
+    assert not dd.step_back_due(rounds + stop[:1] + [("abandonment-chosen", 1, {}), ("abandoned", 1, {})])
+    direct = [("entered", 1, {"Reason": "sent back to the step back"})]
+    repeated = [("entered", n + 1, {"Reason": "sent back"}) for n in range(dd.run_limit("send-back"))]
+    assert not dd.step_back_due(repeated[:-1])
+    legacy = [("entered", 1, {"Reason": "sent back to reassess"})]
+    for pending in (direct, legacy, repeated):
+        assert dd.readiness(pending, False, None) == "stop for the user's decision"
+        assert dd.readiness(pending, True, True) == "stop for the user's decision"
+        assert dd.step_back_due(pending + stop[:1])
+        assert not dd.step_back_due(pending + stop)
+        for reason in ("a dependency finished", "sent back for a dependency", "sent back"):
+            resumed = pending + [("entered", len(pending) + 1, {"Reason": reason})]
+            assert dd.readiness(resumed, True, True) == "stop for the user's decision"
+            assert dd.step_back_due(resumed + stop[:1])
+            assert not dd.step_back_due(resumed + stop)
+    assert dd.step_back_due(rounds + direct + stop + [third])
+    excused = rounds + [("review-started", 3, {}), ("plan-approval", 1, {}), third]
+    assert not dd.step_back_due(excused)
+    assert dd.step_back_due(excused + [("entered", 1, {"Reason": "sent back"}), returned(4, "design flaw")])

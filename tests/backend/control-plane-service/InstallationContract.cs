@@ -67,6 +67,7 @@ public sealed class InstallationContract
     // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes
     // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes § External call authorization
     // @app-spec specs/application/technical/control-plane-service/control-plane.md § Control Plane § External model routing changes § Routing revision history
+    // @app-spec specs/application/technical/data-model.md § Core Data Model § Reference and Master Data § IdP Claim Mapping
     // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
     // @app-spec specs/application/technical/evaluation-and-monitoring.md § Evaluation and monitoring § Support access integration tests
     // @app-spec specs/application/technical/identity-and-access.md § Platform admin access
@@ -137,7 +138,9 @@ public sealed class InstallationContract
             Assert.Equal(expected, body.GetProperty("generation").GetInt64());
             return body.GetProperty("accessToken").GetString()!;
         }
-        async Task Read(string? token, bool granted, bool challenge = false)
+        // @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Application Log
+        // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
+        async Task Read(string? token, bool granted, bool challenge = false, bool verifySignals = false)
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, "/installation/versions");
             if (token != null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -149,6 +152,26 @@ public sealed class InstallationContract
             Assert.Equal(granted, body.TryGetProperty("models", out var models));
             if (granted)
             {
+                if (verifySignals)
+                {
+                    await using var signals = owner.CreateCommand("""
+                        SELECT array_agg(DISTINCT attributes->>'Kind' ORDER BY attributes->>'Kind')
+                        FROM control_plane.signal s
+                        JOIN control_plane.diagnostic_actor a ON a.reference::text=s.attributes->>'Actor'
+                        JOIN control_plane.support_session p USING (issuer,subject)
+                        WHERE s.attributes->>'Run'=$1 AND p.digest=$2
+                        """);
+                    signals.Parameters.AddWithValue(response.Headers.GetValues("X-Request-ID").Single());
+                    signals.Parameters.AddWithValue(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(token!)));
+                    string[] kinds = [];
+                    for (var attempt = 0; attempt < 60; attempt++)
+                    {
+                        kinds = await signals.ExecuteScalarAsync(ct) as string[] ?? [];
+                        if (kinds.Length >= 2) break;
+                        await Task.Delay(250, ct);
+                    }
+                    Assert.Equal(new[] { "metrics", "traces" }, kinds);
+                }
                 Assert.Equal("local-query-1", body.GetProperty("applicationVersion").GetString());
                 Assert.Equal(8, models.EnumerateObject().Count());
                 foreach (var model in new[] { "list-price", "promotion-depth", "competitor-price-response", "volume", "margin", "share-response" })
@@ -241,6 +264,9 @@ public sealed class InstallationContract
             var problem = await failure.Content.ReadFromJsonAsync<JsonElement>(ct);
             Assert.Equal("/credential", problem.GetProperty("errors")[0].GetProperty("source").GetProperty("pointer").GetString());
         }
+        await Change("UPDATE control_plane.unit_claim_mapping SET claim_value='unmapped' WHERE role='platform_admin'");
+        await Login(op, null, null);
+        await Change("UPDATE control_plane.unit_claim_mapping SET claim_value='local-platform-operators' WHERE role='platform_admin'");
         var session = await Login(op, null, 12);
         await Read(session, true);
         await CheckRouting(session, HttpStatusCode.Forbidden);
@@ -274,8 +300,31 @@ public sealed class InstallationContract
         Assert.Equal(HttpStatusCode.BadRequest, (await api.PostAsync("/support/sessions", malformed, ct)).StatusCode);
         await Login(null, "invalid", null);
         var local = await Login(null, emergency, 12);
-        await Read(local, true);
+        await Change("INSERT INTO control_plane.log_policy(threshold,created_by_issuer,created_by_subject) VALUES ('error','test','support-signals')");
+        await Read(local, true, verifySignals: true);
+        await Change("DELETE FROM control_plane.log_policy WHERE created_by_subject='support-signals'");
+        // @app-spec specs/application/product/logging-and-traceability.md § Logging and Traceability § Application Log
+        // @app-spec specs/application/product/tenant-administration/audit-log-visibility.md § Audit Log Visibility § Reviewing audit activity
+        // @app-spec specs/application/technical/engineering-and-production-considerations.md § Engineering and Production Considerations § Security and governance
+        // @app-spec specs/application/technical/identity-and-access.md § Platform admin access
+        async Task View(HttpStatusCode expected)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/diagnostics");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", local);
+            using var response = await api.SendAsync(request, ct);
+            Assert.Equal(expected, response.StatusCode);
+            var body = await response.Content.ReadFromJsonAsync<JsonElement>(ct);
+            Assert.Equal(expected == HttpStatusCode.OK, body.ValueKind == JsonValueKind.Array);
+        }
+        await View(HttpStatusCode.OK);
+        await using var audit = owner.CreateCommand("SELECT count(*) FROM control_plane.operation_event WHERE origin='viewer'");
+        Assert.Equal(1L, await audit.ExecuteScalarAsync(ct));
+        await Change("ALTER TABLE control_plane.operation_event ADD CONSTRAINT reject_view CHECK (origin<>'viewer') NOT VALID");
+        await View(HttpStatusCode.ServiceUnavailable);
+        await Change("ALTER TABLE control_plane.operation_event DROP CONSTRAINT reject_view");
         await Change("UPDATE control_plane.support_permission SET enabled=false");
+        await View(HttpStatusCode.Forbidden);
+        Assert.Equal(1L, await audit.ExecuteScalarAsync(ct));
         await Read(session, false);
         await Read(local, false);
         await Login(null, emergency, null);

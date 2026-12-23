@@ -133,6 +133,7 @@ public sealed class ForecastSelectionContract
         var builder = await DistributedApplicationTestingBuilder.CreateAsync<ForecastAppHost>(
             [$"--Parameters:bootstrap-db-password={password}", $"--Parameters:query-test-client-secret={password}",
              $"--Parameters:query-person-password={password}", $"--Parameters:workload-secret={Guid.NewGuid():N}",
+             $"--Parameters:control-admin-password={password}", $"--Parameters:control-client-secret={password}",
              "--DcpPublisher:RandomizePorts=false", "--LocalPorts:Identity=27880", "--LocalPorts:Model=27881"], ct);
         MockInterpreter.Install(builder);
         builder.CreateResourceBuilder(builder.Resources.OfType<ContainerResource>().Single(r => r.Name == "question-interpreter"))
@@ -538,7 +539,8 @@ public sealed class ForecastSelectionContract
 
             await using var audit = db.CreateCommand("""
                 SELECT action_type, outcome, delivered_answer_id, (SELECT count(*) FROM forecast_bundle),
-                    (SELECT count(*) FROM query_intake.committed_live_forecast)
+                    (SELECT count(*) FROM query_intake.committed_live_forecast),
+                    created_at IS NOT NULL AND created_by_issuer=issuer AND created_by_subject=subject
                 FROM query_intake.question_audit WHERE id > $1
                 """);
             audit.Parameters.AddWithValue(priorAudit);
@@ -549,6 +551,7 @@ public sealed class ForecastSelectionContract
             Assert.True(rows.IsDBNull(2));
             Assert.Equal(priorBundles, rows.GetInt64(3));
             Assert.Equal(1L, rows.GetInt64(4));
+            Assert.True(rows.GetBoolean(5));
             Assert.False(await rows.ReadAsync(ct));
 
             var workflowId = failed.GetProperty("requestId").GetString()!;
@@ -752,6 +755,48 @@ public sealed class ForecastSelectionContract
         Assert.NotEqual(earlier.Price!.Observation!.Source, later.Price!.Observation!.Source);
         Assert.Equal(9m, earlier.Price.Observation.EffectivePrice);
         Assert.NotEqual(earlier.Candidates![1].EffectivePrice, later.Candidates![1].EffectivePrice);
+        // @app-spec specs/application/product/tenant-administration/business-unit-settings.md § Business Unit Settings
+        // @app-spec specs/application/product/tenant-administration/reference-data-management.md § Reference Data Management
+        // @app-spec specs/application/technical/identity-and-access.md § Business unit access, federated § Reopening a retained answer
+        // @app-spec specs/application/technical/project-structure.md § Project Structure § Contract Verification
+        using var admin = app.CreateHttpClient("control-plane-service","http");
+        using var adminLogin = await admin.PostAsync(new Uri(app.GetEndpoint("identity","http"),
+            "/realms/pricehorizon/protocol/openid-connect/token"), new FormUrlEncodedContent(new Dictionary<string,string>
+            {
+                ["grant_type"]="password", ["client_id"]="local-control-person", ["client_secret"]=password,
+                ["username"]="local-control-admin", ["password"]=password
+            }),ct);
+        adminLogin.EnsureSuccessStatusCode();
+        admin.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer",
+            (await adminLogin.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("access_token").GetString());
+        const string unitConfig = "/business-units/demo-unit/configuration";
+        async Task<Guid> EditUnit(Func<Guid,object> edit)
+        {
+            var state = await admin.GetFromJsonAsync<JsonElement>(unitConfig,ct);
+            using var change = new HttpRequestMessage(HttpMethod.Patch,unitConfig)
+                { Content = JsonContent.Create(edit(state.GetProperty("revision").GetGuid())) };
+            change.Headers.Add("Idempotency-Key",Guid.NewGuid().ToString());
+            using var response = await admin.SendAsync(change,ct);
+            response.EnsureSuccessStatusCode();
+            return (await response.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("revision").GetGuid();
+        }
+        var beforeName = await Ask(grid.Market,"1 month","answer");
+        await EditUnit(revision => new { revision, action="diagnostics", detail="debug" });
+        var nameVersion = await EditUnit(revision => new { revision, action="rename", competitor=grid.Competitor, name="New peer" });
+        var renamed = await Ask(grid.Market,"1 month","answer");
+        var capturedName = await temporal.GetWorkflowHandle(renamed.GetProperty("requestId").GetString()!)
+            .GetResultAsync<SelectionResult>();
+        Assert.Equal(.001m,capturedName.Question!.Settings!.DeadZone);
+        Assert.Equal(.6m,capturedName.Question.Settings.WarningThreshold);
+        Assert.Equal("New peer",renamed.GetProperty("competitor").GetString());
+        Assert.Equal(nameVersion,renamed.GetProperty("provenance").GetProperty("configurationVersion").GetGuid());
+        Assert.Equal(beforeName.GetProperty("forecastId").GetGuid(),renamed.GetProperty("forecastId").GetGuid());
+        var changedVersion = await EditUnit(revision => new {revision,action="stablePrice",value=.015m});
+        var changed = await Ask(grid.Market,"1 month","answer");
+        Assert.Equal(changedVersion,changed.GetProperty("provenance").GetProperty("configurationVersion").GetGuid());
+        Assert.Equal(beforeName.GetProperty("forecastId").GetGuid(),changed.GetProperty("forecastId").GetGuid());
+        var reopened = await http.GetFromJsonAsync<JsonElement>("/delivered-answers/" + beforeName.GetProperty("resourceId").GetString(),ct);
+        Assert.True(JsonElement.DeepEquals(beforeName,reopened));
         foreach (var portfolio in PositionQuestions.Portfolios)
         {
             await RecordPrice(portfolio.Own);
