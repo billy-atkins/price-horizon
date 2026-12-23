@@ -604,11 +604,11 @@ def canon_leaves():
 
 # @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
 def run_sub_scopes():
-    """-> the sub-scopes a full audit run of the specs is given: the tree's leaves but `code`, the code audit's."""
-    return [s for s in canon_leaves() if s != CODE]
+    """-> the sub-scopes a full audit run of the specs is given: the tree's leaves but `code`, the code audit's, and
+    `working-files`, which no audit is given."""
+    return [s for s in canon_leaves() if s not in (CODE, WORKING_FILES)]
 
 
-# @canon-spec specs/methodology/working-files/main.md § The Working Files
 # @canon-spec specs/methodology/working-files/main.md § The Working Files
 # the script's copy of the working files the table of their home names, a directory's ending in a slash, held to that
 # table by the audit's check so a difference is reported for the user to review; the paths every skill writes to

@@ -215,7 +215,7 @@ The zoom-out reaches:
 
 At the apply or in a fix, the builder writes the rule within the areas a step names whole, as one coherent statement, however much text that takes. It never writes it as a clause wedged into what stood. Patches laid one on another leave a rule in pieces no reader can follow.
 
-The builder cleans each unit the apply rewrites against the canon's current rules, reading its zoom-out and rewriting no text past it, a rewritten unit being read from the change as [`§ Design, Refactor, Refine § An Audit`](#an-audit) reads one. A targeted audit's findings take the same boundary, as that section has them, so the boundary decides whose an older breach is. Cleaning that writes only what the canon already decides is made as the unit is written. Cleaning that needs a decision is handed on, and blocks nothing.
+The builder cleans each unit the apply rewrites against the canon's current rules, reading its zoom-out and rewriting no text past it, a rewritten unit being read from the change as [`§ Design, Refactor, Refine § An Audit`](#an-audit) reads one. A breach a targeted audit meets past that boundary is reported and triaged as [`§ Design, Refactor, Refine § An Audit`](#an-audit) has it. Cleaning that writes only what the canon already decides is made as the unit is written. Cleaning that needs a decision is handed on, and blocks nothing.
 
 #### Tracing a Mechanism
 
@@ -374,7 +374,7 @@ It judges, in order:
 - whether each mechanism [`§ Design, Refactor, Refine § Measure Twice, Cut Once § Tracing a Mechanism`](#tracing-a-mechanism) has the builder trace holds when the review traces it again, cold, as that section has each traced and each path judged. It reports as a finding, quoting the path, each path that breaks a rule of its construct, a Frame Outcome or a goal;
 - whether each fix made for a finding of the applied work, in a file of a scope the check's record reads, holds to [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome § Semantic Checks [Name: fix-removes-what-the-finding-reports]`](/specs/AGENTS.md#semantic-checks-3).
 
-What it leaves to the targeted audit run beside it is as [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](#the-scope-a-check-runs-over) has it left. It reads the work cold, and not the self-review's record of where the work delivers each outcome. Each judgment asks what the applied work delivers, not whether its text agrees with the design plan's words. A decision of the design plan whose outcome fails is a finding, even where the applied text carries out its step as written. The finding is placed as [`§ Design, Refactor, Refine § The Post-Apply Review § Placing a Finding`](#placing-a-finding) places it. The review judges no goal or frame decision for whether it was the right one. Every round makes every judgment. No judgment stops at a failed outcome.
+What it leaves to the targeted audit is as [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](#the-scope-a-check-runs-over) has it left. It reads the work cold, and not the self-review's record of where the work delivers each outcome. Each judgment asks what the applied work delivers, not whether its text agrees with the design plan's words. A decision of the design plan whose outcome fails is a finding, even where the applied text carries out its step as written. The finding is placed as [`§ Design, Refactor, Refine § The Post-Apply Review § Placing a Finding`](#placing-a-finding) places it. The review judges no goal or frame decision for whether it was the right one. Every round makes every judgment. No judgment stops at a failed outcome.
 
 Its criteria are the applied changes against each step's Objectives, the Frame Outcomes, the design goals, the design frame, the specs, and the canon's rules its record's Runs lists, as [`§ Design, Refactor, Refine § Settling a Round § The Test`](#the-test) holds every review to them. It runs the script checks by the `--check-work` of the skill writing the design, the construct checks among them. It reads a change that a `direct-edit` entry logs as the builder's writing. It reads a change in a `user-edit` entry's places as [`§ Design, Refactor, Refine § Who Checks What and Why § Whose a Finding Is`](#whose-a-finding-is) has it read.
 
@@ -388,11 +388,39 @@ A finding over applied work lies in the design plan or in the applied work, or i
 
 ### An Audit
 
-An audit is a run of its skill, [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs)'s, or for code [`.ai/skills/audit-spec-implementation/`](/.ai/skills/audit-spec-implementation)'s, made as [`§ Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: an audit]`](#check-roles) has it. The audit role's Runs lists the checks of both skills. For a Script Check in that list, Carried Out By identifies the audit skill that runs it ([`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check)). Its criteria are the complete specs, by the rules the audit is instructed to check. It reports each finding as its skill reports one. It reports anything else it would want different as a review observation.
+An audit is a run of its skill, [`.ai/skills/audit-specs/`](/.ai/skills/audit-specs)'s, or for code [`.ai/skills/audit-spec-implementation/`](/.ai/skills/audit-spec-implementation)'s, made as [`§ Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: an audit]`](#check-roles) has it. An audit's criteria are the complete specs, by the rules the audit is instructed to check. An audit reports each finding as its skill reports one, and anything else it would want different as a review observation. The audit role's Runs lists the checks of both skills. For a Script Check in that list, Carried Out By identifies the audit skill that runs it ([`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check)).
 
-An audit is targeted or full, as [`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md) defines each. A full audit runs over the sub-scopes it is given, and what it reads over them is as [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) sets it. A targeted audit runs in a design's apply. Its change is read from the diff, from the files this table gives for its run.
+An audit is targeted or full, as [`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md) defines each. A full audit runs over the sub-scopes it is given, and what it reads over them is as [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) sets it. A targeted audit runs in a design's apply and reads the design's change from the diff. What a run's change is read against is as [`§ Design, Refactor, Refine § An Audit § What a Run's Change Is Read Against`](#what-a-runs-change-is-read-against) has it.
 
-Its questions mean these:
+A fix made anywhere after a run is in the next run's change. What a run lists from its change is as [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](#how-an-audits-checks-read) has it. A check comparing a unit with the text it replaced reads that text from the change itself, so the run is given no design.
+
+A unit the apply rewrote is, in the specs, each section whose own text the apply changed since the last commit, its fixes included. In code it is each unit the apply changed. A targeted run reports a breach it meets as its answers to the questions decide:
+- **An audit of the specs?** Whether the run is of the audit of the specs, and not of the code audit.
+- **Caused by the apply?** Whether the apply caused the breach, wherever the breach stands.
+- **In a unit the apply rewrote?** Whether the breach stands in a unit the apply rewrote, whichever run meets it.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** An audit of the specs?, Caused by the apply?, In a unit the apply rewrote? \
+**Annotations:** Why
+
+| An audit of the specs? | Caused by the apply? | In a unit the apply rewrote? | Reported as | Why |
+|---|---|---|---|---|
+| true | - | - | a finding | a reader of an audit of the specs judges the unit it is handed and is given no change to tell an older breach by, so the builder's triage tells whose each finding is |
+| false | true | - | a finding | |
+| false | false | true | a finding | |
+| false | false | false | a review observation | |
+
+The commit rests on targeted runs whose changes join from the last commit to the revision committed, as [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]`](/specs/methodology/working-files/main.md#script-checks) has them checked, and a full audit never gates it. An audit of the specs handed back with judgments unanswered counts toward the commit only once the user accepts it, as [`§ Design, Refactor, Refine § An Audit § An Unfinished Audit`](#an-unfinished-audit) has the choice.
+
+An audit's effort is as [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) sets it. What its script's checks run over is as [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](#how-an-audits-checks-read) has a script check read.
+
+Run by the user, an audit's report is the user's to read. Run by the builder in a design's apply, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) runs it, its report is the builder's. The builder knows what it changed and why. It takes the report in as [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](#receiving-feedback) has feedback taken in. The builder confirms each finding's quoted evidence before acting on it, as [`§ Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Group`](#group) has a round's confirmed. It reads each finding against the diff of the files the apply altered, as [`§ Design, Refactor, Refine § Who Checks What and Why § Whose a Finding Is`](#whose-a-finding-is) has a finding read. It triages each finding as caused by the design or not, by what the design wrote and what it left as it stood. It sifts each review observation the run's report holds apart from its findings, as [`specs/methodology/working-files/main.md § A Check's Report § Settlement § Sifts`](/specs/methodology/working-files/main.md#sifts) has one sifted. It never triages one as caused or not. It marks each finding the design caused as the post-apply review marks its own, a design flaw, an implementation flaw or a nit. It places each as [`§ Design, Refactor, Refine § The Post-Apply Review § Placing a Finding`](#placing-a-finding) has it. Each finding is settled as [`specs/methodology/working-files/main.md § A Design Document § Changes After Approval`](/specs/methodology/working-files/main.md#changes-after-approval) has it.
+
+An audit of the specs is run as [`specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run`](/specs/methodology/design-workflow/audit-assignment.md#an-audits-run) has it, and its script writes its report. The code audit's auditor places its report, validates it and returns it as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back`](/specs/methodology/working-files/check-evidence.md#audit-hand-back) has a report handed back.
+
+#### What a Run's Change Is Read Against
+
+A targeted run's change is read against what its answers to the questions decide:
 - **The design's first run?** Whether no targeted run of the design's has read a change before it.
 - **Under version control?** Whether the project's files are kept under version control.
 
@@ -406,16 +434,10 @@ Its questions mean these:
 | true | false | the copy of the files under review the design script keeps as the design enters applying |
 | false | - | the copy of the files the design's last targeted run read, which that run kept beside its evidence |
 
-A fix made anywhere after a run is so in the next run's change. A run reads the change's units with the reach [`§ Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out`](#the-zoom-out) gives from them. The replaced text is read from the change itself, so the run is given no design. Each check reads from them as far as its reach takes it, as [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](#the-scope-a-check-runs-over) has it. A unit the apply rewrote is, in the specs, each section whose own text the apply's change since the last commit wrote, its fixes among it, and, in code, each unit that change changed. A targeted run reports as a finding each breach the apply caused, wherever it stands, and each older breach in a unit the apply rewrote, whichever run meets it. It reports each other older breach it meets as a review observation. The commit rests on targeted runs whose changes join from the last commit to the revision committed, as [`specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]`](/specs/methodology/working-files/main.md#script-checks) has them checked, and a full audit never gates it. Both kinds size their effort by the design's Scope, and a script check runs whole in either, its findings told apart by the last commit.
-
-Run by the user, an audit's report is the user's to read. Run by the builder in a design's apply, beside the post-apply review, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) runs it, its report is the builder's. The builder knows what it changed and why. It takes the report in as [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](#receiving-feedback) has feedback taken in. The builder confirms each finding's quoted evidence before acting on it, as [`§ Design, Refactor, Refine § Settling a Round § The Round at Its Causes § Group`](#group) has a round's confirmed. It reads each finding against the diff of the files the apply altered, as [`§ Design, Refactor, Refine § Who Checks What and Why § Whose a Finding Is`](#whose-a-finding-is) has a finding read. The builder's triage tells what the design wrote from what it left as it stood. It triages each finding as caused by the design or not. It sifts each review observation the run's report holds apart from its findings, as [`specs/methodology/working-files/main.md § A Check's Report § Settlement § Sifts`](/specs/methodology/working-files/main.md#sifts) has one sifted. It never triages one as caused or not. It marks each finding the design caused as the post-apply review marks its own, a design flaw, an implementation flaw or a nit. It places each as [`§ Design, Refactor, Refine § The Post-Apply Review § Placing a Finding`](#placing-a-finding) has it. Each finding is settled as [`specs/methodology/working-files/main.md § A Design Document § Changes After Approval`](/specs/methodology/working-files/main.md#changes-after-approval) has it.
-
-Both auditors follow [`specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back`](/specs/methodology/working-files/check-evidence.md#audit-hand-back) for the report destination, validation and return.
-
 #### Audit Outcome
 
-The builder takes the auditor's response in under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback). For each request record the indicated entry immediately under [`specs/methodology/working-files/main.md § Design Log Entry`](/specs/methodology/working-files/main.md#design-log-entry).
-- **Handed back?** Has the auditor confirmed hand-back?
+The builder takes the audit's response in under [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](#receiving-feedback). The entry it records for each request, at once and under [`specs/methodology/working-files/main.md § Design Log Entry`](/specs/methodology/working-files/main.md#design-log-entry), is decided by its answers to the questions:
+- **Handed back?** Has the report been handed back, by the code audit's auditor confirming it or by the script of an audit of the specs writing it?
 - **Stopped?** Has a stop before hand-back been confirmed, including cancellation before dispatch?
 - **Failed?** Has preparation or execution ended without a usable report?
 
@@ -429,6 +451,21 @@ The builder takes the auditor's response in under [`specs/methodology/design-wor
 | false | true | - | `audit-interrupted` |
 | false | false | true | `audit-failed` |
 | false | false | false | none, await confirmation |
+
+#### An Unfinished Audit
+
+An audit of the specs handed back with judgments unanswered is the user's to weigh. Before anything else is done with the audit's report, the builder shows the user the unanswered judgments the report names. Each judgment is shown with its check, its unit and why no answer passed. The user chooses what follows:
+
+**Reference Key:** Choice \
+**Required:** What Follows
+
+| Choice | What Follows |
+|---|---|
+| `accept` | the audit counts as run. Its unanswered judgments stay named in its report, and the builder settles its findings |
+| `answer the rest` | another run of the audit, which owes its readers what [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer`](/specs/methodology/working-files/check-evidence.md#kept-answer) has an audit owe |
+| `start again` | another run of the audit from the start, which takes the kept answers as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer`](/specs/methodology/working-files/check-evidence.md#kept-answer) has such a run take them |
+
+In a design's apply, the builder takes the user's choice in as [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](#receiving-feedback) has feedback taken in. It records the choice in an `audit-unfinished-call` entry as the user gives it, under [`specs/methodology/working-files/main.md § Design Log Entry`](/specs/methodology/working-files/main.md#design-log-entry). What a choice to run again does to the handed-back run is as [`specs/methodology/working-files/main.md § Design Log Entry § An Audit Attempt`](/specs/methodology/working-files/main.md#an-audit-attempt) has it. While the autopilot is enabled the choice stays the user's, as [`specs/methodology/autopilot.md § Autopilot § What the Autopilot Leaves to the User`](/specs/methodology/autopilot.md#what-the-autopilot-leaves-to-the-user) has a call it leaves stop the work. An audit run outside a design hands its report to the user, who makes the same choice, and no entry records it.
 
 ### Converging, or Not
 
@@ -618,7 +655,7 @@ A call the canon gives the user stays the user's, and is settled as its home set
 - a finding the builder cannot settle within the goals and the frame, as [`§ Design, Refactor, Refine § Settling a Round § The Round at Its Causes`](#the-round-at-its-causes) has it brought;
 - a directive a round's change presses on, as [`specs/methodology/working-files/main.md § Steering Decision § Revisiting a Steer`](/specs/methodology/working-files/main.md#revisiting-a-steer) has it decided;
 - a post-apply review's finding lying in the design plan, as [`§ Design, Refactor, Refine § The Post-Apply Review § Placing a Finding`](#placing-a-finding) places one;
-- how each finding [`specs/methodology/working-files/main.md § A Design Document § Changes After Approval`](/specs/methodology/working-files/main.md#changes-after-approval) settles as it settles an audit's finding is settled: a post-apply review's finding outside the steps' bound or handed on, and a self-review's finding left unfixed;
+- how a post-apply review's finding outside the steps' bound or handed on, and a self-review's finding left unfixed, are settled, each as [`specs/methodology/working-files/main.md § A Design Document § Changes After Approval`](/specs/methodology/working-files/main.md#changes-after-approval) settles an audit's finding;
 - how each audit finding [`§ Design, Refactor, Refine § Settling a Round § The Test`](#the-test) keeps is settled, as [`specs/methodology/working-files/main.md § A Design Document § Changes After Approval`](/specs/methodology/working-files/main.md#changes-after-approval) has it;
 - the design goals and the design frame, agreed to as they stand after each adjustment, as [`§ Design, Refactor, Refine § The Goals and the Frame`](#the-goals-and-the-frame) has them, each answer a steer;
 - each item of a design's Out of Scope, as it is written, as [`specs/methodology/working-files/main.md § A Design Document`](/specs/methodology/working-files/main.md#a-design-document) has each item brought, an area whose Impact holds `changes` left out among them, as [`§ Design, Refactor, Refine § The Goals and the Frame`](#the-goals-and-the-frame) has that call brought;
@@ -634,9 +671,11 @@ A call the canon gives the user stays the user's, and is settled as its home set
 - the choice after passes that did not converge, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply [States.State: choosing after the passes]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has it made;
 - the step back, asked for while the design is in-progress, approved or applying, and what the user decides there, as [`§ Design, Refactor, Refine § Converging, or Not § The Runs`](#the-runs) has the step back reached and decided;
 - the close of a set of steers, and whether the work still open at its close, or at the step back, is stopped or continued, as [`§ Design, Refactor, Refine § Who Decides § A Set of Steers`](#a-set-of-steers) has the calls made;
-- the audit to run, the targeted audit, a full audit or both, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply [States.State: auditing]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has the call brought, and a full audit's sub-scopes, the default kept or any sub-scope added and never a required one dropped, as [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles`](/specs/methodology/design-workflow/designs-reviews.md#the-sub-scopes-a-design-settles) has them settled;
+- the audit to run, the targeted audit, a full audit or both, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply [States.State: auditing]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has the call brought;
+- a full audit's sub-scopes, as [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles`](/specs/methodology/design-workflow/designs-reviews.md#the-sub-scopes-a-design-settles) has them settled;
 - whether a canon design researches the application, as [`§ Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound`](#the-sweeps-bound) has the choice made;
 - the choice of another audit or the commit, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply [States.State: awaiting the commit]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has it made;
+- what follows an audit of the specs handed back with judgments unanswered, as [`§ Design, Refactor, Refine § An Audit § An Unfinished Audit`](#an-unfinished-audit) has the choice brought;
 - the bypass of an audit, given on the user's own word for each audit, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has it given. The builder never brings it, as an option or as a refusal's way on, as it never brings an end to a plan's adversarial review.
 
 While the autopilot ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) is enabled on a design, each call this section gives the user is answered as [`specs/methodology/autopilot.md § Autopilot § The Design Workflow's Calls`](/specs/methodology/autopilot.md#the-design-workflows-calls) has it answered. A call stops the work for the user only where that table gives it no action or its action cannot be taken within the goals and the frame, as [`specs/methodology/autopilot.md § Autopilot § What the Autopilot Leaves to the User`](/specs/methodology/autopilot.md#what-the-autopilot-leaves-to-the-user) has it.
@@ -722,6 +761,7 @@ The builder shows the user each thing the user approves with its summary. So wha
 | "the applied result" | each round's counts by mark |
 | "the applied result" | the checks the builder ran |
 | "the settled audit or the audits bypassed" | what the audit found |
+| "the settled audit or the audits bypassed" | each judgment left unanswered by an audit the user accepted |
 | "the settled audit or the audits bypassed" | each audit the user bypassed |
 | "the applied result", "the settled audit or the audits bypassed" | the passes run since the last post-apply review or audit, whatever sent the work to them |
 | "the applied result", "the settled audit or the audits bypassed" | each finding those passes left unresolved |
@@ -736,13 +776,15 @@ A design and its work go through the checks [`§ Design, Refactor, Refine § Who
 
 As the builder writes a design, it checks the form of each part as soon as that part is present. Full validation checks the saved design again. [`specs/AGENTS.md § Constitutional Principles § Agents Reason, Scripts Do the Rest`](/specs/AGENTS.md#agents-reason-scripts-do-the-rest) governs when a writer receives feedback. [`specs/AGENTS.md § Constitutional Principles § Work for the Outcome`](/specs/AGENTS.md#work-for-the-outcome) says what each kind of check gives the work. The builder takes each check's report in as [`§ Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](#receiving-feedback) has feedback taken in.
 
-The builder’s self-review and the post-apply review each check the reach of the work. The audit checks its assigned units as [`§ Design, Refactor, Refine § An Audit`](#an-audit) requires. The builder triages the audit’s findings against the design’s changes and follows [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) to fix and prove a defect or send the design back.
+The builder's self-review and the post-apply review each check the reach of the work. The audit reads what [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](#how-an-audits-checks-read) gives it. The builder triages the audit's findings against the design's changes and follows [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) to fix and prove a defect or send the design back.
 
 #### The Scope a Check Runs Over
 
 The candidates standing in a semantic check's reach guide its reading. They never bound it. Where a check runs, over a design or over its work, is stated as [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) has it.
 
-The builder's self-review, its passes and the post-apply review each make over the work the semantic checks its own section sets, reading the files the design changed, their changes read as [`specs/methodology/working-files/main.md § A Design Document § Applying and Committing`](/specs/methodology/working-files/main.md#applying-and-committing) has them read. For the initial applied self-review and every pass proving fixes, the builder performs the assigned readings and comparisons over the units due. It records what it examined and the result of each judgment before testing. The targeted auditor independently applies each check over its declared reach. Both use the reading methods whose Reads name the relevant scope in [`specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Specification Reading Checks`](/specs/methodology/semantic-check-methods/main.md#specification-reading-checks), and, where the design changed code, the readings [`specs/methodology/code-reading-checks.md § Code Reading Checks`](/specs/methodology/code-reading-checks.md#code-reading-checks) lists. Each records its own evidence under [`specs/methodology/working-files/check-evidence.md § Check Evidence`](/specs/methodology/working-files/check-evidence.md#check-evidence). The auditor follows the method identified for each reading and checks the sections it enforces. For the construct reading, the rules it reads each construct in the reach by are those the construct's definition gives ([`specs/methodology/modeling-constructs.md § Constructs`](/specs/methodology/modeling-constructs.md#constructs)). Each mechanism the apply wrote is traced as [`§ Design, Refactor, Refine § Measure Twice, Cut Once § Tracing a Mechanism`](#tracing-a-mechanism) has it. The audit's sub-scopes, and the user's call on them, change none of the semantic checks over the work.
+Three checks read the work itself: the builder's self-review over the applied work, each of its passes proving fixes, and the post-apply review. Each makes the semantic checks its own section sets, over the files the design changed. Their changes are read as [`specs/methodology/working-files/main.md § A Design Document § Applying and Committing`](/specs/methodology/working-files/main.md#applying-and-committing) has them read. Each of the three uses the reading methods whose Reads name the scope read, in [`specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Specification Reading Checks`](/specs/methodology/semantic-check-methods/main.md#specification-reading-checks). Where the design changed code, each also makes the readings [`specs/methodology/code-reading-checks.md § Code Reading Checks`](/specs/methodology/code-reading-checks.md#code-reading-checks) lists. Each records its own evidence under [`specs/methodology/working-files/check-evidence.md § Check Evidence`](/specs/methodology/working-files/check-evidence.md#check-evidence), and the builder records what it examined and the result of each reading before it tests. A reading of constructs reads each construct by the rules its definition gives ([`specs/methodology/modeling-constructs.md § Constructs`](/specs/methodology/modeling-constructs.md#constructs)). Each mechanism the apply wrote is traced as [`§ Design, Refactor, Refine § Measure Twice, Cut Once § Tracing a Mechanism`](#tracing-a-mechanism) has it.
+
+An audit reads what [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](#how-an-audits-checks-read) gives it. Its sub-scopes, and the user's call on them, change none of the semantic checks over the work.
 
 Each semantic check over the work owes a reading of the units its work touched, and of no others: the work [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § What a Reading's Work Is`](#what-a-readings-work-is) gives it, in the units [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit`](#a-unit) gives. Every reading owes these units, whatever unit [`specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Reading Units`](/specs/methodology/semantic-check-methods/main.md#reading-units) gives its audit. The reach this section's table gives is how far around them its reader reads.
 
@@ -806,33 +848,41 @@ The builder's self-review, the post-apply review and the audit each run in a sta
 | the builder's self-review | [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply [States.State: writing]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) |
 | a pass of the builder's self-review | [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply [States.State: proving the fixes]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) |
 | the post-apply review | [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply [States.State: post-apply reviewing]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) |
-| the audit | [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply [States.State: post-apply reviewing]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply), beside the post-apply review, and [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply [States.State: auditing]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) for each run after it |
+| the audit | [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply [States.State: auditing]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) |
 
 ##### How an Audit's Checks Read
 
-An audit's checks read by the kind of the audit, targeted or full, as [`§ Design, Refactor, Refine § An Audit`](#an-audit) has the two kinds. In a targeted audit, they read too by the reach each declares, as [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) has a check's reach declared. The audit skill's script assembles the reading from them.
+An audit of the specs answers judgments ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). [`specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Reading Units`](/specs/methodology/semantic-check-methods/main.md#reading-units) gives each check its unit, what is read with the unit and what finds it.
+
+The audit skill's script lists an audit's judgments, and finds each place read with a unit, from the files alone. A check's method is its row of [`specs/methodology/semantic-check-methods/main.md § Semantic Check Methods § Specification Reading Checks`](/specs/methodology/semantic-check-methods/main.md#specification-reading-checks), its subsection there and the file that subsection names.
+
+What an audit reads follows the audit and its kind, targeted or full, as [`§ Design, Refactor, Refine § An Audit`](#an-audit) has the two kinds. For the code audit it also follows the reach each check declares, as [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) has a code reading audit's reach declared. The table asks:
+- **A script check?** Whether the check's type is a script check or a semantic check, as [`specs/methodology/checks.md § Check`](/specs/methodology/checks.md#check) declares the types.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Kind of Audit, Reach \
+**Conditions:** A script check?, The Audit, Kind of Audit, Reach \
 **Input Values:**
+  - The Audit: "the audit of the specs", "the code audit"
   - Kind of Audit: "targeted", "full"
-  - Reach: "local", "compared", "canon-wide", "a script check's"
+  - Reach: "local", "compared", "canon-wide"
 
-**Why:** A targeted audit asks only what the change raises, so each check reads only as far as the change can breach it, and a run's cost follows the change rather than the sub-scopes.
+**Why:** A change breaches a reading check of the specs at a unit it touched, at a place compared with one, or by changing what the check asks. So a targeted audit's cost follows the change. A full audit's cost follows its sub-scopes. The code audit's checks keep the reach each declares.
 
-| Kind of Audit | Reach | Reads |
-|---|---|---|
-| - | "a script check's" | the whole of the script's scope |
-| "full" | "local", "compared", "canon-wide" | the whole of its sub-scopes, each reader reading its share in full |
-| "targeted" | "local" | the change's units with the zoom-out's reach from them |
-| "targeted" | "compared" | from the change's units, each place the check's citations, its searches by terms or its searches by meaning match, read with the zoom-out around and up from it and no further, the matches in one section read once together |
-| "targeted" | "canon-wide" | every area, each share judging, by the rules the check's row's Enforces cites, only what bears on each unit the change rewrote |
+| A script check? | The Audit | Kind of Audit | Reach | Reads |
+|---|---|---|---|---|
+| true | - | - | - | the whole of the script's scope |
+| false | "the audit of the specs" | "full" | - | every judgment of its sub-scopes |
+| false | "the audit of the specs" | "targeted" | - | each judgment of the full audit's list whose unit, or whose place read with it, holds or lies within a unit the change touched, as [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit`](#a-unit) gives a unit of the work, and the comparisons [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule`](#additional-reading-for-a-changed-rule) gives a changed rule |
+| false | "the code audit" | "full" | - | the whole of the code, each reader reading its share in full |
+| false | "the code audit" | "targeted" | "local" | the change's units with the zoom-out's reach from them |
+| false | "the code audit" | "targeted" | "compared" | from the change's units, each place the check's citations, its searches by terms or its searches by meaning match, read with the zoom-out around and up from it and no further, the matches in one section read once together |
+| false | "the code audit" | "targeted" | "canon-wide" | every area, each share judging, by the rules the check's row's Enforces cites, only what bears on each unit the change rewrote |
 
 ###### Additional Reading for a Changed Rule
 
-In a targeted audit, compare the earlier and current requirements of an assigned check whenever its row, its instructions or a rule its Enforces cites changed. Use both versions to identify the check and its sources, including a deleted passage. A source may lie outside the files the check governs. The comparison adds reading only within that check's assigned scope. It leaves the choice of audits unchanged.
+A changed rule can leave text that met it in breach, at places the change never touched. So a targeted audit compares the earlier and current obligations of a check whenever its row, its method or a rule its Enforces cites changed. Each comparison names the check and its changed source in the earlier and the current version, a deleted passage among them. A source may lie outside the files the check governs. The comparison adds reading only within that check's scope. It leaves the choice of audits unchanged.
 
-For each obligation, the auditor judges whether previously compliant work could now fail. A complete search bounds the cases only if every possible violation must match at least one of its queries. Where the auditor cannot rule out a new failure or cannot establish a search boundary, leave that possibility open. Examine the selected places against that obligation alone. Count a comparison already made in the ordinary reading once.
+For each obligation, the one comparing judges whether previously compliant work could now fail. A complete search bounds the cases only if every possible violation must match at least one of its queries. Where a new failure cannot be ruled out, it is taken as possible. Where no search boundary can be established, no search is taken as bounding the cases. The selected places are examined against that obligation alone. A comparison already made in the ordinary reading counts once.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** New failure possible?, Complete search bounds the cases?
@@ -840,10 +890,10 @@ For each obligation, the auditor judges whether previously compliant work could 
 | New failure possible? | Complete search bounds the cases? | Additional reading |
 |---|---|---|
 | false | - | none |
-| true | true | every match within the check's assigned scope |
-| true | false | every place the check governs within the assigned scope |
+| true | true | every match within the check's scope |
+| true | false | every place the check governs within that scope |
 
-The auditor accounts for the comparison and its coverage under [`specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory`](/specs/methodology/working-files/check-evidence.md#check-inventory).
+In an audit of the specs, each comparison is a judgment of its own: the check over the changed source, read with its earlier text. Its reader names the additional reading as further judgments, each by a complete search or as every place the check governs, and the audit owes them. The code audit's auditor accounts for the comparison and its coverage under [`specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory`](/specs/methodology/working-files/check-evidence.md#check-inventory).
 
 #### Whose a Finding Is
 
@@ -1045,17 +1095,27 @@ A Check Role is one check a design or its work goes through: who makes it, where
       - What lies past what the post-apply review reads is an audit's.
       - Running the affected tests and the changed script's differential test during the build is the builder's.
       - Running the changed script's tests as the builder's self-review is validated is the design script's.
-      - The post-apply reviewer leaves the independent audit readings to the targeted auditor, as [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](#the-scope-a-check-runs-over) has it.
+      - The post-apply reviewer leaves the independent audit readings to the targeted audit, as [`§ Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](#the-scope-a-check-runs-over) has it.
       - Each constitutional principle's semantic check the audit's record runs is the audit's, over the applied work.
 
   - **Check:** an audit \
-    **Made By:** a cold agent given the skill's name. For a design audit the caller also supplies a unique report destination that reveals no design identity or change details. For a targeted audit the caller includes the base revision. For a full specs audit in the apply the caller includes the sub-scopes the user settled, as [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles`](/specs/methodology/design-workflow/designs-reviews.md#the-sub-scopes-a-design-settles) has them settled \
+    **Made By:** for the code audit, a cold agent given the skill's name. For the audit of the specs, its readers, each a cold agent started with the one brief by whoever runs the audit, as [`specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run`](/specs/methodology/design-workflow/audit-assignment.md#an-audits-run) has an audit run. For a design audit the caller also supplies a unique report destination that reveals no design identity or change details. For a targeted audit the caller includes the base revision. For a full specs audit in the apply the caller includes the sub-scopes the user settled, as [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews § The Sub-scopes a Design Settles`](/specs/methodology/design-workflow/designs-reviews.md#the-sub-scopes-a-design-settles) has them settled \
     **Work:**
       - [`§ Design, Refactor, Refine § An Audit`](#an-audit)
       - [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage`](/specs/methodology/skills/authoring-a-skill.md#test-selection-and-audit-coverage)
 
     **Runs:**
       - [`specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]`](/specs/methodology/working-files/check-evidence.md#script-checks)
+      - [`specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]`](/specs/methodology/working-files/check-evidence.md#script-checks)
+      - [`specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]`](/specs/methodology/working-files/check-evidence.md#script-checks)
+      - [`specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]`](/specs/methodology/working-files/check-evidence.md#script-checks)
+      - [`specs/methodology/checks.md § Check § Script Checks [Name: audit-check-declares-its-reach]`](/specs/methodology/checks.md#script-checks)
+      - [`specs/methodology/scope/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]`](/specs/methodology/scope/form-templates.md#script-checks)
+      - [`specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure § Citing a Worked Example § Script Checks [Name: example-citation-reaches-case]`](/specs/methodology/scope/progressive-disclosure.md#script-checks)
+      - [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]`](/specs/methodology/skills/authoring-a-skill.md#script-checks)
+      - [`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views § Script Checks [Name: audit-skill-holds-its-checks-view]`](/specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md#script-checks)
+      - [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code § Script Checks [Name: canon-named-only-in-an-annotation]`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#script-checks)
+      - [`specs/methodology/spec-style/clear-prose.md § Clear Prose § Example Introduction § Script Checks [Name: example-opens-with-introduction]`](/specs/methodology/spec-style/clear-prose.md#script-checks)
       - [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: change-revised-whole]`](/specs/AGENTS.md#semantic-checks)
       - [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: unit-reads-as-written]`](/specs/AGENTS.md#semantic-checks)
       - [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: case-decided-whole]`](/specs/AGENTS.md#semantic-checks)

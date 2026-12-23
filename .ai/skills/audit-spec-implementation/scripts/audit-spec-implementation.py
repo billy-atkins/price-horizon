@@ -68,9 +68,8 @@ def main(argv):
     if not (args.check_annotations or args.list_candidates or args.prepare_assignment):
         parser.print_usage(sys.stderr)
         return 2
-    status = (prepare_audit_assignment(root, ["code"], args.prepare_assignment, base=args.base)
+    status = (prepare_audit_assignment(root, args.prepare_assignment, base=args.base)
               if args.prepare_assignment else 0)
-    # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
     if args.check_annotations:
         status = max(status, report("check-annotations", check_annotations(root)))
     if args.list_candidates:

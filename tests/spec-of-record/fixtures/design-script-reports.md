@@ -1258,14 +1258,6 @@
 
 
 
-  - **Fixture:** ferry-eval-case \
-    **Holds:** a documentation eval for the schedule check whose task compares the timetables and whose grader requires the same crossing time \
-    **Snippet:**
-
-      ```json
-      {"scope":["documentation"],"checks":["schedule"],"task":"Compare the two ferry timetables.","grader":"Both give the same crossing time."}
-      ```
-
   - **Fixture:** ferry-route-diagram \
     **Holds:** a diagram of a crossing whose source is the guide's ferry section \
     **Snippet:**
