@@ -488,3 +488,18 @@ def test_a_keyed_part_is_read_by_the_section_holding_it(work, fixtures):
     root = tides(work, fixtures)
     run, _ = started(root)
     assert run.texts.place(NEAP + " [Moon: quarter]") == run.texts.place(NEAP) != (None, None)
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+@pytest.mark.action("--join-answers")
+@pytest.mark.passes
+@pytest.mark.reads(*READS)
+@pytest.mark.reads("audit-reader-answers.md", "tide-answers-satisfied")
+def test_the_report_counts_all_three_satisfied_judgments_and_leaves_none_unanswered(work, fixtures):
+    root = tides(work, fixtures)
+    run = ended(root, fixtures)
+    assert sorted(run.data["judgments"]) == sorted(KEY + unit for unit in (RULE, NEAP, SPRING))
+    assert run.data["unanswered"] == {}
+    report = (root / REPORT).read_text(encoding="utf-8")
+    assert "- Judgments on the list: 3" in report.splitlines()
+    assert audit_run.unanswered(root / REPORT) == 0

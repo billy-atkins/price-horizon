@@ -10532,7 +10532,8 @@ def union_coverage_problems(root, design, design_text, entries, ctx=None, among=
                     out.append((RESEARCH_COVERS_RULE, "Search %s of %s %s %s, which no binding research report's "
                                 "Read Assessment's Area covers for %s" % (s.get("Search", ""), path, verb, cite(p), goal)))
     if any(modern_research(rep) for _, rep in reports) or "**Links:**" in frame_parts(design_text).get("Research Carried Forward", ""):
-        out.extend((RESEARCH_COVERS_RULE, issue) for issue in citer_gaps(evidence, ctx))
+        includes = sweep_includes(root, design_text)
+        out.extend((RESEARCH_COVERS_RULE, issue) for issue in citer_gaps(evidence, ctx, includes))
     return out
 
 
@@ -10541,9 +10542,11 @@ def modern_research(rep):
     return any(f["key"] == "Assignments" for f in rep["blocks"].get("Reading", []))
 
 
-def citer_gaps(evidence, ctx):
-    """Every changed area is a seed, including assessments from later corrections. A fixture file is named only among
-    the fixture files, so its citers are asked of them."""
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
+# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+def citer_gaps(evidence, ctx, includes):
+    """Require coverage of each in-scope citer of every changed area, including later corrections."""
     seen = set()
     for (area, goal), (impact, _) in evidence.items():
         if "changes" not in impact:
@@ -10555,8 +10558,10 @@ def citer_gaps(evidence, ctx):
             yield "cannot check citers of %s: %s" % (cite(area), why or nothing)
             continue
         for place in places:
-            if (place, goal) not in seen and place[0] != ctx["design_rel"] and goal not in at_place(evidence, place):
-                seen.add((place, goal))
+            if place[0] == ctx["design_rel"] or not includes(place[0]) or (place, goal) in seen:
+                continue
+            seen.add((place, goal))
+            if goal not in at_place(evidence, place):
                 yield "citer %s of %s needs coverage for %s" % (cite(place), cite(area), goal)
 
 
@@ -10618,6 +10623,17 @@ def sweep_bound(design_text):
     raise ValueError(f"{SWEEP_BOUND_HOME} § The Sweep's Bound: missing Decision Table")
 
 
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+def sweep_includes(root, design_text):
+    """Return the same file predicate for goal searches and incoming citation coverage."""
+    if sweep_bound(design_text) != BOUND_LEAVING_THE_APPLICATION:
+        return lambda path: True
+    tree = scope_tree(root)
+    return lambda path: tree.scope_naming(path) not in APPLICATION_SCOPES
+
+
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
 def covering_files(root):
     """-> the operative files a design's research is asked to have searched: those the last commit holds, or those
@@ -10648,7 +10664,6 @@ def goals_searched_problems(root, design, design_text, entries, among=None, file
     _, renewed, _ = admitted_research(design, design_text, plan)
     if not reports and not renewed and (not major_starts(entries) or not agreed_before(entries, len(entries))):
         return []
-    leaves_the_application = sweep_bound(design_text) == BOUND_LEAVING_THE_APPLICATION
     asked = {}
     for rep, searches in [(r, r["records"]["Searches"]) for r in reports] + [(None, [s]) for _, s in renewed]:
         for s in searches:
@@ -10675,9 +10690,8 @@ def goals_searched_problems(root, design, design_text, entries, among=None, file
                     held = covering_files(root) if files is None else list(files)
                 except Exception as exc:  # the search's own account of why the committed files cannot be listed
                     return out + [(GOALS_SEARCHED_RULE, "the operative files the last commit holds cannot be listed: %s" % exc)]
-                if leaves_the_application:
-                    tree = scope_tree(root)
-                    held = [f for f in held if tree.scope_naming(f) not in APPLICATION_SCOPES]
+                includes = sweep_includes(root, design_text)
+                held = [f for f in held if includes(f)]
             paths = [n for narrowed in narrowings for n in narrowed]
             left = [f for f in held if not any(f == n or f.startswith(n + "/") for n in paths)]
             if left:

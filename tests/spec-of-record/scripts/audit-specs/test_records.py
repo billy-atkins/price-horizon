@@ -3,7 +3,7 @@ type places it and holding records of its type's fields; and each field keyed as
 places it."""
 import pytest
 
-from audit_set import messages, scope, spec_checks
+from audit_set import constructs, messages, scope, spec_checks
 
 pytestmark = [pytest.mark.reads("audit-records.md", "index-of-a-harbor-dues-guide")]
 DUES = "specs/dues.md"
@@ -83,6 +83,21 @@ def test_a_field_out_of_its_place_is_reported(fixtures, key, message):
 def test_fact_record_requires_its_type(fixtures, key, expected):
     held = harbor(fixtures, key)
     assert messages(spec_checks.record_form_findings(DUES, held.text_of[DUES], held)) == expected
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-records.md", "mooring-field-defaults")
+def test_default_corrections_match_each_fields_requirement(fixtures):
+    held = harbor(fixtures, "mooring-field-defaults")
+    found, _, _ = constructs.run_checks({DUES: held.text_of[DUES]})
+    rule = "modeling-constructs.md § Constructs § Record Form"
+    assert found == [
+        (rule, DUES, 12, "a Default Value given for a required field: Boat"),
+        (rule, DUES, 13, "a Default Value given for a required field: Owner"),
+        (rule, DUES, 14, "an empty Default Value for an optional field: Note"),
+    ]
 
 
 # @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference

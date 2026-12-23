@@ -159,6 +159,29 @@
           **Covers:** publishing quay heights
       ```
 
+  - **Fixture:** mooring-field-defaults \
+    **Holds:** a mooring declaration with `none` as the default for Boat, Owner and Flag and an empty default for Berth, Arrival and Note \
+    **Snippet:**
+
+      ```markdown
+      ## Mooring
+
+      A berth in the harbor.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Plural Name:** Moorings \
+      **Reference Key:** Berth
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Berth | true | true | | text | the berth |
+      | Boat | false | true | none | text | the boat |
+      | Owner | false | where occupied | none | text | the owner |
+      | Note | false | false | | text | a note |
+      | Flag | false | false | none | text | the flag |
+      | Arrival | false | where occupied | | text | the arrival |
+      ```
+
   - **Fixture:** harbor-chart-standard-without-title \
     **Holds:** a reference for publishing quay heights under version 1.0 of HarborChart, with the Title field omitted \
     **Snippet:**

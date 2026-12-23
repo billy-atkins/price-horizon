@@ -192,7 +192,7 @@ These tell whose check a report records and which checks read it, never who writ
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--take-up-report`
 
   - **Name:** research-covers-its-matches \
-    **Tests:** each place outside the design reached for a goal by an evidence search or its current replay has an effective verdict for that question across direct assignments, searches and shares. Each newly reached citer of a changing area has the same coverage for the affected goals. Navigation contributes neither matches requiring assessment nor proof of coverage. A missing or uncertain basis leaves a gap. \
+    **Tests:** for each goal, the combined research supplies an effective verdict for every place that requires assessment for that goal under [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#reading-a-search) \
     **Reads:**
       - `working-files`
 

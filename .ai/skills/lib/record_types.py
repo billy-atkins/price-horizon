@@ -78,13 +78,17 @@ def _next_nonblank(lines, j, end):
     return j
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Fields
 def _own_line(lines, i, end, problems, consumed):
     """A line of a block of fields, a key line or one continuing a value: -> its text without the backslash, after
     checking that it ends with one space and a backslash exactly where a line opening a field's key directly follows."""
     text, had, one_space = _strip_break(lines[i])
     follows = i + 1 < end and opens_key(lines[i + 1]) is not None
-    if follows and not (had and one_space):
-        problems.append((FIELDS, i, "a line of a block of fields that a line opening a field's key directly follows, ending with no backslash or with other than one space before it"))
+    if follows and not had:
+        problems.append((FIELDS, i, "A backslash is missing before the next field key. "
+                                    "End this line with exactly one space followed by a backslash."))
+    elif follows and not one_space:
+        problems.append((FIELDS, i, "other than one space before the final backslash on a line immediately before the next field key"))
     elif not follows and had:
         problems.append((FIELDS, i, "a backslash ending a line of a block of fields that no line opening a field's key follows"))
     if consumed is not None:
