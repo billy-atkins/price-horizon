@@ -748,9 +748,12 @@ def view_findings(root):
 # @canon-spec specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views
 def write_view(root):
     """Write the view into the audit skill, in place of the table its section on the audits holds, under the lines
-    declaring the table's key and its required columns. It writes no other file."""
+    declaring the table's key and its required columns. It writes no other file. -> whether the skill holds that
+    section, nothing written where it does not."""
     path = Path(root) / SKILL
     lines = path.read_text(encoding="utf-8").split("\n")
+    if "## The audits" not in lines:
+        return False
     first = lines.index("## The audits")
     last = next((n for n in range(first + 1, len(lines)) if lines[n].startswith("## ")), len(lines))
     body = [l for l in lines[first + 1:last] if not l.startswith("|") and l not in VIEW_FORM]
@@ -759,3 +762,4 @@ def write_view(root):
     body += [""] + list(VIEW_FORM)
     table = ["| " + " | ".join(VIEW) + " |", "|" + "---|" * len(VIEW)] + ["| " + " | ".join(r) + " |" for r in checks_view(root)]
     path.write_text("\n".join(lines[:first + 1] + body + [""] + table + [""] + lines[last:]), encoding="utf-8")
+    return True

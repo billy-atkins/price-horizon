@@ -70,7 +70,6 @@ def committed(root):
     return git("rev-parse", "HEAD")
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -83,7 +82,6 @@ def test_a_full_run_lists_each_unit_once(work, fixtures):
     assert len(read) == len(set(read))  # no line of a file stands in two units
 
 
-# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -95,7 +93,6 @@ def test_a_share_holds_its_judgments_with_their_units_their_method_and_the_rule_
     assert "### %s\n" % GUIDE in share and "| unit: `%s`" % NEAP in share and METHOD in share and RULE in share
 
 
-# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -109,7 +106,6 @@ def test_a_targeted_run_lists_only_the_units_the_change_touched(work, fixtures):
     assert run.data["base revision"] == base
 
 
-# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § The Limits of a Share
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads(*SMALL)
@@ -120,7 +116,6 @@ def test_a_share_holds_what_its_limit_gives(work, fixtures):
     assert [keys([share]) for share in first] == [sorted([KEY + RULE, KEY + NEAP]), [KEY + SPRING]]
 
 
-# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes
 @pytest.mark.reads(*SMALL)
@@ -136,7 +131,6 @@ def test_a_later_pass_packs_a_share_half_the_size(work, fixtures):
     assert [keys([share]) for share in second] == [[KEY + RULE], [KEY + NEAP]]
 
 
-# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run
 @pytest.mark.action("--join-answers")
 @pytest.mark.passes
 @pytest.mark.reads(*SMALL)
@@ -163,7 +157,6 @@ def test_an_answer_is_kept_and_a_later_run_owes_nothing_while_its_text_stands(wo
     assert shares == [] and later.owed() == []
 
 
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer
 @pytest.mark.action("--pack-shares", "--join-answers")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -226,7 +219,7 @@ def test_a_report_counts_the_answers_refused(work, fixtures):
     assert "- Answers the script's check refused: 6" in (root / REPORT).read_text(encoding="utf-8")
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
 @pytest.mark.action("--join-answers")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -295,7 +288,6 @@ def test_a_run_ends_when_a_pass_adds_no_answer_and_its_report_names_each_judgmen
     assert "- Judgments on the list: 3" in (root / REPORT).read_text(encoding="utf-8")
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Audit Credit
 @pytest.mark.action("--join-answers")
 @pytest.mark.reports
 @pytest.mark.reads(*READS)
@@ -323,7 +315,6 @@ def ran(root, *given):
                           text=True, encoding="utf-8", **spec_text.background_worker())
 
 
-# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -335,7 +326,6 @@ def test_the_entry_script_packs_the_shares_and_prints_each_with_its_answers_file
     assert "1 shares to read, 3 judgments owed of 3" in packed.stdout
 
 
-# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run
 @pytest.mark.action("--join-answers")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)
@@ -348,7 +338,6 @@ def test_the_entry_script_joins_the_answers_and_packs_the_judgments_still_owed(w
     assert joined.returncode == 0 and "share-2-1.md" in joined.stdout and "2 judgments owed of 3" in joined.stdout
 
 
-# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run
 @pytest.mark.action("--join-answers")
 @pytest.mark.reports
 @pytest.mark.reads(*READS)
@@ -358,7 +347,6 @@ def test_the_entry_script_refuses_to_join_a_report_no_run_was_started_for(work, 
     assert refused.returncode != 0 and "names no run --pack-shares started" in refused.stderr
 
 
-# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run
 @pytest.mark.action("--join-answers")
 @pytest.mark.reports
 @pytest.mark.reads(*READS)
@@ -373,7 +361,6 @@ def test_the_entry_script_reports_a_run_ended_with_judgments_unanswered(work, fi
     assert done.returncode == 1 and "2 judgments unanswered of 3" in done.stdout
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-guide", "tide-notes-citing",
@@ -405,7 +392,6 @@ HARBOR_PROJECT = dict(PAIRS, **{
     "tide-product-harbor": HARBOR, "tide-product-overview": OVERVIEW})
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-product-index-of-a-folder",
@@ -417,7 +403,6 @@ def test_a_full_run_reads_a_file_with_its_directorys_overview_and_its_row_of_the
     assert [SUMMARY, HARBOR, OVERVIEW] in full and [SUMMARY, HARBOR, "specs/harbor/index.md row `posting.md`"] in full
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-product-index-of-a-folder",
@@ -435,7 +420,6 @@ def test_a_targeted_run_reads_a_changed_line_of_the_overview_with_the_places_say
     assert not [unit for _, unit, _ in changed if unit == OVERVIEW + " § Moorings"]
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-almanac",
@@ -497,7 +481,6 @@ def test_a_line_naming_what_its_share_does_not_hold_is_refused_and_lists_nothing
     assert list(run.data["judgments"]) == [KEY + NEAP] == list(run.data["unanswered"])
 
 
-# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
 @pytest.mark.reads(*READS)

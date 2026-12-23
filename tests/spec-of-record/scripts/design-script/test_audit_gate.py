@@ -98,6 +98,7 @@ def test_a_specs_audits_completion_is_logged_only_once_its_run_has_ended(fixture
 @pytest.mark.action("--check-audits", "--log-entry", "--stamp-settled-report")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reports("--log-entry", "unfinished-audit-has-the-users-choice")
+@pytest.mark.passes("unfinished-audit-has-the-users-choice")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
 @pytest.mark.reads("audit-targeted-assignment.md", "ferry-targeted-catalog")
 @pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
