@@ -5,7 +5,7 @@ description: Check that code truthfully carries out the application specs govern
 
 # Auditing the code against its specs
 
-This skill is to code what `audit-specs` is to the specs. It is the independent check that runs once the builder's self-review is done, never the builder reading its own work. The project runs its application tests as its own pipeline sets. The auditor runs each offline eval declared for the code audit and grades the outcome under `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Agent Evaluations`. It records the trial under `specs/methodology/working-files/check-evidence.md § Check Evidence § Graded Trial`. A run is the skill's full run over every code root, the same whether or not a design came before it, and it names no design, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit` has an audit.
+This skill is to code what `audit-specs` is to the specs. It is the independent check that runs once the builder's self-review is done, never the builder reading its own work. The project runs its application tests as its own pipeline sets. The auditor runs each offline eval declared for the code audit and grades the outcome under `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Agent Evaluations`. It records the trial under `specs/methodology/working-files/check-evidence.md § Check Evidence § Graded Trial`. A run is targeted or full, and is given no design, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit` has an audit.
 
 ## Workflow
 
@@ -41,7 +41,7 @@ Where the script's findings show existing annotations out of sync with the specs
 
 ### Read the code against its specs
 
-Make this reading as `specs/methodology/semantic-check-methods/code-against-its-specs.md § The Code Against Its Specs` has it made. It reads each annotated unit against the sections the unit cites, each file the script lists as citing no spec, each section the script lists as cited by no code, and the code's spelling. Report each breach of American English you find, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit` has an audit report a rule reaching only what a change writes.
+Make this reading as `specs/methodology/semantic-check-methods/code-against-its-specs.md § The Code Against Its Specs` has it made. It reads each annotated unit against the sections the unit cites, each file the script lists as citing no spec, each section the script lists as cited by no code, and the code's spelling. Report each breach of American English you find. `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit` says what a targeted run reports a breach it meets as.
 
 ### Read the technical overview against the code
 

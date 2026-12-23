@@ -34,6 +34,7 @@ PROJECT_FILES = Path(__file__).resolve().parents[4]
 LIB = PROJECT_FILES / ".ai" / "skills" / "lib"
 if str(LIB) not in sys.path:
     sys.path.insert(0, str(LIB))
+import audit_run  # noqa: E402
 import citation_links  # noqa: E402
 import code_checks  # noqa: E402
 import constructs  # noqa: E402
