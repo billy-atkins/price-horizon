@@ -869,9 +869,26 @@ def content_hash(text, leave_out=UNSTAMPED, leave_out_sections=UNSTAMPED_SECTION
         if (not dropping or n in kept) and not re.match(r"\*\*(?:%s):\*\*" % keys, l):
             lines.append(l)
     digest = hashlib.sha256("\n".join(lines).encode("utf-8"))
+    if LOG in leave_out_sections:
+        # The route receipt is original approval evidence. An inspection view is disposable.
+        for path in receipt_paths(text):
+            if path.is_file():
+                digest.update(b"\nresearch-routes\n" + path.read_bytes())
     if LOG in leave_out_sections and "### Research Carried Forward" in raw:
         body = frame_parts(text).get("Research Carried Forward")
         sources = set()
+        if body and "**Links:**" in body:
+            # Pin original inputs, never derived inspection files, at the approval boundary.
+            for kind, number, fields in log_entries(text):
+                if kind == JUDGMENT and entry_version((kind, number, fields))[0] in {
+                        int(row["Earlier Major"]) for row in question_links(body)
+                        if re.fullmatch("[1-9][0-9]{0,8}", row.get("Earlier Major", ""))}:
+                    name = next((line.split("**Name:**", 1)[1].strip(" \\") for line in raw if line.startswith("**Name:**")), "")
+                    if re.fullmatch("[a-z0-9-]+", name):
+                        for skill in ("design-specs", "implement-specs"):
+                            rel = ".ai/tmp/%s/%s/reports/handed-off-judgment/%d.md" % (skill, name, number)
+                            if (repo_root() / rel).is_file():
+                                sources.add(rel)
         for group in ("Verdicts", "Searches"):
             for item in records_read(body, group) or []:
                 fields = values_of(item)
@@ -3448,12 +3465,242 @@ def earlier_research(design, text, plan, entries, root):
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward
+# @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward
+def report_set(value):
+    return {value} if isinstance(value, str) else set(value)
+
+
+def combine_answer(evidence, key, impacts, path):
+    """Keep every contributor, including an explicit exception to a broader judgment."""
+    previous, paths = evidence.get(key, (set(), ()))
+    impacts = previous | set(impacts)
+    paths = report_set(paths) | {path}
+    evidence[key] = (impacts - {"none"} or {"none"}, path if len(paths) == 1 else frozenset(paths))
+
+
+def receipt_paths(text):
+    name = re.search(r"^\*\*Name:\*\* ([a-z0-9-]+) ", text, re.M)
+    version = re.search(r"^\*\*Version:\*\* (\d+\.\d+\.\d+) ", text, re.M)
+    if name and version:
+        for skill in ("design-specs", "implement-specs"):
+            yield repo_root() / ".ai/tmp" / skill / name[1] / "research" / (version[1] + ".json")
+
+
+def approval_routes(design, text):
+    path = next((p for p in receipt_paths(text) if p.parent.parent == design_folder(design).resolve()), None)
+    if path is None or not path.is_file():
+        return {}
+    try:
+        saved = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return saved if isinstance(saved, dict) else {}
+
+
+def save_routes(design, text, results):
+    if results:
+        path = next(p for p in receipt_paths(text) if p.parent.parent == design_folder(design).resolve())
+        save_attempt(path, results)
+
+
+def linked_research(design, text, plan, links, *, details=None, ctx=None):
+    """Resolve each link from original reports. A derived view is never an input."""
+    root, entries = repo_root(), log_entries(text)
+    sources, eligible, names = earlier_research(design, text, plan, entries, root)
+    major = current_major(entries)
+    frozen = dict(read_design(design)[1]).get("Status") in ("approved", "applying", "complete")
+    kept = [] if frozen else kept_changes(root, text)
+    if ctx is None:
+        ctx = {"root": root, "kept": bool(kept)}
+    ctx["kept_paths"] = kept
+    if frozen:
+        ctx["approved"] = approval_routes(design, text)
+    evidence, searches, issues = {}, [], []
+    verified, seen, identifiers = {}, set(), set()
+    current = {}
+    fold_verdicts(plan, [(rel, rep) for rel, (i, _, rep) in sources.items()
+                         if entry_version(entries[i])[0] == major], current)
+    for link in links:
+        key, old, goal = (link.get(k, "") for k in ("Link", "Original Goal", "Goal"))
+        version = link.get("Earlier Major", "")
+        if (not key or key in identifiers or not re.fullmatch("[1-9][0-9]{0,8}", version)
+                or int(version) >= major or not old or goal not in plan["goals"] or not link.get("Basis")
+                or not agreed_before(entries, len(entries)) or (version, old, goal) in seen):
+            issues.append("invalid or duplicate question link " + str(link))
+            continue
+        identifiers.add(key)
+        seen.add((version, old, goal))
+        found = False
+        for rel, (i, path, rep) in sources.items():
+            if entry_version(entries[i])[0] != int(version):
+                continue
+            original = rep["records"]
+            assigned = [s for s in original["Searches"] if old in names_of_text(s.get("Goals")) and not navigation(s)]
+            answers = [(place_of(a.get("Area", "")), v) for a in original["Read Assessments"]
+                       for v in assessment_verdicts(a) if v.get("Goal") == old]
+            if not assigned and not answers:
+                continue
+            found = True
+            if rel not in verified:
+                verified[rel] = not (stamp_problems(root, text, JUDGMENT, entries[:i], path)
+                                     or cold_parts_problems(rep, JUDGMENT))
+            if not verified[rel]:
+                issues.append("unverified original report " + rel)
+                continue
+            for search in assigned:
+                if unquoted(search.get("Kind", "")) == MEANING and not requested_window(search):
+                    issues.append("missing original Requested Window for " + rel + " " + search["Search"])
+                    continue
+                searches.append((rel, dict(search, Goals=goal)))
+            for area, verdict in answers:
+                record = resolve_report_name(plan, "goal", old, report_version(rep))
+                identity = (int(version), area, record[0] if record else old)
+                if eligible.get(identity) != rel or (area, goal) in current:
+                    continue
+                why = check_answer(rep, area, verdict, ctx, frozen)
+                if any(int(version) < m < major and a == area and spelling in (old, goal)
+                       for (m, a, _), spelling in names.items()):
+                    why = "later judgment supersedes this answer"
+                same_major = [(source, report) for source, (index, _, report) in sources.items()
+                              if entry_version(entries[index])[0] == int(version)]
+                routes = discovery_routes(same_major, area, old, ctx, frozen)
+                current_reports = [(source, report) for source, (index, _, report) in sources.items()
+                                   if entry_version(entries[index])[0] == major]
+                routes += discovery_routes(current_reports, area, goal, ctx, frozen)
+                if not routes:
+                    why = why or "no remaining assignment or discovery route"
+                if details is not None:
+                    details.append(answer_detail(rel, area, goal, verdict, routes, why, link["Basis"]))
+                if why:
+                    issues.append("%s for %s from %s at %s: %s" % (old, goal, rel, cite(area), why))
+                    continue
+                combine_answer(evidence, (area, goal), names_of_text(verdict["Impact"]), rel)
+        if not found:
+            issues.append("missing original research for " + old + " in major " + version)
+    return evidence, searches, issues
+
+
+def answer_detail(path, area, goal, verdict, routes, why, basis):
+    return {"goal": goal, "area": cite(area), "question": verdict["Goal"], "report": path,
+            "impact": names_of_text(verdict["Impact"]), "reason": verdict.get("Reason"), "basis": basis,
+            "context": verdict.get("Context"), "facts": verdict.get("Search Evidence"),
+            "routes": routes, "decision": why or "verified"}
+
+
+def question_links(body):
+    return [{key: str(record_types.value_of(field)).strip() for key, field in values_of(item).items()}
+            for item in records_read(body, "Links") or []]
+
+
+def discovery_routes(reports, area, question, ctx, frozen):
+    """Find surviving ways to the same question, including hits new to a different share."""
+    routes = []
+    for path, rep in reports:
+        if directly_assigned(rep, area, question):
+            routes.append(path + " direct")
+        for search in rep["records"]["Searches"]:
+            if navigation(search) or question not in names_of_text(search.get("Goals")):
+                continue
+            if frozen:
+                recorded = ctx.get("approved", {}).get(path, {}).get(search["Search"])
+                if recorded is None:
+                    continue
+                places = [place_of(p) for p in recorded]
+            else:
+                places, nothing, why, _ = run_search(search, ctx)
+                if why or nothing:
+                    continue
+            if any(covers(area, hit) or covers(hit, area) for hit in places):
+                routes.append(path + " " + search["Search"])
+    return routes
+
+
+def current_support(plan, reports, ctx, *, frozen=False, details=None):
+    """Check only the effective answer for each place and question. Keep stale exceptions visible."""
+    latest, issues = {}, []
+    for path, rep in reports:
+        for assessment in rep["records"]["Read Assessments"]:
+            area = place_of(assessment.get("Area", ""))
+            for verdict in assessment_verdicts(assessment):
+                goal = resolve_report_name(plan, "goal", verdict.get("Goal"), report_version(rep))
+                if goal and goal[1] and area:
+                    latest[area, goal[1]] = path, rep, verdict
+    for (area, goal), (path, rep, verdict) in latest.items():
+        if "Context" not in verdict and "Search Evidence" not in verdict:
+            # Earlier reports retain their original reading within the plan that took them up.
+            if details is not None:
+                details.append(answer_detail(path, area, goal, verdict, [], "historical evidence only", "original plan"))
+            continue
+        why = check_answer(rep, area, verdict, ctx, frozen)
+        routes = discovery_routes(reports, area, verdict["Goal"], ctx, frozen)
+        if not routes:
+            why = why or "no remaining assignment or discovery route"
+        if why:
+            issues.append("%s for %s in %s: %s" % (cite(area), goal, path, why))
+        if details is not None:
+
+            details.append(answer_detail(path, area, goal, verdict, routes, why, "current judgment"))
+    return issues
+
+
+def show_research(value):
+    """Reconstruct the selected answer without reading a previous derived file."""
+    filename, goal, citation = value
+    design = design_file(filename)
+    if design is None:
+        return 2
+    area = place_of("`%s`" % citation.strip("`"))
+    _, fields, _, text = read_design(design)
+    entries, plan, root = log_entries(text), read_plan(text), repo_root()
+    if not area or goal not in plan["goals"]:
+        print("Expected a current goal and one place")
+        return 2
+    frozen = dict(fields).get("Status") in ("approved", "applying", "complete")
+    kept = [] if frozen else kept_changes(root, text)
+    ctx = {"root": root, "kept": bool(kept), "kept_paths": kept}
+    if frozen:
+        if validation(text, fields)[0] != "validated":
+            print("Missing or changed approval evidence")
+            return 1
+        ctx["approved"] = approval_routes(design, text)
+    body = frame_parts(text).get("Research Carried Forward")
+    details, issues = [], []
+    if body and "**Links:**" in body:
+        _, _, issues = linked_research(design, text, plan, question_links(body), details=details, ctx=ctx)
+    reports = []
+    for i in research_indexes(design, entries, read_entries(entries, steer_changes(text), design)):
+        kind, number, _ = entries[i]
+        path = report_file(design, kind, number)
+        if not path.is_file() or stamp_problems(root, text, kind, entries[:i], path):
+            issues.append("missing or unverified report " + str(path))
+            continue
+        rep = load_report(design, kind, number)
+        if cold_parts_problems(rep, kind):
+            issues.append("unverified hand-back " + str(path))
+            continue
+        reports.append((rel_to(path, root), rep))
+    current_support(plan, reports, ctx, frozen=frozen, details=details)
+    selected = [row for row in details if row["goal"] == goal and covers(place_of(row["area"]), area)]
+    selected = [row for row in selected if not any(row["area"] != other["area"] and
+                covers(place_of(row["area"]), place_of(other["area"])) for other in selected)]
+    result = {"answers": selected, "gaps": issues, "frozen": frozen}
+    filename = fingerprint([goal, cite(area)]) + ".json"
+    save_attempt(design_folder(design) / "scratch" / "research" / filename, result)
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return int(bool(issues) or not selected or any(row["decision"] != "verified" for row in selected))
+
+
 def admitted_research(design, text, plan):
     """Verify each admission against the original report. Renewed search coverage is independent of verdicts."""
     evidence, searches, problems = {}, [], []
     body = frame_parts(text).get("Research Carried Forward")
     if body is None:
         return evidence, searches, problems
+    if "**Links:**" in body:
+        links = question_links(body)
+        if not links or "**Verdicts:**" in body or "**Searches:**" in body:
+            return {}, [], ["Research Carried Forward needs question links alone"]
+        return linked_research(design, text, plan, links)
     entries = log_entries(text)
     major = current_major(entries)
     root = repo_root()
@@ -3586,15 +3833,7 @@ def admitted_research(design, text, plan):
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § Assessed Area § Research Carried Forward
 def draft_admissions(value):
-    """--draft-admissions DESIGN OLD=NEW ...: write a rebuilt design's Research Carried Forward from the goal each
-    earlier goal's question carries into, each pair the builder's judgment, every other field read from the files: for
-    each area an earlier major's binding research judged for OLD, its last verdict there, the report's and the area's
-    fingerprints and the supporting searches, each admitted where the area's text is as the research read it and each
-    search's ground is too, or where the search ran again in this major's research on its changed ground, the same
-    question over the same target for the new goal, and still reaches the area. Where two earlier goals carry into one goal at one area, the verdict whose Impact is
-    strongest is admitted, then the one holding more impacts, the earlier pair given first on a tie. Each Basis states the pair and the comparison the script made, for
-    the builder to revise where the question differs. Each area and goal it cannot admit is listed for research, with
-    why; -> 0 once written, 1 where something is left for research, 2 where it cannot draft."""
+    """Draft links for the builder to explain, retaining every earlier question independently."""
     design, pairs = design_file(value[0]), value[1:]
     if design is None:
         return 2
@@ -3611,124 +3850,28 @@ def draft_admissions(value):
         sys.stderr.write("--draft-admissions drafts for a rebuilt design whose goals are agreed in its current major "
                          "version, each NEW one of them%s\n" % (": not " + ", ".join(unknown) if unknown else ""))
         return 2
-    sources, eligible, judged_names = earlier_research(design, text, plan, entries, root)
-    frozen = dict(read_design(design)[1]).get("Status") in ("approved", "applying", "complete")
-    kept = [] if frozen else kept_changes(root, text)
-    latest = {}
-    for (source_major, area, record), rel in eligible.items():
-        if source_major < major and (area, record) not in latest or source_major < major and latest[area, record][0] < source_major:
-            latest[area, record] = (source_major, rel)
-    chosen, gaps, snapshots = {}, [], {}
-    reruns = [(rel, s) for rel, (i, _, rep) in sources.items() if entry_version(entries[i])[0] == major
-              for s in rep["records"]["Searches"]]
-
-    def ground_now(asked):
-        target, commit, narrowed = search_target(asked)
-        ground = {CURRENT_FILES: COMMITTED_FILES, CURRENT_FIXTURES: COMMITTED_FIXTURES}.get(target, target) if kept else target
-        return searching.snapshot(root, target=ground, commit=commit, paths=narrowed, verify_contents=True)
-
-    def rerun_of(asked, new):
-        """-> (report, search) of a rerun of asked for new in this major's research, on the ground as it stands."""
-        old_target, old_commit, old_paths = search_target(asked)
-        old_part = unquoted(asked.get("Ranking Part", "none"))
-        for rel, found in reruns:
-            new_part = unquoted(found.get("Ranking Part", "none"))
-            target = search_target(found)
-            if (new in names_of_text(found.get("Goals")) and target[1:] == (old_commit, old_paths)
-                    and target[0] in rerun_targets(old_target, kept, frozen, target[0])
-                    and all(found.get(f) == asked.get(f) for f in ("Kind", "Query", "Exact"))
-                    and ("none" in (old_part, new_part) or old_part.split()[:1] == new_part.split()[:1])
-                    and unquoted(found.get("Snapshot", "")) == ground_now(found)):
-                return rel, found
-        return None
-    try:
-        import search as searching
-    except Exception as exc:  # the search's own account of what it requires and lacks
-        sys.stderr.write("--draft-admissions measures a search's ground by the search the skills share, which cannot be run: %s\n" % exc)
+    if dict(read_design(design)[1]).get("Status") != "in-progress":
+        print("Cannot change a frozen design")
         return 2
-    for order, (old, new) in enumerate(mapping):
-        for (area, record), (source_major, rel) in sorted(latest.items(), key=lambda kv: (cite(kv[0][0]), kv[0][1])):
-            if record != old:
-                continue
-            i, path, rep = sources[rel]
-            original = judged_names[source_major, area, record]
-            assessment = next(a for a in rep["records"]["Read Assessments"] if place_of(a.get("Area", "")) == area)
-            if "Verdicts" not in assessment and len(names_of_text(assessment.get("Goals"))) > 1:
-                gaps.append((area, new, "an older joint verdict, whose Attribution the builder quotes from its Reason, in " + rel))
-                continue
-            verdict = next((v for v in assessment_verdicts(assessment) if v.get("Goal") == original), None)
-            impacts = names_of_text(verdict.get("Impact")) if verdict else []
-            if not impacts:
-                gaps.append((area, new, "no verdict for " + original + " in " + rel))
-                continue
-            digest = evidence_marks(rep).get(area)
-            if not digest or evidence_fingerprint(root, area, kept) != digest:
-                gaps.append((area, new, "its text changed since " + rel + " read it, or no fingerprint was taken"))
-                continue
-            if directly_assigned(rep, area, original):
-                keys = []
-            else:
-                keys = sorted(s["Search"] for s in rep["records"]["Searches"]
-                              if original in names_of_text(s.get("Goals")) and search_reaches_area(s, area))
-                if not keys:
-                    gaps.append((area, new, "neither assigned nor reached by a search for " + original + " in " + rel))
-                    continue
-            moved, lost, renewed = [], [], {}
-            for key in keys:
-                asked = next(s for s in rep["records"]["Searches"] if s.get("Search") == key)
-                if (rel, key) not in snapshots:
-                    snapshots[rel, key] = bool(asked.get("Snapshot")) and unquoted(asked.get("Snapshot", "")) == ground_now(asked)
-                if snapshots[rel, key]:
-                    continue
-                rerun = rerun_of(asked, new)
-                if not rerun:
-                    moved.append(key)
-                elif not search_reaches_area(rerun[1], area):
-                    lost.append(key)
-                else:
-                    renewed[key] = (rerun[0], rerun[1]["Search"])
-            if moved:
-                gaps.append((area, new, "the ground of " + ", ".join(moved) + " in " + rel + " changed, to be run again"))
-                continue
-            if lost:
-                gaps.append((area, new, "the rerun of " + ", ".join(lost) + " in " + rel + " no longer reaches it"))
-                continue
-            candidate = admission_rank(impacts, order) + (area, new, old, original, rel, path, impacts, keys, renewed)
-            if (area, new) not in chosen or candidate[:3] > chosen[area, new][:3]:
-                chosen[area, new] = candidate
-    held = {(area, new) for area, new in chosen}
-    gaps = [g for g in gaps if (g[0], g[1]) not in held]
-    searches, verdicts = {}, []
-    for _, _, _, area, new, old, original, rel, path, impacts, keys, renewed in sorted(chosen.values(), key=lambda c: (cite(c[3]), c[4])):
-        report_digest = fingerprint(sources[rel][2]["text"].splitlines())
-        for key in keys:
-            searches.setdefault((rel, key, original, new), (old, report_digest, renewed.get(key)))
-        verdicts.append((area, new, old, original, rel, report_digest, impacts, keys))
-    lines = ["### Research Carried Forward", ""]
-    def basis(old, new, what):
-        return ("The builder carries the question %s asked into %s; %s." % (old, new, what))
-    if searches:
-        lines.append("**Searches:**")
-        for n, ((rel, key, original, new), (old, digest, rerun)) in enumerate(sorted(searches.items()), 1):
-            lines += ["  - **Admission:** search-%d \\" % n, "    **For Major:** %d \\" % major,
-                      "    **Original Goal:** %s \\" % original, "    **Goal:** %s \\" % new,
-                      "    **Report:** `%s` \\" % rel, "    **Fingerprint:** %s \\" % digest,
-                      "    **Search:** %s \\" % key]
-            if rerun:
-                lines += ["    **Rerun Report:** `%s` \\" % rerun[0], "    **Rerun Search:** %s \\" % rerun[1]]
-            lines += ["    **Basis:** " + basis(old, new, "the search ran again on its changed ground in " + rerun[0] if rerun
-                                          else "the search's ground is as the research read it"), ""]
-    if verdicts:
-        lines.append("**Verdicts:**")
-        for n, (area, new, old, original, rel, digest, impacts, keys) in enumerate(verdicts, 1):
-            lines += ["  - **Admission:** verdict-%d \\" % n, "    **For Major:** %d \\" % major,
-                      "    **Original Goal:** %s \\" % original, "    **Goal:** %s \\" % new,
-                      "    **Report:** `%s` \\" % rel, "    **Fingerprint:** %s \\" % digest,
-                      "    **Area:** %s \\" % cite(area),
-                      "    **Evidence Fingerprint:** %s \\" % evidence_fingerprint(root, area, kept),
-                      "    **Impact:**"] + ["      - " + i for i in impacts] + [""]
-            lines += (["    **Searches:**"] + ["      - " + k for k in keys] + [""]) if keys else ["    **Searches:** none \\"]
-            lines += ["    **Basis:** " + basis(old, new, "the area's text is as the research read it, and each supporting search's ground is too or the search ran again on it"), ""]
+    sources, _, _ = earlier_research(design, text, plan, entries, root)
+    links, lines = [], ["### Research Carried Forward", "", "**Links:**"]
+    for old, goal in dict.fromkeys(mapping):
+        versions = [entry_version(entries[i])[0] for i, _, rep in sources.values()
+                    if entry_version(entries[i])[0] < major and
+                    (any(v.get("Goal") == old for a in rep["records"]["Read Assessments"]
+                         for v in assessment_verdicts(a)) or
+                     any(old in names_of_text(s.get("Goals")) for s in rep["records"]["Searches"]))]
+        if not versions:
+            print("No earlier question for " + old)
+            return 1
+        row = {"Link": "link-%d" % (len(links) + 1), "Earlier Major": str(max(versions)),
+               "Original Goal": old, "Goal": goal,
+               "Basis": "The question about %s survives in %s on the original answer's recorded premises." % (old, goal)}
+        links.append(row)
+        lines.extend(("  - " if key == "Link" else "    ") + "**%s:** %s" % (key, field)
+                     + (" \\" if key != "Basis" else "") for key, field in row.items())
+        lines.append("")
+    verdicts, searches, gaps = linked_research(design, text, plan, links)
     part = "\n".join(lines).rstrip("\n") + "\n\n"
     frame = section(text, "The Design Frame") or ""
     if "### Research Carried Forward" in frame:
@@ -3742,21 +3885,10 @@ def draft_admissions(value):
     print("== draft-admissions " + design.stem)
     print("%d verdict%s and %d search%s admitted" % (len(verdicts), "" if len(verdicts) == 1 else "s",
                                                     len(searches), "" if len(searches) == 1 else "es"))
-    for area, new, why in sorted(gaps, key=lambda g: (cite(g[0]), g[1])):
-        print("  for research: %s for %s: %s" % (cite(area), new, why))
+    for why in sorted(gaps):
+        print("  for research: " + why)
     print("%d left for research\n" % len(gaps))
     return 1 if gaps else 0
-
-
-IMPACT_STRENGTH = {"none": 0, "applies": 1, "changes": 2}
-
-
-def admission_rank(impacts, order):
-    """-> how an admission drafted from an earlier goal's verdict ranks against another earlier goal's verdict carried
-    into the same rebuilt goal at the same area, the higher kept: the strongest Impact first, a change over an
-    application over none, since the rebuilt goal carries both questions and the area changes where either earlier
-    goal found it changing; then the more impacts; then the pair the builder gave first."""
-    return (max((IMPACT_STRENGTH.get(i, 0) for i in impacts), default=0), len(impacts), -order)
 
 
 def fold_verdicts(plan, reports, evidence):
@@ -3805,16 +3937,18 @@ def verdict_lineage(design, text, plan, reports):
         raw = record_types.value_of(fields["Assessments"]) if "Assessments" in fields else []
         for row in raw if isinstance(raw, list) else []:
             source = as_record(row)
-            goal, path = source.get("Goal"), place_of(source.get("Report", ""))
-            if goal in sources or not path:
+            goal = source.get("Goal")
+            paths = place_list(source.get("Reports", source.get("Report", "")))
+            if (goal in sources or not paths or any(any(p[1:]) for p in paths)
+                    or len(set(paths)) != len(paths) or ("Reports" in source) == ("Report" in source)):
                 problems.append("duplicate or invalid Assessment Source for %s in %s" % (goal, cite(place)))
-            sources[goal] = path[0] if path else ""
+            sources[goal] = {p[0] for p in paths}
         expected = {g: v for g, v in own_at(evidence, place).items() if v[0] - {"none"}}
         if place not in locations or not expected:
             problems.append("no contributing verdict for assessed area " + cite(place))
         if frame[place] != set().union(*(impact for impact, _ in expected.values())):
             problems.append("combined Impact disagrees with the effective verdicts for " + cite(place))
-        if sources != {g: path for g, (_, path) in expected.items()}:
+        if sources != {g: report_set(path) for g, (_, path) in expected.items()}:
             problems.append("Assessments must identify every contributing goal and original report for " + cite(place))
     items = (section(text, "Out of Scope") or "") + "\n" + (section(text, IMPACT) or "")
     left = {place_of("`%s`" % m) for m in re.findall(r"^\s*- \*\*[^\n]+?\*\*\s*`([^`]+)`", items, re.M)}
@@ -3847,7 +3981,7 @@ def names_of_text(value):
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Design Document § The Record's Checks
-def design_problems(design, *, for_review=False):
+def design_problems(design, approval=None, *, for_review=False):
     """The validation review's checks on one design: its form, its records, the references within it, the lineage from
     research to its steps and each construct a step's Draft holds, drawing only on the document, the reports of the
     handed-off judgments its log names, but those read_entries leaves out, the canon's declarations of its form and, for
@@ -3867,7 +4001,7 @@ def design_problems(design, *, for_review=False):
         entries = log_entries(text)
         read_ = research_indexes(design, entries, read_entries(entries, steer_changes(text), design))
         found += [(name, "%s (%s)" % (msg, rule)) for rule, msg in
-                  union_coverage_problems(repo_root(), design, text, entries, among=read_)
+                  union_coverage_problems(repo_root(), design, text, entries, among=read_, approval=approval)
                   + goals_searched_problems(repo_root(), design, text, entries, among=read_)]
     found += [(name, p) for p in item_citation_problems(text) + activity_problems(design.resolve(), text, for_review=for_review)]
     if not approved:
@@ -4658,7 +4792,8 @@ def run_validation(design, purpose):
         result = {"purpose": purpose}
         save_attempt(receipt, result)
         name, fields, _, text = read_design(design)
-        problems = design_problems(design, for_review=purpose == "review")
+        routes = {} if purpose == "approval" else None
+        problems = design_problems(design, approval=routes, for_review=purpose == "review")
         stage = review_stage(text)
         if stage in ("proposal", "steps"):
             result["basis"] = review_basis(text, stage)
@@ -4674,6 +4809,7 @@ def run_validation(design, purpose):
             if "Validated" not in dict(fields):
                 problems.append((name, "no Validated field to stamp"))
             if not problems:
+                save_routes(design, text, routes)
                 result["stamp"] = approval_stamp(text, fields)
         result["outcome"] = "failed" if problems else "passed"
         save_attempt(receipt, result)
@@ -5031,10 +5167,12 @@ def stamp_validation(value):
         return 0
     # every check but the stamp's own absence, which this is about to write; the design's place in the workstack is
     # --check-workstack's, which runs before each validation
-    problems = [(t, p) for t, p in design_problems(design) if not re.search(r"validation review (has )?stamped", p)]
+    routes = {}
+    problems = [(t, p) for t, p in design_problems(design, routes) if not re.search(r"validation review (has )?stamped", p)]
     if problems:
         report("stamp-validation, not stamped", problems)
         return 1
+    save_routes(design, text, routes)
     raw = design.read_bytes().decode("utf-8")
     new, n = re.subn(r"^\*\*Validated:\*\*.*$", lambda m: "**Validated:** " + approval_stamp(text, fields) + (" \\" if m.group(0).rstrip().endswith("\\") else ""), text, count=1, flags=re.M)
     if not n:
@@ -6342,6 +6480,11 @@ def form_problems(rep, ctx, types, parts):
             require(cond, where, s, "Goals", research_report(rep), "where it stands in a report of research")
         else:
             cond += search_form_problems(s, where)
+            if navigation(s) and (not research_report(rep) or named != ["none"]):
+                # An evidence search cannot be relabelled to avoid its coverage obligations.
+                cond.append(where + " needs research navigation with Goals none")
+            if "Requested Window" in s and (not research_report(rep) or unquoted(s.get("Kind", "")) != MEANING or not requested_window(s)):
+                cond.append(where + " needs a positive Requested Window for research by meaning")
             if named == ["none"]:
                 if not serves_no_goal(s, rep, ctx):
                     cond.append("%s's Goals hold none, which a reviewer's Search, one in the report of an audit's triage and one a "
@@ -9024,12 +9167,101 @@ def reviewer_keys(rep):
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: searches-cover-their-matches]
+def navigation(search):
+    return unquoted(search.get("Navigation", "false")) == "true"
+
+
+def requested_window(search):
+    raw = unquoted(search.get("Requested Window", ""))
+    match = re.fullmatch(r"start ([1-9][0-9]{0,8}) count ([1-9][0-9]{0,8})", raw)
+    return tuple(map(int, match.groups())) if match else None
+
+
+def search_fact(operation, places, start=1):
+    """A failed replay is never an empty search. Rank is absolute within the original request."""
+    if places is None:
+        return None
+    if operation == "empty":
+        return not places
+    if operation == "count":
+        return len(places)
+    if operation == "members":
+        return frozenset(places)
+    if operation.startswith("contains "):
+        place = place_of("`%s`" % operation[9:].strip("`"))
+        return place in places if place else None
+    rank = re.fullmatch(r"rank ([1-9][0-9]{0,8})", operation)
+    if rank and start <= int(rank[1]) < start + len(places):
+        return places[int(rank[1]) - start]
+    return None
+
+
+# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Read Assessment § Goal Verdict
+def answer_inputs(verdict, searches):
+    """Return additional places and precisely the observations that support this answer."""
+    context, facts = [], []
+    for key in ("Context", "Search Evidence"):
+        raw = verdict.get(key, "")
+        items = names_of_text(raw)
+        if items == ["none"]:
+            continue
+        if not items or "none" in items or len(items) != len(set(items)):
+            raise ValueError("missing or ambiguous " + key)
+        if key == "Context":
+            context = place_list(raw)
+            if len(context) != len(items):
+                raise ValueError("invalid Context citation")
+            continue
+        for line in items:
+            if line == "unverified":
+                facts.append((None, line, None))
+                continue
+            name, _, operation = line.partition(" ")
+            search = searches.get(name)
+            if not search or navigation(search) or verdict.get("Goal") not in names_of_text(search.get("Goals")):
+                raise ValueError("no evidence search for " + name)
+            ranked = unquoted(search.get("Kind", "")) == MEANING
+            window = requested_window(search)
+            if ranked and not window or operation.startswith("rank ") and not ranked:
+                raise ValueError("invalid ranking for " + name)
+            observed = search_fact(operation, place_list(search.get("Places")), window[0] if window else 1)
+            if observed is None:
+                raise ValueError("unknown search fact or unobserved position: " + line)
+            facts.append((name, operation, observed))
+    return context, facts
+
+
+def check_answer(rep, area, verdict, ctx, frozen=False):
+    """Return why proof is absent or stale. Inputs are taken only from the verified original."""
+    searches = {s.get("Search"): s for s in rep["records"]["Searches"]}
+    try:
+        context, facts = answer_inputs(verdict, searches)
+    except ValueError as exc:
+        return str(exc)
+    marks = evidence_marks(rep)
+    for place in [area] + context:
+        if not marks.get(place):
+            return "missing original evidence for " + cite(place)
+        if not frozen and evidence_fingerprint(ctx["root"], place, ctx.get("kept_paths", ())) != marks[place]:
+            return "changed evidence for " + cite(place)
+    for key, operation, expected in facts:
+        if not key:
+            return "unverified search evidence"
+        if not frozen:
+            search = searches[key]
+            places, nothing, why, _ = run_search(search, ctx)
+            start = (requested_window(search) or (1,))[0]
+            if why or nothing or search_fact(operation, places, start) != expected:
+                return "changed or unavailable search fact: " + key + " " + operation
+    return None
+
+
 def serves_no_goal(s, rep, ctx):
     """Whether a Search may hold `none` in its Goals: a reviewer's, one in the report of an audit's triage, or one a
     tactical fix's Proposed Change names where each Finding its Cause settles names no goal in its Affected Goals. A
-    Search in a report of research never may."""
+    research lookup may omit goals only for navigation."""
     if research_report(rep):
-        return False
+        return navigation(s)
     key = s.get("Search", "")
     if ctx["kind"] in AUDITS or (reviewer_keys(rep) and key.startswith(reviewer_keys(rep))):
         return True
@@ -9086,7 +9318,8 @@ def run_search(s, ctx):
     kind, query = unquoted(s.get("Kind", "")), unquoted(s.get("Query", ""))
     target, commit, narrowed = search_target(s)
     exact = kind == "terms" and asked_exact(s, historical=ctx.get("logged", False))
-    asked = (kind, query, exact, target, commit, tuple(narrowed))
+    window = requested_window(s)
+    asked = (kind, query, exact, target, commit, tuple(narrowed), window, bool(ctx.get("kept")))
     held = ctx.setdefault("runs", {})
     if asked in held:
         return held[asked]
@@ -9111,14 +9344,24 @@ def run_search(s, ctx):
         elif kind == "code structure":
             structure, _, name = query.partition(" ")
             result = engine.code_structure(structure, name.strip(), narrowed)
+        elif kind == MEANING:
+            if not window:
+                raise ValueError("missing Requested Window")
+            start, count = window
+            result = engine.meaning(query, narrowed, start=start, limit=count)
+            if (result.completeness != "ranked" or len(result.places) > count
+                    or result.places and tuple(result.part) != (start, len(result.places))):
+                raise ValueError("ranking does not answer Requested Window")
         elif kind == "pattern":
             result = engine.pattern(query, narrowed)
         else:
             raise ValueError("no kind of search giving every place: %s" % (kind or "none named"))
-        if ctx.get("complete") and (result.completeness != "complete" or any(not search_place(x) for x in result.places)):
+        if kind != MEANING and ctx.get("complete") and result.completeness != "complete":
             raise ValueError("incomplete search or unreadable place")
         places = [p for p in (search_place(x) for x in result.places) if p]
-        held[asked] = ([p for i, p in enumerate(places) if p not in places[:i]], list(result.names_nothing), None, False)
+        if len(places) != len(result.places):
+            raise ValueError("unreadable result place")
+        held[asked] = (places if kind == MEANING else list(dict.fromkeys(places)), list(result.names_nothing), None, False)
     except searching.NotServed as exc:
         held[asked] = (None, None, "the search cannot be run, since no process serving the project could answer it: %s" % exc, False)
     except searching.MissingRequirements as exc:
@@ -9169,7 +9412,7 @@ def search_problems(rep, ctx):
     report is checked. A Search in a report of research, one holding Read Assessments, refuses its report too where its
     term or passage reduces to no word, its citation names no place, or a path it is narrowed to holds no file. A
     Search by terms asked other than as the canon's table has its kind of search ask, by its Exact or its default,
-    refuses its report. A Search by meaning is never run. A Search logged holding a Pattern is read as it was before
+    refuses its report. A research ranking is checked with its requested window. A Search logged holding a Pattern is read as it was before
     the record held a Kind, its Pattern run over its ground and its matches held to its Places, a research's held here
     to nothing."""
     out, research = [], research_report(rep)
@@ -9194,7 +9437,11 @@ def search_problems(rep, ctx):
             out += ["Search %s's Pattern matches in %s, which its Places do not cover" % (key, cite(p))
                     for p in matched if not covered(listed, p)]
             continue
-        if unquoted(s.get("Kind", "")) == MEANING:
+        ranked = unquoted(s.get("Kind", "")) == MEANING
+        if ranked and not research:
+            continue
+        if ranked and not requested_window(s):
+            out.append("Search %s requires its original Requested Window" % key)
             continue
         places, nothing, why, _ = run_search(s, ctx)
         if why:
@@ -9207,7 +9454,15 @@ def search_problems(rep, ctx):
             if research and NAMES_NO_FILE in nothing:
                 out.append("Search %s asks nothing under a path it is narrowed to, where no file of its Target stands" % key)
             listed = place_list(s.get("Places", ""))
-            out += ["Search %s gives %s, which its Places do not cover" % (key, cite(p)) for p in places if not covered(listed, p)]
+            if ranked:
+                start = requested_window(s)[0]
+                part = "%d to %d" % (start, start + len(places) - 1) if places else "none"
+                if places != listed or unquoted(s.get("Ranking Part", "")) != part:
+                    out.append("Search %s has different ranked Places or Ranking Part" % key)
+            else:
+                out += ["Search %s gives %s, which its Places do not cover" % (key, cite(p)) for p in places if not covered(listed, p)]
+                if research and set(listed) - set(places):
+                    out.append("Search %s lists places outside its result" % key)
     return [(ctx["rule"]("Searches"), p) for p in out]
 
 
@@ -9289,8 +9544,17 @@ def reads_assessed_problems(rep, ctx):
         for p in place_list(search.get("Places", "")):
             matches.setdefault(p, set()).update(goals)
     areas = {}
+    searches = {s.get("Search"): s for s in rep["records"]["Searches"]}
     for a in assessed:
         p = place_of(a.get("Area", ""))
+        for verdict in assessment_verdicts(a):
+            try:
+                context, _ = answer_inputs(verdict, searches)
+                for place in context:
+                    if not evidence_fingerprint(ctx["root"], place, ()):
+                        out.append((rule, "cannot verify Context " + cite(place)))
+            except ValueError as exc:
+                out.append((rule, "%s for %s: %s" % (a.get("Area"), verdict.get("Goal"), exc)))
         if p:
             if p[2]:
                 out.append((rule, "a Read Assessment Area must be a file or section: " + cite(p)))
@@ -10135,11 +10399,11 @@ def cause_problems(rep, ctx, design, entries, named):
     admitted, _, _ = admitted_research(design, ctx["design_text"], plan)
     for (area, name), (_, source) in admitted.items():
         for i, (k, n, _) in enumerate(entries):
-            if k == JUDGMENT and rel_to(report_file(design, k, n), root) == source:
+            if k == JUDGMENT and rel_to(report_file(design, k, n), root) in report_set(source):
                 identity = resolve_report_name(plan, "goal", name, report_version(rep))
                 if identity:
-                    by_area[place_key(area), identity[0]] = [(i, source, load_report(design, k, n))]
-                break
+                    by_area.setdefault((place_key(area), identity[0]), []).append(
+                        (i, rel_to(report_file(design, k, n), root), load_report(design, k, n)))
     for i in research_indexes(design, entries, binding(entries, design)):
         k, n, _ = entries[i]
         erep = load_report(design, k, n)
@@ -10213,45 +10477,52 @@ def coverage_due(design, kind, entries):
 
 
 # @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: research-covers-its-matches]
-def union_coverage_problems(root, design, design_text, entries, ctx=None, among=None):
-    """-> [(rule, message)]: each place a Search of any of the design's binding research reports gives or holds, lying
-    within no Read Assessment's Area of any of them. A Search of the operative files giving every place is run as it was
-    asked, over the files its Target asks of and within the paths it was narrowed to, and is not held to its own
-    Places; a Search by meaning is not run, and each place its record holds is read; a research's Search of the working
-    files is read at no moment but the check of its own report; and a Search the search refuses gives no place and is
-    passed over. A Search logged holding a Pattern is read as it was, its Pattern run over its ground and each match
-    outside the design document read. among, where given, the indexes of the research entries read, else every binding
-    research report."""
+def union_coverage_problems(root, design, design_text, entries, ctx=None, among=None, approval=None):
+    """Replay evidence requests and check current answers independently of match coverage.
+    Historical plans retain their original reading. Navigation contributes no proof."""
     idx = research_indexes(design, entries, binding(entries, design)) if among is None else among
     reports = [(rel_to(report_file(design, entries[i][0], entries[i][1]), root),
                 load_report(design, entries[i][0], entries[i][1])) for i in idx]
     plan = read_plan(design_text)
-    evidence, renewed, issues = admitted_research(design, design_text, plan)
-    if not reports and not renewed:
-        return [(RESEARCH_COVERS_RULE, issue) for issue in issues]
-    fold_verdicts(plan, reports, evidence)
     if ctx is None:
         fields = dict(read_design(design)[1])
         kept = [] if over_applied(entries) else kept_changes(root, design_text)
         ctx = {"ground": search_ground(root, rel_to(design, root), design_text, sorted(step_places(design_text)), kept),
                "kept": bool(kept), "root": root,
                "steps": step_lines(design_text), "design_rel": rel_to(design, root)}
+    body = frame_parts(design_text).get("Research Carried Forward", "")
+    if "**Links:**" in body:
+        evidence, renewed, issues = linked_research(design, design_text, plan, question_links(body), ctx=ctx)
+    else:
+        evidence, renewed, issues = admitted_research(design, design_text, plan)
+    if not reports and not renewed:
+        return [(RESEARCH_COVERS_RULE, issue) for issue in issues]
+    fold_verdicts(plan, reports, evidence)
     out, seen = [(RESEARCH_COVERS_RULE, issue) for issue in issues], set()
+    if "kept_paths" not in ctx:  # preserve the actual paths as well as the search target switch
+        ctx["kept_paths"] = kept_changes(root, design_text) if ctx.get("kept") else ()
+    out.extend((RESEARCH_COVERS_RULE, issue) for issue in current_support(plan, reports, ctx))
     historical = [(path, rep, rep["records"]["Searches"]) for path, rep in reports]
     for path, rep, searches in historical + [(path, None, [search]) for path, search in renewed]:
         for s in searches:
             if logged_form(s):
                 matched = search_matches(s, ctx)
                 gave, verb = [] if isinstance(matched, re.error) else matched, "matches in"
-            elif unquoted(s.get("Kind", "")) == MEANING:
+            elif navigation(s):
+                continue
+            elif unquoted(s.get("Kind", "")) == MEANING and not requested_window(s):
+                # Historical rankings establish no new request bounds.
                 gave, verb = place_list(s.get("Places", "")), "holds"
-            elif search_target(s)[0] == WORKING_FILES_TARGET:
+            elif search_target(s)[0] == WORKING_FILES_TARGET and rep and not modern_research(rep):
                 continue
             else:
-                places, _, why, refused = run_search(s, ctx)
-                if why and not refused:
-                    out.append((RESEARCH_COVERS_RULE, "Search %s of %s cannot be run: %s" % (s.get("Search", ""), path, why)))
+                places, nothing, why, refused = run_search(s, ctx)
+                if why and not refused or (why or nothing) and (not rep or modern_research(rep)):
+                    out.append((RESEARCH_COVERS_RULE, "Search %s of %s cannot be run: %s" %
+                                (s.get("Search", ""), path, why or nothing)))
                 gave, verb = places or [], "gives"
+            if approval is not None and (not rep or modern_research(rep)) and not logged_form(s):
+                approval.setdefault(path, {})[s["Search"]] = [cite(hit) for hit in gave]
             for p in gave:
                 if p[0] == ctx["design_rel"]:
                     continue
@@ -10263,7 +10534,31 @@ def union_coverage_problems(root, design, design_text, entries, ctx=None, among=
                     seen.add((place_key(p), goal))
                     out.append((RESEARCH_COVERS_RULE, "Search %s of %s %s %s, which no binding research report's "
                                 "Read Assessment's Area covers for %s" % (s.get("Search", ""), path, verb, cite(p), goal)))
+    if any(modern_research(rep) for _, rep in reports) or "**Links:**" in frame_parts(design_text).get("Research Carried Forward", ""):
+        out.extend((RESEARCH_COVERS_RULE, issue) for issue in citer_gaps(evidence, ctx))
     return out
+
+
+def modern_research(rep):
+    """Assignments identify the research form even in a search-only share with no hits."""
+    return any(f["key"] == "Assignments" for f in rep["blocks"].get("Reading", []))
+
+
+def citer_gaps(evidence, ctx):
+    """Every changed area is a seed, including assessments from later corrections."""
+    seen = set()
+    for (area, goal), (impact, _) in evidence.items():
+        if "changes" not in impact:
+            continue
+        search = {"Kind": "citers", "Query": cite(area).strip("`"), "Target": CURRENT_FILES}
+        places, nothing, why, _ = run_search(search, ctx)
+        if why or nothing:
+            yield "cannot check citers of %s: %s" % (cite(area), why or nothing)
+            continue
+        for place in places:
+            if (place, goal) not in seen and place[0] != ctx["design_rel"] and goal not in at_place(evidence, place):
+                seen.add((place, goal))
+                yield "citer %s of %s needs coverage for %s" % (cite(place), cite(area), goal)
 
 
 GOALS_SEARCHED_RULE = WF + " § A Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]"
@@ -10360,7 +10655,7 @@ def goals_searched_problems(root, design, design_text, entries, among=None, file
         for s in searches:
             kind = unquoted(s.get("Kind", ""))
             target, commit, narrowed = search_target(s)
-            if logged_form(s) or kind not in dict(COVERING_KINDS) or target not in (CURRENT_FILES, COMMITTED_FILES) or commit:
+            if navigation(s) or logged_form(s) or kind not in dict(COVERING_KINDS) or target not in (CURRENT_FILES, COMMITTED_FILES) or commit:
                 continue
             for goal in names_of_text(s.get("Goals", "")):
                 identified = resolve_report_name(plan, "goal", goal, report_version(rep)) if rep else (goal, goal)
@@ -11597,8 +11892,12 @@ def hand_back_part(text, kind, root=None, kept=()):
         else:
             out.append("- %s: %s" % (p, fingerprint(lines)))
     if kind == JUDGMENT and root is not None:
+        places = {}
         for assessment in read_report(text)["records"]["Read Assessments"]:
-            area = place_of(assessment.get("Area", ""))
+            places[place_of(assessment.get("Area", ""))] = None
+            for verdict in assessment_verdicts(assessment):
+                places.update(dict.fromkeys(place_list(verdict.get("Context"))))
+        for area in places:
             digest = evidence_fingerprint(root, area, kept) if area else None
             if digest:
                 out.append("- Evidence for %s: %s" % (cite(area), digest))
@@ -12735,7 +13034,9 @@ FLAGS = (
     ("--stamp-settled-report", "REPORT", stamp_settled_report,
      "validate a check's settled report at its path in a design's folder: every check --check-settled-report makes of it, and, for a self-review over applied work, --check-tests run over the design's changes, its output written into the report's Script Output with the script checks'; where nothing is reported, write the report's stamp into its Settlement's Validated field, taking in, for such a self-review, the text of each file the design's changes hold; where anything is, write no stamp and clear one the report held; takes no report whose entry the log holds; the builder runs it once a check's settling ends, before it appends the entry through --log-entry"),
     ("--draft-admissions", "DESIGN OLD=NEW ...", draft_admissions,
-     "write a rebuilt design's Research Carried Forward from the goal each earlier goal's question carries into, each OLD=NEW pair the builder's judgment and every other field read from the files: each verdict an earlier major's binding research gave for OLD, admitted where its area's text and its searches' ground are as the research read them, and each area and goal it cannot admit listed for research, with why"),
+     "draft question links in a rebuilt design and list gaps for research"),
+    ("--show-research", "DESIGN GOAL PLACE", show_research,
+     "rebuild and display the original evidence behind one judgment"),
     ("--show-reach", "DESIGN", show_reach,
      "list each line of an operative file holding a phrase the design's Retired Phrases record in whatever form it takes, outside its Stays Right, marking those outside the steps' bound, found by the search the skills share, at the last commit while a design's uncommitted changes are kept; the builder runs it at drafting"),
     ("--check-retired-wording", "DESIGN", check_retired_wording,
@@ -12779,6 +13080,8 @@ def main(argv, plans=PLANS):
             parser.add_argument(flag, metavar=metavar, nargs="?", const=".", action="append", help=help_text)
         elif flag == "--archive-brief":
             parser.add_argument(flag, metavar=("NAME", "SELECTION"), nargs=2, action="append")
+        elif flag == "--show-research":
+            parser.add_argument(flag, metavar=("DESIGN", "GOAL", "PLACE"), nargs=3, action="append", help=help_text)
         elif flag == "--show-dependents":
             parser.add_argument(flag, metavar=("DESIGN", "NAME"), nargs=2, action="append", help=help_text)
         elif flag in ("--log-entry", "--show-audit-choice", "--draft-admissions"):

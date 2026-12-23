@@ -1,7 +1,6 @@
 """The checks of the design script a real search answers: the reach of retired wording, a Search run as its report is
 handed back, checked and logged, and the research binding a design read against the files, each action called over a
-project of fixtures the search reads as the action runs. The design script runs no Search by meaning, so no test here
-needs the search's model."""
+project of fixtures the search reads as the action runs. Ranked cases supply a deterministic answer at the search interface."""
 import pytest
 
 from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, held, project
@@ -295,6 +294,12 @@ def test_taken_up_report_passes_whatever_the_files_hold_since_the_take_up(fixtur
 @pytest.mark.reads("design-script-searched.md", "research-handed-back-searching-both-ways")
 def test_research_searching_each_goal_both_ways_is_handed_back(fixtures, work, monkeypatch, capsys):
     root = searched(work, fixtures, "ferry-design-drafted", notes="notes-citing-nothing", **{"research-handed-back-searching-both-ways": RESEARCH})
+    import search
+
+    def ranking(self, passage, narrowed, limit, start):
+        assert (start, limit) == (1, 20)
+        return search.Result("meaning", passage, narrowed, "", "ranked", ["`docs/guide.md § The Ferry`"])
+    monkeypatch.setattr(search.Local, "meaning", ranking)
     assert acted(monkeypatch, root, dd.check_handed_back, RESEARCH) == 0
     assert "== check-handed-back %s\n0 problems" % RESEARCH in capsys.readouterr().out
 
