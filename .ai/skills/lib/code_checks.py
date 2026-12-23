@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import tokenize
 
+import constructs
 import reading
 from spec_text import indexed, lineages
 
@@ -49,7 +50,7 @@ def stack_table(root):
                 cur = []
     parts = []
     for table in tables:
-        rows = [[c.strip() for c in row.strip("|").split("|")] for row in table]
+        rows = [constructs._cells(row) for row in table]
         if "Code Roots" in rows[0]:
             parts.append(rows)
     if not parts:

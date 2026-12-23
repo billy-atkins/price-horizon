@@ -35,3 +35,12 @@ def test_a_section_holding_each_table_of_words_passes(fixtures):
 def test_a_table_of_words_gone_from_the_section_is_reported(fixtures, key, found):
     placed = dict(INDEXED, **{key: CLEAR_PROSE})
     assert messages(spec_checks.voice_table_findings(scope(fixtures, placed))) == found
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec specs/methodology/spec-style/clear-prose.md § Clear Prose
+@pytest.mark.reads("audit-voice-tables.md", "plain-writing-with-its-terms-written-last")
+def test_the_words_are_read_from_the_column_each_tables_reference_key_names(fixtures):
+    placed = dict(INDEXED, **{"plain-writing-with-its-terms-written-last": CLEAR_PROSE})
+    terms = spec_checks.voice_terms(scope(fixtures, placed).root)
+    assert [bool(terms.search(words)) for words in ("a truly fine loaf", "a thing", "the plain claim")] == [True, True, False]

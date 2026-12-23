@@ -1010,8 +1010,10 @@ def _record_type(r, line, fields, tables, found):
                 found.append((rule, r, ln, f"a Unique cell neither {' nor '.join(answers('Record.Unique'))}: {cell['Field']}"))
             if not valid_presence(cell["Required"]):
                 found.append((rule, r, ln, presence_error(cell["Required"])))
-            elif (cell["Default Value"] == "") != (cell["Required"] != answers("Field.Required")[1]):
-                found.append((rule, r, ln, f"a Default Value given where its field is required, or left empty where it is not: {cell['Field']}"))
+            elif cell["Required"] != answers("Field.Required")[1] and cell["Default Value"]:
+                found.append((rule, r, ln, f"a Default Value given for a required field: {cell['Field']}"))
+            elif cell["Required"] == answers("Field.Required")[1] and not cell["Default Value"]:
+                found.append((rule, r, ln, f"an empty Default Value for an optional field: {cell['Field']}"))
             elif (cell["Default Value"] and quoted_values(cell["Values"]) in (["true", "false"], ["false", "true"])
                   and cell["Default Value"] not in ("true", "false")):
                 found.append((rule, r, ln, f"{cell['Field']} needs a bare true or false default: {cell['Default Value']}"))
@@ -2505,8 +2507,10 @@ def _dag(r, line, name, fields, tables, found, facts=None):
                 found.append((rule, r, table["line"], f"a {col} column every cell of which is {blank}"))
     graph = {}
     for ln, row in rows:
-        if SEPARATOR.search(row[0]):
-            found.append((f"{RULE} § DAG", r, ln, f"a task's name holding a comma or the word and: {row[0]}"))
+        if "," in row[0]:
+            found.append((f"{RULE} § DAG", r, ln, f"a task's name holding a comma: {row[0]}"))
+        if " and " in row[0]:
+            found.append((f"{RULE} § DAG", r, ln, f"a task's name holding the word and: {row[0]}"))
         if row[0].endswith(ENDED):
             found.append((f"{RULE} § DAG", r, ln, f"a task's name ending in the word ended: {row[0]}"))
         deps = [] if row[di] == "none" else [_dep(d) for d in row[di].split(",")]

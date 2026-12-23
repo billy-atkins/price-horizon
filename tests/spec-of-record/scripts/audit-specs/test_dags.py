@@ -43,3 +43,27 @@ def test_a_dependency_out_of_a_dags_order_is_reported(fixtures, key, found):
 def test_two_tasks_free_at_once_giving_one_fact_are_reported(fixtures):
     assert findings(fixtures, "morning-bake-two-mixers") == [
         (RULE, 8, "two tasks free at once whose work gives one fact: mix by hand and mix by machine, dough")]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-constructs-dags.md", "morning-bake-task-names")
+def test_each_task_name_fault_is_reported_once_even_in_combination(fixtures):
+    comma = "a task's name holding a comma: "
+    conjunction = "a task's name holding the word and: "
+    ending = "a task's name ending in the word ended: "
+    assert findings(fixtures, "morning-bake-task-names") == [
+        (RULE, 10, comma + "mix, stir"),
+        (RULE, 11, conjunction + "mix and stir"),
+        (RULE, 12, ending + "bake ended"),
+        (RULE, 13, comma + "mix, stir and bake"),
+        (RULE, 13, conjunction + "mix, stir and bake"),
+        (RULE, 14, comma + "mix, bake ended"),
+        (RULE, 14, ending + "mix, bake ended"),
+        (RULE, 15, conjunction + "mix and bake ended"),
+        (RULE, 15, ending + "mix and bake ended"),
+        (RULE, 16, comma + "mix, stir and bake ended"),
+        (RULE, 16, conjunction + "mix, stir and bake ended"),
+        (RULE, 16, ending + "mix, stir and bake ended"),
+    ]

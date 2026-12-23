@@ -25,7 +25,7 @@ from record_types import (
     CONSTRUCT_KEYS, FACT_HOME, FIELD_KEYS, FIELD_LINE, KEY_VALUE, LAST_TOP_LEVEL, NAME_CITED, RECORD_FORM,
     TYPES, _TEXT_OF, basic_tables, block_findings, block_path, cited_value_findings, closed_set, closed_set_findings,
     _indent, construct_keys, declared_types, derive, nested_lines, opens_key, parse_records, part_citation, read_block, read_fact,
-    is_form_template, read_for_records, record_citation, row_citation, type_of, value_of)
+    is_form_template, read_for_records, record_citation, row_citation, table_holding, type_of, value_of)
 from spec_text import (
     CODE_READING_CHECKS, READING_CHECKS, section_at_level, REGISTRY, REGISTRY_RULE, SCOPE_HOME, headings, indexed, lineages, md_files, methodology_files, parse_citation, read, registry, resolve, scope_paths,
     sections, skill_dirs, strip_fences)
@@ -1204,24 +1204,13 @@ def in_place(root, path):
     return root / path
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def first_table(text, title, column=None, level=2):
-    """-> (header cells, rows of cells) of the first table in the section at the given level titled
-    `title` whose header holds `column`, or of its first table where no column is given; or None."""
+    """-> (header cells, rows of cells) of the table in the section at the given level titled `title` that
+    record_types.table_holding finds by `column`, its key's columns first; or None."""
     body = section_at_level(text, title, level)
-    if body is None:
-        return None
-    cells = lambda l: [c.strip() for c in l.strip().strip("|").split("|")]
-    tables, cur = [], []
-    for l in body.split("\n") + [""]:
-        if l.startswith("|"):
-            cur.append(l)
-        elif cur:
-            tables.append(cur)
-            cur = []
-    for t in tables:
-        if len(t) >= 2 and (column is None or column in cells(t[0])):
-            return cells(t[0]), [cells(l) for l in t[2:]]
-    return None
+    return None if body is None else table_holding(body, column)
 
 
 def workflow_citations(root):
@@ -1321,13 +1310,13 @@ def ignored_findings(scope):
     names a directory only, as git reads it."""
     root = scope.root
     wf = in_place(root, WORKING_FILES)
-    table = first_table(read(wf), "Kinds of Working File") if wf.exists() else None
+    table = first_table(read(wf), "Kinds of Working File", spec_text.WORKING_FILES_COLUMN) if wf.exists() else None
     if table is None:
         return [(WORKING_FILES_RULE, WORKING_FILES, 0, "no table of working files to check")]
     gi = root / ".gitignore"
     paths = [match[1] for row in table[1] if row and (match := re.match(r"`([^`]+)`", row[0]))]
     if not paths:
-        return []
+        return [(WORKING_FILES_RULE, WORKING_FILES, 0, "the table of working files names no path to check")]
     # A snapshot or a fixture may have no Git worktree. Check only the root ignore
     # text supplied by that tree, independent of checkout, index, templates and user configuration.
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -1340,7 +1329,8 @@ def ignored_findings(scope):
         try:
             git(["init", "--quiet", "--template="], check=True)
             if gi.exists():
-                (Path(folder) / ".gitignore").write_text(read(gi), encoding="utf-8")
+                # its line endings as read: git takes a blank line ending in a carriage return for a pattern
+                (Path(folder) / ".gitignore").write_text(read(gi), encoding="utf-8", newline="\n")
             result = git(["check-ignore", "--no-index", "--stdin", "-z"],
                          input=b"\0".join(os.fsencode(path) for path in paths) + b"\0")
             if result.returncode not in (0, 1):
@@ -1476,26 +1466,26 @@ def voice_table_findings(scope):
     root = scope.root
     if CLEAR_PROSE_FILE not in scope.known:
         return []
-    held = {m["value"].strip() for l in clear_prose(root).split("\n") for m in [opens_key(l)] if m and m["key"] == "Table Name" and m["value"]}
+    held = voice_tables(root)
     return [("spec-style/clear-prose.md § Clear Prose", CLEAR_PROSE_FILE, 0,
              f"no table named {t}, which the script reads its words from") for t in VOICE_TABLES if t not in held]
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+def voice_tables(root):
+    """-> {name: table} of the tables VOICE_TABLES names that the Clear Prose section holds."""
+    return {t["name"]: t for tables in basic_tables(clear_prose(root)).values() for t in tables if t["name"] in VOICE_TABLES}
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def voice_terms(root):
     """-> a pattern of the terms the tables VOICE_TABLES name in the Clear Prose section, a term matched with a plain
     ending, or None."""
-    body = clear_prose(root)
-    terms, table = [], None
-    for line in body.split("\n"):
-        m = opens_key(line)
-        if m and m["key"] == "Table Name":
-            table = (m["value"] or "").strip()
-        elif table in VOICE_TABLES and line.startswith("|") and not TABLE_RULE.match(line):
-            cell = line.strip().strip("|").split("|")[0].strip()
-            if cell != "Term":
-                terms.append(cell)
-        elif line.strip() and not line.startswith(("|", "**Reference Key:**", "**Required:**")):
-            table = None
+    terms = []
+    for table in voice_tables(root).values():
+        k = table["header"].index(table["key"][0]) if table["key"] and table["key"][0] in table["header"] else 0
+        terms += [cells[k] for _, cells in table["rows"] if k < len(cells) and cells[k]]
     terms = sorted(set(terms), key=len, reverse=True)
     return re.compile(r"\b(" + "|".join(term_forms(t) for t in terms) + r")\b", re.I) if terms else None
 
@@ -1803,6 +1793,8 @@ PLACEHOLDER_CITE = re.compile(r"`(specs/[^`§]+?\.md) § ([^`\[]+?)(?: \[[^`]*\]
 TEMPLATE_HEADING = re.compile(r"^#{1,6} \S")
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def _form_parts(root, path, lineage):
     """The headings a form's table of parts gives, in its order: the first literal of each Heading cell of the table
     keyed by Part in the section `lineage` of `path` -> [heading], or None where the section holds no such table."""
@@ -1813,18 +1805,12 @@ def _form_parts(root, path, lineage):
     span = sections(text).get(lineage)
     if not span:
         return None
-    lines = text.split("\n")[span[0]:span[1]]
-    head = next((i for i, l in enumerate(lines) if l.startswith("| Part | Heading |")), None)
-    if head is None:
+    table = table_holding("\n".join(text.split("\n")[span[0]:span[1]]), "Part")
+    if table is None or "Heading" not in table[0]:
         return None
-    parts = []
-    for l in lines[head + 2:]:
-        if not l.startswith("|"):
-            break
-        m = re.search(r"`([^`]+)`", l.strip().strip("|").split("|")[1])
-        if m:
-            parts.append(m.group(1).strip())
-    return parts
+    k = table[0].index("Heading")
+    literals = [re.search(r"`([^`]+)`", cells[k]) for cells in table[1] if k < len(cells)]
+    return [m.group(1).strip() for m in literals if m]
 
 
 # @canon-spec specs/methodology/scope/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
@@ -1914,7 +1900,7 @@ def reach_findings(scope):
         value = cells[k].strip("`").strip() if k is not None and k < len(cells) else ""
         if value in allowed:
             continue
-        line = next((n for n, l in enumerate(lines, 1) if l.startswith("| " + cells[0] + " |")), 0)
+        line = next((n for n, l in enumerate(lines, 1) if l.startswith("|") and cells[0] in constructs._cells(l)), 0)
         said = "declares no reach" if not value else "declares the reach %s" % cells[k]
         out.append((AUDIT_REACH, CODE_READING_CHECKS, line, "%s %s, where a code reading check declares one of %s" % (
             cells[0], said, ", ".join("`%s`" % r for r in allowed) or "the reaches the checks' section gives")))
@@ -1971,6 +1957,7 @@ def scope_findings(scope):
     found = []
     held_files = root / WORKING_FILES
     named = spec_text.working_files_table(read(held_files)) if held_files.exists() else None
+    # a home holding no such table is ignored_findings' to report
     if named is not None and named != list(spec_text.WORKING_FILE_PATHS):
         found.append((WORKING_FILES_RULE, WORKING_FILES, 0, f"the working files are {named}, not the ones the script "
                                                             f"reads, {list(spec_text.WORKING_FILE_PATHS)}"))

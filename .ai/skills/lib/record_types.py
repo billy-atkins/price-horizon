@@ -78,13 +78,17 @@ def _next_nonblank(lines, j, end):
     return j
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Fields
 def _own_line(lines, i, end, problems, consumed):
     """A line of a block of fields, a key line or one continuing a value: -> its text without the backslash, after
     checking that it ends with one space and a backslash exactly where a line opening a field's key directly follows."""
     text, had, one_space = _strip_break(lines[i])
     follows = i + 1 < end and opens_key(lines[i + 1]) is not None
-    if follows and not (had and one_space):
-        problems.append((FIELDS, i, "a line of a block of fields that a line opening a field's key directly follows, ending with no backslash or with other than one space before it"))
+    if follows and not had:
+        problems.append((FIELDS, i, "A backslash is missing before the next field key. "
+                                    "End this line with exactly one space followed by a backslash."))
+    elif follows and not one_space:
+        problems.append((FIELDS, i, "other than one space before the final backslash on a line immediately before the next field key"))
     elif not follows and had:
         problems.append((FIELDS, i, "a backslash ending a line of a block of fields that no line opening a field's key follows"))
     if consumed is not None:
@@ -393,9 +397,11 @@ FIELD_KEYS = form_field_keys()
 FORM_FIELD_KEYS = dict(FIELD_KEYS)
 
 
-# a citation's `Key: value`, its key a field label, the construct module's one copy of the form, or a table's name and
-# its key's, joined by a dot, where its construct has more than one keyed table
-KEY_VALUE = re.compile(rf'^({constructs.LABEL}(?: {constructs.LABEL})*(?:\.{constructs.LABEL}(?: {constructs.LABEL})*)*): (.+)$')
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# a citation's `Key: value`, its key a field label, the construct module's one copy of the form, or a column headed in
+# backticks, or a table's name and its key's, joined by a dot, where its construct has more than one keyed table
+_LEVEL = rf'(?:{constructs.LABEL}(?: {constructs.LABEL})*|`[^`.]+`)'
+KEY_VALUE = re.compile(rf'^({_LEVEL}(?:\.{_LEVEL})*): (.+)$')
 
 
 def block_path(r, start):
@@ -722,6 +728,7 @@ def parse_records(body, lineage, section_keys=()):
 # a part of a construct is named by its construct's section and its key, the column its construct's definition
 # declares in a Reference Key field, read from the canon before any citation: {construct: {key, ...}}
 CONSTRUCT_KEYS = {}
+CONSTRUCTS_HOME = "specs/methodology/modeling-constructs.md"
 
 
 # the (path, lineage) of each construct a part's citation by Name names, from outside its section
@@ -729,13 +736,13 @@ NAME_CITED = set()
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
-def construct_keys(text_of):
+def declared_construct_keys(canon):
     """Each construct's Reference Key, read from its definition's section, one
     column or a list's items, one to a keyed table in the order its tables come, each the table and its column joined by a
-    dot, the place's name the path's own and the column one of that place's table ->
-    CONSTRUCT_KEYS {construct: {key: its table's index, or None for every table}}."""
-    out, home = [], "specs/methodology/modeling-constructs.md"
-    body = strip_fences(text_of.get(home, ""))
+    dot, the place's name the path's own and the column one of that place's table, from the text of the constructs'
+    home -> ({construct: {key: its table's index, or None for every table}}, the findings)"""
+    out, held, home = [], {}, CONSTRUCTS_HOME
+    body = strip_fences(canon)
     lines = body.split("\n")
     for lineage, (h, end) in sections(body).items():
         parts = lineage.split(" § ")
@@ -747,7 +754,7 @@ def construct_keys(text_of):
         fields, _ = read_block(lines, i, 0, end)
         field = fields[0]
         if field["value"]:
-            CONSTRUCT_KEYS[parts[1]] = {field["value"]: None}
+            held[parts[1]] = {field["value"]: None}
             continue
         items = [it["text"] for it in field["items"] or [] if it["fields"] is None]
         forms = constructs.FORMS[parts[1]]
@@ -758,7 +765,15 @@ def construct_keys(text_of):
         if not items or len(items) != len(forms) or any(not KEY_VALUE.match(it.strip() + ": x") or not keyed(k, it) for k, it in enumerate(items)):
             out.append((constructs.KEYED, home, i + 1, f"a construct's definition whose Reference Key is empty, or a list not giving, for each of its tables, a path to one of its columns: {parts[1]}"))
             continue
-        CONSTRUCT_KEYS[parts[1]] = {it.strip(): k for k, it in enumerate(items)}
+        held[parts[1]] = {it.strip(): k for k, it in enumerate(items)}
+    return held, out
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+def construct_keys(text_of):
+    """Fills CONSTRUCT_KEYS from the constructs' definitions among the texts given -> the findings."""
+    held, out = declared_construct_keys(text_of.get(CONSTRUCTS_HOME, ""))
+    CONSTRUCT_KEYS.update(held)
     return out
 
 
@@ -855,6 +870,35 @@ def basic_tables(body):
             "header": constructs._cells(l), "rows": rows, "line": i + 1,
             "field": min(n for n, _ in given.values())})
     return out
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+def table_holding(body, column=None):
+    """-> (header, rows of cells) of the live table of a text whose Reference Key is the column given, else of the first
+    whose header holds it, or of the first table where no column is given; or None. The key's columns come first,
+    wherever the table writes them, and the column given first in a table declaring no key, so a reader takes a row's
+    key from its first cell."""
+    lines = strip_fences(body).split("\n")
+    keys = {t["line"]: t["key"] for tables in basic_tables(body).values() for t in tables}
+    tables = []
+    for i, line in enumerate(lines):
+        if line.startswith("|") and not (i and lines[i - 1].startswith("|")) and lines[i + 1:i + 2] and lines[i + 1].startswith("|"):
+            header = constructs._cells(line)
+            if column is None or column in header:
+                tables.append((i, header, keys.get(i + 1, [])))
+    if not tables:
+        return None
+    at, header, key = next((t for t in tables if column and t[2] == [column]), tables[0])
+    first = [c for c in key if c in header] or ([column] if column else [])
+    order = [header.index(c) for c in first] + [k for k, c in enumerate(header) if c not in first]
+    rows = []
+    for line in lines[at + 2:]:
+        if not line.startswith("|"):
+            break
+        cells = constructs._cells(line)
+        rows.append([cells[k] for k in order] if len(cells) == len(header) else cells)
+    return [header[k] for k in order], rows
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct

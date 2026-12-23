@@ -69,6 +69,7 @@ import languages
 import constructs
 import external_references
 import reading
+import record_types
 import spec_text
 
 SKILL = "search-spec-of-record-scope"
@@ -162,6 +163,10 @@ def code_reading():
     entry = lib.parent / SKILL / "scripts" / (SKILL + ".py")
     if entry.is_file():
         seen["\0entry"] = hashlib.sha256(entry.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    # the constructs' home declares the keys their parts are listed by, so the index is built anew where it changes
+    canon = lib.parents[2] / record_types.CONSTRUCTS_HOME
+    if canon.is_file():
+        seen["\0constructs"] = hashlib.sha256(canon.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     seen["runtime"] = str((sys.executable, sys.version, os.environ.get("SOR_GENERATION")))
     held = "\n".join(f"{name}\0{sha}" for name, sha in sorted(seen.items())) + "\n" + SCHEMA + "/" + MODEL
     return hashlib.sha256(held.encode()).hexdigest()[:16]
@@ -612,11 +617,13 @@ def bare_field(text):
     return (m.group("key"), m.group("value") or "") if m and not m.group("marker") else None
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def section_parts(rows):
     """-> (items, table rows) of a section's lines, [(line, text)], read once for every keyed part asked of it: each
     list item opening with a field, as (its place among the rows, its indentation, the field's key, its value), and
-    each row of each table, as (its line, the Table Name standing above it, the table's header, the row's cells)."""
-    items, tabled, named, header = [], [], None, None
+    each row of each table, as (its line, the Table Name standing above it, the table's header, the row's cells, the
+    columns of the Reference Key standing above it)."""
+    items, tabled, named, key, header = [], [], None, [], None
     for i, (n, text) in enumerate(rows):
         m, f = item_field(text), bare_field(text)
         if m:
@@ -624,7 +631,11 @@ def section_parts(rows):
         if f and f[0] == "Table Name" and f[1]:
             named = squeeze(f[1])
         if not text.strip().startswith("|"):
-            header = None
+            if header is not None:
+                # a Table Name and a Reference Key open one table
+                header, named, key = None, squeeze(f[1]) if f and f[0] == "Table Name" and f[1] else None, []
+            if f and f[0] == "Reference Key":
+                key = key_columns(f[1])
             continue
         cells = [squeeze(c) for c in constructs._cells(text)]
         if header is None:
@@ -632,13 +643,22 @@ def section_parts(rows):
             continue
         if set(text.strip()) <= set("|-: "):
             continue
-        tabled.append((n, named, header, cells))
+        tabled.append((n, named, header, cells, key))
     return items, tabled
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+def key_columns(value):
+    """-> the columns a Reference Key field names."""
+    return [squeeze(c) for c in re.split(r"[;,]", value) if squeeze(c)]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
 def find_part(rows, key, parts=None):
     """-> (first line, last line) of the keyed part a key names within a section's lines, [(line, text)]: a record, by
-    its identifying fields, or a table's row, by the columns its key names, or None where it names none."""
+    its identifying fields, or a table's row, by the columns its key names, a value written with its backticks before
+    one written without them, or None where it names none."""
     pairs = [tuple(squeeze(x) for x in p.split(":", 1)) for p in key.split("; ") if ":" in p]
     if not pairs:
         return None
@@ -646,7 +666,7 @@ def find_part(rows, key, parts=None):
         span = spec_text.fixture_spans("\n".join(text for _, text in rows)).get(key)
         return tuple(rows[i - 1][0] for i in span) if span else None
     items, tabled = parts or section_parts(rows)
-    table = None
+    table = loose = None
     if "." in pairs[0][0]:
         table = pairs[0][0].split(".", 1)[0]
         pairs = [(k.split(".", 1)[-1], v) for k, v in pairs]
@@ -662,25 +682,61 @@ def find_part(rows, key, parts=None):
         item = "\n".join(t for nn, t in rows[i:] if nn <= end)
         if all(re.search(r"\*\*" + re.escape(k) + r":\*\* " + re.escape(v) + r"(?: \\)?\s*$", item, re.M) for k, v in pairs[1:]):
             return n, end
-    for n, named, header, cells in tabled:
+    # a table whose Reference Key names the citation's columns before one only holding them
+    for n, named, header, cells, _ in sorted(tabled, key=lambda row: row[4] != [k for k, _ in pairs]):
         if table and named != table:
             continue
-        if all(k in header and header.index(k) < len(cells) and cells[header.index(k)].strip("`") == v.strip("`") for k, v in pairs):
+        names = header if all(k in header for k, _ in pairs) else constructs._keyed(header)
+        held = [cells[names.index(k)] if k in names and names.index(k) < len(cells) else None for k, _ in pairs]
+        if held == [v for _, v in pairs]:
             return n, n
-    return None
+        if loose is None and None not in held and [h.strip("`") for h in held] == [v.strip("`") for _, v in pairs]:
+            loose = n, n
+    return loose
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+@functools.lru_cache(maxsize=1)
+def constructs_keys():
+    """-> {construct: {key: its table's index, or None for every table}}, the Reference Key each construct's
+    definition declares in the canon beside this script."""
+    home = Path(__file__).resolve().parents[3] / record_types.CONSTRUCTS_HOME
+    held = record_types.declared_construct_keys(spec_text.read(home))[0] if home.is_file() else {}
+    missing = [name for name in constructs.FORMS if name not in held]
+    if missing:
+        raise MissingRequirements(f"{SKILL}: {record_types.CONSTRUCTS_HOME} declares no Reference Key the search can read for {', '.join(missing)}")
+    return held
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+def construct_tables(texts, fenced):
+    """-> {line of a table's header: (the key its construct declares for it, its column's place) or None} for each
+    table of each construct a file's live text declares, None where the table holds no column of a declared key."""
+    if not any(text.lstrip().startswith("**Construct:**") for text in texts):
+        return {}
+    body = "\n".join("" if held else text for text, held in zip(texts, fenced))
+    out = {}
+    for _, name, _, tables, _ in constructs.declarations(body, spec_text.sections(body)):
+        for k, table in enumerate(tables):
+            out[table["line"]] = next(((key, table["header"].index(column)) for key, at in (constructs_keys()[name] if name in constructs.FORMS else {}).items()
+                                       for column in [key.split(".")[-1]] if at in (None, k) and column in table["header"]), None)
+    return out
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def markdown_parts(texts, fenced, headings):
     """-> [(lineage, key, first line, last line)] for each keyed part a file's sections hold, as a citation of the part
-    writes its key: a record, by the field its item opens with, and a row of a table declaring a Reference Key or a
-    Table Name, by its key's columns. Only a part its own citation gives back is listed, so a place citing a part never
-    names another: a key two parts of a section share names the first alone. Where two headings share a path, a
+    writes its key: a record, by the field its item opens with, a row of a Basic Table declaring a Reference Key, by
+    its key's columns, and a row of a construct's table, by the key its definition declares. A value is written as its
+    cell holds it, its backticks with it, and one no citation may name is left out. Only a part its own citation gives
+    back is listed, so a place citing a part never names another: a key two parts of a section share names the first alone. Where two headings share a path, a
     citation of the path names what both hold together, so the parts under each are listed, and a key both hold names
     the first."""
     if any(h[0] == "Test Fixtures" for h in headings):
         return [("Test Fixtures", key, first, last)
                 for key, (first, last) in spec_text.fixture_spans("\n".join(texts)).items()]
-    out, listed = [], set()
+    out, listed, declared = [], set(), construct_tables(texts, fenced)
     for lineage, occurrence, _, start, own_end, subtree_end in headings:
         if not lineage:
             continue
@@ -694,7 +750,7 @@ def markdown_parts(texts, fenced, headings):
             if not text.strip().startswith("|"):
                 table = None
                 m, f = item_field(text), bare_field(text)
-                if m:
+                if m and not re.search(r"[§;\]]", m[2]):
                     keys.append((n, squeeze(m[1]) + ": " + squeeze(m[2])))
                 if f:
                     fields[squeeze(f[0])] = squeeze(f[1])
@@ -704,16 +760,17 @@ def markdown_parts(texts, fenced, headings):
             cells = [squeeze(c) for c in constructs._cells(text)]
             if table is None:
                 named = fields.get("Table Name")
-                columns = [squeeze(c) for c in re.split(r"[;,]", fields.get("Reference Key", "")) if squeeze(c)] or ([cells[0]] if named else [])
-                table = (cells, columns if columns and all(c in cells for c in columns) else [], named)
+                columns = key_columns(fields.get("Reference Key", ""))
+                key = [((named + "." if named else "") + c, cells.index(c)) for c in columns] if all(c in cells for c in columns) else []
+                table = (cells, [declared[n]] if declared.get(n) else [] if n in declared else key)
                 fields = {}
                 continue
-            header, columns, named = table
-            if columns and not set(text.strip()) <= set("|-: ") and len(cells) == len(header):
-                keys.append((n, "; ".join((named + "." if named else "") + c + ": " + cells[header.index(c)].strip("`") for c in columns)))
+            header, key = table
+            if (key and not set(text.strip()) <= set("|-: ") and len(cells) == len(header)
+                    and all(cells[at] and not re.search(r"[§;\]]", cells[at]) for _, at in key)):
+                keys.append((n, "; ".join(name + ": " + cells[at] for name, at in key)))
         for n, key in keys:
-            # a citation is written in a code span, so a key holding a backtick is one no citation can write
-            span = None if "`" in key else find_part(rows, key, parts)
+            span = find_part(rows, key, parts)
             if span and span[0] == n and (lineage, key) not in listed:
                 listed.add((lineage, key))
                 out.append((lineage, key, span[0], span[1]))
@@ -1580,7 +1637,7 @@ class Place(str):
 
     def __new__(cls, path, lineage, key, first, last, stands="", apart=False):
         cite = path + (" § " + lineage if lineage else "") + (f" [{key}]" if key else "")
-        text = (f"`{cite}` " + (f"line {first}" if last in (None, first) else f"lines {first}-{last}") + (f", in a {stands}" if stands else "")
+        text = (f"{reading.code_span(cite)} " + (f"line {first}" if last in (None, first) else f"lines {first}-{last}") + (f", in a {stands}" if stands else "")
                 + (" words apart" if apart else ""))
         place = super().__new__(cls, text)
         place.path, place.lineage, place.key, place.first, place.last, place.stands = path, lineage, key, first, first if last is None else last, stands
@@ -1592,14 +1649,14 @@ class Place(str):
         return Place(self.path, self.lineage, self.key, self.first, self.last, self.stands, apart=True)
 
 
-PLACE = re.compile(r"`([^`\n]+)` (?:line ([0-9]+)|lines ([0-9]+)-([0-9]+))"
-                   r"(?:, in a (?:table|heading|fenced block))?(?: words apart)?(?: cites `[^`\n]+`)?")
+PLACE = re.compile(r"(?P<ticks>`+)(?!`)(?P<cited>(?:(?!(?<!`)(?P=ticks)(?!`))[^\n])+)(?P=ticks) (?:line (?P<line>[0-9]+)|lines (?P<first>[0-9]+)-(?P<last>[0-9]+))"
+                   r"(?:, in a (?:table|heading|fenced block))?(?: words apart)?(?: cites (?P<own>`+)(?!`)(?P<target>(?:(?!(?<!`)(?P=own)(?!`))[^\n])+)(?P=own))?")
 
 def valid_place(text):
     match = PLACE.fullmatch(text)
     if match is None:
         return False
-    source, single, first, last = match.groups()
+    source, single, first, last = match.group("cited", "line", "first", "last")
     path, *headings = source.split(" § ")
     if (not path.strip() or "§" in path or "\\" in path
             or re.match(r"^[a-zA-Z]:/", path) or any(part in ("", ".", "..") for part in path.split("/"))
@@ -3440,7 +3497,7 @@ class Search:
                     continue
             cited = target + (" § " + lineage if lineage else "") + (f" [{key}]" if key else "")
             found.add((cited, host, line))
-        places = [f"{self._place(host, line)} cites `{cited}`" for cited, host, line in sorted(found)]
+        places = [f"{self._place(host, line)} cites {reading.code_span(cited)}" for cited, host, line in sorted(found)]
         run = ("every citation the target's files hold, each read to the section, the keyed part or the file it names, as written: a citation of a place that does not stand is listed as written, "
                "and a citation of a section within a section is listed under its own and not under the one above it")
         return Result("cited sections", "every place cited", narrowed, run, "complete", places)

@@ -35,3 +35,11 @@ def test_a_template_in_its_form_passes(fixtures):
 def test_a_template_out_of_its_form_is_reported(fixtures, key, line, message):
     found = spec_checks.form_template_findings(scope(fixtures, BAKERY | {key: TEMPLATE}))
     assert [(path, n, m) for _, path, n, m in found] == [(TEMPLATE, line, message)]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec specs/methodology/scope/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
+@pytest.mark.reads("audit-form-templates.md", "loaf-card-form-under-a-table-of-ovens")
+def test_a_forms_parts_are_read_from_the_table_keyed_by_part_wherever_its_columns_stand(fixtures):
+    held = scope(fixtures, BAKERY | {"loaf-card-form-under-a-table-of-ovens": "specs/oven-card.md"})
+    assert spec_checks._form_parts(held.root, "specs/oven-card.md", "Loaf Card") == ["# Loaf Card", "## Loaves"]
