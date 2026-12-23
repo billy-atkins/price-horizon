@@ -10,7 +10,7 @@ test's code defines. The fixture text has since gained the avocet.
 """
 import pytest
 
-from search_set import HERON, READS_HERON, ask, asked_places, git, paths_of, project, search
+from search_set import HERON, READS_HERON, ask, asked_places, git, paths_of, project, reader_blocked, search
 
 SECTION = "specs/target.md § Target"
 CODE = search.code_checks.STACK
@@ -452,3 +452,126 @@ def test_direct_commit_read_without_git_stderr_reports_command_and_status(durabl
     monkeypatch.setattr(search.subprocess, "run", fail)
     with pytest.raises(search.CannotSearch, match="git rev-parse.*exit code 17"):
         reader(durable["root"], committed=True)
+
+
+@pytest.mark.action("--show-code-structure")
+@pytest.mark.passes
+@pytest.mark.reads("search-corpus-code.md", "ledger-tsx")
+def test_identical_bytes_under_new_variant_are_reinterpreted(variant_project, opened, work):
+    root = variant_project
+    old, new = "code/sample.ts", "code/sample.tsx"
+    (root / new).rename(root / old)
+    index = opened(root, cover=[old], scratch=work / "variant-index")
+    assert index.code_structure("defines", "Ledger").coverage != "verified"
+    (root / old).rename(root / new)
+    index.cover = [new]
+    index.update()
+    result = index.code_structure("defines", "Ledger")
+    if reader_blocked("tsx"):
+        assert not result.places and result.coverage[0][:3] == [new, "tsx", "defines"]
+    else:
+        assert result.coverage == "verified" and result.places[0].path == new
+
+
+@pytest.mark.skipif(search.os.name != "nt", reason="Windows console flags")
+def test_background_search_and_ignore_checks_never_request_a_visible_console(work, monkeypatch):
+    from types import SimpleNamespace
+
+    calls = []
+    def start(argv, **options):
+        calls.append(options["creationflags"])
+        if options["creationflags"] & search.BREAKAWAY_FROM_JOB:
+            raise PermissionError("job does not allow breakaway")
+        return SimpleNamespace(returncode=0, stdout=b"")
+
+    (work / ".git").mkdir()
+    (work / "example.py").touch()
+    with monkeypatch.context() as patch:
+        patch.setattr(search.subprocess, "Popen", start)
+        patch.setattr(search.subprocess, "run", start)
+        for detached in (True, False):
+            search._start([search.sys.executable, "-B"], work, detached)
+        assert search.languages.project_paths(work) == ["example.py"]
+    assert len(calls) == 5
+    assert all(flags & search.subprocess.CREATE_NO_WINDOW for flags in calls)
+    assert all(not flags & (search.subprocess.CREATE_NEW_CONSOLE | search.subprocess.DETACHED_PROCESS)
+               for flags in calls)
+
+
+@pytest.mark.action("--show-code-structure")
+@pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "heron-function", "stack-naming-one-code-root")
+@pytest.mark.reads("search-corpus-code.md", "ledger-go", "heron-feature")
+def test_provisional_search_is_separate_from_formal_scope_and_other_snapshots(work, fixtures, opened, monkeypatch):
+    monkeypatch.setenv("SPEC_OF_RECORD_HOME", str(work / "private"))
+    path = "code/heron.py"
+    feature = "code/bird.feature"
+    root = project(work / "project", fixtures, {"heron-function": path, "heron-feature": feature})
+    git(root, "init", "-q")
+    commit(root, "before the stack", "code")
+    index = opened(root, scratch=work / "index")
+    assert path not in search.operative_files(root)
+    assert paths_of(index.code_structure("defines", "heron")) == [path]
+    assert index.selected_languages == {"python"}
+    assert paths_of(index.terms("Estuary")) == [feature]
+    calls = index.code_structure("calls", "heron")
+    assert calls.coverage == "verified" and feature not in paths_of(calls)
+    project(root, fixtures, {"ledger-go": "other/ledger.go"})
+    index.update()
+    assert index.selected_languages == {"go", "python"}
+    assert paths_of(index.code_structure("defines", "heron", narrowed=["code"])) == [path]
+    search.languages.change(root, ["tsx"], [])
+    project(root, fixtures, {"stack-naming-one-code-root": CODE})
+    index.update()
+    assert path in search.operative_files(root)
+    assert index.selected_languages == {"python", "tsx"}
+    assert paths_of(index.terms("Estuary")) == [feature]
+    assert index.code_structure("calls", "heron").coverage == "verified"
+
+    non_project = ("code/vendor/ledger.go", "code/ledger.generated.go", "code/nested/ledger.go")
+    for source in non_project:
+        project(root, fixtures, {"ledger-go": source})
+    git(root / "code/nested", "init", "-q")
+    index.update()
+    assert set(non_project) <= set(search.operative_files(root))
+    assert not any(".git" in rel.split("/") for rel in search.operative_files(root))
+    assert search.languages.selected(root) == {"python", "tsx"}
+    assert index.selected_languages == {"python", "tsx"}
+    assert paths_of(index.terms("Estuary")) == [feature]
+    gaps = index.code_structure("calls", "heron").coverage
+    assert {gap[0] for gap in gaps} == set(non_project)
+    stack = search.code_checks.code_roots(root)
+    code = {rel for _, rel in search.code_checks.code_files(root, *stack)}
+    assert path in code and feature not in code
+    previous = opened(root, scratch=work / "previous", target=COMMITTED)
+    assert previous.selected_languages == {"python"}
+    assert path not in search.operative_files(root, committed=True)
+    assert paths_of(previous.code_structure("defines", "heron")) == [path]
+
+
+@pytest.mark.action("--show-code-structure")
+@pytest.mark.reports
+@pytest.mark.reads("survey-project-for-specs.md", "ignore")
+@pytest.mark.reads("search-heron-project.md", "heron-function")
+@pytest.mark.reads("search-corpus-code.md", "ambiguous-header", "ledger-csharp", "heron-feature")
+def test_unpacked_project_ignores_hidden_sources_and_reports_unknown_headers(work, fixtures, opened, monkeypatch):
+    monkeypatch.setenv("SPEC_OF_RECORD_HOME", str(work / "private"))
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(work.resolve()))
+    root = project(work / "unpacked", fixtures, {"ignore": ".gitignore", "ledger-csharp": "ignored/test.cs",
+                   "ambiguous-header": "contract.h", "heron-feature": "test.feature", "heron-function": "steps.py"})
+    index = opened(root, scratch=work / "index")
+    assert search.languages.selected(root) == index.selected_languages == {"python"}
+    assert not index.terms("Ledger").places
+    assert paths_of(index.terms("settle")) == ["contract.h"]
+    assert paths_of(index.terms("Estuary")) == ["test.feature"]
+    answer = index.code_structure("defines", "settle")
+    assert not answer.places and [row[:3] for row in answer.coverage] == [["contract.h", "unknown", "defines"]]
+    assert answer.summary(root).splitlines()[1].startswith("0 places, coverage incomplete — 1 file requires inspection:")
+    assert "coverage gap: contract.h" in answer.summary(root)
+    hit = index.code_structure("defines", "heron")
+    assert hit.summary(root).splitlines()[1].startswith("1 place, coverage incomplete — 1 file requires inspection:")
+    absent = index.code_structure("defines", "settle", narrowed=["steps.py"])
+    assert absent.summary(root).splitlines()[1].startswith("0 places, coverage verified:")
+    found = index.code_structure("defines", "heron", narrowed=["steps.py"])
+    assert found.coverage == "verified" and found.summary(root).splitlines()[1].startswith("1 place, coverage verified:")
+    assert not (root / ".git").exists()

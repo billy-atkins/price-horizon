@@ -7,7 +7,7 @@ import os
 
 import pytest
 
-from search_set import HERON, git, project, search
+from search_set import HERON, git, project, reader_blocked, search
 
 SECTION = "specs/target.md § Target"
 KEPT = dict({k: p for k, p in HERON.items() if k not in ("heron-spec", "heron-function")},
@@ -270,3 +270,36 @@ def test_an_answer_of_the_working_files_is_computed_anew_once_an_operative_file_
     s = opened(root, scratch=work / "index", **WORKING)
     answer = s.citers(SECTION)
     assert s.read_count == 1 and not answer.kept and any("does not resolve" in n for n in answer.notes)
+
+
+@pytest.mark.action("--show-code-structure")
+@pytest.mark.passes
+@pytest.mark.reads("search-corpus-code.md", "ledger-tsx")
+def test_recovered_grammar_invalidates_negative_answer(variant_project, opened, work, monkeypatch):
+    root = variant_project
+    parser = search.tree_sitter_parser
+    def blocked(language):
+        raise PermissionError("blocked grammar")
+    monkeypatch.setattr(search, "tree_sitter_parser", blocked)
+    index = opened(root, cover=["code/sample.tsx"], scratch=work / "index")
+    missing = index.code_structure("defines", "Ledger")
+    assert not missing.places and missing.coverage[0][:3] == ["code/sample.tsx", "tsx", "defines"]
+    assert index.code_structure("defines", "Ledger").kept
+    monkeypatch.setattr(search, "tree_sitter_parser", parser)
+    index.update()
+    recovered = index.code_structure("defines", "Ledger")
+    if reader_blocked("tsx"):
+        assert not recovered.places and recovered.coverage[0][:3] == ["code/sample.tsx", "tsx", "defines"]
+        assert "parser unavailable" in recovered.coverage[0][3]
+        return
+    assert recovered.snapshot == missing.snapshot and not recovered.kept
+    assert recovered.places and recovered.coverage == "verified"
+    monkeypatch.setattr(search, "tree_sitter_parser", blocked)
+    index.update()
+    revoked = index.code_structure("defines", "Ledger")
+    clean = opened(root, cover=["code/sample.tsx"], scratch=work / "clean")
+    assert not revoked.kept and not revoked.places
+    assert revoked.coverage == clean.code_structure("defines", "Ledger").coverage == missing.coverage
+    monkeypatch.setattr(search, "tree_sitter_parser", parser)
+    index.update()
+    assert index.code_structure("defines", "Ledger").key() == recovered.key()

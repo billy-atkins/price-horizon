@@ -4,27 +4,34 @@ time, the model loaded once, and one process coming of several searchers startin
 Each test writes its project in its own folder and names it as the one served, so its searches are requested of a
 serving process the test owns, disposed of as it ends."""
 import re
+import sqlite3
+from contextlib import contextmanager
 
 import pytest
 
-from search_set import READS_SERVED, SERVED, Asking, answer_of, end_tree, live, project, run_record, search, slow, until
+from search_set import READS_SERVED, SERVED, Asking, answer_of, end_tree, live, project, run_record, search, until
 
 pytestmark = READS_SERVED
 CITED = "specs/target.md § Target"
-# a pattern taking a moment over each copy of the long run, so over three hundred it runs some seconds, while the
-# process answers between them
-COPIES, LONG = 300, slow(19)
 PASSAGE = "A grey heron stands still in the shallow water, waiting for a fish."
 
 
-def written(work, fixtures, name="served", copies=0):
-    """-> the root of a project holding the heron project, the seven wading birds, a fixture file of its own tests
-    and the long run of one letter, with `copies` more copies of that run, so a pattern taking long to match each runs
-    long while leaving the process free to answer between them."""
-    root = project(work / name, fixtures, SERVED)
-    for i in range(copies):
-        project(root, fixtures, {"a-long-run-of-one-letter": "specs/letters/%03d.md" % i})
-    return root
+def written(work, fixtures, name="served"):
+    return project(work / name, fixtures, SERVED)
+
+
+@contextmanager
+def hold_first_index_write(root):
+    """Hold the first request while the other requests enter the queue."""
+    scratch = root / search.SCRATCH
+    scratch.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(scratch / search.INDEX[search.spec_text.OPERATIVE])
+    try:
+        connection.execute("pragma journal_mode=wal")
+        connection.execute("begin immediate")
+        yield
+    finally:
+        connection.close()
 
 
 def asked_alone(work, fixtures):
@@ -63,14 +70,15 @@ def test_a_search_served_raising_an_error_raises_it_in_its_asker_as_alone(fixtur
 
 
 def test_searches_sent_one_after_another_while_a_longer_one_runs_are_run_in_the_order_sent(fixtures, work, served):
-    root = written(work, fixtures, copies=COPIES)
-    longer = Asking(lambda: served(root).pattern(LONG))
-    until(lambda: run_record(root).get("state") == search.RUNNING)
-    sent = []
-    for term in ("heron", "reeds", "egret", "ibis"):
-        sent.append(Asking(lambda term=term: served(root).terms(term)))
-        until(lambda: (live(root) or {}).get("held") == len(sent) + 1)
-    assert run_record(root).get("asked", "").startswith("pattern")
+    root = written(work, fixtures)
+    with hold_first_index_write(root):
+        longer = Asking(lambda: served(root).pattern("heron"))
+        until(lambda: run_record(root).get("state") == search.RUNNING)
+        sent = []
+        for term in ("heron", "reeds", "egret", "ibis"):
+            sent.append(Asking(lambda term=term: served(root).terms(term)))
+            until(lambda: (live(root) or {}).get("held") == len(sent) + 1)
+        assert run_record(root).get("asked", "").startswith("pattern")
     began = [asking.answer().served["began"] for asking in [longer] + sent]
     assert began == sorted(began) and len(set(began)) == len(began)
 
@@ -104,12 +112,63 @@ def test_searchers_at_once_over_a_project_no_process_serves_start_one_process(fi
 
 
 def test_a_searcher_whose_tree_is_ended_while_another_s_search_waits_leaves_the_process_serving_that_search(fixtures, work, served):
-    root = written(work, fixtures, copies=COPIES)
-    starter = served.searcher(root, "pattern", LONG)
-    until(lambda: run_record(root).get("state") == search.RUNNING, 120)
-    pid = live(root)["pid"]
-    waiting = served.searcher(root, "terms", "heron")
-    until(lambda: (live(root) or {}).get("held") == 2)
-    end_tree(starter.pid)
+    root = written(work, fixtures)
+    with hold_first_index_write(root):
+        starter = served.searcher(root, "pattern", "heron")
+        until(lambda: run_record(root).get("state") == search.RUNNING, 120)
+        pid = live(root)["pid"]
+        waiting = served.searcher(root, "terms", "heron")
+        until(lambda: (live(root) or {}).get("held") == 2)
+        end_tree(starter.pid)
     said = answer_of(waiting)
     assert said["served"]["process"] == pid and live(root)["pid"] == pid
+
+
+def test_worker_transmits_structural_gaps_even_without_hits(fixtures, work, served):
+    root = written(work, fixtures)
+    reply = served(root).code_structure("defines", "Ledger")
+    direct = search.search_of(root).code_structure("defines", "Ledger")
+    assert reply.coverage == direct.coverage
+    answer = search.Result("code structure", "defines Ledger", [], "as asked", "complete", [])
+    answer.coverage = [["code/sample.tsx", "tsx", "defines", "missing", "prepare languages"]]
+    restored = search._value_of(search._value_data(answer))
+    assert restored.coverage == answer.coverage
+    assert restored.key() == answer.key()
+    restored.coverage = "verified"
+    assert restored.key() != answer.key()
+    for wrong in ("verified", [["elsewhere.py", "python", "defines", "blocked", "repair"]]):
+        data = search._value_data(answer)
+        data["result"]["coverage"] = wrong
+        with pytest.raises(ValueError, match="coverage"):
+            search._value_of(data)
+    legacy = search._value_data(search.Result("code structure", "defines Old", [], "as asked", "complete", []))
+    del legacy["result"]["coverage"]
+    assert search._value_of(legacy).coverage == "unverified"
+    assert search._value_of(legacy).summary(root).splitlines()[1].startswith("0 places, coverage unverified:")
+    answer.coverage.extend([answer.coverage[0], ["other.py", "python", "defines", "blocked", "repair"]])
+    assert answer.summary(root).splitlines()[1].startswith("0 places, coverage incomplete — 2 files require inspection:")
+
+
+def test_replay_requires_verified_absence_and_exhaustive_coverage(fixtures, work, monkeypatch):
+    import design_documents
+
+    root = written(work, fixtures)
+    result = search.Result("code structure", "defines Ledger", [], "as asked", "complete", [])
+    class Reader:
+        def code_structure(self, *args):
+            return result
+
+    monkeypatch.setattr(search, "search_of", lambda *args, **kwargs: Reader())
+    def replay(complete):
+        return design_documents.run_search({"Kind": result.kind, "Query": result.query},
+                                           {"root": root, "complete": complete})
+
+    assert "incomplete structural coverage" in replay(False)[2]
+    result.coverage = [["file.cs", "csharp", "defines", "blocked", "repair"]]
+    assert "incomplete structural coverage" in replay(False)[2]
+    result.places = ["`steps.py` line 1"]
+    assert replay(False)[0] == [("steps.py", None, None)]
+    assert "incomplete structural coverage" in replay(True)[2]
+    result.coverage = "verified"
+    result.places = []
+    assert replay(True)[:3] == ([], [], None)

@@ -78,3 +78,13 @@
       survey-store-api-run-41.md
       survey-store-run-x.md
       ```
+
+  - **Fixture:** mixed-map \
+    **Holds:** two variants and a third path for a survey with a display limit of two \
+    **Snippet:**
+
+      ```text
+      src/a.ts
+      src/a.tsx
+      services/main.go
+      ```

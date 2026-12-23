@@ -21,6 +21,10 @@ Each survey of a project is a run, numbered from 1, so two runs' briefs can be c
 
 ### Map the project
 
+Read Language evidence in the map before summarizing it. The map uses `.ai/skills/lib/languages.py` to give one source path per variant, including TSX and languages omitted from folder summaries. Confirm unresolved extensions against declarations and ownership. The provisional map establishes no audit boundary.
+
+Follow `specs/methodology/code.md § Tests` when mapping Gherkin scenarios. Use the example paths and stack declarations to identify which part implements the steps.
+
     python -B .ai/skills/survey-project-for-specs/scripts/survey-project-for-specs.py --write-map .ai/tmp/survey-project-for-specs/<project>-run-<n>/map.md
 
 Take in the result as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` directs. Read the whole map. The script reads paths and sizes, skips nested repositories and applies the project's ignore rules. It reports sizes from 10 KB. The folder budget can close a branch. For a closed branch the brief needs, repeat `--write-map` with `--folder <path>`.

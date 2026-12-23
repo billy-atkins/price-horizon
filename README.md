@@ -155,10 +155,10 @@ For the methodology, start with [`specs/AGENTS.md`](/specs/AGENTS.md), then [`sp
 
 When you first open the checkout in your coding agent, ask it to run `setup-spec-of-record`. It prepares the workspace so the agent can use this project's skills and you can run the checks that verify changes. If your agent cannot discover the skill, point it to the [setup instructions](.ai/skills/setup-spec-of-record/SKILL.md).
 
-Once the workspace is ready, have the agent read [`specs/AGENTS.md`](/specs/AGENTS.md) and ask it for a change to a PriceHorizon capability, such as a new guarantee an answer makes. To run the methodology's tests yourself, use the same interpreter from the project root:
+Once the workspace is ready, have the agent read [`specs/AGENTS.md`](/specs/AGENTS.md) and ask it for a change to a PriceHorizon capability, such as a new guarantee an answer makes. To run the methodology's tests yourself, use the private bootstrap interpreter from [setup](.ai/skills/setup-spec-of-record/SKILL.md#select-the-environment) from the project root. Replace `<bootstrap>` with its absolute path.
 
 ```text
-python -B -m pytest tests/spec-of-record
+<bootstrap> -E -s -B .ai/skills/setup-spec-of-record/scripts/setup-spec-of-record.py --runtime -B -m pytest tests/spec-of-record
 ```
 
 The `-B` keeps Python from writing compiled files beside the tests, and a run started without it stops and says so. A run writes only within `.ai/tmp/tests/`, a folder kept out of version control. The project's runs take turns there, through the lock of a file the folder keeps, so a run started while another goes on says so and waits for it to end. A run clears the folder as its turn starts and as it ends. Beside that file, it leaves there `report.xml`, the run's report in the JUnit XML form. The report holds each test run, each test that failed with what it reported, and each test's time. Any tool that reads JUnit XML reads it. [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests`](/specs/methodology/skills/authoring-a-skill.md#script-tests) says how a test is written, how to run one test or the tests of one action or one check, and how the design script runs them for a change.

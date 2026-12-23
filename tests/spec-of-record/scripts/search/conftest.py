@@ -24,9 +24,9 @@ import pytest
 
 # The files of the script these tests are of, the search: its code, and each file of the canon it reads a form from
 # as it runs. A path ending in a slash names each file beneath it.
-SCRIPT_FILES = (".ai/skills/lib/search.py", ".ai/skills/lib/reading.py", ".ai/skills/lib/spec_text.py", ".ai/skills/lib/citation_links.py",
+SCRIPT_FILES = (".ai/skills/lib/search.py", ".ai/skills/lib/design_documents.py", ".ai/skills/lib/reading.py", ".ai/skills/lib/spec_text.py", ".ai/skills/lib/citation_links.py",
                 ".ai/skills/lib/code_checks.py", ".ai/skills/lib/constructs.py", ".ai/skills/lib/expressions.py",
-                ".ai/skills/lib/external_references.py", ".ai/skills/search-spec-of-record-scope/scripts/")
+                ".ai/skills/lib/external_references.py", ".ai/skills/lib/runtime.py", ".ai/skills/lib/languages.py", ".ai/skills/search-spec-of-record-scope/scripts/")
 FORM_FILES = ("specs/methodology/external-references.md",)
 ACTIONS_IN = ".ai/skills/lib/search.py"
 
@@ -408,3 +408,22 @@ def suspend(pid):
 
 
 sys.modules["search_set"] = sys.modules[__name__]
+
+
+def reader_blocked(variant):
+    """Check the private provider independently of the index and its cached verdict."""
+    import tree_sitter_language_pack as pack
+    import warnings
+
+    try:
+        search.languages.pack().language_cache_only(search.languages.canonical(variant))
+    except (pack.CacheMissError, pack.DynamicLoadError, pack.UntrustedLibraryError, OSError) as error:
+        warnings.warn(f"{variant} structural examples unverified: {error}")
+        return True
+    return False
+
+
+@pytest.fixture
+def variant_project(work, fixtures):
+    """An explicit root so a grammar repair and a rename can share one index."""
+    return project(work / "variants", fixtures, {"ledger-tsx": "code/sample.tsx"})

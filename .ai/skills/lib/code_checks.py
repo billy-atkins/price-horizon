@@ -9,6 +9,7 @@ last commit read through spec_text.CommitTree. Standard library only, and the sh
 """
 import ast
 import io
+from pathlib import Path
 import re
 import tokenize
 
@@ -29,9 +30,8 @@ TAG = re.compile(r"@app-spec\b")
 FORM = re.compile(reading.COMMENT + r"@app-spec (\S.*?)" + reading.COMMENT_END)  # the comment an annotation is, the one reading's form
 
 
-def code_roots(root):
-    """-> ([code roots], [excluded paths]) from the stack document's table, read from stack.md or across the files of
-    the folder named for it, or None without one."""
+def stack_table(root):
+    """Combine part tables across a stack document, aligning each row by its column headings."""
     f, folder = root / STACK, root / STACK_FOLDER
     if f.is_file():
         files = [f]
@@ -47,14 +47,50 @@ def code_roots(root):
             elif cur:
                 tables.append(cur)
                 cur = []
-    rows = next((t for t in tables if "Code Roots" in [c.strip() for c in t[0].strip("|").split("|")]), None)
+    parts = []
+    for table in tables:
+        rows = [[c.strip() for c in row.strip("|").split("|")] for row in table]
+        if "Code Roots" in rows[0]:
+            parts.append(rows)
+    if not parts:
+        return None
+    columns = list(dict.fromkeys(name for table in parts for name in table[0]))
+    combined = [columns, ["---"] * len(columns)]
+    for table in parts:
+        for row in table[2:]:
+            fields = dict(zip(table[0], row))
+            combined.append([fields.get(name, "") for name in columns])
+    return combined
+
+
+def stack_languages(root):
+    from languages import ALIASES, TEST_DEFINITIONS, canonical
+    rows = stack_table(root)
+    if not rows or "Language" not in rows[0]:
+        return []
+    column = rows[0].index("Language")
+    selected = set()
+    for row in rows[2:]:
+        value = row[column].replace("`", "").strip().casefold()
+        if re.match(r"^(same|as|inherited|uses)\b", value):
+            # An inherited part also has a row of its own, in either order.
+            continue
+        name = next((alias for alias in ALIASES if " " in alias and value.startswith(alias)), None)
+        token = re.match(r"[\w#+.-]+", value)
+        if name or token:
+            selected.add(canonical(name or token.group()))
+    return sorted(selected.difference(TEST_DEFINITIONS.values()))
+
+
+def code_roots(root):
+    rows = stack_table(root)
     if not rows:
         return None
-    head = [c.strip() for c in rows[0].strip("|").split("|")]
+    head = rows[0]
     r, x = head.index("Code Roots"), head.index("Excluded") if "Excluded" in head else None
     roots, excluded = [], []
     for row in rows[2:]:
-        cells = [c.strip() for c in row.strip("|").split("|")]
+        cells = row
         roots += re.findall(r"`([^`]+)`", cells[r] if r < len(cells) else "")
         if x is not None and x < len(cells):
             excluded += re.findall(r"`([^`]+)`", cells[x])
@@ -66,13 +102,23 @@ def missing_roots(root, roots, excluded):
     return [("stack.md", 0, "names a code root that does not exist: " + r) for r in roots if not (root / r).exists()]
 
 
-def code_files(root, roots, excluded):
+def stack_files(root, roots, excluded):
+    """All searchable files under declared roots, including test definitions."""
     for r in roots:
         base = root / r
         for f in sorted(base.rglob("*")) if base.is_dir() else ([base] if base.is_file() else []):
             rel = f.relative_to(root).as_posix()
+            if ".git" in rel.split("/"):
+                continue
             if f.is_file() and not any(rel == e or rel.startswith(e + "/") for e in excluded):
                 yield f, rel
+
+
+def code_files(root, roots, excluded):
+    from languages import TEST_DEFINITIONS
+    for f, rel in stack_files(root, roots, excluded):
+        if Path(rel).suffix.lower() not in TEST_DEFINITIONS:
+            yield f, rel
 
 
 def annotations(f):
