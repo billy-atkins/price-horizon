@@ -169,3 +169,24 @@
 
       {what the baker noticed}
       ```
+
+  - **Fixture:** loaf-card-form-under-a-table-of-ovens \
+    **Holds:** a spec on a bakery's loaf card whose section Loaf Card holds a table of ovens, then a table keyed by Part of two parts whose columns are Heading, Holds and Part in that order, its Heading cells `# Loaf Card` and `## Loaves` \
+    **Snippet:**
+
+      ```markdown
+      # The Bakery's Cards
+
+      ## Loaf Card
+
+      | Oven | Heat |
+      |---|---|
+      | East | high |
+
+      **Reference Key:** Part
+
+      | Heading | Holds | Part |
+      |---|---|---|
+      | `# Loaf Card` | the day the card is for | Title |
+      | `## Loaves` | each loaf \| roll baked | Loaves |
+      ```

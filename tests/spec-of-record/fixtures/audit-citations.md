@@ -154,3 +154,24 @@
 
       Read the hour of low water from the day's table.
       ```
+
+  - **Fixture:** bakery-citing-a-column-headed-in-backticks \
+    **Holds:** a Markdown file titled Bakery whose section Doughs holds a table whose Reference Key is `rise`, headed in backticks, of the rows `slow` and `fast`, and whose section Baking cites the row `slow` and a row `never` the table does not hold \
+    **Snippet:**
+
+      ```markdown
+      # Bakery
+
+      ## Doughs
+
+      **Reference Key:** `rise`
+
+      | `rise` | Hours |
+      |---|---|
+      | `slow` | 12 |
+      | `fast` | 2 |
+
+      ## Baking
+
+      A loaf takes ``docs/bakery.md § Doughs [`rise`: `slow`]``, and none ``docs/bakery.md § Doughs [`rise`: `never`]``.
+      ```

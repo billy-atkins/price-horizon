@@ -9,6 +9,7 @@ import re
 import subprocess
 from pathlib import Path
 
+import constructs
 import design_documents as designs
 import reading
 import spec_checks
@@ -120,7 +121,7 @@ def methods(root, texts):
         check = row[0]
         slug = METHODS + re.sub(r"[^a-z0-9]+", "-", check.lower()).strip("-") + ".md"
         cited = [m.group(1) for m in spec_checks.CITATION.finditer(row[table[0].index("Enforces")])]
-        line = next((l for l in body.split("\n") if l.startswith("| %s |" % check)), "")
+        line = next((l for l in body.split("\n") if l.startswith("|") and check in constructs._cells(l)), "")
         own = texts.text("%s § Specification Reading Checks § %s" % (READING_CHECKS, check), "rule")
         method = "\n".join((line, own, texts.text(slug)))
         where = ["%s § Specification Reading Checks § %s" % (READING_CHECKS, check), slug] + cited
@@ -315,10 +316,12 @@ def save(path, data):
 
 
 # @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § The Limits of a Share
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def limits(root):
     """-> (W, k, N), each figure taken from the table of the limits of a share."""
     table = spec_checks.first_table(spec_text.read(Path(root) / LIMITS_HOME), "The Limits of a Share", "Name", 3)
-    values = {row[0].strip("`"): row[2].replace(",", "") for row in (table[1] if table else [])}
+    k = table[0].index("Value") if table and "Value" in table[0] else None
+    values = {row[0].strip("`"): row[k].replace(",", "") for row in table[1] if k < len(row)} if k is not None else {}
     try:
         return (int(re.match(r"\d+", values["W"]).group()), float(values["k"]), int(values["N"]))
     except (KeyError, AttributeError, ValueError):
@@ -570,9 +573,9 @@ class Run:
                               engine.meaning(asked["query"]) if kind == "meaning" else
                               engine.pattern(asked["query"]) if kind == "pattern" else engine.terms(asked["query"]))
                     for place in answer.places:
-                        found = re.match(r"^`([^`]+)`", str(place))
+                        found = reading.SPAN.match(str(place))
                         if found:
-                            self.data["judgments"].setdefault(key_of(check, found.group(1), None), [check, found.group(1), None])
+                            self.data["judgments"].setdefault(key_of(check, found.group(2), None), [check, found.group(2), None])
         finally:
             engine.close()
 
@@ -714,6 +717,7 @@ VIEW_FORM = ("**Reference Key:** Check \\", "**Required:** Reads, Method")  # th
 VIEW_RULE = "sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views § Script Checks [Name: audit-skill-holds-its-checks-view]"
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 # @canon-spec specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views
 def checks_view(root):
     """-> the rows of the audit skill's view of its checks, one to a reading check in the table's order: what it reads,
@@ -723,7 +727,7 @@ def checks_view(root):
     checks = spec_checks.first_table(text, "Specification Reading Checks", "Audit")
     home = Path(root) / READING_UNITS
     units = spec_checks.first_table(spec_text.read(home), "Reading Units", "Audit") if home.is_file() else None
-    by = {row[0]: row[1:] + ["", "", ""] for row in (units[1] if units else [])}
+    by = {row[0]: [dict(zip(units[0], row)).get(c, "") for c in ("Unit", "Read With", "Found By")] for row in (units[1] if units else [])}
     rows = []
     for row in (checks[1] if checks else []):
         unit, read_with, found_by = by.get(row[0], ["", "", ""])[:3]
@@ -760,6 +764,6 @@ def write_view(root):
     while body and not body[-1].strip():
         body.pop()
     body += [""] + list(VIEW_FORM)
-    table = ["| " + " | ".join(VIEW) + " |", "|" + "---|" * len(VIEW)] + ["| " + " | ".join(r) + " |" for r in checks_view(root)]
+    table = ["| " + " | ".join(VIEW) + " |", "|" + "---|" * len(VIEW)] + ["| " + " | ".join(c.replace("|", r"\|") for c in r) + " |" for r in checks_view(root)]
     path.write_text("\n".join(lines[:first + 1] + body + [""] + table + [""] + lines[last:]), encoding="utf-8")
     return True

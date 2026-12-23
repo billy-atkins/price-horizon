@@ -352,6 +352,13 @@ def parse_citation(written):
     return None
 
 
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
+def code_span(text):
+    """-> a text in a code span, opened and closed with one more backtick than its longest run."""
+    ticks = "`" * (max(map(len, re.findall("`+", text)), default=0) + 1)
+    return ticks + text + ticks
+
+
 def spans(text):
     """-> [(offset, the text a code span holds)] for each code span, read outside every fenced block and then within
     each block's own lines, so a fence's backticks never pair with a span's and a span never runs across a fence or a

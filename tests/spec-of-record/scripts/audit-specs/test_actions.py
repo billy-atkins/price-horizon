@@ -72,6 +72,19 @@ def test_checking_a_project_reports_each_finding_under_its_rule(fixtures, work, 
     assert out.strip().endswith("1 finding across 23 files")
 
 
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
+    "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
+    "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings-numbered", "project-register",
+    "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
+    "project-spec-style-index", "project-specs-index", "project-verify-skill", "project-working-files", "project-working-files-index")
+def test_checking_a_sub_scope_says_how_many_findings_stand_outside_it(fixtures, work, capsys):
+    action, root = entry_script().check_scope, harbor(work, fixtures, "project-moorings-numbered")
+    assert action(argparse.Namespace(detail=False), root, lambda path: path != "specs/moorings.md", None) == 0
+    assert "0 findings across 22 files\n1 more outside the sub-scopes chosen; run without --sub-scope to list them" in capsys.readouterr().out
+
+
 @pytest.mark.action("--list-candidates")
 @pytest.mark.passes
 @pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",

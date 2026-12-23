@@ -4,7 +4,7 @@ import tempfile
 
 import pytest
 
-from audit_set import scope, spec_checks
+from audit_set import scope, spec_checks, spec_text
 
 WORKING_FILES = "specs/methodology/working-files/kinds-of-working-file.md"
 
@@ -35,6 +35,9 @@ def test_each_working_file_ignored_passes(fixtures, ignore):
         ("bakery-working-files", "ignore-the-drafts-alone", "a working file is not ignored: .bakery/oven-log.md"),
         ("bakery-working-files", "open-the-log", "a working file is not ignored: .bakery/oven-log.md"),
         ("bakery-working-files", "ignore-the-log-as-a-folder", "a working file is not ignored: .bakery/oven-log.md"),
+        ("bakery-working-files", "ignore-the-log-after-a-blank-line", "a working file is not ignored: .bakery/drafts/"),
+        ("bakery-working-files-under-a-table-of-ovens", "ignore-the-drafts-alone", "a working file is not ignored: .bakery/oven-log.md"),
+        ("bakery-working-files-naming-no-path", "ignore-the-bakery-folder", "the table of working files names no path to check"),
         ("bakery-working-files-untabled", "ignore-the-bakery-folder", "no table of working files to check"),
     ]
 ])
@@ -42,3 +45,9 @@ def test_a_working_file_left_unignored_is_reported(fixtures, table, ignore, mess
     placed = {table: WORKING_FILES, ignore: ".gitignore"}
     findings = spec_checks.ignored_findings(scope(fixtures, placed))
     assert [(rule, detail) for rule, _, _, detail in findings] == [(WORKING_FILES + " § Kinds of Working File", message)]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+@pytest.mark.reads("audit-ignored.md", "bakery-working-files-under-a-table-of-ovens")
+def test_the_table_of_working_files_is_found_by_its_reference_key_wherever_its_column_stands(fixtures):
+    assert spec_text.working_files_table(fixtures["bakery-working-files-under-a-table-of-ovens"]) == [".bakery/drafts/", ".bakery/oven-log.md"]
