@@ -109,8 +109,10 @@ def told(run, shares):
 
 
 def write_view(args, root, keep, _):
-    audit_run.write_view(root)
-    return 0
+    if audit_run.write_view(root):
+        return 0
+    print("%s holds no section on the audits to write the view into" % audit_run.SKILL)
+    return 1
 
 
 FLAGS = (
@@ -121,7 +123,8 @@ FLAGS = (
      "take in the answers the readers of REPORT's shares wrote, then pack the next pass's shares, or write REPORT once "
      "no judgment lacks a good answer or a pass adds none; exits 1 where the report leaves a judgment unanswered"),
     ("--write-checks-view", None, write_view,
-     "write the skill's view of its checks, in its section on the audits, from the tables that are its sources"),
+     "write the skill's view of its checks, in its section on the audits, from the tables that are its sources; exits 1 "
+     "where the skill holds no such section"),
     ("--check-scope", None, check_scope,
      "check the files Spec of Record governs against every rule the files alone decide, each finding named for "
      "the rule it breaks; exits 1 on any finding"),

@@ -176,7 +176,6 @@ def test_a_skill_holding_the_view_its_sources_give_passes(fixtures, work):
     assert run(entry_script().check_scope, harbor(work, fixtures)) == 0
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views
 @pytest.mark.action("--write-checks-view")
 @pytest.mark.passes
 @pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
@@ -191,6 +190,23 @@ def test_the_view_is_written_as_its_sources_give_it_under_its_key_and_required_c
     skill.write_text(fixtures["project-audit-skill-without-its-view"], encoding="utf-8", newline="\n")
     assert run(entry_script().write_view, root) == 0
     assert skill.read_text(encoding="utf-8").split("## The audits")[1].split("**Reference Key:**")[1] == held.split("**Reference Key:**")[1]
+
+
+@pytest.mark.action("--write-checks-view")
+@pytest.mark.reports
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
+    "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
+    "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings", "project-register",
+    "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
+    "project-spec-style-index", "project-specs-index", "project-verify-skill", "project-working-files", "project-working-files-index")
+def test_the_view_is_refused_a_skill_holding_no_section_on_the_audits(fixtures, work, capsys):
+    root = harbor(work, fixtures)
+    skill = root / PROJECT["project-audit-skill"]
+    held = skill.read_text(encoding="utf-8").replace("## The audits", "## The readings")
+    skill.write_text(held, encoding="utf-8", newline="\n")
+    assert run(entry_script().write_view, root) == 1
+    assert "holds no section on the audits to write the view into" in capsys.readouterr().out
+    assert skill.read_text(encoding="utf-8") == held
 
 
 @pytest.mark.parametrize("given, said", [
