@@ -339,7 +339,7 @@ def survey(root: Path, start: str, excludes: list[str], budget: int) -> tuple[st
     return "\n".join(lines) + "\n", len(found["files"])
 
 
-# @canon-spec specs/methodology/working-files/main.md § The Working Files
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 def next_run(project: str, briefs: Path) -> int:
     pattern = re.compile(rf"survey-{re.escape(project)}-run-([0-9]+)\.md")
     try:

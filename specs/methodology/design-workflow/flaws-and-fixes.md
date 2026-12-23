@@ -58,7 +58,7 @@ Every fix, whatever its kind, is a revision at its unit, as [`specs/AGENTS.md §
 ### Where a Finding Lies After the Apply
 
 After the apply, a finding over applied work lies in the design plan or in the applied work, or is handed on. The questions mean this:
-- **In a file the design's Scope lets it change?** Answered as [`specs/methodology/working-files/main.md § A Design Document § Changes After Approval`](/specs/methodology/working-files/main.md#changes-after-approval) answers it.
+- **In a file the design's Scope lets it change?** Answered as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) answers it.
 - **Handed on by the frame?** Answered as that section answers it.
 - **Kind of Fix.** The kind of the finding's fix, as [`§ Flaws and Fixes § What a Fix Changes`](#what-a-fix-changes) gives it.
 
@@ -74,11 +74,11 @@ After the apply, a finding over applied work lies in the design plan or in the a
 | true | false | "design fix", "step fix" | the design plan |
 | true | false | "tactical fix" | the applied work |
 
-A finding lying in the design plan sends the design back, as [`specs/methodology/working-files/main.md § A Design Document § The States It Moves Through § A Send-back`](/specs/methodology/working-files/main.md#a-send-back) has a send-back. The reviews the send-back reopens read its change.
+A finding lying in the design plan sends the design back, as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back) has a send-back. The reviews the send-back reopens read its change.
 
-A finding lying in the applied work is fixed in place, inside the steps' bound or outside it, as [`specs/methodology/working-files/main.md § A Design Document § Changes After Approval § A Tactical Fix After the Apply`](/specs/methodology/working-files/main.md#a-tactical-fix-after-the-apply) has it. The builder's passes prove the fix, as that section has its fixes proved. See example [`§ Flaws and Fixes § Where a Finding Lies After the Apply § Example of placing a finding the frame already decides`](#example-of-placing-a-finding-the-frame-already-decides).
+A finding lying in the applied work is fixed in place, inside the steps' bound or outside it, as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval § A Tactical Fix After the Apply`](/specs/methodology/working-files/design-document/changes-after-approval.md#a-tactical-fix-after-the-apply) has it. The builder's passes prove the fix, as that section has its fixes proved. See example [`§ Flaws and Fixes § Where a Finding Lies After the Apply § Example of placing a finding the frame already decides`](#example-of-placing-a-finding-the-frame-already-decides).
 
-A finding handed on is settled as [`specs/methodology/working-files/main.md § A Design Document § Changes After Approval`](/specs/methodology/working-files/main.md#changes-after-approval) settles it.
+A finding handed on is settled as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) settles it.
 
 #### Example of placing a finding the frame already decides
 

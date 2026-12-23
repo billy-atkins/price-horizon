@@ -1,0 +1,151 @@
+## Test Fixtures
+
+**Records:**
+  - **Fixture:** tide-answers-satisfied \
+    **Holds:** a reader's answers finding Finished style satisfied over the rule of style and over the guide \
+    **Snippet:**
+
+      ```text
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/style.md", "except": []}
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": []}
+      ```
+
+  - **Fixture:** tide-answers-satisfied-over-the-guide \
+    **Holds:** a reader's answers finding Finished style satisfied over the guide alone \
+    **Snippet:**
+
+      ```text
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": []}
+      ```
+
+  - **Fixture:** tide-answers-satisfied-over-the-rule \
+    **Holds:** a reader's answers finding Finished style satisfied over the rule of style alone \
+    **Snippet:**
+
+      ```text
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/style.md", "except": []}
+      ```
+
+  - **Fixture:** tide-answers-two-left-open \
+    **Holds:** a reader's answers leaving the first two judgments of its share open, each undecided \
+    **Snippet:**
+
+      ```text
+      {"kind": "answer", "judgment": "J1", "result": "open", "basis": "undecided"}
+      {"kind": "answer", "judgment": "J2", "result": "open", "basis": "undecided"}
+      ```
+
+  - **Fixture:** tide-answers-rule-satisfied-neaps-open \
+    **Holds:** a reader's answers finding Finished style satisfied over the rule of style and leaving the second judgment of its share open, the quarter moon's day not given \
+    **Snippet:**
+
+      ```text
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/style.md", "except": []}
+      {"kind": "answer", "judgment": "J2", "result": "open", "basis": "The quarter moon's day is not given."}
+      ```
+
+  - **Fixture:** tide-answers-first-left-open \
+    **Holds:** a reader's answers leaving the first judgment of its share open, the quarter moon's day not given \
+    **Snippet:**
+
+      ```text
+      {"kind": "answer", "judgment": "J1", "result": "open", "basis": "The quarter moon's day is not given."}
+      ```
+
+  - **Fixture:** tide-answers-candidate-declined-with-no-reason \
+    **Holds:** a reader's answers declining the first candidate of its share with no reason, and finding Finished style and Ordinals and counts satisfied over both files \
+    **Snippet:**
+
+      ```text
+      {"kind": "candidate", "candidate": "C1", "judgment": null, "reason": ""}
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/style.md", "except": []}
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": []}
+      {"kind": "satisfied", "check": "Ordinals and counts", "file": "docs/style.md", "except": []}
+      {"kind": "satisfied", "check": "Ordinals and counts", "file": "docs/tides.md", "except": []}
+      ```
+
+  - **Fixture:** tide-answers-candidate-declined \
+    **Holds:** a reader's answers declining the first candidate of its share, the count restating no list, and finding Finished style and Ordinals and counts satisfied over both files \
+    **Snippet:**
+
+      ```text
+      {"kind": "candidate", "candidate": "C1", "judgment": null, "reason": "The count restates no list."}
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/style.md", "except": []}
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": []}
+      {"kind": "satisfied", "check": "Ordinals and counts", "file": "docs/style.md", "except": []}
+      {"kind": "satisfied", "check": "Ordinals and counts", "file": "docs/tides.md", "except": []}
+      ```
+
+  - **Fixture:** tide-answers-outside-their-form \
+    **Holds:** a reader's answers of one finding in the answers' form, on the first judgment of its share, after six lines outside it: a line of prose, an answer with no basis, an answer naming a judgment the share does not hold, an answer with a result the form does not give, a line of an unknown kind and a satisfied line excepting a judgment the share does not hold \
+    **Snippet:**
+
+      ```text
+      the guide reads well
+      {"kind": "answer", "judgment": "J3", "result": "finding", "basis": ""}
+      {"kind": "answer", "judgment": "J9", "result": "finding", "basis": "a judgment the share does not hold"}
+      {"kind": "answer", "judgment": "J3", "result": "passed", "basis": "a result the form does not give"}
+      {"kind": "verdict", "text": "clean"}
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": ["J9"]}
+      {"kind": "answer", "judgment": "J1", "result": "finding", "basis": "The rule names no time zone."}
+      ```
+
+  - **Fixture:** tide-answers-finding-and-observation \
+    **Holds:** a reader's answers finding Finished style satisfied over the guide, with a finding on the first judgment of its share, the rule naming no time zone, and an observation that the guide never names the harbor \
+    **Snippet:**
+
+      ```text
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": []}
+      {"kind": "answer", "judgment": "J1", "result": "finding", "basis": "The rule names no time zone."}
+      {"kind": "observation", "place": "docs/tides.md", "text": "The guide never names the harbor."}
+      ```
+
+  - **Fixture:** tide-answers-further-search \
+    **Holds:** a reader's answers finding Finished style satisfied over the guide and asking further reading for it by one search of terms, for the slipway that floods \
+    **Snippet:**
+
+      ```text
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": []}
+      {"kind": "further", "check": "Finished style", "reason": "the slipway is named outside the change", "searches": [{"kind": "terms", "query": "slipway floods", "target": "current-operative-files"}]}
+      ```
+
+  - **Fixture:** tide-answers-further-all \
+    **Holds:** a reader's answers finding Finished style satisfied over the guide and asking further reading for it of every place the check governs \
+    **Snippet:**
+
+      ```text
+      {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": []}
+      {"kind": "further", "check": "Finished style", "searches": "all", "reason": "the rule changed"}
+      ```
+
+  - **Fixture:** tide-answers-further-search-with-no-query \
+    **Holds:** a reader's answers of one further line whose search holds no query \
+    **Snippet:**
+
+      ```text
+      {"kind": "further", "check": "Finished style", "searches": [{"kind": "terms"}], "reason": "a search with no query"}
+      ```
+
+  - **Fixture:** tide-answers-further-search-of-the-working-files \
+    **Holds:** a reader's answers of one further line whose search names the working files as its target \
+    **Snippet:**
+
+      ```text
+      {"kind": "further", "check": "Finished style", "reason": "a search of the working files", "searches": [{"kind": "terms", "query": "slipway", "target": "working-files"}]}
+      ```
+
+  - **Fixture:** tide-answers-further-for-a-check-outside-the-share \
+    **Holds:** a reader's answers of one further line naming Tide tables, a check its share does not hold \
+    **Snippet:**
+
+      ```text
+      {"kind": "further", "check": "Tide tables", "searches": "all", "reason": "a check the share does not hold"}
+      ```
+
+  - **Fixture:** tide-answers-satisfied-over-a-check-outside-the-share \
+    **Holds:** a reader's answers of one satisfied line naming Tide tables, a check its share does not hold \
+    **Snippet:**
+
+      ```text
+      {"kind": "satisfied", "check": "Tide tables", "file": "docs/tides.md", "except": []}
+      ```

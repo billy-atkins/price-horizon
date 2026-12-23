@@ -7,12 +7,13 @@ from design_script_set import DESIGN, TRIAGE, acted, audit_response, design_docu
 pytestmark = [pytest.mark.reads("design-script-designs.md", "ferry-design-applying")]
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
 @pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
 def test_report_whose_checks_pass_is_stamped(fixtures, work, monkeypatch, capsys):
     root = returned_audit(work, fixtures, monkeypatch, "audit-report-finding-nothing")
     assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
@@ -23,12 +24,13 @@ def test_report_whose_checks_pass_is_stamped(fixtures, work, monkeypatch, capsys
     assert dd.stamp_problems(root, design, "audit-triaged", dd.log_entries(design), root / TRIAGE) == []
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
 @pytest.mark.reads("design-script-reports.md", "audit-report-stamped-ending-otherwise")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
 def test_report_a_check_reports_is_not_stamped_and_its_stamp_cleared(fixtures, work, monkeypatch, capsys):
     root = returned_audit(work, fixtures, monkeypatch, "audit-report-stamped-ending-otherwise")
     assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 1
@@ -48,12 +50,13 @@ def test_file_that_is_no_report_in_a_designs_folder_is_refused(fixtures, work, m
     assert held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]
 @pytest.mark.action("--log-entry", "--stamp-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
 @pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
 def test_entry_naming_a_report_stamped_and_unchanged_is_appended(fixtures, work, monkeypatch, capsys):
     root = returned_audit(work, fixtures, monkeypatch, "audit-report-finding-nothing")
     assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
@@ -61,7 +64,7 @@ def test_entry_naming_a_report_stamped_and_unchanged_is_appended(fixtures, work,
     assert "**Entry:** audit-triaged-1" in (root / DESIGN).read_text(encoding="utf-8")
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: entry-names-a-stamped-report]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.parametrize("report, said", [
@@ -73,6 +76,7 @@ def test_entry_naming_a_report_stamped_and_unchanged_is_appended(fixtures, work,
 ])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
 def test_entry_naming_a_report_unstamped_or_stale_is_refused(fixtures, work, monkeypatch, capsys, report, said):
     root = returned_audit(work, fixtures, monkeypatch, report)
     before = held(root)

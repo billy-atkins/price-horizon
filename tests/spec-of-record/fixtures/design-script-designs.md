@@ -3733,7 +3733,7 @@
       ```
 
   - **Fixture:** ferry-step-with-goal-source \
-    **Holds:** an approved ferry design whose step names the same section as its goal-specific frame evidence \
+    **Holds:** an approved ferry design whose step names the same section as its goal-specific frame evidence, using the historical singular Report citation \
     **Snippet:**
 
       ```markdown

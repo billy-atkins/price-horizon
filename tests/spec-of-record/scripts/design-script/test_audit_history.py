@@ -20,7 +20,7 @@ BYPASS = ("audit-bypass", 1, {"Audit": "code"})
 RETRY = ("audit-requested", 3, {"Audit": "code", "Audit Report": ".ai/tmp/audit-spec-implementation/next.md"})
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-audit-run")
@@ -38,7 +38,7 @@ def test_each_settlement_keeps_its_report_in_either_order(fixtures, specs_first)
         specs["Audit Report"]: 1 if specs_first else 2, CODE_RUN: 2 if specs_first else 1}
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
@@ -49,7 +49,7 @@ def test_bypass_without_a_report_leaves_no_pending_triage(fixtures):
     assert latest == {"code": dd.Bypass("audit-bypass-1", "code")}
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.parametrize("end", range(1, 8))
@@ -74,7 +74,7 @@ def test_each_handoff_can_be_recovered_from_the_log_alone(code_first, code_triag
     assert latest == {run.audit: run for run in expected.values()}
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 @pytest.mark.parametrize("tail, state", [
@@ -87,7 +87,7 @@ def test_stopping_one_run_preserves_the_other_run(tail, state):
     assert not latest["code"].pending and latest["code"].outcome == next(k for k, _, f in tail if f["Audit"] == "code")
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 def test_bypassing_and_retrying_does_not_replace_the_peer_settlement():
@@ -100,7 +100,7 @@ def test_bypassing_and_retrying_does_not_replace_the_peer_settlement():
     assert latest["code"] == dd.Attempt("audit-requested-3", "code", RETRY[2]["Audit Report"], ("code",), "audit-failed")
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 def test_legacy_settlements_keep_their_kinds_numbers_and_scopes_without_inventing_requests():
@@ -115,7 +115,7 @@ def test_legacy_settlements_keep_their_kinds_numbers_and_scopes_without_inventin
     assert current["code"] == latest["code"] and current["specs"].entry == FIRST_KEY
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 def test_new_apply_carries_only_check_reports_and_needs_its_own_audits():
@@ -124,7 +124,7 @@ def test_new_apply_carries_only_check_reports_and_needs_its_own_audits():
     assert dd.carried_reports(log) == [("audit-triaged", 1)]
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 def test_new_apply_clears_current_audits_but_keeps_prior_attempts():
@@ -136,7 +136,7 @@ def test_new_apply_clears_current_audits_but_keeps_prior_attempts():
     assert attempts[SECOND_KEY].outcome == "audit-failed"
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
 def test_forced_reassessment_preserves_unanswered_and_returned_attempts_without_carrying_them_forward():
@@ -151,7 +151,7 @@ def test_forced_reassessment_preserves_unanswered_and_returned_attempts_without_
     assert current == {"code": history["audit-requested-3"]}
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.parametrize("tail, diagnostic", [
@@ -172,7 +172,7 @@ def test_history_rejects_conflicting_or_out_of_order_events(tail, diagnostic):
         dd.audit_history([APPLY, FIRST, SECOND, *tail])
 
 
-# @canon-spec specs/methodology/working-files/main.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.parametrize("tail", [[], [RETURNED]], ids=["unanswered", "awaiting-triage"])

@@ -7,6 +7,7 @@ file of the canon or a copy of the skills' code: the script reads each form from
 stands in, and what it checks from the project. A test file takes these names by `from design_script_set import ...`,
 the name this file is registered under as the runner reads it.
 """
+import json
 import os
 import shutil
 import subprocess
@@ -33,8 +34,48 @@ FORM_FILES = (".ai/skills/audit-specs/SKILL.md", ".ai/skills/search-spec-of-reco
               "specs/methodology/spec-placement/naming-a-capability-domain.md", "specs/methodology/spec-placement/open-question.md",
               "specs/methodology/spec-placement/product-or-technical.md", "specs/methodology/spec-placement/where-a-file-goes.md",
               "specs/methodology/spec-style/clear-prose.md", "specs/methodology/spec-style/markdown.md",
-              "specs/methodology/semantic-check-methods/main.md", "specs/methodology/working-files/check-evidence.md",
-              "specs/methodology/working-files/main.md")
+              "specs/methodology/semantic-check-methods/reading-units.md",
+              "specs/methodology/semantic-check-methods/specification-reading-checks.md", "specs/methodology/working-files/check-evidence.md",
+              "specs/methodology/working-files/checks-report/builder-check.md",
+              "specs/methodology/working-files/checks-report/cause.md",
+              "specs/methodology/working-files/checks-report/check-ending.md",
+              "specs/methodology/working-files/checks-report/delivery-record.md",
+              "specs/methodology/working-files/checks-report/evidence-owed-for-goals.md",
+              "specs/methodology/working-files/checks-report/finding.md",
+              "specs/methodology/working-files/checks-report/frame-judgment.md",
+              "specs/methodology/working-files/checks-report/goal-judgment.md",
+              "specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md",
+              "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md",
+              "specs/methodology/working-files/checks-report/read-assessment.md",
+              "specs/methodology/working-files/checks-report/reports-stamp.md",
+              "specs/methodology/working-files/checks-report/reviewer-reading.md",
+              "specs/methodology/working-files/checks-report/search.md",
+              "specs/methodology/working-files/checks-report/settlement.md",
+              "specs/methodology/working-files/checks-report/trace.md",
+              "specs/methodology/working-files/checks-report/what-the-design-script-checks.md",
+              "specs/methodology/working-files/checks-report/who-writes-each-part.md",
+              "specs/methodology/working-files/design-document/assessed-area.md",
+              "specs/methodology/working-files/design-document/change-needing-both-kinds.md",
+              "specs/methodology/working-files/design-document/changes-after-approval.md",
+              "specs/methodology/working-files/design-document/design-changing-code.md",
+              "specs/methodology/working-files/design-document/design-documents-checks.md",
+              "specs/methodology/working-files/design-document/designs-version.md",
+              "specs/methodology/working-files/design-document/frame-part.md",
+              "specs/methodology/working-files/design-document/parts-of-a-design-document.md",
+              "specs/methodology/working-files/design-document/scope-a-design-declares.md",
+              "specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md",
+              "specs/methodology/working-files/design-document/states-a-design-moves-through.md",
+              "specs/methodology/working-files/design-document/uncommitted-changes.md",
+              "specs/methodology/working-files/design-document/what-blocks-what.md",
+              "specs/methodology/working-files/design-goal.md",
+              "specs/methodology/working-files/design-log-entry.md",
+              "specs/methodology/working-files/design-plan-step.md",
+              "specs/methodology/working-files/diagnosis.md",
+              "specs/methodology/working-files/follow-up.md",
+              "specs/methodology/working-files/kept-observation.md",
+              "specs/methodology/working-files/kinds-of-working-file.md",
+              "specs/methodology/working-files/retired-phrase.md",
+              "specs/methodology/working-files/steering-decision.md")
 ACTIONS_IN = ".ai/skills/lib/design_documents.py"
 
 PROJECT_FILES = Path(__file__).resolve().parents[4]
@@ -68,15 +109,48 @@ def audit_response(kind, request=1):
     return fields
 
 
+def ended_run(root, fixtures, path=SPECS_RUN, record="ferry-run-ended-over-documentation"):
+    """Place beside the report at `path` the record a fixture holds of a run of the audit of the specs that has ended
+    with no judgment listed and none left unanswered, for a test of what follows a run and not of the run."""
+    place = (root / path).with_suffix(".assignment.json")
+    place.parent.mkdir(parents=True, exist_ok=True)
+    place.write_text(fixtures[record], encoding="utf-8", newline="\n")
+
+
 def returned_audit(work, fixtures, monkeypatch, triage, run="audit-run-noticing-nothing"):
     """Log the request before placing the auditor's report, then hand it back for the builder's triage."""
     root = project(work, fixtures, {"island-guide": "docs/guide.md", "ferry-design-applying": DESIGN})
     if acted(monkeypatch, root, design_documents.log_entry, request_audit()):
         pytest.fail("could not set up the audit request")
     project(work, fixtures, {run: SPECS_RUN, triage: TRIAGE})
+    ended_run(root, fixtures)
     if acted(monkeypatch, root, design_documents.log_entry, audit_response("audit-completed")):
         pytest.fail("could not set up the audit hand-back")
     return root
+
+
+def reader_run(root, path, base=None, scope=("documentation",), left=0):
+    """Run an audit of the specs by readers to its end, its report at `path`, a targeted run reading the change since
+    `base` where one is given: each candidate declined and each judgment answered as satisfied, but the last `left`
+    of them, which no reader answers -> the run's own record, which names the Revision it read."""
+    import json
+    import audit_run
+    run, shares = audit_run.start(root, path, list(scope), base)
+    owed = sorted(run.owed())
+    unread = set(owed[len(owed) - left:]) if left else set()
+    while True:  # a run holding nothing to read ends as its answers are joined
+        for share in shares:
+            lines = [{"kind": "candidate", "candidate": name, "judgment": None, "reason": "Read, and nothing found."}
+                     for name in share["candidates"]]
+            judged = {(run.data["judgments"][key][0], run.texts.place(run.data["judgments"][key][1])[0])
+                      for key, _ in share["judgments"].values()}
+            lines += [{"kind": "satisfied", "check": check, "file": file,
+                       "except": [name for name, (key, _) in share["judgments"].items() if key in unread]}
+                      for check, file in sorted(judged)]
+            (root / share["answers"]).write_text("".join(json.dumps(line) + "\n" for line in lines), encoding="utf-8")
+        shares = run.join()
+        if not shares:
+            return run.data
 
 
 def project(work, fixtures, placed):

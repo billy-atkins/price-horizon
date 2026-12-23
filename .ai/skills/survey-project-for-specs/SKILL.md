@@ -9,7 +9,7 @@ Survey an existing project with missing or partial application specs. Start with
 
 The script groups files by name and language without reading their contents. It limits the folder lines in the map and summarizes long lists. You identify the tools and read the declarations the first specs need (`specs/AGENTS.md § Constitutional Principles § Agents Reason, Scripts Do the Rest`).
 
-Its output is one brief per run, a working file (`specs/methodology/working-files/main.md § The Working Files`), with evidence for each shared file and the proposed slices. Writing those files is `design-specs`' work. The survey offers to start that work, and starts it only where the user agrees. The survey never writes under `specs/application/`.
+Its output is one brief per run, a working file (`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`), with evidence for each shared file and the proposed slices. Writing those files is `design-specs`' work. The survey offers to start that work, and starts it only where the user agrees. The survey never writes under `specs/application/`.
 
 ## Workflow
 
@@ -69,7 +69,7 @@ Where the files do not decide a call, make none: write it under Left Open, with 
 
 ### Write the brief
 
-Copy `references/survey-brief-form-template.md` to the run's brief, and fill each section from the map and the declaration files read, as `§ The Survey's Brief` has it. These tables summarize the evidence available to the survey. Leave unsupported values unresolved, mark each affected cell and explain the gap under Left Open. Formal open questions belong in the later specs (`specs/methodology/working-files/main.md § The Working Files`). Name every path in backticks from the project root. Place each folder the map shows in the section it informs, or rule it out under Left out with why.
+Copy `references/survey-brief-form-template.md` to the run's brief, and fill each section from the map and the declaration files read, as `§ The Survey's Brief` has it. These tables summarize the evidence available to the survey. Leave unsupported values unresolved, mark each affected cell and explain the gap under Left Open. Formal open questions belong in the later specs (`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`). Name every path in backticks from the project root. Place each folder the map shows in the section it informs, or rule it out under Left out with why.
 
 Use `./` for the root. Expand grouped names and qualify loose names with their parent.
 
@@ -92,7 +92,7 @@ Ask the user, in these words, the brief's path filled in, and nothing more of th
 > A: Yes \
 > B: No
 
-Take in the answer as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` directs. Where the user answers yes, run `design-specs` for a new design of the application specifications' scope, named `bootstrap-application-specs-run-<n>` with the brief's own run number, so each run's design stands apart from any earlier run's, giving it the brief as the design's cited brief (`specs/methodology/working-files/main.md § The Working Files`) and the uncovered work in the shared slice as the change it designs. Its Source quotes the user's yes, and its `## The Problem` is the standard statement, the brief's path filled in:
+Take in the answer as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` directs. Where the user answers yes, run `design-specs` for a new design of the application specifications' scope, named `bootstrap-application-specs-run-<n>` with the brief's own run number, so each run's design stands apart from any earlier run's, giving it the brief as the design's cited brief (`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`) and the uncovered work in the shared slice as the change it designs. Its Source quotes the user's yes, and its `## The Problem` is the standard statement, the brief's path filled in:
 
 > The project has code that application specs do not yet cover. Establish the missing shared specifications while preserving any existing coverage. The survey's brief, [`<the brief's path>`](/<the brief's path>), records what the code holds, the slices the specs are to be written in, and what it leaves open.
 
@@ -125,7 +125,7 @@ Give the source paths for each fact. Before reporting the brief, verify each cla
 | Check | Effect | Enforces |
 |---|---|---|
 | `--write-map <file>` | Write the map to the file after a successful scan. Report any obstacle to a complete scan and leave the destination untouched on failure. | `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill` |
-| `--show-next-run <project>` | Show the next run number for this project under `.ai/plans/briefs/` as `§ Workflow § Number the run` defines it. | `specs/methodology/working-files/main.md § The Working Files` |
+| `--show-next-run <project>` | Show the next run number for this project under `.ai/plans/briefs/` as `§ Workflow § Number the run` defines it. | `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File` |
 | `--check-brief <file>` | Check the seven sections against `§ The Survey's Brief` for order, uniqueness and content. Report unexpected sections, unfilled template placeholders and explicit folder paths from the supplied maps absent from the brief. | `specs/methodology/scope/form-templates.md § Form Templates` |
 | `--map <file>` | Supply a map to the brief check. Repeat for each map in the run. |  |
 | `--folder <path>` | Map only this folder under the root. |  |

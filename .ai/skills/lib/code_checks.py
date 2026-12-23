@@ -17,8 +17,7 @@ import reading
 from spec_text import indexed, lineages
 
 STACK = "specs/application/technical/stack.md"
-# the stack document laid out as a folder, its code roots in whichever of its files holds them, its main file
-# where it holds one among them
+# the stack document laid out as a folder, its code roots in whichever of its files holds them
 STACK_FOLDER = "specs/application/technical/stack/"
 # @canon-spec specs/methodology/code.md § Citing the Specs From Code
 SPECS = ("specs/application/product/", "specs/application/technical/")
@@ -37,7 +36,7 @@ def stack_table(root):
     if f.is_file():
         files = [f]
     elif folder.is_dir():
-        files = sorted(folder.rglob("*.md"), key=lambda p: (p.name != "main.md", p.as_posix()))
+        files = sorted(folder.rglob("*.md"))
     else:
         return None
     tables, cur = [], []

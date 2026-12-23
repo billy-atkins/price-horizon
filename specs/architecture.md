@@ -24,7 +24,7 @@ At the top of [`specs/`](/specs) sits [`specs/AGENTS.md`](/specs/AGENTS.md), Spe
 
 The methodology holds the design, review and approval workflow, including who makes each check, how findings are settled and who decides each fix. See [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine).
 
-The entry point is agent instructions, and stands apart from the main file of [`specs/`](/specs), a spec holding what the core canon's specs share, held only where it has content to hold.
+The entry point is agent instructions, and no spec.
 
 [`specs/methodology/scope/what-spec-of-record-governs.md § The Shape of the Scope`](/specs/methodology/scope/what-spec-of-record-governs.md#the-shape-of-the-scope) draws the whole scope, down to each methodology file or folder, and each directory's own `index.md` lists what it holds, so this tree names only the layers and the files that establish them. The methodology has its own overview, [`specs/methodology/architecture.md`](/specs/methodology/architecture.md), and the application one for each half, [`specs/application/product/architecture.md`](/specs/application/product/architecture.md) and [`specs/application/technical/architecture.md`](/specs/application/technical/architecture.md).
 

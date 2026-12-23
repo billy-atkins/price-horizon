@@ -2672,7 +2672,8 @@
 
           **Kind:** meaning \
           **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
-          **Ranking Part:** 1 to 20 \
+          **Requested Window:** start 1 count 20 \
+          **Ranking Part:** 1 to 1 \
           **Snapshot:** 0123456789abcdef \
           **Places:**
             - `docs/guide.md § The Ferry`
@@ -2686,7 +2687,9 @@
               **Impact:**
                 - changes
 
-              **Reason:** The section names the ferry and is where its times are to stand.
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
 
       ## Hand-back
 
@@ -2734,7 +2737,8 @@
 
           **Kind:** meaning \
           **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
-          **Ranking Part:** 1 to 20 \
+          **Requested Window:** start 1 count 20 \
+          **Ranking Part:** 1 to 1 \
           **Snapshot:** 0123456789abcdef \
           **Places:**
             - `docs/guide.md § The Ferry`
@@ -2748,7 +2752,9 @@
               **Impact:**
                 - changes
 
-              **Reason:** The section names the ferry and is where its times are to stand.
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
 
       ## Hand-back
 

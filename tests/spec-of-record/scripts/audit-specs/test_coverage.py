@@ -7,7 +7,7 @@ from audit_set import messages, scope, spec_checks
 pytestmark = [pytest.mark.reads("audit-coverage.md", "harbor-moorings-section", "harbor-skipped-steps", "index-of-a-harbor-methodology",
     "registry-of-a-mooring-skill"),
               pytest.mark.reads("audit-index-chains.md", "index-of-specs-holding-a-methodology")]
-TIDES, AUDITS = "specs/methodology/tides.md", "specs/methodology/semantic-check-methods/main.md"
+TIDES, AUDITS = "specs/methodology/tides.md", "specs/methodology/semantic-check-methods/specification-reading-checks.md"
 HARBOUR = {"index-of-specs-holding-a-methodology": "specs/index.md", "index-of-a-harbor-methodology": "specs/methodology/index.md",
            "harbor-tides-of-two-sections": TIDES, "harbor-moorings-section": "specs/methodology/moorings.md",
            "harbor-audits-naming-tides": AUDITS, "harbor-skipped-steps": "specs/methodology/scope/rules-and-skills.md",

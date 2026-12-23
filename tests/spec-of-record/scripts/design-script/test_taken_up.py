@@ -13,7 +13,7 @@ def round_settled(work, fixtures, design, report, **more):
     return project(work, fixtures, {"island-guide": "docs/guide.md", design: DESIGN, report: REVIEW, **more})
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: findings-anchored-in-the-design]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-anchored-in-the-design]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
 @pytest.mark.parametrize("design, report", [
@@ -40,7 +40,7 @@ def test_entry_of_a_report_whose_finding_names_a_renamed_goal_is_appended_once_s
     assert "- **Entry:** adversarial-review-1" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: findings-settled-once]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-settled-once]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", [
     pytest.param(dd.check_settled_report, "== check-settled-report", marks=pytest.mark.action("--check-settled-report")),

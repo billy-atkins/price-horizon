@@ -420,7 +420,7 @@ def test_no_commit_uses_the_changed_child_in_the_apply_copy(work, fixtures, monk
     root = make_test_set(work, fixtures)
     design = root / ".ai/plans/design-specs/guide.md"
     monkeypatch.setattr(dd, "last_commit", lambda root: None)
-    monkeypatch.setattr(dd, "revision_paths", lambda root, scope: [GUIDE_TESTS, "tools/guide.py"])
+    monkeypatch.setattr(dd, "revision_paths", lambda root: [GUIDE_TESTS, "tools/guide.py"])
     dd.keep_files(root, dd.design_folder(design) / dd.APPLYING_COPY, "initial")
     project(work, fixtures, {"guide-set-tests-one-failing": GUIDE_TESTS})
     files = dd.report_stamp_files(root, "", "self-review", [("apply", 1, {})], design)
@@ -827,7 +827,7 @@ def test_a_unit_the_canons_table_gives_and_the_script_does_not_carry_out_is_refu
     assert dd.unit_table_held()
 
 
-# @canon-spec specs/methodology/working-files/main.md § A Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.parametrize("changed, case, missing_reader", [
     pytest.param(GUIDE_TESTS, "reader-only", True, marks=[
         pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "reader-only-assignment", "reader-only-review")]),
@@ -844,7 +844,7 @@ def test_a_unit_the_canons_table_gives_and_the_script_does_not_carry_out_is_refu
 def test_applied_review_compares_a_fixture_with_its_collected_reader(fixtures, work, changed, case, missing_reader):
     root = make_test_set(work, fixtures)
     report = work / "review.md"
-    revision = dd.evidence_revision(root, [changed])
+    revision = dd.evidence_revision(root)
     report.with_suffix(".assignment.json").write_text(fixtures[case + "-assignment"].replace("REVISION", revision), encoding="utf-8")
     text = fixtures[case + "-review"].replace("REVISION", revision)
     link = "tests/spec-of-record/fixtures/guide.md [Fixture: quay-line] -> scripts.guide.test_guide::test_the_quay_is_named"
