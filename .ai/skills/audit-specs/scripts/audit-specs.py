@@ -37,7 +37,8 @@ def in_sub_scopes(root, given):
 def check_scope(args, root, keep, _):
     """Every check of the scope, each finding under its rule, then the warnings apart -> the exit status."""
     warned = []
-    found = [f for f in spec_checks.check(root, warned) + audit_run.view_findings(root) if keep(f[1])]
+    every = spec_checks.check(root, warned) + audit_run.view_findings(root)
+    found = [f for f in every if keep(f[1])]
     warned = [w for w in warned if keep(w[1])]
     files = [f for f in md_files(root) if keep(f.relative_to(root).as_posix())]
     by_rule = {}
@@ -50,6 +51,9 @@ def check_scope(args, root, keep, _):
             print(f"  {where}\n    {msg}")
     n = len(found)
     print(f"\n{n} finding{'' if n == 1 else 's'} across {len(files)} files")
+    if len(every) > n:
+        # a check whose rules are missing is reported at their home, which another sub-scope may hold
+        print(f"{len(every) - n} more outside the sub-scopes chosen; run without --sub-scope to list them")
     if warned:
         # a warning is what the specs record as the system's gap: listed on every run, and never a finding
         print(f"\nWarnings, {len(warned)} rule{'' if len(warned) == 1 else 's'} the specs record as kept by nothing; listed, not findings")

@@ -40,7 +40,7 @@ def library(shared, fixtures):
     ("an unkeyed quillwort", "", ", in a table"),
     ("a recorded quillwort", " [Name: a-record]", ""),
     ("a second quillwort", "", ""),
-    ("no citation can write", "", ""),
+    ("a key held in a code span", " [Name: `coded-record`]", ""),
     ("A fenced line holding", "", ", in a fenced block"),
     ("An indented code block", "", ""),
     ("### A Heading Holding", " § A Heading Holding Quillwort", ", in a heading"),
@@ -48,7 +48,8 @@ def library(shared, fixtures):
         "fenced-block", "indented-code-block", "heading"])
 def test_a_place_cites_the_narrowest_thing_holding_its_line_and_says_what_it_stands_in(corpus, fixtures, words, cited, stands):
     line = line_holding(fixtures["forms-spec"], words)
-    assert {p.first: p for p in corpus.terms("quillwort").places}.get(line) == f"{SECTION}{cited}` line {line}{stands}"
+    ticks = "`" if "`" in cited else ""     # a span holding a backtick opens and closes with one more
+    assert {p.first: p for p in corpus.terms("quillwort").places}.get(line) == f"{ticks}{SECTION}{cited}`{ticks} line {line}{stands}"
 
 
 @pytest.mark.action("--show-term-uses")
@@ -82,7 +83,7 @@ def test_a_place_whose_lines_hold_several_keyed_parts_cites_their_section_and_sa
 @READS_CORPUS[0]
 @READS_CORPUS[1]
 @pytest.mark.parametrize("expression, cited, first, last", [
-    (r"a code span\n\n```text\nA fenced line", SECTION + "`", "no citation can write", "A fenced line holding"),
+    (r"a code span\n\n```text\nA fenced line", SECTION + "`", "a key held in a code span", "A fenced line holding"),
     (r"line holding quillwort\.\n\n### A Heading", SECTION + "`", "An indented code block", "### A Heading Holding"),
     (r"each journal line\.\n\n## Where A Place", "`specs/forms.md`", "The LE is posted once", "## Where A Place Stands"),
 ], ids=["standing-in-more-than-one-kind", "running-into-a-section-beneath", "running-across-two-sections"])
@@ -119,3 +120,19 @@ def test_every_keyed_part_a_place_can_cite_is_one_its_own_citation_gives_back(li
 def test_a_line_inside_a_record_cites_that_record_or_one_within_it(library):
     inside = [library._place(path, start + 1) for path, _, _, start, end in keyed_parts(library) if end > start]
     assert len(inside) == 9 and all(x.key is not None for x in inside)
+
+
+@pytest.mark.reads("search-corpus-specs.md", "kiln-spec")
+def test_each_part_is_listed_under_the_key_its_table_or_its_construct_declares_and_no_other(fixtures):
+    # the transition, giving no Name, and the clay, its table declaring no key, are no keyed parts
+    rows = search.markdown_lines(fixtures["kiln-spec"])
+    parts = search.markdown_parts([r[0] for r in rows], [r[1] for r in rows], search.markdown_headings(rows))
+    assert [(title.split(" § ")[-1], key) for title, key, _, _ in parts] == [
+        ("Firing", "Step: 1"), ("Firing", "Step: 2"), ("Loading", "Task: stack-shelves"), ("Kiln Door", "States.State: Shut"),
+        ("Glazes", "Code: `G1`"), ("Glazes", "Code: G2"), ("Truths", "`a`: `true`; `b`: `true`"), ("Truths", "`a`: `true`")]
+
+
+def test_a_place_whose_key_holds_a_backtick_reads_back_as_written():
+    place = search.Place("specs/kiln.md", "Glazes", "Code: `G1`", 4, None)
+    assert place == "``specs/kiln.md § Glazes [Code: `G1`]`` line 4" and search.valid_place(place)
+    assert not search.valid_place("`specs/kiln.md` and `specs/oven.md` line 4")

@@ -189,3 +189,39 @@
       |---|---|---|---|---|
       | berth | Berths | differs: a berth is named, not numbered | the canon's form | |
       ```
+
+  - **Fixture:** limits-with-their-values-written-last \
+    **Holds:** a table of the limits of a share under a table of ferries, keyed by its second column, Name, its Value column the last, giving `W` 1,000 tokens, `k` 1.5 and `N` 4 \
+    **Snippet:**
+
+      ```markdown
+      ## An Audit Assignment
+
+      ### The Limits of a Share
+
+      | Ferry | Berth |
+      |---|---|
+      | Heron | north |
+
+      **Reference Key:** Name
+
+      | Figure | Name | Value |
+      |---|---|---|
+      | Working limit | `W` | 1,000 tokens |
+      | Work per token read | `k` | 1.5 |
+      | Readers at once | `N` | 4 |
+      ```
+
+  - **Fixture:** stack-with-an-escaped-pipe \
+    **Holds:** a technical stack whose table names Python with the one code root `code`, its Use cell holding an escaped pipe \
+    **Snippet:**
+
+      ```markdown
+      # Stack
+
+      ## The Stack
+
+      | Language | Use | Code Roots | Excluded |
+      |---|---|---|---|
+      | Python | scripts \| tools | `code` | `code/old` |
+      ```

@@ -143,7 +143,7 @@
           **Holds:** a second quillwort under the same key
 
         - **Name:** `coded-record` \
-          **Holds:** a quillwort under a key no citation can write, since it holds a code span
+          **Holds:** a quillwort under a key held in a code span
 
       ```text
       A fenced line holding quillwort.
@@ -218,4 +218,79 @@
       |---|---|---|
       | Ledger entry | LE | A posted line of the ledger. Also called journal line. |
       | Posting |  | The act of writing a ledger entry. |
+      ```
+
+  - **Fixture:** kiln-spec \
+    **Holds:** a Markdown file titled Kiln of five sections: Firing, an Algorithm of two steps; Loading, a DAG of one task; Kiln Door, a State Machine of one state and one transition giving no Name; Glazes, a table keyed by its last column, Code, one of its two codes in backticks, and a table named Clays declaring no key; and Truths, a table keyed by `a` and `b` and a table keyed by `a`, both holding a row whose `a` is `true` \
+    **Snippet:**
+
+      ```markdown
+      # Kiln
+
+      ## Firing
+
+      A firing goes step by step.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+      **Accepts:** the load \
+      **Returns:** the fired load
+
+      | Step | Action |
+      |---|---|
+      | 1 | Heat the kiln |
+      | 2 | Return the load |
+
+      ## Loading
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § DAG`
+
+      | Task | Work | Depends On |
+      |---|---|---|
+      | stack-shelves | Stack the shelves | none |
+
+      ## Kiln Door
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
+      **Entity:** the door
+
+      **Table Name:** States
+
+      | State | Description | Initial | Terminal |
+      |---|---|---|---|
+      | Shut | The door is shut. | true | false |
+
+      **Table Name:** Transitions
+
+      | From | To | Trigger |
+      |---|---|---|
+      | Shut | Shut | a knock |
+
+      ## Glazes
+
+      **Reference Key:** Code
+
+      | Finish | Code |
+      |---|---|
+      | matte | `G1` |
+      | gloss | G2 |
+
+      **Table Name:** Clays
+
+      | Clay | Heat |
+      |---|---|
+      | red | low |
+
+      ## Truths
+
+      **Reference Key:** `a`, `b`
+
+      | `a` | `b` | Both |
+      |---|---|---|
+      | `true` | `true` | `true` |
+
+      **Reference Key:** `a`
+
+      | `a` | Neither |
+      |---|---|
+      | `true` | `false` |
       ```
