@@ -1,6 +1,6 @@
 ## Naming the Technical Files Behind a Capability
 
-A product spec file may open with a YAML front matter block ([`specs/methodology/external-references.md § External References [Name: YAML]`](/specs/methodology/external-references.md#external-references)) naming which technical files build its capabilities. Each file of a product document laid out as a folder holds its own front matter, naming the technical files behind that file's capabilities ([`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes)):
+A product spec file may open with a YAML front matter block ([`specs/methodology/external-references.md § External References [Name: YAML]`](/specs/methodology/external-references.md#external-references)) naming which technical files build its capabilities. In a product document laid out as a folder, each file unit's own front matter names the technical files behind that file's capabilities ([`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes)):
 
 See example [`§ Naming the Technical Files Behind a Capability § Example of listing the technical files for a capability`](#example-of-listing-the-technical-files-for-a-capability).
 

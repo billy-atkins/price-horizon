@@ -44,7 +44,6 @@ SCOPE_TREE = spec_text.SCOPE_TREE_HOME
 SPECS_AGENTS = "specs/AGENTS.md"
 # @canon-spec specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed
 SPECS_ARCHITECTURE = "specs/architecture.md"  # in the agents layer, with the specs' entry point
-# @canon-spec specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed
 GLOSSARY = "specs/methodology/glossary/glossary.md"
 GLOSSARY_RULE = "glossary/writing-an-entry.md § Writing an Entry"
 ABBREVIATION_RULE = "glossary/using-an-abbreviation.md § Using an Abbreviation"
