@@ -1,10 +1,31 @@
 ## Applying and Committing
 
-A design's apply begins only as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#the-states-a-design-moves-through) lets the design move into applying. The user's approval of the plan authorizes the builder to write within the steps' bound, no edit asking its own approval. The steps' bound is each standing file holding a place a step's What names, which the builder may edit whole, and each directory a step's What names as created under, beneath which the builder creates the files and folders the steps' Objectives need, though no part of the plan names them. It never takes in a file already standing under such a directory that holds no place a step's What names. Every rule and check naming what the apply may write reads this one bound. A design's changes are:
+A design's apply begins only as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#the-states-a-design-moves-through) lets the design move into applying. The user's approval of the plan authorizes the builder to write within the steps' bound. No edit within it asks its own approval.
+
+The steps' bound takes in:
+- **Each standing file holding a place a step's What names.** The builder may edit the whole file.
+- **Each directory a step's What names as created under.** The builder creates beneath it the files and folders the steps' Objectives need. No part of the plan names them. A file already standing under such a directory lies outside the bound unless it holds a place a step's What names.
+
+Every rule and check naming what the apply may write reads this one bound. A design's changes are:
 - the writing its steps reach, within the steps' bound;
 - each direct edit a `direct-edit` entry of its log names, in a file a step's What could name by the design's Scope;
-- each edit of the user's a `user-edit` entry names, wherever it lies outside a working file, since the user confirmed it intended ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry), [`specs/methodology/working-files/steering-decision.md § Steering Decision § Telling a Steer Apart`](/specs/methodology/working-files/steering-decision.md#telling-a-steer-apart)).
+- each edit of the user's a `user-edit` entry names, wherever it lies outside a working file. The user confirmed the edit intended, as [`specs/methodology/working-files/steering-decision.md § Steering Decision § Telling a Steer Apart § The User's Own Edit`](/specs/methodology/working-files/steering-decision.md#the-users-own-edit) has it confirmed.
 
-A design's changes are read one way, wherever a rule reads which files a design changed. With version control, they are the files changed against the last commit, the files created among them, read once the writing has kept or removed each uncommitted change, as [`specs/methodology/working-files/design-document/uncommitted-changes.md § Uncommitted Changes`](/specs/methodology/working-files/design-document/uncommitted-changes.md#uncommitted-changes) has it, so the diff holds the design's changes alone. With none, they are the standing files holding a place a step's What names, each file the builder names as created under a directory a step's What names, and the places the design's `direct-edit` and `user-edit` entries name. A script, which cannot know what the builder created, reads such a directory in place of the files created under it. What a rule reads within those files, a diff, a whole file or what a file held before the apply, stays that rule's own.
+Every change the design makes is one of them. Which files they changed is read one way, wherever a rule reads it, as [`§ Applying and Committing § The Files a Design Changed`](#the-files-a-design-changed) gives it.
 
-Every change the design makes is one of them. The design's changes are committed on their own, one commit for each design even where a branch holds several, so a revert takes exactly that design's changes, and the commit's message names each direct edit and each edit of the user's among them. [`specs/methodology/working-files/design-document/uncommitted-changes.md § Uncommitted Changes`](/specs/methodology/working-files/design-document/uncommitted-changes.md#uncommitted-changes) sets what becomes of them, and of every other change uncommitted in the project the design is worked in, at each event: a send-back, entering applying, the writing, the commit and an abandonment. An abandonment reverts through version control or, where the project has none, by hand.
+The design's changes are committed apart from every other change, so a revert takes only that design's changes. Each design has one commit, even where a branch holds several designs. The commit's message names each direct edit and each edit of the user's among the changes. [`specs/methodology/working-files/design-document/uncommitted-changes.md § Uncommitted Changes`](/specs/methodology/working-files/design-document/uncommitted-changes.md#uncommitted-changes) sets what becomes of a design's changes, and of every other uncommitted change in the project, at each event. An abandonment reverts through version control or, where the project has none, by hand.
+
+### The Files a Design Changed
+
+A rule that reads which files a design changed reads them here. With version control, they are read once the writing has kept or removed each uncommitted change, as [`specs/methodology/working-files/design-document/uncommitted-changes.md § Uncommitted Changes`](/specs/methodology/working-files/design-document/uncommitted-changes.md#uncommitted-changes) has it, so the diff holds the design's changes alone. A script cannot know which files the builder created under a directory. What a rule reads within the files, a diff, a whole file or what a file held before the apply, stays that rule's own. Which files they are is decided by its answers to the questions:
+- **Version control?** Whether the project has version control.
+- **Read by a script?** Whether a script reads the files, rather than the builder or a reviewer.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Version control?, Read by a script?
+
+| Version control? | Read by a script? | The Files |
+|---|---|---|
+| true | - | each file changed against the last commit, the files created among them |
+| false | false | each standing file holding a place a step's What names, each file the builder names as created under a directory a step's What names, and each place the design's `direct-edit` and `user-edit` entries name |
+| false | true | each standing file holding a place a step's What names, each directory a step's What names as created under, and each place the design's `direct-edit` and `user-edit` entries name |

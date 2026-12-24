@@ -23,41 +23,41 @@ Each kind of file this section reaches is written for a primary reader. It still
 
 **American English.** Spec of Record is written in American English, in both its spelling and its usage. A script's comments and the messages the script prints are written in it too. One spelling throughout lets a reader meet one author. It also lets a search for a word find every use of the word. A word is spelled as Merriam-Webster spells it. Where Merriam-Webster gives two spellings, the word takes the first ([`specs/methodology/external-references.md § External References [Name: Merriam-Webster]`](/specs/methodology/external-references.md#external-references)). A usage that turns on context follows American English. See example [`§ Clear Prose § Example of spelling common terms in American English`](#example-of-spelling-common-terms-in-american-english). See example [`§ Clear Prose § Example of using American agreement and time expressions`](#example-of-using-american-agreement-and-time-expressions).
 
-**A name from outside keeps its spelling.** A name from outside the specs keeps its spelling, a British form or a typo included, as a title and a quotation do. Such a name is a standard's, a product's, or one that code already holds, whether in a skill's scripts or in the product's code: an identifier, a database column, an API field or a package. Respelling a name the project holds changes what other code, stored data, a test or a user relies on, as an extract feeding a data warehouse relies on a column's name. A name the specs give, such as a heading's, a state's or a fact's, is written in American English. A name the specs take from code, such as a state named for a value code holds, is spelled as the code holds it. An agent that notices a British form or a typo in a name the project holds tells the user what a respelling would change. Before the system ships, the agent recommends the respelling. A respelling then changes little but the code and its specs. Once the system is in production, the user weighs whether the respelling is worth its cost. A respelling then changes every consumer of the name. A name is respelled only when the user requests or approves it.
+**A name from outside.** A name from outside the specs keeps its spelling, a British form or a typo included, as a title and a quotation do. Such a name is a standard's, a product's, or one that code already holds, whether in a skill's scripts or in the product's code: an identifier, a database column, an API field or a package. Respelling a name the project holds changes what other code, stored data, a test or a user relies on, as an extract feeding a data warehouse relies on a column's name. A name the specs give, such as a heading's, a state's or a fact's, is written in American English. A name the specs take from code, such as a state named for a value code holds, is spelled as the code holds it. An agent that notices a British form or a typo in a name the project holds tells the user what a respelling would change. Before the system ships, the agent recommends the respelling. A respelling then changes little but the code and its specs. Once the system is in production, the user weighs whether the respelling is worth its cost. A respelling then changes every consumer of the name. A name is respelled only when the user requests or approves it.
 
-**Cut what carries nothing.** Filler, a point made twice, and commentary on the writing itself are cut. Every word read costs the reader, and costs an agent tokens too. [`specs/methodology/spec-style/what-a-finished-spec-reads-like.md § What a Finished Spec Reads Like`](/specs/methodology/spec-style/what-a-finished-spec-reads-like.md#what-a-finished-spec-reads-like) covers the commentary.
+**Filler.** Filler, a point made twice, and commentary on the writing itself are cut. Every word read costs the reader, and costs an agent tokens too. [`specs/methodology/spec-style/what-a-finished-spec-reads-like.md § What a Finished Spec Reads Like`](/specs/methodology/spec-style/what-a-finished-spec-reads-like.md#what-a-finished-spec-reads-like) covers the commentary.
 
-**Keep what carries the reader.** A word that carries meaning, or carries the reader from one idea to the next, stays. Prose cut too far fails as surely as prose padded out. Minified code is shorter than its source and unreadable. Minifying removes what a reader uses and a machine does not need. What minified code removes, and what too-terse prose drops in its place:
+**What carries the reader.** A word that carries meaning, or carries the reader from one idea to the next, stays. Prose cut too far fails as surely as prose padded out. Minified code is shorter than its source and unreadable. Minifying removes what a reader uses and a machine does not need. What minified code removes, and what too-terse prose drops in its place:
 
 **Reference Key:** Minified Code Removes \
-**Required:** Too-terse Prose Drops, Instead
+**Required:** Too-terse Prose Drops
 
-| Minified Code Removes | Too-terse Prose Drops | Instead |
-|---|---|---|
-| meaningful names, leaving `a` and `b` | the term itself, a pronoun standing far from what it names | name the term again |
-| comments saying why | "because" and "so", the reason linking two facts | state the reason, where [`specs/methodology/spec-style/rules-what-and-why.md § A Rule's What and Why`](/specs/methodology/spec-style/rules-what-and-why.md#a-rules-what-and-why) has one owed |
-| one statement per line | one idea per sentence, several packed into one | give each idea a sentence of its own |
-| white space and structure | paragraph breaks, lists and headings showing how ideas relate | give the ideas their structure |
+| Minified Code Removes | Too-terse Prose Drops |
+|---|---|
+| meaningful names, leaving `a` and `b` | the term, leaving a pronoun |
+| comments saying why | "because" and "so", and the reason linking two facts, where [`specs/methodology/spec-style/rules-what-and-why.md § A Rule's What and Why`](/specs/methodology/spec-style/rules-what-and-why.md#a-rules-what-and-why) has a why owed |
+| line breaks between statements | the period between ideas |
+| white space and structure | paragraph breaks, lists and headings showing how ideas relate |
 
-**One idea per sentence.** A sentence usually comes to hold several ideas through a chain of qualifying clauses: a main clause, then clause after clause joined by commas, each qualifying the one before. Each clause is easy to write. The whole is hard to read. See example [`§ Clear Prose § Example of describing how a job orders records`](#example-of-describing-how-a-job-orders-records). See example [`§ Clear Prose § Example of the fault in describing how a job orders records`](#example-of-the-fault-in-describing-how-a-job-orders-records). A finished sentence can also grow a tail: a clause opening with ", meaning", ", ensuring" or ", unlike". The chain and the tail are split into sentences. Where the parts are alike, they are split into a list instead. A long sentence that ends on its reason, opened by a word such as ", so" or ", because", gives the reason a sentence of its own that keeps the link. See example [`§ Clear Prose § Example of explaining a retry`](#example-of-explaining-a-retry). See example [`§ Clear Prose § Example of the fault in explaining a retry`](#example-of-the-fault-in-explaining-a-retry).
+**A sentence's ideas.** A sentence holds one idea. It usually comes to hold several through a chain of qualifying clauses: a main clause, then clause after clause joined by commas, each qualifying the one before. Each clause is easy to write. The whole is hard to read. See example [`§ Clear Prose § Example of describing how a job orders records`](#example-of-describing-how-a-job-orders-records). See example [`§ Clear Prose § Example of the fault in describing how a job orders records`](#example-of-the-fault-in-describing-how-a-job-orders-records). A finished sentence can also grow a tail: a clause opening with ", meaning", ", ensuring" or ", unlike". The chain and the tail are split into sentences. Where the parts are alike, they are split into a list instead. A long sentence that ends on its reason, opened by a word such as ", so" or ", because", gives the reason a sentence of its own that keeps the link. See example [`§ Clear Prose § Example of explaining a retry`](#example-of-explaining-a-retry). See example [`§ Clear Prose § Example of the fault in explaining a retry`](#example-of-the-fault-in-explaining-a-retry).
 
 **Rhythm.** A paragraph of long sentences with no short one between reads as machine-made, and tires the reader. People mix short sentences with long ones. A short sentence gives the reader a place to rest. See example [`§ Clear Prose § Example of breaking a run of long sentences`](#example-of-breaking-a-run-of-long-sentences).
 
-**No comma splice.** Two complete statements joined only by a comma become two sentences. A reader takes a comma for a pause inside one statement, and stumbles when a second statement follows it. See example [`§ Clear Prose § Example of separating statements about an index`](#example-of-separating-statements-about-an-index). See example [`§ Clear Prose § Example of the fault in separating statements about an index`](#example-of-the-fault-in-separating-statements-about-an-index).
+**A comma splice.** Two complete statements joined only by a comma become two sentences. A reader takes a comma for a pause inside one statement, and stumbles when a second statement follows it. See example [`§ Clear Prose § Example of separating statements about an index`](#example-of-separating-statements-about-an-index). See example [`§ Clear Prose § Example of the fault in separating statements about an index`](#example-of-the-fault-in-separating-statements-about-an-index).
 
-**A semicolon that leans.** A sentence ends with a period by default. A semicolon joins a clause that leans on the one before it. Standing as a sentence of its own, such a clause would have to restate what the clause before it established. See example [`§ Clear Prose § Example of using a semicolon for an omitted verb`](#example-of-using-a-semicolon-for-an-omitted-verb). See example [`§ Clear Prose § Example of joining independent cache statements`](#example-of-joining-independent-cache-statements). See example [`§ Clear Prose § Example of separating independent cache statements`](#example-of-separating-independent-cache-statements). A semicolon never separates items in running prose. Items that hold commas of their own become a list.
+**A semicolon.** A sentence ends with a period by default. A semicolon joins a clause that leans on the one before it. Standing as a sentence of its own, such a clause would have to restate what the clause before it established. See example [`§ Clear Prose § Example of using a semicolon for an omitted verb`](#example-of-using-a-semicolon-for-an-omitted-verb). See example [`§ Clear Prose § Example of joining independent cache statements`](#example-of-joining-independent-cache-statements). See example [`§ Clear Prose § Example of separating independent cache statements`](#example-of-separating-independent-cache-statements). A semicolon never separates items in running prose. Items that hold commas of their own become a list.
 
-**Say what a thing is.** A sentence states what a thing is. What it is not is stated only where a reader would otherwise assume it, and then in a sentence of its own. A contrast such as "X, not Y", "rather than" or "not just X, but Y", piled into one sentence, makes the reader hold two things to learn one. See example [`§ Clear Prose § Example of describing the cache contents`](#example-of-describing-the-cache-contents). See example [`§ Clear Prose § Example of the fault in describing the cache contents`](#example-of-the-fault-in-describing-the-cache-contents). [`specs/methodology/spec-style/what-a-finished-spec-reads-like.md § Trade-offs Are Not Journey Language`](/specs/methodology/spec-style/what-a-finished-spec-reads-like.md#trade-offs-are-not-journey-language) tests a contrast that earns its place.
+**A contrast.** A sentence states what a thing is. What it is not is stated only where a reader would otherwise assume it, and then in a sentence of its own. A contrast such as "X, not Y", "rather than" or "not just X, but Y", piled into one sentence, makes the reader hold two things to learn one. See example [`§ Clear Prose § Example of describing the cache contents`](#example-of-describing-the-cache-contents). See example [`§ Clear Prose § Example of the fault in describing the cache contents`](#example-of-the-fault-in-describing-the-cache-contents). [`specs/methodology/spec-style/what-a-finished-spec-reads-like.md § Trade-offs Are Not Journey Language`](/specs/methodology/spec-style/what-a-finished-spec-reads-like.md#trade-offs-are-not-journey-language) tests a contrast that earns its place.
 
-**State a rule positively.** A rule says what holds. The reader acts on what holds. "Never" is kept for a prohibition that is itself the rule. A "never X, always Y" pair drops whichever half the other already says. Each half adds a thing for the reader to hold. See example [`§ Clear Prose § Example of stating a field requirement`](#example-of-stating-a-field-requirement). See example [`§ Clear Prose § Example of the fault in stating a field requirement`](#example-of-the-fault-in-stating-a-field-requirement).
+**A rule's wording.** A rule says what holds. The reader acts on what holds. "Never" is kept for a prohibition that is itself the rule. A "never X, always Y" pair drops whichever half the other already says. Each half adds a thing for the reader to hold. See example [`§ Clear Prose § Example of stating a field requirement`](#example-of-stating-a-field-requirement). See example [`§ Clear Prose § Example of the fault in stating a field requirement`](#example-of-the-fault-in-stating-a-field-requirement).
 
-**Name the actor.** A sentence describing what a system or a person does names who does it. The reader then knows where to look when the result is wrong. A rule may take the passive when its subject is the thing it governs. See example [`§ Clear Prose § Example of identifying the writer of a payslip`](#example-of-identifying-the-writer-of-a-payslip). See example [`§ Clear Prose § Example of omitting the writer of a payslip`](#example-of-omitting-the-writer-of-a-payslip). See example [`§ Clear Prose § Example of making a citation the subject of its rule`](#example-of-making-a-citation-the-subject-of-its-rule).
+**The actor.** A sentence describing what a system or a person does names who does it. The reader then knows where to look when the result is wrong. A rule may take the passive when its subject is the thing it governs. See example [`§ Clear Prose § Example of identifying the writer of a payslip`](#example-of-identifying-the-writer-of-a-payslip). See example [`§ Clear Prose § Example of omitting the writer of a payslip`](#example-of-omitting-the-writer-of-a-payslip). See example [`§ Clear Prose § Example of making a citation the subject of its rule`](#example-of-making-a-citation-the-subject-of-its-rule).
 
-**Name the noun again.** A chain of "its" makes the reader work out which noun each pronoun means. Where two nouns could be meant, or the noun is more than a clause back, the noun is named again. "Its own" and "itself" are dropped wherever "its", or nothing, says the same. See example [`§ Clear Prose § Example of identifying a field owner`](#example-of-identifying-a-field-owner). See example [`§ Clear Prose § Example of the fault in identifying a field owner`](#example-of-the-fault-in-identifying-a-field-owner).
+**A pronoun.** A chain of "its" makes the reader work out which noun each pronoun means. Where two nouns could be meant, or the noun is more than a clause back, the noun is named again. "Its own" and "itself" are dropped wherever "its", or nothing, says the same. See example [`§ Clear Prose § Example of identifying a field owner`](#example-of-identifying-a-field-owner). See example [`§ Clear Prose § Example of the fault in identifying a field owner`](#example-of-the-fault-in-identifying-a-field-owner).
 
-**One term, one meaning.** A term is defined where it first appears. It is used the same way after it. A word is never varied for variety. A reader and an agent alike take a new word to mean a new thing. See example [`§ Clear Prose § Example of renaming the queue mid-description`](#example-of-renaming-the-queue-mid-description). So "step" names a step of a workflow and nothing else. A thing kept logically the same as what it follows, as a materialized view is kept with its sources, is in sync or out of sync with it, never in step.
+**A term.** A term is defined where it first appears. It is used the same way after it. A word is never varied for variety. A reader and an agent alike take a new word to mean a new thing. See example [`§ Clear Prose § Example of renaming the queue mid-description`](#example-of-renaming-the-queue-mid-description). So "step" names a step of a workflow and nothing else. A thing kept logically the same as what it follows, as a materialized view is kept with its sources, is in sync or out of sync with it, never in step.
 
-**Words kept only for their value.** A word or phrase stays only where it is natural and adds real value to its sentence. An emphasis word goes when deleting it does not change the meaning. See example [`§ Clear Prose § Example of specifying the capacity an organization needs`](#example-of-specifying-the-capacity-an-organization-needs). See example [`§ Clear Prose § Example of the fault in specifying the capacity an organization needs`](#example-of-the-fault-in-specifying-the-capacity-an-organization-needs). No term in the Emphasis Words and Generic Terms tables is banned. None has a stock replacement either. A stock word soon becomes the next overused term. Each table names a term and why it tends to go wrong. The author finds the right words for the sentence, often none.
+**Emphasis words and generic terms.** A word or phrase stays only where it is natural and adds real value to its sentence. An emphasis word goes when deleting it does not change the meaning. See example [`§ Clear Prose § Example of specifying the capacity an organization needs`](#example-of-specifying-the-capacity-an-organization-needs). See example [`§ Clear Prose § Example of the fault in specifying the capacity an organization needs`](#example-of-the-fault-in-specifying-the-capacity-an-organization-needs). No term in the Emphasis Words and Generic Terms tables is banned. None has a stock replacement either. A stock word soon becomes the next overused term. Each table names a term and why it tends to go wrong. The author finds the right words for the sentence, often none.
 
 **Table Name:** Emphasis Words \
 **Reference Key:** Term \
@@ -122,7 +122,7 @@ Each spends the reader's attention on cadence instead of content.
 
 **An example in the canon.** An example shows a rule at work in a case its reader recognizes. An example in the canon is never drawn from the application specs, from their files, domains or vocabulary. The one exception is a mention of the project the canon is checked in, which illustrates no rule. An example drawn from the application specs lands only with an agent that has already read them. A cold agent loads only what its step needs, and often has not read them. An example from outside the house lands with any agent, from the agent's training. The methodology may illustrate itself. Its standalone collection of examples sits in [`specs/methodology/examples/`](/specs/methodology/examples), as [`specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure`](/specs/methodology/scope/progressive-disclosure.md#progressive-disclosure) places one.
 
-**Words its reader already uses.** A rule is written in words its reader can apply without looking anything up. Where its words alone leave the reader unsure, it gives an example of what passes and what fails. See example [`specs/methodology/modeling-constructs.md § Constructs § Declared Construct § Example of naming a payroll construct`](/specs/methodology/modeling-constructs.md#example-of-naming-a-payroll-construct). See example [`specs/methodology/modeling-constructs.md § Constructs § Declared Construct § Example of naming a construct for an activity`](/specs/methodology/modeling-constructs.md#example-of-naming-a-construct-for-an-activity). A term the canon adopts from a standard it registers, or defines in its glossary, is the reader's own once cited. A term from a discipline the reader need not know is not.
+**Words a reader knows.** A rule is written in words its reader can apply without looking anything up. Where its words alone leave the reader unsure, it gives an example of what passes and what fails. See example [`specs/methodology/modeling-constructs.md § Constructs § Declared Construct § Example of naming a payroll construct`](/specs/methodology/modeling-constructs.md#example-of-naming-a-payroll-construct). See example [`specs/methodology/modeling-constructs.md § Constructs § Declared Construct § Example of naming a construct for an activity`](/specs/methodology/modeling-constructs.md#example-of-naming-a-construct-for-an-activity). A term the canon adopts from a standard it registers, or defines in its glossary, is the reader's own once cited. A term from a discipline the reader need not know is not.
 
 **What a rewrite keeps.** A rewrite for clarity changes how a passage reads. What the passage states stays as it was. A passage that cannot be made clear without changing what it states needs a change to the design. A rewrite keeps each rule's why where one is written, as [`specs/methodology/spec-style/rules-what-and-why.md § A Rule's What and Why`](/specs/methodology/spec-style/rules-what-and-why.md#a-rules-what-and-why) has it written. It keeps the structure: the constructs, the fields, the lead-ins and the citations. They make the text checkable. They serve the agent, while the sentences serve the person. In the documentation, a rewrite keeps the author's own voice: the first person where the author is the subject, and the author's plain phrasing. A rewrite that is shorter but needs a second read has failed, as minified code does.
 
@@ -145,6 +145,8 @@ Documentation is written for its reader. It may draw its examples from the appli
 
 ### Example Introduction
 
+An Example Introduction tells a reader what a worked example teaches, before the reader meets the example itself. It says whether to follow the example or to recognize a fault in it. It says what the correct form does.
+
 Every teaching example in the canon has its own citable section, whether the case stands in the collection or inside an instruction. Give every case its own descriptive "Example of …" heading from the first case onward. Keep the containing file or topic heading separate. Add further examples as siblings of the first, preserving its title and every ancestor in its citation. The first child section holds the Example Introduction. The following sibling section holds the specimen. A faulty case and its correction each have their own section and introduction. Headings printed inside a specimen belong to that specimen. Point-of-use example citations follow [`specs/methodology/scope/progressive-disclosure.md § Progressive Disclosure § Citing a Worked Example`](/specs/methodology/scope/progressive-disclosure.md#citing-a-worked-example).
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
@@ -156,14 +158,14 @@ Every teaching example in the canon has its own citable section, whether the cas
 | Name | true | true | | text | the example's identifying name |
 | Purpose | false | true | | "Example to follow", "Issue to recognize" | how the reader uses the example |
 | Expected Behavior | false | true | | text | what the correct calculation, wording or check would do |
-| Warning Sign | false | where Purpose is Issue to recognize | | text | what the reader can observe going wrong. An Example to follow carries none |
-| Consequence | false | where Purpose is Issue to recognize | | text | what follows from the fault. An Example to follow carries none |
+| Warning Sign | false | where Purpose is Issue to recognize | | text | what the reader can observe going wrong |
+| Consequence | false | where Purpose is Issue to recognize | | text | what follows from the fault |
 
 #### Script Checks
 
 **Records:**
   - **Name:** example-opens-with-introduction \
-    **Tests:** each independently located teaching example starts with one introduction of its own in the declared form, before any teaching material \
+    **Tests:** each independently located teaching example stands under a heading of its own, and starts with one introduction of its own in the declared form, before any teaching material \
     **Reads:**
       - `canon-specs`
 
@@ -209,7 +211,7 @@ The job reads the queue, which the loader fills, whose records carry a batch num
 
 #### Specimen
 
-The network drops packets. So the service retries each request.
+The network between the data center and the bank drops packets under heavy load. So the payment service retries each request up to three times. It waits longer before each retry.
 
 ### Example of the fault in explaining a retry
 
@@ -219,12 +221,12 @@ The network drops packets. So the service retries each request.
   - **Name:** the-fault-in-explaining-a-retry \
     **Purpose:** Issue to recognize \
     **Expected Behavior:** Keep the reason when splitting an action from its cause. \
-    **Warning Sign:** The reason is tacked onto the retry instruction. \
+    **Warning Sign:** The sentence is already long when its reason is tacked onto the end. \
     **Consequence:** A reader looking for the cause must reconstruct the connection.
 
 #### Specimen
 
-The service retries each request, because the network drops packets.
+The payment service retries each request up to three times, waiting longer before each retry, because the network between the data center and the bank drops packets under heavy load.
 
 ### Example of separating statements about an index
 
@@ -509,7 +511,7 @@ Write "behavior", "color", "installment" and "organize".
 **Records:**
   - **Name:** using-american-agreement-and-time-expressions \
     **Purpose:** Example to follow \
-    **Expected Behavior:** Distinguish agreement on a shared decision from agreement to a proposal.
+    **Expected Behavior:** Write "agree on" for a shared decision and "agree to" for a proposal. Write "in the future", where British usage writes "in future".
 
 #### Specimen
 
@@ -553,7 +555,7 @@ Two copies of a rule are not redundancy; they are a defect waiting to happen.
   - **Name:** adding-unsupported-qualities-to-a-service \
     **Purpose:** Issue to recognize \
     **Expected Behavior:** Claim only the supported property. \
-    **Warning Sign:** Two of the three qualities have no evidence. \
+    **Warning Sign:** Nothing supports the claims of reliability and scalability. \
     **Consequence:** Readers may rely on unsupported guarantees.
 
 #### Specimen

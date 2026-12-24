@@ -96,3 +96,51 @@
       ```feel
       adjust(pickup day, "SIDEWAYS", {weekend: [6, 7], holidays: []})
       ```
+
+  - **Fixture:** rye-crust-and-loaves-above-five \
+    **Holds:** a FEEL expression joining by `and` a test of the crust and a test of the loaves in stock \
+    **Snippet:**
+
+      ```feel
+      crust = "rye" and loaves in stock > 5
+      ```
+
+  - **Fixture:** rye-crust-and-a-list-of-one-yes \
+    **Holds:** a FEEL expression joining by `and` a test of the crust and a list holding `true` alone \
+    **Snippet:**
+
+      ```feel
+      crust = "rye" and [true]
+      ```
+
+  - **Fixture:** rye-crust-and-a-range \
+    **Holds:** a FEEL expression joining by `and` a test of the crust and a range from 1 to 5 \
+    **Snippet:**
+
+      ```feel
+      crust = "rye" and [1..5]
+      ```
+
+  - **Fixture:** rye-crust-and-a-list-of-loaves \
+    **Holds:** a FEEL expression joining by `and` a test of the crust and a list holding the loaves in stock \
+    **Snippet:**
+
+      ```feel
+      crust = "rye" and [loaves in stock]
+      ```
+
+  - **Fixture:** loaves-from-one-to-five-or-above-ten \
+    **Holds:** FEEL's unary tests of a number: a range from 1 to 5, or a number above 10 \
+    **Snippet:**
+
+      ```feel
+      [1..5], > 10
+      ```
+
+  - **Fixture:** loaves-from-one-to-five-or-above-nothing \
+    **Holds:** a range from 1 to 5, a comma and the sign `>` with nothing after it \
+    **Snippet:**
+
+      ```feel
+      [1..5], >
+      ```

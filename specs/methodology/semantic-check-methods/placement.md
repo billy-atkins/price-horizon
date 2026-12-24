@@ -4,8 +4,25 @@ This check reads whether each file sits where the rules of placement put it, and
 
 For the application's project structure, trace each capability to its responsible projects and tests. Check their locations against the stack's code roots. Compare the stated build, runtime, release and contract boundaries with the technical specs for that capability. Judge the arrangement the engineer chose by [`specs/methodology/spec-placement/product-module.md § A Product Module § Project Structure`](/specs/methodology/spec-placement/product-module.md#project-structure).
 
-An audit's reader is handed one file with its directory's `index.md`, and a file of the product side with the product `architecture.md` too, as [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units) gives this check. A targeted audit hands the reader, in place of the whole file, a part of the file the change wrote, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has a file's part stand in the file's place. It then judges only whether what that part now says leaves the file where it no longer belongs or under a name it no longer fits, and it does not judge the rest of the file. A reader outside an audit reads a directory together with its `index.md` and every file in it. What is easy to miss:
+[`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units) gives an audit's reader what it is handed for this check. In a targeted audit, a part of a file the change wrote may stand in the whole file's place, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has it. What each reader reads and judges is as [`§ Placement § What the Reader Judges`](#what-the-reader-judges) decides.
+
+What is easy to miss:
 - one particular file named by a bare filename that another directory also uses, against [`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes);
 - a kind of file named by a path, against [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation);
 - an open question recorded in a file that cannot cite everything it affects, against [`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question);
 - a spec of a system that already exists saying what its author intended. [`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question) has such a spec say what is built, and record a suspected defect as an open question.
+
+### What the Reader Judges
+
+What a reader reads and judges is decided by the questions:
+- **For an audit?** Whether the reader reads for an audit.
+- **A changed part handed?** Whether the audit hands the reader a part of the file the change wrote, in the whole file's place.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** For an audit?, A changed part handed?
+
+| For an audit? | A changed part handed? | Reads | Judges |
+|---|---|---|---|
+| false | - | a directory together with its `index.md` and every file in it | where each file sits and how it is named |
+| true | false | what the reader is handed | where the file sits and how it is named |
+| true | true | what the reader is handed | only whether what the part now says leaves the file where it no longer belongs or under a name it no longer fits. The reader does not judge the rest of the file |

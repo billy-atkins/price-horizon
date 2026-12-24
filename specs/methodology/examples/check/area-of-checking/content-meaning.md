@@ -11,28 +11,28 @@
 
 #### Worked Example
 
-A rule that the Headings and Captions sections of a style file both use, in a methodology the example invents, standing in a section of its own beside them with the semantic check reading the files for it under it, written whole as a file would hold it:
+The example invents a methodology with a style file. The file's Headings and Captions sections both use one rule. The rule stands in a section of its own beside them, and its semantic check stands under it. The example is written whole, as a file would hold it:
 
 ```markdown
 ## Titles
 
 ### Headings
 
-A heading names what its section holds, in the fewest words that say it.
+A heading names what its section holds, in the fewest words that say it. It stays current as `§ Titles § Titles Stay Current` has it.
 
 ### Captions
 
-A caption names what its figure shows, then the figure's source after a colon.
+A caption names what its figure shows, then the figure's source after a colon. It stays current as `§ Titles § Titles Stay Current` has it.
 
 ### Titles Stay Current
 
-A heading names its section, and a caption its figure, as the file holds them now, never a version gone or one to come, so a reader can trust a title to describe what it titles.
+A heading names its section as the file holds it now. A caption names its figure as the file holds it now. Neither names a version gone or one to come. A reader can then trust a title to describe what it titles.
 
 #### Semantic Checks
 
 **Records:**
   - **Name:** title-stays-current \
-    **Tests:** each heading names what its section holds now, and each caption what its figure shows now, as the Titles Stay Current rule has it \
+    **Tests:** each heading names what its section holds now, and each caption what its figure shows now, as this section has it \
     **Reads:**
       - `canon-specs`
       - `application-specs`
@@ -45,4 +45,6 @@ A heading names its section, and a caption its figure, as the file holds them no
       - `.ai/skills/check-depot-files/` `--list-title-candidates`
 ```
 
-Headings and Captions both use the rule and neither owns it, so it stands in a section of its own beside them, under Titles, the nearest section enclosing both uses, as [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact) places a rule several places use. The rule guards that what the specs say is true and current, so its check falls in content meaning, as [`specs/methodology/checks.md § The Areas of Checking`](/specs/methodology/checks.md#the-areas-of-checking) has the area. Whether a title still names what it titles is a judgment the files do not encode, so the check is a Semantic Check, read by an agent a file at a time, its Unit, and guided by the places the invented skill's script lists, its Candidates. The skill's reading Title currency carries it out.
+Headings and Captions both use the rule, and neither owns it. [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact) says where such a rule goes. This one stands under Titles, the nearest section enclosing both uses, and each use cites it.
+
+The rule guards that what the specs say is true and current. Its check falls in content meaning, as [`specs/methodology/checks.md § The Areas of Checking`](/specs/methodology/checks.md#the-areas-of-checking) has the area. Whether a title still names what it titles is a judgment the files do not encode. The check is therefore a Semantic Check. Its Unit has an agent read one file at a time. Its Candidates name the script that lists places for the agent to read. The skill's reading Title currency carries out the check.

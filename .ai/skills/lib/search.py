@@ -11,7 +11,8 @@ them, or of a project a test wrote, runs in its asker's own process under that f
 
 Every use first checks everything the search requires and stops where any is missing (`check_requirements`). It
 answers from an index kept in its skill's scratch space, built whole on first use and brought up to date by reading
-only the files that changed. Every answer is written as one file in the form its skill states (`Result`).
+only the files that changed. It gives each answer to its caller in memory, and writes one to a file, in the form its
+skill states, only where the caller names the file (`Result`).
 
 Where a line stands, under which headings and in which fenced block, and the form a citation takes are the one
 reading's. Every place a search gives is a citation of the narrowest of a keyed part, a section or a file
@@ -34,8 +35,8 @@ A search by meaning compares distinct passage and eligible sentence views, inclu
 and gives the part of that ranking its caller asks for, the first RANKED places where it asks for none. Parts asked
 one after another make up the one ranking (`meaning`, TIERS).
 
-Every result carries a snapshot code for the state of the files of its target, built from what each file holds, and
-the search gives the present one on request (`snapshot`, `Search.snapshot_code`). The search keeps each answer it
+Every result carries a snapshot code, and the search gives the present one on request (`snapshot`,
+`Search.snapshot_code`). The search keeps each answer it
 computes of a kind resting on the files of its target alone, and gives it again while what was asked, the files and
 its own reading stand (`Search.kept_answer`, `own_reading`). It tells its caller where a question names nothing to ask
 of (`Result.names_nothing`).
@@ -73,6 +74,7 @@ import record_types
 import spec_text
 
 SKILL = "search-spec-of-record-scope"
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space
 SCRATCH = ".ai/tmp/" + SKILL
 OLD_RESULTS = "results"  # the folder of the scratch space an earlier version wrote its results to, cleared as stale
 MODEL = "sentence-transformers/all-MiniLM-L6-v2"
@@ -139,9 +141,10 @@ _IMPORTED = {}   # the hash of a module's text -> the modules of the shared code
 
 
 def code_reading():
-    """-> the code of the search's own code as the files hold it now, read afresh: built from what the search's entry
-    script, this script and each module of the shared code it imports hold, with the form of its index and the name of
-    its model. A serving process compares it, as each search is requested, with the reading it started with."""
+    """-> the code of all the search's reading rests on but the files it searches, read afresh: what its entry script,
+    this script and each module of the shared code it imports hold, the constructs' home, the Python running it, the
+    form of its index and the name of its model. A serving process compares it, as each search is requested, with the
+    reading it started with."""
     lib, seen, todo = Path(__file__).resolve().parent, {}, [Path(__file__).resolve()]
     while todo:
         script = todo.pop()
@@ -167,7 +170,7 @@ def code_reading():
     canon = lib.parents[2] / record_types.CONSTRUCTS_HOME
     if canon.is_file():
         seen["\0constructs"] = hashlib.sha256(canon.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
-    seen["runtime"] = str((sys.executable, sys.version, os.environ.get("SOR_GENERATION")))
+    seen["runtime"] = str((sys.executable, sys.version, os.environ.get("SPEC_OF_RECORD_GENERATION")))
     held = "\n".join(f"{name}\0{sha}" for name, sha in sorted(seen.items())) + "\n" + SCHEMA + "/" + MODEL
     return hashlib.sha256(held.encode()).hexdigest()[:16]
 
@@ -186,8 +189,7 @@ def own_reading():
 # The project's version control, which a search of a commit's files alone asks
 
 class CannotSearch(Exception):
-    """Raised where a search of a commit's files cannot be answered: the project is under no version control the
-    search reads, git is not installed, or git answered with a failure. The search stops and says which."""
+    """Raised where a search cannot be answered as it was asked, its words saying why. The search then stops."""
 
 
 NONE_READ, GIT = "none read", "git"
@@ -358,6 +360,8 @@ REQUIREMENTS = [
                 present="sqlite_vec"),
     Requirement("fastembed", "runs the model on this machine that turns a passage into the vector a search by meaning ranks by",
                 present="fastembed"),
+    Requirement("numpy", "scores the passages searched by meaning, their vectors compared at once",
+                present="numpy"),
     Requirement("tree-sitter", "parses code in the stack's languages into units, so code is searched as code",
                 present="tree_sitter"),
     Requirement("tree-sitter-language-pack", "identifies source languages and reads selected grammars offline",
@@ -501,6 +505,7 @@ def parse_citation(written):
     return None if c is None else (c.file or None, c.path, c.key)
 
 
+# @canon-spec specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
 def markdown_citations(rows, headings):
     """-> [(line, host lineage, form, fenced, written, path, lineage, key)] for each citation a Markdown file holds: a
     code span in a citation's form, one broken across lines among them, an annotation's line in a fenced block, and each
@@ -654,6 +659,7 @@ def key_columns(value):
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Fixture
 # @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
 def find_part(rows, key, parts=None):
     """-> (first line, last line) of the keyed part a key names within a section's lines, [(line, text)]: a record, by
@@ -1146,6 +1152,33 @@ SIBLING_BODIES = {
     ("yul", "statement"): "statement",
 }
 LABEL_LANGUAGES = {"asm", "nasm", "m68k", "t32", "gcode", "batch"}
+# the languages whose grammar puts a unit's body beside its header, not beneath it
+SIBLING_LANGUAGES = {language for language, _ in SIBLING_BODIES}
+TEMPLATES = ("template_string", "template_substitution")
+QUOTED = ("interpreted_string_literal", "string", "string_literal")
+# what one language's grammar has the walk of read_tree_sitter read otherwise than it reads every other's:
+#   substitutes    a string's node and the node of the code within it, which alone is read
+#   owner          a node owning the units beneath it, and the field naming what owns them
+#   reads          the node types read though every other grammar's walk passes over them
+#   unnamed        the node types whose `name` field names nothing
+#   tagged_alone   whether a declaration is read by its tag alone, never by its node's type
+#   receiver       the field holding what a method belongs to
+#   quoted         the node types whose text is a name in quotes
+#   named_above    a node, and the parent whose own tag already gives its name
+#   bases          a class's node and the field holding what it extends
+#   body_holds     the node a body beside its header opens with, no other being a body
+DIFFERENCES = {
+    "javascript": {"substitutes": TEMPLATES}, "typescript": {"substitutes": TEMPLATES}, "tsx": {"substitutes": TEMPLATES},
+    "rust": {"owner": ("impl_item", "type")},
+    "bitbake": {"reads": ("string",)}, "werk": {"reads": ("string",)},
+    "r": {"unnamed": ("function_definition",)},  # its `name` field holds the keyword `function`, the binding naming it
+    "gnuplot": {"tagged_alone": True},
+    "go": {"receiver": "receiver"},
+    "cobol": {"quoted": QUOTED}, "gotmpl": {"quoted": QUOTED}, "gpr": {"quoted": QUOTED},
+    "dart": {"named_above": ("function_signature", "method_signature")},
+    "python": {"bases": ("class_definition", "superclasses")},
+    "gn": {"body_holds": "block"}, "yul": {"body_holds": "block"},
+}
 
 
 @functools.lru_cache(maxsize=256)
@@ -1223,11 +1256,11 @@ def read_tree_sitter(text, stem, language):
     """-> (units, structures, note, comment lines) for a file in a language tree-sitter parses."""
     if language == "csharp":
         language = "c_sharp"
-    spec = TREE_SITTER.get(language, TREE_SITTER["typescript"])
+    spec, differs = TREE_SITTER.get(language, TREE_SITTER["typescript"]), DIFFERENCES.get(language, {})
     source = text.encode("utf-8")
     tree = tree_sitter_parser(language).parse(source)
     roles, gap = {}, ""
-    if language not in ("typescript", "tsx", "javascript", "c_sharp", "go", "python"):
+    if language not in TREE_SITTER:
         try:
             roles, gap = tag_roles(language, tree)
         except Exception as error:
@@ -1253,33 +1286,33 @@ def read_tree_sitter(text, stem, language):
 
     def walk(node, unit):
         here = unit
-        if language == "rust" and node.type == "impl_item":
-            here = last_name(node.child_by_field_name("type")) or unit
+        owner, named_by = differs.get("owner", (None, None))
+        if node.type == owner:
+            here = last_name(node.child_by_field_name(named_by)) or unit
         if node.type == "comment" or node.type.endswith("_comment"):
             for n in range(node.start_point[0] + 1, node.end_point[0] + 2):
                 comments.add(n)
             return
-        if node.type == "template_string" and language in ("javascript", "typescript", "tsx"):
+        string, code_within = differs.get("substitutes", (None, None))
+        if node.type == string:
             for part in node.named_children:
-                if part.type == "template_substitution":
+                if part.type == code_within:
                     walk(part, here)
             return
-        if node.type in spec["skip"] and not (language in ("bitbake", "werk") and node.type == "string"):
+        if node.type in spec["skip"] and node.type not in differs.get("reads", ()):
             return
         declared = spec["unit"].get(node.type)
         if node.type == "variable_declarator":
             value = node.child_by_field_name("value")
             if value and value.type in ("arrow_function", "function_expression", "generator_function"):
                 declared = "function"
-        name_node = node.child_by_field_name("name")
-        if language == "r" and node.type == "function_definition":
-            name_node = None  # R calls the "function" keyword the name. The binding owns the body.
-        if not declared and language != "gnuplot" and node.type in (
+        name_node = None if node.type in differs.get("unnamed", ()) else node.child_by_field_name("name")
+        if not declared and not differs.get("tagged_alone") and node.type in (
                 "function_definition", "function_item", "method_declaration", "function_declaration",
                 "class_definition", "struct_item", "function"):
             declared = {"class_definition": "class", "method_declaration": "method"}.get(node.type, "function")
         if declared and name_node is not None:
-            receiver = node.child_by_field_name("receiver") if language == "go" else None
+            receiver = node.child_by_field_name(differs["receiver"]) if "receiver" in differs else None
             owner = last_name(receiver) if receiver else unit if unit != stem else None
             here = (owner + "." if owner else "") + word(name_node)
             units.append((here, declared, node.start_point[0] + 1, node.end_point[0] + 1))
@@ -1287,11 +1320,11 @@ def read_tree_sitter(text, stem, language):
         entries = roles.get(node.id, ())
         for role, tag in entries:
             symbol, line = word(tag), tag.start_point[0] + 1
-            if language in ("cobol", "gotmpl", "gpr") and tag.type in ("string", "interpreted_string_literal", "string_literal"):
+            if tag.type in differs.get("quoted", ()):
                 symbol = symbol.strip("\"'")
             if role in RELATIONS.get(language, ()):
                 structures.append((role, symbol, here, line))
-            elif language == "dart" and node.type == "function_signature" and node.parent.type == "method_signature":
+            elif node.parent is not None and (node.type, node.parent.type) == differs.get("named_above"):
                 continue
             elif role.startswith("definition.") and here == unit:
                 here = (unit + "." if unit != stem else "") + symbol
@@ -1301,8 +1334,9 @@ def read_tree_sitter(text, stem, language):
                 structures.append(("references", symbol, here, line))
                 if role == "reference.call":
                     structures.append(("calls", symbol, here, line))
-        if language == "python" and node.type == "class_definition":
-            bases = node.child_by_field_name("superclasses")
+        extending, field_of_bases = differs.get("bases", (None, None))
+        if node.type == extending:
+            bases = node.child_by_field_name(field_of_bases)
             for base in bases.named_children if bases else ():
                 if base.type != "keyword_argument" and (target := last_name(base)):
                     structures.append(("extends", target, here, base.start_point[0] + 1))
@@ -1326,9 +1360,9 @@ def read_tree_sitter(text, stem, language):
                         structures.append((structure, target, unit, node.start_point[0] + 1))
         if node.type in spec["names"]:
             structures.append(("references", word(node), unit, node.start_point[0] + 1))
-        # Some grammars put the body beside its header. Keep ownership local to this
+        # Where a body stands beside its header, keep ownership local to this
         # sibling list and close it at the next label or the end of the paired body.
-        if language not in LABEL_LANGUAGES and language not in ("dart", "postscript", "gn", "yul"):
+        if language not in LABEL_LANGUAGES and language not in SIBLING_LANGUAGES:
             for child in node.children:
                 walk(child, here)
             return
@@ -1350,8 +1384,8 @@ def read_tree_sitter(text, stem, language):
                 elif (language, child.type) in SIBLING_BODIES:
                     body = SIBLING_BODIES[language, child.type]
                     following = child.next_named_sibling
-                    if following and following.type == body and (language not in ("gn", "yul") or
-                            following.named_children and following.named_children[0].type == "block"):
+                    if following and following.type == body and ("body_holds" not in differs or
+                            following.named_children and following.named_children[0].type == differs["body_holds"]):
                         sibling_owner = units[start][0]
                         units[start] = (*units[start][:3], following.end_point[0] + 1)
 
@@ -1388,10 +1422,10 @@ def is_question(asked):
 # ---------------------------------------------------------------------------------------------------------------------
 # Where prose stands, the one place a phrase's words may stand apart
 #
-# The search defines neither prose nor a sentence. It reads where prose stands in a file by the standard of the file's
-# kind: Markdown as CommonMark reads it, a table as GitHub Flavored Markdown reads it, and code by its language's
-# grammar, Python's own tokenizer and parser or tree-sitter's. Within each run of prose, a sentence is bounded as
-# Unicode Standard Annex #29, Unicode Text Segmentation, bounds it.
+# The search defines neither prose nor a sentence. In Markdown, where a line stands is the one reading's, and CommonMark
+# joins a paragraph's lines, GitHub Flavored Markdown parting a table's cells. Code is read by its language's grammar,
+# Python's own tokenizer and parser or tree-sitter's. Within each run of prose, a sentence is bounded as Unicode
+# Standard Annex #29, Unicode Text Segmentation, bounds it.
 
 # the languages a fenced block may name to hold Markdown, read as Markdown
 MARKDOWN_FENCES = ("markdown", "md")
@@ -1432,64 +1466,82 @@ def words_apart(sentence, groups):
     return not together_in(got, [s for g in groups for s in g])
 
 
-def prose_sentences(text, kind, language, selected=None):
+def prose_sentences(text, kind, language, selected=None, unread=None):
     """-> [(first line, last line, sentence)] of each sentence of prose a file holds, its lines counted from 1: in
     Markdown, the prose `markdown_prose` reads; in code, the prose of its comments and docstrings; in any other file,
-    none."""
+    none. `selected`, where given, holds the languages whose grammars the project selected. Why any code's comments could
+    not be read is appended to `unread`, where a list is given."""
     if kind == "markdown":
-        runs = markdown_prose(text, selected=selected)
+        runs = markdown_prose(text, selected=selected, unread=unread)
     elif kind == "code":
-        runs = code_prose(text, language)
+        runs = code_prose(text, language, unread)
     else:
         runs = []
     return [s for run in runs for s in run_sentences(run)]
 
 
-def code_prose(text, language):
+def code_prose(text, language, unread=None):
     """-> [run] of the prose of code in a language the search parses, as its grammar reads its comments and
     docstrings, or none for any other language."""
     if language == "python":
         return python_prose(text)
     if language in TREE_SITTER:
-        return tree_sitter_prose(text, language)
+        return tree_sitter_prose(text, language, unread)
     return []
 
 
-def markdown_prose(text, offset=0, selected=None):
-    """-> [run], each run a list of (line, its text), of the prose a Markdown text holds, as CommonMark reads its blocks
-    and GitHub Flavored Markdown its tables: a paragraph, its lines one run, a list's item among them; a field's value in
-    a record form, which the hard line break ending it bounds; and a table's cell. A heading holds no prose. A fenced
-    block is read as what it holds: one naming Markdown as Markdown, and one naming a language the search parses as
-    that language's code, its comments and docstrings its prose. Any other fenced block, an indented block of code and
-    HTML hold none. `offset` is the number of lines standing above the text in its file."""
+# what holds no prose in a Markdown text, by where the one reading says its lines stand; a fenced block is read as what
+# it holds
+NO_PROSE = (reading.FENCED, reading.FRONT_MATTER, reading.HEADING, reading.INDENTED, reading.THEMATIC_BREAK)
+# a line only CommonMark's own parser tells the meaning of: one that may underline a heading, or open HTML
+NOT_PROSE = re.compile(r"(?m)^\s*(?:=+\s*$|-+\s*$|<)")
+
+
+def markdown_prose(text, offset=0, selected=None, unread=None):
+    """-> [run], each run a list of (line, its text), of the prose a Markdown text holds, in the order it stands: a
+    paragraph, its lines one run, a list's item among them; a field's value in a record form, which the hard line break
+    ending it bounds; and a table's cell. A fenced block naming Markdown is read as Markdown. One naming a language the
+    search parses gives the prose of that language's code, or, where `selected` leaves the language out, its opening
+    `//` comments alone. HTML holds no prose. `offset` is the number of lines standing above the text in its file."""
     from markdown_it import MarkdownIt
-    tokens = MarkdownIt("commonmark").enable("table").parse(text)
-    runs, heading = [], False
-    for tok in tokens:
-        if tok.type == "heading_open":
-            heading = True
-        elif tok.type == "heading_close":
-            heading = False
-        elif tok.type == "inline" and not heading and tok.map:
+    read = reading.lines(text)
+    held = ["" if ln.kind in NO_PROSE else ln.text for ln in read]
+    html = set()  # the 0-based lines HTML holds, a fence among them the HTML's own text
+    if NOT_PROSE.search(text):
+        body = "\n".join("" if ln.kind == reading.FRONT_MATTER else ln.text for ln in read)
+        for tok in MarkdownIt("commonmark").enable("table").parse(body):
+            if tok.map and tok.type in ("heading_open", "html_block"):
+                span = range(*tok.map)
+                html.update(span if tok.type == "html_block" else ())
+                held[tok.map[0]:tok.map[1]] = [""] * len(span)
+    prose, runs = "\n".join(held), []
+    for tok in MarkdownIt("commonmark").enable("table").parse(prose):
+        if tok.type == "inline" and tok.map:
             runs += inline_runs(tok.content, offset + tok.map[0] + 1)
-        elif tok.type == "fence" and tok.map:
-            named = (tok.info.strip().split() or [""])[0].lower()
-            # the fence's own line stands above its content, which starts on the line after it
-            above = offset + tok.map[0] + 1
-            if named in MARKDOWN_FENCES:
-                runs += markdown_prose(tok.content, above, selected)
-            elif named in CODE_FENCES:
-                language = CODE_FENCES[named]
-                if selected is None or language == "python" or languages.canonical(language) in selected:
-                    runs += [[(line + above, said) for line, said in run] for run in code_prose(tok.content, language)]
-                else:
-                    # Leading standalone comments need no grammar and cannot be inside a prior string.
-                    for i, line in enumerate(tok.content.splitlines(), 1):
-                        stripped = line.strip()
-                        if stripped and not stripped.startswith("//"):
-                            break
-                        if stripped:
-                            runs.append([(above + i, stripped.lstrip("/").strip())])
+    for block in reading.blocks(text):
+        if block.opens - 1 in html:
+            continue
+        named, above = block.word.lower(), offset + block.opens
+        if named in MARKDOWN_FENCES:
+            runs += markdown_prose(block.content, above, selected, unread)
+        elif named in CODE_FENCES:
+            language = CODE_FENCES[named]
+            known = selected is None or language == "python" or languages.canonical(language) in selected
+            runs += [[(line + above, said) for line, said in run]
+                     for run in (code_prose(block.content, language, unread) if known else opening_comments(block.held))]
+    return sorted(runs, key=lambda run: run[0][0])
+
+
+def opening_comments(lines):
+    """-> [run] of the `//` comments code opens with, each line a run: read with no grammar, since no string can hold
+    them."""
+    runs = []
+    for i, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if stripped and not stripped.startswith("//"):
+            break
+        if stripped:
+            runs.append([(i, stripped.lstrip("/").strip())])
     return runs
 
 
@@ -1564,14 +1616,17 @@ def paragraphs(lines):
     return runs + ([run] if run else [])
 
 
-def tree_sitter_prose(text, language):
+def tree_sitter_prose(text, language, unread=None):
     """-> [run] of the prose of code tree-sitter parses, as its grammar reads the code's comments: each comment
     standing alone on its line joined with the line comments on the lines below it into one run, a block comment's
-    paragraphs each a run with the stars opening its lines left out, and a comment after code a run of its own."""
+    paragraphs each a run with the stars opening its lines left out, and a comment after code a run of its own. Where
+    its grammar cannot be loaded or cannot read the text, it gives none, and why is appended to `unread`."""
     source = text.encode("utf-8")
     try:
         tree = tree_sitter_parser(language).parse(source)
-    except Exception:  # the grammar could not be loaded or read the text: no prose is read from it
+    except Exception as error:
+        if unread is not None:
+            unread.append(f"{language} parser unavailable: {squeeze(str(error))}")
         return []
     lines, found, stack = text.split("\n"), [], [tree.root_node]
     while stack:
@@ -1766,8 +1821,9 @@ class Result:
 
     @staticmethod
     def recorded(text):
-        """-> {field: its value} of each field of FIELDS a result's text holds, and its `Narrowed To` as the list of
-        paths it holds where it holds one."""
+        """-> {field: its value} as a result's text holds it: each field of FIELDS it holds; its `Narrowed To`, the list
+        of its paths, where it holds one; and its `Coverage`, the gaps it lists, `unverified` where it holds none, or
+        None where they cannot be read."""
         held = {}
         for field in Result.FIELDS:
             f = re.search(r"^    \*\*" + field + r":\*\*(?: (.*?))?(?: \\)?$", text, re.M)
@@ -1895,11 +1951,11 @@ def under(base, root):
 
 
 def listed(tree, root, kind=spec_text.OPERATIVE, *, explore=False):
-    """-> [path from the root] of every durable file of a kind a tree holds, the files as they stand or a commit's.
-    The operative files are the files of each scope the canon's tree of scopes names, read from the scope's own listing,
-    and the stack's code roots less the paths it excludes, no fixture file among them. The fixture files are the
-    files of the tests' fixtures folder alone. Each file is told for its kind by where it stands
-    (`spec_text.durable_kind`), so neither listing holds a file of the other."""
+    """-> [path from the root] of every durable file of a kind a tree holds, the files as they stand or a commit's:
+    read from the paths the tree of scopes gives that kind, and, for the operative files, from the stack's code roots
+    less the paths it excludes. Where the specs name no code root and `explore` is given, the project's source files are
+    listed in their place. Each file is told for its kind by where it stands (`spec_text.durable_kind`), so neither
+    listing holds a file of the other."""
     out = set()
     # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
     for place in spec_text.scope_paths(tree, kind):
@@ -1951,7 +2007,7 @@ def zoom_out_reach(root, places, code=False, replaced=()):
     replaced: `replaced`, the text each change replaced, read from the files at the run's base, its distinctive
     phrases, the bold terms and the code spans it holds but a citation's or a path's, asked of the search by terms,
     which finds each in whatever form it takes, and the text itself asked of the search by meaning, its ranking's
-    first part read as one; each passage reached across in Markdown read around and up in turn and no further, and
+    first part read as one, a text closing on a question put as a statement of the rule answering it; each passage reached across in Markdown read around and up in turn and no further, and
     one in any other file read as it stands; for code in Python, the unit holding the change, its callees and its
     callers among the scope's scripts and the tests; any other file whole."""
     import design_documents as designs
@@ -2002,14 +2058,8 @@ def zoom_out_reach(root, places, code=False, replaced=()):
                     # each form it takes, its words apart among them, as a search by wording for replaced wording asks
                     found.extend(engine.terms(phrase, exact=False).places)
                 passage = strip_markup(gone)
-                # A removed field can end in a question-shaped label. Rank the decision
-                # it described, preserving the labels without asking the reader a question.
                 if is_question(passage):
-                    field, _, value = passage.strip().partition(":")
-                    if field.strip() == "Conditions" and value.strip():
-                        passage = "The decision depends on " + value.strip().rstrip("?？") + "."
-                    else:
-                        passage = 'The rule determines the answer to “%s”.' % passage.strip()
+                    passage = 'The rule determines the answer to “%s”.' % passage.strip()
                 found.extend(engine.meaning(passage).places)
         finally:
             engine.close()
@@ -2077,6 +2127,7 @@ def counterpart_reading_units(root, sources):
     return units
 
 
+# @canon-spec specs/methodology/code-reading-checks.md § Code Reading Checks
 # @canon-spec specs/methodology/semantic-check-methods/code-against-its-specs.md § The Code Against Its Specs
 # @canon-spec specs/methodology/semantic-check-methods/technical-overview-against-the-code.md § The Technical Overview Against the Code
 def code_reading_units(root, sources, full_run):
@@ -2143,6 +2194,7 @@ def summary_reading_units(root, sources):
     return units
 
 
+# @canon-spec specs/methodology/diagrams.md § Diagrams
 # @canon-spec specs/methodology/semantic-check-methods/diagram-currency.md § Diagram Currency
 def diagram_reading_units(root, sources):
     """A real diagram with its host and each source citation, excluding fenced examples in fixtures."""
@@ -2183,14 +2235,14 @@ def diagram_reading_units(root, sources):
     return units
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs
 def construct_candidates(files, sections, strip_fences):
-    """-> [(path, line, pattern, context)] for the Construct choice and form audit: a State
-    Machine an exclusive choice's guard of which compares a fact with another or is in another of FEEL's forms, a
-    Decision Table a cell of which tests against
-    a fact, a Decision Table whose cells do not settle that every case is matched, a table shaped as a construct's
-    with no declaration, an Algorithm's step that may fold a comparison, an Enforced By that may
-    say nothing enforces its rule, and a Decision Table condition whose kinds only its table names. `files` holds
-    (path, body) pairs."""
+    """-> [(path, line, pattern, context)] for the Construct choice and form audit, each a construct's wording a script
+    finds and cannot judge, its context saying what is read there: a construct extending another; a State Machine's
+    choice, and a Decision Table's coverage, its cells do not settle; a Decision Table's condition whose kinds only it
+    names; an Algorithm's or a DAG's occurrence in words; an Algorithm's rounding by a fact its file does not record, a
+    loop whose order is open, and a step that may fold a comparison; and a table shaped as a construct's with no
+    declaration. `files` holds (path, body) pairs."""
     from constructs import (
         ANY_ORDER, CITATION, COMPARISON_OPENING, COMPARISON_WORDS, LEADS, LEFT_OPEN, ROUNDING_MODES,
         SEPARATOR_MARK, _against_a_fact, _cells, _choice_against_a_fact, _for_each, _form_of, _keyed,
@@ -2220,9 +2272,7 @@ def construct_candidates(files, sections, strip_fences):
                 for h in _kinds_named_only_here(fields, tables[0], facts):
                     out.append((r, line, "a condition whose kinds only its table names",
                                 f"§ {lineage}: whether the values of {h} hold every kind of case is read, or it is written as the questions defining its kinds"))
-            # wording a script cannot judge, listed for the reading audit to read: a step that is no comparison
-            # holding a comparison's words, its separator aside, which the Algorithm's check reports
-            # an Algorithm's or a DAG's Runs When in words beside its citations: an occurrence the reading audit reads
+            # a Runs When holding words beside its citations
             if name in ("Algorithm", "DAG") and tables:
                 runs_when = dict((k, v) for _, k, v in fields).get("Runs When", "")
                 if re.sub(r'\band\b', "", CITATION.sub("", runs_when)).strip(" ,;."):
@@ -2237,27 +2287,30 @@ def construct_candidates(files, sections, strip_fences):
                     loop = _for_each(_form_of(row[1]).strip().rstrip("."))
                     if loop and loop["order"] in (ANY_ORDER, LEFT_OPEN):
                         out.append((r, ln, f"a loop {loop['order']}", f"§ {lineage}: whether its order changes what it gives, and a Constraint recording it where it does, is read"))
+                    # a comparison's words in a step that is none, its separator the Algorithm's check to report
                     text = _form_of(row[1])
                     if not text.startswith(COMPARISON_OPENING) and SEPARATOR_MARK not in text \
                             and COMPARISON_WORDS.search(text) and not text.startswith(("Set ", "Run ", "For each ")):
                         out.append((r, ln, "a comparison a step may fold", f"§ {lineage}: {row[1][:100]}"))
-        lines = live.split("\n")
-        for i, l in enumerate(lines):
-            if l.startswith("|") and (i == 0 or not lines[i - 1].startswith("|")) and i + 1 not in declared:
-                header = tuple(_cells(l))
-                rows = []
-                for nxt in lines[i + 2:]:
-                    if not nxt.startswith("|"):
-                        break
-                    rows.append(_cells(nxt))
-                # a construct's form shows its tables with placeholder rows, and declares none
-                template = any("..." in row for row in rows)
-                lead = tuple(_keyed(list(header[1:] if header[:1] == ("Name",) else header)))
-                if not template and any(lead[:len(k)] == k for k in LEADS):
-                    out.append((r, i + 1, "a construct's table with no declaration", l.strip()[:120]))
+        tables = []
+        for ln in reading.lines(live):
+            if ln.kind == reading.TABLE:
+                if ln.opens:
+                    tables.append([])
+                tables[-1].append(ln)
+        for opening, *rows in tables:
+            if opening.number in declared:
+                continue
+            header = _cells(opening.text)
+            # a construct's form shows its tables with placeholder rows, and declares none
+            template = any("..." in _cells(ln.text) for ln in rows[1:])
+            lead = tuple(_keyed(header[1:] if header[:1] == ["Name"] else header))
+            if not template and any(lead[:len(k)] == k for k in LEADS):
+                out.append((r, opening.number, "a construct's table with no declaration", opening.text.strip()[:120]))
     return out
 
 
+# @canon-spec specs/methodology/acceptance-scenarios.md § Acceptance Scenarios
 def list_candidates(root):
     from code_checks import FORM, SPECS, STACK, annotations, code_files, code_roots, indexed, lineages
     root = candidate_tree(root)
@@ -2293,14 +2346,15 @@ def citation_candidates(root):
     """-> (path, line, kind, context) for each sentence carrying more than one citation, and each
     citation inside its clause, in every Markdown file in scope, the skills among them, where
     the rule of writing a citation reaches."""
-    from spec_checks import CITATION_SPAN, inside_clause, md_files, prose_sentences, read
+    from spec_checks import citation_spans, inside_clause, md_files, prose_sentences, read
     out = []
     for f in md_files(root):
         rel = f.relative_to(root).as_posix()
         for n, s, _ in prose_sentences(read(f)):
-            if len(CITATION_SPAN.findall(s)) > 1:
+            cited = citation_spans(s)
+            if len(cited) > 1:
                 out.append((rel, n, "more than one citation in a sentence", s.strip()))
-            if any(inside_clause(s[:m.start()], s[m.end():]) for m in CITATION_SPAN.finditer(s)):
+            if any(inside_clause(s[:m.start()], s[m.end():]) for m in cited):
                 out.append((rel, n, "a citation inside its clause", s.strip()))
     return out
 
@@ -2547,6 +2601,24 @@ def literal_candidates(root):
     return out
 
 
+# @canon-spec specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
+def counterpart_candidates(text_of):
+    """-> [(path, line, pattern, context)] for the Counterpart currency audit: each entry of a product file's
+    technical-specs list naming a technical file that cites no section of that product file; and each product file a
+    technical file cites a section of whose list does not name that technical file, at the first such citation."""
+    from spec_checks import LAYER, _citations, technical_list
+    listed = {path: technical_list(text) for path, text in text_of.items()}
+    cites = {path: {} for path in text_of}  # each file it cites a section of: the line first doing so
+    for path, text in text_of.items():
+        for line, _, cited, _, _, _ in _citations(text, path):
+            cites[path].setdefault(cited, line)
+    return ([(path, line, "a technical file citing nothing back", named)
+             for path, entries in listed.items() for line, named in entries if named in text_of and path not in cites[named]]
+            + [(path, line, "a product file not naming this file", cited)
+               for path in text_of if path.startswith(LAYER["technical"]) for cited, line in cites[path].items()
+               if cited in text_of and cited.startswith(LAYER["product"]) and path not in {named for _, named in listed[cited]}])
+
+
 def candidate_groups(root):
     """-> [(heading, [(path, line, name, context)], counted)]: each reading audit's candidates, in the order they are
     listed; counted marks the group of Clear Prose's reader tests, listed as a count for each file unless asked in
@@ -2567,6 +2639,8 @@ def candidate_groups(root):
          direction_candidates(root), False),
         ("Candidates for the Construct choice and form audit: places to read, not findings",
          constructs.run_checks(text_of)[2], False),
+        ("Candidates for the Counterpart currency audit: places to read, not findings",
+         counterpart_candidates(text_of), False),
     ]
 
 
@@ -3329,9 +3403,7 @@ class Search:
     def kept_answer(self, kind, query, narrowed, exact=False):
         """-> the answer the search kept for this question, or None where it kept none that still stands: the same kind
         of search, Query, asking for exact or by default, Target, with the Commit, and paths, kept under the snapshot
-        code the Target's files now take and under the code of the search's own reading, built from what this script and
-        each module of the shared code it imports hold as the files running it have them, with the index's form and the
-        model's name. An answer is kept only of a kind resting on its Target's files alone: none of a search by meaning,
+        code the Target's files now take and under the search's own reading (`own_reading`). An answer is kept only of a kind resting on its Target's files alone: none of a search by meaning,
         and none of a search of the structure `constructs`. Each other answer the search computes is kept so, with the
         index."""
         if not self._keeps(kind, query):
@@ -3370,10 +3442,12 @@ class Search:
         if kept is not None:
             return self._finish(kept)
         self.computed += 1
+        self._unread = {}  # each file whose code's comments the search needed and could not read, with why
         result = compute()
         self._nothing_under(result, narrowed)
         result = self._finish(result)
-        self._keep(result, query, narrowed)
+        if not self._unread:  # an answer short for a grammar missing is not given again once the grammar is there
+            self._keep(result, query, narrowed)
         return result
 
     def _nothing_under(self, result, narrowed):
@@ -3575,6 +3649,7 @@ class Search:
 
     # -- where a term is used
 
+    # @canon-spec specs/methodology/glossary/writing-an-entry.md § Writing an Entry
     def other_names(self, term):
         """-> the other names the glossary gives a term: its abbreviation and each name its entry is also called."""
         rows = self.db.execute("select l.text from known f join lines l on l.sha=f.sha where f.path='specs/methodology/glossary/glossary.md' and l.text like '|%'").fetchall()
@@ -3624,6 +3699,9 @@ class Search:
         if not phrase(squeeze(term)):
             result.notes.append("the term reduces to no word, so the search asked of nothing by it")
             result.names_nothing.append(NO_WORD)
+        for path, why in sorted(self._unread.items()):
+            result.notes.append(f"`{path}`: its code's comments were not read, so words apart in them are missing here. {why}. "
+                                "Run setup-spec-of-record.py --prepare-languages, then search again")
         return result
 
     # -- which places match a pattern
@@ -3636,9 +3714,12 @@ class Search:
             return []
         held = self.__dict__.setdefault("_prose_of", {})
         if row[0] not in held:
-            text = "\n".join(r[0] for r in self.db.execute("select text from lines where sha=? order by n", (row[0],)))
-            held[row[0]] = prose_sentences(text, row[1], row[2], self.selected_languages)
-        return held[row[0]]
+            text, unread = "\n".join(r[0] for r in self.db.execute("select text from lines where sha=? order by n", (row[0],))), []
+            held[row[0]] = prose_sentences(text, row[1], row[2], self.selected_languages, unread), unread
+        said, unread = held[row[0]]
+        if unread:
+            self._unread[path] = unread[0]
+        return said
 
     def _together_in_prose(self, path, n, form, broken=False):
         """Whether a place where the index finds a form's words together holds them together within one sentence: on
@@ -3940,7 +4021,7 @@ KEEP = 60           # seconds a finished or withdrawn search's status is kept wh
 STAND = 60          # seconds a dispose gives the running search to finish before it ends the process outright
 RUN = 3600          # seconds a search may run before its process is ended outright
 POLL = 5            # the most seconds a poll of a status asks the process to wait for the search to end
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Serving Process
 PROCESS = ".ai/tmp/" + SKILL + "-process"   # the serving process's own folder among the working files, apart from SCRATCH
 # the bounds a test may shorten, which the SDK hands each process it starts
 BOUNDS = ("IDLE", "TRIES", "STARTS", "READY", "LIVE", "KEEP", "STAND", "RUN", "POLL")
@@ -4058,11 +4139,9 @@ def process_started(pid):
     return None if not said or said[0].startswith("Z") else " ".join(said[1:])
 
 
-def started_by(pid, started):
-    """-> [(id, when it started)] of each process alive that the process of `pid`, started at `started`, started, read
-    from the system's table of processes by its parent's id; where the system gives start times that compare, only
-    those starting after it, so a process given an id the system reused is never among them."""
-    rows = []
+def _process_table():
+    """-> ({the id of each process alive: its parent's id}, the ids of those running Python), as the system's table of
+    processes gives them, the second read on Windows alone."""
     if os.name == "nt":
         import ctypes
         from ctypes import wintypes
@@ -4079,52 +4158,51 @@ def started_by(pid, started):
         k.Process32FirstW.restype = k.Process32NextW.restype = wintypes.BOOL
         snapshot = k.CreateToolhelp32Snapshot(0x2, 0)
         if not snapshot or snapshot == ctypes.c_void_p(-1).value:
-            return []
+            return {}, set()
+        parents, pythons = {}, set()
         try:
             entry = Entry()
             entry.dwSize = ctypes.sizeof(Entry)
             more = k.Process32FirstW(snapshot, ctypes.byref(entry))
-            # A Windows venv launches a redirector and then its interpreter. Include the
-            # Python children across that boundary, preserving the process birth checks.
-            python_children = {}
             while more:
-                if entry.th32ParentProcessID == int(pid):
-                    rows.append(entry.th32ProcessID)
+                parents[entry.th32ProcessID] = entry.th32ParentProcessID
                 if entry.szExeFile.casefold() in ("python.exe", "pythonw.exe"):
-                    python_children.setdefault(entry.th32ParentProcessID, []).append(entry.th32ProcessID)
+                    pythons.add(entry.th32ProcessID)
                 more = k.Process32NextW(snapshot, ctypes.byref(entry))
         finally:
             _kernel().CloseHandle(snapshot)
-    elif Path("/proc/self/stat").is_file():
+        return parents, pythons
+    if Path("/proc/self/stat").is_file():
+        parents = {}
         for stat in Path("/proc").glob("[0-9]*/stat"):
             try:
                 text = stat.read_text()
             except OSError:
                 continue
-            if text[text.rindex(")") + 2:].split()[1] == str(int(pid)):
-                rows.append(int(stat.parent.name))
-    else:
-        said = subprocess.run(["ps", "-A", "-o", "pid=,ppid="], capture_output=True, text=True).stdout.split()
-        rows = [int(child) for child, parent in zip(said[::2], said[1::2]) if parent == str(int(pid))]
-    out = []
-    for child in rows:
-        when = process_started(child)
-        if when and (not str(when).isdigit() or not str(started).isdigit() or int(when) >= int(started)):
-            out.append((child, when))
-    if os.name == "nt" and sys.prefix != sys.base_prefix:
-        seen = {int(pid), *(child for child, _ in out)}
-        python_ids = {child for group in python_children.values() for child in group}
-        for parent, birth in out:
-            if parent == os.getpid() or parent not in python_ids:
+            parents[int(stat.parent.name)] = int(text[text.rindex(")") + 2:].split()[1])
+        return parents, set()
+    said = subprocess.run(["ps", "-A", "-o", "pid=,ppid="], capture_output=True, text=True).stdout.split()
+    return {int(child): int(parent) for child, parent in zip(said[::2], said[1::2])}, set()
+
+
+def started_by(pid, started):
+    """-> [(id, when it started)] of each process alive that the process of `pid`, started at `started`, started, by its
+    parent's id. A virtual environment's Python on Windows is a redirector starting the interpreter it stands for, so a
+    Python process there counts the Python processes it started as its starter's too. Where the system gives start
+    times that compare, a process starting before its parent is left out, its parent's id being one the system reused."""
+    parents, pythons = _process_table()
+    redirected = os.name == "nt" and sys.prefix != sys.base_prefix
+    out, starters = {}, [(int(pid), started)]
+    for starter, born in starters:
+        for child, parent in parents.items():
+            if parent != starter or child == int(pid) or child in out or starter != int(pid) and child not in pythons:
                 continue
-            for child in python_children.get(parent, []):
-                if child in seen or child == os.getpid():
-                    continue
-                when = process_started(child)
-                if when and int(when) >= int(birth):
-                    seen.add(child)
-                    out.append((child, when))
-    return out
+            when = process_started(child)
+            if when and (not str(when).isdigit() or not str(born).isdigit() or int(when) >= int(born)):
+                out[child] = when
+                if redirected and child in pythons and child != os.getpid():
+                    starters.append((child, when))
+    return list(out.items())
 
 
 def end_outright(pid, started):
@@ -4547,7 +4625,7 @@ class Served(Searcher):
             check_requirements(self.root)
             self._checked = True
         body = {"call": call, "args": list(args), "kwargs": kwargs or {}, "search": self._given(),
-                "generation": os.environ.get("SOR_GENERATION")}
+                "generation": os.environ.get("SPEC_OF_RECORD_GENERATION")}
         losses, starts, key = 0, {"count": 0, "at": None, "first": None}, secrets.token_hex(16)
         while True:
             address = self._up(starts)
@@ -4878,7 +4956,7 @@ class Service:
             try:
                 changed = code_reading() != self.began_with
                 if isinstance(body, dict) and body.get("generation"):
-                    changed |= body["generation"] != os.environ.get("SOR_GENERATION")
+                    changed |= body["generation"] != os.environ.get("SPEC_OF_RECORD_GENERATION")
             except OSError:
                 changed = True
             if changed:

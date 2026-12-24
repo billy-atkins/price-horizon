@@ -103,13 +103,9 @@
 
       ## The Script Runs Each Search Again
 
-      An example of a report's prose:
-
       ~~~markdown
       The checker runs each Search again before it passes.
       ~~~
-
-      An example of a log line:
 
       ~~~text
       the checker runs each Search again before it passes
@@ -123,21 +119,15 @@
       ```markdown
       # Examples
 
-      A checker in Python:
-
       ~~~python
       # The checker runs each Search again.
       ran = run_again(report)
       ~~~
 
-      A checker in TypeScript:
-
       ~~~ts
       // The reviewer runs every check again.
       const ran = runAgain(report);
       ~~~
-
-      A checker in C#:
 
       ~~~csharp
       // The auditor runs one check again.

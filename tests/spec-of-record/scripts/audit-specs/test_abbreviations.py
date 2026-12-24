@@ -40,3 +40,13 @@ def test_abbreviations_recorded_once_and_spelled_out_elsewhere_pass(fixtures):
 def test_an_abbreviation_used_or_recorded_out_of_its_place_is_reported(fixtures, added, found):
     placed = {k: p for k, p in BAKERY.items() if p not in added.values()}
     assert [f[1:] for f in spec_checks.abbreviation_findings(scope(fixtures, dict(placed, **added)))] == found
+
+
+# @canon-spec specs/methodology/glossary/using-an-abbreviation.md § Using an Abbreviation
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-abbreviations.md", "ovens-recording-a-spaced-abbreviation", "proving-leaflet-spelled-out")
+def test_an_abbreviation_not_bare_is_reported_where_no_other_is_recorded(fixtures):
+    placed = {k: p for k, p in BAKERY.items() if p != OVENS} | {"ovens-recording-a-spaced-abbreviation": OVENS}
+    placed["bakery-glossary"] = "docs/words.md"  # no glossary, and so no abbreviation the project records
+    assert [f[1:] for f in spec_checks.abbreviation_findings(scope(fixtures, placed))] == [(OVENS, 3, "not a bare abbreviation: D O")]

@@ -1,7 +1,8 @@
-"""--show-design: the header and the goals of a design standing in a plans folder, and nothing else of it."""
+"""What the actions showing a design give: the header and the goals of one standing in a plans folder and nothing else
+of it, the index rows its changes reach, and the Misses its current phase's record holds."""
 import pytest
 
-from design_script_set import DESIGN, NAME, acted, design_documents as dd, held, project
+from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, held, project
 
 CODE_DESIGN = ".ai/plans/implement-specs/code-design.md"
 ARCHIVED = ".ai/plans/design-specs/archive/%s.md" % NAME
@@ -83,13 +84,52 @@ def test_nothing_is_shown_outside_the_plans_folders(fixtures, work, monkeypatch,
     assert "Name:" not in out and "Design Goals" not in out and held(root) == before
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-@pytest.mark.action("--check-activities")
+INDEXED = ("docs/index.md", "docs/guide.md", "docs/quay.md", "docs/tides/index.md", "docs/tides/spring.md", "notes/walks.md")
+
+
+def indexed(work, fixtures):
+    """-> the root of a committed project whose folders docs and docs/tides each hold an index beside their pages."""
+    root = project(work, fixtures, {"ferry-design-applying": DESIGN})
+    for path in INDEXED:
+        project(work, fixtures, {"island-guide": path})
+    return committed(root)
+
+
+@pytest.mark.action("--show-index-rows")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
-def test_progress_reading_does_not_change_the_design(work, fixtures, monkeypatch, capsys):
-    root = project(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
-    before = held(root)
-    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
-    assert "frame agreed: yes; drafting finished: no" in capsys.readouterr().out
-    assert held(root) == before
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_no_index_row_is_shown_where_nothing_changed(fixtures, work, monkeypatch, capsys):
+    assert acted(monkeypatch, indexed(work, fixtures), dd.show_index_rows, DESIGN) == 0
+    assert "== show-index-rows %s\n0 index.md\n" % NAME in capsys.readouterr().out
+
+
+@pytest.mark.action("--show-index-rows")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry")
+def test_index_rows_shown_are_those_the_designs_changes_reach(fixtures, work, monkeypatch, capsys):
+    root = indexed(work, fixtures)
+    for path in ("docs/guide.md", "docs/winter.md", "docs/tides/index.md", "docs/tides/spring.md", "notes/walks.md"):
+        project(work, fixtures, {"guide-giving-the-first-ferry": path})
+    (root / "docs/quay.md").unlink()
+    assert acted(monkeypatch, root, dd.show_index_rows, DESIGN) == 0
+    assert ("docs/index.md\n  guide.md\n  quay.md, removed\n  tides/\n  winter.md\ndocs/tides/index.md\n  spring.md\n"
+            "2 index.md\n") in capsys.readouterr().out
+
+
+@pytest.mark.action("--show-phase")
+@pytest.mark.parametrize("design, said", [
+    pytest.param("ferry-design-drafted", ("0 Misses in the phase's record",), marks=[pytest.mark.passes,
+                 pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")]),
+    pytest.param("ferry-design-drafted-after-its-first-round",
+                 (REPORTS + "/adversarial-review/1.md: 2 Misses", "2 Misses in the phase's record"), marks=[pytest.mark.reports,
+                 pytest.mark.reads("design-script-settled.md", "ferry-design-drafted-after-its-first-round")]),
+])
+@pytest.mark.reads("design-script-settled.md", "review-holding-misses-for-the-judgments-cause")
+def test_misses_of_the_phases_record_are_counted(fixtures, work, monkeypatch, capsys, design, said):
+    root = project(work, fixtures, {design: DESIGN, "review-holding-misses-for-the-judgments-cause": REPORTS + "/adversarial-review/1.md"})
+    assert acted(monkeypatch, root, dd.show_phase, DESIGN) == 0
+    out = capsys.readouterr().out
+    assert "the adversarial-review's phase" in out and all(line in out for line in said) and "passes in a row" not in out

@@ -57,6 +57,7 @@ def test_earlier_triage_kinds_are_read_only(fixtures, work, monkeypatch, capsys,
     (request_audit(path=".ai/tmp/audit-specs/./next.md"), "repository-relative"),
     (request_audit(path="/tmp/run.md"), "repository-relative"),
     (SPECS[:-1], "requires Settled Sub-scopes for specs only"),
+    ([item for item in SPECS if not item.startswith("Audit Kind=")], "Audit Kind"),
     (CODE + ["Settled Sub-scopes=documentation"], "requires Settled Sub-scopes for specs only"),
     (audit_response("audit-failed", 8), "unknown audit Request: audit-requested-8"),
 ])
@@ -70,7 +71,7 @@ def test_invalid_audit_identity_starts_no_run(fixtures, work, monkeypatch, capsy
 @pytest.mark.reads("design-script-designs.md", APPLYING)
 @pytest.mark.parametrize("key, suffix", [
     pytest.param(RUN, ".md", marks=pytest.mark.reads("design-script-settled.md", RUN)),
-    pytest.param("ferry-assignment-complete", ".assignment.json", marks=pytest.mark.reads("audit-case-evidence.md", "ferry-assignment-complete")),
+    pytest.param("ferry-run-ended-over-documentation", ".assignment.json", marks=pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")),
 ])
 def test_existing_report_or_assignment_reserves_the_destination(fixtures, work, monkeypatch, capsys, key, suffix):
     root = applying(work, fixtures)
@@ -130,26 +131,39 @@ def test_returned_report_still_needs_triage(fixtures, work, monkeypatch, capsys,
     refused(root, monkeypatch, capsys, entry, reason)
 
 
+def both_returned(work, fixtures, monkeypatch):
+    """-> the root of a project whose two requests are both returned, the first one's triage stamped."""
+    root = returned_audit(work, fixtures, monkeypatch, REPORT)
+    assert acted(monkeypatch, root, dd.log_entry, CODE) == 0
+    project(work, fixtures, {RUN: CODE_RUN})
+    assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-completed", 2)) == 0
+    assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
+    return root
+
+
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry", "--stamp-settled-report")
 @pytest.mark.reports("--log-entry", "audit-events-identify-one-run")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
 @pytest.mark.reads("design-script-settled.md", RUN)
 @pytest.mark.reads("design-script-reports.md", REPORT)
-@pytest.mark.parametrize("duplicate", [False, True], ids=["other-request", "reused-triage"])
 @pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
-def test_stamped_triage_cannot_settle_the_other_completed_request(fixtures, work, monkeypatch, capsys, duplicate):
-    root = returned_audit(work, fixtures, monkeypatch, REPORT)
-    assert acted(monkeypatch, root, dd.log_entry, CODE) == 0
-    project(work, fixtures, {RUN: CODE_RUN})
-    assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-completed", 2)) == 0
-    assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
-    if duplicate:
-        if acted(monkeypatch, root, dd.log_entry, TRIAGED):
-            pytest.fail("could not establish the first triage")
-        refused(root, monkeypatch, capsys, TRIAGED, "requires a completed request awaiting triage")
-    else:
-        refused(root, monkeypatch, capsys, audit_response("audit-triaged", 2), "exact Audit Report of audit-requested-2")
+def test_stamped_triage_cannot_settle_the_other_completed_request(fixtures, work, monkeypatch, capsys):
+    root = both_returned(work, fixtures, monkeypatch)
+    refused(root, monkeypatch, capsys, audit_response("audit-triaged", 2), "exact Audit Report of audit-requested-2")
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
+@pytest.mark.reports("--log-entry", "audit-events-identify-one-run")
+@pytest.mark.reads("design-script-designs.md", APPLYING)
+@pytest.mark.reads("design-script-settled.md", RUN)
+@pytest.mark.reads("design-script-reports.md", REPORT)
+@pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
+def test_request_already_triaged_takes_no_second_triage(fixtures, work, monkeypatch, capsys):
+    root = both_returned(work, fixtures, monkeypatch)
+    assert acted(monkeypatch, root, dd.log_entry, TRIAGED) == 0
+    refused(root, monkeypatch, capsys, TRIAGED, "requires a completed request awaiting triage")
 
 
 def second_request_triaged(fixtures, work, monkeypatch):

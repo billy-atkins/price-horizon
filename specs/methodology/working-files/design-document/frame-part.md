@@ -1,6 +1,8 @@
 ## Frame Part
 
-A Frame Part is a named part of a design frame: a case of its Scope, a principle of its Approach or one of its Frame Outcomes. Each names the goals it rests on in its record, rather than citing them inside its sentences, so a change to a goal finds each part to re-evaluate, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts`](/specs/methodology/design-workflow/design-refactor-refine.md#the-order-of-a-designs-parts) has a change rebuild what names what it changed. A part states what the design changes, and cites the canon's home for each rule it relies on and leaves as it is, as [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document) has the plan cite it. Each kind of part is a record type of its own extending this one, adding the Description its kind holds, so a field naming a part of one kind, such as a step Objective's Upholds Frame Outcomes, takes no part of another. A Frame Part is always a case, a principle or a Frame Outcome, so this type holds no records of its own:
+A Frame Part is a named part of a design frame: a case of its Scope, a principle of its Approach or one of its Frame Outcomes. Each names the goals it rests on in its record, never inside its sentences. A change to a goal then finds each part to evaluate again, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Order of a Design's Parts`](/specs/methodology/design-workflow/design-refactor-refine.md#the-order-of-a-designs-parts) has a change rebuild whatever names what it changed. A part states what the design changes. It cites the canon's home for each rule it relies on and leaves as it is, as [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document) has the design cite it.
+
+Each kind of part is a record type of its own, extending this one with the Description its kind holds. A field naming a part of one kind, such as a step Objective's Upholds Frame Outcomes, therefore takes no part of another. This type holds no records of its own:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Frame Parts \
@@ -10,7 +12,7 @@ A Frame Part is a named part of a design frame: a case of its Scope, a principle
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
 | Name | true | true | | text | the part's slug, in kebab-case as a design document's Name is ([`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document)), by which a field names it |
-| Goals | false | true | | text | the goals it rests on, a list, one goal's Name to an item, as [`specs/methodology/working-files/design-goal.md § Design Goal`](/specs/methodology/working-files/design-goal.md#design-goal) has a field name a goal |
+| Goals | false | true | | text | the goals it rests on, a list, one goal's Name to an item, as [`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document § Names Within a Design`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#names-within-a-design) has a field name a goal |
 
 A frame part leaves to the steps every way of delivering the result within the user's constraints. When two ways differ, ask what the user would lose by choosing either. Where both deliver the promised result, the operational choice belongs in the steps. Where one loses a required result or constraint, the frame identifies that difference.
 
@@ -58,7 +60,7 @@ A principle the solution applies, one of the principles of a design frame's Appr
 
 A Frame Outcome states an observable property of successful applied work and how to recognize it. The property holds wherever the goals and Scope require it, including relevant cases first encountered while working out the steps. The reviewer judges it against the steps before the apply and against the applied work afterward. The outcome names its goals as [`§ Frame Part`](#frame-part) requires. The step Objectives that uphold it name it as [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective`](/specs/methodology/working-files/design-plan-step.md#step-objective) requires.
 
-A design's Frame Outcomes sit in its frame's record section of this type, after its Approach:
+A design's Frame Outcomes sit in its frame's record section of this type ([`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document)):
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Extends:** `§ Frame Part` \

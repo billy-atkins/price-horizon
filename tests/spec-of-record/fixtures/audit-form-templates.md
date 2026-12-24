@@ -71,21 +71,13 @@
       ```
 
   - **Fixture:** loaf-card-template-citing-no-form \
-    **Holds:** a template of a loaf card whose first placeholder, on line 3, cites nothing, laying out the headings `# Loaf Card`, `## Loaves` and `## Notes` \
+    **Holds:** a template of a loaf card of a title and one placeholder, on line 3, which cites nothing \
     **Snippet:**
 
       ```markdown
       # Loaf Card
 
       **Day:** {the day the card is for}
-
-      ## Loaves
-
-      {each loaf baked that day}
-
-      ## Notes
-
-      {what the baker noticed}
       ```
 
   - **Fixture:** loaf-card-template-of-a-rolls-heading \
@@ -171,7 +163,7 @@
       ```
 
   - **Fixture:** loaf-card-form-under-a-table-of-ovens \
-    **Holds:** a spec on a bakery's loaf card whose section Loaf Card holds a table of ovens, then a table keyed by Part of two parts whose columns are Heading, Holds and Part in that order, its Heading cells `# Loaf Card` and `## Loaves` \
+    **Holds:** a spec on a bakery's loaf card whose section Loaf Card holds a table of ovens, then a table keyed by Part of two parts whose columns are Heading, Holds and Part in that order, its Heading cells `# Loaf Card` and `## Loaves`, and one Holds cell holding an escaped pipe \
     **Snippet:**
 
       ```markdown

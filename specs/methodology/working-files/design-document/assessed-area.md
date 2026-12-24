@@ -1,6 +1,12 @@
 ## Assessed Area
 
-The frame lists, for each area, the union of the impacts of the verdicts it holds of its own and gives the original report for each goal contributing one. Read eligible verdicts in log order. Only a later verdict for the same exact area and same goal replaces its predecessor. At a particular place, take the most specific verdict separately for each goal before combining them. Keep an explicit `none` in the evidence even when an area has no contribution to list. A verdict a place only inherits from an area covering it is answered at that area, by the area's entry and a step naming it, and asks no entry of the place. Each place a step changes needs surviving `changes` evidence for a goal an Objective of that step serves. A change declined goes to the user for the Out of Scope. An application change a canon design's chosen research found is handed on as [`specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds`](/specs/methodology/working-files/design-document/change-needing-both-kinds.md#a-change-needing-both-kinds) has it. The approval boundary established in [`specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md § Over Applied Work, and a Phase's Record`](/specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md#over-applied-work-and-a-phases-record) freezes the evidence.
+An Assessed Area holds the verdicts the design's research gave of one area. The builder writes the frame's Assessed Areas from the reports of its research. The design script derives what each should hold from the same reports, and refuses a frame that differs, as [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks [Check: Lineage]`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks) has it checked.
+
+**Which verdicts take effect.** Eligible verdicts are read in log order. Only a later verdict for the same exact area and the same goal replaces an earlier one. At any place, the most specific verdict is taken for each goal separately, before the goals' verdicts are combined. An explicit `none` is such a verdict, so it masks a broader one for that goal. It is kept in the evidence even where the area has no contribution to list.
+
+**A verdict a place inherits.** A place may hold a verdict only by inheriting it from an area covering the place. The covering area's entry, and a step naming that area, answer such a verdict. The place needs no entry of its own.
+
+**What a step needs.** Each place a step changes needs surviving `changes` evidence for a goal an Objective of that step serves. A change declined goes to the user for the Out of Scope. An application change a canon design's chosen research found is handed on as [`specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds`](/specs/methodology/working-files/design-document/change-needing-both-kinds.md#a-change-needing-both-kinds) has it. The plan's approval freezes the evidence with the frame, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands`](/specs/methodology/design-workflow/design-refactor-refine.md#how-long-an-assessment-stands) has the frame freeze.
 
 A design's Assessed Areas sit in its frame's record section of this type, after the frame's Scope, a record type ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)):
 
@@ -16,7 +22,7 @@ A design's Assessed Areas sit in its frame's record section of this type, after 
 
 ### Assessment Source
 
-The original evidence for one current goal at an area. Keep the goal once. The report list contains exactly the distinct original reports with surviving contributions. Two earlier questions from one report share its citation and retain their own attribution through the question links. Read an older single Report as a list of one.
+The original evidence for one current goal at an area. Its records sit in an Assessed Area's Assessments field, one for each contributing goal. The Reports list holds each distinct original report with a surviving contribution once. Two earlier questions may come from one report. They then share its citation, and each question's link keeps its own attribution ([`§ Assessed Area § Research Carried Forward`](#research-carried-forward)). An older record holding a single Report is read as holding a list of one.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Assessment Sources \
@@ -29,7 +35,17 @@ The original evidence for one current goal at an area. Keep the goal once. The r
 
 ### Research Carried Forward
 
-The builder records the question each agreed goal carries and why the earlier answer can still bear on it. Keep one record per link in the design's Research Carried Forward. An omitted link grants no reuse across major versions. A split or combined goal can have several links. Judge each independently.
+At a design reassessment, the builder may carry research forward from an earlier major version. For each agreed goal that carries an earlier question, the builder records the question and why the earlier answer can still bear on it. The records are the links of [`§ Assessed Area § Research Carried Forward § Question Link`](#question-link). An omitted link grants no reuse across major versions. A split or combined goal can have several links. Each is judged independently.
+
+The design script derives the evidence behind a link from the original reports, files and search requests. The detail is kept in the design's temporary folder under [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder`](/specs/methodology/working-files/kinds-of-working-file.md#a-designs-folder). A reader can inspect an answer by goal and place. Missing or stale detail is rebuilt from verified inputs. A missing input leaves the corresponding question open.
+
+For each contribution apply [`§ Assessed Area § Research Carried Forward § Eligibility of an Earlier Verdict`](#eligibility-of-an-earlier-verdict). A place newly reached by one search can already be covered by another assignment. Check the question against all current support before calling it a gap. A current verdict supersedes the corresponding earlier one. No contribution can hide another's gap.
+
+The original report keeps its historical reading. Older plans with Verdicts and Searches retain their original interpretation and validation inputs. The plan's approval freezes the verified inputs for that plan, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Research § How Long an Assessment Stands`](/specs/methodology/design-workflow/design-refactor-refine.md#how-long-an-assessment-stands) has the frame freeze. No finding, miss, settlement or round count is carried through a link, whether by a design reassessment, a freeing or a step back.
+
+#### Question Link
+
+A question that one agreed goal carries from an earlier major version. Its records sit in the Links field of the design's Research Carried Forward.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Question Links \
@@ -43,15 +59,9 @@ The builder records the question each agreed goal carries and why the earlier an
 | Goal | false | true | | text | the agreed goal that carries the question |
 | Basis | false | true | | text | which question survives, why and what it depends on |
 
-The design script derives the evidence behind a link from the original reports, files and search requests. Keep the detail in the design's temporary folder under [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file). A reader can inspect an answer by goal and place. Missing or stale detail is rebuilt from verified inputs. A missing input leaves the corresponding question open.
-
-For each contribution apply [`§ Assessed Area § Research Carried Forward § Eligibility of an Earlier Verdict`](#eligibility-of-an-earlier-verdict). A place newly reached by one search can already be covered by another assignment. Check the question against all current support before calling it a gap. A current verdict supersedes the corresponding earlier one. No contribution can hide another's gap.
-
-The original report keeps its historical reading. Older plans with Verdicts and Searches retain their original interpretation and validation inputs. Approval freezes the verified inputs for that plan. Reassessment, freeing and a step back carry no findings, misses, settlements or round counts through a link.
-
 #### Verdict Admission
 
-A historical verdict admission. Preserve this form for records written before Question Links.
+The builder's admission of one earlier verdict into a rebuilt frame. Its records sit in the Verdicts field of the Research Carried Forward of a design written before [`§ Assessed Area § Research Carried Forward § Question Link`](#question-link) was declared. No new record is written in this form. It is kept so those designs can be read.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Verdict Admissions \
@@ -74,7 +84,7 @@ A historical verdict admission. Preserve this form for records written before Qu
 
 #### Search Admission
 
-A historical search admission. Preserve this form for records written before Question Links.
+The builder's admission of one earlier search into a rebuilt frame. Its records sit in the Searches field of the Research Carried Forward of a design written before [`§ Assessed Area § Research Carried Forward § Question Link`](#question-link) was declared. No new record is written in this form. It is kept so those designs can be read.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Search Admissions \

@@ -14,7 +14,7 @@ This check looks for a rule in the wrong file and for a rule stated in two place
 - a standard the canon relies on and does not register, or one registered that the section would not register;
 - a record whose URL does not reach the version or revision it names, where the reader can fetch the URL;
 - a record whose Access disagrees with its URL;
-- a paid standard whose meaning the canon relies on without stating it in its own words;
+- a paid standard whose meaning the canon relies on without stating it in its own words, against [`specs/methodology/sourcing-and-citation/external-reference.md § External Reference § Reliance on a Standard's Text`](/specs/methodology/sourcing-and-citation/external-reference.md#reliance-on-a-standards-text);
 - a form the canon invents where a registered or a published standard fits, against [`specs/methodology/sourcing-and-citation/external-reference.md § External Reference § Which Form a Need Takes`](/specs/methodology/sourcing-and-citation/external-reference.md#which-form-a-need-takes);
 - a departure from a standard with no row in its mapping, against [`specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard`](/specs/methodology/sourcing-and-citation/external-reference.md#a-mapping-onto-a-standard).
 

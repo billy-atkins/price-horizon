@@ -1,10 +1,12 @@
-"""The check of a result's file: in the form the search writes it, whatever its caller named the file, its key holding
-the hash of its content."""
+"""A result: the check of its file, in the form the search writes it, whatever its caller named the file, its key holding
+the hash of its content; the coverage it carries from the process serving it, and says in its summary; and a search
+replayed for the design script, whose absence is taken only where its coverage is verified."""
 import json
 
 import pytest
 
 from search_set import result_file, search
+import design_documents
 
 
 @pytest.mark.action("--check-result")
@@ -73,3 +75,75 @@ def test_last_hit_without_a_newline_is_verified(fixtures, work):
     path = result_file(work, text)
     problems = search.Result.check(path)
     assert len(problems) == 1 and "a place not in its form" in problems[0]
+
+
+GAP = ["code/sample.tsx", "tsx", "defines", "missing", "prepare languages"]
+
+
+def structure(coverage, places=()):
+    """-> a result of a search by code structure, with its coverage and the places it found."""
+    result = search.Result("code structure", "defines Ledger", [], "as asked", "complete", list(places))
+    result.coverage = coverage
+    return result
+
+
+def test_a_result_carried_from_the_serving_process_keeps_its_coverage_and_its_key():
+    answer = structure([GAP])
+    restored = search._value_of(search._value_data(answer))
+    assert restored.coverage == [GAP] and restored.key() == answer.key()
+
+
+def test_a_result_whose_coverage_changes_takes_another_key():
+    assert structure("verified").key() != structure([GAP]).key()
+
+
+@pytest.mark.parametrize("coverage", ["verified", [["elsewhere.py", "python", "defines", "blocked", "repair"]]], ids=["verified", "another-gap"])
+def test_a_result_carried_with_coverage_its_key_does_not_hold_is_refused(coverage):
+    data = search._value_data(structure([GAP]))
+    data["result"]["coverage"] = coverage
+    with pytest.raises(ValueError, match="coverage"):
+        search._value_of(data)
+
+
+def test_a_result_carried_without_coverage_is_unverified():
+    data = search._value_data(structure("unverified"))
+    del data["result"]["coverage"]
+    assert search._value_of(data).coverage == "unverified"
+
+
+@pytest.mark.parametrize("coverage, said", [
+    ("verified", "0 places, coverage verified:"),
+    ("unverified", "0 places, coverage unverified:"),
+    ([GAP], "0 places, coverage incomplete — 1 file requires inspection:"),
+    ([GAP, GAP, ["other.py", *GAP[1:]]], "0 places, coverage incomplete — 2 files require inspection:"),
+], ids=["verified", "unverified", "one-file", "two-files"])
+def test_a_summary_says_how_far_the_structure_searched_was_covered(work, coverage, said):
+    assert structure(coverage).summary(work).splitlines()[1].startswith(said)
+
+
+PLACE = "`steps.py` line 1"
+OWED = "incomplete structural coverage"
+
+
+def replayed(work, monkeypatch, result, complete):
+    """-> what the design script's replay of a search gives, the search answering with the result."""
+    class Reader:
+        def code_structure(self, *args):
+            return result
+
+    monkeypatch.setattr(search, "search_of", lambda *args, **kwargs: Reader())
+    return design_documents.run_search({"Kind": result.kind, "Query": result.query}, {"root": work, "complete": complete})
+
+
+@pytest.mark.parametrize("coverage, places, complete", [
+    ("unverified", [], False), ([GAP], [], False), ([GAP], [PLACE], True),
+], ids=["nothing-found-unverified", "nothing-found-with-a-gap", "a-place-found-where-every-place-is-owed"])
+def test_a_replay_its_coverage_cannot_answer_for_is_refused(work, monkeypatch, coverage, places, complete):
+    assert OWED in replayed(work, monkeypatch, structure(coverage, places), complete)[2]
+
+
+@pytest.mark.parametrize("coverage, places, complete, found", [
+    ([GAP], [PLACE], False, [("steps.py", None, None)]), ("verified", [], True, []),
+], ids=["a-place-found-with-a-gap", "nothing-found-verified"])
+def test_a_replay_its_coverage_answers_for_gives_its_places(work, monkeypatch, coverage, places, complete, found):
+    assert replayed(work, monkeypatch, structure(coverage, places), complete)[:3] == (found, [], None)

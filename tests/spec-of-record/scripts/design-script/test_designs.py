@@ -13,7 +13,6 @@ RESEARCH = REPORTS + "/handed-off-judgment/1.md"
 REGISTRY = "specs/methodology/skills/registered-skills.md"
 
 
-# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 REGISTER = "specs/ferry.md"
 
 
@@ -27,6 +26,7 @@ def design_case(key, *values):
     return pytest.param(key, *values, marks=pytest.mark.reads("design-script-designs.md", key))
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.reads("design-script-designs.md", "draft-decision-roles")
 @pytest.mark.reads("design-script-designs.md", "draft-inherited-obligations")
 @pytest.mark.action("--check-design-form")
@@ -36,6 +36,7 @@ def test_draft_decision_inherits_unique_identifier(fixtures):
     assert dd.record_types.TYPES["Ferries"]["unique"] == ["Identifier"]
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.reads("design-script-designs.md", "draft-decision-roles")
 @pytest.mark.action("--check-design-form")
 @pytest.mark.reports
@@ -53,6 +54,7 @@ def test_draft_decision_reports_register_error(fixtures, key, message):
     assert any(message in f[-1] for f in errors)
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design-form")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "draft-boolean-defaults")
@@ -60,18 +62,20 @@ def test_boolean_defaults_allow_opposite_overrides_and_prose_conditions(fixtures
     assert not register_findings("", fixtures["draft-boolean-defaults"])
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.reads("design-script-designs.md", "draft-prior-roles")
-@pytest.mark.reads("design-script-designs.md", "draft-current-register")
+@pytest.mark.reads("design-script-designs.md", "draft-inherited-obligations")
 @pytest.mark.action("--check-design-form")
 @pytest.mark.passes
 @pytest.mark.parametrize("key,refused", [design_case("draft-earlier-register", False), design_case("draft-invalid-presence", True)])
 def test_draft_decision_restores_installed_rules(fixtures, key, refused):
-    current = fixtures["draft-current-register"]
+    current = fixtures["draft-inherited-obligations"]
     assert not register_findings("", current)
     assert bool(register_findings(fixtures["draft-prior-roles"], fixtures[key])) == refused
     assert not register_findings("", current)
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design-form")
 @pytest.mark.reports
 @pytest.mark.parametrize("key", [
@@ -82,6 +86,7 @@ def test_draft_decision_rejects_bad_role_table(fixtures, key):
     assert dd.constructs.draft_conventions(fixtures[key])[1]
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.reads("design-script-designs.md", "draft-prior-roles")
 @pytest.mark.action("--check-design-form")
 @pytest.mark.parametrize("change", [design_case("draft-whole-roles"), design_case("draft-presence-row")])
@@ -114,6 +119,7 @@ def test_draft_decision_across_steps(fixtures, monkeypatch, work, change, later,
         assert any(f"step {expected}" in e and "invalid Required marker" in e for e in errors), errors
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design-form")
 @pytest.mark.parametrize("key,conflict", [
     pytest.param("draft-unbound-protocol", True, marks=[pytest.mark.reports, pytest.mark.reads("design-script-designs.md", "draft-unbound-protocol")]),
@@ -128,6 +134,7 @@ def test_draft_decision_protocol(fixtures, key, conflict):
     assert any("definition conflicts with State Machine.Protocol" in f[-1] for f in found) == conflict
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.reads("design-script-designs.md", "draft-decision-roles")
 @pytest.mark.action("--check-design-form")
 @pytest.mark.reports
@@ -147,6 +154,7 @@ def test_draft_decision_examples(fixtures, work, key, count):
     assert errors[-1][2] == body[:body.rindex("See")].count("\n") + 1
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design-form")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "draft-bound-protocol")
@@ -174,6 +182,7 @@ def a_design(work, fixtures, key, at=DESIGN, **more):
     return project(work, fixtures, {"island-guide": "docs/guide.md", key: at, **more})
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.action("--check-design-form")
 @pytest.mark.passes
@@ -189,6 +198,7 @@ def test_form_passes_a_design_in_its_form(fixtures, work, monkeypatch, capsys, k
     assert "== check-design-form %s\n0 problems" % NAME in capsys.readouterr().out
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.reads("design-script-designs.md", "ferry-design-holding-a-field-out-of-its-form")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.action("--check-design-form")
@@ -292,7 +302,6 @@ def audit_choice_shown(work, fixtures, monkeypatch, capsys, key):
     return capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: sub-scopes-named]
 def test_a_run_is_given_the_leaves_but_code_and_the_working_files():
     assert dd.run_sub_scopes() == ["core-canon", "skills", "application-specs", "documentation", "other"]
 
@@ -361,6 +370,7 @@ def test_audit_choice_adds_the_core_canon_once_the_users_edit_changes_an_overvie
             "Options:\n- A. Required only (Default)\n") in capsys.readouterr().out
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
@@ -381,6 +391,7 @@ def creating_under(work, fixtures):
     return a_design(work, fixtures, CREATING_UNDER, **{"ferry-research-report": RESEARCH, "spring-tides-page": "docs/tides/spring.md"})
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.reads("design-script-designs.md", CREATING_UNDER)
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
@@ -404,6 +415,7 @@ def test_search_ground_takes_in_the_files_created_under_a_directory_a_step_names
     assert {"docs/guide.md", "docs/tides/spring.md", DESIGN} <= set(ground)
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.action("--check-design")
 @pytest.mark.reports
@@ -489,8 +501,8 @@ def test_current_stamp_is_left_as_it_stands(fixtures, work, monkeypatch, capsys)
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.action("--stamp-validation")
-@pytest.mark.passes
+@pytest.mark.action("--stamp-validation", "--log-entry")
+@pytest.mark.passes("--stamp-validation")
 def test_revalidation_records_attempt_without_redating_current_stamp(fixtures, work, monkeypatch):
     root = a_design(work, fixtures, "ferry-design-approved-researched", **{"ferry-research-report": RESEARCH})
     original = dict(dd.read_design(root / DESIGN)[1])["Validated"]
@@ -501,45 +513,62 @@ def test_revalidation_records_attempt_without_redating_current_stamp(fixtures, w
     assert dd.log_entries(text)[-1][0] == "validation-passed"
 
 
+def refused_stamp(monkeypatch, capsys, root, at=DESIGN):
+    """-> what --stamp-validation printed of a design, having held that it reports and stamps nothing."""
+    assert acted(monkeypatch, root, dd.stamp_validation, at) == 1
+    out = capsys.readouterr().out
+    assert "== stamp-validation, not stamped" in out
+    return out
+
+
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.action("--stamp-validation")
 @pytest.mark.reports
-@pytest.mark.parametrize("key, at, said", [
-    design_case("ferry-design-agreed-undrafted", DESIGN, "its steps are not yet drafted"),
-    design_case("ferry-design-approved", ".ai/plans/design-specs/archive/%s.md" % NAME, "it stands in no plans folder"),
-])
-def test_design_failing_validation_is_not_stamped(fixtures, work, monkeypatch, capsys, key, at, said):
-    root = a_design(work, fixtures, key, at)
+def test_design_failing_validation_is_not_stamped(fixtures, work, monkeypatch, capsys):
+    root = a_design(work, fixtures, "ferry-design-agreed-undrafted")
+    assert "its steps are not yet drafted" in refused_stamp(monkeypatch, capsys, root)
+    assert "**Validated:** none" in (root / DESIGN).read_text(encoding="utf-8")
+
+
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--stamp-validation")
+@pytest.mark.reports
+def test_each_failed_validation_is_logged_with_its_count(fixtures, work, monkeypatch, capsys):
+    root = a_design(work, fixtures, "ferry-design-agreed-undrafted")
+    for _ in range(2):
+        refused_stamp(monkeypatch, capsys, root)
+    entries = [(kind, n) for kind, n, _ in dd.log_entries((root / DESIGN).read_text(encoding="utf-8"))]
+    assert entries[-2:] == [("validation-failed", 1), ("validation-failed", 2)]
+
+
+@pytest.mark.reads("design-script-designs.md", "ferry-design-approved")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--stamp-validation")
+@pytest.mark.reports
+def test_design_in_no_plans_folder_is_not_stamped_and_not_written(fixtures, work, monkeypatch, capsys):
+    at = ".ai/plans/design-specs/archive/%s.md" % NAME
+    root = a_design(work, fixtures, "ferry-design-approved", at)
     before = held(root)
-    assert acted(monkeypatch, root, dd.stamp_validation, at) == 1
-    out = capsys.readouterr().out
-    assert "== stamp-validation, not stamped" in out and said in out
-    if key == "ferry-design-agreed-undrafted":
-        text = (root / at).read_text(encoding="utf-8")
-        assert "**Validated:** none" in text and "**Entry:** validation-failed-1" in text
-        assert acted(monkeypatch, root, dd.stamp_validation, at) == 1
-        assert "**Entry:** validation-failed-2" in (root / at).read_text(encoding="utf-8")
-    else:
-        assert held(root) == before
+    assert "it stands in no plans folder" in refused_stamp(monkeypatch, capsys, root, at) and held(root) == before
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]
 @pytest.mark.reads("design-script-designs.md", "ferry-design-with-renamed-timetable")
-@pytest.mark.reads("design-script-taken-up.md", "review-taken-up-settling-another-finding")
-def test_settlement_uses_its_own_log_position(fixtures):
-    text = fixtures["ferry-design-with-renamed-timetable"]
-    text, _ = dd.with_entry(text, "adversarial-review", [], read_version=(1, 0, 0))
+@pytest.mark.parametrize("key, refused", [
+    pytest.param("review-taken-up-settling-another-finding", False,
+                 marks=[pytest.mark.passes, pytest.mark.reads("design-script-taken-up.md", "review-taken-up-settling-another-finding")]),
+    pytest.param("review-taken-up-justified-by-a-goal-named-later", True,
+                 marks=[pytest.mark.reports, pytest.mark.reads("design-script-taken-up.md", "review-taken-up-justified-by-a-goal-named-later")]),
+])
+def test_settlement_names_its_goals_as_the_design_did_at_its_own_log_position(fixtures, key, refused):
+    text, _ = dd.with_entry(fixtures["ferry-design-with-renamed-timetable"], "adversarial-review", [], read_version=(1, 0, 0))
     text, _ = dd.with_entry(text, "plan-change", [])
-    rep = dd.read_report(fixtures["review-taken-up-settling-another-finding"])
-    st = rep["settlements"][0]
-    st["Required By"], st["Justifying Goals"] = "the goals", GOAL
     ctx = {"rule": lambda name: name, "design_text": text, "entries": dd.log_entries(text),
            "entry": "adversarial-review-1", "report_rel": "review.md", "kind": "adversarial-review"}
-    def goal_errors():
-        return [msg for _, msg in dd.justified_problems(rep, ctx) if "Justifying Goals name" in msg]
-    assert not goal_errors()
-    st["Justifying Goals"] = "new-timetable"
-    assert goal_errors()
+    problems = [message for _, message in dd.justified_problems(dd.read_report(fixtures[key]), ctx)]
+    assert any("Justifying Goals name" in message for message in problems) == refused
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
@@ -660,38 +689,61 @@ def test_fixture_input_in_a_design_draft_uses_its_own_headings(fixtures, work, m
     assert "Invented Harbor" not in out
 
 
-@pytest.mark.action("--check-design-form", "--check-cited-headings")
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.action("--check-design-form")
 @pytest.mark.reads("design-script-designs.md", "design-drafting-a-fixture-catalog-quote")
-@pytest.mark.parametrize("guide,broken", [
+@pytest.mark.parametrize("guide, broken", [
     pytest.param("island-guide", False, marks=[pytest.mark.passes, pytest.mark.reads("design-script-ferry.md", "island-guide")]),
     pytest.param("guide-ferry-retitled-beside-a-harbor", True, marks=[pytest.mark.reports, pytest.mark.reads("design-script-pages-changed.md", "guide-ferry-retitled-beside-a-harbor")]),
 ])
-def test_fixture_catalog_quotes_the_staged_example_and_checks_the_rule_on_the_same_line(fixtures, work, monkeypatch, capsys, guide, broken):
+def test_form_checks_the_rule_a_fixture_catalog_cites_beside_its_quotation(fixtures, work, guide, broken):
     key = "design-drafting-a-fixture-catalog-quote"
     root = project(work, fixtures, {key: DESIGN, guide: "docs/guide.md"})
     problems = dd.draft_problems(DESIGN, fixtures[key], root)
-    assert len(problems) == int(broken)
-    if broken:
-        assert "docs/guide.md § The Ferry" in problems[0]
+    assert ["docs/guide.md § The Ferry" in problem for problem in problems] == [True] * int(broken)
+
+
+@pytest.mark.action("--check-cited-headings")
+@pytest.mark.reads("design-script-designs.md", "design-drafting-a-fixture-catalog-quote")
+@pytest.mark.parametrize("guide, broken", [
+    pytest.param("island-guide", False, marks=[pytest.mark.passes, pytest.mark.reads("design-script-ferry.md", "island-guide")]),
+    pytest.param("guide-ferry-retitled-beside-a-harbor", True, marks=[pytest.mark.reports, pytest.mark.reads("design-script-pages-changed.md", "guide-ferry-retitled-beside-a-harbor")]),
+])
+def test_heading_a_fixture_catalog_quotes_is_not_read_as_a_citation(fixtures, work, monkeypatch, capsys, guide, broken):
+    root = project(work, fixtures, {"design-drafting-a-fixture-catalog-quote": DESIGN, guide: "docs/guide.md"})
     assert acted(monkeypatch, root, dd.check_cited_headings, DESIGN) == int(broken)
     output = capsys.readouterr().out
     assert "Invented Harbor" not in output and "The Ferry" in output
 
 
-@pytest.mark.action("--check-design-form", "--check-cited-headings")
-@pytest.mark.passes
-@pytest.mark.reads("design-script-designs.md", "applying-design-creating-a-quoted-fixture")
-@pytest.mark.reads("design-script-ferry.md", "island-guide")
-def test_applied_fixture_creation_is_checked_in_the_pre_apply_tree(fixtures, work, monkeypatch):
-    key = "applying-design-creating-a-quoted-fixture"
+def drafts_applied(work, fixtures, key):
+    """-> the root of a committed project holding the guide and the design of this key, each of its Drafts then written
+    at its path."""
     root = committed(project(work, fixtures, {key: DESIGN, "island-guide": "docs/guide.md"}))
-    design = fixtures[key]
-    for step in dd.read_steps(design):
+    for step in dd.read_steps(fixtures[key]):
         for draft in step["drafts"]:
             path = root / draft["path"]
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(draft["text"], encoding="utf8")
-    assert dd.draft_problems(DESIGN, design, root) == []
+    return root
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.action("--check-design-form")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "applying-design-creating-a-quoted-fixture")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_applied_fixture_creation_is_checked_in_the_pre_apply_tree(fixtures, work):
+    key = "applying-design-creating-a-quoted-fixture"
+    assert dd.draft_problems(DESIGN, fixtures[key], drafts_applied(work, fixtures, key)) == []
+
+
+@pytest.mark.action("--check-cited-headings")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "applying-design-creating-a-quoted-fixture")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_heading_cited_by_a_draft_already_applied_passes(fixtures, work, monkeypatch):
+    root = drafts_applied(work, fixtures, "applying-design-creating-a-quoted-fixture")
     assert acted(monkeypatch, root, dd.check_cited_headings, DESIGN) == 0
 
 
@@ -702,26 +754,29 @@ def test_applied_fixture_creation_is_checked_in_the_pre_apply_tree(fixtures, wor
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_sent_back_design_stands_its_drafts_in_the_last_commit_while_its_changes_are_kept(fixtures, work):
     key = "in-progress-design-creating-a-quoted-fixture"
-    design = fixtures[key]
-    root = committed(project(work, fixtures, {key: DESIGN, "island-guide": "docs/guide.md"}))
-    for step in dd.read_steps(design):
-        for draft in step["drafts"]:
-            path = root / draft["path"]
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(draft["text"], encoding="utf8")
-    assert dd.kept_changes(root, design)
-    assert dd.draft_problems(DESIGN, design, root) == []
+    root = drafts_applied(work, fixtures, key)
+    assert dd.kept_changes(root, fixtures[key])
+    assert dd.draft_problems(DESIGN, fixtures[key], root) == []
 
 
-@pytest.mark.action("--check-design-form", "--check-cited-headings")
-@pytest.mark.passes
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "design-drafting-a-catalog-with-a-malformed-sibling")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-def test_valid_fixture_and_its_catalog_quotation_keep_their_scope_beside_an_incomplete_record(fixtures, work, monkeypatch):
+def test_incomplete_fixture_record_is_reported_at_its_own_line_alone(fixtures, work):
     key = "design-drafting-a-catalog-with-a-malformed-sibling"
     root = project(work, fixtures, {key: DESIGN, "island-guide": "docs/guide.md"})
     problems = dd.draft_problems(DESIGN, fixtures[key], root)
     assert "unfinished-notice" in problems[0] and all("harbor-input.md, line 13" in line for line in problems)
+
+
+@pytest.mark.action("--check-cited-headings")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "design-drafting-a-catalog-with-a-malformed-sibling")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_valid_fixture_and_its_catalog_quotation_keep_their_scope_beside_an_incomplete_record(fixtures, work, monkeypatch):
+    root = a_design(work, fixtures, "design-drafting-a-catalog-with-a-malformed-sibling")
     assert acted(monkeypatch, root, dd.check_cited_headings, DESIGN) == 0
 
 
@@ -806,16 +861,22 @@ def test_keyed_drafts_project_as_one_step(fixtures, work, monkeypatch, capsys):
     assert "docs/clock.md" in output and "sold at" in output
 
 
+def facts_edited(work, fixtures):
+    """-> (the files the first step's Drafts change, those files as they leave them, the Drafts) of the design editing
+    the fares' facts by key."""
+    root = a_design(work, fixtures, "ferry-design-editing-facts", **FARES, **{"fare-clock-reference": "docs/clock.md"})
+    _, before, after, drafts, _ = dd.stood_steps((root / DESIGN).read_text(encoding="utf-8"), root)[0]
+    return before, after, [draft for draft, _ in drafts]
+
+
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.reads("design-script-designs.md", "ferry-design-editing-facts", "fare-clock-reference")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.passes
 def test_keyed_edits_keep_the_unchanged_record_text(fixtures, work):
-    root = a_design(work, fixtures, "ferry-design-editing-facts", **FARES,
-                    **{"fare-clock-reference": "docs/clock.md"})
-    plan = (root / DESIGN).read_text(encoding="utf-8")
-    _, _, after, _, _ = dd.stood_steps(plan, root)[0]
-    fares = after["docs/fares.md"]
+    fares = facts_edited(work, fixtures)[1]["docs/fares.md"]
     assert "**Name:** harbor" in fares and "the price of a crossing" in fares
     assert "**Name:** age band" in fares and "**Name:** sold at" not in fares
 
@@ -824,42 +885,73 @@ def test_keyed_edits_keep_the_unchanged_record_text(fixtures, work):
 @pytest.mark.reads("design-script-designs.md", "ferry-design-editing-facts", "fare-clock-reference")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.passes
 def test_keyed_projection_is_independent_of_draft_order(fixtures, work):
-    root = a_design(work, fixtures, "ferry-design-editing-facts", **FARES,
-                    **{"fare-clock-reference": "docs/clock.md"})
-    plan = (root / DESIGN).read_text(encoding="utf-8")
-    _, before, after, drafts, _ = dd.stood_steps(plan, root)[0]
-    assert dd.stand_step(before, [draft for draft, _ in reversed(drafts)])[0] == after
+    before, after, drafts = facts_edited(work, fixtures)
+    assert dd.stand_step(before, drafts[::-1])[0] == after
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.reads("design-script-designs.md", "ferry-design-editing-facts", "fare-clock-reference")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
-def test_review_compares_each_item_with_the_current_step_input(fixtures, work):
-    root = a_design(work, fixtures, "ferry-design-editing-facts", **FARES,
-                    **{"fare-clock-reference": "docs/clock.md"})
-    plan = (root / DESIGN).read_text(encoding="utf-8")
-    _, before, after, drafts, _ = dd.stood_steps(plan, root)[0]
-    assert all(dd.unnecessary_draft(d, before, after) is None for d, _ in drafts)
-    changed = next(d for d, _ in drafts if d["operation"] == "replace")
-    assert "unchanged item" in dd.unnecessary_draft(changed, after, after)
-    section = dict(changed, selector=None)
-    assert "age band" in dd.unnecessary_draft(section, before, after)
-    whole = dict(section, lineage=None)
-    assert "age band" in dd.unnecessary_draft(whole, before, after)
-    assert dd.unnecessary_draft(whole, {}, after) is None
+@pytest.mark.action("--check-design-form")
+@pytest.mark.passes
+def test_keyed_drafts_each_changing_their_item_are_necessary(fixtures, work):
+    before, after, drafts = facts_edited(work, fixtures)
+    assert [dd.unnecessary_draft(draft, before, after) for draft in drafts] == [None] * len(drafts)
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
-@pytest.mark.reads("design-script-fixture-sections.md", "headed-quay", "headed-quay-and-prose", "nested-protected")
-def test_only_item_changes_need_keyed_review(fixtures):
+@pytest.mark.reads("design-script-designs.md", "ferry-design-editing-facts", "fare-clock-reference")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
+def test_keyed_draft_leaving_its_item_unchanged_is_reported(fixtures, work):
+    _, after, drafts = facts_edited(work, fixtures)
+    replacing = next(draft for draft in drafts if draft["operation"] == "replace")
+    assert "unchanged item" in dd.unnecessary_draft(replacing, after, after)
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.reads("design-script-designs.md", "ferry-design-editing-facts", "fare-clock-reference")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reports
+@pytest.mark.parametrize("wider", [{"selector": None}, {"selector": None, "lineage": None}], ids=["section", "file"])
+def test_wider_draft_repeating_an_unchanged_item_is_reported(fixtures, work, wider):
+    before, after, drafts = facts_edited(work, fixtures)
+    replacing = next(draft for draft in drafts if draft["operation"] == "replace")
+    assert "age band" in dd.unnecessary_draft({**replacing, **wider}, before, after)
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.reads("design-script-designs.md", "ferry-design-editing-facts", "fare-clock-reference")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-fares.md", "fares-crossing", "fares-fares")
+@pytest.mark.action("--check-design-form")
+@pytest.mark.passes
+def test_draft_of_a_file_it_creates_is_necessary(fixtures, work):
+    _, after, drafts = facts_edited(work, fixtures)
+    assert dd.unnecessary_draft({**drafts[0], "selector": None, "lineage": None}, {}, after) is None
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.action("--check-design-form")
+@pytest.mark.reads("design-script-fixture-sections.md", "headed-quay")
+@pytest.mark.parametrize("key, said", [
+    pytest.param("headed-quay", "quay-line", marks=pytest.mark.reports),
+    pytest.param("nested-protected", "only keyed", marks=[pytest.mark.reports, pytest.mark.reads("design-script-fixture-sections.md", "nested-protected")]),
+    pytest.param("headed-quay-and-prose", None, marks=[pytest.mark.passes, pytest.mark.reads("design-script-fixture-sections.md", "headed-quay-and-prose")]),
+])
+def test_section_draft_changing_items_alone_is_to_be_keyed(fixtures, key, said):
     path = "tests/spec-of-record/fixtures/quay.md"
-    draft = dict(path=path, lineage="Test Fixtures", place=path)
-    before = {path: fixtures["headed-quay"]}
-    assert "quay-line" in dd.unnecessary_draft(draft, before, before)
-    assert "only keyed" in dd.unnecessary_draft(draft, before, {path: fixtures["nested-protected"]})
-    assert dd.unnecessary_draft(draft, before, {path: fixtures["headed-quay-and-prose"]}) is None
+    draft = {"path": path, "lineage": "Test Fixtures", "place": path}
+    reason = dd.unnecessary_draft(draft, {path: fixtures["headed-quay"]}, {path: fixtures[key]})
+    assert reason is None if said is None else said in reason
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
@@ -1003,7 +1095,7 @@ def test_form_reports_a_problem_on_a_snippets_lines_a_draft_holding_part_of_a_se
     root = a_design(work, fixtures, "ferry-design-drafting-the-facts-leaving-out-a-fact-the-fares-name", **FARES)
     assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 1
     out = capsys.readouterr().out
-    assert "design plan step facts-trimmed's Draft, line 154" in out and "design plan step facts-trimmed's Draft, line 155" in out
+    assert "design plan step facts-trimmed's Draft, line 148" in out and "design plan step facts-trimmed's Draft, line 149" in out
     assert "a name no fact declares: majority" in out and "2 problems" in out
 
 
@@ -1047,33 +1139,53 @@ def test_form_reports_a_draft_of_codes_annotation_citing_no_section(fixtures, wo
     assert "design plan step ferry-times-stated's Draft, line 74: names no section that exists: docs/guide.md § The Harbour" in out
     assert "1 problem" in out
 
+# the section the checks of a design document carry out, as a marker names it
+DOCUMENT_CHECKS = "specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks"
+
+
+def code_design_stamped(work, fixtures, monkeypatch, capsys):
+    """-> the root of a project whose code design, its Draft annotating the guide's ferry section, holds a current stamp."""
+    root = project(work, fixtures, {"island-guide": "docs/guide.md", "code-design-with-researched-ferry-draft": CODE_DESIGN,
+                   "code-ferry-research-report": ".ai/tmp/implement-specs/code-design/reports/handed-off-judgment/1.md"})
+    assert acted(monkeypatch, root, dd.stamp_validation, CODE_DESIGN) == 0, capsys.readouterr().out
+    return root
+
+
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.reads("design-script-designs.md", "code-design-with-researched-ferry-draft")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-reports.md", "code-ferry-research-report")
-@pytest.mark.parametrize("guide, status", [
-    pytest.param("island-guide", 0, marks=pytest.mark.passes),
-    pytest.param("guide-ferry-retitled-beside-a-harbor", 1, marks=[pytest.mark.reports,
-                 pytest.mark.reads("design-script-pages-changed.md", "guide-ferry-retitled-beside-a-harbor")]),
-])
+@pytest.mark.action("--stamp-validation")
 @pytest.mark.parametrize("action", [
-    pytest.param(dd.check_design_form, id="writer", marks=pytest.mark.action("--check-design-form")),
-    pytest.param(dd.check_design, id="validation", marks=pytest.mark.action("--check-design")),
+    pytest.param(dd.check_design_form, id="writer", marks=[pytest.mark.action("--check-design-form"),
+                 pytest.mark.passes("--check-design-form", DOCUMENT_CHECKS)]),
+    pytest.param(dd.check_design, id="validation", marks=[pytest.mark.action("--check-design"),
+                 pytest.mark.passes("--check-design", DOCUMENT_CHECKS)]),
 ])
-def test_action_checks_the_saved_code_draft(fixtures, work, monkeypatch, capsys, guide, status, action):
-    root = project(work, fixtures, {"island-guide": "docs/guide.md", "code-design-with-researched-ferry-draft": CODE_DESIGN,
-                   "code-ferry-research-report": ".ai/tmp/implement-specs/code-design/reports/handed-off-judgment/1.md"})
-    assert acted(monkeypatch, root, dd.stamp_validation, CODE_DESIGN) == 0, capsys.readouterr().out
-    (root / "docs/guide.md").write_text(fixtures[guide], encoding="utf-8")
-    result = acted(monkeypatch, root, action, CODE_DESIGN)
-    output = capsys.readouterr().out
-    assert result == status, output
-    if status:
-        assert "design plan step ferry-times-stated's Draft," in output
-        assert any("Draft," in line and "names no section that exists: docs/guide.md § The Ferry" in line
-                   for line in output.splitlines())
-    else:
-        assert "0 problems" in output
+def test_code_draft_whose_annotation_still_resolves_passes(fixtures, work, monkeypatch, capsys, action):
+    root = code_design_stamped(work, fixtures, monkeypatch, capsys)
+    assert acted(monkeypatch, root, action, CODE_DESIGN) == 0
+    assert "0 problems" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.reads("design-script-designs.md", "code-design-with-researched-ferry-draft")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-reports.md", "code-ferry-research-report")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-ferry-retitled-beside-a-harbor")
+@pytest.mark.action("--stamp-validation")
+@pytest.mark.parametrize("action", [
+    pytest.param(dd.check_design_form, id="writer", marks=[pytest.mark.action("--check-design-form"),
+                 pytest.mark.reports("--check-design-form", DOCUMENT_CHECKS)]),
+    pytest.param(dd.check_design, id="validation", marks=[pytest.mark.action("--check-design"),
+                 pytest.mark.reports("--check-design", DOCUMENT_CHECKS)]),
+])
+def test_code_draft_whose_annotation_no_longer_resolves_is_reported(fixtures, work, monkeypatch, capsys, action):
+    root = code_design_stamped(work, fixtures, monkeypatch, capsys)
+    project(work, fixtures, {"guide-ferry-retitled-beside-a-harbor": "docs/guide.md"})
+    assert acted(monkeypatch, root, action, CODE_DESIGN) == 1
+    assert any("design plan step ferry-times-stated's Draft," in line and "names no section that exists: docs/guide.md § The Ferry" in line
+               for line in capsys.readouterr().out.splitlines())
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
@@ -1117,3 +1229,32 @@ def test_fixture_drafts_validate_the_whole_result(fixtures, work, key, expected)
             assert len(problems) == 1 and "crossings.md" in problems[0], problems
     else:
         assert not problems
+
+
+QUOTING = "ferry-design-quoting-parts-of-a-design"
+CARRIED = "Research Carried Forward"
+
+
+@pytest.mark.reads("design-script-designs.md", QUOTING)
+def test_status_and_scope_are_read_from_the_header_alone(fixtures):
+    assert not dd.is_applying(fixtures[QUOTING]) and dd.design_scope_of(fixtures[QUOTING]) == "documentation"
+
+
+@pytest.mark.reads("design-script-designs.md", QUOTING)
+def test_research_carried_forward_is_written_after_the_frames_own_assessed_areas(fixtures):
+    parts = dd.frame_parts(dd.with_admissions(fixtures[QUOTING], "### %s\n\nan earlier question" % CARRIED))
+    before = list(dd.frame_parts(fixtures[QUOTING]))
+    at = before.index("Assessed Areas") + 1
+    assert list(parts) == before[:at] + [CARRIED] + before[at:] and parts[CARRIED] == "an earlier question"
+
+
+@pytest.mark.reads("design-script-designs.md", QUOTING)
+def test_research_carried_forward_takes_the_place_of_the_one_the_frame_holds(fixtures):
+    once = dd.with_admissions(fixtures[QUOTING], "### %s\n\nan earlier question" % CARRIED)
+    parts = dd.frame_parts(dd.with_admissions(once, "### %s\n\na later question" % CARRIED))
+    assert list(parts) == list(dd.frame_parts(once)) and parts[CARRIED] == "a later question"
+
+
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_text_holding_no_frame_takes_no_research_carried_forward(fixtures):
+    assert dd.with_admissions(fixtures["island-guide"], "### %s\n\nan earlier question" % CARRIED) is None

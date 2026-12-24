@@ -44,6 +44,7 @@ def test_the_places_are_ordered_by_what_is_cited(corpus):
 
 
 @pytest.mark.action("--show-citers")
+@pytest.mark.passes
 def test_what_it_gives_for_each_place_cited_agrees_with_the_places_citing_that_one_asked_alone(corpus):
     groups = cited_by(corpus.cited_sections())
     assert {cited: {str(p) for p in corpus.citers(cited).places} for cited in groups} == groups

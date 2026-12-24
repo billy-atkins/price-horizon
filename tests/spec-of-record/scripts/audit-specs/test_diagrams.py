@@ -13,7 +13,7 @@ def ferry(fixtures, key):
     return scope(fixtures, {"index-of-a-ferry-guide": "specs/index.md", key: CROSSING})
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Diagrams
+# @canon-spec specs/methodology/diagrams.md § Diagrams
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-diagrams.md", "crossing-drawn-from-its-sections")
@@ -22,7 +22,7 @@ def test_a_diagram_in_its_form_cited_back_by_its_sources_passes(fixtures):
     assert spec_checks.diagram_form_findings(CROSSING, held.text_of[CROSSING], held) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Diagrams
+# @canon-spec specs/methodology/diagrams.md § Diagrams
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, message", [
@@ -37,3 +37,16 @@ def test_a_diagram_in_its_form_cited_back_by_its_sources_passes(fixtures):
 def test_a_diagram_out_of_its_form_is_reported(fixtures, key, message):
     held = ferry(fixtures, key)
     assert messages(spec_checks.diagram_form_findings(CROSSING, held.text_of[CROSSING], held)) == [message]
+
+
+# @canon-spec specs/methodology/diagrams.md § Diagrams
+@pytest.mark.action("--check-scope")
+@pytest.mark.parametrize("key, found", [
+    pytest.param("crossing-captioned-with-a-slash", [], marks=[pytest.mark.passes,
+        pytest.mark.reads("audit-diagrams.md", "crossing-captioned-with-a-slash")]),
+    pytest.param("crossing-captioned-with-a-citation", ["a diagram's caption carries a citation"], marks=[pytest.mark.reports,
+        pytest.mark.reads("audit-diagrams.md", "crossing-captioned-with-a-citation")]),
+])
+def test_a_caption_holding_a_citation_is_reported_and_one_holding_a_slash_is_not(fixtures, key, found):
+    held = ferry(fixtures, key)
+    assert messages(spec_checks.diagram_form_findings(CROSSING, held.text_of[CROSSING], held)) == found

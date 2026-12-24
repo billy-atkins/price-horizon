@@ -17,7 +17,9 @@ Read `specs/AGENTS.md` and `specs/methodology/glossary/glossary.md` before any s
 
 ### Find the application's code
 
-Read the code roots the technical specs' stack document, `stack.md` or the files of a folder named for it, names, per `specs/methodology/spec-placement/technical-stack.md § The Technical Stack`. `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs` has those roots hold the application's code. The script reads them the same way. A project with no stack document, or with none naming a code root, has no code this skill can find. Present that to the user as a gap in the specs, and tell the caller why the audit cannot proceed.
+Run `--check-annotations`. It reads the application's code roots from the technical specs' stack document, where `specs/methodology/spec-placement/technical-stack.md § The Technical Stack` has them named. Those roots hold the application's code, as `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs` has it.
+
+Where it reports no stack file naming a code root, the project has no code this skill can find. Present that to the user as a gap in the specs, and tell the caller why the audit cannot proceed. `§ Workflow § Run the script first` says what else it reports.
 
 ### Run the script first
 
@@ -27,13 +29,13 @@ Run `--prepare-assignment REPORT` to prepare the inventory under `specs/methodol
 
 In a targeted run, assess each assigned rule comparison before extending the reading. Compare both versions independently under `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule`. Record the decision and its basis under `specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory`. Keep each judgment the assignment holds due. Account for each additional place examined against the changed obligation alone.
 
-`scripts/audit-spec-implementation.py --check-annotations` reports each annotation in the code roots that does not follow `specs/methodology/code.md § Citing the Specs From Code`, or the form `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code` gives it:
+`--check-annotations` holds each annotation in the code roots to `specs/methodology/code.md § Citing the Specs From Code`. It holds the annotation's form to `specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § Citing From Code`. What it reports of an annotation:
 - a malformed line;
 - a citation naming no section or file that exists;
 - a citation of anything but a product or technical spec;
 - a list out of order.
 
-It also reports a code root the stack names that does not exist, read from the stack as `specs/methodology/spec-placement/technical-stack.md § The Technical Stack` has a code root named. `--list-candidates` lists the spec sections no annotation cites and the files in the code roots carrying none. These are places for the reading to look, and the list decides nothing.
+It also reports a code root the stack names that does not exist, read from the stack as `specs/methodology/spec-placement/technical-stack.md § The Technical Stack` has a code root named. `--list-candidates` lists the spec sections no annotation cites and the files in the code roots carrying none. The reading takes both as `specs/methodology/semantic-check-methods/code-against-its-specs.md § The Code Against Its Specs` has a candidate list taken.
 
 ### Stop at annotations out of sync
 
@@ -41,17 +43,21 @@ Where the script's findings show existing annotations out of sync with the specs
 
 ### Read the code against its specs
 
-Make this reading as `specs/methodology/semantic-check-methods/code-against-its-specs.md § The Code Against Its Specs` has it made. It reads each annotated unit against the sections the unit cites, each file the script lists as citing no spec, each section the script lists as cited by no code, and the code's spelling. Report each breach of American English you find. `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit` says what a targeted run reports a breach it meets as.
+Make this reading as `specs/methodology/semantic-check-methods/code-against-its-specs.md § The Code Against Its Specs` has it made, over what the assignment gives you and the lists `--list-candidates` prints. `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit` says what a targeted run reports a breach it meets as.
 
 ### Read the technical overview against the code
 
-Make this reading as `specs/methodology/semantic-check-methods/technical-overview-against-the-code.md § The Technical Overview Against the Code` has it made. Report what the overview says that the code does not bear out.
+Make this reading as `specs/methodology/semantic-check-methods/technical-overview-against-the-code.md § The Technical Overview Against the Code` has it made.
 
 ### Report, and settle as an audit
 
 Write the report at `REPORT`. Run `--check-report REPORT` under `specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]`. Follow `specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back` for any gap and for hand-back.
 
-Name each finding with its file, its line, what it fails, and the rule or spec it fails. Report what you noticed beyond the checks you ran as review observations (`specs/methodology/glossary/glossary.md`), apart from the findings and uncounted, in the report's `## Review Observations` part, as `specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report` has an audit run's report hold them. A run in a design changing code's apply reports its findings as any run does. Its report is the builder's, who takes it in as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. The builder triages each finding against the design's changes, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit` has an audit read. It settles each with the user by `specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`, applying `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test` where that section applies it. A finding the design did not cause is sorted as not caused by `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test`, which drops none. It goes to the user by the rows of `specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval` settling a finding not caused. The builder's triage holds each review observation as a finding of its own and sifts it, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides` has a review observation sifted.
+Name in each finding the rule or spec it breaks and the place breaking it, as `specs/methodology/semantic-check-methods/making-a-semantic-check.md § Making a Semantic Check` has a finding name both. A place in code is its file and its line.
+
+Report what you noticed beyond the checks you ran as review observations (`specs/methodology/glossary/glossary.md`), apart from the findings and uncounted, in the report's `## Review Observations` part, as `specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report` has an audit run's report hold them.
+
+A run in a design changing code's apply reports its findings as any run does. Its report is the builder's, who takes it in as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. The builder triages each finding against the design's changes, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit` has an audit read. It settles each with the user by `specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`, applying `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test` where that section applies it. A finding the design did not cause is sorted as not caused by `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test`, which drops none. It goes to the user by the rows of `specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval` settling a finding not caused. The builder's triage holds each review observation as `specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report` has the triage hold it. The builder sifts each as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides` has a review observation sifted.
 
 ## The checks
 

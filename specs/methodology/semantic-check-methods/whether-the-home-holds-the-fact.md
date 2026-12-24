@@ -14,7 +14,7 @@ This check reads whether a cited section still states what each passage citing i
 
 **A bare citation that needed more.** The reader reads each citing passage it holds as an agent reading only that place would. [`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact) says when a citing place states how a rule applies there and why, and when a bare citation is enough. The reader judges each citing passage by those sentences. A bare citation reads as correct because nothing in it is wrong, which is why it is missed.
 
-**The shapes of a finding.** Each is fixed on the side that is wrong, never by weakening the citation:
+**The shapes of a finding.** Each is fixed on the side that is wrong, as [`specs/methodology/semantic-check-methods/making-a-semantic-check.md § Making a Semantic Check`](/specs/methodology/semantic-check-methods/making-a-semantic-check.md#making-a-semantic-check) has it. None is fixed by weakening the citation:
 - **The cited section never states the rule.** A file cites a section as holding a limit. That section's prose never mentions the limit, and only its scenarios imply it. The prose is what is missing.
 - **The cited section states it differently, and the citing passage is right.** A second file cites the same section while stating the rule in its correct, narrower form. When a citing passage is more accurate than the home it cites, the home is out of date, and the citing passage's wording is the best evidence of what the rule should say. Once the home holds the rule, the citing passage keeps its citation and drops its restatement.
 - **A fact with no home anywhere.** A mechanism is specified on the technical side, a scenario asserts it, every file assumes it, and no product section states it. [`specs/methodology/spec-placement/product-or-technical.md § Product or Technical`](/specs/methodology/spec-placement/product-or-technical.md#product-or-technical) says what the product side states. This check finds the gap because a citation went looking for the fact.
@@ -34,4 +34,4 @@ A cited section that never states the rule, and one that states it differently, 
 
 #### Specimen
 
-The passage says "X is governed there". The reviewer opens the cited section and checks whether it actually states X.
+The passage says "X is governed there". The reviewer opens the cited section and checks whether it states X.

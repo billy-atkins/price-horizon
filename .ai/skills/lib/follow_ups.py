@@ -50,7 +50,7 @@ def read_items(path):
 
 # @canon-spec specs/methodology/working-files/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
 def parse(text):
-    """Keep the original source spans so an edit never rewrites a neighbouring item."""
+    """Keep the original source spans so an edit never rewrites a neighboring item."""
     lines = text.splitlines(keepends=True)
     headings = reading.headings(text)
     errors, items, names, groups = fence_errors(text), [], set(), {}

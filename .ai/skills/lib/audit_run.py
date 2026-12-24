@@ -23,12 +23,13 @@ LIMITS_HOME = "specs/methodology/design-workflow/audit-assignment.md"
 # the files the entry cost counts for every reader, before its brief, its share and its checks' methods
 ENTRY = ("specs/AGENTS.md", "specs/methodology/glossary/glossary.md")
 # @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
-# the checks whose pairs the script finds by a search or a file's directory, by their names in the table's Audit column
+# the checks whose pairs the script finds by a search, a file's directory or the tests, by their names in the table's
+# Audit column
 RULE_LIVES, HOME_HOLDS, SUMMARIES = "Where a rule lives", "Whether the home holds the fact", "Directory summary currency"
+SKILL_FORM = "Skill form"
 RUN = ".assignment.json"  # the run's file beside its report, where the design script reads a run's revisions
 BRIEF_TOKENS = 400
 ROW = re.compile(r"^(.+/index\.md) row `([^`]+)`$")  # a directory's index and the row it gives one name
-KEYED = re.compile(r"^(.*\S) \[[^\[\]]+\]$")  # a section and the keyed part of it a name ends on
 LINES = re.compile(r"^`?(.+?)`?(?::| lines? )(\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*)$")  # a file's lines, one run or several
 
 
@@ -42,6 +43,8 @@ class Texts:
 
     def __init__(self, root):
         self.root, self.held, self.units, self.heads, self.places, self.before = Path(root), {}, {}, {}, {}, {}
+        self.tables = {}
+        self.readers = {}  # each fixture's unit with the units of the tests reading it, set as a run's list is made
 
     def lines(self, path):
         if path not in self.held:
@@ -56,6 +59,18 @@ class Texts:
             self.units[path] = designs.text_units(path, "\n".join(lines)) if lines is not None else {}
         return self.units[path]
 
+    def table_lines(self, path):
+        """-> {the 1-based number of each line of a file's tables: its text}."""
+        if path not in self.tables:
+            self.tables[path] = {line.number: line.text for line in reading.lines("\n".join(self.lines(path) or []))
+                                 if line.kind == reading.TABLE}
+        return self.tables[path]
+
+    def row(self, index, label):
+        """-> the lines of a directory's index that are the row describing a name, the name linked or not."""
+        at = re.compile(r"^\|\s*\[?`" + re.escape(label) + "`")
+        return {n for n, line in self.table_lines(index).items() if at.match(line)}
+
     # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer
     def place(self, name, role="pair"):
         """-> (path, the 1-based lines a place names) or (None, None) for a place no file holds. A unit judged alone is
@@ -69,16 +84,15 @@ class Texts:
 
     def find(self, name, role):
         found = LINES.match(name)
-        if found and self.lines(found.group(1).split(" § ")[0]) is not None:
+        if found and self.lines(designs.unit_file(found.group(1))) is not None:
             runs = [run.split("-") for run in found.group(2).split(",")]
-            return found.group(1).split(" § ")[0], {n for run in runs for n in range(int(run[0]), int(run[-1]) + 1)}
+            return designs.unit_file(found.group(1)), {n for run in runs for n in range(int(run[0]), int(run[-1]) + 1)}
         row = ROW.match(name)
         if row and self.lines(row.group(1)) is not None:
-            at = re.compile(r"^\|\s*\[?`" + re.escape(row.group(2)) + "`")
-            return row.group(1), {n for n, line in enumerate(self.lines(row.group(1)), 1) if at.match(line)}
+            return row.group(1), self.row(row.group(1), row.group(2))
         name = name.strip("`")
         path = designs.unit_file(name)
-        keyed = KEYED.match(name)
+        keyed = reading.KEYED.match(name)
         if keyed and self.lines(path) is not None and name not in self.units_of(path):
             name = keyed.group(1)  # a keyed part that is no unit of its own is read as the section holding it
         if name.endswith("/") and self.lines(name + "index.md") is not None:
@@ -93,7 +107,8 @@ class Texts:
             return path, set(units[name][1])
         if path not in self.heads:
             self.heads[path] = reading.sections("\n".join(lines))
-        span = self.heads[path].get(tuple(name.split(" § ")[1:]))
+        cited = reading.parse_citation(name)
+        span = self.heads[path].get(cited.lineage) if cited else None
         if span is None:
             return (path, set(units[name][1])) if name in units else (None, None)
         return path, set(range(span.line, span.subtree_ends))
@@ -131,14 +146,15 @@ def methods(root, texts):
     none where the project holds no table of reading checks."""
     if not (Path(root) / READING_CHECKS).is_file():
         return {}
-    body = "\n".join(texts.lines(READING_CHECKS) or [])
     table = spec_checks.first_table(spec_text.read(Path(root) / READING_CHECKS), "Specification Reading Checks", "Audit")
+    held = texts.place(READING_CHECKS + " § Specification Reading Checks", "rule")[1] or ()
+    rows = [line for n, line in texts.table_lines(READING_CHECKS).items() if n in held]
     out = {}
     for row in (table[1] if table else []):
         check = row[0]
         slug = METHODS + re.sub(r"[^a-z0-9]+", "-", check.lower()).strip("-") + ".md"
         cited = [m.group(1) for m in spec_checks.CITATION.finditer(row[table[0].index("Enforces")])]
-        line = next((l for l in body.split("\n") if l.startswith("|") and check in constructs._cells(l)), "")
+        line = next((l for l in rows if check in constructs._cells(l)), "")
         own = texts.text("%s § Specification Reading Checks § %s" % (READING_CHECKS, check), "rule")
         method = "\n".join((line, own, texts.text(slug)))
         where = ["%s § Specification Reading Checks § %s" % (READING_CHECKS, check), slug] + cited
@@ -155,6 +171,8 @@ def fingerprint(texts, held, check, unit, place):
     _, method, enforced = held[check]
     digest = hashlib.sha256()
     with_ = texts.text(place) if place else ""
+    if place == READERS:
+        with_ = "\n".join(texts.text(test) for test in texts.readers.get(unit, ()))
     for opening in (EARLIER, REPLACED):
         if place and place.startswith(opening):
             base, _, rest = place[len(opening):].partition(",")
@@ -237,26 +255,56 @@ def cited_parts(root, texts, pairs):
 def enforces_cell(texts, passage):
     """-> whether a citing passage, `path:line`, is a row of a table holding an Enforces column."""
     path, numbers = texts.place(passage)
-    lines = texts.lines(path) if path else None
-    if not lines or len(numbers) != 1:
+    table = texts.table_lines(path) if path else {}
+    if len(numbers or ()) != 1 or min(numbers) not in table:
         return False
-    n = min(numbers) - 1
-    if not lines[n].startswith("|"):
-        return False
-    while n > 0 and lines[n - 1].startswith("|"):
-        n -= 1
-    return "Enforces" in [c.strip() for c in lines[n].strip("|").split("|")]
+    header = min(numbers)
+    while header - 1 in table:
+        header -= 1
+    return "Enforces" in constructs._cells(table[header])
+
+
+# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+def fixture_readers(texts, comparisons):
+    """-> {a fixture's unit: [the unit of each test reading it, once whatever its cases]}, from the comparisons the
+    design script gives of a fixture with a test's case, `FIXTURE-FILE [Fixture: KEY] -> MODULE::TEST[CASE]`."""
+    keyed, out = {}, {}
+    for item in comparisons:
+        fixture, _, test = item.partition(" -> ")
+        path, _, key = fixture.partition(" [")
+        if path not in keyed:
+            keyed[path] = {unit.rpartition(" [")[2]: unit for unit in texts.units_of(path)}
+        module, _, name = test.partition("::")
+        out.setdefault(keyed[path].get(key, path), set()).add(
+            "%s/%s.py::%s" % (designs.TEST_FOLDER, module.replace(".", "/"), name.split("[")[0]))
+    return {unit: sorted(tests) for unit, tests in sorted(out.items())}
+
+
+def readers_named(tests):
+    """-> the tests reading a fixture as a share names them: each file of tests, then the names of its tests."""
+    files = {}
+    for test in tests:
+        path, _, name = test.partition("::")
+        files.setdefault(path, []).append(name)
+    return "; ".join("`%s`: %s" % (path, ", ".join("`%s`" % n for n in names)) for path, names in files.items())
+
+
+def holds_fixtures(path):
+    """-> whether a file holds the tests' fixtures: a file of their folder other than its index."""
+    return spec_text.durable_kind(path) == spec_text.FIXTURE and not path.endswith("/" + spec_text.FIXTURES_INDEX)
 
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
 # what a comparison's unit is read with: a changed source's earlier text, and the text a unit's own change replaced
 EARLIER, REPLACED = "its text at the revision ", "the text its change replaced, at the revision "
+# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+READERS = "the tests reading it"  # what a fixture is read with: every test reading it, in the one judgment
 
 
 def role_of(place):
-    """-> how a judgment's unit is read: alone where nothing is read with it or only what its own change replaced
-    is, and as a pair's side otherwise."""
-    return "alone" if not place or place.startswith(REPLACED) else "pair"
+    """-> how a judgment's unit is read: alone where nothing is read with it, or only what its own change replaced or
+    the tests reading a fixture are, and as a pair's side otherwise."""
+    return "alone" if not place or place == READERS or place.startswith(REPLACED) else "pair"
 
 
 def partable(texts, side):
@@ -285,10 +333,11 @@ def part_names(texts, path):
 
 
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
-def judgments(root, texts, scope, base=None):
+def judgments(root, texts, scope, base=None, comparisons=()):
     """-> ({key: (check, unit, place)}, the revision the list is taken over, the scope, {a section's comparison:
     the pairs of that section with the passages depending on it}), from the files alone, over the sub-scopes given.
-    A full audit lists every judgment of them. A targeted audit lists those the change since `base` bears on."""
+    A full audit lists every judgment of them. A targeted audit lists those the change since `base` bears on.
+    `comparisons` are the design script's of a fixture with a test reading it, none where the sub-scopes hold no tests."""
     root = Path(root)
     full = base is None
     scope = sorted(scope)
@@ -315,8 +364,7 @@ def judgments(root, texts, scope, base=None):
         if label == "index.md":
             folder, _, label = folder.rpartition("/")
             label += "/"
-        at = re.compile(r"^\|\s*\[?`" + re.escape(label) + "`")
-        return folder + "/index.md", {n for n, line in enumerate(texts.lines(folder + "/index.md") or [], 1) if at.match(line)}
+        return folder + "/index.md", texts.row(folder + "/index.md", label)
 
     def wrote_row(path):
         index, row = own_row(path)
@@ -342,6 +390,7 @@ def judgments(root, texts, scope, base=None):
             return [side]
         return sorted(u for u, numbers in part_names(texts, side).items() if numbers & set(touched.get(side, ()))) or [side]
     out, passages, overviews, whole, depending = {}, set(), set(), set(), {}
+    texts.readers = fixture_readers(texts, comparisons) if SKILL_FORM in listed else {}
 
     def pair(check, unit, place, overview=False):
         if full:
@@ -361,10 +410,15 @@ def judgments(root, texts, scope, base=None):
                 names = [unit]
                 if texts.lines(unit) is not None:  # a file judged alone is judged unit by unit
                     names = sorted(u for u, v in texts.units_of(unit).items() if v[1]) or [unit]
+                    if check == SKILL_FORM and holds_fixtures(unit):  # its units are its fixtures, not what stands around them
+                        names = [u for u in names if u.endswith("]")] or names
                 for name in names:
-                    if full or hit(name, "alone"):
-                        out[key_of(check, name, None)] = (check, name, None)
-                        if check in reads_a_change:
+                    tests = texts.readers.get(name, ()) if check == SKILL_FORM else ()
+                    own = full or hit(name, "alone")
+                    if own or any(hit(test) for test in tests):
+                        with_ = READERS if tests else None
+                        out[key_of(check, name, with_)] = (check, name, with_)
+                        if own and check in reads_a_change:
                             out[key_of(check, name, replaced)] = (check, name, replaced)
             elif check == RULE_LIVES:
                 if full or hit(unit):
@@ -463,10 +517,17 @@ class Run:
         self.file = self.report.with_suffix(RUN)
         self.data = load(self.file)
         self.texts = Texts(self.root)
+        self.texts.readers = self.data.get("fixture readers", {})
         self.held = methods(self.root, self.texts)
         self.store_file = store_path(self.root)
         self.store = load(self.store_file)
-        self.prints = {}
+        self.prints, self.tests = {}, None
+
+    def script_tests(self):
+        """-> what script_tests gives of the run's sub-scopes, the tests collected once as the files stand."""
+        if self.tests is None:
+            self.tests = script_tests(self.root, self.report, self.data["scope"])
+        return self.tests
 
     def fp(self, key, judgment=None):
         if key not in self.prints:
@@ -505,6 +566,7 @@ class Run:
         return sorted(owed)
 
     # @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § A Share
+    # @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run
     def pack(self):
         """Pack the owed judgments into the shares of the next pass -> the shares written."""
         limit, work, _ = limits(self.root)
@@ -531,7 +593,18 @@ class Run:
                 path, numbers = self.texts.place(name, role_of(place)) if name else (None, None)
                 if path:
                     got.setdefault(path, set()).update(numbers)
+            for test in self.texts.readers.get(unit, ()) if place == READERS else ():
+                path, numbers = self.texts.place(test)
+                if path:
+                    got.setdefault(path, set()).update(numbers)
             return got
+
+        def beside_it(key):
+            """-> what a judgment's line in its share names as read with its unit, a fixture's tests by their names."""
+            _, unit, place = self.data["judgments"][key]
+            if place == READERS:
+                return "%s, %s" % (place, readers_named(self.texts.readers.get(unit, ())))
+            return "`%s`" % place if place else ""
         # the checks whose rules are light judge a unit in one reading, file by file; a check whose rules take a
         # tenth of the reader's limit or more is packed with its own check's, so no other share loads them
         def band(key):
@@ -554,7 +627,7 @@ class Run:
             if now is not None:
                 merged = {p: now["reads"].get(p, set()) | ns for p, ns in extra.items()}
                 merged = {**now["reads"], **merged}
-                own = sum(tokens(" | ".join(filter(None, self.data["judgments"][k]))) for k in now["keys"] + [key])  # the share's own lines
+                own = sum(tokens(" | ".join(self.data["judgments"][k][:2] + [beside_it(k)])) for k in now["keys"] + [key])  # the share's own lines
                 room = (limit - entry - own - sum(cost.get(c, 0) for c in now["checks"] | {check})) / (1 + work) * factor
                 if size(merged) > room:
                     shares.append(now)
@@ -598,7 +671,7 @@ class Run:
                 citing = self.data.get("comparisons", {}).get(k)
                 lines.append("- %s | %s | unit: `%s`%s%s%s" % (
                     jid, check, unit, " (its text outside its sections and named units)" if rest else "",
-                    " | read with: `%s`" % place if place else "",
+                    " | read with: " + beside_it(k) if place else "",
                     " | the passages depending on it: %s" % ", ".join("`%s`" % p[2] for p in citing) if citing else ""))
             lines += ["", "## Candidates", ""] + (["- %s | %s" % c for c in given.items()] or ["none"])
             (folder / (name + ".md")).write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -757,13 +830,15 @@ class Run:
                     continue  # one line kept with several answers of its check reaches the same places once
                 reached.append([check, searches])
                 if searches == "all":
-                    listed.update((key, list(value)) for key, value in judgments(self.root, self.texts, self.data["scope"])[0].items()
-                                  if value[0] == check)
+                    every = judgments(self.root, self.texts, self.data["scope"], comparisons=self.script_tests()[1])[0]
+                    self.data["fixture readers"] = self.texts.readers
+                    listed.update((key, list(value)) for key, value in every.items() if value[0] == check)
                 else:
                     for place in matches(searches):
                         name = reading.SPAN.match(str(place))
                         if name and scope & set(tree.sub_scopes_of(place.path)):
-                            listed[key_of(check, name.group(2), None)] = [check, name.group(2), None]
+                            with_ = READERS if check == SKILL_FORM and self.texts.readers.get(name.group(2)) else None
+                            listed[key_of(check, name.group(2), with_)] = [check, name.group(2), with_]
         finally:
             engine.close()
         for key, value in listed.items():
@@ -792,6 +867,20 @@ class Run:
         save(self.file, self.data)
         self.write_report()
         return []
+
+    def without_cases(self):
+        """-> (a line for each check of the run holding no test case, a line for each offline eval case whose
+        declaration is invalid)."""
+        evals, invalid = designs.eval_case_checks(self.root, self.data["scope"])
+        cases = {check: list(ids) for check, ids in self.data.get("cases", {}).items()}
+        for case, checks in evals.items():
+            for check in checks:
+                cases.setdefault(check, []).append(case)
+        results, owed = {}, set(self.owed())
+        for key, (check, _, _) in sorted(self.data["judgments"].items()):
+            given = self.store[self.fp(key)]["result"] if self.good(key) else None if key in owed else "covered by other answers"
+            results.setdefault(check, []).append(given)
+        return designs.checks_without_cases(cases, results), invalid
 
     # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
     def write_report(self):
@@ -828,26 +917,30 @@ class Run:
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Test Selection and Audit Coverage
-def script_cases(root, report, scope):
-    """-> {check: [the script cases a run of these sub-scopes owes it]}, none where they do not cover the tests; the
-    run's record holds them, and the design script's `--check-tests` runs them for the run."""
-    cases = {}
+def script_tests(root, report, scope):
+    """-> ({check: [the script cases a run of these sub-scopes owes it]}, the comparisons of a fixture with a test
+    reading it), both empty where they do not cover the tests. The run's record holds the cases, and the design
+    script's `--check-tests` runs them for the run."""
+    cases, comparisons = {}, set()
     if designs.covers_the_tests(root, scope):
-        scripts, _, issue = designs.scoped_script_cases(root, report, scope)
+        report.parent.mkdir(parents=True, exist_ok=True)
+        scripts, comparisons, issue = designs.scoped_script_cases(root, report, scope)
         if issue:
             raise SystemExit(issue)
         for case, checks in sorted(scripts.items()):
             for check in checks:
                 cases.setdefault(check, []).append(case)
-    return cases
+    return cases, comparisons
 
 
 def listed_run(run, scope, base, afresh=False):
     """Give a run its list: the judgments the files give over the sub-scopes, and the further judgments the good
     kept answers of that list call for."""
-    listed, revision, scope, comparisons = judgments(run.root, run.texts, scope, base)
+    run.data = {"scope": sorted(scope)}
+    listed, revision, scope, comparisons = judgments(run.root, run.texts, scope, base, run.script_tests()[1])
     run.data = {"revision": revision, "scope": scope, "judgments": {k: list(v) for k, v in listed.items()},
-                "comparisons": comparisons, "afresh": bool(afresh), "answered": [], "shares": [], "unanswered": {}}
+                "comparisons": comparisons, "afresh": bool(afresh), "answered": [], "shares": [], "unanswered": {},
+                "fixture readers": run.texts.readers}
     if base is not None:
         run.data["base revision"] = base
     run.owe_further()
@@ -860,7 +953,7 @@ def start(root, report, scope, base=None, afresh=False):
     report.parent.mkdir(parents=True, exist_ok=True)
     run = Run(root, report)
     listed_run(run, scope, base, afresh)
-    run.data.update(cases=script_cases(root, report, run.data["scope"]))
+    run.data.update(cases=run.script_tests()[0])
     return run, run.pack()
 
 
@@ -874,8 +967,7 @@ def owed_for_change(root, folder, scope, base, accepted=()):
     The list is kept in `folder` and built again only for another revision, scope or base: building it makes every
     search that pairs a unit with another place, minutes over a large project, at a gate checked many times in an
     apply. While the revision stands the list changes only where a kept answer comes to hold a further line, so
-    answers arriving change what is owed. The cost is a judgment a change to the pairing itself would add while
-    that revision stands."""
+    answers arriving change what is owed."""
     root = Path(root).resolve()
     run = Run(root, Path(folder) / "commit-list.md")
     stands = (designs.evidence_revision(root), sorted(scope), base)
@@ -895,6 +987,7 @@ def owed_for_change(root, folder, scope, base, accepted=()):
     return out
 
 
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def unended(report):
     """-> why a run cannot stand for its audit yet: its readers' answers are not all joined."""
     return [] if load(Path(report).with_suffix(RUN)).get("ended") else ["the audit's run has not ended: " + Path(report).as_posix()]
@@ -965,12 +1058,13 @@ def write_view(root):
     declaring the table's key and its required columns. It writes no other file. -> whether the skill holds that
     section, nothing written where it does not."""
     path = Path(root) / SKILL
-    lines = path.read_text(encoding="utf-8").split("\n")
-    if "## The audits" not in lines:
+    text = path.read_text(encoding="utf-8")
+    section, read = reading.sections(text).get(("The audits",)), reading.lines(text)
+    if section is None:
         return False
-    first = lines.index("## The audits")
-    last = next((n for n in range(first + 1, len(lines)) if lines[n].startswith("## ")), len(lines))
-    body = [l for l in lines[first + 1:last] if not l.startswith("|") and l not in VIEW_FORM]
+    first, last = section.line - 1, section.subtree_ends - 1
+    body = [l.text for l in read[first + 1:last] if l.kind != reading.TABLE and l.text not in VIEW_FORM]
+    lines = text.split("\n")
     while body and not body[-1].strip():
         body.pop()
     body += [""] + list(VIEW_FORM)

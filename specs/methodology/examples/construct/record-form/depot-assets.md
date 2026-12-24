@@ -11,7 +11,7 @@
 
 #### Worked Example
 
-An abstract Asset type and two types extending it, a Vehicle adding fields of its own and a Pallet Rack adding none, each type's records in a record section of their own and none titled with the abstract type's Plural Name, written whole as a file would hold it:
+Two record types extend an abstract Asset type. Vehicle adds fields of its own, and Pallet Rack adds none. Each of the two has a record section for its records. No section is titled with the abstract type's Plural Name. The example is written whole, as a file would hold it:
 
 ```markdown
 ## Asset

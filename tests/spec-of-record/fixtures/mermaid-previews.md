@@ -10,7 +10,7 @@
       ````
 
   - **Fixture:** mixed-blocks \
-    **Holds:** two Mermaid blocks holding distinct renderer inputs \
+    **Holds:** two Mermaid blocks, one holding the word invalid and one the word good \
     **Snippet:**
 
       ````markdown
@@ -23,7 +23,7 @@
       ````
 
   - **Fixture:** batch-blocks \
-    **Holds:** two Mermaid blocks identifying their positions \
+    **Holds:** two Mermaid blocks, one holding the word first and one the word second \
     **Snippet:**
 
       ````markdown
@@ -36,7 +36,7 @@
       ````
 
   - **Fixture:** long-heading \
-    **Holds:** a Mermaid block beneath a heading longer than the preview filename budget \
+    **Holds:** a Mermaid block beneath a heading of the words Long heading written twenty-five times \
     **Snippet:**
 
       ````markdown
@@ -52,4 +52,16 @@
 
       ````markdown
       No diagrams.
+      ````
+
+  - **Fixture:** fence-closed-with-a-quotation-mark \
+    **Holds:** a Mermaid block whose closing fence, on line 3, has a quotation mark attached, a later fence closing the block \
+    **Snippet:**
+
+      ````markdown
+      ~~~mermaid
+      good
+      ~~~"
+      What follows the quote.
+      ~~~
       ````

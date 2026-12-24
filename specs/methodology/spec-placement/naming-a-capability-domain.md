@@ -14,13 +14,13 @@ The capability domain new product content belongs to decides which file it goes 
 | Extends a listed domain? | Grows what one of its files holds? | Its home |
 |---|---|---|
 | true | true | that file |
-| true | false | a new file in the domain's subfolder, the content a genuinely separate sub-capability |
+| true | false | a new file in the domain's subfolder |
 | false | - | a new domain. It is named as a plain noun phrase for something the product durably does or governs, never a sprint, a milestone, or a technical mechanism's name. It is added to the product specs' `architecture.md` as its own section, subfolder or root file, as [`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes) decides. |
 
 ### Traps Before a New Product File
 
-Check for these traps before finalizing any new product file:
+Traps to check for before finalizing any new product file:
 
-**The same mechanism, split by audience, masquerading as two capabilities.** One role's view of a thing and another role's view of the same thing may be one underlying mechanism seen at two scopes. They then belong in one document describing both scopes, not in two documents that will drift apart. The technical spec's language is a useful signal. When it describes what look like two product-facing capabilities as one mechanism serving several audiences, treat that as a reason to consolidate on the product side too.
+**The same mechanism, split by audience, masquerading as two capabilities.** One role's view of a thing and another role's view of the same thing may be one underlying mechanism seen at two scopes. They then belong in one document describing both scopes. Two documents would drift apart. The technical spec's language is a useful signal. When it describes what look like two product-facing capabilities as one mechanism serving several audiences, treat that as a reason to consolidate on the product side too.
 
-**A cross-domain concern written into whichever domain needed it first.** A definition, principle, or distinction used by more than one domain and owned by none belongs at the directory's root ([`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes)), never in the domain that happened to need it first ([`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact)).
+**A cross-domain concern written into whichever domain needed it first.** A definition, principle, or distinction used by more than one domain and owned by none belongs at the directory's root ([`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes)). Writing it into the domain that needed it first gives it the wrong home ([`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact)).

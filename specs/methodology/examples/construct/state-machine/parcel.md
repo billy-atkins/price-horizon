@@ -11,7 +11,7 @@
 
 #### Worked Example
 
-A parcel's journey from draft to sent or voided, written whole as a file would hold it. A warehouse clerk packs the parcel and sends it. Sending is an exclusive choice on whether the parcel is on hold, and each move to sent runs an Algorithm as its effect. A held parcel is voided once its hold limit passes, and a purchase is voided by any occurrence of a class:
+A parcel's journey from draft to sent or voided, written whole as a file would hold it. A warehouse clerk packs the parcel and sends it. Sending is an exclusive choice on whether the parcel is on hold, and each move to sent runs an Algorithm as its effect. A held parcel is voided once its hold limit passes. A parcel is also voided with its purchase, which any occurrence of a class voids:
 
 ```markdown
 ## Parcel
@@ -82,4 +82,4 @@ The moment a parcel leaves for the carrier, recorded as it is sent.
     **Means:** how long a parcel may stay held before it is voided
 ```
 
-When a warehouse clerk sends a packed parcel, the two transitions from packed are an exclusive choice. Their guards are a question and its negation over a fact the file declares. They never both hold. Both moves to sent run Send Stamp as their effect, and Send Stamp's Runs When cites the machine. A voided purchase ends a parcel whether it is a draft, packed or held, with a row for each From. A buyer canceling and a payment refunded each void the purchase, so the trigger is their class, its members its Trigger Classes table's rows. A held parcel's hold limit is counted from its entering held, and the parcel is voided once it passes.
+When a warehouse clerk sends a packed parcel, the two transitions from packed are an exclusive choice. Their guards are a question and its negation over a fact the file declares. They never both hold. Both moves to sent run Send Stamp as their effect, and Send Stamp's Runs When cites the machine. A voided purchase ends a parcel whether it is a draft, packed or held, with a row for each From. A buyer canceling voids the purchase, and so does a payment refunded. The trigger is therefore a class holding both occurrences. The rows of the State Machine's Trigger Classes table name the class's members. A held parcel's hold limit is counted from the moment the parcel enters held.

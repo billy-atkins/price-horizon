@@ -6,7 +6,7 @@ import pytest
 from audit_set import spec_checks
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Diagrams
+# @canon-spec specs/methodology/diagrams.md § Diagrams
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.parametrize("key, path", [
@@ -20,7 +20,7 @@ def test_no_image_embedded_in_a_spec_passes(fixtures, key, path):
     assert spec_checks.image_findings(path, fixtures[key]) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Diagrams
+# @canon-spec specs/methodology/diagrams.md § Diagrams
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key", [

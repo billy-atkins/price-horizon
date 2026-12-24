@@ -51,7 +51,7 @@
       ```
 
   - **Fixture:** code-ferry-research-report \
-    **Holds:** the assessment of the source file named in the code design's step \
+    **Holds:** a handed-off judgment's report of research for the design code-design, read at version 1.0.0: its one Read, its one Search's place and its one Read Assessment's Area `src/ferry.py`, and a Settlement naming no earlier report \
     **Snippet:**
 
       ```markdown
@@ -100,7 +100,7 @@
       ```
 
   - **Fixture:** ferry-self-review-structural-stop \
-    **Holds:** a self-review that stops at the structure before approval \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1, stopped at the structure: one Finding, an implementation flaw of a step Objective that specifies typesetting, three Builder Checks, and a Settlement of that finding \
     **Snippet:**
 
       ```markdown
@@ -190,7 +190,7 @@
 
 
   - **Fixture:** ferry-self-review-unexplained-stop \
-    **Holds:** a pre-approval self-review claiming a structural stop with no finding \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1, stopped at the structure, holding three Builder Checks, no Finding and no settlement of one \
     **Snippet:**
 
       ```markdown
@@ -238,7 +238,7 @@
       ```
 
   - **Fixture:** ferry-design-with-means-for-objective \
-    **Holds:** the drafted ferry design with a step Objective that prescribes a means \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step's Objective saying the ferry section is typeset in blue ink, and a log of three entries: entered, goals-agreed and plan-change \
     **Snippet:**
 
       ```markdown
@@ -341,7 +341,7 @@
       ```
 
   - **Fixture:** ferry-design-with-replaced-goal \
-    **Holds:** the reassessed ferry design with the replacement goal agreed in its second major version \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 2.0.1, its one goal guide-identifies-available-crossings, and a log holding a self-review at version 1.0.1, a design-reassessment and a second goals-agreed at version 2.0.0 \
     **Snippet:**
 
       ```markdown
@@ -645,7 +645,7 @@
       ```
 
   - **Fixture:** ferry-self-review-before-approval \
-    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: its Goal Judgments cover the goal before approval, its Reads the design and the guide, three Builder Checks, of steers against the user's messages, of linked work and of the problem's re-evaluation, and a Settlement naming no earlier report \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1, holding a Goal Judgment, three Frame Judgments, each met, and three Builder Checks, no Delivery Records, and a Settlement naming no earlier report \
     **Snippet:**
 
       ```markdown
@@ -795,7 +795,7 @@
       ```
 
   - **Fixture:** ferry-design-after-frame-steer \
-    **Holds:** an earlier ferry design whose material steer withdraws progress after its first step revision \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.1.0, its steering decision either-shore changing the Scope, and a log ending in a steer entry naming it \
     **Snippet:**
 
       ```markdown
@@ -906,8 +906,7 @@
         - **Entry:** steer-1 \
           **Timestamp:** 2026-01-01T00:00:03Z \
           **Design Version:** 1.1.0 \
-          **Steering Decision:** either-shore \
-          **Running Work:** none
+          **Steering Decision:** either-shore
 
       ## Out of Scope
 
@@ -915,7 +914,7 @@
       ```
 
   - **Fixture:** ferry-design-with-exclusive-placement \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its goals, frame and one step as the design of the ferry's times holds them, and a log of three entries: entered, goals-agreed and plan-change \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its Approach principle saying the times stand in the section naming the ferry and nowhere else, and a log of three entries: entered, goals-agreed and plan-change \
     **Snippet:**
 
       ```markdown
@@ -1016,7 +1015,7 @@
       ```
 
   - **Fixture:** ferry-design-after-outcome-steer \
-    **Holds:** the ferry design after a steer replaced the outcome requiring the ferry entry alone with one admitting other ways to choose a crossing \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.1.0, its steering decision choose-a-crossing-from-the-guide replacing the outcome requiring the ferry entry alone, and a log ending in a steer entry naming it \
     **Snippet:**
 
       ```markdown
@@ -1127,8 +1126,7 @@
         - **Entry:** steer-1 \
           **Timestamp:** 2026-01-01T00:00:03Z \
           **Design Version:** 1.1.0 \
-          **Steering Decision:** choose-a-crossing-from-the-guide \
-          **Running Work:** none
+          **Steering Decision:** choose-a-crossing-from-the-guide
 
       ## Out of Scope
 
@@ -1136,7 +1134,7 @@
       ```
 
   - **Fixture:** heron-code-triage \
-    **Holds:** the first triage of the ferry design reading the implementation audit of the heron function and settling on its own \
+    **Holds:** the report of an audit's triage in the design ferry-times-in-the-guide, holding no finding, its one Read `.ai/tmp/audit-spec-implementation/run.md`, and a Settlement ended by its own settling \
     **Snippet:**
 
       ```markdown
@@ -1159,7 +1157,7 @@
       ```
 
   - **Fixture:** heron-code-report-complete \
-    **Holds:** the code audit of the heron function with both assigned judgments, no assigned cases and no review observations \
+    **Holds:** a code audit's report on `code/bird.py`: no Review Observations, an inventory of the judgments Scope membership and Terms defined, an evidence record for each examining that file, and no cases \
     **Snippet:**
 
       ````markdown
@@ -1200,7 +1198,7 @@
       ````
 
   - **Fixture:** heron-code-report-of-a-targeted-run \
-    **Holds:** the inventory of a targeted code run's report on the heron function, its scope the bird file and the egret file \
+    **Holds:** the Check Inventory of a code audit's report, its scope `code/bird.py` and `code/egret.py` and its one judgment, Terms defined, given the bird file alone \
     **Snippet:**
 
       ````markdown
@@ -1212,7 +1210,7 @@
       ````
 
   - **Fixture:** heron-code-report-without-examined-source \
-    **Holds:** the heron code audit with an empty Examined list for Scope membership and the assigned source for Terms defined \
+    **Holds:** a code audit's report on `code/bird.py` whose evidence record for Scope membership has an empty Examined list and whose record for Terms defined examines that file \
     **Snippet:**
 
       ````markdown
@@ -1253,7 +1251,7 @@
       ````
 
   - **Fixture:** ferry-coverage-triage \
-    **Holds:** the triage naming the ferry audit run \
+    **Holds:** the report of an audit's triage in the design ferry-times-in-the-guide, holding its Reads alone, which name `.ai/tmp/audit-specs/ferry.md` \
     **Snippet:**
 
       ```markdown
@@ -1271,7 +1269,7 @@
 
 
   - **Fixture:** ferry-route-diagram \
-    **Holds:** a diagram of a crossing whose source is the guide's ferry section \
+    **Holds:** a section holding a flowchart of a crossing from the mainland to the island, its Caption, and its Sources naming `specs/fees/nightly.md § The Ferry` \
     **Snippet:**
 
       ````markdown
@@ -1289,60 +1287,11 @@
         - `specs/fees/nightly.md § The Ferry`
       ````
 
-  - **Fixture:** ferry-proposal-settled \
-    **Holds:** a completed independent reading of the proposal \
+  - **Fixture:** settlement-of-a-round-finding-nothing \
+    **Holds:** a Settlement part with no settlements, ended by its own settling, its one Earlier Report the design's first handed-off judgment's and its Settling Reads none \
     **Snippet:**
 
       ```markdown
-      # Check's Report
-
-      **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals \
-      **Frame Comparison:** compared with reviewed frame
-
-      ## Reading
-
-      **Design Version:** 1.0.0 \
-      **Reviewer Readings:**
-        - **Reviewer:** reviewer-1 \
-          **Collecting Reads:**
-            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
-            - `docs/guide.md`
-
-          **Earlier Reports:**
-            - none
-
-          **Weighing Reads:**
-            - `docs/guide.md § The Ferry`
-
-      ## Goal Judgments
-
-      **Records:**
-        - **Goal:** guide-says-when-the-ferry-runs \
-          **Wording:** The guide says when the ferry runs. \
-          **Outcome Only:** met \
-          **Genuine Change:** met \
-          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
-
-      ## Frame Judgments
-
-      **Records:**
-        - **Part:** visitor-planning-a-crossing \
-          **Wording:** A visitor uses the guide to plan a crossing. \
-          **Direction:** met \
-          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
-
-        - **Part:** times-stated-where-the-ferry-is-named \
-          **Wording:** A visitor can find the current ferry times in the guide. \
-          **Direction:** met \
-          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
-
-        - **Part:** crossing-planned-from-the-guide \
-          **Wording:** A visitor can choose an available crossing using the guide alone. \
-          **Direction:** met \
-          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
-
       ## Settlement
 
       **Ending:** its own settling \
@@ -1354,7 +1303,7 @@
       ```
 
   - **Fixture:** ferry-plan-pass \
-    **Holds:** the ferry plan pass before its self-review, for checking the revision bound to its entry \
+    **Holds:** the report of the design-refactor-refine-1 entry of the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the design and the guide, three Builder Checks, the Delivery Records of its goal, step Objective and Frame Outcome, and a Settlement naming no earlier report \
     **Snippet:**
 
       ```markdown

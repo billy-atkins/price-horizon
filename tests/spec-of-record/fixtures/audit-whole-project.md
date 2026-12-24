@@ -78,8 +78,6 @@
       ```markdown
       ## Registered Skills
 
-      A skill is registered here.
-
       **Reference Key:** Skill \
       **Required:** The Rules It Serves
 
@@ -322,7 +320,7 @@
       ```
 
   - **Fixture:** project-audit-skill \
-    **Holds:** the registered skill with its Workflow and its view of the harbor project's reading checks \
+    **Holds:** a skill's file naming the skill `audit-specs`, with a section Workflow and a section The audits holding a table of eleven checks, each reading `canon-specs` \
     **Snippet:**
 
       ```markdown
@@ -358,7 +356,7 @@
       ```
 
   - **Fixture:** project-audit-skill-without-its-view \
-    **Holds:** the registered skill with its Workflow and a section The audits holding no table \
+    **Holds:** a skill's file naming the skill `audit-specs`, with a section Workflow and a section The audits of one sentence and no table \
     **Snippet:**
 
       ```markdown
@@ -378,8 +376,42 @@
       Every reading check an audit of the harbor makes.
       ```
 
+  - **Fixture:** project-audit-skill-without-its-audits \
+    **Holds:** a skill's file naming the skill `audit-specs`, with a section Workflow and no section The audits \
+    **Snippet:**
+
+      ```markdown
+      ---
+      name: audit-specs
+      description: Audit the harbor guide against its rules. Use when the guide changes.
+      ---
+
+      # Audit the Harbor
+
+      ## Workflow
+
+      **Read the terms.** Walk the moorings knowing each term of `specs/methodology/glossary/glossary.md § Glossary`.
+      ```
+
+  - **Fixture:** project-skill-naming-an-application-spec \
+    **Holds:** a skill's file naming the skill `harbor-guide`, its section Workflow naming `specs/application/technical/harbor/tides.md` \
+    **Snippet:**
+
+      ```markdown
+      ---
+      name: harbor-guide
+      description: Answer a question about the harbor. Use when a boat asks for a berth.
+      ---
+
+      # Guide the Harbor
+
+      ## Workflow
+
+      Read `specs/application/technical/harbor/tides.md` first.
+      ```
+
   - **Fixture:** project-verify-skill \
-    **Holds:** the registered skill with its Workflow \
+    **Holds:** a skill's file naming the skill `audit-spec-implementation`, with a section Workflow of one sentence \
     **Snippet:**
 
       ```markdown
@@ -431,7 +463,7 @@
       ```
 
   - **Fixture:** project-checks \
-    **Holds:** the harbor project's section Check, which its reading checks' table and its methodology's index name \
+    **Holds:** a section titled Check of one sentence \
     **Snippet:**
 
       ```markdown
@@ -441,7 +473,7 @@
       ```
 
   - **Fixture:** project-audit-checks \
-    **Holds:** a table citing its own nested Workflow section \
+    **Holds:** a section titled Audit Script Checks holding a table of one row, which cites the section Workflow beneath it \
     **Snippet:**
 
       ```markdown
@@ -457,7 +489,7 @@
       ```
 
   - **Fixture:** project-methods-index \
-    **Holds:** an index naming the harbor reading methods \
+    **Holds:** an index titled Reading Methods, a table of one row naming a file `specification-reading-checks.md` \
     **Snippet:**
 
       ```markdown

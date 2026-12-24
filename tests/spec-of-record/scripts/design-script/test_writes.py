@@ -44,9 +44,9 @@ def test_writing_action_writes_the_design_it_is_run_on_alone(fixtures, work, mon
 @pytest.mark.action("--take-up-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
-@pytest.mark.reads("design-script-workstack.md", "ferry-review-report-handed-back")
+@pytest.mark.reads("design-script-handed-back.md", "review-handed-back")
 def test_take_up_writes_the_report_alone(fixtures, work, monkeypatch):
-    root = around(work, fixtures, {"ferry-design-drafted": DESIGN, "ferry-review-report-handed-back": REVIEW})
+    root = around(work, fixtures, {"ferry-design-drafted": DESIGN, "review-handed-back": REVIEW})
     before = held(root)
     assert acted(monkeypatch, root, dd.take_up_report, REVIEW) == 0
     after = held(root)
@@ -86,6 +86,7 @@ def test_design_naming_one_that_finishes_reads_it_from_the_files_as_they_stand(f
 @pytest.mark.parametrize("action, value", [
     pytest.param(dd.check_cited_headings, DESIGN, marks=pytest.mark.action("--check-cited-headings")),
     pytest.param(dd.check_design_form, DESIGN, marks=pytest.mark.action("--check-design-form")),
+    pytest.param(dd.check_activities, DESIGN, marks=pytest.mark.action("--check-activities")),
     pytest.param(dd.check_scope_of_steps, DESIGN, marks=pytest.mark.action("--check-scope")),
     pytest.param(dd.check_design, DESIGN, marks=pytest.mark.action("--check-design")),
     pytest.param(dd.check_workstack, PLANS, marks=pytest.mark.action("--check-workstack")),
@@ -94,6 +95,8 @@ def test_design_naming_one_that_finishes_reads_it_from_the_files_as_they_stand(f
     pytest.param(dd.check_design_names, DESIGN, marks=pytest.mark.action("--check-design-names")),
     pytest.param(dd.show_dependents, (DESIGN, "guide-says-when-the-ferry-runs"), marks=pytest.mark.action("--show-dependents")),
     pytest.param(dd.show_validation, DESIGN, marks=pytest.mark.action("--show-validation")),
+    pytest.param(dd.show_index_rows, DESIGN, marks=pytest.mark.action("--show-index-rows")),
+    pytest.param(dd.show_phase, DESIGN, marks=pytest.mark.action("--show-phase")),
     pytest.param(dd.check_handed_back, REVIEW, marks=pytest.mark.action("--check-handed-back")),
     pytest.param(dd.check_audits, DESIGN, marks=pytest.mark.action("--check-audits")),
     pytest.param(dd.check_changed_files, DESIGN, marks=pytest.mark.action("--check-changed-files")),
@@ -101,18 +104,32 @@ def test_design_naming_one_that_finishes_reads_it_from_the_files_as_they_stand(f
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")
 @pytest.mark.reads("design-script-reports.md", "ferry-research-report")
-@pytest.mark.reads("design-script-workstack.md", "ferry-review-report-handed-back")
+@pytest.mark.reads("design-script-handed-back.md", "review-handed-back")
 def test_action_that_checks_or_shows_writes_no_file(fixtures, work, monkeypatch, action, value):
     root = around(work, fixtures, {"ferry-design-approved-researched": DESIGN, "ferry-research-report": RESEARCH,
-                                   "ferry-review-report-handed-back": REVIEW})
+                                   "review-handed-back": REVIEW})
     before = held(root)
     acted(monkeypatch, root, action, value)
     assert held(root) == before
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-@pytest.mark.action("--check-activities")
-@pytest.mark.passes
+@pytest.mark.action("--check-activities", "--log-entry")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+def test_a_validation_without_its_entry_is_reported_and_left_to_the_next_validation(fixtures, work, monkeypatch, capsys):
+    root = around(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
+    dd.save_attempt(dd.validation_folder(root / DESIGN) / "trial.pending", {"purpose": "review", "outcome": "passed"})
+    before = held(root)
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 1
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "drafting-finished"]) == 1
+    assert capsys.readouterr().out.count("an earlier validation has no entry of its outcome") == 2
+    assert held(root) == before
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-design", "--check-activities")
+@pytest.mark.passes("--check-activities", "activity-evidence-complete")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
 @pytest.mark.parametrize("result", ["failed", "passed", "interrupted"])
 def test_recovery_publishes_each_validation_once(fixtures, work, monkeypatch, result):
@@ -121,13 +138,27 @@ def test_recovery_publishes_each_validation_once(fixtures, work, monkeypatch, re
     item = {"purpose": "review"}
     if result != "interrupted":
         item["outcome"] = result
-    dd.save_attempt(path, item)
+    # the same outcome found again, as after an end between the entry's writing and the attempt's closing
+    for _ in range(2):
+        dd.save_attempt(path, item)
+        acted(monkeypatch, root, dd.check_design, DESIGN)
+        recorded = [(kind, dd.activity_data(fields)["subject"]) for kind, _, fields in dd.log_entries(dd.read(root / DESIGN))
+                    if kind in dd.VALIDATIONS and dd.activity_data(fields)["value"] == "trial"]
+        assert recorded == [("validation-" + result, "review")] and not path.exists()
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
-    text = (root / DESIGN).read_text(encoding="utf-8")
-    assert text.count("**Entry:** validation-" + result + "-1") == 1
-    dd.save_attempt(path, item)
-    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
-    assert (root / DESIGN).read_text(encoding="utf-8") == text
-    dd.save_attempt(path.with_suffix(".recorded"), dict(item, purpose="approval"))
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities", "--check-design")
+@pytest.mark.reports("--check-activities", "activity-evidence-complete")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-agreed-undrafted")
+def test_recorded_validation_at_odds_with_its_entry_is_reported(fixtures, work, monkeypatch, capsys):
+    root = around(work, fixtures, {"ferry-design-agreed-undrafted": DESIGN})
+    path = dd.validation_folder(root / DESIGN) / "trial.pending"
+    dd.save_attempt(path, {"purpose": "review", "outcome": "passed"})
+    acted(monkeypatch, root, dd.check_design, DESIGN)
+    dd.save_attempt(path.with_suffix(".recorded"), {"purpose": "approval", "outcome": "passed"})
+    before = held(root)
+    capsys.readouterr()
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 1
-    assert (root / DESIGN).read_text(encoding="utf-8") == text
+    assert "conflicting validation result for trial" in capsys.readouterr().out and held(root) == before

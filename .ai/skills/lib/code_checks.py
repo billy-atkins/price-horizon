@@ -1,11 +1,9 @@
-"""The script check and candidate list of the code, one copy of each, that .ai/skills/audit-spec-implementation/ runs
-over the application's code and .ai/skills/design-specs/' and .ai/skills/implement-specs/' scripts run over a design's
-work: the app-spec annotations checked against the canon's rule for citing the specs from code and the form it cites,
-and places listed for the reading to look.
+"""What the skills read and check of code, one copy of each: the app-spec annotations of the application's code, with
+the candidate list beside them; and the canon named in a Python file's comments and docstrings outside an annotation.
 
 The application's code is the code roots, less what is excluded, that the technical specs' stack document names, its
-stack.md or the files of a folder named for it. A check reads the tree it is given as its root, the working tree or the
-last commit read through spec_text.CommitTree. Standard library only, and the shared reading of a spec's text.
+stack.md or the files of a folder named for it. Those checks read the tree given as their root, the working tree or a
+commit read through spec_text.CommitTree. The check of a Python file reads the text it is given.
 """
 import ast
 import io
@@ -17,6 +15,7 @@ import constructs
 import reading
 from spec_text import indexed, lineages
 
+# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
 STACK = "specs/application/technical/stack.md"
 # the stack document laid out as a folder, its code roots in whichever of its files holds them
 STACK_FOLDER = "specs/application/technical/stack/"
@@ -91,14 +90,14 @@ def code_roots(root):
     r, x = head.index("Code Roots"), head.index("Excluded") if "Excluded" in head else None
     roots, excluded = [], []
     for row in rows[2:]:
-        cells = row
-        roots += re.findall(r"`([^`]+)`", cells[r] if r < len(cells) else "")
-        if x is not None and x < len(cells):
-            excluded += re.findall(r"`([^`]+)`", cells[x])
+        roots += re.findall(r"`([^`]+)`", row[r])
+        if x is not None:
+            excluded += re.findall(r"`([^`]+)`", row[x])
     roots = [p.rstrip("/") for p in roots]
     return (roots, [p.rstrip("/") for p in excluded]) if roots else None
 
 
+# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
 def missing_roots(root, roots, excluded):
     return [("stack.md", 0, "names a code root that does not exist: " + r) for r in roots if not (root / r).exists()]
 

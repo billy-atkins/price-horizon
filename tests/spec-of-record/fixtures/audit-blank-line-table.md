@@ -68,13 +68,11 @@
       ```
 
   - **Fixture:** blank-line-table-naming-a-quote \
-    **Holds:** the same section titled Blank Lines and Decision Table, its Input Values naming a quote among the elements below as well \
+    **Holds:** a section titled Blank Lines holding a Decision Table of where a blank line stands, its Input Values naming a quote among the elements below \
     **Snippet:**
 
       ```markdown
       ## Blank Lines
-
-      A blank line separates groups that differ.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** The element above, The element below, Ends a list item?, Nested beneath the field above? \

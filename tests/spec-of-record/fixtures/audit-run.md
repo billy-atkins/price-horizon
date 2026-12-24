@@ -15,7 +15,7 @@
       ```
 
   - **Fixture:** tide-reading-checks-style-alone \
-    **Holds:** the same table holding the check Finished style alone \
+    **Holds:** a Specification Reading Checks table of one check, Finished style, reading `documentation` \
     **Snippet:**
 
       ```markdown
@@ -37,7 +37,7 @@
       ```
 
   - **Fixture:** tide-style-method-revised \
-    **Holds:** the same method with a second sentence, on a sentence that hedges \
+    **Holds:** a method for Finished style of two sentences: one on a sentence that reads as a draft and one on a sentence that hedges \
     **Snippet:**
 
       ```markdown
@@ -63,7 +63,7 @@
       ```
 
   - **Fixture:** tide-limits-of-a-small-share \
-    **Holds:** the same table with a working limit of 1,000 tokens, which the tide guide's two sections do not fit within together \
+    **Holds:** a table of the limits of a share, with a working limit of 1,000 tokens \
     **Snippet:**
 
       ```markdown
@@ -89,7 +89,7 @@
       ```
 
   - **Fixture:** tide-style-revised \
-    **Holds:** the same rule with a second sentence, on heights \
+    **Holds:** a rule of style for tide tables of two sentences: times in the harbor's own time and heights in meters \
     **Snippet:**
 
       ```markdown
@@ -99,7 +99,7 @@
       ```
 
   - **Fixture:** tide-guide \
-    **Holds:** a tide guide of two sections, Spring Tides and Neap Tides, each long enough to fill a small share, the second counting three boats \
+    **Holds:** a tide guide of two sections, Spring Tides and Neap Tides, each a paragraph of many sentences, the second counting three boats \
     **Snippet:**
 
       ```markdown
@@ -113,7 +113,7 @@
       ```
 
   - **Fixture:** tide-guide-neaps-changed \
-    **Holds:** the same guide, its section Neap Tides gaining a closing sentence on the ferry \
+    **Holds:** a tide guide of two sections, Spring Tides and Neap Tides, each a paragraph of many sentences, the second counting three boats and closing with a sentence on the ferry \
     **Snippet:**
 
       ```markdown
@@ -127,7 +127,7 @@
       ```
 
   - **Fixture:** tide-reading-checks-of-pairs \
-    **Holds:** the tide guide's Specification Reading Checks table of the two checks that read a unit with another place, Directory summary currency and Whether the home holds the fact, each reading every kind of file \
+    **Holds:** a Specification Reading Checks table of two checks, Directory summary currency and Whether the home holds the fact, each reading `canon-specs`, `application-specs`, `documentation` and `other` \
     **Snippet:**
 
       ```markdown
@@ -183,21 +183,6 @@
       None stands.
       ```
 
-  - **Fixture:** tide-product-index \
-    **Holds:** the index of the specs folder, its table of one row naming the file `harbor.md` \
-    **Snippet:**
-
-      ```markdown
-      # The Harbor
-
-      **Reference Key:** File \
-      **Required:** Description
-
-      | File | Description |
-      |---|---|
-      | `harbor.md` | Where the harbor posts its tides |
-      ```
-
   - **Fixture:** tide-product-harbor \
     **Holds:** a file of the specs folder, of one section, on where the harbor posts its tides \
     **Snippet:**
@@ -237,14 +222,10 @@
       ```
 
   - **Fixture:** tide-almanac \
-    **Holds:** a harbor almanac of five sections, each on a subject of its own: the moon, the slipway, the bar, the fog signal and the dues \
+    **Holds:** a harbor almanac of four sections, each on a subject of its own: the slipway, the bar, the fog signal and the dues \
     **Snippet:**
 
       ```markdown
-      ## Moon Phases
-
-      The new moon and the full moon each bring the highest water of the month.
-
       ## Slipway
 
       The slipway floods at high water on a spring tide and stays dry on a neap tide.
@@ -304,7 +285,7 @@
       ```
 
   - **Fixture:** tide-harbor-folder-index-posting-row-rewritten \
-    **Holds:** the same index with the row of its file `posting.md` rewritten, now naming the moorings too \
+    **Holds:** an index titled The Harbor, a table of two rows naming `architecture.md`, the overview, and `posting.md`, whose row names the tides and the moorings \
     **Snippet:**
 
       ```markdown
@@ -334,7 +315,7 @@
       ```
 
   - **Fixture:** tide-product-harbor-moorings-changed \
-    **Holds:** the same file of two sections with the one line of its Moorings section changed, now naming the bar \
+    **Holds:** a file of two sections, Harbor and Moorings, each of one line, the line on the moorings naming the bar \
     **Snippet:**
 
       ```markdown
@@ -355,4 +336,135 @@
       ## Finished Style
 
       Read each unit for a sentence that reads as a draft. A targeted run reads each change against what it replaced.
+      ```
+
+  - **Fixture:** tide-harbor-folder-index-showing-a-row \
+    **Holds:** the index of the specs' harbor folder, its table under a fenced block showing how a row for `posting.md` was written once \
+    **Snippet:**
+
+      ````markdown
+      # Harbor
+
+      ```markdown
+      | `posting.md` | Where the harbor posts |
+      ```
+
+      **Reference Key:** File \
+      **Required:** Description
+
+      | File | Description |
+      |---|---|
+      | `posting.md` | Where the harbor posts its tides |
+      ````
+
+  - **Fixture:** tide-reading-checks-of-skill-form \
+    **Holds:** a Specification Reading Checks table of one check, Skill form, reading the canon and the fixture files \
+    **Snippet:**
+
+      ```markdown
+      ## Specification Reading Checks
+
+      | Audit | Reads | Enforces |
+      |---|---|---|
+      | Skill form | `canon-specs`, `fixture-files` | `docs/style.md § Tide Style` |
+      ```
+
+  - **Fixture:** tide-fixture-file \
+    **Holds:** a file of two fixtures of a harbor's tests, a high tide and a low tide \
+    **Snippet:**
+
+      ````markdown
+      ## Test Fixtures
+
+      **Records:**
+        - **Fixture:** high-tide \
+          **Holds:** the hour of a high tide \
+          **Snippet:**
+
+            ```text
+            06:10
+            ```
+
+        - **Fixture:** low-tide \
+          **Holds:** the hour of a low tide \
+          **Snippet:**
+
+            ```text
+            12:25
+            ```
+      ````
+
+  - **Fixture:** tide-fixture-file-low-tide-changed \
+    **Holds:** a fixture file of two fixtures, the hour of a high tide, 06:10, and the hour of a low tide, 12:40 \
+    **Snippet:**
+
+      ````markdown
+      ## Test Fixtures
+
+      **Records:**
+        - **Fixture:** high-tide \
+          **Holds:** the hour of a high tide \
+          **Snippet:**
+
+            ```text
+            06:10
+            ```
+
+        - **Fixture:** low-tide \
+          **Holds:** the hour of a low tide \
+          **Snippet:**
+
+            ```text
+            12:40
+            ```
+      ````
+
+  - **Fixture:** tide-fixture-tests \
+    **Holds:** the tests of a harbor's clock, one taking a high tide and one taking a high and a low tide \
+    **Snippet:**
+
+      ```python
+      def test_a_high_tide_is_read(fixtures):
+          assert hour(fixtures["high-tide"]) == 6
+
+
+      def test_a_low_tide_follows_a_high_tide(fixtures):
+          assert hour(fixtures["low-tide"]) > hour(fixtures["high-tide"])
+      ```
+
+  - **Fixture:** tide-eval-case \
+    **Holds:** an offline eval case of the documentation scope for the Finished style check, with its task and criteria \
+    **Snippet:**
+
+      ```json
+      {"scope": ["documentation"], "checks": ["Finished style"], "task": "Read the tide guide.", "criteria": "It names the hedged sentence."}
+      ```
+
+  - **Fixture:** tide-eval-case-without-a-task \
+    **Holds:** an offline eval case of the documentation scope for the Finished style check, with criteria and no task \
+    **Snippet:**
+
+      ```json
+      {"scope": ["documentation"], "checks": ["Finished style"], "criteria": "It names the hedged sentence."}
+      ```
+
+  - **Fixture:** tide-fixture-tests-order-changed \
+    **Holds:** two Python tests of a harbor's clock, the second asserting that the hour of the high tide is less than the hour of the low tide \
+    **Snippet:**
+
+      ```python
+      def test_a_high_tide_is_read(fixtures):
+          assert hour(fixtures["high-tide"]) == 6
+
+
+      def test_a_low_tide_follows_a_high_tide(fixtures):
+          assert hour(fixtures["high-tide"]) < hour(fixtures["low-tide"])
+      ```
+
+  - **Fixture:** tide-fixture-tests-set \
+    **Holds:** the settings of a set of tests naming the code the skills share as the script they test \
+    **Snippet:**
+
+      ```python
+      SCRIPT_FILES = (".ai/skills/lib/",)
       ```

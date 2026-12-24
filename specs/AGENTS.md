@@ -40,7 +40,7 @@ Before writing a change, at the moment the pull is strongest, ask whether a cold
 
 **Records:**
   - **Name:** change-revised-whole \
-    **Tests:** each change, read against what it replaced, rewrites whole the unit holding what it alters, and each other unit stating what that unit states, neither falling short of the unit, wedging a clause, an exception, a condition on one path or a case beside what stood, nor running past it into units separate from it, a kept history's earlier records among them, as this section has a change revised \
+    **Tests:** each change, read against what it replaced, is made as this section has a change revised. It rewrites whole the unit holding what it alters, and each other unit stating what that unit states. It wedges no clause, exception, condition on one path or case beside what stood. It rewrites no unit separate from those, a kept history's earlier records among them \
     **Reads:**
       - `canon-specs`
       - `application-specs`
@@ -117,11 +117,21 @@ Before writing a change, at the moment the pull is strongest, ask whether a cold
 
     **Unit:** per rule
 
+  - **Name:** principle-admitted-by-its-own-change \
+    **Tests:** each change admitting a constitutional principle is made as this section has a principle admitted. It states the principle. It cites each of the principle's checks wherever a review or a skill is to run that check. It brings no other passage into line, and leaves each conflicting passage to a migration the user hands on \
+    **Reads:**
+      - `canon-specs`
+
+    **Carried Out By:**
+      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
+
+    **Unit:** per change
+
 ### Agents Reason, Scripts Do the Rest
 
 An agent does the work that needs reasoning about what something means. A script does everything else. This holds for all work on every file in scope, the specs, the skills, the code and the working files alike. A script gives the same result every time and spends no tokens. An agent does neither, and what it reads fills its context. So outcomes are deterministic wherever they can be, and tokens are spent only on reasoning.
 
-Work whose result the files alone determine is a script's: finding text, laying out and keeping a record, and every check the files settle. A search finds each place a term stands and each place citing a section. An agent reading the files for them spends tokens on each file and can still miss a place. Work that needs a judgment of meaning stays an agent's. A script never decides one.
+A script's work is the work whose result the files alone determine: finding text, laying out and keeping a record, and every check the files settle. A search finds each place a term stands and each place citing a section. An agent reading the files for them spends tokens on each file and can still miss a place. A script never decides a judgment of meaning.
 
 A script verifies what an agent wrote. Where the files show whether an agent did what it was instructed to do, a script reads them. The agent's own claim never stands in for that check.
 
@@ -137,7 +147,7 @@ Before giving or doing a piece of work, placing a check, taking an agent's word 
 
 **Records:**
   - **Name:** scripts-do-the-rest \
-    **Tests:** each passage leaves an agent or a reader only what needs reasoning about meaning: it gives a script, as the work is written, the work the files alone determine, which is the doing, each check, the verifying of what an agent wrote and the reporting of each flaw a script can decide to whoever wrote the work, and it writes each fact a script could check in a form a script reads, as this section has the work divided \
+    **Tests:** each passage divides the work as this section has it divided, leaving an agent or a reader only what needs reasoning about meaning. It gives a script the work the files alone determine, both the doing and each check. It has a script verify what an agent wrote. It has a script report each flaw a script can decide, as the work is written, to whoever wrote the work. It writes each fact a script could check in a form a script reads \
     **Reads:**
       - `canon-specs`
       - `application-specs`
@@ -156,11 +166,11 @@ Every agent works for a result that is right for those who depend on it: the use
 
 Every check is on that side. A script reports at once, and with certainty, what the files alone decide, as a compiler does. A cold review finds in the work what its builder cannot see in it. An audit reads the whole before its parts and finds what no single change shows. The user makes the calls that are the user's. Each finds what the builder missed while it is still cheap to fix. So the builder wants each to find all it can. It makes its own reading the first and most demanding check of its work. A finding is information about the work and about how it was made. The counts of a design's findings, its runs and its step back are signals about how the work is being made, for the builder to learn from, never scores against whoever made it. So every passage saying what a check, a reviewer, a finding or a count of findings is to an agent's work states it as serving that result. None sets an agent against a check, none states a finding as a loss, and none states a count as a score against whoever made the work.
 
-The builder looks for each finding's cause in its own work first. It names its own lapses plainly. Whether a finding is fixed, left or dropped is decided as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Whose Fix It Is` has it decided. A fix the builder makes removes what the finding reports, and never only what makes the check stop reporting it. The builder solves each problem its role gives it, by every means the role allows and by none it does not. It brings the user only the calls `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides` gives the user, each as that section has a call brought. It makes none of those calls itself but one the user has handed it, as `specs/methodology/autopilot.md § Autopilot` has a call handed. Work leaves a design only by a route `specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own` gives, on the user's call. A cold agent writes what it finds for the same result, so the builder can make the work right.
+The builder looks for each finding's cause in its own work first. It names its own lapses plainly. Whether a finding is kept or dropped is decided as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test` has it decided. Whose call a kept finding's fix is, the builder's or the user's, is decided as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Whose Fix It Is` has it decided. A fix the builder makes removes what the finding reports, and never only what makes the check stop reporting it. The builder solves each problem its role gives it, by every means the role allows and by none it does not. It brings the user only the calls `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides` gives the user, each as that section has a call brought. It makes none of those calls itself but one the user has handed it, as `specs/methodology/autopilot.md § Autopilot` has a call handed. Work leaves a design only by a route `specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own` gives, on the user's call. A cold agent writes what it finds for the same result, so the builder can make the work right.
 
 The pull this principle resists is the wish to look right rather than be right. A finding feels like a loss and a script's refusal like an obstacle. A cause outside one's own work, in the canon, a tool or a reviewer, feels like the easier one to name. A choice handed to the user feels safer than a problem solved. Holding to the principle keeps the work correct and converging. A finding argued away or worked around stays in the work for a later round to find again. A lapse left unnamed is made again, since nothing changed how the work is done. A problem handed back to the user costs the user's time and moves the work no further on. A finding met as information about the work is settled once, and what in the work's making caused it is put right with it.
 
-Before settling a finding, answering a script's refusal or bringing the user a problem, at the moment the pull is strongest, ask what in one's own work produced it and what those who depend on the work need from it. Where one's own work produced it, the lapse is named. Where a fix is made, it removes what the finding reports. Where the role gives the problem, it is solved. Only a call `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides` gives the user goes to the user.
+Before settling a finding, answering a script's refusal or bringing the user a problem, at the moment the pull is strongest, ask what in one's own work produced it and what those who depend on the work need from it.
 
 #### Semantic Checks
 
@@ -185,7 +195,7 @@ Before settling a finding, answering a script's refusal or bringing the user a p
     **Unit:** per fix
 
   - **Name:** check-stated-as-serving-the-work \
-    **Tests:** each passage saying what a check, a reviewer, a finding or a count of findings is to an agent's work states it as serving the result the work is for, sets no agent against a check, states no finding as a loss and states no count as a score against whoever made the work, as this section has every such passage state it \
+    **Tests:** each passage saying what a check, a reviewer, a finding or a count of findings is to an agent's work states it as this section has every such passage state it, as serving the result the work is for. It sets no agent against a check. It states no finding as a loss. It states no count as a score against whoever made the work \
     **Reads:**
       - `canon-specs`
       - `application-specs`
@@ -201,6 +211,17 @@ Before settling a finding, answering a script's refusal or bringing the user a p
 
     **Unit:** per passage
 
+  - **Name:** builder-answers-for-its-work \
+    **Tests:** the record of how each finding was settled shows the builder working as this section has it work. It looks for the finding's cause in the builder's own work first, and names plainly each lapse found there. It solves each problem the builder's role gives it. It brings the user only a call the user is given \
+    **Reads:**
+      - `working-files`
+
+    **Carried Out By:**
+      - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
+      - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
+
+    **Unit:** per finding
+
 ### Do the Least That Reaches the Goal
 
 Every agent does the least that reaches the goal. Some martial artists do backflips and jump off walls before they strike. A master can do all of that and more, and does the least that takes the opponent down: one simple, fast, direct strike. Skill at the unnecessary is a show. Mastery is skill at the minimum that reaches the goal.
@@ -215,7 +236,7 @@ Before adding anything, at the moment the pull is strongest, ask whether the goa
 
 **Records:**
   - **Name:** change-is-the-least \
-    **Tests:** each change, read against the goal it serves and the work around it, holds nothing the goal does not need, adds nothing where something that already exists does the job, and holds no group of parts that one part doing their work would replace, and the work that made it, read from the record that work left, took no step the goal did not need, as this section has the least reached \
+    **Tests:** each change, read against the goal it serves and the work around it, is the least this section asks. It holds nothing the goal does not need. It adds nothing where something that already exists does the job. It holds no group of parts that one part doing their work would replace. The work that made the change, read from the record that work left, took no step the goal did not need \
     **Reads:**
       - `canon-specs`
       - `application-specs`
@@ -235,23 +256,13 @@ Before adding anything, at the moment the pull is strongest, ask whether the goa
 
 `specs/methodology/` holds the rules for writing specs and for the code the specs govern. Those rules, and the rules in this file, reach the files in Spec of Record's scope, as `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs` sets. The methodology's own files are among them.
 
-**Keeping specs in sync.** What a change reaches beyond the facts it edits is kept in sync with those facts, as `specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync` has it. Each materialized view of the facts is among what it reaches (`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views`). So is the counterpart drawing their subject from the other perspective (`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Product and Technical Counterparts`).
+**Keeping specs in sync.** What a change reaches beyond the facts it edits is kept in sync with those facts, as `specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync` has it.
 
-Every design declares one of the scopes `specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares` lets a design declare, and that Scope bounds its change. A working file is changed as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File` has it. `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` sets when a change's design document declares its Scope. `specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds` sets how a change needing two Scopes is split. The skills for the specs serve every kind of spec alike. Each skill forks on the scope where the work differs. `.ai/skills/design-specs/`'s Workflow gives each rule it applies a point-of-use citation. It forks into the reference for the design's Scope. `.ai/skills/audit-specs/`'s Workflow forks on the scope of each file it audits. `specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews` sets which audits and semantic checks a run of `.ai/skills/audit-specs/` makes. The skill writing a plan checks the plan (`specs/methodology/scope/rules-and-skills.md § Rules and Skills`). For the follow-up list use `manage-follow-ups` under `specs/methodology/working-files/follow-up.md § A Follow-up`. For other files use the following table.
-- **Checks?** Whether the work checks a file, rather than changing or writing it.
-- **On code?** Whether the work is on code, rather than on a spec or another file in scope.
+**A design's Scope.** Every design declares one of the scopes `specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares` lets a design declare, and that Scope bounds its change. `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` sets when a change's design document declares its Scope. `specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds` sets how a change needing two Scopes is split.
 
-**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** Checks?, On code?
+**The skills.** `§ Writing specs § The Skill a Piece of Work Takes` sends each piece of work to its skill. The skills for the specs serve every kind of spec alike, and each forks on the scope where the work differs. `specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews` sets which audits and semantic checks a run of `.ai/skills/audit-specs/` makes. Running a skill's procedure, rather than recalling the rules, puts each rule in mind at the step it governs (`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`).
 
-| Checks? | On code? | Its Skill |
-|---|---|---|
-| false | false | `.ai/skills/design-specs/` |
-| true | false | `.ai/skills/audit-specs/` |
-| false | true | `.ai/skills/implement-specs/` |
-| true | true | `.ai/skills/audit-spec-implementation/` |
-
-Running the procedure, rather than recalling the rules, puts each rule in mind at the step it governs (`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`). This section's index finds a rule mid-step, whatever the work. The index routes. It stands in for no step of a procedure.
+**The index.** This section's index finds a rule mid-step, whatever the work, and names the skill for work that is neither changing a file nor checking one. The index routes. It stands in for no step of a procedure.
 
 **Reference Key:** Doing This \
 **Required:** The Rules Are Here
@@ -284,13 +295,13 @@ Running the procedure, rather than recalling the rules, puts each rule in mind a
 | Deciding whether a choice earns a Design Decision | `specs/methodology/spec-placement/design-decision.md § Design Decision` |
 | Writing a number, a count, or a reference to an item | `specs/methodology/spec-style/ordinals-and-counts.md § Ordinals and Counts` |
 | Keeping a materialized view, an `architecture.md`, an `index.md` row, the audit skill's view of its checks or a diagram, in sync with its sources, or a product spec aligned with its technical counterpart | `specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views`, `specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Product and Technical Counterparts`, `specs/methodology/spec-placement/index-architecture-detail.md § What an Overview Describes` |
-| Adding or changing a diagram | `specs/methodology/modeling-constructs.md § Diagrams`, then `.ai/skills/author-mermaid-diagram/` |
+| Adding or changing a diagram | `specs/methodology/diagrams.md § Diagrams`, then `.ai/skills/author-mermaid-diagram/` |
 | Finding the places citing a place, each cited section with the places citing it, the lines a citation names, the uses of a term, the code holding a structure, the places saying the same as a passage, or the places holding a flaw in formatting or structure, over the operative files as they stand or as a commit held them, over the fixture files of the tests either way, or over the working files named | `.ai/skills/search-spec-of-record-scope/` |
 | Making a semantic check, checking a diagram again among them | `specs/methodology/semantic-check-methods/making-a-semantic-check.md § Making a Semantic Check`, then the file of that document named for the check |
 | Recording a proposed change, its goals, the cases of its frame's Scope, the principles of its Approach, its Frame Outcomes and Assessed Areas, its steps and their Objectives, its log, a check's report and the Read Assessments of its research, the wording it retires, a steer given it, or work to take up later | `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`, `specs/methodology/working-files/design-goal.md § Design Goal`, `specs/methodology/working-files/design-document/frame-part.md § Frame Part`, `specs/methodology/working-files/design-document/frame-part.md § Scope Case`, `specs/methodology/working-files/design-document/frame-part.md § Approach Principle`, `specs/methodology/working-files/design-document/frame-part.md § Frame Outcome`, `specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`, `specs/methodology/working-files/design-plan-step.md § Design Plan Step`, `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective`, `specs/methodology/working-files/design-log-entry.md § Design Log Entry`, `specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`, `specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment`, `specs/methodology/working-files/retired-phrase.md § Retired Phrase`, `specs/methodology/working-files/steering-decision.md § Steering Decision`, `specs/methodology/working-files/follow-up.md § A Follow-up` |
 | Checking or changing follow-ups | `specs/methodology/working-files/follow-up.md § A Follow-up`, then `.ai/skills/manage-follow-ups/` |
 | Refactoring and refining specs that have landed, the canon's or the application's | `specs/methodology/glossary/glossary.md`, `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`, then `.ai/skills/design-specs/` |
-| Taking a design through its work and its apply, in their order, sizing its reviews by its Scope, choosing its audit, the targeted audit or the full, starting a review or research with its brief, or applying a review's reasoning effort | `specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`, `specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`, `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit`, `specs/methodology/design-workflow/reviews-brief.md § A Review's Brief`, `specs/methodology/design-workflow/reviews-brief.md § A Research Brief`, `specs/methodology/design-workflow/reviews-effort.md § A Review's Effort` |
+| Taking a design through its work and its apply, in their order, sizing its reviews by its Scope, choosing its audit, the targeted audit or the full, starting a review or research with its brief, or applying a review's reasoning effort | `specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work`, `specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`, `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit`, `specs/methodology/design-workflow/cold-agent-briefs.md § A Review's Brief`, `specs/methodology/design-workflow/cold-agent-briefs.md § A Research Brief`, `specs/methodology/design-workflow/reviews-effort.md § A Review's Effort` |
 | Sorting a finding a check keeps: what is wrong with it, the kind of its fix, and where it lies after the apply | `specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes` |
 | Answering a call of the user's while the autopilot is enabled on a design, or enabling or disabling it | `specs/methodology/autopilot.md § Autopilot § Enabling and Disabling`, `specs/methodology/autopilot.md § Autopilot § What the Autopilot Leaves to the User`, `specs/methodology/autopilot.md § Autopilot § What the User Is Shown at the End`, `specs/methodology/autopilot.md § Autopilot § The Design Workflow's Calls` |
 | Setting up access to the project skills and preparing the workspace for local rendering, offline search and the required tests | `.ai/skills/setup-spec-of-record/` |
@@ -301,3 +312,23 @@ Running the procedure, rather than recalling the rules, puts each rule in mind a
 | Writing an instruction any agent can follow | `specs/methodology/scope/agent-agnostic.md § Agent Agnostic` |
 | Checking that the code carries out its specs | `specs/methodology/code.md`, `specs/methodology/spec-placement/technical-stack.md § The Technical Stack`, then `.ai/skills/audit-spec-implementation/` |
 | Designing and writing the code the application specs govern | `specs/methodology/code.md`, `specs/methodology/spec-placement/personas.md § Personas`, `specs/methodology/spec-placement/product-module.md § A Product Module`, `specs/methodology/spec-placement/environments.md § Environments`, `specs/methodology/working-files/design-document/design-changing-code.md § A Design Changing Code`, then `.ai/skills/implement-specs/` |
+
+### The Skill a Piece of Work Takes
+
+The skill for changing or checking a file is decided by the answers to the questions:
+- **The file.** The kind of file the work is on. A working file other than a design document or the follow-up list takes no skill of its own, and is changed as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File` has it.
+- **Checks?** Whether the work checks the file, rather than changing or writing it.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** The file, Checks? \
+**Input Values:**
+  - The file: "code", "a design document", "the follow-up list", "a spec or another file in scope"
+
+| The file | Checks? | Its Skill |
+|---|---|---|
+| "code" | false | `.ai/skills/implement-specs/` |
+| "code" | true | `.ai/skills/audit-spec-implementation/` |
+| "a design document" | - | the skill writing the design, which checks its own plan (`specs/methodology/scope/rules-and-skills.md § Rules and Skills`). It is the skill this table gives for changing the files the design changes |
+| "the follow-up list" | - | `.ai/skills/manage-follow-ups/`, under `specs/methodology/working-files/follow-up.md § A Follow-up` |
+| "a spec or another file in scope" | false | `.ai/skills/design-specs/` |
+| "a spec or another file in scope" | true | `.ai/skills/audit-specs/` |

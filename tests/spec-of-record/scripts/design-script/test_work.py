@@ -41,17 +41,22 @@ def test_finding_the_work_added_is_reported(fixtures, work, monkeypatch, capsys,
 @pytest.mark.action("--check-work")
 @pytest.mark.passes
 @pytest.mark.reads("audit-whole-project.md", "project-moorings-counting-boats")
-def test_candidate_locations_follow_the_revision_selected_for_each_tree(fixtures, work, monkeypatch, capsys):
+def test_candidates_of_the_work_are_listed_at_their_lines(fixtures, work, monkeypatch, capsys):
     root, design = worked(work, fixtures, "design-specs", {"project-moorings-counting-boats": "docs/guide.md"})
     assert acted(monkeypatch, root, dd.check_work, design) == 0
     out = capsys.readouterr().out
-    assert "Candidates for the Ordinals and counts audit" in out
-    assert "docs/guide.md:3" in out
-    before = dd.checks_over(root, dd.last_commit(root))
-    after = dd.checks_over(root, None)
-    def counts(data):
-        return [(path, line) for group, rows in data["candidates"] if group.startswith("Candidates for the Ordinals and counts audit: numbers")
-                for path, line, _, _ in rows]
+    assert "Candidates for the Ordinals and counts audit" in out and "docs/guide.md:3" in out
 
-    assert ("docs/guide.md", 3) not in counts(before)
-    assert ("docs/guide.md", 3) in counts(after)
+
+@pytest.mark.action("--check-work")
+@pytest.mark.passes
+@pytest.mark.reads("audit-whole-project.md", "project-moorings-counting-boats")
+@pytest.mark.parametrize("read, counted", [
+    pytest.param(dd.last_commit, False, id="the-last-commit"),
+    pytest.param(lambda root: None, True, id="the-files-as-they-stand"),
+])
+def test_candidate_locations_follow_the_revision_read(fixtures, work, read, counted):
+    root, _ = worked(work, fixtures, "design-specs", {"project-moorings-counting-boats": "docs/guide.md"})
+    lines = [(path, line) for group, rows in dd.checks_over(root, read(root))["candidates"]
+             if group.startswith("Candidates for the Ordinals and counts audit: numbers") for path, line, _, _ in rows]
+    assert (("docs/guide.md", 3) in lines) == counted

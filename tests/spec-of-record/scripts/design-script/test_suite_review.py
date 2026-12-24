@@ -24,7 +24,6 @@ def runner_inputs(test):
     return test
 
 
-
 def with_runner(test):
     return pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry")(runner_inputs(test))
 
@@ -79,11 +78,24 @@ def test_report_is_stamped_where_the_tests_pass_their_output_and_the_works_in_it
     assert code == 0 and dd.report_stamp(text) is not None
     assert "$ --check-work %s\n== check-work %s\n\n0 findings new against the last commit, over 1 changed file\n" % (paths(skill)[0], NAME) in text
     assert RAN % 0 in text and "the checks of tests/spec-of-record as a whole were made\n" in text
-    status, repeat = stamped(monkeypatch, root, skill)
+    assert text.index("$ --check-changed-files") < text.index("$ --check-tests") < text.index("## Settlement")
+
+
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+@pytest.mark.action("--stamp-settled-report")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-test-sets.md", "guide-set-tests")
+@pytest.mark.reads("design-script-self-reviewed.md", "ferry-guide-review")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-guide-assignment")
+@with_runner
+def test_report_stamped_again_reuses_each_pass_of_the_run_before(fixtures, work, monkeypatch):
+    root = applied(work, fixtures)
+    assert stamped(monkeypatch, root)[0] == 0
+    status, repeat = stamped(monkeypatch, root)
     assert status == 0 and dd.report_stamp(repeat) is not None
     assert re.findall(r"\b(\d+)\s+(executed|reused)\b", repeat) == [("0", "executed"), ("2", "reused")]
     assert not (root / TEST_RUN / "report.xml").exists()
-    assert text.index("$ --check-changed-files") < text.index("$ --check-tests") < text.index("## Settlement")
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
@@ -107,28 +119,32 @@ def test_report_is_not_stamped_where_a_test_fails_the_tests_result_in_it(fixture
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 @pytest.mark.action("--stamp-settled-report")
 @pytest.mark.reports
-@pytest.mark.parametrize("tests, after, said, report", [
-    pytest.param("guide-set-tests-holding-no-test-where-it-reports", {},
-        "the action --show-guide of guide is held by no test where it reports", "ferry-guide-review", marks=[pytest.mark.reads("design-script-test-runs.md",
-        "guide-set-tests-holding-no-test-where-it-reports"), pytest.mark.reads("design-script-self-reviewed.md", "ferry-guide-review"),
-        pytest.mark.reads("audit-case-evidence.md", "ferry-guide-assignment")]),
-    pytest.param("guide-set-tests", {"notes-citing-nothing": TEST_FIXTURES + "/notes/agents.md"},
-        "test-independent checks failed, no tests started", "ferry-guide-and-notes-review",
-        marks=[pytest.mark.reads("design-script-self-reviewed.md", "ferry-guide-and-notes-review"),
-                   pytest.mark.reads("audit-case-evidence.md", "ferry-guide-and-notes-assignment"), pytest.mark.reads("design-script-test-sets.md", "guide-set-tests"), pytest.mark.reads("design-script-pages.md",
-        "notes-citing-nothing")]),
-])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-holding-no-test-where-it-reports")
+@pytest.mark.reads("design-script-self-reviewed.md", "ferry-guide-review")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-guide-assignment")
 @with_runner
-def test_report_is_not_stamped_where_a_check_made_with_the_run_reports(fixtures, work, monkeypatch, capsys, tests, after, said, report):
-    code, text = stamped(monkeypatch, applied(work, fixtures, tests=tests, after=after, report=report))
-    out = capsys.readouterr().out
+def test_report_is_not_stamped_where_a_check_made_with_the_run_reports(fixtures, work, monkeypatch, capsys):
+    code, text = stamped(monkeypatch, applied(work, fixtures, tests="guide-set-tests-holding-no-test-where-it-reports"))
     assert code == 1 and dd.report_stamp(text) is None
-    if after:
-        assert said in out and "$ --check-tests" not in text
-        assert "agents.md" in text and "exit 1" in text
-    else:
-        assert "%s: %s" % (SELF, said) in out
+    assert SELF + ": the action --show-guide of guide is held by no test where it reports" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+@pytest.mark.action("--stamp-settled-report")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-test-sets.md", "guide-set-tests")
+@pytest.mark.reads("design-script-self-reviewed.md", "ferry-guide-and-notes-review")
+@pytest.mark.reads("audit-case-evidence.md", "ferry-guide-and-notes-assignment")
+@pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")
+@with_runner
+def test_no_test_starts_where_a_check_needing_none_reports(fixtures, work, monkeypatch, capsys):
+    root = applied(work, fixtures, after={"notes-citing-nothing": TEST_FIXTURES + "/notes/agents.md"}, report="ferry-guide-and-notes-review")
+    code, text = stamped(monkeypatch, root)
+    assert code == 1 and dd.report_stamp(text) is None
+    assert "test-independent checks failed, no tests started" in capsys.readouterr().out
+    assert "$ --check-tests" not in text and "agents.md" in text and "exit 1" in text
 
 
 @pytest.mark.action("--stamp-settled-report")

@@ -7,16 +7,16 @@
 **Records:**
   - **Name:** work-order-statuses \
     **Purpose:** Example to follow \
-    **Expected Behavior:** A status record supplies the information its declared status requires.
+    **Expected Behavior:** Each status record gives every field the Work Order Status type requires.
 
 #### Worked Example
 
-A work order's statuses, a closed set a product spec defines, a fact taking its values from them, and a workflow drawing on the set, written whole as a file would hold it:
+A product spec defines a work order's statuses as a closed set. A fact takes its values from the set, and a workflow draws on it. The example is written whole, as a file would hold it:
 
 ```markdown
 ## Work Order Status
 
-A status a work order can hold, the set the product owner settles before, and apart from, the workflows that move a work order between them, each with the code integrations exchange for it. Its records sit in this spec.
+A status a work order can hold. Each status has a code, which integrations exchange for it. The product owner settles the set of statuses before, and apart from, the workflows that move a work order between them. Its records sit in this spec.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Work Order Statuses \
@@ -86,4 +86,4 @@ The workflow of a work order raised through the portal.
 | Assigned | Canceled | the requester cancels it |
 ```
 
-The statuses are records, not a Basic Table's rows, since Is Active takes a default and is held to its Values, and Code is unique on its own ([`specs/methodology/modeling-constructs.md § When to Use Which § A Table's Construct`](/specs/methodology/modeling-constructs.md#a-tables-construct)). The defining section, titled with the type's name, declares the type. Its Plural Name titles the record section, and its Reference Key, Name, is what a citation of a status names. Code is unique on its own and never cited. On Hold writes Is Active, where it differs from its default. The fact's Values cite the record section, so the fact's values are the statuses' Names. The State Machine recorded in the fact uses all but the retired On Hold. Each state's description opens with its status's record, then says what goes on in that state in this workflow.
+The statuses are records, not a Basic Table's rows, since Is Active takes a default and is held to its Values, and Code is unique on its own ([`specs/methodology/modeling-constructs.md § When to Use Which § A Table's Construct`](/specs/methodology/modeling-constructs.md#a-tables-construct)). The section titled with the type's name declares the type. The type's Plural Name titles the record section. The type's Reference Key is Name, so a citation of a status gives its Name. Code is never cited. On Hold writes Is Active, since its value differs from the default. The fact's Values cite the record section, so the fact's values are the statuses' Names. The State Machine recorded in the fact uses all but the retired On Hold. Each state's description opens with its status's record, then says what goes on in that state in this workflow.

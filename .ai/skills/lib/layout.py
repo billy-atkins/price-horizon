@@ -48,8 +48,7 @@ def _indent(line):
 def elements(text):
     """-> [Line or None] for each line of text, None for a blank line: the element each line opens or continues. Where
     a line stands, in a fenced or an indented code block, a heading, a table, a list item or the front matter, is the
-    one reading's, read as GFM reads blocks and as the canon's Markdown style has a list item end before the first line that is not blank and is indented less than its text. What this check tells apart for
-    itself is a field, a record and a paragraph within running text."""
+    one reading's. What this check tells apart for itself is a field, a record and a paragraph within running text."""
     kinds = {reading.FRONT_MATTER: FRONT_MATTER, reading.HEADING: HEADING, reading.TABLE: TABLE, reading.FENCED: CODE_BLOCK,
              reading.INDENTED: CODE_BLOCK, reading.THEMATIC_BREAK: THEMATIC_BREAK}
     out, prev = [], None  # prev: the line above's reading, where running text may continue it
@@ -92,6 +91,7 @@ def markdown_blocks(text):
 _RULES = {}
 
 
+# @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
 def rules(text=None):
     """-> (the rows of the canon's Decision Table of blank lines, each {column: cell}, its conditions, its outcome
     column and its fields' values, or None, and the problems with reading it), read from the canon beside the script's own code once, whatever root a
@@ -163,6 +163,7 @@ def _key_indent(el):
     return el.holder if el.kind == RECORD else el.indent
 
 
+# @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
 def findings(text, table, offset=0):
     """-> [(rule, 1-based line, message)]: each blank line missing where the table gives true, and each standing where
     it gives false, between one element and the next; a fenced `markdown` block's Markdown read as a file of its own."""

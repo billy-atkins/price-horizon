@@ -12,7 +12,8 @@ from pathlib import PurePosixPath
 import constructs
 import layout
 import reading
-from spec_text import APPLICATION_SPECS, CORE_CANON, RECORD_SELECTOR, fixture_spans, resolve, scope_folder, sections, strip_fences
+from spec_text import (APPLICATION_SPECS, CORE_CANON, FIXTURES_SECTION, RECORD_SELECTOR, fixture_spans, resolve, scope_folder,
+                       sections, strip_fences)
 
 CITATION = constructs.CITATION  # the form written once, in the construct module
 
@@ -31,11 +32,8 @@ FIELDS = "modeling-constructs.md § Fields"
 # @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
 # @canon-spec specs/methodology/spec-placement/open-question.md § Open Question
 # the homes of the types a rule of the checks reads by their declaration: the Fact type, whose Plural Name titles a
-# file's Facts sections, the types whose record section is its file's last top-level section, and the types whose
-# records' Impacts each carry a section citation
+# file's Facts sections, and the types whose record section is its file's last top-level section
 FACT_HOME = "specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact"
-
-
 LAST_TOP_LEVEL = ("specs/methodology/spec-placement/open-question.md § Open Question",)
 
 
@@ -136,6 +134,7 @@ def read_item(lines, i, end=None, problems=None, consumed=None):
     return item, j
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Fields
 def read_block(lines, i, indent, end=None, problems=None, consumed=None, first=False):
     """The one reader of a block of fields. Reads the fields standing at `indent` from
     line i, a line opening a field's key, or a record's first line where `first` is given: each field's key, its value
@@ -382,8 +381,8 @@ _TEXT_OF = {}
 SET_UP_FROM = [None]
 
 
+# @canon-spec specs/methodology/diagrams.md § Diagrams
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
-# @canon-spec specs/methodology/modeling-constructs.md § Diagrams
 # @canon-spec specs/methodology/spec-placement/environments.md § Environments
 def form_field_keys():
     """-> each field key the forms give with the kind of block it stands in, worked out from constructs.FIELD_TABLE,
@@ -409,7 +408,7 @@ def block_path(r, start):
     return f"{r}#L{start + 1}"
 
 
-# @canon-spec specs/methodology/scope/form-templates.md § Form Templates
+# @canon-spec specs/methodology/scope/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
 def is_form_template(r):
     """Whether file `r` is a form template, a skill's or the core canon's, told by its name ending `-form-template`
     wherever it sits."""
@@ -451,6 +450,7 @@ def _raw_type(r, line, fields, tables, lineage, reach):
             "abstract": values.get("Modifier", "none").strip() == "Abstract"}
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
 def _resolve_types(raw, out, report=True):
     """Each type's chain of bases read once, its fields and its Reference Key its own or its base's, and each field
     holding records resolved to the type it cites; -> {plural: spec}, the problems appended to out where reported."""
@@ -769,7 +769,6 @@ def declared_construct_keys(canon):
     return held, out
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def construct_keys(text_of):
     """Fills CONSTRUCT_KEYS from the constructs' definitions among the texts given -> the findings."""
     held, out = declared_construct_keys(text_of.get(CONSTRUCTS_HOME, ""))
@@ -777,6 +776,7 @@ def construct_keys(text_of):
     return out
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 # @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
 def part_citation(sel, path, target, text_of, r, line, found):
     """A part's citation names one identifier
@@ -912,6 +912,7 @@ def cited_value_findings(sel, r, line, found):
                           f"a cited key value holding a section sign, a semicolon or a bracket: [{sel}]"))
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 # @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
 def row_citation(sel, target, table, r, line, found):
     """A Basic Table's row is named by the columns its Reference Key
@@ -931,18 +932,20 @@ def row_citation(sel, target, table, r, line, found):
         found.append((rule, r, line, f"a row citation matches {len(hits)} rows: § {target} [{sel}]"))
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 # @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
 def record_citation(sel, path, target, text_of, r, line, found):
-    """A record citation names every
-    identifying field of its type, in order, and matches exactly one record, a record section's own item."""
+    """A citation of a keyed part matches exactly one part. In a record section it names every identifying field of
+    the section's type, in order, and matches one of the section's own items. In a file of the tests' fixtures it names
+    a fixture by its key, read through the fixtures' own reader, since a fixture's snippet may hold records of its own.
+    In any other section it is a part's citation, which part_citation reads."""
     rule = "sourcing-and-citation/writing-a-citation.md § Writing a Citation"
     cited_value_findings(sel, r, line, found)
-    title = target.split(" § ")[-1]
-    if target == "Test Fixtures":
+    if target == FIXTURES_SECTION:
         if sel not in fixture_spans(text_of[path]):
             found.append((rule, r, line, f"a record citation matches 0 records: § {target} [{sel}]"))
         return
-    spec = type_of(title, path)
+    spec = type_of(target.split(" § ")[-1], path)
     if not spec:
         part_citation(sel, path, target, text_of, r, line, found)
         return

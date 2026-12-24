@@ -80,6 +80,24 @@ def test_name_no_test_holds_both_ways_or_a_test_names_beyond_its_script_is_repor
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
 @pytest.mark.action("--check-tests")
+@pytest.mark.parametrize("rows, said", [
+    pytest.param(EACH_HELD, [], marks=pytest.mark.passes),
+    pytest.param(EACH_HELD[:1], ["the action --show-guide of bread is held by no test where it reports",
+                                 "the Script Check %s of bread is held by no test where it reports" % PROVED,
+                                 "the section %s of bread is held by no test where it reports" % SHAPING], marks=pytest.mark.reports),
+])
+@pytest.mark.reads("audit-canon-spec-annotations.md", "bread-script-annotated-in-form", "loaves-spec-of-a-script-check")
+@pytest.mark.reads("audit-script-checks-carried-out.md", "index-of-the-bakery-specs")
+@pytest.mark.reads("audit-skill-registry.md", "registry-of-one-skill")
+@pytest.mark.reads("design-script-test-coverage.md", "bread-skill-of-a-table-of-checks", "bread-skill-enforcing-a-keyed-part")
+@pytest.mark.reads("design-script-test-sets.md", "guide-script")
+def test_section_of_a_keyed_part_a_table_enforces_is_held_by_tests_citing_the_section(fixtures, work, rows, said):
+    root = project(work, fixtures, dict(BAKERY, **{"bread-skill-enforcing-a-keyed-part": ".ai/skills/bake-bread/SKILL.md"}))
+    assert dd.coverage_problems(root, BREAD_SET, rows, dd.script_check_records(root)) == [(dd.TEST_HELD_RULE, s) for s in said]
+
+
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
+@pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.reads("audit-canon-spec-annotations.md", "bread-script-annotated-in-form", "loaves-spec-of-a-script-check")
 @pytest.mark.reads("audit-script-checks-carried-out.md", "index-of-the-bakery-specs")
@@ -97,17 +115,16 @@ def test_script_stating_no_actions_in_the_form_is_reported(fixtures, work):
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
 @pytest.mark.action("--check-tests")
 @pytest.mark.parametrize("names, rows, unheld", [
-    (["--show-guide"], [row("a"), row("b", ways=("reports",))], []),
-    (["--show-guide"], [row("a", ways=("passes", "reports"))], []),
-    (["--show-guide", PROVED], [row("a", checks=(PROVED,), ways=("passes", "reports"), named=(PROVED,))],
-     [("--show-guide", "passes"), ("--show-guide", "reports")]),
-    (["--show-guide"], [row("a", actions=())], [("--show-guide", "passes"), ("--show-guide", "reports")]),
+    pytest.param(["--show-guide"], [row("a"), row("b", ways=("reports",))], [], marks=pytest.mark.passes),
+    pytest.param(["--show-guide"], [row("a", ways=("passes", "reports"))], [], marks=pytest.mark.passes),
+    pytest.param(["--show-guide", PROVED], [row("a", checks=(PROVED,), ways=("passes", "reports"), named=(PROVED,))],
+                 [("--show-guide", "passes"), ("--show-guide", "reports")], marks=pytest.mark.reports),
+    pytest.param(["--show-guide"], [row("a", actions=())], [("--show-guide", "passes"), ("--show-guide", "reports")], marks=pytest.mark.reports),
 ])
 def test_name_is_held_each_way_a_test_naming_it_holds_it(names, rows, unheld):
     assert dd.held_both_ways(names, rows) == unheld
 
 
-@pytest.mark.action("--check-tests")
 @pytest.mark.parametrize("script, actions", [
     pytest.param("guide-script", ["--show-guide"], marks=pytest.mark.reads("design-script-test-sets.md", "guide-script")),
     pytest.param("guide-script-stating-two-actions", ["--show-guide", "--check-guide"], marks=pytest.mark.reads("design-script-test-runs.md",
@@ -122,7 +139,6 @@ def test_actions_are_read_from_the_tuple_its_script_states_them_in(fixtures, wor
     assert dd.stated_actions(root, "tools/guide.py") == actions
 
 
-@pytest.mark.action("--check-tests")
 @pytest.mark.parametrize("left_out, files, enforced", [
     pytest.param((), (BREAD,), {SHAPING}, marks=pytest.mark.reads("audit-skill-registry.md", "registry-of-one-skill")),
     pytest.param((), ("tools/guide.py",), set(), marks=pytest.mark.reads("audit-skill-registry.md", "registry-of-one-skill")),
@@ -137,7 +153,6 @@ def test_sections_a_table_enforces_are_read_of_each_registered_skill_whose_entry
     assert dd.table_enforced(root, files) == enforced
 
 
-@pytest.mark.action("--check-tests")
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-three-skills", "project-code-checks", "project-audit-checks")
 @pytest.mark.parametrize("owner, expected", [
     ("audit-specs", "specs/methodology/audit-script-checks.md § Audit Script Checks § Workflow"),
@@ -152,7 +167,9 @@ def test_methodology_tables_supply_only_the_owning_scripts_checks(fixtures, work
     assert dd.table_enforced(root, [f".ai/skills/{owner}/scripts/{owner}.py"]) == {expected}
 
 
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
 @pytest.mark.action("--check-tests")
+@pytest.mark.reports
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-three-skills")
 @pytest.mark.reads("design-script-test-sets.md", "guide-script")
 def test_missing_audit_table_reports_even_when_the_script_action_is_covered(fixtures, work):
@@ -169,6 +186,7 @@ def test_missing_audit_table_reports_even_when_the_script_action_is_covered(fixt
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: each-script-check-and-action-held-by-a-test]
 @pytest.mark.action("--check-tests")
+@pytest.mark.passes
 @pytest.mark.parametrize("enforced, units", [
     ({SHAPING}, {PROVED: (BREAD + "proving.py", 4), SHAPING: (BREAD + "proving.py", 4)}),
     (set(), {PROVED: (BREAD + "proving.py", 4)}),
@@ -178,7 +196,6 @@ def test_check_units_are_read_by_the_place_their_annotations_cite(fixtures, work
     assert dd.check_units(bakery(work, fixtures), (BREAD,), enforced) == units
 
 
-@pytest.mark.action("--check-tests")
 @pytest.mark.parametrize("files, carried", [((BREAD,), [PROVED]), (("tools/guide.py",), [])])
 @with_bakery
 def test_script_carries_out_each_script_check_whose_record_names_a_skill_whose_scripts_are_its(fixtures, work, files, carried):
@@ -186,7 +203,6 @@ def test_script_carries_out_each_script_check_whose_record_names_a_skill_whose_s
     assert records == {PROVED: {"bake-bread"}} and dd.held_by_script(files, records) == carried
 
 
-@pytest.mark.action("--check-tests")
 @pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-citing-a-script-check")
 def test_runner_reads_the_checks_a_test_cites_from_the_annotations_above_it(fixtures):
     cited = spec_text.test_annotations(fixtures["guide-set-tests-citing-a-script-check"])
@@ -233,7 +249,7 @@ def test_tests_folder_in_order_passes(fixtures, work):
     pytest.param({"index-listing-two-files": TEST_FIXTURES + "/index.md"}, ("index-listing-one-file",), QUAY_READ, "fixtures-index-lists-its-folder",
      (TEST_FIXTURES + "/index.md", "harbor.md"),
          marks=[pytest.mark.reports("--check-tests", "fixtures-index-lists-its-folder"),
-         pytest.mark.reads("design-script-test-coverage.md", "index-listing-two-files"),
+         pytest.mark.reads("design-script-searched.md", "index-listing-two-files"),
          pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line")]),
     pytest.param({}, ("index-listing-one-file",), QUAY_READ, "fixtures-index-lists-its-folder", (TEST_FIXTURES, "no index.md"),
          marks=[pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line"),
@@ -332,11 +348,9 @@ def test_a_citation_requires_a_sound_collection_even_for_a_well_formed_record(fi
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: fixture-file-holds-fixtures-in-their-form]
 @pytest.mark.action("--check-tests")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-fixture-sections.md", "nested-legacy", "nested-protected")
+@pytest.mark.reads("design-script-fixture-sections.md", "nested-protected")
 def test_protected_section_keeps_nested_text_and_the_next_record(fixtures):
-    legacy, old_errors = spec_text.fixtures_of(fixtures["nested-legacy"])
     headed, errors = spec_text.fixtures_of(fixtures["nested-protected"])
-    assert legacy == [] and old_errors == [(1, "expected ## Test Fixtures at the start of the file")]
     assert errors == []
     assert [r["key"] for r in headed] == ["nested-quay", "after-quay"]
     assert headed[0]["snippet"].endswith("After the schedule.\n")
@@ -347,14 +361,15 @@ def test_protected_section_keeps_nested_text_and_the_next_record(fixtures):
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.parametrize("text, problem", [
-    pytest.param(text, problem, marks=pytest.mark.reads("design-script-test-coverage.md", text))
-    for text, problem in [
-        ("fixture-file-holding-text-beside-its-fixture", (12, "text that is no part of a fixture: A line written beside the fixtures.")),
-        ("fixture-file-whose-fixture-lacks-its-holds", (5, "the fixture quay-line lacks its Holds, what the snippet holds")),
-        ("fixture-file-whose-fixture-lacks-its-snippet", (6, "the fixture quay-line lacks its Snippet")),
-        ("fixture-file-whose-block-names-no-language", (8, "the fenced block of the fixture quay-line names no language")),
-        ("fixture-file-whose-key-is-not-hyphened-words", (4, "the fixture's key, Quay Line, is not lower-case words joined by hyphens")),
-        ("fixture-file-not-opening-with-its-records", (1, "expected ## Test Fixtures at the start of the file")),
+    pytest.param(text, problem, marks=pytest.mark.reads(source, text))
+    for source, text, problem in [
+        ("design-script-fixture-sections.md", "nested-legacy", (1, "expected ## Test Fixtures at the start of the file")),
+        ("design-script-test-coverage.md", "fixture-file-holding-text-beside-its-fixture", (12, "text that is no part of a fixture: A line written beside the fixtures.")),
+        ("design-script-test-coverage.md", "fixture-file-whose-fixture-lacks-its-holds", (5, "the fixture quay-line lacks its Holds, what the snippet holds")),
+        ("design-script-test-coverage.md", "fixture-file-whose-fixture-lacks-its-snippet", (6, "the fixture quay-line lacks its Snippet")),
+        ("design-script-test-coverage.md", "fixture-file-whose-block-names-no-language", (8, "the fenced block of the fixture quay-line names no language")),
+        ("design-script-test-coverage.md", "fixture-file-whose-key-is-not-hyphened-words", (4, "the fixture's key, Quay Line, is not lower-case words joined by hyphens")),
+        ("design-script-test-coverage.md", "fixture-file-not-opening-with-its-records", (1, "expected ## Test Fixtures at the start of the file")),
     ]
 ])
 def test_fixture_file_out_of_its_form_is_reported_on_its_line(fixtures, text, problem):

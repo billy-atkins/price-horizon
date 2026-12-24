@@ -71,8 +71,8 @@ def test_stamp_writes_the_script_output_where_the_form_orders_it(fixtures, work,
     assert now.index("## Builder Checks") < now.index("## Script Output") < now.index("## Settlement") and "check-tests" not in now
 
 
-@pytest.mark.action("--log-entry")
-@pytest.mark.passes
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--log-entry")
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -113,8 +113,8 @@ def test_re_evaluation_leaving_out_a_place_the_problem_cites_is_reported(fixture
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
-@pytest.mark.action("--log-entry")
-@pytest.mark.passes
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--log-entry", "builder-checks-required")
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-self-reviewed.md", "ferry-design-drafted-its-problem-citing-the-lighthouse",
@@ -125,8 +125,8 @@ def test_re_evaluation_covering_each_place_the_problem_cites_passes(fixtures, wo
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: builder-checks-required]
-@pytest.mark.action("--log-entry")
-@pytest.mark.passes
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--log-entry", "builder-checks-required")
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
@@ -286,9 +286,30 @@ def test_entered_self_review_does_not_acquire_a_later_table(fixtures, work, monk
 TRACE_FIXTURES = "design-script-self-reviewed.md"
 
 
+def entered_before_the_table_went(work, fixtures, monkeypatch, capsys):
+    """-> the root of a project whose self-review tracing the hours table is entered, the guide's table then taken
+    out."""
+    root = reviewed(work, fixtures, "self-review-tracing-the-hours", guide="guide-holding-the-hours-table")
+    appended(root, monkeypatch, capsys)
+    return project(work, fixtures, {"island-guide": "docs/guide.md"})
+
+
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
 @pytest.mark.action("--stamp-settled-report", "--log-entry", "--check-settled-report")
-@pytest.mark.passes("--stamp-settled-report", "--log-entry", "--check-settled-report", "traces-name-their-paths")
+@pytest.mark.passes
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
+@pytest.mark.reads("design-script-self-reviewed.md", "self-review-tracing-the-hours")
+def test_entered_self_review_passes_once_the_table_it_traces_is_gone(fixtures, work, monkeypatch, capsys):
+    root = entered_before_the_table_went(work, fixtures, monkeypatch, capsys)
+    assert acted(monkeypatch, root, dd.check_settled_report, SELF) == 0
+    assert "0 problems" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
+@pytest.mark.action("--stamp-settled-report", "--log-entry", "--check-settled-report")
 @pytest.mark.reports("--check-settled-report", "traces-name-their-paths")
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -296,12 +317,8 @@ TRACE_FIXTURES = "design-script-self-reviewed.md"
 @pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
 @pytest.mark.reads("design-script-self-reviewed.md", "entered-ferry-review-missing-the-recorded-table", "self-review-tracing-the-hours")
 def test_recorded_mechanism_still_required_after_source_changes(fixtures, work, monkeypatch, capsys):
-    root = reviewed(work, fixtures, "self-review-tracing-the-hours", guide="guide-holding-the-hours-table")
-    appended(root, monkeypatch, capsys)
-    path = root / SELF
-    (root / "docs/guide.md").write_text(fixtures["island-guide"], encoding="utf-8")
-    assert acted(monkeypatch, root, dd.check_settled_report, SELF) == 0
-    path.write_text(fixtures["entered-ferry-review-missing-the-recorded-table"], encoding="utf-8")
+    root = entered_before_the_table_went(work, fixtures, monkeypatch, capsys)
+    project(work, fixtures, {"entered-ferry-review-missing-the-recorded-table": SELF})
     assert acted(monkeypatch, root, dd.check_settled_report, SELF) == 1
     assert "no Trace of the Decision Table at " + FERRY in capsys.readouterr().out
 
@@ -319,8 +336,8 @@ def test_fresh_review_owes_a_directional_reason(fixtures, work, monkeypatch, cap
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
-@pytest.mark.action("--check-settled-report")
-@pytest.mark.passes
+@pytest.mark.action("--check-settled-report", "--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--check-settled-report", "report-in-its-form")
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
@@ -338,20 +355,20 @@ def trace_context(*, proving=False):
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report")
 @pytest.mark.reports
+@pytest.mark.parametrize("action, heading", MET)
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table")
 @pytest.mark.reads("design-script-self-reviewed.md", "applied-ferry-review-owing-the-season-table")
-def test_no_baseline_checks_the_current_review_evidence(fixtures, work, monkeypatch, capsys):
+def test_no_baseline_checks_the_current_review_evidence(fixtures, work, monkeypatch, capsys, action, heading):
     root = reviewed(work, fixtures, "applied-ferry-review-owing-the-season-table",
                     design="ferry-design-applying", guide="guide-holding-the-hours-table")
     monkeypatch.setattr(dd, "last_commit", lambda root: None)
     monkeypatch.setattr(dd, "tests_run", lambda *args, **kwargs: ("", []))
-    for action in (dd.check_settled_report, dd.stamp_settled_report):
-        assert acted(monkeypatch, root, action, SELF) == 1
-        assert "no Trace of the Decision Table at " + FERRY in capsys.readouterr().out
+    assert acted(monkeypatch, root, action, SELF) == 1
+    out = capsys.readouterr().out
+    assert heading in out and "no Trace of the Decision Table at " + FERRY in out
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
@@ -378,9 +395,29 @@ def test_partial_selection_and_verbatim_command_output_survive_append(fixtures, 
     assert acted(monkeypatch, root, dd.check_settled_report, SELF) == 0
 
 
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.passes
 @pytest.mark.reads("design-script-self-reviewed.md", "two-sections-have-tables")
 def test_section_subject_identifies_both_tables(fixtures):
     assert dd.assigned_construct(fixtures["two-sections-have-tables"], 2) == "Decision Table"
+
+
+APPLY, FIRST_REVIEW, EDIT = ("apply", 1, {}), ("self-review", 1, {}), ("user-edit", 1, {})
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.parametrize("before, missing", [
+    pytest.param([APPLY], True, id="the-applys-first", marks=pytest.mark.reports),
+    pytest.param([APPLY, FIRST_REVIEW], False, id="after-the-first", marks=pytest.mark.passes),
+    pytest.param([APPLY, FIRST_REVIEW, EDIT], False, id="after-the-first-and-an-edit", marks=pytest.mark.passes),
+])
+@pytest.mark.reads("design-script-self-reviewed.md", "old-guide-review-reading-the-ferry-alone")
+def test_self_review_after_the_first_of_an_apply_owes_the_traces_of_its_reads_alone(fixtures, before, missing):
+    report = dd.read_report(dd.REPORT_TITLE + "\n\n" + fixtures["old-guide-review-reading-the-ferry-alone"])
+    problems = dd.trace_problems(report, trace_context(proving=dd.is_pass(before)))
+    assert problems == ([("Traces", "no Trace of the Decision Table at " + LIGHTHOUSE)] if missing else [])
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: traces-name-their-paths]
@@ -424,18 +461,15 @@ def test_older_construct_choice_establishes_individual_mechanisms(fixtures, case
                                                              "guide-review-missing-the-weekend-path")]),
 ])
 def test_entered_applied_path_evidence(fixtures, evidence, supplied, missing):
-    output = fixtures[evidence]
-    if evidence != "guide-review-quoting-another-selection":
-        output = dd.TRACE_HEADER + output
-    text = dd.with_script_output(dd.REPORT_TITLE + "\n\n" + fixtures[supplied], output)
+    text = dd.with_script_output(dd.REPORT_TITLE + "\n\n" + fixtures[supplied], fixtures[evidence])
     problems = dd.trace_problems(dd.read_report(text), trace_context())
     assert problems == ([("Traces", "the Trace of the Decision Table at " + FERRY + " leaves out a path: false")]
                         if missing else [])
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-@pytest.mark.action("--stamp-settled-report")
-@pytest.mark.passes
+@pytest.mark.action("--stamp-settled-report", "--log-entry")
+@pytest.mark.passes("--stamp-settled-report", "activity-evidence-complete")
 @pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-log.md", "ferry-proposal")

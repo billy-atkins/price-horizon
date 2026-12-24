@@ -317,25 +317,43 @@ def test_original_name_follows_a_selected_brief(work, monkeypatch, capsys, name)
     assert capsys.readouterr().out.strip() == ".ai/plans/briefs/archive/" + name
 
 
-@pytest.mark.action("--archive-brief")
-@pytest.mark.reports
-def test_selection_cannot_move_a_changed_or_ambiguous_brief(work, monkeypatch, capsys):
+def selected_brief(work, monkeypatch):
+    """-> (the brief notes.md written in its folder, its place in the archive, its Selection)."""
     active = work / ".ai/plans/briefs/notes.md"
     archived = active.parent / "archive" / active.name
     archived.parent.mkdir(parents=True)
     active.write_bytes(b"thoughts")
     monkeypatch.chdir(work)
-    selection = dd.locate_brief(active.name)[1]
+    return active, archived, dd.locate_brief(active.name)[1]
+
+
+@pytest.mark.action("--archive-brief")
+@pytest.mark.reports
+def test_brief_changed_since_its_selection_is_not_moved(work, monkeypatch, capsys):
+    active, archived, selection = selected_brief(work, monkeypatch)
     active.write_bytes(b"new thoughts")
     assert dd.archive_brief([active.name, selection]) == 1
-    assert "changed" in capsys.readouterr().err and not archived.exists()
-    selection = dd.locate_brief(active.name)[1]
+    assert "changed" in capsys.readouterr().err
+    assert active.read_bytes() == b"new thoughts" and not archived.exists()
+
+
+@pytest.mark.action("--archive-brief")
+@pytest.mark.reports
+def test_brief_whose_name_an_archived_one_holds_is_not_moved(work, monkeypatch, capsys):
+    active, archived, selection = selected_brief(work, monkeypatch)
+    archived.write_bytes(b"original")
+    assert dd.archive_brief([active.name, selection]) == 1
+    assert "ambiguous" in capsys.readouterr().err
+    assert active.read_bytes() == b"thoughts" and archived.read_bytes() == b"original"
+
+
+@pytest.mark.action("--find-brief")
+@pytest.mark.reports
+def test_lookup_refuses_a_name_two_briefs_hold(work, monkeypatch, capsys):
+    active, archived, _ = selected_brief(work, monkeypatch)
     archived.write_bytes(b"original")
     assert dd.find_brief(active.name) == 1
     assert "ambiguous" in capsys.readouterr().err
-    assert dd.archive_brief([active.name, selection]) == 1
-    assert "ambiguous" in capsys.readouterr().err
-    assert active.read_bytes() == b"new thoughts" and archived.read_bytes() == b"original"
 
 
 @pytest.mark.action("--find-brief")
@@ -398,26 +416,41 @@ def test_design_read_through_a_linked_plans_folder_has_its_own_projects_folder_d
     assert "its folder .ai/tmp/design-specs/pier-closed deleted" in capsys.readouterr().out
 
 
-@pytest.mark.action("--archive-design")
-@pytest.mark.reports
-@pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
-@pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
-def test_deletion_cut_short_leaves_the_design_in_its_plans_folder_and_a_second_run_finishes(fixtures, work, monkeypatch, capsys):
+def archived_cut_short(work, fixtures, monkeypatch):
+    """-> (the project's root, the design's folder, the exit status) of an archiving whose deletion of the design's folder
+    failed after its first file."""
     root = workstack(work, fixtures)
     folder = with_folder(root, "harbor-dredged")
-    deleting = dd.shutil.rmtree
 
     def cut_short(path, **kwargs):
         (Path(path) / "reports/self-review/1.md").unlink()
         raise PermissionError("a file is held open")
 
-    monkeypatch.setattr(dd.shutil, "rmtree", cut_short)
-    assert acted(monkeypatch, root, dd.archive_design, PLANS + "/harbor-dredged.md") == 1
+    with monkeypatch.context() as failing:
+        failing.setattr(dd.shutil, "rmtree", cut_short)
+        return root, folder, acted(monkeypatch, root, dd.archive_design, PLANS + "/harbor-dredged.md")
+
+
+@pytest.mark.action("--archive-design")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
+def test_deletion_cut_short_leaves_the_design_in_its_plans_folder(fixtures, work, monkeypatch, capsys):
+    root, folder, status = archived_cut_short(work, fixtures, monkeypatch)
+    assert status == 1 and folder.is_dir()
     assert (root / PLANS / "harbor-dredged.md").is_file() and not (root / PLANS / "archive/harbor-dredged.md").exists()
     assert (root / ".ai/tmp/tests/turn.lock").exists()
-    assert folder.is_dir() and "its design document stays in its plans folder" in capsys.readouterr().out
-    monkeypatch.setattr(dd.shutil, "rmtree", deleting)
+    assert "its design document stays in its plans folder" in capsys.readouterr().out
+
+
+@pytest.mark.action("--archive-design")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
+@pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
+def test_second_run_finishes_an_archiving_cut_short(fixtures, work, monkeypatch):
+    root, folder, _ = archived_cut_short(work, fixtures, monkeypatch)
     assert acted(monkeypatch, root, dd.archive_design, PLANS + "/harbor-dredged.md") == 0
     assert (root / PLANS / "archive/harbor-dredged.md").is_file() and not folder.exists()
 
@@ -478,23 +511,18 @@ def test_design_in_no_plans_folder_is_not_archived(fixtures, work, monkeypatch, 
 
 @pytest.mark.action("--show-workstack")
 @pytest.mark.passes
-@pytest.mark.parametrize("observations, drawn", [
-    pytest.param("observations-keeping-the-cafe-hours", "[in-progress, 1 open observation]",
-        marks=pytest.mark.reads("design-script-settled.md", "observations-keeping-the-cafe-hours")),
-    pytest.param(None, "[in-progress]"),
+@pytest.mark.parametrize("key, drawn", [
+    pytest.param("ferry-design-drafted-keeping-the-cafe-hours", "[in-progress, 1 open observation]",
+        marks=pytest.mark.reads("design-script-settled.md", "ferry-design-drafted-keeping-the-cafe-hours")),
+    pytest.param("ferry-design-drafted-keeping-observations-under-former-names", "[in-progress, 1 open observation]",
+        marks=pytest.mark.reads("design-script-settled.md", "ferry-design-drafted-keeping-observations-under-former-names")),
+    pytest.param("ferry-design-drafted", "[in-progress]", marks=pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")),
 ])
-@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
 @pytest.mark.reads("design-script-workstack.md", "pier-closed-abandoned", "quay-rebuilt-in-progress", "tide-tables-printed-complete")
-def test_workstack_shows_beside_a_design_how_many_of_its_kept_observations_stand_open(fixtures, work, monkeypatch, capsys,
-                                                                                      observations, drawn):
-    root = workstack(work, fixtures, {"ferry-design-drafted": DESIGN})
-    if observations:
-        design = root / DESIGN
-        text = design.read_text(encoding="utf-8").rstrip("\n") + "\n\n" + fixtures[observations].rstrip("\n") + "\n"
-        design.write_text(text, encoding="utf-8", newline="\n")
-    assert acted(monkeypatch, root, dd.show_workstack, PLANS) == 0
+def test_workstack_shows_beside_a_design_how_many_of_its_kept_observations_stand_open(fixtures, work, monkeypatch, capsys, key, drawn):
+    assert acted(monkeypatch, workstack(work, fixtures, {key: DESIGN}), dd.show_workstack, PLANS) == 0
     lines = capsys.readouterr().out.split("\n")
     assert "  %s %s" % (NAME, drawn) in lines and not any("observation" in l for l in lines if NAME not in l)
 
@@ -541,8 +569,8 @@ def test_handoff_rejects_unwitnessed_destination(work, fixtures, monkeypatch, ca
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-@pytest.mark.action("--check-activities")
-@pytest.mark.reports
+@pytest.mark.action("--check-activities", "--log-entry")
+@pytest.mark.reports("--check-activities", "activity-evidence-complete")
 @HANDOFF_INPUTS
 @FIRST_WRITE
 def test_handoff_detects_missing_update(work, fixtures, monkeypatch, capsys):
@@ -564,8 +592,8 @@ def repeated_handoffs(work, fixtures, monkeypatch):
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-@pytest.mark.action("--check-activities")
-@pytest.mark.passes
+@pytest.mark.action("--check-activities", "--log-entry")
+@pytest.mark.passes("--check-activities", "activity-evidence-complete")
 @HANDOFF_INPUTS
 @FIRST_WRITE
 @pytest.mark.reads("design-script-designs.md", "handoff-target-both")
@@ -575,8 +603,8 @@ def test_handoff_accepts_distinct_writes_to_same_destination(work, fixtures, mon
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-@pytest.mark.action("--check-activities")
-@pytest.mark.reports
+@pytest.mark.action("--check-activities", "--log-entry")
+@pytest.mark.reports("--check-activities", "activity-evidence-complete")
 @HANDOFF_INPUTS
 @FIRST_WRITE
 @pytest.mark.reads("design-script-designs.md", "handoff-target-both")
@@ -587,41 +615,69 @@ def test_handoff_detects_rollback_of_second_update(work, fixtures, monkeypatch, 
     assert "missing or changed handoff for handoff-chosen-2" in capsys.readouterr().out
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-@pytest.mark.action("--check-activities", "--log-entry")
-@pytest.mark.passes
-@pytest.mark.reads("design-script-designs.md", PARENT)
-def test_follow_up_receipt_survives_deletion(work, fixtures, monkeypatch):
+def follow_up_named(monkeypatch, root, *entries):
+    """Hand the design's work-1 on to a follow-up it adds, then log each entry given."""
     import follow_ups as todos
 
-    root = project(work, fixtures, {PARENT: DESIGN})
     choose_handoff(root, monkeypatch, 1)
-    args = ["--add-follow-up", "child", "--revision", "missing", "--priority", "Medium",
-            "--category", "guide", "--location", "docs/guide.md", "--handoff", DESIGN, "handoff-chosen-1"]
-    assert todos.main(args + ["--body", f"{NAME} needs work-1."]) == 0
-    assert acted(monkeypatch, root, dd.log_entry,
-                 [DESIGN, "follow-up-logged", "Subject=handoff-chosen-1", "Value=child"]) == 0
+    assert todos.main(["--add-follow-up", "child", "--revision", "missing", "--priority", "Medium",
+                       "--category", "guide", "--location", "docs/guide.md", "--handoff", DESIGN, "handoff-chosen-1",
+                       "--body", f"{NAME} needs work-1."]) == 0
+    assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "follow-up-logged", "Subject=handoff-chosen-1", "Value=child"]) == 0
+    return todos
+
+
+def handed_on_again(todos, monkeypatch, root):
+    """Hand work-2 on to the same follow-up -> the exit status of logging it."""
+    choose_handoff(root, monkeypatch, 2)
+    assert todos.main(["--update-follow-up", "child", "--revision", todos.revision(todos.load()),
+                       "--body", f"{NAME} needs work-1 and work-2.", "--handoff", DESIGN, "handoff-chosen-2"]) == 0
+    return place_handoff(root, monkeypatch, 2)
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", PARENT)
+def test_second_handoff_to_one_follow_up_is_logged(work, fixtures, monkeypatch):
+    root = project(work, fixtures, {PARENT: DESIGN})
+    assert handed_on_again(follow_up_named(monkeypatch, root), monkeypatch, root) == 0
+
+
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", PARENT)
+def test_baseline_of_a_handoff_keeps_none_of_its_destinations_text(work, fixtures, monkeypatch):
+    root = project(work, fixtures, {PARENT: DESIGN})
+    follow_up_named(monkeypatch, root)
     choose_handoff(root, monkeypatch, 2)
     baseline = dd.design_folder(root / DESIGN) / "scratch/destinations/handoff-chosen-2.json"
     assert "needs work-1" not in baseline.read_text()
-    assert todos.main(["--update-follow-up", "child", "--revision", todos.revision(todos.load()),
-                       "--body", f"{NAME} needs work-1 and work-2.", "--handoff", DESIGN, "handoff-chosen-2"]) == 0
-    assert place_handoff(root, monkeypatch, 2) == 0
-    assert todos.main(["--update-follow-up", "child", "--rename", "renamed",
-                       "--revision", todos.revision(todos.load())]) == 0
-    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
-    assert todos.main(["--add-follow-up", "child", "--revision", todos.revision(todos.load()), "--priority", "Low",
-                       "--category", "guide", "--location", "docs/guide.md", "--body", "Check tides."]) == 0
-    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
-    assert todos.main(["--delete-follow-up", "renamed", "--revision", todos.revision(todos.load())]) == 0
-    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
+
+
+RENAMED = ["--update-follow-up", "child", "--rename", "renamed"]
+NAME_TAKEN = ["--add-follow-up", "child", "--priority", "Low", "--category", "guide", "--location", "docs/guide.md", "--body", "Check tides."]
+DELETED = ["--delete-follow-up", "renamed"]
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 @pytest.mark.action("--check-activities", "--log-entry")
-@pytest.mark.passes
+@pytest.mark.passes("--check-activities", "activity-evidence-complete")
 @pytest.mark.reads("design-script-designs.md", PARENT)
-def test_follow_up_can_predate_its_first_design(work, fixtures, monkeypatch):
+@pytest.mark.parametrize("since", [[RENAMED], [RENAMED, NAME_TAKEN], [RENAMED, NAME_TAKEN, DELETED]],
+                         ids=["renamed", "its-name-taken", "deleted"])
+def test_follow_up_receipt_survives_what_becomes_of_the_follow_up(work, fixtures, monkeypatch, since):
+    root = project(work, fixtures, {PARENT: DESIGN})
+    todos = follow_up_named(monkeypatch, root)
+    assert handed_on_again(todos, monkeypatch, root) == 0
+    for change in since:
+        assert todos.main(change + ["--revision", todos.revision(todos.load())]) == 0
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
+
+
+def handed_to_an_earlier_follow_up(work, fixtures, monkeypatch, body):
+    """-> (the project's root, the exit status) of handing work-1 on to a follow-up standing before the design chose it,
+    by an update writing the body given."""
     import follow_ups as todos
 
     root = project(work, fixtures, {PARENT: DESIGN})
@@ -630,13 +686,30 @@ def test_follow_up_can_predate_its_first_design(work, fixtures, monkeypatch):
                        "--category", "guide", "--location", "docs/guide.md", "--body", "Check tides."]) == 0
     todos.PATH.write_bytes(todos.load().replace(b"\n", b"\r\n"))
     choose_handoff(root, monkeypatch, 1)
-    args = ["--update-follow-up", "child", "--revision", todos.revision(todos.load()),
-            "--handoff", DESIGN, "handoff-chosen-1", "--body"]
-    assert todos.main(args + [f"{NAME} needs work-10."]) == 1
-    assert todos.main(args + [f"Check tides.\n\n```\n{NAME} needs work-1.\n```"]) == 1
-    assert todos.main(args + [f"{NAME} needs work-1. See [`docs/guide.md`](/docs/guide.md)."]) == 0
-    assert place_handoff(root, monkeypatch, 1) == 0
+    return root, todos.main(["--update-follow-up", "child", "--revision", todos.revision(todos.load()),
+                             "--handoff", DESIGN, "handoff-chosen-1", "--body", body])
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities", "--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", PARENT)
+def test_follow_up_can_predate_its_first_design(work, fixtures, monkeypatch):
+    root, status = handed_to_an_earlier_follow_up(
+        work, fixtures, monkeypatch, f"{NAME} needs work-1. See [`docs/guide.md`](/docs/guide.md).")
+    assert status == 0 and place_handoff(root, monkeypatch, 1) == 0
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", PARENT)
+@pytest.mark.parametrize("body", [f"{NAME} needs work-10.", f"Check tides.\n\n```\n{NAME} needs work-1.\n```"],
+                         ids=["longer-name", "in-a-fenced-block"])
+def test_follow_up_whose_text_does_not_name_the_work_takes_no_handoff(work, fixtures, monkeypatch, body):
+    root, status = handed_to_an_earlier_follow_up(work, fixtures, monkeypatch, body)
+    assert status == 1 and place_handoff(root, monkeypatch, 1) == 1
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]

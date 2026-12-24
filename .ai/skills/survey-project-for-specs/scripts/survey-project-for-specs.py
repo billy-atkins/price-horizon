@@ -273,10 +273,10 @@ class Tree:
                     lines.append(f"{pad}- and {len(item):,} more folders holding declaration files, "
                                  f"{sum(self.declared_below[f] for f in item):,} of them; {self.tally(total)}")
                 else:
-                    total: Counter = Counter()
-                    for f in item[10:] if len(item) > 10 else ():
-                        total.update(self.counts[f])
                     ranked = sorted(item, key=lambda f: -sum(self.counts[f].values()))
+                    total: Counter = Counter()
+                    for f in ranked[10:]:
+                        total.update(self.counts[f])
                     named = ", ".join(f"`{PurePosixPath(f).name}/` ({self.tally(self.counts[f], top=3)})"
                                       for f in ranked[:10])
                     lines.append(f"{pad}- holding no declaration file: {named}" +
@@ -319,7 +319,7 @@ def survey(root: Path, start: str, excludes: list[str], budget: int) -> tuple[st
     lines = [f"# Map of `{root.resolve().name}`" + (f", from `{start}/`" if start else ""), "",
              f"{len(found['files']):,} files seen, none of them opened, by {found['rules']}" +
              (f", less {', '.join(f'`{e}/`' for e in excludes)}" if excludes else "") + ". The project is in " +
-             tree.tally(tree.counts[start], top=12) + ".", "",
+             tree.tally(tree.counts[start], top=12) + "." + (f" {missing}" if (missing := languages.undetected()) else ""), "",
              "Every folder the project keeps is walked and no file is opened. Folder summaries group code by language. "
              "A declaration file is one in no programming language: where builds, workspaces, containers, "
              f"pipelines and tools declare themselves. Each folder holding one is a line, within a budget of {budget} "
@@ -339,14 +339,14 @@ def survey(root: Path, start: str, excludes: list[str], budget: int) -> tuple[st
     return "\n".join(lines) + "\n", len(found["files"])
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 def next_run(project: str, briefs: Path) -> int:
+    """-> one more than the highest run number among the project's briefs, an archived one's number never given again."""
     pattern = re.compile(rf"survey-{re.escape(project)}-run-([0-9]+)\.md")
-    try:
-        return 1 + max((int(m[1]) for f in briefs.iterdir()
-                        if (m := pattern.fullmatch(f.name)) and f.is_file()), default=0)
-    except FileNotFoundError:
-        return 1
+    runs = [0]
+    for folder in (briefs, briefs / "archive"):
+        if folder.is_dir():
+            runs += [int(m[1]) for f in folder.iterdir() if (m := pattern.fullmatch(f.name)) and f.is_file()]
+    return 1 + max(runs)
 
 
 def mapped_paths(text: str):

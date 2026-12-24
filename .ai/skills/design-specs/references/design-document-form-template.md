@@ -23,14 +23,14 @@
 
 ## Name Bindings
 
-{Include this section when a goal or step Objective first changes name or retires. Record its original binding and each later change as `specs/methodology/working-files/design-goal.md § Design Goal § Name Binding` specifies.}
+{this section only where `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` has it required; then the original binding and each later change:}
 
 **Records:**
-  - **Binding:** {unique binding slug} \
-    **Record:** {stable identity} \
-    **Kind:** {goal or objective} \
-    **From:** {first effective version} \
-    **Name:** {spelling, omitted at retirement}
+  - **Binding:** {a unique slug (`specs/methodology/working-files/design-goal.md § Design Goal § Name Binding`)} \
+    **Record:** {the record's stable identity (`specs/methodology/working-files/design-goal.md § Design Goal § Name Binding`)} \
+    **Kind:** {goal or objective (`specs/methodology/working-files/design-goal.md § Design Goal § Name Binding`)} \
+    **From:** {the first version it holds in (`specs/methodology/working-files/design-goal.md § Design Goal § Name Binding`)} \
+    **Name:** {the name's spelling, left out at retirement (`specs/methodology/working-files/design-goal.md § Design Goal § Name Binding`)}
 
 ## The Design Frame
 
@@ -59,7 +59,7 @@
 
 ### Research Carried Forward
 
-{Omit unless earlier questions carry into the agreed goals. Keep one link per question. (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward`)}
+{Omit unless earlier questions carry into the agreed goals. (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward`)}
 
 **Links:**
   - **Link:** {unique key (`specs/methodology/working-files/design-document/assessed-area.md § Assessed Area § Research Carried Forward`)} \
@@ -108,7 +108,7 @@
     **What:** {where the step changes and creates: each place it changes, and each directory it creates under (`specs/methodology/working-files/design-plan-step.md § Design Plan Step`)} \
     **Why:** {why the step is needed (`specs/methodology/working-files/design-plan-step.md § Design Plan Step`)} \
     **Depends On Steps:** {none, or a list of steps' Names, one to an item (`specs/methodology/working-files/design-plan-step.md § Design Plan Step`)} \
-    **Drafts:** {this field only where the step owes a Draft, as `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place` has one owed, a Draft for each place it drafts (`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft`)}
+    **Drafts:** {this field only where the step owes a Draft, as `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft § When a Draft Earns Its Place` has one owed. It holds a Draft for each place the step drafts (`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft`).}
       - **Place:** {the one place the Draft stands for, by its full path, within its step's What, citing the files as `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft` has a Place cite them} \
         **Operation:** {the keyed change, where required by `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Design Plan Step Draft`} \
         **Snippet:**
@@ -140,7 +140,7 @@
 
 {this section only in a canon design, as `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` has it}
 
-{a list of items, each in the form `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` gives one, and beside them what `specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds` has the part hold for the user's choice to research the application}
+{a list of items, each in the form `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document` gives one. Beside them stands what `specs/methodology/working-files/design-document/change-needing-both-kinds.md § A Change Needing Both Kinds` has the part hold for the user's choice to research the application.}
 
 ## Design Log Entries
 
@@ -150,7 +150,7 @@
 
 - **{what the item leaves out}.** {why it is left out, and where it goes where it is a stage or hands work on} ({the citation of the steer approving it, whose Changes holds `Out of Scope item`}). {what of the design's own words could be read to include it} (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`)
 
-## Observations
+## Kept Observations
 
 {kept once the builder keeps its first observation, left out with its heading otherwise (`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`): this note removed with its braces}
 
@@ -162,4 +162,4 @@
     **Recommendation Reason:** {why (`specs/methodology/working-files/kept-observation.md § Kept Observation`)} \
     **Triage:** {left out while it is open: the latest triage the user gave it (`specs/methodology/working-files/kept-observation.md § Kept Observation`)} \
     **Route:** {kept where its Triage is folded in or handed on: the steer, the design or the follow-up (`specs/methodology/working-files/kept-observation.md § Kept Observation`)} \
-    **User's Words:** {kept where its Triage is other than open: the user's words, quoted (`specs/methodology/working-files/kept-observation.md § Kept Observation`)}
+    **User Words:** {kept where its Triage is other than open: the user's words, quoted (`specs/methodology/working-files/kept-observation.md § Kept Observation`)}

@@ -72,14 +72,19 @@ def test_a_term_is_found_and_marked_where_other_words_stand_between_its_words_in
 @pytest.mark.action("--show-term-uses")
 @pytest.mark.passes
 @WORDS
-def test_a_term_asked_for_exact_is_found_only_where_its_words_stand_together(words, fixtures, work):
-    held = fixtures["run-again-together-and-apart"]
+def test_a_term_asked_for_exact_is_found_only_where_its_words_stand_together(words, fixtures):
     r = words.terms("run again", exact=True)
-    path = r.write(work / "run-again.md")
-    assert not any(p.apart for p in r.places) and r.exact and "    **Exact:** true \\\n" in path.read_text(encoding="utf-8")
+    assert not any(p.apart for p in r.places)
     assert lines_of(p for p in r.places if p.path == "specs/running.md") == {
-        ("specs/running.md", line_holding(held, "is run again"))
-    }
+        ("specs/running.md", line_holding(fixtures["run-again-together-and-apart"], "is run again"))}
+
+
+@pytest.mark.action("--show-term-uses")
+@pytest.mark.passes
+@WORDS
+def test_the_file_of_a_term_asked_for_exact_says_so_in_a_result_s_form(words, work):
+    path = words.terms("run again", exact=True).write(work / "run-again.md")
+    assert "    **Exact:** true \\\n" in path.read_text(encoding="utf-8")
     assert search.Result.check(path) == []
 
 

@@ -1,6 +1,6 @@
 ## Trace
 
-A Trace records the builder's judgment of coverage before the apply and the paths it traces through the applied mechanism afterward. Its records sit in a report's Traces:
+A Trace records what the builder judged of one mechanism the design changes. Before the apply, it holds whether the design's goals and frame cover the mechanism. After the apply, it holds the paths the builder traced through the mechanism as applied. The records sit in a report's Traces:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Traces \
@@ -10,12 +10,27 @@ A Trace records the builder's judgment of coverage before the apply and the path
 |---|---|---|---|---|---|
 | Trace | true | true | | text | its key |
 | Mechanism | false | true | | text | the mechanism traced or asked of, cited by the section holding it, one place as [`specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/checks-report/value-holding-places.md#a-value-holding-places) has a value holding places written |
-| Outcome | false | where the report is a self-review's before the apply, unless a `plan-approval` entry of the phase stands before it with no `another-round` entry after it | | [`§ Mechanism Outcomes`](#mechanism-outcomes) | the outcome [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § Whether a Changed Mechanism Serves a Goal`](/specs/methodology/design-workflow/design-refactor-refine.md#whether-a-changed-mechanism-serves-a-goal) gives it, asked of a mechanism the steps change, from the steps' What and Objectives, with no rows |
+| Outcome | false | where [`§ Trace § When a Trace Holds an Outcome`](#when-a-trace-holds-an-outcome) requires it | | [`§ Mechanism Outcomes`](#mechanism-outcomes) | the outcome [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § Whether a Changed Mechanism Serves a Goal`](/specs/methodology/design-workflow/design-refactor-refine.md#whether-a-changed-mechanism-serves-a-goal) gives the mechanism. It is judged from the What and the Objectives of the steps that change the mechanism |
 | Paths | false | where the report lies over applied work | | a list of [`§ Trace Path`](#trace-path) | each path traced through the text the apply wrote |
+
+### When a Trace Holds an Outcome
+
+Whether a Trace holds an Outcome is decided by its report's answers to the questions:
+- **A self-review before the apply?** Whether the report is that of a self-review made before the apply.
+- **The plan approved?** Whether a `plan-approval` entry of the phase stands before the report's entry, with no `another-round` entry after the approval.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** A self-review before the apply?, The plan approved?
+
+| A self-review before the apply? | The plan approved? | Outcome |
+|---|---|---|
+| true | false | required |
+| true | true | none |
+| false | - | none |
 
 ## Trace Path
 
-A path of a traced mechanism, its records in a Trace's Paths:
+A Trace Path is one path through a traced mechanism, with what it does. The records sit in a Trace's Paths:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Trace Paths \
@@ -23,12 +38,12 @@ A path of a traced mechanism, its records in a Trace's Paths:
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Path | true | true | | text | the path, named by its row's or its transition's cells where the mechanism is a Decision Table or a State Machine, and otherwise by the route it takes |
+| Path | true | true | | text | the path's name. A path of a Decision Table is named by its row's cells. A path of a State Machine is named by its transition's cells. Any other path is named by the route it takes |
 | Result | false | true | | text | what the path does, and whether it upholds what its check judges the mechanism against, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § Tracing a Mechanism`](/specs/methodology/design-workflow/design-refactor-refine.md#tracing-a-mechanism) has a path judged after the apply |
 
 ## Mechanism Outcomes
 
-The outcome [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § Whether a Changed Mechanism Serves a Goal`](/specs/methodology/design-workflow/design-refactor-refine.md#whether-a-changed-mechanism-serves-a-goal) gives, held by a Trace and a Cause:
+Each outcome [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § Whether a Changed Mechanism Serves a Goal`](/specs/methodology/design-workflow/design-refactor-refine.md#whether-a-changed-mechanism-serves-a-goal) gives, held by a Trace and a Cause:
 
 **Reference Key:** Outcome \
 **Required:** Means

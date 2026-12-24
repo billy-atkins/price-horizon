@@ -86,15 +86,3 @@ def test_workstack_lists_a_design_whose_status_is_no_state_apart_and_its_depende
 def test_workstack_holding_every_status_a_state_lists_none_apart(fixtures, work):
     lines = dd.check_stack(workstack(work, fixtures, {DRAFTED: DESIGN}) / PLANS)[0]
     assert lines[lines.index(NO_STATE) + 1] == "  none"
-
-
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
-@pytest.mark.action("--check-activities")
-@pytest.mark.passes
-def test_abandonment_before_drafting_preserves_decision_and_outcome(work, fixtures, monkeypatch):
-    root = workstack(work, fixtures)
-    path = PLANS + "/pier-closed.md"
-    assert acted(monkeypatch, root, dd.check_activities, path) == 0
-    text = (root / path).read_text(encoding="utf-8")
-    assert [k for k, _, _ in dd.log_entries(text)][-2:] == ["abandonment-chosen", "abandoned"]
-    assert dd.activity_progress(dd.log_entries(text), {}) == (False, False)

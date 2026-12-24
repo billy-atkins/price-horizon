@@ -84,7 +84,7 @@
       ```
 
   - **Fixture:** guide-holding-the-hours-table \
-    **Holds:** a guide to an island whose section The Ferry holds a Decision Table of the ferry's hours by season, written Unique, a row for winter and a row for every other season \
+    **Holds:** a guide to an island whose section The Ferry holds a Decision Table of the ferry's hours by season, giving no Hit Policy, a row for winter and a row for every other season \
     **Snippet:**
 
       ```markdown
@@ -231,7 +231,7 @@
       ```
 
   - **Fixture:** guide-holding-crossings-collected-without-a-why \
-    **Holds:** the same guide, its Collect table of the crossings stating no Why \
+    **Holds:** a guide to an island whose section The Ferry holds a Collect Decision Table of the ferry's crossings by season and day, its Order any, stating no Why \
     **Snippet:**
 
       ```markdown

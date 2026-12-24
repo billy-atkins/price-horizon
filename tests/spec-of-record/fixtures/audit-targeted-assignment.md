@@ -38,7 +38,7 @@
       ```
 
   - **Fixture:** ferry-guide-morning-changed \
-    **Holds:** the same guide, its Morning subsection adding the Sunday crossing \
+    **Holds:** a guide on a ferry's crossings and fares, its section Crossings holding the subsections Morning and Evening, Morning alone naming a Sunday crossing \
     **Snippet:**
 
       ```markdown
@@ -62,7 +62,7 @@
       ```
 
   - **Fixture:** ferry-guide-both-changed \
-    **Holds:** the same guide, its Morning and its Evening subsections each adding a Sunday line \
+    **Holds:** a guide on a ferry's crossings and fares, its section Crossings holding the subsections Morning and Evening, each with a line on Sundays \
     **Snippet:**
 
       ```markdown
@@ -98,7 +98,7 @@
       ```
 
   - **Fixture:** ferry-notes-revised \
-    **Holds:** the second documentation file, its car park closing at dusk \
+    **Holds:** harbour notes of one sentence, on the harbour's car park closing at dusk \
     **Snippet:**
 
       ```markdown

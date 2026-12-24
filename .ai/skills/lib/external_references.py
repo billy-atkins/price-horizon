@@ -44,7 +44,7 @@ def check_version(name, actual=None):
     return f"{actual} (required {series}.x)"
 
 
-PACKAGES = ("fastembed", "sqlite-vec", "tree-sitter", "tree-sitter-language-pack", "markdown-it-py", "uniseg", "pytest")
+PACKAGES = ("fastembed", "numpy", "sqlite-vec", "tree-sitter", "tree-sitter-language-pack", "markdown-it-py", "uniseg", "pytest")
 
 
 def mismatches(installed):

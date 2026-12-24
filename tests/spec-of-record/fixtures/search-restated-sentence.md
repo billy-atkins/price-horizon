@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** stocktake-rule-and-counts \
-    **Holds:** a Markdown file on counting stock in a warehouse, with a section The Rule saying a count once entered is never overwritten and a miscount is put right by a second count, and a section of twenty-six one-sentence statements about counts that share the rule's words \
+    **Holds:** a Markdown file on counting stock in a warehouse, with a section The Rule saying a count once entered is never overwritten and a miscount is put right by a second count, and a section of nineteen one-sentence statements about counts that share the rule's words \
     **Snippet:**
 
       ```markdown
@@ -13,20 +13,6 @@
       A count once entered is never overwritten: a miscount is put right by entering a second count that reverses the first.
 
       ## Counting
-
-      A count is taken at the close of each week by two counters.
-
-      A count entered after the week closes is marked as late.
-
-      A miscount found by the second counter is reported to the floor lead.
-
-      The first count of a new bin is entered by the counter who opened it.
-
-      A count of zero is entered as zero and never left blank.
-
-      Each count is entered against the bin it was taken from.
-
-      A count entered against the wrong bin is a miscount of both bins.
 
       The second counter enters a count without seeing the first.
 

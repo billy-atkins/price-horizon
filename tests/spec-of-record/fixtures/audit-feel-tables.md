@@ -378,7 +378,6 @@
       #### Names
 
       ```markdown
-      **Reference Key:** Kept Word
 
       | Kept Word |
       |---|

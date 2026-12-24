@@ -152,8 +152,7 @@
 
       ## Berths
 
-      **Reference Key:** Name \
-      **Required:** Depth
+      **Reference Key:** Name
 
       | Name | Depth |
       |---|---|

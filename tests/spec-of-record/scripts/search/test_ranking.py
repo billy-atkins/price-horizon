@@ -249,9 +249,13 @@ def test_asked_by_a_passage_the_search_leaves_nothing_out_and_lists_nothing_apar
 def test_the_script_gives_the_part_of_a_ranking_its_limit_and_start_ask_for(fixtures, work, capsys):
     # seven sections each one sentence about a wading bird at dusk, so a ranking for such a sentence holds seven places
     root = project(work / "birds", fixtures, {"seven-wading-birds": "specs/birds.md"})
+    assert ask(root, "--show-similar-passages", WADING) == 0
+    whole = asked_places()
+    capsys.readouterr()
     assert ask(root, "--show-similar-passages", WADING, "--limit", "3", "--start", "2") == 0
     printed = capsys.readouterr().out
-    assert len(asked_places()) == 3 and "3 places, ranked" in printed and not printed_places(printed)
+    assert len(whole) == 7 and asked_places() == whole[1:4]
+    assert "3 places, ranked" in printed and not printed_places(printed)
 
 
 @pytest.mark.reports

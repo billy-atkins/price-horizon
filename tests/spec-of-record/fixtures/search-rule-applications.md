@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** dispatch-provisions \
-    **Holds:** the two rules in the field manual, at `specs/field.md` \
+    **Holds:** a field manual whose section Dispatch holds one paragraph of two rules: two wardens authorize a departure, and the odometer is read after the return \
     **Snippet:**
 
       ```markdown
@@ -14,7 +14,7 @@
       ```
 
   - **Fixture:** mileage-only \
-    **Holds:** the field manual after the dispatch approval provision is withdrawn, at `specs/field.md` \
+    **Holds:** a field manual whose section Dispatch holds one rule: the odometer is read after the return \
     **Snippet:**
 
       ```markdown
@@ -26,7 +26,7 @@
       ```
 
   - **Fixture:** local-dispatch \
-    **Holds:** the driver's use of the dispatch rule and a neighboring instruction, at `specs/drivers.md` \
+    **Holds:** driver duties of two rules: the relief driver obtains the wardens' clearance, citing `specs/field.md § Dispatch`, and reads the odometer before departure, citing nothing \
     **Snippet:**
 
       ```markdown
@@ -38,7 +38,7 @@
       ```
 
   - **Fixture:** dispatch-index \
-    **Holds:** a reference sending the reader to the same provision, at `specs/index.md` \
+    **Holds:** a page of procedures whose one sentence sends the reader to `specs/field.md § Dispatch` \
     **Snippet:**
 
       ```markdown
@@ -48,7 +48,7 @@
       ```
 
   - **Fixture:** clearance-references \
-    **Holds:** a routing instruction, two applications and a mileage instruction, at `specs/clearance.md` \
+    **Holds:** a page on clearance of three sections: an index sending the reader to `specs/field.md § Dispatch`, a day driver obtaining the wardens' clearance under it, and a night driver recording the mileage and obtaining that clearance, the citation in a sentence after \
     **Snippet:**
 
       ```markdown
@@ -70,7 +70,7 @@
       ```
 
   - **Fixture:** grant-comparison \
-    **Holds:** target, restatements, changed threshold and related passage, at `specs/grants.md` \
+    **Holds:** a page on grants: a rule releasing a payment once two trustees approve it, that rule in other words twice, once after a sentence on the minutes, a rule releasing a payment once one trustee approves it, and a sentence on recording a payment in the ledger \
     **Snippet:**
 
       ```markdown

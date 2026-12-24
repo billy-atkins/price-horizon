@@ -177,3 +177,42 @@ def test_a_canon_function_left_out_of_its_table_is_reported(fixtures):
         "a function row the table does not hold, of the script's copy: ['adjust', 'day: date, convention: string, "
         "calendar: context<weekend: list<number>, holidays: list<date>>', 'date', '`convention`: `\"FOLLOWING\"`, "
         "`\"MODFOLLOWING\"`, `\"PRECEDING\"`, `\"MODPRECEDING\"`, `\"NONE\"`']"]
+
+
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Expressions
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope")
+@pytest.mark.parametrize("key", [
+    pytest.param(key, marks=pytest.mark.reads("audit-feel-expressions.md", key))
+    for key in ("rye-crust-and-loaves-above-five", "rye-crust-and-a-list-of-one-yes")])
+def test_a_yes_or_no_on_each_side_of_an_and_passes(fixtures, key):
+    assert checked(fixtures, key) == ("boolean", [])
+
+
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Expressions
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-feel-expressions.md", "bakery-facts-in-scope")
+@pytest.mark.parametrize("key, given", [
+    pytest.param(key, given, marks=pytest.mark.reads("audit-feel-expressions.md", key))
+    for key, given in (("rye-crust-and-a-range", "range"), ("rye-crust-and-a-list-of-loaves", "list"))])
+def test_a_side_of_an_and_that_is_no_yes_or_no_is_reported(fixtures, key, given):
+    assert checked(fixtures, key) == ("boolean", [f"an and given a {given} of number, not a boolean"])
+
+
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-feel-expressions.md", "loaves-from-one-to-five-or-above-ten")
+def test_a_cell_of_unary_tests_passes(fixtures):
+    assert expressions.check_tests(fixtures["loaves-from-one-to-five-or-above-ten"], {}, "number") == []
+
+
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-feel-expressions.md", "loaves-from-one-to-five-or-above-nothing")
+def test_a_cell_in_no_form_of_unary_tests_is_reported(fixtures):
+    (problem,) = expressions.check_tests(fixtures["loaves-from-one-to-five-or-above-nothing"], {}, "number")
+    assert problem.startswith("a cell in no form FEEL has: ")

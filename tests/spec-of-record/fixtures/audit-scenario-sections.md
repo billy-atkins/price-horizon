@@ -86,8 +86,6 @@
       ````markdown
       # The Bakery
 
-      An example of an order:
-
       ```gherkin
       Scenario: A loaf is ordered
         When the customer orders a rye loaf

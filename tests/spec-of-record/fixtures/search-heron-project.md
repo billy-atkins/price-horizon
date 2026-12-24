@@ -152,7 +152,7 @@
       ```
 
   - **Fixture:** herons-text-holding-a-sentence-of-the-reeds \
-    **Holds:** a Markdown file titled Herons whose one section holds the first sentence of the fixture reeds-spec word for word, a sentence about a heron that cites `specs/target.md § Target`, and a sentence about a spoonbill \
+    **Holds:** a Markdown file titled Herons whose one section holds three sentences: a heron standing in the reeds at the edge of the water and waiting for a fish to pass, a heron waiting in the reeds, citing `specs/target.md § Target`, and a spoonbill sweeping its bill \
     **Snippet:**
 
       ```markdown

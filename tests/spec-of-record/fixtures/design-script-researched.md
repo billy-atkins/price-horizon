@@ -88,7 +88,8 @@
 
           **Kind:** meaning \
           **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
-          **Ranking Part:** 1 to 20 \
+          **Requested Window:** start 1 count 20 \
+          **Ranking Part:** 1 to 1 \
           **Snapshot:** 0123456789abcdef \
           **Places:**
             - `docs/guide.md § The Ferry`
@@ -102,7 +103,9 @@
               **Impact:**
                 - changes
 
-              **Reason:** The section names the ferry and is where its times are to stand.
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
       ```
 
   - **Fixture:** research-handed-back-its-impact-none-beside-changes \
@@ -205,7 +208,7 @@
       ```
 
   - **Fixture:** ferry-design-agreed-researched \
-    **Holds:** an earlier ferry design with written steps and a research report, leaving completion of drafting uncertain \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.0, its goal, frame and one step written, and a log of three entries: entered, goals-agreed and a handed-off-judgment \
     **Snippet:**
 
       ```markdown
@@ -519,7 +522,8 @@
 
           **Kind:** meaning \
           **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
-          **Ranking Part:** 1 to 20 \
+          **Requested Window:** start 1 count 20 \
+          **Ranking Part:** 1 to 1 \
           **Snapshot:** 0123456789abcdef \
           **Places:**
             - `docs/guide.md § The Ferry`
@@ -534,6 +538,8 @@
                 - changes
 
               **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none \
               **Assessed Again For:** steer-1
       ```
 
@@ -619,7 +625,8 @@
 
           **Kind:** meaning \
           **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
-          **Ranking Part:** 1 to 20 \
+          **Requested Window:** start 1 count 20 \
+          **Ranking Part:** 1 to 1 \
           **Snapshot:** 0123456789abcdef \
           **Places:**
             - `docs/guide.md § The Ferry`
@@ -633,11 +640,13 @@
               **Impact:**
                 - changes
 
-              **Reason:** The section names the ferry and is where its times are to stand.
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
       ```
 
   - **Fixture:** ferry-design-entered \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 0.1.0, its goals, frame and steps written, and a log of one entry, entered \
+    **Holds:** the design ferry-times-in-the-guide in progress, its header holding no Version, its goals, frame and steps written, and a log of one entry, entered \
     **Snippet:**
 
       ```markdown
@@ -1158,7 +1167,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-audited-in-its-sub-scopes \
-    **Holds:** the ferry design applying with a requested, completed and triaged specs audit over documentation; other \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its log holding after its apply an audit-requested, an audit-completed and an audit-triaged of one specs audit, the request's Settled Sub-scopes `documentation; other` \
     **Snippet:**
 
       ```markdown
@@ -1308,7 +1317,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-audited-in-the-attic \
-    **Holds:** the ferry design applying with a requested, completed and triaged specs audit over documentation; the-attic \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its log holding after its apply an audit-requested, an audit-completed and an audit-triaged of one specs audit, the request's Settled Sub-scopes `documentation; the-attic` \
     **Snippet:**
 
       ```markdown
@@ -1571,7 +1580,7 @@
       ```
 
   - **Fixture:** ferry-canon-design-choosing-no-research \
-    **Holds:** the design ferry-times-in-the-guide as drafted with research, its Scope canon-specs, holding no steering decision, and its Impact on the Application Specs naming the run of the audit given application-specs \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its Scope canon-specs, holding no steering decision, and its Impact on the Application Specs naming the run of the audit given application-specs \
     **Snippet:**
 
       ```markdown
@@ -1688,7 +1697,7 @@
       ```
 
   - **Fixture:** ferry-canon-design-researching-the-application \
-    **Holds:** the design ferry-times-in-the-guide as drafted with research, its Scope canon-specs, its steering decision research-the-island changing the Assessed Areas and holding application research, which its Impact on the Application Specs cites \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its Scope canon-specs, its steering decision research-the-island changing the Assessed Areas and holding application research, which its Impact on the Application Specs cites \
     **Snippet:**
 
       ```markdown
@@ -1817,7 +1826,7 @@
       ```
 
   - **Fixture:** ferry-canon-design-citing-a-steer-not-held \
-    **Holds:** the design ferry-times-in-the-guide as drafted with research, its Scope canon-specs, its steering decision research-the-island changing the Assessed Areas and holding application research, its Impact on the Application Specs citing the steer research-the-mainland, which it does not hold \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its Scope canon-specs, its steering decision research-the-island changing the Assessed Areas and holding application research, its Impact on the Application Specs citing the steer research-the-mainland, which it does not hold \
     **Snippet:**
 
       ```markdown
@@ -1946,7 +1955,7 @@
       ```
 
   - **Fixture:** ferry-canon-design-citing-a-steer-of-the-steps \
-    **Holds:** the design ferry-times-in-the-guide as drafted with research, its Scope canon-specs, its steering decision research-the-island changing the steps alone, which its Impact on the Application Specs cites \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its Scope canon-specs, its steering decision research-the-island changing the steps alone, which its Impact on the Application Specs cites \
     **Snippet:**
 
       ```markdown
@@ -2074,7 +2083,7 @@
       ```
 
   - **Fixture:** ferry-canon-design-holding-research-uncited \
-    **Holds:** the design ferry-times-in-the-guide as drafted with research, its Scope canon-specs, its steering decision research-the-island changing the Assessed Areas and holding application research, its Impact on the Application Specs citing no steer and naming the run of the audit given application-specs \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its Scope canon-specs, its steering decision research-the-island changing the Assessed Areas and holding application research, its Impact on the Application Specs citing no steer and naming the run of the audit given application-specs \
     **Snippet:**
 
       ```markdown
@@ -2203,7 +2212,7 @@
       ```
 
   - **Fixture:** ferry-canon-design-holding-research-alone \
-    **Holds:** the design ferry-times-in-the-guide as drafted with research, its Scope canon-specs, its steering decision research-the-island holding application research without the Assessed Areas, which its Impact on the Application Specs cites \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its Scope canon-specs, its steering decision research-the-island holding application research without the Assessed Areas, which its Impact on the Application Specs cites \
     **Snippet:**
 
       ```markdown
@@ -2575,7 +2584,7 @@
       ```
 
   - **Fixture:** lighthouse-research-scope-absent \
-    **Holds:** the second research share assessing the lighthouse with no Research Scope field \
+    **Holds:** the second handed-off judgment's report of research for the design ferry-times-in-the-guide, its one Read Assessment of the guide's section The Lighthouse and its Reading holding no Research Scope \
     **Snippet:**
 
       ```markdown
@@ -2623,7 +2632,7 @@
       ```
 
   - **Fixture:** direct-ferry-verdict-admission \
-    **Holds:** a second-major admission for direct ferry evidence with tokens for the two fingerprints measured at take-up \
+    **Holds:** a section Research Carried Forward of one Admission, for major version 2, of the guide's section The Ferry, tokens standing for its two fingerprints, its Searches none \
     **Snippet:**
 
       ```markdown
@@ -2644,7 +2653,7 @@
       ```
 
   - **Fixture:** search-only-original-ferry-verdict \
-    **Holds:** a ferry verdict reached by search alone, with a settlement and original cold parts for take-up fingerprinting \
+    **Holds:** a report of an initial sweep with no Assignments, its one Search giving the section The Ferry, a verdict on that section for the times, an empty Hand-back part and a Settlement \
     **Snippet:**
 
       ```markdown
@@ -2693,10 +2702,52 @@
 
       ## Hand-back
 
-      - Title: bd170efe703e0fe9bfb4bb2282411467169c792819febf653416223ced887a59
-      - Reading: d09c580559a7934a8b2489384503c29d1a108cb31eb8cced18358a9ceaf131e6
-      - Searches: 3d18ae50349699601f677e84f16061bb905d64970f03d9cea049ae46d8c2e9c7
-      - Read Assessments: 8c0b8bda58043e615846ef27d64154688b69cd2589e97a705d928a98851756ef
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+      ```
+
+  - **Fixture:** focused-ferry-search-giving-no-place \
+    **Holds:** a report of focused research read at version 2.0.0, its one Search giving no place, no Read Assessments, a Hand-back part holding a token for each fingerprint, and a Settlement \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-2
+
+      ## Reading
+
+      **Design Version:** 2.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:** none
+
+      ## Searches
+
+      **Records:**
+        - **Search:** ferry-times-by-meaning \
+          **For:** every place saying when the ferry runs \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Kind:** meaning \
+          **Query:** Today the ferry makes its first crossing in the morning and its last in the evening. \
+          **Requested Window:** start 1 count 20 \
+          **Ranking Part:** none \
+          **Snapshot:** 0123456789abcdef \
+          **Places:** none
+
+      ## Hand-back
+
+      - Title: TITLE-FINGERPRINT
+      - Reading: READING-FINGERPRINT
+      - Searches: SEARCHES-FINGERPRINT
 
       ## Settlement
 
@@ -2706,7 +2757,7 @@
       ```
 
   - **Fixture:** direct-original-ferry-verdict \
-    **Holds:** a per-goal verdict from a direct ferry assignment, with a settlement and original cold parts for take-up fingerprinting \
+    **Holds:** a report of an initial sweep assigned the section The Ferry for the times, its one Search giving that section, a verdict on it for the times, an empty Hand-back part and a Settlement \
     **Snippet:**
 
       ```markdown
@@ -2758,10 +2809,75 @@
 
       ## Hand-back
 
-      - Title: bd170efe703e0fe9bfb4bb2282411467169c792819febf653416223ced887a59
-      - Reading: d09c580559a7934a8b2489384503c29d1a108cb31eb8cced18358a9ceaf131e6
-      - Searches: 3d18ae50349699601f677e84f16061bb905d64970f03d9cea049ae46d8c2e9c7
-      - Read Assessments: 8c0b8bda58043e615846ef27d64154688b69cd2589e97a705d928a98851756ef
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+      ```
+
+  - **Fixture:** direct-original-ferry-verdicts-on-two-goals \
+    **Holds:** a report of an initial sweep assigned the section The Ferry for the times and the fares, a verdict on it for each, the one on the fares resting on the count of its one Search, an empty Hand-back part and a Settlement \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-1
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** initial sweep \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+            - fares
+
+      ## Searches
+
+      **Records:**
+        - **Search:** ferry-times-by-meaning \
+          **For:** every place saying when the ferry runs \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+            - fares
+
+          **Kind:** meaning \
+          **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
+          **Requested Window:** start 1 count 20 \
+          **Ranking Part:** 1 to 1 \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
+
+            - **Goal:** fares \
+              **Impact:**
+                - none
+
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** ferry-times-by-meaning count
+
+      ## Hand-back
 
       ## Settlement
 
@@ -2770,8 +2886,516 @@
         - none
       ```
 
+  - **Fixture:** guide-verdicts-on-times-and-fares \
+    **Holds:** a report of research assessing the whole guide, its verdict on the ferry's times being changes and the one on its fares applies \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-1
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md`
+
+      **Research Scope:** initial sweep \
+      **Assignments:**
+        - **Place:** `docs/guide.md` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The guide is where the times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
+
+            - **Goal:** passenger-fares \
+              **Impact:**
+                - applies
+
+              **Reason:** The guide sets the fare. \
+              **Context:** none \
+              **Search Evidence:** none
+      ```
+
+  - **Fixture:** later-ferry-verdict-on-times \
+    **Holds:** a second report of research assessing the section The Ferry alone, its one verdict, on the ferry's times, being none \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-2
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - none
+
+              **Reason:** The section already gives the times. \
+              **Context:** none \
+              **Search Evidence:** none
+      ```
+
+  - **Fixture:** later-ferry-verdicts-on-times-and-fares \
+    **Holds:** a second report of research assessing the section The Ferry alone, its verdicts on the ferry's times and its fares both none \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-2
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** focused research \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - none
+
+              **Reason:** The section already gives the times. \
+              **Context:** none \
+              **Search Evidence:** none
+
+            - **Goal:** passenger-fares \
+              **Impact:**
+                - none
+
+              **Reason:** The section gives no fare. \
+              **Context:** none \
+              **Search Evidence:** none
+      ```
+
+  - **Fixture:** ferry-answer-resting-on-its-text \
+    **Holds:** a report of research whose Search for the citers of the section The Ferry gave none, its verdict on the section resting on the section's text alone \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-1
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** initial sweep \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Searches
+
+      **Records:**
+        - **Search:** callers \
+          **For:** what cites the section \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Kind:** citers \
+          **Query:** docs/guide.md § The Ferry \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - none
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
+      ```
+
+  - **Fixture:** ferry-answer-resting-on-no-citer \
+    **Holds:** a report of research whose Search for the citers of the section The Ferry gave none, its verdict on the section resting on that absence \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-1
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** initial sweep \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Searches
+
+      **Records:**
+        - **Search:** callers \
+          **For:** what cites the section \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Kind:** citers \
+          **Query:** docs/guide.md § The Ferry \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - none
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:**
+                - callers empty
+      ```
+
+  - **Fixture:** ferry-answer-resting-on-a-navigation-search \
+    **Holds:** a report of research whose verdict on the section The Ferry names as its evidence a Search marked as navigation \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-1
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Research Scope:** initial sweep \
+      **Assignments:**
+        - **Place:** `docs/guide.md § The Ferry` \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+      ## Searches
+
+      **Records:**
+        - **Search:** callers \
+          **For:** what cites the section \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Kind:** citers \
+          **Query:** docs/guide.md § The Ferry \
+          **Navigation:** true \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - none
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:**
+                - callers empty
+      ```
+
+  - **Fixture:** ferry-answer-resting-on-a-rank \
+    **Holds:** a report of research whose Search by meaning gave the sections The Ferry and The Lighthouse at ranks 7 and 8, its verdict on The Ferry resting on that section's rank and on a common page \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-1
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - none
+
+      **Research Scope:** initial sweep \
+      **Assignments:** none
+
+      ## Searches
+
+      **Records:**
+        - **Search:** ferry-times-by-meaning \
+          **For:** every place saying when the ferry runs \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Kind:** meaning \
+          **Query:** when the ferry runs \
+          **Requested Window:** start 7 count 2 \
+          **Ranking Part:** 7 to 8 \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+            - `docs/guide.md § The Lighthouse`
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:**
+                - `docs/common.md`
+
+              **Search Evidence:**
+                - ferry-times-by-meaning rank 7
+      ```
+
+  - **Fixture:** ferry-answer-resting-on-a-page-of-no-evidence \
+    **Holds:** a report of research whose verdict on the section The Ferry rests on the section's rank and on the page docs/new.md, which its Reads leave out \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-1
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - none
+
+      **Research Scope:** initial sweep \
+      **Assignments:** none
+
+      ## Searches
+
+      **Records:**
+        - **Search:** ferry-times-by-meaning \
+          **For:** every place saying when the ferry runs \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Kind:** meaning \
+          **Query:** when the ferry runs \
+          **Requested Window:** start 7 count 2 \
+          **Ranking Part:** 7 to 8 \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+            - `docs/guide.md § The Lighthouse`
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:**
+                - `docs/new.md`
+
+              **Search Evidence:**
+                - ferry-times-by-meaning rank 7
+      ```
+
+  - **Fixture:** lighthouse-answer-resting-on-no-search \
+    **Holds:** a second report of research whose Search by meaning gave the sections The Ferry and The Lighthouse, its verdict on The Lighthouse resting on the section's text and on a common page \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-2
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - none
+
+      **Research Scope:** initial sweep \
+      **Assignments:** none
+
+      ## Searches
+
+      **Records:**
+        - **Search:** ferry-times-by-meaning \
+          **For:** every place saying when the ferry runs \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Kind:** meaning \
+          **Query:** when the light is lit \
+          **Requested Window:** start 7 count 2 \
+          **Ranking Part:** 7 to 8 \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+            - `docs/guide.md § The Lighthouse`
+
+      ## Read Assessments
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Lighthouse` \
+          **Verdicts:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Impact:**
+                - changes
+
+              **Reason:** The section names the ferry. \
+              **Context:**
+                - `docs/common.md`
+
+              **Search Evidence:** none
+      ```
+
+  - **Fixture:** search-of-the-working-files-giving-nothing \
+    **Holds:** an initial report of research assigned no place, its one Search, by terms over the design's own document, giving no place \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-1
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - none
+
+      **Research Scope:** initial sweep \
+      **Assignments:** none
+
+      ## Searches
+
+      **Records:**
+        - **Search:** crossing-by-terms \
+          **For:** where the design names the crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Kind:** terms \
+          **Query:** crossing \
+          **Target:** working-files \
+          **Narrowed To:** .ai/plans/design-specs/ferry-times-in-the-guide.md \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - none
+      ```
+
+  - **Fixture:** navigation-of-the-working-files \
+    **Holds:** an initial report of research assigned no place, its one Search, over the design's own document, marked as navigation and naming no goal \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** handed-off-judgment-1
+
+      ## Reading
+
+      **Design Version:** 1.0.0 \
+      **Reads:**
+        - none
+
+      **Research Scope:** initial sweep \
+      **Assignments:** none
+
+      ## Searches
+
+      **Records:**
+        - **Search:** crossing-by-terms \
+          **For:** where the design names the crossing \
+          **Goals:**
+            - none
+
+          **Kind:** terms \
+          **Query:** crossing \
+          **Target:** working-files \
+          **Narrowed To:** .ai/plans/design-specs/ferry-times-in-the-guide.md \
+          **Navigation:** true \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - none
+      ```
+
   - **Fixture:** ferry-admission-quoting-a-modern-verdict \
-    **Holds:** a directly assigned modern verdict with an Attribution outside the older joint form \
+    **Holds:** a section Research Carried Forward of one Admission, for major version 2, of the guide's section The Ferry, tokens standing for its two fingerprints, its Attribution reading `These words were never in the research report.` \
     **Snippet:**
 
       ```markdown
@@ -2793,7 +3417,7 @@
       ```
 
   - **Fixture:** ferry-admission-in-source-major \
-    **Holds:** a ferry verdict proposed as carried-forward evidence inside its source major \
+    **Holds:** a section Research Carried Forward of one Admission, for major version 1, of the guide's section The Ferry, tokens standing for its two fingerprints \
     **Snippet:**
 
       ```markdown

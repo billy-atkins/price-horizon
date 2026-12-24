@@ -1,12 +1,10 @@
 ## Naming the Technical Files Behind a Capability
 
-A product spec file may open with a YAML front matter block ([`specs/methodology/external-references.md § External References [Name: YAML]`](/specs/methodology/external-references.md#external-references)) naming which technical files build its capabilities. In a product document laid out as a folder, each file unit's own front matter names the technical files behind that file's capabilities ([`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes)):
+A product spec file may open with a YAML front matter block ([`specs/methodology/external-references.md § External References [Name: YAML]`](/specs/methodology/external-references.md#external-references)). The block's `technical-specs` key lists the technical files that build the file's capabilities. In a product document laid out as a folder, each file unit's own front matter names the technical files behind that file's capabilities ([`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes)). See example [`§ Naming the Technical Files Behind a Capability § Example of listing the technical files for a capability`](#example-of-listing-the-technical-files-for-a-capability).
 
-See example [`§ Naming the Technical Files Behind a Capability § Example of listing the technical files for a capability`](#example-of-listing-the-technical-files-for-a-capability).
+The key holds a list of file paths from the project root, written exactly as they appear anywhere else. The list is sorted in plain character order. So the order is never a judgment call and never signals importance. `technical-specs` is kebab-case ([`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion)), as every front matter key here is.
 
-The block holds a list of file paths from the project root, written exactly as they appear anywhere else. The list is sorted in plain character order. So the order is never a judgment call and never signals importance. `technical-specs` is kebab-case ([`specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion`](/specs/methodology/spec-placement/kebab-case-conversion.md#kebab-case-conversion)), as every front matter key here is.
-
-This is a label, not a citation. It names files, never headings. It is never wrapped in the backtick-and-`§` form a citation uses.
+An entry of the list is a label. It is no citation. It names a file, never a heading. It is never wrapped in the backtick-and-`§` form a citation uses.
 
 **Reference Key:** State \
 **Required:** Meaning
@@ -14,11 +12,11 @@ This is a label, not a citation. It names files, never headings. It is never wra
 | State | Meaning |
 |---|---|
 | Omitted | Either the file has no technical implementation and never will, or it does but no target has been identified yet. Nothing is asserted about the technical side either way. |
-| Populated | One or more file paths named. The ordinary case, once a target is actually known. |
+| Populated | One or more file paths named. The ordinary case, once a target is known. |
 
 **Direction.** `technical-specs` appears only in a product spec, never in a technical one. It points one way, from product to technical. Product specs govern. Technical specs exist to make them true. There is no reciprocal list. The technical prose cites the product section it implements ([`specs/methodology/spec-placement/product-or-technical.md § Product or Technical`](/specs/methodology/spec-placement/product-or-technical.md#product-or-technical)).
 
-**How this differs from an `index.md`.** An `index.md` gives breadth within one directory. It is a separate navigational file, describing what every file in that directory contains. `technical-specs` gives depth across directories for one specific file. It lives inside the product file it describes, and names the bounded set of technical files needed to understand how that file's capabilities are built.
+**How this differs from an `index.md`.** An `index.md` gives breadth within one directory, as [`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail) has it. `technical-specs` gives depth across directories for one specific file. It lives inside the product file it describes, and names the bounded set of technical files needed to understand how that file's capabilities are built.
 
 **Reading it.** Before working on a technical file, check whether a product file's `technical-specs` names it. If so, that product file's capabilities are what the technical file already fulfills, and what an edit has to keep true.
 

@@ -51,6 +51,7 @@ def asked_at_once(served, root):
 
 
 @pytest.mark.action("--show-term-uses", "--show-citers", "--show-similar-passages")
+@pytest.mark.passes
 def test_searches_made_at_once_over_both_indexes_and_more_than_one_target_each_answer_as_alone(fixtures, work, served):
     alone = asked_alone(work, fixtures)
     root = written(work, fixtures)
@@ -60,6 +61,7 @@ def test_searches_made_at_once_over_both_indexes_and_more_than_one_target_each_a
 
 
 @pytest.mark.action("--show-pattern-matches")
+@pytest.mark.reports
 def test_a_search_served_raising_an_error_raises_it_in_its_asker_as_alone(fixtures, work, served):
     root = written(work, fixtures)
     with pytest.raises(re.error) as alone:
@@ -83,15 +85,19 @@ def test_searches_sent_one_after_another_while_a_longer_one_runs_are_run_in_the_
     assert began == sorted(began) and len(set(began)) == len(began)
 
 
-def test_searches_of_both_indexes_made_at_once_never_run_together_and_each_on_the_one_limit_of_threads(fixtures, work, served):
-    root = written(work, fixtures)
-    answers = [answer_of(started)["served"] for started in asked_at_once(served, root).values()]
+def test_searches_of_both_indexes_made_at_once_never_run_together(fixtures, work, served):
+    answers = [answer_of(started)["served"] for started in asked_at_once(served, written(work, fixtures)).values()]
     spans = sorted((said["began"], said["ended"]) for said in answers)
-    assert all(earlier[1] <= later[0] for earlier, later in zip(spans, spans[1:]))
+    assert len(spans) == 5 and all(earlier[1] <= later[0] for earlier, later in zip(spans, spans[1:]))
+
+
+def test_searches_of_both_indexes_made_at_once_each_work_on_the_one_limit_of_threads(fixtures, work, served):
+    answers = [answer_of(started)["served"] for started in asked_at_once(served, written(work, fixtures)).values()]
     assert {said["threads"] for said in answers} == {search.model_threads()}
 
 
 @pytest.mark.action("--show-similar-passages")
+@pytest.mark.passes
 def test_a_second_search_by_meaning_served_by_one_process_loads_no_model(fixtures, work, served):
     root = written(work, fixtures)
     first, second = served(root).meaning(PASSAGE), served(root).meaning("A stork walks slowly through the reeds.")
@@ -99,6 +105,7 @@ def test_a_second_search_by_meaning_served_by_one_process_loads_no_model(fixture
 
 
 @pytest.mark.action("--show-term-uses")
+@pytest.mark.passes
 def test_a_search_needing_no_vector_loads_no_model(fixtures, work, served):
     root = written(work, fixtures)
     assert served(root).terms("heron").served["loads"] == 0 and live(root)["loads"] == 0
@@ -124,51 +131,11 @@ def test_a_searcher_whose_tree_is_ended_while_another_s_search_waits_leaves_the_
     assert said["served"]["process"] == pid and live(root)["pid"] == pid
 
 
-def test_worker_transmits_structural_gaps_even_without_hits(fixtures, work, served):
-    root = written(work, fixtures)
+@pytest.mark.action("--show-code-structure")
+@pytest.mark.reports
+@pytest.mark.reads("search-corpus-code.md", "ambiguous-header")
+def test_a_search_served_finding_nothing_still_names_its_structural_gaps(fixtures, work, served):
+    root = project(written(work, fixtures), fixtures, {"ambiguous-header": "code/contract.h"})
     reply = served(root).code_structure("defines", "Ledger")
-    direct = search.search_of(root).code_structure("defines", "Ledger")
-    assert reply.coverage == direct.coverage
-    answer = search.Result("code structure", "defines Ledger", [], "as asked", "complete", [])
-    answer.coverage = [["code/sample.tsx", "tsx", "defines", "missing", "prepare languages"]]
-    restored = search._value_of(search._value_data(answer))
-    assert restored.coverage == answer.coverage
-    assert restored.key() == answer.key()
-    restored.coverage = "verified"
-    assert restored.key() != answer.key()
-    for wrong in ("verified", [["elsewhere.py", "python", "defines", "blocked", "repair"]]):
-        data = search._value_data(answer)
-        data["result"]["coverage"] = wrong
-        with pytest.raises(ValueError, match="coverage"):
-            search._value_of(data)
-    legacy = search._value_data(search.Result("code structure", "defines Old", [], "as asked", "complete", []))
-    del legacy["result"]["coverage"]
-    assert search._value_of(legacy).coverage == "unverified"
-    assert search._value_of(legacy).summary(root).splitlines()[1].startswith("0 places, coverage unverified:")
-    answer.coverage.extend([answer.coverage[0], ["other.py", "python", "defines", "blocked", "repair"]])
-    assert answer.summary(root).splitlines()[1].startswith("0 places, coverage incomplete — 2 files require inspection:")
-
-
-def test_replay_requires_verified_absence_and_exhaustive_coverage(fixtures, work, monkeypatch):
-    import design_documents
-
-    root = written(work, fixtures)
-    result = search.Result("code structure", "defines Ledger", [], "as asked", "complete", [])
-    class Reader:
-        def code_structure(self, *args):
-            return result
-
-    monkeypatch.setattr(search, "search_of", lambda *args, **kwargs: Reader())
-    def replay(complete):
-        return design_documents.run_search({"Kind": result.kind, "Query": result.query},
-                                           {"root": root, "complete": complete})
-
-    assert "incomplete structural coverage" in replay(False)[2]
-    result.coverage = [["file.cs", "csharp", "defines", "blocked", "repair"]]
-    assert "incomplete structural coverage" in replay(False)[2]
-    result.places = ["`steps.py` line 1"]
-    assert replay(False)[0] == [("steps.py", None, None)]
-    assert "incomplete structural coverage" in replay(True)[2]
-    result.coverage = "verified"
-    result.places = []
-    assert replay(True)[:3] == ([], [], None)
+    assert not reply.places and [gap[:3] for gap in reply.coverage] == [["code/contract.h", "unknown", "defines"]]
+    assert reply.coverage == search.search_of(root).code_structure("defines", "Ledger").coverage

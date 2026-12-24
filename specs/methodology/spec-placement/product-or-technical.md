@@ -10,7 +10,7 @@
 
 **The test.** Could an end user or an integrating caller observe this as something they can rely on, rather than as a byte in a response payload or a line in a schema?
 
-A guarantee, a role, a piece of what a user sees and does, and a term a user needs defined to trust what the product shows them all pass. Each belongs in the product spec, even when its mechanism is technical-only. A data model field, an algorithm's steps, a database's shape and a choice of API convention do not pass on their own. They belong in the technical spec.
+What passes belongs in the product spec, even when its mechanism is technical-only. A term passes where a user needs it defined to trust what the product shows. What does not pass on its own belongs in the technical spec. A choice of API convention does not pass.
 
 **Two drawings of one building.** A product spec is the architect's drawing and a technical spec is the structural engineer's. The architect draws what the building is and everything the people in it will experience. The engineer draws how it can be built and keep working for them. Both drawings are of the same building, drawn twice for two purposes. Neither summarizes the other.
 
@@ -20,7 +20,7 @@ The two drawings also divide the building differently. An architect organizes by
 
 **When a fact needs both.** State the plain form in the product spec. State the exact mechanism in the technical spec. Have each name the other. The two then cannot drift apart silently.
 
-**Different renderings, not two levels of detail.** A construct modeling one fact may render differently on each side:
+**A construct's rendering on each side.** A construct modeling one fact may render differently on each side. Neither rendering is the other at a finer level of detail. How each construct renders:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Construct \

@@ -1,6 +1,6 @@
 ## Reviewer Reading
 
-What one reviewer of a review read, its records in a review's report's Reading, each written by its reviewer:
+A Reviewer Reading is what one reviewer of a review read. Each reviewer writes its own. The records sit in the Reading of a review's report:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Reviewer Readings \

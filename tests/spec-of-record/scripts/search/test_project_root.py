@@ -31,10 +31,21 @@ def test_the_project_root_of_a_folder_is_the_one_holding_its_repository_or_the_f
     assert search.project_root_of(folder) == expected.resolve()
 
 
-def test_the_default_model_location_is_project_scratch_until_a_generation_is_selected(work, monkeypatch):
+def test_the_search_s_home_is_the_project_root_of_the_files_its_code_stands_in():
     assert search.home() == search.project_root_of(PROJECT_FILES)
+
+
+def test_with_no_generation_selected_the_model_stands_in_the_project_s_scratch(work, monkeypatch):
     monkeypatch.setattr(search, "home", lambda: work)
     assert search.model_folder() == work / search.SCRATCH / "model"
+
+
+def test_a_generation_selected_is_where_the_model_stands(work, monkeypatch):
+    monkeypatch.setattr(search, "home", lambda: work)
+    generation = work / search.SCRATCH / "model-herons"
+    generation.mkdir(parents=True)
+    (generation.parent / "active-model").write_text(generation.name, encoding="ascii")
+    assert search.model_folder() == generation
 
 
 @READS_HERON[0]

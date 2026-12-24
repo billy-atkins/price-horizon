@@ -10,8 +10,6 @@
 
       ## Clear Prose
 
-      A menu says what each dish is.
-
       **Table Name:** Emphasis Words \
       **Reference Key:** Term
 
@@ -35,8 +33,6 @@
       # Plain Writing
 
       ## Clear Prose
-
-      A menu says what each dish is.
 
       **Table Name:** Emphasis Words \
       **Reference Key:** Term
@@ -73,8 +69,6 @@
       # Plain Writing
 
       ## Clear Prose
-
-      A menu says what each dish is.
 
       **Table Name:** Emphasis Words \
       **Reference Key:** Term

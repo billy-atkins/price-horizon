@@ -1,6 +1,7 @@
 """Check this workspace using the Python executable the user selected."""
 import importlib
 import os
+import platform
 import re
 import shlex
 import shutil
@@ -129,6 +130,8 @@ def prepare_languages(root, argv):
             return 1
     selected = sorted(languages.selected(root))
     print("Selected languages:", ", ".join(selected) or "none")
+    if missing := languages.undetected():
+        print(missing)
     if not args.prepare_languages:
         return 0
     pack = languages.pack()
@@ -159,8 +162,10 @@ def check_workspace(root):
         return True
 
     print(f"Python  {sys.executable} ({sys.version.split()[0]})")
-    if sys.version_info < (3, 11):
-        print("FAILED  Python 3.11 or later is required. Select or install a supported Python and rerun setup.\n"
+    try:
+        external_references.check_version("Python", platform.python_version())
+    except (RuntimeError, ValueError) as error:
+        print(f"FAILED  Python: {error}. Select or install the required Python and rerun setup.\n"
               "BLOCKED  Package and model checks, workspace checks and test collection.")
         return 1
     git_ok = check("Git", lambda: run(["git", "--version"], root), "Install Git or correct PATH for this Python process.")

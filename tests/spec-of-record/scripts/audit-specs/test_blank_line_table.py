@@ -12,14 +12,19 @@ STYLE = {"style-specs-index": "specs/index.md", "style-methodology-index": "spec
 # @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
-@pytest.mark.parametrize("placed", [
-    pytest.param({"harbor-moorings": "docs/moorings.md"}, marks=pytest.mark.reads("audit-indexes.md", "harbor-moorings")),
-    pytest.param({**STYLE, "blank-line-table-naming-each-element": "specs/methodology/spec-style/markdown.md"},
-        marks=pytest.mark.reads("audit-blank-line-table.md", "blank-line-table-naming-each-element", "style-folder-index",
-        "style-methodology-index", "style-specs-index")),
-])
-def test_a_table_naming_each_element_the_check_holds_passes(fixtures, placed):
-    assert spec_checks.blank_line_table_findings(scope(fixtures, placed)) == []
+@pytest.mark.reads("audit-blank-line-table.md", "blank-line-table-naming-each-element", "style-folder-index", "style-methodology-index",
+    "style-specs-index")
+def test_a_table_naming_each_element_the_check_holds_passes(fixtures):
+    held = scope(fixtures, {**STYLE, "blank-line-table-naming-each-element": "specs/methodology/spec-style/markdown.md"})
+    assert spec_checks.blank_line_table_findings(held) == []
+
+
+# @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-whole-project.md", "project-moorings")
+def test_a_scope_holding_no_file_of_the_table_has_nothing_held(fixtures):
+    assert spec_checks.blank_line_table_findings(scope(fixtures, {"project-moorings": "docs/moorings.md"})) == []
 
 
 # @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines

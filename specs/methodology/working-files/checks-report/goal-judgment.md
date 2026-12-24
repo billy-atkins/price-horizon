@@ -1,8 +1,6 @@
 ## Goal Judgment
 
-A full review states its comparison basis for goals and for frame parts separately. Goal Comparison holds `compared with reviewed goals` when the reviewed set of goals can be verified. Frame Comparison holds `compared with reviewed frame` when the reviewed set of frame parts can be verified. Each otherwise holds `reviewer's account only`. [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#what-the-design-script-checks) determines which comparison is available. Each answer is `met` or the key of a design flaw the reviewer upheld on that item and question in this report. A single finding may establish more than one failure.
-
-For a directional judgment the reviewer gives a reason tied to the wording read in this version. For wording that restricts the means, weigh an alternative that relaxes the restriction. Identify the result or constraint that the user would lose, or acknowledge that the alternative delivers both and the wording excludes it. For wording that leaves the means to the steps, show how another means would fit. An earlier pass alone gives no reason to pass again. One worked alternative may support several judgments when each explains its bearing on the part it judges. Where a finding supplies the explanation, the reason can refer to that finding. The review distinguishes the user's own requirement from a route originally offered by the builder as [`specs/methodology/working-files/steering-decision.md § Steering Decision § A Steer's Type`](/specs/methodology/working-files/steering-decision.md#a-steers-type) provides.
+A Goal Judgment is a reader's judgment of one goal of the design, in the version read. The reader is the reviewer of a review, or the builder in its self-review. [`specs/methodology/working-files/checks-report/evidence-owed-for-goals.md § Evidence Owed for Goals`](/specs/methodology/working-files/checks-report/evidence-owed-for-goals.md#evidence-owed-for-goals) says which reports owe the judgments. The records sit in a report's Goal Judgments:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Goal Judgments \
@@ -11,7 +9,25 @@ For a directional judgment the reviewer gives a reason tied to the wording read 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
 | Goal | true | true | | text | the Name of the goal judged |
-| Wording | false | true | | text | the full Description the reviewer judged |
-| Outcome Only | false | true | | text | the answer to [`specs/methodology/working-files/design-goal.md § Design Goal § Semantic Checks [Name: goal-states-an-outcome]`](/specs/methodology/working-files/design-goal.md#semantic-checks) |
+| Wording | false | true | | text | the full Description the reader judged |
+| Outcome Only | false | true | | text | the directional judgment's answer, to [`specs/methodology/working-files/design-goal.md § Design Goal § Semantic Checks [Name: goal-states-an-outcome]`](/specs/methodology/working-files/design-goal.md#semantic-checks) |
 | Genuine Change | false | true | | text | the answer to [`specs/methodology/working-files/design-goal.md § Design Goal § Semantic Checks [Name: goal-states-a-change]`](/specs/methodology/working-files/design-goal.md#semantic-checks) |
 | Reason | false | true | | text | the reason for the Outcome Only answer |
+
+**An answer.** Each answer is `met` or the key of a design flaw. The flaw is one the reader upheld in the same report, on that item and that question. A single finding may establish more than one failure.
+
+**The comparison bases.** A full review states how its goals and its frame parts were compared with the design, each on its own. [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#what-the-design-script-checks) decides which comparison is available:
+- **Goal Comparison.** It holds `compared with reviewed goals` where the reviewed set of goals can be verified.
+- **Frame Comparison.** It holds `compared with reviewed frame` where the reviewed set of frame parts can be verified.
+
+Each otherwise holds `reviewer's account only`.
+
+### A Directional Judgment
+
+A directional judgment asks whether a part of the design states the result wanted and leaves the means to the steps. Of a goal, it is the Outcome Only answer. Of a frame part, it is the Direction of its Frame Judgment ([`specs/methodology/working-files/checks-report/frame-judgment.md § Frame Judgment`](/specs/methodology/working-files/checks-report/frame-judgment.md#frame-judgment)).
+
+The reader gives a reason tied to the wording read in this version:
+- **Wording that restricts the means.** The reader weighs an alternative that relaxes the restriction. It identifies the result or the constraint the user would lose. Where the alternative delivers both, the reader acknowledges that the wording excludes it.
+- **Wording that leaves the means to the steps.** The reader shows how another means would fit.
+
+An earlier pass alone gives no reason to pass again. One worked alternative may support several judgments where each explains its bearing on the part it judges. Where a finding supplies the explanation, the reason can refer to that finding. The reader tells the user's own requirement from a route the builder first offered, as [`specs/methodology/working-files/steering-decision.md § Steering Decision § A Steer's Type`](/specs/methodology/working-files/steering-decision.md#a-steers-type) provides.

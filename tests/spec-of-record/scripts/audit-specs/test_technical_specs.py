@@ -1,6 +1,7 @@
 """The audit's check of a file's list of the technical files behind it: a list standing in a product spec alone,
 naming technical files that stand in the project, in plain character order."""
 import pytest
+import search
 
 from audit_set import messages, scope, spec_checks
 
@@ -32,6 +33,36 @@ def test_a_product_spec_naming_its_technical_files_in_order_passes(fixtures):
     assert spec_checks.technical_specs_findings(MOORINGS, held.text_of[MOORINGS], held) == []
 
 
+@pytest.mark.action("--list-candidates")
+@pytest.mark.parametrize("moorings, listed", [
+    pytest.param("moorings-naming-two-technical-files", [], marks=[pytest.mark.passes,
+        pytest.mark.reads("audit-technical-specs.md", "moorings-naming-two-technical-files")]),
+    pytest.param("moorings-naming-the-berth-ledger-alone", [(SURVEY, 3, MOORINGS)], marks=[pytest.mark.reports,
+        pytest.mark.reads("audit-technical-specs.md", "moorings-naming-the-berth-ledger-alone")]),
+])
+@pytest.mark.reads("audit-technical-specs.md", "chain-survey-citing-the-moorings")
+def test_a_product_file_not_naming_a_technical_file_citing_it_is_a_candidate_and_no_finding(fixtures, moorings, listed):
+    files = {**HARBOUR, MOORINGS: moorings, SURVEY: "chain-survey-citing-the-moorings"}
+    held = scope(fixtures, {k: p for p, k in files.items()})
+    assert spec_checks.technical_specs_findings(SURVEY, held.text_of[SURVEY], held) == []
+    assert [(path, line, cited) for path, line, pattern, cited in search.counterpart_candidates(held.text_of)
+            if pattern == "a product file not naming this file"] == listed
+
+
+@pytest.mark.action("--list-candidates")
+@pytest.mark.parametrize("survey, listed", [
+    pytest.param("chain-survey-citing-the-moorings", ["specs/application/technical/berth-ledger.md"], marks=[pytest.mark.passes,
+        pytest.mark.reads("audit-technical-specs.md", "chain-survey-citing-the-moorings")]),
+    pytest.param("chain-survey", ["specs/application/technical/berth-ledger.md", SURVEY], marks=[pytest.mark.reports,
+        pytest.mark.reads("audit-technical-specs.md", "chain-survey")]),
+])
+@pytest.mark.reads("audit-technical-specs.md", "moorings-naming-two-technical-files")
+def test_an_entry_naming_a_technical_file_that_cites_nothing_back_is_a_candidate(fixtures, survey, listed):
+    held = harbor(fixtures, SURVEY, survey)
+    assert [(path, named) for path, _, pattern, named in search.counterpart_candidates(held.text_of)
+            if pattern == "a technical file citing nothing back"] == [(MOORINGS, n) for n in listed]
+
+
 # @canon-spec specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
@@ -45,6 +76,9 @@ def test_a_product_spec_naming_its_technical_files_in_order_passes(fixtures):
     pytest.param(MOORINGS, "moorings-naming-a-fuel-dock-file",
         "technical-specs names a missing file: specs/application/technical/fuel-dock.md", marks=pytest.mark.reads("audit-technical-specs.md",
         "chain-survey", "moorings-naming-a-fuel-dock-file")),
+    pytest.param(MOORINGS, "moorings-naming-one-file-closed-by-dots",
+        "technical-specs names a missing file: specs/application/technical/fuel-dock.md", marks=pytest.mark.reads("audit-technical-specs.md",
+        "chain-survey", "moorings-naming-one-file-closed-by-dots")),
 ])
 def test_a_list_of_technical_files_out_of_its_form_is_reported(fixtures, path, key, message):
     held = harbor(fixtures, path, key)

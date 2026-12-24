@@ -54,6 +54,7 @@ def test_old_field_holds_back_no_entry_of_work_past_the_frame(fixtures, work):
     assert dd.held_back(workstack(work, fixtures, {OLD_FIELD: DESIGN}) / DESIGN, "plan-change") == []
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design-form")
 @pytest.mark.reports
 @pytest.mark.parametrize("depends_on, more", [("quay-rebuilt", ""), ("none", "; its Reliances name quay-rebuilt, which its Depends On Designs does not")])
@@ -62,6 +63,7 @@ def test_reliance_is_reported_naming_each_design_the_depends_on_designs_does_not
     assert dd.reliance_problems(fixtures["reliances-on-one-design"], depends_on, "design-specs") == [RELIANCE + more]
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design-form")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -69,6 +71,7 @@ def test_scope_holding_no_reliance_is_no_problem(fixtures):
     assert dd.reliance_problems(dd.frame_parts(fixtures["ferry-design-drafted"])["Scope"], "none", "design-specs") == []
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design-form")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -93,6 +96,7 @@ def test_design_moved_back_while_blocked_takes_the_entry_of_its_move(fixtures, w
     assert "- **Entry:** entered-2" in capsys.readouterr().out
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design-form")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -125,6 +129,7 @@ def test_design_drafted_and_reviewed_while_blocked_goes_no_further(fixtures, wor
     assert len(problems) == 1 and "another-round entry begins or continues work past the frame" in problems[0]
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design-form")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-ferry.md", "island-guide")

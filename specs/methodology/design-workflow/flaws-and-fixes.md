@@ -1,26 +1,30 @@
 ## Flaws and Fixes
 
-A finding a check keeps is sorted by these questions:
+A finding a check keeps is sorted by the questions:
 - what is wrong;
 - what its fix changes;
 - after the apply, where the finding lies.
 
-The questions are answered in that order, and each answer reads the one before. Each question has its own set of answers. The glossary ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) defines each answer. This file says how to tell which answer fits a finding.
+The questions are answered in that order, and each answer reads the one before. Each question has its own set of answers. The glossary ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) defines the flaws, the nit and the fixes. This file says how to tell which answer fits a finding.
 
 A fix changes the design plan or the applied work. Each part of the design plan decides something:
-- a goal decides the outcome the user needs;
-- a case decides what the change governs;
-- a principle decides the approach the change takes;
-- a Frame Outcome decides what the change achieves;
-- a step decides the places its What names and the states its Objectives hold.
 
-The applied work holds each means the steps leave to the apply: the text, its names and its constructs.
+**Reference Key:** Part \
+**Required:** Decides
+
+| Part | Decides |
+|---|---|
+| a goal | the outcome the user needs |
+| a case | what the change governs |
+| a principle | the approach the change takes |
+| a Frame Outcome | what the change achieves |
+| a step | the places its What names and the states its Objectives hold |
 
 ### What Is Wrong
 
 A kept finding is a design flaw, an implementation flaw or a nit. [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/methodology/design-workflow/design-refactor-refine.md#the-test) sorts the finding. Where its fault lies tells a design flaw from an implementation flaw. [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § A Design Flaw`](/specs/methodology/design-workflow/design-refactor-refine.md#a-design-flaw) confirms a design flaw by where its fault lies. A nit is told as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § A Nit`](/specs/methodology/design-workflow/design-refactor-refine.md#a-nit) tells one.
 
-A finding naming no flaw takes no fix this file sorts. Such findings are:
+A finding that is neither a flaw nor a nit takes no fix this file sorts. Such findings are:
 - a finding dropped;
 - a finding set aside;
 - a review observation;
@@ -28,7 +32,7 @@ A finding naming no flaw takes no fix this file sorts. Such findings are:
 
 ### What a Fix Changes
 
-A fix is a design fix, a step fix or a tactical fix, by what it changes in the design plan. The questions mean this:
+A fix is a design fix, a step fix or a tactical fix, by what it changes in the design plan. What each question asks:
 - **Changes what the goals or the frame decide?** Whether the fix changes an outcome a goal states, or changes a case, a principle or a Frame Outcome. A fix needing a decision the goals or the frame rule out or do not reach changes them too.
 - **Changes what a step decides?** Whether the fix changes, adds or removes a place a step's What names or a state a step's Objective holds, as the goals and the frame allow.
 
@@ -45,9 +49,7 @@ A fix that only writes what the design plan already decides changes no step. Suc
 
 A fix that serves a result a goal or a case states, but needs a decision no part of the design plan makes, adds a state to a step. A case the frame's Scope names and the steps miss takes such a fix.
 
-A change can leave a passage false outside the steps' bound. How the passage is fixed depends on when it is found. Before the apply, a passage inside the frame is brought into the bound, and the fix adds a place to a step's What. A passage outside the frame takes the route [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test`](/specs/methodology/design-workflow/design-refactor-refine.md#the-test) gives a place outside the frame. After the apply, the fix adds no place to a step's What, as long as it only writes what a part of the design plan already decides. This holds whether the passage lies inside the frame or outside it. The fix joins the apply's changes, though the bound does not name the passage.
-
-Renaming a file or folder the apply created beneath a directory a step's What names changes no step, as long as the new name is still the subject area's term for what the file or folder holds. No Objective names a file or folder a design creates.
+Renaming a file or folder the apply created beneath a directory a step's What names changes no step. The new name keeps to the naming rule of [`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes). No step decides the name, as [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective`](/specs/methodology/working-files/design-plan-step.md#step-objective) has it.
 
 A fix that rewords wording, or renames a name, that a step's Objective quotes as the user chose it changes what that step decides. The quoted wording is a state the Objective holds.
 
@@ -55,30 +57,49 @@ The fixes pair with the flaws. A design flaw takes a design fix. The design's st
 
 Every fix, whatever its kind, is a revision at its unit, as [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch`](/specs/AGENTS.md#revise-never-patch) has it. A tactical fix is made at every place its defect stands.
 
+#### A Passage Left False Outside the Bound
+
+A change can leave a passage false outside the steps' bound. What each question about the passage asks:
+- **After the apply?** Whether the passage is found after the apply.
+- **Inside the frame?** Whether the passage lies inside the frame.
+- **Only writes what the design plan decides?** Whether the passage's fix only writes what a part of the design plan already decides.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** After the apply?, Inside the frame?, Only writes what the design plan decides?
+
+| After the apply? | Inside the frame? | Only writes what the design plan decides? | The Fix |
+|---|---|---|---|
+| false | true | - | brings the passage into the bound, adding its place to a step's What |
+| false | false | - | takes the route [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test § A Place Outside the Frame`](/specs/methodology/design-workflow/design-refactor-refine.md#a-place-outside-the-frame) gives the place |
+| true | - | true | adds no place to a step's What, and joins the apply's changes though the bound does not name the passage |
+| true | - | false | is a design fix or a step fix, as [`§ Flaws and Fixes § What a Fix Changes`](#what-a-fix-changes) tells one, and sends the design back |
+
 ### Where a Finding Lies After the Apply
 
-After the apply, a finding over applied work lies in the design plan or in the applied work, or is handed on. The questions mean this:
+After the apply, a finding over applied work lies in the design plan or in the applied work, or is handed on. What each question asks:
 - **In a file the design's Scope lets it change?** Answered as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) answers it.
 - **Handed on by the frame?** Answered as that section answers it.
 - **Kind of Fix.** The kind of the finding's fix, as [`§ Flaws and Fixes § What a Fix Changes`](#what-a-fix-changes) gives it.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
-**Conditions:** In a file the design's Scope lets it change?, Handed on by the frame?, Kind of Fix \
-**Input Values:**
-  - Kind of Fix: "design fix", "step fix", "tactical fix"
+**Reads:**
+  - Kind of Fix: [`§ Flaws and Fixes § What a Fix Changes`](#what-a-fix-changes)
+
+**Conditions:** In a file the design's Scope lets it change?, Handed on by the frame?, Kind of Fix
 
 | In a file the design's Scope lets it change? | Handed on by the frame? | Kind of Fix | Lies In |
 |---|---|---|---|
 | false | - | - | handed on |
 | true | true | - | handed on |
-| true | false | "design fix", "step fix" | the design plan |
-| true | false | "tactical fix" | the applied work |
+| true | false | design fix, step fix | the design plan |
+| true | false | tactical fix | the applied work |
 
-A finding lying in the design plan sends the design back, as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back) has a send-back. The reviews the send-back reopens read its change.
+See example [`§ Flaws and Fixes § Where a Finding Lies After the Apply § Example of placing a finding the frame already decides`](#example-of-placing-a-finding-the-frame-already-decides).
 
-A finding lying in the applied work is fixed in place, inside the steps' bound or outside it, as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval § A Tactical Fix After the Apply`](/specs/methodology/working-files/design-document/changes-after-approval.md#a-tactical-fix-after-the-apply) has it. The builder's passes prove the fix, as that section has its fixes proved. See example [`§ Flaws and Fixes § Where a Finding Lies After the Apply § Example of placing a finding the frame already decides`](#example-of-placing-a-finding-the-frame-already-decides).
-
-A finding handed on is settled as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) settles it.
+What follows from where a finding lies:
+- A finding lying in the design plan sends the design back, as [`specs/methodology/working-files/design-document/states-a-design-moves-through.md § The States a Design Moves Through § A Send-back`](/specs/methodology/working-files/design-document/states-a-design-moves-through.md#a-send-back) has a send-back.
+- A finding lying in the applied work is fixed in place, as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval § A Tactical Fix After the Apply`](/specs/methodology/working-files/design-document/changes-after-approval.md#a-tactical-fix-after-the-apply) has a tactical fix made.
+- A finding handed on is settled as [`specs/methodology/working-files/design-document/changes-after-approval.md § Changes After Approval`](/specs/methodology/working-files/design-document/changes-after-approval.md#changes-after-approval) settles it.
 
 #### Example of placing a finding the frame already decides
 

@@ -19,8 +19,6 @@
         **Fed:** each morning \
         **Flour:** rye
 
-      A card on the counter reads:
-
       ```markdown
       **Loaf:** Spelt \
       **Price:** three coins
@@ -50,7 +48,7 @@
       ```
 
   - **Fixture:** block-field-last-line-with-backslash \
-    **Holds:** a Markdown file on a bakery holding a block of two fields whose last line ends with a space and a backslash, a paragraph of prose following after a blank line \
+    **Holds:** a Markdown file on a bakery holding a block of two fields whose last line ends with a space and a backslash \
     **Snippet:**
 
       ```markdown
@@ -58,8 +56,6 @@
 
       **Name:** Rye Loaf \
       **Oven:** Deck \
-
-      A loaf is cooled before it is sliced.
       ```
 
   - **Fixture:** block-field-list-indented-four-spaces \

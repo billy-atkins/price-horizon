@@ -12,7 +12,7 @@
       ```
 
   - **Fixture:** ferry-design-drafted-retiring-the-north-quay \
-    **Holds:** an agreed ferry design retiring north quay for north pier during drafting at 1.0.1 \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, a log of three entries, its Retired Phrases retiring north quay for north pier \
     **Snippet:**
 
       ```markdown
@@ -98,25 +98,16 @@
 
       **Records:**
         - **Phrase:** north quay \
-          **Replacement:** north pier \
-          **Stays Right:** none
+          **Replacement:** north pier
 
       ## Design Log Entries
 
       **Records:**
-        - **Entry:** history-started-1 \
-          **Timestamp:** 2026-01-01T00:00:00Z \
-          **Activity:** {"subject":"none","value":["no","no","new design"]}
-
         - **Entry:** entered-1 \
           **Timestamp:** 2026-01-01T00:00:00Z \
           **Reason:** taken up
 
         - **Entry:** goals-agreed-1 \
-          **Timestamp:** 2026-01-01T00:00:01Z \
-          **Design Version:** 1.0.0
-
-        - **Entry:** frame-agreed-1 \
           **Timestamp:** 2026-01-01T00:00:01Z \
           **Design Version:** 1.0.0
 
@@ -216,8 +207,7 @@
 
       **Records:**
         - **Phrase:** south quay \
-          **Replacement:** north pier \
-          **Stays Right:** none
+          **Replacement:** north pier
 
       ## Design Log Entries
 
@@ -326,8 +316,7 @@
 
       **Records:**
         - **Phrase:** north quay \
-          **Replacement:** north pier \
-          **Stays Right:** none
+          **Replacement:** north pier
 
       ## Design Log Entries
 
@@ -445,8 +434,7 @@
 
       **Records:**
         - **Phrase:** north quay \
-          **Replacement:** north pier \
-          **Stays Right:** none
+          **Replacement:** north pier
 
       ## Design Log Entries
 
@@ -564,8 +552,7 @@
 
       **Records:**
         - **Phrase:** north quay \
-          **Replacement:** north pier \
-          **Stays Right:** none
+          **Replacement:** north pier
 
       ## Design Log Entries
 
@@ -2623,7 +2610,7 @@
       ```
 
   - **Fixture:** research-handed-back-with-an-exact-term-search \
-    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide, read at version 1.0.0, its one Read Assessment of the guide's section The Ferry, naming the design's goal in a Search by meaning giving that section and in ferry-times-by-terms, a Search by terms for north quay, as its cold agent hands it back; its term search explicitly requests exact wording \
+    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide, read at version 1.0.0, its one Read Assessment of the guide's section The Ferry, naming the design's goal in a Search by meaning giving that section and in ferry-times-by-terms, a Search by terms for north quay whose Exact is true, as its cold agent hands it back \
     **Snippet:**
 
       ```markdown
@@ -2684,7 +2671,7 @@
       ```
 
   - **Fixture:** tactical-fix-with-a-default-term-search \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up and settled by a tactical fix naming first-crossing-named, a Search by terms of the design document the builder added to the Searches part, its Places and the fix's the Objective of the design's step; the term search for the tactical fix omits Exact \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up and settled by a tactical fix naming first-crossing-named, a Search by terms of the design document the builder added to the Searches part, its Places and the fix's the Objective of the design's step, that Search holding no Exact field \
     **Snippet:**
 
       ```markdown

@@ -58,7 +58,7 @@ COVERAGE_TABLES = (("Specification Reading Checks", "Enforces"),)
 LEDGER = "specs/methodology/scope/rules-and-skills.md"
 SKIPPED_STEP_HOME = LEDGER + " § Rules and Skills § Skipped Step"
 SKIPPED_STEPS_AT = "Rules and Skills § Skipped Steps"
-DIAGRAMS_RULE = "modeling-constructs.md § Diagrams"
+DIAGRAMS_RULE = "diagrams.md § Diagrams"
 IMAGE = re.compile(r"!\[[^\]]*\][(\[]|<img\b", re.I)
 WORKING_FILES = "specs/methodology/working-files/kinds-of-working-file.md"
 REGISTER = "specs/methodology/external-references.md"
@@ -83,11 +83,6 @@ LAYER = {"methodology": "specs/methodology/", "product": "specs/application/prod
          "technical": "specs/application/technical/"}
 
 CITATION = constructs.CITATION  # the form written once, in constructs, which its construct checks read too
-# A whole file is a valid citation form and carries no section token, so CITATION
-# never sees one. Only the direction check applies to it: naming a file in another
-# layer is the same dependency whether or not a section is named. The span must
-# resolve to a known file, so a passing mention of a directory is not read as one.
-WHOLE_FILE = re.compile(r'`([\w./-]+\.md)`')
 LOOSE_SECTION = re.compile(r'(?<!`)§')
 # what a check of prose leaves aside by where a line stands, as the one reading gives it
 NOT_PROSE = (reading.HEADING, reading.TABLE, reading.THEMATIC_BREAK)
@@ -100,6 +95,8 @@ NUMBERED_ITEM = re.compile(r'^\s*\d+[.)]\s')
 WORKING_FILE = re.compile(r'\.ai/(?:plans\b|follow-ups\.md|tmp\b)')
 WORKING_FILES_HOME = "specs/methodology/working-files/"
 
+# @canon-spec specs/methodology/spec-placement/open-question.md § Open Question
+# the types whose records' Impacts each carry a section citation
 IMPACTS_CITED = ("specs/methodology/spec-placement/open-question.md § Open Question",)
 
 
@@ -181,6 +178,7 @@ def _records_key(line):
     return f is not None and f["key"] == "Records" and not f["indent"]
 
 
+# @canon-spec specs/methodology/spec-style/markdown.md § Markdown
 def record_findings(r, body, found):
     """Each record section in a file: its shape, its type's fields, and its placement, each nested record checked
     against the type its field cites; a fenced block whose info string is `markdown` is read as the Markdown it holds,
@@ -190,6 +188,10 @@ def record_findings(r, body, found):
         _record_findings(block_path(r, start), inner, found, r, start + 1)
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
+# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference
+# @canon-spec specs/methodology/spec-placement/open-question.md § Open Question
 def _record_findings(host, body, found, r, offset):
     """The record sections of `body`, read by the path `host`, a fenced block's own among them, each finding reported
     in file `r` at the body's line plus `offset`."""
@@ -241,6 +243,11 @@ def _record_findings(host, body, found, r, offset):
         _check_records(records, spec, host, r, at, found, f"the {title} section")
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
+# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference
+# @canon-spec specs/methodology/spec-placement/open-question.md § Open Question
 def _check_records(records, spec, host, r, at, found, scope):
     """Each record of one collection, a record section's own items or the records one field holds, against its type:
     its fields, their order, its required fields, its values, its identifying values and its unique fields, a construct
@@ -308,6 +315,7 @@ def _check_records(records, spec, host, r, at, found, scope):
 
 
 
+# @canon-spec specs/methodology/spec-placement/environments.md § Environments
 def environment_findings(r, body, found, text_of=None):
     """Each environment's section opens with one Kind field from the closed set, on a line of its own, and holds no
     other; exactly one environment is local; and its tool and task tables carry the headers the rule sets.
@@ -326,6 +334,7 @@ def environment_findings(r, body, found, text_of=None):
         found.append((rule, r, 0, f"{local} environments are local, not exactly one"))
 
 
+# @canon-spec specs/methodology/spec-placement/environments.md § Environments
 def _environments_in(r, body, found, rule):
     """One file's environments, checked -> how many are local: a file's top-level sections, or, in the document's one
     file where it has one top-level section, that section's children."""
@@ -359,31 +368,85 @@ def _environments_in(r, body, found, rule):
 OWN_CASING = re.compile(r"^[A-Za-z0-9]*[a-z][A-Z][A-Za-z0-9]*$")
 
 
-def header_findings(r, body, found, standards):
-    """Each Basic Table's header is a field label, but a header in backticks and a word in a proper noun's own casing; a construct's table, in its block, follows its
-    construct's definition and is no Basic Table."""
+# what stands before a table's row in a list item, a quote or an indented block
+NESTED_TABLE = re.compile(r"^[\s>]*(?:(?:[-*+]|\d+[.)])\s+)?[\s>]*\|")
+
+
+def _headed_tables(body, nested=False):
+    """-> [(0-based line, header cells)] of each table standing at its file's own level that lies in no construct's
+    block: a construct's table follows its construct's definition and is no Basic Table. Asked for the `nested` ones
+    too, those of a list item, a quote or an indented block are among them."""
     live = strip_fences(body)
     lines = live.split("\n")
+    if nested:
+        lines = [NESTED_TABLE.sub("|", l) for l in lines]
     in_construct = {t["line"] for _, _, _, tables, _ in constructs.declarations(live, sections(body)) for t in tables}
-    for i, l in enumerate(lines):
-        if not l.startswith("|") or i + 1 >= len(lines) or not re.match(r"^\|[-| :]+\|\s*$", lines[i + 1]) \
-                or (i > 0 and lines[i - 1].startswith("|")) or i + 1 in in_construct:
-            continue
-        for h in constructs._cells(l):
+    return [(i, constructs._cells(l)) for i, l in enumerate(lines)
+            if l.startswith("|") and i + 1 < len(lines) and re.match(r"^\|[-| :]+\|\s*$", lines[i + 1])
+            and not (i > 0 and lines[i - 1].startswith("|")) and i + 1 not in in_construct]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+def header_findings(r, body, found):
+    """Each header of a Basic Table, wherever the table stands, is a field label, but a header in backticks and a word
+    in a proper noun's own casing."""
+    for i, header in _headed_tables(body, nested=True):
+        for h in header:
             # a label's first word opens with a capital, a later word made of digits alone
             if not h or h in ("...", "-") or h.startswith("`") or (all(constructs.LABEL_WORD.match(w) or OWN_CASING.match(w) for w in h.split(" "))
                                                                      and not h.split(" ")[0].isdigit()):
                 continue
             found.append((TABLES, r, i + 1, f"a header that is no field label: {h}"))
-        # a mapping onto a standard opened by none of its fields escapes the Basic Table's reading of its form
-        cells, k = constructs._cells(l), i - 1
-        while k >= 0 and not lines[k].strip():
-            k -= 1
-        if cells and cells[0] in standards and "Treatment" in cells \
-                and not (k >= 0 and lines[k].startswith(tuple(f"**{f}:**" for f in constructs.TABLE_OPENERS))):
-            found.append((MAPPING, r, i + 1, f"a mapping onto a standard opened by none of its fields: {cells[0]}"))
 
 
+def _is_mapping(header, standards):
+    """Whether a table headed so is a mapping onto a registered standard: its first header the standard's Name, and a
+    Treatment column among the others."""
+    return bool(header) and header[0] in standards and "Treatment" in header
+
+
+def _mapping_formed(t):
+    """Whether a mapping's opening fields and columns are those of its one form."""
+    std = t["header"][0]
+    return (t["header"] == [std, "Section", "Treatment", "Departs For", "Why"] and t["key"] == [std]
+            and t["required"] == ["Section", "Treatment"] and t["name"] == f"{std} Elements")
+
+
+# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
+def mapping_table_findings(path, text, scope):
+    """Each mapping onto a registered standard is in its one form, opened by its fields, with a Departs For and a Why
+    on each row that departs and on no other."""
+    found, lines = [], strip_fences(text).split("\n")
+    for i, header in _headed_tables(text):
+        above = next((l for l in reversed(lines[:i]) if l.strip()), "")
+        if _is_mapping(header, scope.standards) and not above.startswith(tuple(f"**{f}:**" for f in constructs.TABLE_OPENERS)):
+            found.append((MAPPING, i + 1, f"a mapping onto a standard opened by none of its fields: {header[0]}"))
+    for t in (t for ts in basic_tables(text).values() for t in ts if _is_mapping(t["header"], scope.standards)):
+        if not _mapping_formed(t):
+            found.append((MAPPING, t["field"], "a mapping onto a standard not in its form: its Table Name the standard's "
+                          "Name and `Elements`, its Reference Key that Name, its Required `Section, Treatment`, and its "
+                          "columns that Name, Section, Treatment, Departs For and Why"))
+            continue
+        for ln, row in t["rows"]:
+            treatment, kind, why = (row[k].strip() if k < len(row) else "" for k in (2, 3, 4))
+            kinds = [k.strip() for k in kind.split(",")] if kind else []
+            if not treatment.startswith(("the same", "differs:", "not written")):
+                found.append((MAPPING, ln, "a Treatment opening neither `the same`, `differs:` nor `not written`"))
+            elif treatment.startswith("the same"):
+                if kind or why:
+                    found.append((MAPPING, ln, "a Departs For or a Why on a row whose Treatment is the same"))
+            elif not kinds or len(kinds) > 2 or any(k not in DEPARTS_FOR for k in kinds) \
+                    or kinds != sorted(set(kinds), key=DEPARTS_FOR.index):
+                found.append((MAPPING, ln, "a departure whose Departs For is not one or two of " + ", ".join(DEPARTS_FOR)
+                              + ", in that order"))
+            elif not why:
+                found.append((MAPPING, ln, "a departure with no Why"))
+    return found
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec specs/methodology/modeling-constructs.md § Fields
+# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
 def field_findings(r, body, found):
     """Each field's key is one a form declares, and it sits where that form places it,
     a record's fields, a nested record's among them, placed by the one reader through the type its field cites, and the
@@ -443,10 +506,14 @@ def field_findings(r, body, found):
 
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
 def basic_findings(r, body, found, standards):
     """A Basic Table's Reference Key names columns its header holds, each row's
     values under them are identifying values, unique alone or together; its Required names columns its header holds beside
-    its key; and a row leaves no cell blank under either."""
+    its key; and a row leaves no cell blank under either. A mapping onto a standard out of its own form is left at
+    that, its key and the order of its fields being part of the form mapping_table_findings reports."""
     for lineage, t in ((lin, t) for lin, ts in basic_tables(body).items() for t in ts):
         missing = [k for k in t["required"] if k not in t["header"]]
         if missing:
@@ -458,29 +525,8 @@ def basic_findings(r, body, found, standards):
             for c in t["required"]:
                 if c in t["header"] and not (row[t["header"].index(c)] if t["header"].index(c) < len(row) else ""):
                     found.append((TABLES, r, ln, f"a blank cell in a column its Required names: {c}"))
-        # a table headed first by a registered standard's Name and holding a Treatment column is a mapping, written in its one form, a Departs For and a Why
-        # on each row that departs and on no other
-        if t["header"] and t["header"][0] in standards and "Treatment" in t["header"]:
-            std = t["header"][0]
-            if (t["header"] != [std, "Section", "Treatment", "Departs For", "Why"] or t["key"] != [std]
-                    or t["required"] != ["Section", "Treatment"] or t["name"] != f"{std} Elements"):
-                found.append((MAPPING, r, t["field"], "a mapping onto a standard not in its form: its Table Name the standard's "
-                              "Name and `Elements`, its Reference Key that Name, its Required `Section, Treatment`, and its "
-                              "columns that Name, Section, Treatment, Departs For and Why"))
-                continue
-            for ln, row in t["rows"]:
-                treatment, kind, why = (row[k].strip() if k < len(row) else "" for k in (2, 3, 4))
-                kinds = [k.strip() for k in kind.split(",")] if kind else []
-                if not treatment.startswith(("the same", "differs:", "not written")):
-                    found.append((MAPPING, r, ln, "a Treatment opening neither `the same`, `differs:` nor `not written`"))
-                elif treatment.startswith("the same") and (kind or why):
-                    found.append((MAPPING, r, ln, "a Departs For or a Why on a row whose Treatment is the same"))
-                elif not treatment.startswith("the same") and (not kinds or len(kinds) > 2 or any(k not in DEPARTS_FOR for k in kinds)
-                                                               or kinds != sorted(set(kinds), key=DEPARTS_FOR.index)):
-                    found.append((MAPPING, r, ln, "a departure whose Departs For is not one or two of " + ", ".join(DEPARTS_FOR)
-                                  + ", in that order"))
-                elif not treatment.startswith("the same") and not why:
-                    found.append((MAPPING, r, ln, "a departure with no Why"))
+        if _is_mapping(t["header"], standards) and not _mapping_formed(t):
+            continue
         if not t["order"]:
             found.append((TABLES, r, t["field"], constructs.block_refusal("a table", t["openers"], constructs.TABLE_OPENERS, owner="its form")))
         if not t["key"]:
@@ -526,10 +572,11 @@ def basic_findings(r, body, found, standards):
                 found.append((TABLES, r, ln, f"two tables in one section keyed by {list(key)}, sharing a Table Name or both unnamed: § {lineage}"))
 
 
+# @canon-spec specs/methodology/diagrams.md § Diagrams
 def diagram_findings(r, body, text_of, known, lineage, found):
     """Each diagram's form, its Caption and Sources a block of fields read through the
     one reader, and its sources citing it back."""
-    rule = "modeling-constructs.md § Diagrams"
+    rule = "diagrams.md § Diagrams"
     lines, secs = body.split("\n"), sections(body)
     for block in reading.blocks(body):
         if block.word != "mermaid":
@@ -556,7 +603,7 @@ def diagram_findings(r, body, text_of, known, lineage, found):
         fields, after = read_block(lines, rest[0][0], 0, stop)
         keys = [f["key"] for f in fields]
         caption = fields[0]
-        if any(CITATION.search(l) or WHOLE_FILE.search(l) for l in [lines[i] for i in caption["lines"]]):
+        if any(names_a_place(c) for c in reading.citations("\n".join(lines[i] for i in caption["lines"]))):
             found.append((rule, r, caption["line"] + 1, "a diagram's caption carries a citation"))
         if "Sources" not in keys:
             found.append((rule, r, start + 1, "a diagram's caption not followed by its **Sources:**"))
@@ -618,6 +665,7 @@ def layer_of(rel):
     return "project" if rel == "AGENTS.md" else None
 
 
+# @canon-spec specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed
 def direction(src_layer, path, rel, line, found, section=True):
     """A citation never points down a layer except from the agents layer: the specs' entry point and
     their architecture file; application and methodology never cite each other in either direction, but for a Construct
@@ -652,10 +700,7 @@ def mapping_rule_findings(scope):
         out.append((MAPPING, sc, 0, f"the script's kinds of a departure's reason are not the Departs For row's: {list(DEPARTS_FOR)}"))
     if not (root / REGISTER).exists():
         out.append((MAPPING, REGISTER, 0, "no register of external standards, so no departure from one is checked"))
-    names = sorted(scope.standards | {"FEEL"}, key=len, reverse=True)
-    if not names:
-        return out
-    alt = "|".join(re.escape(n) for n in names)
+    alt = "|".join(re.escape(n) for n in sorted(scope.standards | {"FEEL"}, key=len, reverse=True))
     named = re.compile(r"\b(?i:(?:depart(?:s|ed|ing|ures?)?|differ(?:s|ed|ing|ences?)?|deviat(?:es?|ed|ing|ions?)) from|unlike|contrary to) (?P<n>" + alt + r")\b")
     for path in methodology_files(root):
         rel = path.relative_to(root).as_posix()
@@ -967,22 +1012,20 @@ def scenario_findings(path, text):
             found.append((SCENARIOS, 0, "Test Scenarios is not exactly one level below its capability"))
         if not any(b.word == "gherkin" for b in reading.blocks(text)):
             found.append((SCENARIOS, 0, "Test Scenarios section has no ```gherkin fence"))
-    # A scenario-actor check was tried here and removed. "A Given names its actor by role" is real, but absence of a
-    # role name does not decide a violation: a scenario about system state has no actor, and one may name its role in
-    # the Then instead. Flagging every Given without a role produced mostly noise, which is worse than no check
-    # because a reader stops reading the output.
+    # A Given naming no role is not reported, since the words alone do not decide it: a scenario about system state has
+    # no actor, and another may name its role in the Then.
     for fenced in reading.blocks(text):
         if fenced.word != "gherkin" or not fenced.closed:
             continue
         for chunk in re.split(r'^\s*Scenario:', fenced.content + "\n", flags=re.M)[1:]:
             title = chunk.split("\n", 1)[0].strip()[:48]
             for kw in ("Given", "When", "Then"):
-                if not re.search(rf'^\s*(?:{kw}|And)\b', chunk, re.M) or not re.search(rf'^\s*{kw}\b', chunk, re.M):
+                if not re.search(rf'^\s*{kw}\b', chunk, re.M):
                     found.append((SCENARIOS, 0, f"scenario has no {kw}: {title}"))
     return found
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Diagrams
+# @canon-spec specs/methodology/diagrams.md § Diagrams
 def mermaid_flowchart_findings(path, text):
     """Every fenced mermaid block of the specifications declares a flowchart, read across the whole fence, since a
     diagram opens with a block of its configuration."""
@@ -992,10 +1035,31 @@ def mermaid_flowchart_findings(path, text):
             for b in reading.blocks(text) if b.word == "mermaid" and b.closed and not re.search(r'^\s*flowchart\b', b.content, re.M)]
 
 
+# @canon-spec specs/methodology/diagrams.md § Diagrams
+def diagram_source_findings(path, text):
+    """Every mermaid diagram of the specifications names its layout engine in its front matter, and a classDef stands
+    before each class statement naming its class."""
+    found = []
+    for block in reading.blocks(text) if path.startswith("specs/") else ():
+        if block.word != "mermaid" or not block.closed:
+            continue
+        lines = block.content.split("\n")
+        ends = lines.index("---", 1) if lines[0] == "---" and "---" in lines[1:] else 0
+        if not any(re.match(r"\s*layout:\s*\S", l) for l in lines[1:ends]):
+            found.append((DIAGRAMS_RULE, block.opens, "a diagram whose front matter names no layout engine"))
+        styled = set()
+        for n, line in enumerate(lines[ends:], block.opens + 1 + ends):
+            defined = re.match(r"\s*classDef\s+([\w,-]+)\s", line)
+            used = re.match(r"\s*class\s+\S.*\s([\w-]+)\s*;?\s*$", line)
+            styled.update(defined.group(1).split(",") if defined else ())
+            if used and used.group(1) not in styled:
+                found.append((DIAGRAMS_RULE, n, f"a class statement naming a class no classDef before it gives: {used.group(1)}"))
+    return found
+
+
 # The checks reading across files: each takes a file's path and its text with the scope it resolves against, and
 # gives [(rule, line, message)].
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
 def blank_line_findings(path, text, scope):
     """Every blank line stands where the canon's Decision Table of blank lines gives one, and nowhere else."""
     return layout.findings(text, scope.blank_lines)
@@ -1011,6 +1075,13 @@ def _citations(text, path):
             offset = block.count("\n", 0, match.start())
             yield (first + offset, citation.written, citation.file or path, citation.path, citation.selector,
                    block.split("\n")[offset])
+
+
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
+def names_a_place(citation):
+    """-> whether a code span read as a citation is one by its own form: it names a section, a Markdown file or a
+    folder. Any other text holding a slash, as `read/write`, may be a citation of a file or none."""
+    return bool(citation.lineage) or citation.written.endswith((".md", "/"))
 
 
 def _found(path, found):
@@ -1044,10 +1115,11 @@ def direction_findings(path, text, scope):
     the methodology but where the layers allow it, a Construct field citing its construct's definition from any
     layer."""
     found, layer = [], layer_of(path)
-    for i, line in enumerate(strip_fences(text).split("\n"), 1):
-        for m in WHOLE_FILE.finditer(line):
-            if m.group(1) in scope.known:
-                direction(layer, m.group(1), path, i, found, section=False)
+    # naming a whole file of another layer is the same dependency as naming a section of it; only a file the scope
+    # holds is read so, never the mention of a folder
+    for cited in reading.citations(text):
+        if not cited.lineage and cited.stands_in != reading.FENCED and cited.file in scope.known:
+            direction(layer, cited.file, path, cited.line, found, section=False)
     for i, _, cited, target, _, line in _citations(text, path):
         if cited in scope.known and not (line.startswith("**Construct:** ") and cited == constructs.HOME and target.startswith("Constructs § ")):
             direction(layer, cited, path, i, found)
@@ -1063,25 +1135,27 @@ def skill_citation_findings(path, text, scope):
             if cited in scope.known and cited.startswith(".ai/skills/") and cited.split("/")[2] != own]
 
 
+def technical_list(text):
+    """-> [(line, path)] of each entry of the technical-specs list a file's front matter holds."""
+    held = [ln for ln in reading.lines(text) if ln.kind == reading.FRONT_MATTER]
+    entries = [(ln.number, re.fullmatch(r"\s*-\s+(\S+\.md)\s*", ln.text)) for ln in held]
+    return [(n, m.group(1)) for n, m in entries if m] if any("technical-specs:" in ln.text for ln in held) else []
+
+
 # @canon-spec specs/methodology/spec-placement/naming-the-technical-files-behind-a-capability.md § Naming the Technical Files Behind a Capability
 def technical_specs_findings(path, text, scope):
     """A technical-specs list in a file's front matter stands only in a product spec, names only technical files that
     exist, and is sorted in plain character order."""
-    if not text.startswith("---"):
-        return []
-    fm = text.split("---", 2)[1]
-    paths = re.findall(r'^\s*-\s+(\S+\.md)\s*$', fm, re.M) if "technical-specs:" in fm else []
-    found = []
-    if paths and not path.startswith("specs/application/product/"):
+    paths, found = [p for _, p in technical_list(text)], []
+    if paths and not path.startswith(LAYER["product"]):
         found.append((TECHNICAL_FILES, 0, "technical-specs appears outside a product spec"))
-    found += [(TECHNICAL_FILES, 0, f"technical-specs names a non-technical file: {p}") for p in paths if not p.startswith("specs/application/technical/")]
+    found += [(TECHNICAL_FILES, 0, f"technical-specs names a non-technical file: {p}") for p in paths if not p.startswith(LAYER["technical"])]
     if paths and paths != sorted(paths):
         found.append((TECHNICAL_FILES, 0, "technical-specs is not sorted in plain character order"))
     found += [(TECHNICAL_FILES, 0, f"technical-specs names a missing file: {p}") for p in paths if p not in scope.known]
     return found
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Diagrams
 def diagram_form_findings(path, text, scope):
     """Each diagram of the specifications in its form, its sources citing it back."""
     found = []
@@ -1090,7 +1164,6 @@ def diagram_form_findings(path, text, scope):
     return _found(path, found)
 
 
-# @canon-spec specs/methodology/spec-placement/environments.md § Environments
 def environments_findings(path, text, scope):
     """The environments document's environments, each opening with its Kind, one of them local, and its tables of
     tools and of tasks."""
@@ -1100,12 +1173,6 @@ def environments_findings(path, text, scope):
     return _found(path, found)
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
-# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
-# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference
-# @canon-spec specs/methodology/spec-placement/open-question.md § Open Question
-# @canon-spec specs/methodology/spec-style/markdown.md § Markdown
 def record_form_findings(path, text, scope):
     """Each record section of a file read for records, against the type the scope declares for it."""
     found = []
@@ -1114,9 +1181,6 @@ def record_form_findings(path, text, scope):
     return _found(path, found)
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
-# @canon-spec specs/methodology/modeling-constructs.md § Fields
-# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
 def field_place_findings(path, text, scope):
     """Each field of a file read for records carries a key a form declares, where that form places it, by the types
     the scope declares."""
@@ -1126,30 +1190,17 @@ def field_place_findings(path, text, scope):
     return _found(path, found)
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def table_findings(path, text, scope):
     """Each Basic Table's headers, its fields, its Reference Key and its rows, and the Table Names of a section's
-    tables, by the constructs' keys the scope declares; a mapping onto a standard is held to its own form instead."""
+    tables, by the constructs' keys the scope declares."""
     found = []
-    header_findings(path, text, found, scope.standards)
+    header_findings(path, text, found)
     basic_findings(path, text, found, scope.standards)
-    return [f for f in _found(path, found) if f[0] != MAPPING]
-
-
-# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
-def mapping_table_findings(path, text, scope):
-    """Each table whose first header is a registered standard's Name and which holds a Treatment column is a mapping
-    onto that standard in its one form, opened by its fields."""
-    found = []
-    header_findings(path, text, found, scope.standards)
-    basic_findings(path, text, found, scope.standards)
-    return [f for f in _found(path, found) if f[0] == MAPPING]
+    return _found(path, found)
 
 
 # The checks of the whole scope: each takes the scope and gives [(rule, path, line, message)].
 
-# @canon-spec specs/methodology/spec-style/markdown.md § Blank Lines
 def blank_line_table_findings(scope):
     """The canon's Decision Table of blank lines, read as the blank-line check reads it, where the scope holds its
     file: the module's copy of the table's names held against that file."""
@@ -1182,14 +1233,13 @@ def index_findings(scope):
     return found
 
 
-# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link
 def citation_link_findings(scope):
     """Every citation where the canon has one written as a link is a link reaching what it resolves to, and none
     is one where the canon has none."""
     return [(LINK_RULE, path, line, problem) for path, line, problem in citation_links.problems(scope)]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Diagrams
+# @canon-spec specs/methodology/diagrams.md § Diagrams
 def image_findings(path, text):
     """No spec embeds an image: a diagram is checked in as source."""
     if not path.startswith("specs/"):
@@ -1447,9 +1497,6 @@ SENTENCE_PATTERNS = (
 )
 # A sentence's long constructions are read only where the sentence is long.
 LONG_ONLY = {"a reason that may want a sentence of its own"}
-# A span holding a section token or a path to a file: the script's own reading of a citation, for the
-# candidate of where a citation sits.
-CITATION_SPAN = re.compile(r"`[^`]*(?:§|/[^`\s]*\.md)[^`]*`")
 # A paragraph of long sentences with no short one between: the script's own measure, which the pilot tunes.
 RHYTHM_SENTENCES, RHYTHM_MEAN, RHYTHM_SHORT = 3, 30, 15
 
@@ -1472,7 +1519,6 @@ def voice_table_findings(scope):
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def voice_tables(root):
     """-> {name: table} of the tables VOICE_TABLES names that the Clear Prose section holds."""
     return {t["name"]: t for tables in basic_tables(clear_prose(root)).values() for t in tables if t["name"] in VOICE_TABLES}
@@ -1507,6 +1553,12 @@ def voice_files(root):
     """-> the files the Finished style audit reads for Clear Prose: the specs, the documentation and
     both files of agent instructions; the skills are Skill form's to read for it."""
     return [f for f in md_files(root) if not f.relative_to(root).as_posix().startswith(".ai/")]
+
+
+def citation_spans(sentence):
+    """-> the match of each code span of a sentence that holds a citation of a section or of a Markdown file."""
+    held = ((m, reading.parse_citation(m.group(2))) for m in reading.SPAN.finditer(sentence))
+    return [m for m, cited in held if cited and (cited.lineage or cited.file.endswith(".md"))]
 
 
 def inside_clause(before, after):
@@ -1592,9 +1644,8 @@ def glossary_findings(scope):
         return [(GLOSSARY_RULE, GLOSSARY, 0, "the glossary is missing")]
     header, rows = got
     found, text = [], read((root / GLOSSARY))
-    for n, line in enumerate(strip_fences(text).split("\n"), 1):
-        if CITATION.search(line) or WHOLE_FILE.search(line):
-            found.append((GLOSSARY_RULE, GLOSSARY, n, "the glossary cites nothing"))
+    for n in sorted({c.line for c in reading.citations(text) if c.stands_in != reading.FENCED and names_a_place(c)}):
+        found.append((GLOSSARY_RULE, GLOSSARY, n, "the glossary cites nothing"))
     if header != ["Term", "Abbreviation", "Definition"]:
         found.append((GLOSSARY_RULE, GLOSSARY, 0, "the table's header is not | Term | Abbreviation | Definition |"))
     if len(TABLE_RULE.findall(text)) != 1:
@@ -1647,7 +1698,7 @@ def abbreviation_findings(scope):
                                   "an abbreviation inside the house recorded a second time: " + m.group(1)))
                 names.append(m.group(1))
     if not names:
-        return []
+        return found
     used = re.compile(r"(?<![A-Za-z0-9])(?:%s)s?(?![A-Za-z0-9])" % "|".join(re.escape(n) for n in sorted(set(names), key=len, reverse=True)), re.I)
     files = [p for p in md_files(root) if not p.relative_to(root).as_posix().startswith(".ai/")]
     for name in skill_dirs(root):
@@ -1870,8 +1921,7 @@ def form_template_findings(scope):
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: script-check-carried-out]
 def script_check_carried_out_findings(scope):
     """Each Script Check record standing in the specs, a record in a fenced block aside, cited by a canon-spec
-    annotation in the scripts of a skill its Carried Out By names, or in the code the skills share. A test's
-    annotation says the test holds the check, and never counts as a unit's that carries it out."""
+    annotation in the scripts of a skill its Carried Out By names, or in the code the skills share."""
     root = scope.root
     cited = {}
     for name, _, _, line in canon_spec_annotations(root):
@@ -1926,7 +1976,7 @@ def scope_findings(scope):
         return found
     rows, header = spec_text.scope_rows(read(scope))
     if header is None:
-        return [(SCOPE_HOME, SCOPE_TREE, 0, "the section holds no table named Scopes")]
+        return found + [(SCOPE_HOME, SCOPE_TREE, 0, "the section holds no table named Scopes")]
     held = [(s, p) for s, p, _ in rows]
     if held != list(spec_text.SCOPES):
         found.append((SCOPE_HOME, SCOPE_TREE, 0, f"the scopes, each with its parent, are {held}, not the ones the script "
@@ -2011,16 +2061,11 @@ def skill_findings(scope):
 
 
 def script_lines(path):
-    """-> [(line_no, text)] of a script's comments and docstrings, where its prose is."""
-    out, in_doc = [], False
-    for n, line in enumerate(read(path).split("\n"), 1):
-        s = line.strip()
-        if path.suffix == ".py" and s.count('"""') % 2 == 1:
-            out.append((n, line))
-            in_doc = not in_doc
-        elif in_doc or s.startswith("#"):
-            out.append((n, line))
-    return out
+    """-> [(line_no, text)] of a script's comments, each on a line of its own, and docstrings, where its prose is."""
+    import code_checks
+    text = read(path)
+    docstrings = code_checks.docstring_lines(text) if path.suffix == ".py" else ()
+    return [(n, line) for n, line in enumerate(text.split("\n"), 1) if n in docstrings or line.strip().startswith("#")]
 
 
 # other text pointed at by direction rather than cited. A word placing something in a hierarchy or a layout, one
@@ -2063,7 +2108,7 @@ def candidate_groups(root):
 
 ONE_FILE_CHECKS = (block_field_findings, literal_text_findings, bold_span_findings, italic_opening_findings,
                    numbered_findings, working_file_named_findings, loose_section_findings, heading_findings,
-                   scenario_findings, mermaid_flowchart_findings, image_findings)
+                   scenario_findings, mermaid_flowchart_findings, diagram_source_findings, image_findings)
 ACROSS_FILES_CHECKS = (blank_line_findings, citation_findings, direction_findings, skill_citation_findings,
                        technical_specs_findings, diagram_form_findings, environments_findings, record_form_findings,
                        field_place_findings, table_findings, mapping_table_findings)

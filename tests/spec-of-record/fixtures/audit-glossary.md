@@ -29,7 +29,7 @@
       ```
 
   - **Fixture:** bakery-glossary-citing \
-    **Holds:** a glossary titled Glossary, one table with the header Term, Abbreviation and Definition and two rows, Crust and Proving Drawer, Crust's definition on the fifth line citing `docs/loaves.md § Baking` \
+    **Holds:** a glossary titled Glossary, one table with the header Term, Abbreviation and Definition and one row, Crust, its definition on the fifth line citing `docs/loaves.md § Baking` \
     **Snippet:**
 
       ```markdown
@@ -38,11 +38,10 @@
       | Term | Abbreviation | Definition |
       |---|---|---|
       | Crust | | The baked outer layer of a loaf, as `docs/loaves.md § Baking` has it. |
-      | Proving Drawer | PD | A warm cabinet where dough rises. |
       ```
 
   - **Fixture:** bakery-glossary-under-another-header \
-    **Holds:** a glossary titled Glossary, one table with the header Word, Short Form and Meaning and two rows, Crust and Proving Drawer \
+    **Holds:** a glossary titled Glossary, one table with the header Word, Short Form and Meaning and one row, Proving Drawer \
     **Snippet:**
 
       ```markdown
@@ -50,7 +49,6 @@
 
       | Word | Short Form | Meaning |
       |---|---|---|
-      | Crust | | The baked outer layer of a loaf. |
       | Proving Drawer | PD | A warm cabinet where dough rises. |
       ```
 
@@ -130,4 +128,29 @@
       | Term | Abbreviation | Definition |
       |---|---|---|
       | Crust (baked) | | The baked outer layer of a loaf. |
+      ```
+
+  - **Fixture:** bakery-glossary-citing-a-folder \
+    **Holds:** a glossary titled Glossary, one table with the header Term, Abbreviation and Definition and one row, Crust, its definition on the fifth line citing the folder `docs/loaves/` \
+    **Snippet:**
+
+      ```markdown
+      # Glossary
+
+      | Term | Abbreviation | Definition |
+      |---|---|---|
+      | Crust | | The baked outer layer of a loaf, as `docs/loaves/` has it. |
+      ```
+
+  - **Fixture:** bakery-glossary-with-a-slash-in-a-code-span \
+    **Holds:** a glossary titled Glossary, one table with the header Term, Abbreviation and Definition and two rows, Crust and Proving Drawer, Crust's definition holding `cut/uncut` in a code span \
+    **Snippet:**
+
+      ```markdown
+      # Glossary
+
+      | Term | Abbreviation | Definition |
+      |---|---|---|
+      | Crust | | The baked outer layer of a loaf, marked `cut/uncut` on its label. |
+      | Proving Drawer | PD | A warm cabinet where dough rises. |
       ```

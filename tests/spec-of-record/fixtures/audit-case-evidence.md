@@ -1,22 +1,6 @@
 ## Test Fixtures
 
 **Records:**
-  - **Fixture:** ferry-assignment-complete \
-    **Holds:** an assignment with the documentation scope, the schedule comparison and the ferry case \
-    **Snippet:**
-
-      ```json
-      {"scope": ["documentation"], "revision": "REVISION", "judgments": {"schedule": ["ferry", "guide", "compare schedules"], "Scope membership": ["docs/guide.md"]}, "cases": {"schedule": ["ferry-time"], "Scope membership": []}}
-      ```
-
-  - **Fixture:** ferry-assignment-recording-skills-alone \
-    **Holds:** an assignment with the skills scope alone, the schedule comparison and the ferry case \
-    **Snippet:**
-
-      ```json
-      {"scope": ["skills"], "revision": "REVISION", "judgments": {"schedule": ["ferry", "guide", "compare schedules"], "Scope membership": ["docs/guide.md"]}, "cases": {"schedule": ["ferry-time"], "Scope membership": []}}
-      ```
-
   - **Fixture:** ferry-run-ended-over-documentation \
     **Holds:** the record of a run of the audit of the specs that has ended over the documentation scope, no judgment listed and none left unanswered \
     **Snippet:**
@@ -254,7 +238,7 @@
       ```
 
   - **Fixture:** unit-table-giving-an-entry-its-whole-section \
-    **Holds:** the table of what a change's unit is, as the canon's A Unit gives it but for a changed entry of a collection, given its whole section \
+    **Holds:** a Decision Table of what a change's unit is, of six rows, one for each place a change can lie, giving a changed part of a collection of entries its whole section \
     **Snippet:**
 
       ```markdown

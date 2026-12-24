@@ -1,46 +1,60 @@
 """The model installer verifies replacements and preserves the active cache on failure."""
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from search_set import search
 
 
-@pytest.mark.action("--install-model")
-@pytest.mark.passes
-@pytest.mark.parametrize("marker", [None, b"../outside", bytes([255])])
-def test_partial_model_repair_verifies_before_publication_and_reuses_verified_cache(work, monkeypatch, marker):
+@pytest.fixture
+def installing(work, monkeypatch):
+    """-> what the installs of a stand-in model did: the folders downloaded into, and each folder verified with the
+    active marker as it stood then."""
     import fastembed
     monkeypatch.setattr(search, "home", lambda: work)
-    cache = search.model_folder()
-    cache.mkdir(parents=True)
-    (cache / "partial.onnx").touch()
-    if marker is not None:
-        (cache.parent / "active-model").write_bytes(marker)
-    downloads = []
-    verifications = []
-    active = cache.parent / "active-model"
+    done = SimpleNamespace(downloaded=[], verified=[])
+    active = search.model_folder().parent / "active-model"
 
     class Model:
         def __init__(self, *, model_name, cache_dir, threads, local_files_only=False):
-            directory = Path(cache_dir)
-            self.directory = directory
-            self.offline = local_files_only
+            self.directory, self.offline = Path(cache_dir), local_files_only
             if not local_files_only:
-                downloads.append(directory)
-                (directory / "complete.onnx").touch()
-            if not (directory / "complete.onnx").exists():
+                done.downloaded.append(self.directory)
+                (self.directory / "complete.onnx").touch()
+            if not (self.directory / "complete.onnx").exists():
                 raise ValueError("incomplete model")
+
         def embed(self, texts):
             assert self.offline
-            verifications.append((self.directory, active.read_bytes() if active.exists() else None))
+            done.verified.append((self.directory, active.read_bytes() if active.exists() else None))
             return [[0] * search.DIMENSIONS]
+
     monkeypatch.setattr(fastembed, "TextEmbedding", Model)
+    return done
+
+
+@pytest.mark.action("--install-model")
+@pytest.mark.passes
+@pytest.mark.parametrize("marker", [None, b"../outside", bytes([255])], ids=["none", "outside-the-cache", "unreadable"])
+def test_a_partial_model_is_replaced_by_one_verified_before_it_is_published(work, installing, marker):
+    partial = search.model_folder()
+    partial.mkdir(parents=True)
+    (partial / "partial.onnx").touch()
+    if marker is not None:
+        (partial.parent / "active-model").write_bytes(marker)
     installed = search.install_model(work)
-    assert verifications == [(installed, marker)]
-    assert installed != cache and search.model_folder() == installed
-    assert search.install_model(work) == installed and downloads == [installed]
-    assert verifications[-1] == (installed, installed.name.encode("ascii"))
+    assert installing.verified == [(installed, marker)]
+    assert installed != partial and search.model_folder() == installed
+
+
+@pytest.mark.action("--install-model")
+@pytest.mark.passes
+def test_an_install_over_a_verified_model_verifies_it_again_and_downloads_nothing(work, installing):
+    installed = search.install_model(work)
+    installing.downloaded.clear(), installing.verified.clear()
+    assert search.install_model(work) == installed and installing.downloaded == []
+    assert installing.verified == [(installed, installed.name.encode("ascii"))]
 
 
 @pytest.mark.action("--install-model")

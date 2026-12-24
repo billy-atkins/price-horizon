@@ -117,13 +117,13 @@ def test_existing_code_assignment_survives_a_second_request(auditor, work, capsy
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-function")
 @pytest.mark.reads("audit-whole-project.md", "project-code-checks")
 @pytest.mark.reads("audit-case-evidence.md", "ferry-reading-catalog")
-@pytest.mark.parametrize("key, missing", [
-    pytest.param("heron-code-report-complete", False, marks=[
+@pytest.mark.parametrize("key, status, said", [
+    pytest.param("heron-code-report-complete", 0, ["0 found", "Terms defined: no test case; its reading: 1 satisfied"], marks=[
         pytest.mark.passes, pytest.mark.reads("design-script-reports.md", "heron-code-report-complete")]),
-    pytest.param("heron-code-report-without-examined-source", True, marks=[
+    pytest.param("heron-code-report-without-examined-source", 1, ["Examined missing code/bird.py"], marks=[
         pytest.mark.reports, pytest.mark.reads("design-script-reports.md", "heron-code-report-without-examined-source")]),
 ])
-def test_saved_code_report_requires_every_examined_unit(auditor, application, fixtures, work, capsys, key, missing):
+def test_saved_code_report_requires_every_examined_unit(auditor, application, fixtures, work, capsys, key, status, said):
     import design_documents as dd
 
     (application / "bird.py").write_text(fixtures["heron-function"], encoding="utf-8")
@@ -138,10 +138,21 @@ def test_saved_code_report_requires_every_examined_unit(auditor, application, fi
     body = fixtures[key].replace("REVISION", dd.evidence_revision(work))
     run.write_text(body, encoding="utf-8")
     capsys.readouterr()
-    status = auditor.main(["audit-spec-implementation.py", "--check-report", run.as_posix()])
+    given = auditor.main(["audit-spec-implementation.py", "--check-report", run.as_posix()])
     output = capsys.readouterr().out
-    assert status == int(missing), output
-    assert ("Examined missing code/bird.py" if missing else "0 found") in output
+    assert given == status, output
+    assert [words for words in said if words not in output] == []
+
+
+@pytest.mark.action("--check-report")
+@pytest.mark.parametrize("cases, said", [
+    pytest.param({"Terms defined": ["a-heron-case"]}, [], marks=pytest.mark.passes),
+    pytest.param({"Terms defined": []}, ["Terms defined: no test case; its reading: 1 without a result, 2 satisfied"],
+                 marks=pytest.mark.reports)])
+def test_a_check_is_said_to_hold_no_test_case_only_where_it_holds_none(cases, said):
+    import design_documents as dd
+
+    assert dd.checks_without_cases(cases, {"Terms defined": ["satisfied", None, "satisfied"]}) == said
 
 
 def committed(root):
@@ -213,7 +224,7 @@ def test_targeted_code_assignment_reads_code_not_in_python_whole(auditor, applic
 @pytest.mark.passes
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-function", "egret-function")
 @pytest.mark.reads("audit-whole-project.md", "project-code-checks")
-def test_full_code_assignment_unchanged(auditor, application, fixtures, work):
+def test_a_full_assignment_names_no_base_revision_and_gives_each_check_every_code_file_whole(auditor, application, fixtures, work):
     code_project(application, fixtures, work)
     (application / "egret.py").write_text(fixtures["egret-function"], encoding="utf-8", newline="\n")
     assignment = assigned(auditor, work, ".ai/tmp/audit-spec-implementation/audit.md")
@@ -240,8 +251,8 @@ def test_a_targeted_code_run_leaves_a_full_audit_the_units_standing_as_it_read_t
 
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
-@pytest.mark.action("--check-report")
-@pytest.mark.reports
+@pytest.mark.action("--check-report", "--prepare-assignment")
+@pytest.mark.reports("--check-report", "audit-report-matches-assignment")
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-function", "egret-function", "heron-class")
 @pytest.mark.reads("audit-whole-project.md", "project-code-checks")
 @pytest.mark.reads("design-script-reports.md", "heron-code-report-of-a-targeted-run")

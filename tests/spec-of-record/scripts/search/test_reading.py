@@ -5,7 +5,7 @@ import sys
 
 import pytest
 
-from search_set import reading
+from search_set import reading, search
 
 TICK = "`" * 3
 # the text holds, by its lines: a tilde fence at 5-9 with a heading and a backtick fence line inside it, a fence
@@ -116,3 +116,32 @@ assert [block.content for block in reader["blocks"](sys.stdin.read())] == ["flow
 """
     subprocess.run([sys.executable, "-I", "-B", "-c", program, reading.__file__],
                    input=fixtures["one-diagram-block"], text=True, check=True)
+
+
+@pytest.mark.reads("search-reading-forms.md", "prose-beside-what-holds-none")
+def test_front_matter_a_heading_a_plain_fence_and_indented_code_hold_no_prose(fixtures):
+    runs = search.markdown_prose(fixtures["prose-beside-what-holds-none"])
+    assert [[line for line, _ in run] for run in runs] == [[5], [13]]
+
+
+@pytest.mark.reads("search-reading-forms.md", "commented-typescript")
+def test_comments_a_grammar_reads_are_prose_and_nothing_is_said_unread(fixtures):
+    unread = []
+    runs = search.tree_sitter_prose(fixtures["commented-typescript"], "typescript", unread)
+    assert ([said.strip() for run in runs for _, said in run], unread) == (["the tide in meters"], [])
+
+
+@pytest.mark.reads("search-reading-forms.md", "commented-typescript")
+def test_comments_whose_grammar_cannot_be_loaded_are_said_unread_with_why(fixtures, monkeypatch):
+    def missing(language):
+        raise ImportError("no grammar for " + language)
+    monkeypatch.setattr(search, "tree_sitter_parser", missing)
+    unread = []
+    assert search.tree_sitter_prose(fixtures["commented-typescript"], "typescript", unread) == []
+    assert unread == ["typescript parser unavailable: no grammar for typescript"]
+
+
+@pytest.mark.reads("search-reading-forms.md", "prose-beside-underlined-headings-and-html")
+def test_an_underlined_heading_and_a_fence_within_html_hold_no_prose(fixtures):
+    runs = search.markdown_prose(fixtures["prose-beside-underlined-headings-and-html"])
+    assert [[line for line, _ in run] for run in runs] == [[4], [9]]

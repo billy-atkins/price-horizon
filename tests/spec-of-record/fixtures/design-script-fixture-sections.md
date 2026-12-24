@@ -65,7 +65,7 @@
       ````
 
   - **Fixture:** drafting-headed-guide \
-    **Holds:** a design excerpt with a ferry citation and a headed fixture file containing an invented harbor citation \
+    **Holds:** a design excerpt whose Problem cites The Ferry and whose Draft holds a fixture file, the Snippet of its one fixture holding a Test Fixtures heading, an invented heading and a citation of it \
     **Snippet:**
 
       `````markdown
@@ -110,7 +110,7 @@
       `````
 
   - **Fixture:** nested-legacy \
-    **Holds:** a file without the Test Fixtures heading, with a nested schedule and a later pier record \
+    **Holds:** a list of fixture records with no Test Fixtures heading: a first whose Snippet holds a fenced schedule, its fences as long as the Snippet's own, and a second record after it \
     **Snippet:**
 
       ``````text
@@ -136,7 +136,7 @@
       ``````
 
   - **Fixture:** nested-early-close \
-    **Holds:** a headed schedule with equal inner and outer fence lengths and a later record \
+    **Holds:** a Test Fixtures section whose first Snippet holds a fenced schedule indented four further spaces, its fences as long as the Snippet's own, and a second record after it \
     **Snippet:**
 
       ``````text
@@ -164,7 +164,7 @@
       ``````
 
   - **Fixture:** nested-protected \
-    **Holds:** a headed schedule with a longer outer fence and a later record \
+    **Holds:** a Test Fixtures section whose first Snippet holds a fenced schedule, the Snippet's own fence longer than the schedule's, and a second record after it \
     **Snippet:**
 
       ``````text
@@ -192,7 +192,7 @@
       ``````
 
   - **Fixture:** headed-padded-list \
-    **Holds:** a headed quay record with a trailing nonbreaking space on the records line \
+    **Holds:** a Test Fixtures section of one quay record, a nonbreaking space after its Records field \
     **Snippet:**
 
       ````text
@@ -209,7 +209,7 @@
       ````
 
   - **Fixture:** nested-flush-close \
-    **Holds:** a schedule whose closing fence lines up with the enclosing fence \
+    **Holds:** a Test Fixtures section whose first Snippet holds a fenced schedule, its fences as long as the Snippet's own and indented as far, and a second record after it \
     **Snippet:**
 
       ``````text
@@ -237,7 +237,7 @@
       ``````
 
   - **Fixture:** invalid-quay-opener \
-    **Holds:** a quay record with a backtick in the language tag \
+    **Holds:** a Test Fixtures section of one quay record, the opening fence of its Snippet naming the language `` mark`down ``, a backtick within it \
     **Snippet:**
 
       ````text
@@ -254,7 +254,7 @@
       ````
 
   - **Fixture:** short-quay-opener \
-    **Holds:** a quay record with a short opening delimiter \
+    **Holds:** a Test Fixtures section of one quay record, the opening fence of its Snippet two backticks and the closing three \
     **Snippet:**
 
       ````text

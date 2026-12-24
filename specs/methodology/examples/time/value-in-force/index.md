@@ -5,4 +5,4 @@
 
 | File | Description |
 |---|---|
-| `penalty-rate.md` | A penalty rate in force from a date on, a function of the day, and a period's penalty accrued day by day at each day's rate, split at the change |
+| `penalty-rate.md` | A penalty rate in force from a date on, held as a function of the day. A period's penalty accrues day by day at each day's rate, so the period is split at a change |

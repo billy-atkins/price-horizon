@@ -82,7 +82,7 @@
       ```
 
   - **Fixture:** ferry-departures \
-    **Holds:** five parameterized departures that share the same source file \
+    **Holds:** a file of one test written for pytest, marked passes and naming the action `--show-guide`, run over five hours of departure \
     **Snippet:**
 
       ```python
@@ -97,7 +97,7 @@
       ```
 
   - **Fixture:** ferry-return \
-    **Holds:** one return case with its own source file \
+    **Holds:** a file of one test written for pytest, marked passes and naming the action `--show-guide`, comparing two numbers \
     **Snippet:**
 
       ```python
@@ -111,7 +111,7 @@
       ```
 
   - **Fixture:** ferry-teardown \
-    **Holds:** a passing assertion followed by a teardown error \
+    **Holds:** a file of one test written for pytest, marked reports and naming the action `--show-guide`, whose assertion holds and whose fixture raises an error in its teardown \
     **Snippet:**
 
       ```python

@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** canon-design-targeting-a-fixture-file \
-    **Holds:** a canon design revising the guide fixture at 1.0.1 after agreeing the frame, before drafting ends \
+    **Holds:** the design ferry-times-in-the-guide whose Scope is canon-specs in progress at version 1.0.1, its one step naming the fixture file tests/spec-of-record/fixtures/guide.md, and a log of five entries, goals and frame agreed among them \
     **Snippet:**
 
       ```markdown
@@ -113,7 +113,7 @@
       ```
 
   - **Fixture:** ferry-design-targeting-the-guide-and-a-fixture-file \
-    **Holds:** the design ferry-times-in-the-guide whose Scope is documentation in progress at version 1.0.1, its steps naming the guide and the fixture file tests/spec-of-record/fixtures/guide.md, and a log of three entries \
+    **Holds:** the design ferry-times-in-the-guide whose Scope is documentation in progress at version 1.0.1, its one step naming the guide and the fixture file tests/spec-of-record/fixtures/guide.md, and a log of three entries \
     **Snippet:**
 
       ```markdown
@@ -214,7 +214,7 @@
       ```
 
   - **Fixture:** canon-design-applying-to-a-fixture-file \
-    **Holds:** the design ferry-times-in-the-guide whose Scope is canon-specs applying at version 1.0.1, its steps naming the fixture file tests/spec-of-record/fixtures/guide.md, its Validated a stamp current with its content, and a log of five entries ending in apply \
+    **Holds:** the design ferry-times-in-the-guide whose Scope is canon-specs applying at version 1.0.1, its one step naming the fixture file tests/spec-of-record/fixtures/guide.md, its Validated a stamp current with its content, and a log of five entries ending in apply \
     **Snippet:**
 
       ```markdown

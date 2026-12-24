@@ -206,7 +206,7 @@
       ```
 
   - **Fixture:** review-taken-up-its-goal-renamed-by-the-builder \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, its Finding naming the goal guide-says-when-the-ferry-runs, and the builder's Causes and Settlement naming that goal guide-gives-each-seasons-hours \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Hand-back part holding the fingerprint of each part its cold agent wrote, its Finding naming the goal guide-says-when-the-ferry-runs, and the builder's Settlement giving as its Justifying Goal guide-gives-each-seasons-hours \
     **Snippet:**
 
       ```markdown
@@ -550,8 +550,122 @@
           **How Settled:** The Objective was revised to give each season's first and last crossing.
       ```
 
+  - **Fixture:** review-taken-up-justified-by-a-goal-named-later \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its one Finding reviewer-1-last-crossing-in-winter naming the goal guide-says-when-the-ferry-runs, and the builder's Settlement settling reviewer-1-another-finding, its Justifying Goal new-timetable \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-last-crossing-in-winter \
+          **Verdict:** implementation flaw \
+          **Decision:** the times the section gives \
+          **Affected Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The step's Objective gives one first and one last crossing, and the ferry keeps other hours in winter. \
+          **Evidence:**
+            - **Description:** The section names one quay and no season. \
+              **Places:**
+                - `docs/guide.md § The Ferry`
+
+          **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
+          **Possible Fix:**
+            - **Kind:** step fix \
+              **Delivers:** An Objective giving the first and the last crossing of each season.
+
+      ## Searches
+
+      **Records:**
+        - **Search:** reviewer-1-winter-hours \
+          **For:** every place giving the hours the ferry keeps in winter \
+          **Goals:**
+            - none
+
+          **Kind:** meaning \
+          **Query:** In winter the ferry makes fewer crossings than in summer. \
+          **Ranking Part:** 1 to 20 \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+      ## Hand-back
+
+      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
+      - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
+      - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
+
+      ## Causes
+
+      **Records:**
+        - **Cause:** times-by-season \
+          **Decision:** the times the section gives \
+          **Misses:**
+            - **Miss:** winter-hours-not-read \
+              **Kind:** place not read \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Reads:**
+                - `docs/guide.md § The Ferry`
+
+          **Proposed Change:**
+            - **Kind:** step fix \
+              **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
+              **Places:**
+                - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
+                  **Order:** primary \
+                  **Settles:**
+                    - reviewer-1-last-crossing-in-winter
+
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+
+      **Settling Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Settlements:**
+        - **Settlement:** times-by-season-kept \
+          **Settled Findings:**
+            - reviewer-1-another-finding
+
+          **Verdict:** implementation flaw \
+          **Required By:** the goals \
+          **Justifying Goals:**
+            - new-timetable
+
+          **Assessment:** The guide says when the ferry runs only where it gives each season's hours. \
+          **Order:** primary \
+          **Fix Authority:** the builder's \
+          **Cause:** times-by-season \
+          **How Settled:** The Objective was revised to give each season's first and last crossing.
+      ```
+
   - **Fixture:** ferry-design-freed-of-a-complete-design \
-    **Holds:** a ferry design whose changed foundation withdraws the earlier progress on freeing \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 2.0.0, a log of four entries: entered, goals-agreed, plan-change and a design-reassessment whose Cause is a changed foundation, harbor-dredged finished \
     **Snippet:**
 
       ```markdown
@@ -752,7 +866,7 @@
       ```
 
   - **Fixture:** review-taken-up-cut-short-reading-a-section-the-guide-lacks \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide cut short by a freeing, as review-taken-up-cut-short-by-a-freeing holds it but for its Settling Reads, which name the section The Winter Timetable of docs/guide.md beside The Ferry, a section the guide does not hold \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, its Settlement ended cut short by a design reassessment for a changed foundation, its Settling Reads naming the guide's section The Ferry and a section The Winter Timetable \
     **Snippet:**
 
       ```markdown

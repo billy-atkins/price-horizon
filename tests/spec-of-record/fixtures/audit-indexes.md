@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** index-including-the-bread-workflow \
-    **Holds:** an index naming the bread workflow at the methodology location used by the check-role reader \
+    **Holds:** an index titled Bread Specifications, a table of one row naming a file `methodology/design-workflow/design-refactor-refine.md` \
     **Snippet:**
 
       ```markdown
@@ -45,16 +45,6 @@
       | File | Description |
       |---|---|
       | `nightly.md` | What a visiting boat pays by the night |
-      ```
-
-  - **Fixture:** harbor-moorings \
-    **Holds:** a Markdown file on a harbor's moorings of a title and one sentence \
-    **Snippet:**
-
-      ```markdown
-      # Moorings
-
-      Each boat takes one mooring.
       ```
 
   - **Fixture:** harbor-nightly-fees \

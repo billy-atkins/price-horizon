@@ -8,7 +8,7 @@
 ## Flaws
 
 **Records:**
-  - **Flaw:** {its key, the citation of the finding a Settlement of the design's check keeps as a design flaw or an implementation flaw ([`specs/methodology/working-files/diagnosis.md § A Diagnosis § Flaw`](/specs/methodology/working-files/diagnosis.md#flaw))} \
+  - **Flaw:** {its key, the citation of a finding of the flaw set ([`specs/methodology/working-files/diagnosis.md § A Diagnosis § Flaw`](/specs/methodology/working-files/diagnosis.md#flaw))} \
     **Still Applies:** {`true` or `false`: whether the flaw still applies to the design as the step back left it ([`specs/methodology/working-files/diagnosis.md § A Diagnosis § Flaw`](/specs/methodology/working-files/diagnosis.md#flaw))} \
     **Why Not:** {kept where its Still Applies is `false`: why the flaw no longer applies, the change that fixed it ([`specs/methodology/working-files/diagnosis.md § A Diagnosis § Flaw`](/specs/methodology/working-files/diagnosis.md#flaw))} \
     **Root Cause:** {the key of the Root Cause it falls under, whether or not the flaw still applies ([`specs/methodology/working-files/diagnosis.md § A Diagnosis § Flaw`](/specs/methodology/working-files/diagnosis.md#flaw))}

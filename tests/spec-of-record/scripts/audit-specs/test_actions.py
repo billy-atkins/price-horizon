@@ -6,8 +6,9 @@ import subprocess
 import sys
 
 import pytest
+import search
 
-from audit_set import ENTRY, entry_script, project, spec_text
+from audit_set import ENTRY, entry_script, project, spec_checks, spec_text
 
 # a project breaking no rule holds each table of its data the audit reads, each of the harbor's own
 PROJECT = {"project-reading-checks": "specs/methodology/semantic-check-methods/specification-reading-checks.md",
@@ -93,12 +94,21 @@ def test_checking_a_sub_scope_says_how_many_findings_stand_outside_it(fixtures, 
     "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
     "project-spec-style-index", "project-specs-index", "project-verify-skill", "project-working-files", "project-working-files-index")
 def test_listing_candidates_in_a_project_holding_none_lists_no_place(fixtures, work, capsys):
-    root = harbor(work, fixtures)
-    project_skill = root / ".ai/skills/port-operations/SKILL.md"
-    project_skill.parent.mkdir()
-    project_skill.write_bytes((root / ".ai/skills/audit-specs/SKILL.md").read_bytes())
-    assert run(entry_script().list_candidates, root, detail=True) == 0
+    assert run(entry_script().list_candidates, harbor(work, fixtures), detail=True) == 0
     assert [line for line in capsys.readouterr().out.split("\n") if line.startswith("  ")] == []
+
+
+@pytest.mark.action("--list-candidates")
+@pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill", "project-skill-naming-an-application-spec")
+@pytest.mark.parametrize("skill, listed", [
+    pytest.param("harbor-guide", [(".ai/skills/harbor-guide/SKILL.md", 10, "specs/application/technical/harbor/tides.md")],
+                 marks=pytest.mark.reports, id="registered"),
+    pytest.param("port-operations", [], marks=pytest.mark.passes, id="unregistered"),
+])
+def test_only_a_registered_skill_is_read_for_candidates(fixtures, work, skill, listed):
+    root = project(work, fixtures, {"project-registry-of-one-skill": spec_text.REGISTRY,
+                                    "project-skill-naming-an-application-spec": ".ai/skills/%s/SKILL.md" % skill})
+    assert [(path, line, context) for path, line, _, context in search.skill_candidates(root)] == listed
 
 
 @pytest.mark.action("--list-candidates")
@@ -135,8 +145,6 @@ def test_listing_candidates_lists_a_count_and_a_direction_where_they_stand(fixtu
 @pytest.mark.action("--list-candidates")
 @pytest.mark.reports
 def test_candidate_command_reports_the_passage_supplied_by_search(work, monkeypatch, capsys):
-    import search
-
     def found(root):
         assert root == work
         return [("Markup candidates", [("specs/harbor.md", 17, "markup", "Harbor schedule")], False)]
@@ -208,14 +216,14 @@ def test_the_view_is_written_as_its_sources_give_it_under_its_key_and_required_c
 @pytest.mark.action("--write-checks-view")
 @pytest.mark.reports
 @pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
-    "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
+    "project-audit-skill", "project-audit-skill-without-its-audits", "project-clear-prose", "project-finished-style", "project-glossary-index",
     "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings", "project-register",
     "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
     "project-spec-style-index", "project-specs-index", "project-verify-skill", "project-working-files", "project-working-files-index")
 def test_the_view_is_refused_a_skill_holding_no_section_on_the_audits(fixtures, work, capsys):
     root = harbor(work, fixtures)
     skill = root / PROJECT["project-audit-skill"]
-    held = skill.read_text(encoding="utf-8").replace("## The audits", "## The readings")
+    held = fixtures["project-audit-skill-without-its-audits"]
     skill.write_text(held, encoding="utf-8", newline="\n")
     assert run(entry_script().write_view, root) == 1
     assert "holds no section on the audits to write the view into" in capsys.readouterr().out
@@ -232,3 +240,9 @@ def test_the_view_is_refused_a_skill_holding_no_section_on_the_audits(fixtures, 
 def test_the_entry_script_refuses_a_run_it_cannot_make(work, given, said):
     done = subprocess.run([sys.executable, "-B", str(ENTRY)] + given, capture_output=True, text=True, encoding="utf-8", cwd=work, **spec_text.background_worker())
     assert done.returncode == 2 and said in done.stderr
+
+
+@pytest.mark.reads("audit-canon-named.md", "bread-code-naming-a-section-after-code")
+def test_a_script_s_prose_holds_its_one_line_docstring_and_no_comment_after_code(fixtures, work):
+    root = project(work, fixtures, {"bread-code-naming-a-section-after-code": "prove.py"})
+    assert spec_checks.script_lines(root / "prove.py") == [(2, '    """-> the loaf, proved for an hour."""')]

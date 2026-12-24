@@ -136,7 +136,7 @@
       ````
 
   - **Fixture:** route-guide \
-    **Holds:** a named table of routes identified by island and zone, with a citation to the west crossing \
+    **Holds:** a guide whose table Routes is keyed by Island and Zone, its sections Return and Crossing each citing one of its rows, the Island of the first `West Pier` and of the second `West  Pier`, with two spaces \
     **Snippet:**
 
       ````markdown
@@ -538,7 +538,7 @@
       ````
 
   - **Fixture:** ferry-design-removing-a-malformed-route-key \
-    **Holds:** a route removal whose composite selector ends with an unnamed component \
+    **Holds:** a design in progress whose one Draft removes a route of the guide, its Place's selector giving the Island, the Zone and then a part with a value and no name \
     **Snippet:**
 
       ````markdown
@@ -607,29 +607,12 @@
 
       **Records:**
         - **Name:** crossing-information-updated \
-          **What:** `docs/guide.md § Routes`, `docs/guide.md § Crossing` \
+          **What:** `docs/guide.md § Routes` \
           **Why:** The crossing still points to the west route. \
           **Depends On Steps:** none \
           **Drafts:**
             - **Place:** ``docs/guide.md § Routes [Routes.Island: `West  Pier`; Routes.Zone: A; : stray]`` \
               **Operation:** remove
-
-            - **Place:** `docs/guide.md § Routes [Routes.Island: East; Routes.Zone: A]` \
-              **Operation:** add \
-              **Snippet:**
-
-                ```markdown
-                | East | A | 4 |
-                ```
-
-            - **Place:** `docs/guide.md § Crossing` \
-              **Snippet:**
-
-                ```markdown
-                ## Crossing
-
-                The crossing uses `§ Routes [Routes.Island: East; Routes.Zone: A]`.
-                ```
 
           **Objectives:**
             - **Name:** current-information-published \
@@ -965,7 +948,7 @@
       ```
 
   - **Fixture:** ferry-design-drafted \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its goals, frame and one step as the design of the ferry's times holds them, and a log of three entries: entered, goals-agreed and plan-change \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one goal the guide saying when the ferry runs, its frame a case of a visitor planning a crossing, a principle that a visitor can find the current times in the guide and an outcome that a visitor can choose a crossing from the guide alone, its one step stating the times in `docs/guide.md § The Ferry`, and a log of three entries: entered, goals-agreed and plan-change \
     **Snippet:**
 
       ```markdown
@@ -1065,6 +1048,118 @@
       ## Out of Scope
 
       Nothing the research found is left out.
+      ```
+
+  - **Fixture:** ferry-design-quoting-parts-of-a-design \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, a fenced block before its sections quoting headings a design holds, and a Status and a Scope written again at its end \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ~~~text
+      ## The Problem
+      ### Assessed Areas
+      ### Research Carried Forward
+      ~~~
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor uses the guide to plan a crossing.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor can find the current ferry times in the guide.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor can choose an available crossing using the guide alone.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+
+      **Status:** applying \
+      **Scope:** none
       ```
 
   - **Fixture:** ferry-design-agreed-undrafted \
@@ -1907,7 +2002,7 @@
       ```
 
   - **Fixture:** ferry-design-targeting-a-canon-file \
-    **Holds:** the design ferry-times-in-the-guide whose Scope is documentation in progress at version 1.0.1, its steps naming the guide and the canon's file specs/methodology/code.md \
+    **Holds:** the design ferry-times-in-the-guide whose Scope is documentation in progress at version 1.0.1, its one step naming the guide and the canon's file specs/methodology/code.md \
     **Snippet:**
 
       ```markdown
@@ -2010,7 +2105,7 @@
       ```
 
   - **Fixture:** ferry-design-targeting-a-working-file \
-    **Holds:** the design ferry-times-in-the-guide whose Scope is documentation in progress at version 1.0.1, its steps naming the working file .ai/follow-ups.md \
+    **Holds:** the design ferry-times-in-the-guide whose Scope is documentation in progress at version 1.0.1, its one step naming `docs/guide.md § The Ferry` and the working file .ai/follow-ups.md \
     **Snippet:**
 
       ```markdown
@@ -2138,7 +2233,7 @@
       ```
 
   - **Fixture:** canon-design-targeting-the-index \
-    **Holds:** the header of the design ferry-times-in-the-guide whose Scope is canon-specs in progress at version 1.0.1, and its one step, naming the overview specs/index.md \
+    **Holds:** the header of the design ferry-times-in-the-guide whose Scope is canon-specs in progress at version 1.0.1, and its one step, naming the index specs/index.md \
     **Snippet:**
 
       ```markdown
@@ -3509,7 +3604,7 @@
       ```
 
   - **Fixture:** ferry-times-and-fares-drafted \
-    **Holds:** the drafted timetable design with a second goal for passenger fares \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, with two goals, the guide saying when the ferry runs and what a passenger pays \
     **Snippet:**
 
       ```markdown
@@ -3733,7 +3828,7 @@
       ```
 
   - **Fixture:** ferry-step-with-goal-source \
-    **Holds:** an approved ferry design whose step names the same section as its goal-specific frame evidence, using the historical singular Report citation \
+    **Holds:** a design approved whose one step and one Assessed Area name `docs/guide.md § The Ferry`, the area's one Assessment citing its goal's report in a field Report \
     **Snippet:**
 
       ```markdown
@@ -3850,6 +3945,223 @@
       ## Out of Scope
 
       Nothing the research found is left out.
+      ```
+
+  - **Fixture:** ferry-step-with-goal-source-in-two-reports \
+    **Holds:** a design approved whose one step and one Assessed Area name `docs/guide.md § The Ferry`, the area's one Assessment citing two reports in a Reports list \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** approved \
+      **Source:** "The guide never says when the ferry runs." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** 2026-01-01T00:00:00Z sha256:50c3959d39ca9196
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessments:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Reports:**
+                  - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+                  - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/2.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** handed-off-judgment-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.0 \
+          **Model:** a model \
+          **Effort:** medium \
+          **Design Flaws:** 0 \
+          **Implementation Flaws:** 0 \
+          **Nits:** 0 \
+          **Dropped:** 0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z \
+          **Design Version:** 1.0.1
+
+        - **Entry:** plan-approval-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z \
+          **Design Version:** 1.0.1 \
+          **Approval:** approved
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ```
+
+  - **Fixture:** areas-citing-one-report \
+    **Holds:** the body of an Assessed Areas section, its area's Assessment citing its report in the historical singular Report \
+    **Snippet:**
+
+      ```markdown
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessments:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Report:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+      ```
+
+  - **Fixture:** areas-listing-one-report \
+    **Holds:** the body of an Assessed Areas section, its area's Assessment citing one report in a Reports list \
+    **Snippet:**
+
+      ```markdown
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessments:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Reports:**
+                - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+      ```
+
+  - **Fixture:** areas-listing-two-reports \
+    **Holds:** the body of an Assessed Areas section, its area's Assessment citing two reports in a Reports list \
+    **Snippet:**
+
+      ```markdown
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessments:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Reports:**
+                - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+                - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/2.md`
+      ```
+
+  - **Fixture:** areas-citing-no-report \
+    **Holds:** the body of an Assessed Areas section, its area's Assessment writing its Reports as none \
+    **Snippet:**
+
+      ```markdown
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessments:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Reports:** none
+      ```
+
+  - **Fixture:** areas-listing-a-report-in-prose \
+    **Holds:** the body of an Assessed Areas section, the second report of its area's Assessment written in prose and no path \
+    **Snippet:**
+
+      ```markdown
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessments:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Reports:**
+                - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+                - the second report
+      ```
+
+  - **Fixture:** areas-citing-evidence-in-place-of-a-report \
+    **Holds:** the body of an Assessed Areas section, its area's Assessment holding an Evidence field in place of a report \
+    **Snippet:**
+
+      ```markdown
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessments:**
+            - **Goal:** guide-says-when-the-ferry-runs \
+              **Evidence:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
       ```
 
   - **Fixture:** guide-step-with-ferry-source \
@@ -3973,7 +4285,7 @@
       ```
 
   - **Fixture:** ferry-design-drafting-a-constraints-keeper \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its goals and frame as the design of the ferry's times holds them, and two steps: one whose Draft drafts the Constraint's definition whole, its Place `specs/methodology/modeling-constructs.md § Constructs § Constraint`, a table of fields adding a field Keeper and a Column | Holds table adding a column `Keeper`; and one whose Drafts create the guide's sections Crossing Rules, holding a Constraint whose Keeper field and Keeper column follow that Draft, and Facts \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, two steps: one whose Draft drafts the Constraint's definition whole, its Place `specs/methodology/modeling-constructs.md § Constructs § Constraint`, a table of fields adding a field Keeper and a Column | Holds table adding a column `Keeper`; and one whose Drafts create the guide's sections Crossing Rules, holding a Constraint whose Keeper field and Keeper column follow that Draft, and Facts \
     **Snippet:**
 
       ````markdown
@@ -4052,8 +4364,6 @@
                 ```markdown
                 ### Constraint
 
-                What holds of every ferry crossing, as the guide states it.
-
                 **Extends:** `§ Constructs § Tabular Construct` \
                 **Implements:**
                   - `§ Constructs § Declared Construct`
@@ -4067,8 +4377,6 @@
                 |---|---|---|---|---|
                 | Reads | false | none | text | the facts it reads from elsewhere |
                 | Keeper | false | none | text | who keeps the rule |
-
-                Its table takes these columns:
 
                 | Column | Holds |
                 |---|---|
@@ -4155,7 +4463,7 @@
       ````
 
   - **Fixture:** ferry-design-drafting-a-constraints-keeper-using-a-warden \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as ferry-design-drafting-a-constraints-keeper holds it, but its second step's Constraint giving a field Warden and a column Warden, which neither its first step's Draft nor the specs give \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, two steps: one whose Draft adds a field Keeper and a column `Keeper` to the Constraint's definition, and one whose Drafts create the guide's sections Crossing Rules and Facts, the Constraint in Crossing Rules giving a field Warden and a column Warden, which neither its first step's Draft nor the specs give \
     **Snippet:**
 
       ````markdown
@@ -4234,8 +4542,6 @@
                 ```markdown
                 ### Constraint
 
-                What holds of every ferry crossing, as the guide states it.
-
                 **Extends:** `§ Constructs § Tabular Construct` \
                 **Implements:**
                   - `§ Constructs § Declared Construct`
@@ -4249,8 +4555,6 @@
                 |---|---|---|---|---|
                 | Reads | false | none | text | the facts it reads from elsewhere |
                 | Keeper | false | none | text | who keeps the rule |
-
-                Its table takes these columns:
 
                 | Column | Holds |
                 |---|---|
@@ -4337,7 +4641,7 @@
       ````
 
   - **Fixture:** ferry-design-drafting-the-tides \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/guide.md` and `docs/tides/`, its goals and frame as the design of the ferry's times holds them, and two steps: one whose Drafts create a section Crossing Times beneath The Ferry in the guide and the file `docs/tides/tables.md`, its section Tide Tables, and one whose Draft creates a section Planning a Crossing beneath The Ferry citing `docs/guide.md § The Ferry § Crossing Times` and `docs/tides/tables.md § Tide Tables`, a file the project does not hold \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/guide.md` and `docs/tides/`, and two steps: one whose Drafts create a section Crossing Times beneath The Ferry in the guide and the file `docs/tides/tables.md`, its section Tide Tables, and one whose Draft creates a section Planning a Crossing beneath The Ferry citing `docs/guide.md § The Ferry § Crossing Times` and `docs/tides/tables.md § Tide Tables`, a file the project does not hold \
     **Snippet:**
 
       ````markdown
@@ -4485,7 +4789,7 @@
       ````
 
   - **Fixture:** ferry-design-drafting-the-tides-citing-low-water \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as ferry-design-drafting-the-tides holds it, but its second step's Draft also citing `docs/tides/tables.md § Low Water`, a heading no Draft creates \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, two steps: one whose Drafts create a section Crossing Times in the guide and the file `docs/tides/tables.md`, and one whose Draft of a section Planning a Crossing cites both and also `docs/tides/tables.md § Low Water`, a heading no Draft creates \
     **Snippet:**
 
       ````markdown
@@ -4738,7 +5042,7 @@
       `````
 
   - **Fixture:** applying-design-creating-a-quoted-fixture \
-    **Holds:** an applying design creating the harbor fixture and its catalog after the pre-apply revision \
+    **Holds:** a design applying, its one step's Drafts creating a fixture file `harbor-input.md` and its `index.md`, the index's row quoting the citation the fixture's text holds \
     **Snippet:**
 
       `````markdown
@@ -4790,7 +5094,7 @@
       `````
 
   - **Fixture:** in-progress-design-creating-a-quoted-fixture \
-    **Holds:** the design of applying-design-creating-a-quoted-fixture sent back to in-progress, creating the harbor fixture and its catalog \
+    **Holds:** a design in progress, its one step's Drafts creating a fixture file `harbor-input.md` and its `index.md`, the index's row quoting the citation the fixture's text holds \
     **Snippet:**
 
       `````markdown
@@ -4937,7 +5241,7 @@
       `````
 
   - **Fixture:** design-drafting-fixture-malformed \
-    **Holds:** a design excerpt with a draft record whose block of ferry text has a Source field in the position of Snippet \
+    **Holds:** a design excerpt citing The Ferry and drafting a fixture record whose block, holding an invented heading and a citation of it, stands under a field Source, the record having no Snippet \
     **Snippet:**
 
       `````markdown
@@ -5160,7 +5464,7 @@
       `````
 
   - **Fixture:** ferry-step-with-goal-source-and-winter-sailings-applying \
-    **Holds:** the ferry design of ferry-step-with-goal-source, its frame also holding `docs/guide.md § The Ferry § Winter Sailings` with an Impact of applies, its one Assessment for passenger-fares from the second research report \
+    **Holds:** a design approved whose one step names `docs/guide.md § The Ferry`, its Assessed Areas that section and `docs/guide.md § The Ferry § Winter Sailings` with an Impact of applies, its one Assessment for passenger-fares from the second research report \
     **Snippet:**
 
       ```markdown
@@ -5288,7 +5592,7 @@
       ```
 
   - **Fixture:** ferry-step-with-goal-source-and-winter-sailings-holding-the-sections-goal \
-    **Holds:** the ferry design of ferry-step-with-goal-source, its frame also holding `docs/guide.md § The Ferry § Winter Sailings` with an Impact of applies, its Assessments for guide-says-when-the-ferry-runs from the first research report and for passenger-fares from the second \
+    **Holds:** a design approved whose one step names `docs/guide.md § The Ferry`, its Assessed Areas that section and `docs/guide.md § The Ferry § Winter Sailings` with an Impact of applies, its Assessments for guide-says-when-the-ferry-runs from the first research report and for passenger-fares from the second \
     **Snippet:**
 
       ```markdown
@@ -5419,7 +5723,7 @@
       ```
 
   - **Fixture:** ferry-step-with-goal-source-and-winter-sailings-changing \
-    **Holds:** the ferry design of ferry-step-with-goal-source, its frame also holding `docs/guide.md § The Ferry § Winter Sailings` with an Impact of changes, its one Assessment for passenger-fares from the second research report \
+    **Holds:** a design approved whose one step names `docs/guide.md § The Ferry`, its Assessed Areas that section and `docs/guide.md § The Ferry § Winter Sailings` with an Impact of changes, its one Assessment for passenger-fares from the second research report \
     **Snippet:**
 
       ```markdown
@@ -5691,7 +5995,7 @@
       ```
 
   - **Fixture:** ferry-design-drafting-a-table-citing-in-a-cell \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step's Draft holding the guide's section The Ferry with a Decision Table written Unique, an outcome cell of its winter row opening with a citation's link \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step's Draft holding the guide's section The Ferry with a Decision Table written Unique, an outcome cell of its winter row opening with a citation's link \
     **Snippet:**
 
       ````markdown
@@ -5812,7 +6116,7 @@
       ````
 
   - **Fixture:** ferry-design-drafting-crossings-collected-with-a-why \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step's Draft holding the guide's section The Ferry with a Collect Decision Table of the crossings by season and day, stating its Why \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step's Draft holding the guide's section The Ferry with a Collect Decision Table of the crossings by season and day, stating its Why \
     **Snippet:**
 
       ````markdown
@@ -5941,7 +6245,7 @@
       ````
 
   - **Fixture:** ferry-design-drafting-crossings-collected-without-a-why \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step's Draft holding the guide's section The Ferry with a Collect Decision Table of the crossings by season and day, stating no Why \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step's Draft holding the guide's section The Ferry with a Collect Decision Table of the crossings by season and day, stating no Why \
     **Snippet:**
 
       ````markdown
@@ -6068,7 +6372,7 @@
       ````
 
   - **Fixture:** ferry-design-drafting-the-fares \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/fares.md`, its goals as the design of the ferry's times holds them and its Assessed Areas the sections of `docs/fares.md` its steps change, and two steps: one whose Drafts hold Fare Stamp and Fares whole and add one fact, the Fare Stamp Algorithm's Runs When citing `docs/crossing.md § Ferry Crossing`, the Fares Decision Table with its Name column and a child's fare of 1, and the added fare floor record; and one, depending on the first, whose Draft creates the section Fare Floor beneath Fares, a Constraint that fare is at least fare floor, declaring neither fact \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/fares.md`, its Assessed Areas the sections of `docs/fares.md` its steps change, and two steps: one whose Drafts hold Fare Stamp and Fares whole and add one fact, the Fare Stamp Algorithm's Runs When citing `docs/crossing.md § Ferry Crossing`, the Fares Decision Table with its Name column and a child's fare of 1, and the added fare floor record; and one, depending on the first, whose Draft creates the section Fare Floor beneath Fares, a Constraint that fare is at least fare floor, declaring neither fact \
     **Snippet:**
 
       ````markdown
@@ -6265,7 +6569,7 @@
       ````
 
   - **Fixture:** ferry-design-drafting-the-fare-stamp-run-in-words \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/fares.md`, its goals as the design of the ferry's times holds them and its Assessed Areas the sections of `docs/fares.md` its steps change, and one step whose Draft holds the Fare Stamp Algorithm whole, its Runs When written in words citing no construct \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/fares.md`, its Assessed Areas the sections of `docs/fares.md` its steps change, and one step whose Draft holds the Fare Stamp Algorithm whole, its Runs When written in words citing no construct \
     **Snippet:**
 
       ````markdown
@@ -6390,7 +6694,7 @@
       ````
 
   - **Fixture:** ferry-design-drafting-the-fare-stamp-into-the-log \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/fares.md`, its goals as the design of the ferry's times holds them and its Assessed Areas the sections of `docs/fares.md` its steps change, and one step whose Draft holds the section Fare Stamp as a sentence alone, declaring no construct \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/fares.md`, its Assessed Areas the sections of `docs/fares.md` its steps change, and one step whose Draft holds the section Fare Stamp as a sentence alone, declaring no construct \
     **Snippet:**
 
       ````markdown
@@ -6503,7 +6807,7 @@
       ````
 
   - **Fixture:** ferry-design-dropping-the-child-fares-name \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/fares.md`, its goals as the design of the ferry's times holds them and its Assessed Areas the sections of `docs/fares.md` its steps change, and one step whose Draft restates the Fares Decision Table without its Name column, the column a sentence of `docs/crossing.md` cites a row by \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its steps naming `docs/fares.md`, its Assessed Areas the sections of `docs/fares.md` its steps change, and one step whose Draft restates the Fares Decision Table without its Name column, the column a sentence of `docs/crossing.md` cites a row by \
     **Snippet:**
 
       ````markdown
@@ -6625,7 +6929,7 @@
       ````
 
   - **Fixture:** ferry-design-drafting-two-sections-sharing-a-title \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its first step creating a section Hours beneath The Ferry and another beneath The Lighthouse, and its second rewriting both \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its first step creating a section Hours beneath The Ferry and another beneath The Lighthouse, and its second rewriting both \
     **Snippet:**
 
       ````markdown
@@ -6782,7 +7086,7 @@
       ````
 
   - **Fixture:** ferry-design-retitling-the-ferry \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step retitling The Ferry The Ferry Crossing \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step retitling The Ferry The Ferry Crossing \
     **Snippet:**
 
       ````markdown
@@ -6895,7 +7199,7 @@
       ````
 
   - **Fixture:** ferry-design-retitling-the-ferry-and-drafting-its-subsection \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step retitling The Ferry The Ferry Crossing and then creating a subsection Last Crossing beneath it, by its Place as the files stand \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step retitling The Ferry The Ferry Crossing and then creating a subsection Last Crossing beneath it, by its Place as the files stand \
     **Snippet:**
 
       ````markdown
@@ -7017,7 +7321,7 @@
       ````
 
   - **Fixture:** ferry-design-drafting-the-ferrys-subsection-and-retitling-it \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step creating a subsection Last Crossing beneath The Ferry, by its Place as the files stand, and then retitling The Ferry The Ferry Crossing \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step creating a subsection Last Crossing beneath The Ferry, by its Place as the files stand, and then retitling The Ferry The Ferry Crossing \
     **Snippet:**
 
       ````markdown
@@ -7139,7 +7443,7 @@
       ````
 
   - **Fixture:** ferry-design-creating-a-section \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step creating a section The Harbour after the guide's last \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step creating a section The Harbour after the guide's last \
     **Snippet:**
 
       ````markdown
@@ -7252,7 +7556,7 @@
       ````
 
   - **Fixture:** ferry-design-creating-a-file-and-a-section-beneath-a-section-it-creates \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step creating a section Moorings beneath a section The Harbour it also creates, the subsection's Draft first, and a file of the tides under `docs/tides/` \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step creating a section Moorings beneath a section The Harbour it also creates, the subsection's Draft first, and a file of the tides under `docs/tides/` \
     **Snippet:**
 
       ````markdown
@@ -7385,7 +7689,7 @@
       ````
 
   - **Fixture:** ferry-design-drafting-a-section-whose-parent-stands-nowhere \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step creating a section Moorings beneath The Harbour, which neither the guide nor a Draft of its step holds \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step creating a section Moorings beneath The Harbour, which neither the guide nor a Draft of its step holds \
     **Snippet:**
 
       ````markdown
@@ -7498,7 +7802,7 @@
       ````
 
   - **Fixture:** ferry-design-drafting-outside-its-what \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step's What naming The Ferry and its Draft standing for The Lighthouse \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step's What naming The Ferry and its Draft standing for The Lighthouse \
     **Snippet:**
 
       ````markdown
@@ -7611,7 +7915,7 @@
       ````
 
   - **Fixture:** ferry-design-drafting-a-standing-file-under-its-what \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step's What naming `docs/` as created under and its Draft standing for The Ferry of the guide, a file standing there \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step's What naming `docs/` as created under and its Draft standing for The Ferry of the guide, a file standing there \
     **Snippet:**
 
       ````markdown
@@ -7724,7 +8028,7 @@
       ````
 
   - **Fixture:** ferry-design-drafting-a-section-of-a-file-an-earlier-step-creates \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its first step creating a file of the tides under `docs/tides/`, and its second rewriting that file's section Tide Tables \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its first step creating a file of the tides under `docs/tides/`, and its second rewriting that file's section Tide Tables \
     **Snippet:**
 
       ````markdown
@@ -7865,7 +8169,7 @@
       ````
 
   - **Fixture:** ferry-design-drafting-a-snippet-holding-a-subsection \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its one step's Draft standing for The Ferry and holding a subsection Hours beneath it \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step's Draft standing for The Ferry and holding a subsection Hours beneath it \
     **Snippet:**
 
       ````markdown
@@ -7982,7 +8286,7 @@
       ````
 
   - **Fixture:** ferry-design-redrafting-the-lighthouse \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its first step adding a Basic Table of when the lamp is lit to The Lighthouse, and its second rewriting the section's opening, adding a column to the table, rewording a row's key and moving a sentence after the table \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its first step adding a Basic Table of when the lamp is lit to The Lighthouse, and its second rewriting the section's opening, adding a column to the table, rewording a row's key and moving a sentence after the table \
     **Snippet:**
 
       ````markdown
@@ -8137,7 +8441,7 @@
       ````
 
   - **Fixture:** ferry-design-citing-a-heading-a-later-step-creates \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, as the drafted design of the ferry's times holds it, its first step's Draft of The Ferry citing The Lighthouse § Keeper's Hours, which its second step creates \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its first step's Draft of The Ferry citing The Lighthouse § Keeper's Hours, which its second step creates \
     **Snippet:**
 
       ````markdown
@@ -8276,7 +8580,7 @@
       ````
 
   - **Fixture:** ferry-design-drafting-the-facts-leaving-out-a-fact-the-fares-name \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its frame as the design drafting the fares holds it, its first step drafting Fares, its Decision Table testing age against majority, and replacing age band with age and adding majority, and its second removing majority, and Fares, its opening reworded and its table testing against majority still \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its first step drafting Fares, its Decision Table testing age against majority, and replacing age band with age and adding majority, and its second removing majority, and Fares, its opening reworded and its table testing against majority still \
     **Snippet:**
 
       ````markdown
@@ -8317,12 +8621,6 @@
       ### Assessed Areas
 
       **Records:**
-        - **Area:** `docs/fares.md § Fare Stamp` \
-          **Impact:**
-            - changes
-
-          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
-
         - **Area:** `docs/fares.md § Fares` \
           **Impact:**
             - changes
@@ -8471,7 +8769,7 @@
       ````
 
   - **Fixture:** ferry-design-citing-a-fare-the-fares-do-not-name \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its frame as the design drafting the fares holds it, its one step drafting Children of the crossing, citing `docs/fares.md § Fares [Name: Infant Fare]`, a row the fares do not name \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step drafting Children of the crossing, citing `docs/fares.md § Fares [Name: Infant Fare]`, a row the fares do not name \
     **Snippet:**
 
       ````markdown
@@ -8596,7 +8894,7 @@
       ````
 
   - **Fixture:** code-design-drafting-its-means \
-    **Holds:** the design code-design as code-design-drafted holds it, its one step carrying a Draft of `src/ferry.py` holding only the function it writes, annotated as citing `docs/guide.md § The Ferry` \
+    **Holds:** the design code-design in progress at version 1.0.1, its Scope code and its one step carrying a Draft of `src/ferry.py` holding only the function it writes, annotated as citing `docs/guide.md § The Ferry` \
     **Snippet:**
 
       ````markdown
@@ -8709,7 +9007,7 @@
       ````
 
   - **Fixture:** code-design-with-researched-ferry-draft \
-    **Holds:** a researched code design whose draft refers to the ferry heading in the guide \
+    **Holds:** the design code-design approved at version 1.0.1, its Scope code, its one step carrying a Draft of `src/ferry.py` annotated as citing `docs/guide.md § The Ferry`, and a log holding a handed-off judgment and a plan-approval \
     **Snippet:**
 
       ````markdown
@@ -8837,7 +9135,7 @@
       ````
 
   - **Fixture:** code-design-drafting-an-annotation-citing-no-section \
-    **Holds:** the design code-design as code-design-drafted holds it, its one step carrying a Draft of `src/ferry.py` whose annotation cites `docs/guide.md § The Harbour`, which the guide does not hold \
+    **Holds:** the design code-design in progress at version 1.0.1, its Scope code and its one step carrying a Draft of `src/ferry.py` whose annotation cites `docs/guide.md § The Harbour`, which the guide does not hold \
     **Snippet:**
 
       ````markdown
@@ -8950,7 +9248,7 @@
       ````
 
   - **Fixture:** two-piers \
-    **Holds:** two named piers with an example citation \
+    **Holds:** a fixture file of two fixtures, old-pier and new-pier, the Snippet of each citing old-pier \
     **Snippet:**
 
       ``````markdown
@@ -8975,7 +9273,7 @@
       ``````
 
   - **Fixture:** crossing-uses-old-pier \
-    **Holds:** a description and a sample referring to the old pier \
+    **Holds:** a fixture file of one fixture, crossing, its Holds and its Snippet each citing the fixture old-pier of `piers.md` \
     **Snippet:**
 
       ``````markdown
@@ -8992,7 +9290,7 @@
       ``````
 
   - **Fixture:** pier-wrong-title \
-    **Holds:** a new file opening with a Piers title \
+    **Holds:** a step whose Draft creates the fixture file `added.md`, opening with the title Piers in place of the Test Fixtures heading, its one record citing the fixture old-pier \
     **Snippet:**
 
       ``````markdown
@@ -9000,7 +9298,7 @@
 
       **Records:**
         - **Name:** update-piers \
-          **What:** `tests/spec-of-record/fixtures/piers.md`; `tests/spec-of-record/fixtures/added.md`; `tests/spec-of-record/fixtures/crossings.md` \
+          **What:** `tests/spec-of-record/fixtures/added.md` \
           **Why:** The old pier is closed. \
           **Depends On Steps:** none \
           **Drafts:**
@@ -9022,7 +9320,7 @@
       ``````
 
   - **Fixture:** pier-repeated-title \
-    **Holds:** a repeated heading in a file replacement \
+    **Holds:** a step whose Draft replaces the fixture file `piers.md` with one holding the Test Fixtures heading twice, its one record citing the fixture old-pier \
     **Snippet:**
 
       ``````markdown
@@ -9030,7 +9328,7 @@
 
       **Records:**
         - **Name:** update-piers \
-          **What:** `tests/spec-of-record/fixtures/piers.md`; `tests/spec-of-record/fixtures/added.md`; `tests/spec-of-record/fixtures/crossings.md` \
+          **What:** `tests/spec-of-record/fixtures/piers.md` \
           **Why:** The old pier is closed. \
           **Depends On Steps:** none \
           **Drafts:**
@@ -9055,7 +9353,7 @@
       ``````
 
   - **Fixture:** pier-missing-target \
-    **Holds:** a new file citing an absent pier \
+    **Holds:** a step whose Draft creates the fixture file `added.md`, its one record citing the fixture `absent` in its Holds and old-pier in its Snippet \
     **Snippet:**
 
       ``````markdown
@@ -9063,7 +9361,7 @@
 
       **Records:**
         - **Name:** update-piers \
-          **What:** `tests/spec-of-record/fixtures/piers.md`; `tests/spec-of-record/fixtures/added.md`; `tests/spec-of-record/fixtures/crossings.md` \
+          **What:** `tests/spec-of-record/fixtures/added.md` \
           **Why:** The old pier is closed. \
           **Depends On Steps:** none \
           **Drafts:**
@@ -9085,7 +9383,7 @@
       ``````
 
   - **Fixture:** pier-removed \
-    **Holds:** a deletion leaving a live crossing citation \
+    **Holds:** a step whose one Draft removes the fixture old-pier from `piers.md` \
     **Snippet:**
 
       ``````markdown
@@ -9093,7 +9391,7 @@
 
       **Records:**
         - **Name:** update-piers \
-          **What:** `tests/spec-of-record/fixtures/piers.md`; `tests/spec-of-record/fixtures/added.md`; `tests/spec-of-record/fixtures/crossings.md` \
+          **What:** `tests/spec-of-record/fixtures/piers.md` \
           **Why:** The old pier is closed. \
           **Depends On Steps:** none \
           **Drafts:**
@@ -9102,7 +9400,7 @@
       ``````
 
   - **Fixture:** pier-retargeted \
-    **Holds:** a deletion with its live citation repaired and a sample left intact \
+    **Holds:** a step whose Drafts remove the fixture old-pier from `piers.md` and replace the fixture crossing of `crossings.md`, its Holds citing new-pier and its Snippet old-pier \
     **Snippet:**
 
       ``````markdown
@@ -9110,7 +9408,7 @@
 
       **Records:**
         - **Name:** update-piers \
-          **What:** `tests/spec-of-record/fixtures/piers.md`; `tests/spec-of-record/fixtures/added.md`; `tests/spec-of-record/fixtures/crossings.md` \
+          **What:** `tests/spec-of-record/fixtures/piers.md`; `tests/spec-of-record/fixtures/crossings.md` \
           **Why:** The old pier is closed. \
           **Depends On Steps:** none \
           **Drafts:**
@@ -9133,7 +9431,7 @@
       ``````
 
   - **Fixture:** ferry-design-applying-its-targeted-and-full-audit-runs \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, a log of six entries ending in apply, then a targeted run's audit-specs entry and a full audit's beside it settling documentation \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, a log of five entries ending in apply, then a targeted run's audit-specs entry and a full audit's beside it settling documentation \
     **Snippet:**
 
       ```markdown
@@ -9270,7 +9568,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-its-two-targeted-audit-runs \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, a log of six entries ending in apply, then two targeted runs' audit-specs entries \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, a log of five entries ending in apply, then two targeted runs' audit-specs entries \
     **Snippet:**
 
       ```markdown
@@ -9406,7 +9704,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-its-full-audit-run \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, a log of six entries ending in apply, then a full audit's audit-specs entry settling documentation \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, a log of five entries ending in apply, then a full audit's audit-specs entry settling documentation \
     **Snippet:**
 
       ```markdown
@@ -9531,7 +9829,7 @@
       ```
 
   - **Fixture:** draft-decision-roles \
-    **Holds:** presence and uniqueness declarations for a ferry register \
+    **Holds:** a section Fields whose table of roles spells Field.Required and Record.Unique each `true` and `false` \
     **Snippet:**
 
       ```markdown
@@ -9547,7 +9845,7 @@
       ```
 
   - **Fixture:** draft-inherited-obligations \
-    **Holds:** a vessel identifier inherited by a ferry, a conditional berth and a sailing list \
+    **Holds:** an abstract Record Form Vessel whose Identifier is unique and required, a Record Form Ferry extending it with a Berth required where moored, a list of two ferries of different identifiers, and a table of departures \
     **Snippet:**
 
       ```markdown
@@ -9594,13 +9892,11 @@
       ```
 
   - **Fixture:** draft-displaced-requirement \
-    **Holds:** a field declared with the earlier required marker and an empty default \
+    **Holds:** a Record Form Pier whose field Depth gives its Required as `yes`, its Default Value cell empty \
     **Snippet:**
 
       ```markdown
       ## Pier
-
-      Each pier has a measured depth.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
       **Plural Name:** Piers \
@@ -9613,7 +9909,7 @@
       ```
 
   - **Fixture:** draft-local-headings \
-    **Holds:** a quay outside two examples, a local quay and a second example referring to a quay it lacks \
+    **Holds:** a section Quay citing itself, holding two register examples: the first a Route citing a row of its own table of quays and a section of the modeling constructs, the second a Route citing a Quay the example does not hold \
     **Snippet:**
 
       ````markdown
@@ -9667,7 +9963,7 @@
       ````
 
   - **Fixture:** ferry-plan-before-reading \
-    **Holds:** the drafted ferry plan with activity history and agreement before its first reading \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its log holding history-started, entered, goals-agreed, frame-agreed and plan-change, and no entry of a reading \
     **Snippet:**
 
       ```markdown
@@ -9778,7 +10074,7 @@
       ```
 
   - **Fixture:** child-of-ferry \
-    **Holds:** the child design header naming the ferry design as its parent \
+    **Holds:** the header of a design named child, its Spawned By ferry-times-in-the-guide \
     **Snippet:**
 
       ```markdown
@@ -9789,7 +10085,7 @@
       ```
 
   - **Fixture:** handoff-target-empty \
-    **Holds:** the child before either handoff \
+    **Holds:** a design named child, its Spawned By none, its Problem the words `Awaiting work.` \
     **Snippet:**
 
       ```markdown
@@ -9804,7 +10100,7 @@
       ```
 
   - **Fixture:** handoff-target-first \
-    **Holds:** the child with work-1 \
+    **Holds:** a design named child, its Spawned By none, its Problem the line `work-1` \
     **Snippet:**
 
       ```markdown
@@ -9819,7 +10115,7 @@
       ```
 
   - **Fixture:** handoff-target-both \
-    **Holds:** the child with work-1 and work-2 \
+    **Holds:** a design named child, its Spawned By none, its Problem the lines `work-1` and `work-2` \
     **Snippet:**
 
       ```markdown
@@ -9835,7 +10131,7 @@
       ```
 
   - **Fixture:** draft-prior-roles \
-    **Holds:** a register before the presence change, with the Record Form heading \
+    **Holds:** a section Record Form beneath Constructs, and a section Fields whose table of roles spells Field.Required `yes` and `no` and Record.Unique `true` and `false` \
     **Snippet:**
 
       ```markdown
@@ -9855,7 +10151,7 @@
       ```
 
   - **Fixture:** draft-presence-row \
-    **Holds:** the replacement keyed presence declaration \
+    **Holds:** one table row, the role Field.Required spelled `true` and `false` \
     **Snippet:**
 
       ```markdown
@@ -9863,7 +10159,7 @@
       ```
 
   - **Fixture:** draft-whole-roles \
-    **Holds:** a replacement Fields section explaining both roles \
+    **Holds:** a section Fields opening with a sentence, its table of roles spelling Field.Required and Record.Unique each `true` and `false` \
     **Snippet:**
 
       ```markdown
@@ -9881,7 +10177,7 @@
       ```
 
   - **Fixture:** draft-earlier-register \
-    **Holds:** a register using the presence pair in the earlier declaration \
+    **Holds:** a Record Form Vessel whose Identifier gives its Unique as `true` and its Required as `yes` \
     **Snippet:**
 
       ```markdown
@@ -9899,7 +10195,7 @@
       ```
 
   - **Fixture:** draft-boolean-defaults \
-    **Holds:** opposite record and section overrides with a conditional berth \
+    **Holds:** a Record Form Ferry whose section field Published defaults to `false`, whose record field Open defaults to `true` and whose Berth is required after the ferry docks, and a list whose Published is `true` and whose one ferry's Open is `false` \
     **Snippet:**
 
       ```markdown
@@ -9934,7 +10230,7 @@
       ```
 
   - **Fixture:** draft-invalid-defaults \
-    **Holds:** obsolete and quoted defaults on section and record fields \
+    **Holds:** a Record Form Ferry whose section field Published gives its Default Value as `yes` and whose record field Open gives its as `"true"` in quotes \
     **Snippet:**
 
       ```markdown
@@ -9968,55 +10264,8 @@
           **Open:** false
       ```
 
-  - **Fixture:** draft-current-register \
-    **Holds:** a register using the installed presence and uniqueness markers \
-    **Snippet:**
-
-      ```markdown
-      ## Vessel
-
-      Each vessel has a register identifier.
-
-      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
-      **Plural Name:** Vessels \
-      **Modifier:** Abstract \
-      **Reference Key:** Identifier
-
-      | Field | Unique | Required | Default Value | Values | Holds |
-      |---|---|---|---|---|---|
-      | Identifier | true | true | | text | the vessel identifier |
-
-      ## Ferry
-
-      A moored ferry has an assigned berth.
-
-      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
-      **Extends:** `§ Vessel` \
-      **Plural Name:** Ferries
-
-      | Field | Unique | Required | Default Value | Values | Holds |
-      |---|---|---|---|---|---|
-      | Berth | false | where moored | | text | the mooring |
-
-      ## Ferries
-
-      **Records:**
-        - **Identifier:** Sloop
-
-        - **Identifier:** Swift
-
-      ## Departures
-
-      **Reference Key:** Island \
-      **Required:** Time
-
-      | Island | Time |
-      |---|---|
-      | Skye | noon |
-      ```
-
   - **Fixture:** draft-invalid-presence \
-    **Holds:** a berth with a misspelled presence marker \
+    **Holds:** an abstract Record Form Vessel and a Record Form Ferry extending it, the Required of its Berth `treu` \
     **Snippet:**
 
       ```markdown
@@ -10051,19 +10300,10 @@
         - **Identifier:** Sloop
 
         - **Identifier:** Swift
-
-      ## Departures
-
-      **Reference Key:** Island \
-      **Required:** Time
-
-      | Island | Time |
-      |---|---|
-      | Skye | noon |
       ```
 
   - **Fixture:** draft-old-presence \
-    **Holds:** a berth with the former presence marker \
+    **Holds:** an abstract Record Form Vessel and a Record Form Ferry extending it, the Required of its Berth `yes` \
     **Snippet:**
 
       ```markdown
@@ -10098,25 +10338,14 @@
         - **Identifier:** Sloop
 
         - **Identifier:** Swift
-
-      ## Departures
-
-      **Reference Key:** Island \
-      **Required:** Time
-
-      | Island | Time |
-      |---|---|
-      | Skye | noon |
       ```
 
   - **Fixture:** draft-duplicate-ferry \
-    **Holds:** two ferries sharing an identifier \
+    **Holds:** an abstract Record Form Vessel, a Record Form Ferry inheriting its unique Identifier, and a list of two ferries whose Identifier is Sloop \
     **Snippet:**
 
       ```markdown
       ## Vessel
-
-      Each vessel has a register identifier.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
       **Plural Name:** Vessels \
@@ -10128,8 +10357,6 @@
       | Identifier | true | true | | text | the vessel identifier |
 
       ## Ferry
-
-      A moored ferry has an assigned berth.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
       **Extends:** `§ Vessel` \
@@ -10145,25 +10372,14 @@
         - **Identifier:** Sloop
 
         - **Identifier:** Sloop
-
-      ## Departures
-
-      **Reference Key:** Island \
-      **Required:** Time
-
-      | Island | Time |
-      |---|---|
-      | Skye | noon |
       ```
 
   - **Fixture:** draft-missing-identifier \
-    **Holds:** a ferry without the inherited identifier \
+    **Holds:** an abstract Record Form Vessel, a Record Form Ferry inheriting its required Identifier, and a list of two ferries, the second holding a Berth and no Identifier \
     **Snippet:**
 
       ```markdown
       ## Vessel
-
-      Each vessel has a register identifier.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
       **Plural Name:** Vessels \
@@ -10175,8 +10391,6 @@
       | Identifier | true | true | | text | the vessel identifier |
 
       ## Ferry
-
-      A moored ferry has an assigned berth.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
       **Extends:** `§ Vessel` \
@@ -10192,25 +10406,14 @@
         - **Identifier:** Sloop
 
         - **Berth:** West
-
-      ## Departures
-
-      **Reference Key:** Island \
-      **Required:** Time
-
-      | Island | Time |
-      |---|---|
-      | Skye | noon |
       ```
 
   - **Fixture:** draft-bare-domain \
-    **Holds:** an unrelated berth with a bare pair in Values \
+    **Holds:** an abstract Record Form Vessel and a Record Form Ferry extending it, the Values of its Berth `true, false` without quotes \
     **Snippet:**
 
       ```markdown
       ## Vessel
-
-      Each vessel has a register identifier.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
       **Plural Name:** Vessels \
@@ -10222,8 +10425,6 @@
       | Identifier | true | true | | text | the vessel identifier |
 
       ## Ferry
-
-      A moored ferry has an assigned berth.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
       **Extends:** `§ Vessel` \
@@ -10239,19 +10440,10 @@
         - **Identifier:** Sloop
 
         - **Identifier:** Swift
-
-      ## Departures
-
-      **Reference Key:** Island \
-      **Required:** Time
-
-      | Island | Time |
-      |---|---|
-      | Skye | noon |
       ```
 
   - **Fixture:** draft-unknown-role \
-    **Holds:** an unknown role \
+    **Holds:** a section Fields whose table of roles has one row, a role named Other \
     **Snippet:**
 
       ```markdown
@@ -10266,7 +10458,7 @@
       ```
 
   - **Fixture:** draft-duplicate-role \
-    **Holds:** two rows for one role \
+    **Holds:** a section Fields whose table of roles has two rows for Record.Unique \
     **Snippet:**
 
       ```markdown
@@ -10282,7 +10474,7 @@
       ```
 
   - **Fixture:** draft-extra-cell \
-    **Holds:** a role declaration with a fourth cell \
+    **Holds:** a section Fields whose table of three columns has a row of four cells, for the role Field.Required \
     **Snippet:**
 
       ```markdown
@@ -10297,7 +10489,7 @@
       ```
 
   - **Fixture:** draft-missing-required-list \
-    **Holds:** a declaration table missing its Required list \
+    **Holds:** a section Fields whose table of roles has a Reference Key and no Required field \
     **Snippet:**
 
       ```markdown
@@ -10311,7 +10503,7 @@
       ```
 
   - **Fixture:** draft-unbound-protocol \
-    **Holds:** a changed protocol domain with no declaration \
+    **Holds:** a State Machine's table of fields whose Protocol takes `"enabled"` or `"disabled"` and defaults to `disabled`, and no table of roles \
     **Snippet:**
 
       ```markdown
@@ -10325,25 +10517,22 @@
       ```
 
   - **Fixture:** protocol-revised-section \
-    **Holds:** a change of both prose and spellings that leaves the role names unchanged \
+    **Holds:** a section Fields, its table of roles spelling State Machine.Protocol `enabled` and `disabled` \
     **Snippet:**
 
       ```markdown
       ## Fields
-
-      Protocol uses a separate pair of words.
 
       **Reference Key:** Role \
       **Required:** True, False
 
       | Role | True | False |
       |---|---|---|
-      | Field.Required | true | false |
       | State Machine.Protocol | enabled | disabled |
       ```
 
   - **Fixture:** protocol-revised-row \
-    **Holds:** the same change to the protocol spellings as a single row \
+    **Holds:** one table row, the role State Machine.Protocol spelled `enabled` and `disabled` \
     **Snippet:**
 
       ```markdown
@@ -10351,7 +10540,7 @@
       ```
 
   - **Fixture:** draft-bound-protocol \
-    **Holds:** a protocol with a matching quoted domain and role \
+    **Holds:** a table of roles spelling State Machine.Protocol `true` and `false`, and a State Machine's table of fields whose Protocol takes the same two values in quotes \
     **Snippet:**
 
       ```markdown
@@ -10375,7 +10564,7 @@
       ```
 
   - **Fixture:** draft-unquoted-protocol \
-    **Holds:** a protocol with a bare domain \
+    **Holds:** a table of roles spelling State Machine.Protocol `true` and `false`, and a State Machine's table of fields whose Protocol gives its Values as `true, false` without quotes \
     **Snippet:**
 
       ```markdown
@@ -10386,7 +10575,6 @@
 
       | Role | True | False |
       |---|---|---|
-      | Field.Required | true | false |
       | State Machine.Protocol | true | false |
 
       ## Constructs
@@ -10399,7 +10587,7 @@
       ```
 
   - **Fixture:** draft-unknown-quay \
-    **Holds:** a missing local key \
+    **Holds:** a section Quay holding two register examples, the first a Route citing `§ Quay [Name: East]` beside a table of quays whose one row is West \
     **Snippet:**
 
       ````markdown
@@ -10453,7 +10641,7 @@
       ````
 
   - **Fixture:** draft-external-route \
-    **Holds:** a named file lacking the cited Route \
+    **Holds:** a section Quay holding two register examples, the first a Route citing `specs/methodology/modeling-constructs.md § Route` \
     **Snippet:**
 
       ````markdown
@@ -10507,7 +10695,7 @@
       ````
 
   - **Fixture:** draft-outside-route \
-    **Holds:** an enclosing file citing a heading private to the example \
+    **Holds:** a section Quay citing `§ Route`, a heading only its two register examples hold \
     **Snippet:**
 
       ````markdown
@@ -10561,7 +10749,7 @@
       ````
 
   - **Fixture:** draft-renamed-ledger \
-    **Holds:** a specimen under a different sibling title \
+    **Holds:** a section Quay holding two register examples, the block of each standing under the title Ferry ledger \
     **Snippet:**
 
       ````markdown
@@ -10615,7 +10803,7 @@
       ````
 
   - **Fixture:** draft-empty-ledger \
-    **Holds:** a specimen with no heading to supply a local target \
+    **Holds:** a section Quay holding two register examples, neither block holding a heading above its citation of a quay \
     **Snippet:**
 
       ````markdown

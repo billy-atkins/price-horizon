@@ -5,14 +5,15 @@ import pytest
 from audit_set import messages, scope, spec_checks
 
 pytestmark = [pytest.mark.reads("audit-indexes.md", "harbor-nightly-fees", "index-of-a-harbor-guide")]
-GUIDE = {"index-of-a-harbor-guide": "specs/index.md", "harbor-moorings": "specs/moorings.md",
+GUIDE = {"index-of-a-harbor-guide": "specs/index.md", "project-moorings": "specs/moorings.md",
          "index-of-the-harbor-fees": "specs/fees/index.md", "harbor-nightly-fees": "specs/fees/nightly.md"}
 
 
 # @canon-spec specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
-@pytest.mark.reads("audit-indexes.md", "harbor-moorings", "index-of-the-harbor-fees")
+@pytest.mark.reads("audit-indexes.md", "index-of-the-harbor-fees")
+@pytest.mark.reads("audit-whole-project.md", "project-moorings")
 def test_folders_each_indexed_whole_pass(fixtures):
     assert spec_checks.index_findings(scope(fixtures, GUIDE)) == []
 
@@ -21,8 +22,8 @@ def test_folders_each_indexed_whole_pass(fixtures):
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("left_out, message", [
-    pytest.param("index-of-the-harbor-fees", "directory has no index.md", marks=pytest.mark.reads("audit-indexes.md", "harbor-moorings")),
-    pytest.param("harbor-moorings", "a row names moorings.md, which is not here", marks=pytest.mark.reads("audit-indexes.md",
+    pytest.param("index-of-the-harbor-fees", "directory has no index.md", marks=pytest.mark.reads("audit-whole-project.md", "project-moorings")),
+    pytest.param("project-moorings", "a row names moorings.md, which is not here", marks=pytest.mark.reads("audit-indexes.md",
         "index-of-the-harbor-fees")),
 ])
 def test_a_folder_indexed_out_of_step_with_what_it_holds_is_reported(fixtures, left_out, message):
