@@ -123,7 +123,7 @@ See example [`§ One Home Per Fact § One Case to a Sentence § Example of one p
 
 A form, whether a construct or a record type, is defined once, at one home. Each use of the form is an instance, setting only the values its definition allows. Nothing is defined at the point of use. An object sets the properties its class defines in the same way. This is [`§ One Home Per Fact`](#one-home-per-fact) applied to forms. It is also DRY as Andrew Hunt and David Thomas first wrote it, in "The Pragmatic Programmer": every piece of knowledge has one authoritative representation.
 
-**Knowledge and its shape.** What one definition holds is one piece of knowledge, whatever shape each use takes. A shape is one chosen view of the knowledge, and it decides nothing. The same knowledge in several shapes keeps one home. The other shapes are kept in sync with it, as [`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync`](/specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md#keeping-specs-in-sync) keeps them. Different knowledge sharing a shape keeps separate definitions. Each then changes on its own. Sharing a definition between two things that only look alike couples them, and the first change to one breaks the other. As Sandi Metz has it in "The Wrong Abstraction", duplication is far cheaper than the wrong abstraction.
+**Knowledge and its shape.** What one definition holds is one piece of knowledge, whatever shape each use takes. A shape is one chosen view of the knowledge, and it decides nothing. The same knowledge in several shapes keeps one home. The other shapes are kept in sync with it, as [`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync`](/specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md#keeping-specs-in-sync) keeps them.
 
 **A citation as composition.** A point-of-use citation is composition by reference. The rule it cites applies where it is cited, as if written there. The citation names the rule at the place it applies. It brings no structure of its own. So two citations never bring rival versions of one fact ([`§ One Home Per Fact`](#one-home-per-fact)). Two mixins can bring them. A definition implementing an interface does so by such a citation: its Implements field ([`specs/methodology/modeling-constructs.md § Defining Constructs § Interfaces and Members`](/specs/methodology/modeling-constructs.md#interfaces-and-members)), which the audit checks.
 
@@ -133,11 +133,12 @@ A form, whether a construct or a record type, is defined once, at one home. Each
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** A change to one must reach the other \
+**Annotations:** Why \
 **Input Values:**
   - A change to one must reach the other: "every change", "only some changes", "no change"
 
-| A change to one must reach the other | How they are defined |
-|---|---|
-| "every change" | one definition, each use an instance of it |
-| "only some changes" | a base definition holding what they share, each a sub-definition of it |
-| "no change" | separate definitions, however alike they look |
+| A change to one must reach the other | How they are defined | Why |
+|---|---|---|
+| "every change" | one definition, each use an instance of it | |
+| "only some changes" | a base definition holding what they share, each a sub-definition of it | |
+| "no change" | separate definitions, however alike they look | a shared definition would couple them, and the first change to one would break the other. As Sandi Metz has it in "The Wrong Abstraction", duplication is far cheaper than the wrong abstraction |

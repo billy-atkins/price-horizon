@@ -4,7 +4,7 @@ The canon adopts an outside standard where an agent or a software engineer alrea
 
 **Citing it.** The section whose rule adopts a registered standard, or maps onto it, cites the standard's record where it first names the standard. That section states no version or link of its own. The record is the one home of both ([`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact)). A section using that rule's forms relies on the rule. Where it needs a citation, it cites the rule's section. It does not cite the record.
 
-**Departures and narrowings.** The section whose rule adopts or maps onto the standard maps each departure from it as [`§ External Reference § A Mapping onto a Standard`](#a-mapping-onto-a-standard) has it. The same section says where a narrowing of what the standard allows is shown. The standard's own text cannot tell a reader either. How it relies on the rest of that text is as [`§ External Reference § Reliance on a Standard's Text`](#reliance-on-a-standards-text) has it.
+**Departures and narrowings.** The section whose rule adopts a standard, or maps onto it, maps each departure from the standard and shows each narrowing of it as [`§ External Reference § A Mapping onto a Standard`](#a-mapping-onto-a-standard) has them. The standard's own text cannot tell a reader either. How the section relies on the rest of the standard's text is as [`§ External Reference § Reliance on a Standard's Text`](#reliance-on-a-standards-text) has it.
 
 **Naming an element.** A section naming an element of a registered standard writes it in the standard's own casing and terms. A mention of one of the standard's classes writes the class's name, as CallBehaviorAction. A property, or a concept the standard describes only in prose, is written in the standard's own words, as run-to-completion. An agent or an engineer then recognizes it, and finds it in the standard verbatim.
 
@@ -26,10 +26,26 @@ External Reference is a record type ([`specs/methodology/modeling-constructs.md 
 | Name | true | true | | text | the standard's short name, as its readers know it |
 | Title | false | true | | text | its full title, and who publishes or stewards it |
 | Version | false | true | | text | the version relied on. For a standard publishing none, the revision relied on, named by its date |
-| URL | false | true | | text | a link to the text of that version or revision, never to whatever is current. It is written as literal text |
-| Access | false | true | | "free", "paid" | whether the text at its URL is free to read. `free`: anyone reads it at no charge. `paid`: the text is sold, and its URL is the publisher's page for the version. Where the publisher sells the version no longer, its URL is a library's record of it |
+| URL | false | true | | text | a link to that version or revision, never to whatever is current. What page it reaches is as [`§ External Reference § What a Record's URL Links To`](#what-a-records-url-links-to) has it. It is written as literal text |
+| Access | false | true | | "free", "paid" | whether the standard's text is free to read. `free`: anyone reads it at no charge. `paid`: the text is sold, or was |
 | Relation | false | true | | "adopts", "maps onto" | how the canon relies on the standard as a whole. `adopts`: the canon's forms are the standard's own, its departures aside, as UML's are. `maps onto`: the canon's forms are its own, each standing for one of the standard's, as a key's path stands for JSONPath's dot notation |
 | Covers | false | true | | text | the part of the standard the canon relies on |
+
+### What a Record's URL Links To
+
+The page a record's URL links to:
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Is it a product's convention?, Access, Does the publisher still sell the version? \
+**Input Values:**
+  - Access: "free", "paid"
+
+| Is it a product's convention? | Access | Does the publisher still sell the version? | The URL links to |
+|---|---|---|---|
+| true | - | - | the documentation of the release the record pins |
+| false | "free" | - | the text of the version |
+| false | "paid" | true | the publisher's page for the version |
+| false | "paid" | false | a library's record of the version |
 
 ### Reliance on a Standard's Text
 
@@ -68,7 +84,7 @@ A need a form meets takes a standard's form before one of the canon's own, as [`
 
 A standard fits a need where its form states what the need decides. A standard whose form cannot state what the need decides does not fit, however widely used. Cron's five fields name no month's last day, so a schedule needing one takes RFC 5545's recurrence rule. A standard whose text is paid fits as a free one does, as [`§ External Reference § Reliance on a Standard's Text`](#reliance-on-a-standards-text) has a section rely on it.
 
-The field a need comes from is the domain whose engineers meet it, as scheduling is for a job's run. A product's convention counts where the product is widely used in that field and its documentation publishes the convention. Its record pins a release. The record's URL links to that release's documentation. Of several that fit on one row, the one most used in the field is taken.
+The field a need comes from is the domain whose engineers meet it, as scheduling is for a job's run. A product's convention counts where the product is widely used in that field and its documentation publishes the convention. Its record pins a release. Of several that fit on one row, the one most used in the field is taken.
 
 A need whose parts fit different standards takes each part's form by its own row, as a job's recurrence and its policy for a missed run may. A need FEEL's built-in functions do not meet takes a function of the canon's own, its body FEEL, as [`specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions`](/specs/methodology/expressions.md#the-canons-functions) has one written.
 
@@ -94,7 +110,7 @@ The form a need takes:
 
 **Its Relation.** A standard's record says once, by its Relation field, how the canon relies on the standard as a whole, as [`§ External Reference`](#external-reference) defines the field. Under either Relation, each departure is a row of its mapping.
 
-**Its table.** A mapping is one table. It stands in the section whose rule adopts or maps onto the standard, after that section's prose on what the mapping means. A standard several sections depart from has a table in each, each mapping that section's forms. [`specs/methodology/modeling-constructs.md § Defining Constructs`](/specs/methodology/modeling-constructs.md#defining-constructs) says which tables may stand before [`specs/methodology/modeling-constructs.md § Constructs § Basic Table`](/specs/methodology/modeling-constructs.md#basic-table). A mapping owed by a section standing there is held in the table of the section whose rule adopts or maps onto the standard for the whole canon. The section owing it cites those rows, as [`specs/methodology/modeling-constructs.md § Fields`](/specs/methodology/modeling-constructs.md#fields) cites GFM Elements. The table maps each element the section's forms write otherwise than the standard does. An element the canon writes the same takes a row where the canon names it its own way. A reader then finds the standard's term for it. Its Table Name is the standard's Name and the word `Elements`, as `UML Elements`. Its Reference Key is the standard's Name. Its Required is `Section, Treatment`. Its columns, in this order:
+**Its table.** A mapping is one table. It stands in the section whose rule adopts or maps onto the standard, after that section's prose on what the mapping means. A standard several sections depart from has a table in each, each mapping that section's forms. [`specs/methodology/modeling-constructs.md § Defining Constructs`](/specs/methodology/modeling-constructs.md#defining-constructs) says which tables may stand before [`specs/methodology/modeling-constructs.md § Constructs § Basic Table`](/specs/methodology/modeling-constructs.md#basic-table). A mapping owed by a section standing there is held in the table of the section whose rule adopts or maps onto the standard for the whole canon. The section owing it cites those rows, as [`specs/methodology/modeling-constructs.md § Fields`](/specs/methodology/modeling-constructs.md#fields) cites GFM Elements. The table maps each element the section's forms write otherwise than the standard does. An element the canon writes the same takes a row where the canon names it its own way. A reader then finds the standard's term for it. The table's Table Name is the standard's Name and the word `Elements`, as `UML Elements`. The table's Reference Key is the standard's Name, and its Required is `Section, Treatment`. The table's columns, in order:
 
 **Reference Key:** Column \
 **Required:** Holds
@@ -107,7 +123,7 @@ The form a need takes:
 | Departs For | where the Treatment differs or is not written, the kind of its reason: `the standard's gap`, `the canon's form` or `no need yet`. Where the reason holds two kinds, two of them, in that order. Empty where the Treatment is the same |
 | Why | where the Treatment differs or is not written, why the departure was needed: what the standard leaves the canon lacking, what the canon's way of writing a spec requires, or that no spec needs the part. Empty where the Treatment is the same |
 
-**A departure's one home.** That an element departs, and why, is stated in its row alone. A section's prose states the canon's rule for the element. A sentence naming the rule a departure cites the row, as [`specs/methodology/modeling-constructs.md § Time`](/specs/methodology/modeling-constructs.md#time) cites [`specs/methodology/modeling-constructs.md § Constructs § State Machine § What It Means [UML Elements.UML: TimeEvent]`](/specs/methodology/modeling-constructs.md#what-it-means-1). Such a sentence gives no reason of its own. The script check of such a sentence reads the methodology's files, which hold every mapping. It leaves aside the methodology's `architecture.md`, each `index.md` and the worked examples. A departure with no reason is not made.
+**A departure's one home.** That an element departs, and why, is stated in its row alone. A section's prose states the canon's rule for the element. A sentence naming the rule a departure cites the row, as [`specs/methodology/modeling-constructs.md § Time`](/specs/methodology/modeling-constructs.md#time) cites [`specs/methodology/modeling-constructs.md § Constructs § State Machine § What It Means [UML Elements.UML: TimeEvent]`](/specs/methodology/modeling-constructs.md#what-it-means-1). Such a sentence gives no reason of its own. The script check of such a sentence reads the methodology's files, which hold every mapping. It leaves aside the methodology's `architecture.md`, each `index.md`, the worked examples and a sentence opening a mapping's table. A departure with no reason is not made.
 
 **Deliberate.** A reader applies a departure as the canon's rule, never as an error to bring back to the standard. A departure changes only by its reason judged again. Its Departs For says which reason it is. `the standard's gap`: the standard lacks what the canon needs, which a later version or another standard may supply. `the canon's form`: the departure follows from how the canon writes a spec, as a table wiring no pins does, which no standard's version changes. `no need yet`: no spec here needs the part, which a need arising changes.
 

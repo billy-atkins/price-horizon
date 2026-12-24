@@ -3709,6 +3709,124 @@
       Nothing the research found is left out.
       ```
 
+  - **Fixture:** ferry-design-with-a-rename-in-its-bindings \
+    **Holds:** the drafted ferry design whose Name Bindings rename its goal to new-timetable, the goal and each part resting on it still naming guide-says-when-the-ferry-runs \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## Name Bindings
+
+      **Records:**
+        - **Binding:** original \
+          **Record:** timetable \
+          **Kind:** goal \
+          **From:** 1.0.1 \
+          **Name:** guide-says-when-the-ferry-runs
+
+        - **Binding:** renamed \
+          **Record:** timetable \
+          **Kind:** goal \
+          **From:** 1.0.2 \
+          **Name:** new-timetable
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor reads the guide to plan a crossing. What tells it apart is that the visitor has not yet left the mainland.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The times stand in the section naming the ferry, and nowhere else.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor plans a crossing from the guide alone. It is judged by reading the section naming the ferry.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+      ```
+
   - **Fixture:** ferry-design-with-renamed-timetable \
     **Holds:** the drafted ferry design with original and renamed timetable bindings \
     **Snippet:**
@@ -3825,6 +3943,192 @@
       ## Out of Scope
 
       Nothing the research found is left out.
+      ```
+
+  - **Fixture:** ferry-objective-renamed-in-its-bindings \
+    **Holds:** a design's Name Bindings renaming the step Objective opening-hours to opening-times, and one step whose Objective, and the Draft beneath it, still read opening-hours. Its Out of Scope cites the Objective by its old name \
+    **Snippet:**
+
+      ~~~markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Status:** in-progress
+
+      ## Name Bindings
+
+      **Records:**
+        - **Binding:** original \
+          **Record:** hours \
+          **Kind:** objective \
+          **From:** 1.0.0 \
+          **Name:** opening-hours
+
+        - **Binding:** renamed \
+          **Record:** hours \
+          **Kind:** objective \
+          **From:** 1.0.1 \
+          **Name:** opening-times
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** hours-stated \
+          **Objectives:**
+            - **Name:** opening-hours \
+              **State:** The guide gives the opening-hours of the kiosk.
+
+          **Drafts:**
+            - **Place:** `docs/guide.md § Kiosk` \
+              **Snippet:**
+
+                ```markdown
+                - **Name:** opening-hours
+                ```
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Design Version:** 1.0.0
+
+      ## Out of Scope
+
+      - **The ticket office.** Its hours stay as they are (`§ Design Plan Steps [Step Objectives.Name: opening-hours]`).
+      ~~~
+
+  - **Fixture:** ferry-objective-renamed-throughout \
+    **Holds:** the design of ferry-objective-renamed-in-its-bindings once the rename is written: the Objective's own Name and the citation in Out of Scope read opening-times. The State's words and the Draft still read opening-hours \
+    **Snippet:**
+
+      ~~~markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Status:** in-progress
+
+      ## Name Bindings
+
+      **Records:**
+        - **Binding:** original \
+          **Record:** hours \
+          **Kind:** objective \
+          **From:** 1.0.0 \
+          **Name:** opening-hours
+
+        - **Binding:** renamed \
+          **Record:** hours \
+          **Kind:** objective \
+          **From:** 1.0.1 \
+          **Name:** opening-times
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** hours-stated \
+          **Objectives:**
+            - **Name:** opening-times \
+              **State:** The guide gives the opening-hours of the kiosk.
+
+          **Drafts:**
+            - **Place:** `docs/guide.md § Kiosk` \
+              **Snippet:**
+
+                ```markdown
+                - **Name:** opening-hours
+                ```
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Design Version:** 1.0.0
+
+      ## Out of Scope
+
+      - **The ticket office.** Its hours stay as they are (`§ Design Plan Steps [Step Objectives.Name: opening-times]`).
+      ~~~
+
+  - **Fixture:** ferry-scope-item-handed-to-a-design \
+    **Holds:** a design with one Out of Scope item, which cites the steer approving it and names by path the design in a plans folder its work goes to \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide
+
+      ## Steering Decisions
+
+      **Records:**
+        - **Name:** winter-left-out \
+          **Changes:** Out of Scope item
+
+      ## Out of Scope
+
+      - **The winter ferry.** Its times are handed on to `.ai/plans/design-specs/quay-rebuilt.md` (`§ Steering Decisions [Name: winter-left-out]`).
+      ```
+
+  - **Fixture:** ferry-scope-item-handed-to-a-follow-up \
+    **Holds:** a design with one Out of Scope item, which cites the steer approving it and names by path the list of follow-ups its work goes to \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide
+
+      ## Steering Decisions
+
+      **Records:**
+        - **Name:** winter-left-out \
+          **Changes:** Out of Scope item
+
+      ## Out of Scope
+
+      - **The winter ferry.** Its times are logged in `.ai/follow-ups.md` (`§ Steering Decisions [Name: winter-left-out]`).
+      ```
+
+  - **Fixture:** ferry-scope-item-citing-a-report \
+    **Holds:** a design with one Out of Scope item, which cites the steer approving it and names by path a report in the design's folder, where no work goes \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide
+
+      ## Steering Decisions
+
+      **Records:**
+        - **Name:** winter-left-out \
+          **Changes:** Out of Scope item
+
+      ## Out of Scope
+
+      - **The winter ferry.** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md` found its times missing (`§ Steering Decisions [Name: winter-left-out]`).
+      ```
+
+  - **Fixture:** ferry-scope-item-naming-two-designs \
+    **Holds:** a design with one Out of Scope item, which cites the steer approving it and names by path two designs in a plans folder \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide
+
+      ## Steering Decisions
+
+      **Records:**
+        - **Name:** winter-left-out \
+          **Changes:** Out of Scope item
+
+      ## Out of Scope
+
+      - **The winter ferry.** Its times go to `.ai/plans/design-specs/quay-rebuilt.md` or `.ai/plans/design-specs/pier-closed.md` (`§ Steering Decisions [Name: winter-left-out]`).
       ```
 
   - **Fixture:** ferry-step-with-goal-source \

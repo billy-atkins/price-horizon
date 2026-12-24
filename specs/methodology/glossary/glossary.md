@@ -11,9 +11,9 @@ This file holds the terms Spec of Record gives a meaning of its own across its f
 | Altitude |  | The level of a file, or of its content, within its directory, from the navigation that names what the directory holds down to the detail that states it. |
 | App-spec annotation |  | A spec annotation in governed code, naming a spec, or a section of one, that the code carries out or, as a test, checks. |
 | Applied work |  | The text and the code a design's apply writes. The applied work carries out the design plan, and holds each means the design's steps leave to the apply. Not the design plan it carries out. |
-| Area of checking |  | A kind of checking Spec of Record names by what it guards, each guarding what no other does: document form, model semantics, content meaning, workflow integrity, implementation conformance and system integrity. Not the area of the specs an open question applies to, nor the area of the canon a skill's copy of its values comes from. |
+| Area of checking |  | A kind of checking Spec of Record names by what it guards, each guarding what no other does. Not the area of the specs an open question applies to, nor the area of the canon a skill's copy of its values comes from. |
 | Area reassessment |  | A later judgment for one goal about an exact area already assessed for that goal, made for a qualifying cause. |
-| Autopilot |  | An agent answering the calls a workflow gives the user, making each choice on the user's behalf within goals and a frame the user agreed, enabled and disabled by the user. Not the user's choices made without the user's word, and not a change to how any call is settled. |
+| Autopilot |  | An agent answering the calls a workflow gives the user, making each choice on the user's behalf within goals and a frame the user agreed to, enabled and disabled by the user. Not the user's choices made without the user's word, and not a change to how any call is settled. |
 | Basic Table |  | The construct a table is where no `**Construct:**` field declares one: items of one kind in rows, each column one of their fields. Not a table in a construct's block, which that construct's definition governs. |
 | Block of fields |  | The fields one form gives together, as a construct's declaration sets its fields or a record gives its own. Not a construct's block, its declaration with its fields and its tables, nor a block of GFM's. |
 | Builder |  | The person or agent who does a piece of work and takes it through the Design, Refactor, Refine process. |
@@ -81,7 +81,7 @@ This file holds the terms Spec of Record gives a meaning of its own across its f
 | Reasoning effort |  | A setting of the model an agent runs on: how far it reasons before it answers. Not how far a review reaches, nor how many reviewers run it. |
 | Record |  | An entry of a record type, written in the Record Form: an entry written repeatedly, or a member of a closed set a spec defines. Not data the product stores and changes while it runs. |
 | Record section |  | A section holding the records of one record type. |
-| Refactor and Refine cycle | RR cycle | The Refactor and Refine of Design, Refactor, Refine, run over specifications that have landed, their state at a baseline commit standing as the design: a change to their structure and wording that leaves what they state. Not the Refactor and Refine within a design still in flight. |
+| Refactor and Refine cycle | RR | The Refactor and Refine of Design, Refactor, Refine, run over specifications that have landed, their state at a baseline commit standing as the design: a change to their structure and wording that leaves what they state. Not the Refactor and Refine within a design still in flight. |
 | Research |  | Reading and searching by a cold agent to establish what a design changes or must follow for each assigned goal. |
 | Review finding |  | An issue a review or an audit finds by the criteria it was asked to evaluate the work against. Not a review observation. |
 | Review observation |  | An issue a review or an audit reports that bears on none of the criteria it was asked to evaluate the work against. Not a review finding. |

@@ -144,3 +144,67 @@
       ```feel
       [1..5], >
       ```
+
+  - **Fixture:** one-to-five-start \
+    **Holds:** a FEEL path naming the start of a range from 1 to 5 \
+    **Snippet:**
+
+      ```feel
+      [1..5].start
+      ```
+
+  - **Fixture:** one-to-five-length \
+    **Holds:** a FEEL path naming a part, length, of a range from 1 to 5 \
+    **Snippet:**
+
+      ```feel
+      [1..5].length
+      ```
+
+  - **Fixture:** null-and-loaves \
+    **Holds:** a FEEL `and` of `null` and a test of the loaves \
+    **Snippet:**
+
+      ```feel
+      null and loaves in stock > 5
+      ```
+
+  - **Fixture:** loaves-or-null-in-parentheses \
+    **Holds:** a FEEL `or` of a test of the loaves and `null` within parentheses \
+    **Snippet:**
+
+      ```feel
+      loaves in stock > 5 or (null)
+      ```
+
+  - **Fixture:** not-null \
+    **Holds:** FEEL's `not` given `null` \
+    **Snippet:**
+
+      ```feel
+      not(null)
+      ```
+
+  - **Fixture:** if-null \
+    **Holds:** a FEEL choice between two numbers whose condition is `null` \
+    **Snippet:**
+
+      ```feel
+      if null then 1 else 2
+      ```
+
+  - **Fixture:** some-loaf-satisfies-null \
+    **Holds:** a FEEL quantifier over two numbers whose test is `null` \
+    **Snippet:**
+
+      ```feel
+      some n in [1, 2] satisfies null
+      ```
+
+  - **Fixture:** loaves-equal-to-null \
+    **Holds:** a FEEL `and` of two tests, the first of the loaves against `null` \
+    **Snippet:**
+
+      ```feel
+      loaves in stock = null and loaves in stock > 5
+      ```

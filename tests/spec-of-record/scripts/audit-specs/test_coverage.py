@@ -16,7 +16,7 @@ HARBOUR = {"index-of-specs-holding-a-methodology": "specs/index.md", "index-of-a
            "harbor-code-checks": "specs/methodology/code-reading-checks.md"}
 
 
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills
+# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-coverage.md", "harbor-audits-naming-tides", "harbor-code-checks", "harbor-tides-of-two-sections", "mooring-skill")
@@ -31,7 +31,7 @@ def with_shared_steps(fixtures, skill):
         **placed, skill: HARBOUR["mooring-skill"], "harbor-shared-steps": spec_checks.SHARED_STEPS})))
 
 
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills
+# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-coverage.md", "harbor-audits-naming-tides", "harbor-code-checks", "harbor-shared-steps", "harbor-tides-of-two-sections",
@@ -40,7 +40,7 @@ def test_what_a_shared_step_reaches_counts_as_the_skills_own(fixtures):
     assert with_shared_steps(fixtures, "mooring-skill-citing-a-shared-step") == []
 
 
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills
+# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-coverage.md", "harbor-audits-naming-tides", "harbor-code-checks", "harbor-shared-steps", "harbor-tides-of-two-sections",
@@ -50,7 +50,7 @@ def test_the_shared_steps_cited_whole_give_no_step_of_theirs(fixtures):
             in with_shared_steps(fixtures, "mooring-skill-citing-the-shared-steps-whole"))
 
 
-# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills
+# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Covers a Section
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("swapped, left_out, found", [

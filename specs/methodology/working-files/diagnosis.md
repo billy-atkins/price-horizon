@@ -1,13 +1,13 @@
 ## A Diagnosis
 
-A diagnosis is the record of what a design reassessment chosen at the step back found. It is a working file of its own, sitting where [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder`](/specs/methodology/working-files/kinds-of-working-file.md#a-designs-folder) has a diagnosis sit. The `design-reassessment` entry whose Cause is a step back names it ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)). A design reassessment made for a changed foundation keeps no diagnosis. A diagnosis is written from its template, [`specs/methodology/working-files/diagnosis-form-template.md`](/specs/methodology/working-files/diagnosis-form-template.md). Its parts, each required:
+A diagnosis is the record of what a design reassessment chosen at the step back found. It is a working file of its own, sitting where [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder`](/specs/methodology/working-files/kinds-of-working-file.md#a-designs-folder) has a diagnosis sit. The `design-reassessment` entry whose Cause is a step back names it ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)). A diagnosis is written from its template, [`specs/methodology/working-files/diagnosis-form-template.md`](/specs/methodology/working-files/diagnosis-form-template.md). Its parts, each required:
 
 **Reference Key:** Part \
 **Required:** Heading, Holds
 
 | Part | Heading | Holds |
 |---|---|---|
-| Title | `# Diagnosis`, with the fields Design, Design Reassessment, Flaw Set and Earlier Diagnoses | the design, by its Name. The `design-reassessment` entry naming the diagnosis, by its kind and its count. The reports of every major version its flaws are read from. The diagnoses it read, or none. Each report and each diagnosis is a path, as [`specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/checks-report/value-holding-places.md#a-value-holding-places) has a value holding places written |
+| Title | `# Diagnosis`, with the fields Design, Design Reassessment, Flaw Set and Earlier Diagnoses | the design, by its Name. The `design-reassessment` entry naming the diagnosis, by its kind and its count. The reports of every major version its flaws are read from. The diagnoses it read, or none. Each report and each diagnosis is a path, as [`specs/methodology/working-files/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/value-holding-places.md#a-value-holding-places) has a value holding places written |
 | Flaws | `## Flaws`, a record section of Flaws | each flaw of the flaw set, as [`§ A Diagnosis § Flaw`](#flaw) has it |
 | Root Causes | `## Root Causes`, a record section of Root Causes | each root cause the flaws fall under, as [`§ A Diagnosis § Root Cause`](#root-cause) has it |
 | Scope | `## Scope`, with the fields Question and Answer | its answer to whether the scope is too narrow or too wide |
@@ -23,7 +23,7 @@ A flaw is one finding of a diagnosis's flaw set. [`specs/methodology/design-work
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
 | Flaw | true | true | | text | its key, the citation of a finding of the flaw set |
-| Still Applies | false | true | | "true", "false" | whether the flaw still applies to the design as the step back left it, so the rebuild knows whether it must still remove it |
+| Still Applies | false | true | | "true", "false" | whether the flaw still applies to the design as the step back left it. So the rebuild knows which flaws are still to be removed |
 | Why Not | false | where its Still Applies is `false` | | text | why the flaw no longer applies, the change that fixed it |
 | Root Cause | false | true | | text | the Root Cause it falls under, whether or not the flaw still applies |
 
@@ -46,7 +46,7 @@ A root cause is a cause a design reassessment found by reading the design's flaw
 
 **Records:**
   - **Name:** diagnosis-whole-and-in-form \
-    **Tests:** each `design-reassessment` entry whose Cause is a step back names a diagnosis that sits where [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder`](/specs/methodology/working-files/kinds-of-working-file.md#a-designs-folder) has it sit. The diagnosis takes the form [`§ A Diagnosis`](#a-diagnosis) gives it, with a [`§ A Diagnosis § Flaw`](#flaw) record for each finding of its flaw set, read from the reports of every major version. Each Flaw record names a [`§ A Diagnosis § Root Cause`](#root-cause) record the diagnosis holds. An entry written before a diagnosis was asked for owes none \
+    **Tests:** each `design-reassessment` entry whose Cause is a step back names a diagnosis that sits where [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder`](/specs/methodology/working-files/kinds-of-working-file.md#a-designs-folder) has it sit. The diagnosis takes the form [`§ A Diagnosis`](#a-diagnosis) gives it, with a [`§ A Diagnosis § Flaw`](#flaw) record for each finding of its flaw set, read from the reports of every major version. Each Flaw record names a [`§ A Diagnosis § Root Cause`](#root-cause) record the diagnosis holds. An older `design-reassessment` entry holding no Cause owes no diagnosis. It is read under the form it was written with, as [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file) has an earlier record read \
     **Reads:**
       - `working-files`
 

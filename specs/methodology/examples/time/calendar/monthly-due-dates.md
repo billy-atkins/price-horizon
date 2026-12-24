@@ -11,7 +11,7 @@
 
 #### Worked Example
 
-The example computes a loan's monthly due dates by each rule a lender may hold. Each rule is exact, and which one a loan follows is the lender's to say. Under the chained rule, each date is a month after the one before. Under the anchored rule, each date is the first date and a month's multiple. Under the month-end rule, the first due date stands and later installments fall on their month's last day. [`specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time`](/specs/methodology/expressions.md#arithmetic-and-time) says how a date is pinned where a month lacks its day. The example is written whole, as a file would hold it:
+The example computes a loan's monthly due dates by each rule a lender may hold. Each rule is exact, and which one a loan follows is the lender's to say. Under the chained rule, each date is a month after the one before. Under the anchored rule, each date is the first date plus a whole number of months. Under the month-end rule, the first due date stands and later installments fall on their month's last day. [`specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time`](/specs/methodology/expressions.md#arithmetic-and-time) says how a date is pinned where a month lacks its day. The example is written whole, as a file would hold it:
 
 ```markdown
 ## Due Dates
@@ -46,7 +46,8 @@ A loan's installments' due dates, a month apart, by each of the rules a lender m
 
   - **Name:** term \
     **Type:** number \
-    **Means:** the nonnegative whole number of installments
+    **Values:** >= 0 \
+    **Means:** the number of installments, a whole number
 
   - **Name:** chained due dates \
     **Type:** list<date> \

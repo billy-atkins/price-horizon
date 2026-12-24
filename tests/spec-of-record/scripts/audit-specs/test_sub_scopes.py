@@ -108,3 +108,14 @@ def test_a_file_outside_the_scope_lies_in_other_for_a_designs_change(tree):
 # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def test_a_reader_naming_the_fixture_files_reads_a_fixture_file_alone(tree):
     assert tree.read_by("tests/spec-of-record/fixtures/index.md") == {"fixture-files"}
+
+
+@pytest.mark.parametrize("suite", ["audit-specs", "design-script"])
+def test_a_set_reading_every_record_type_names_each_canon_file_declaring_one(suite):
+    import ast
+    import design_documents
+    declaring = {spec["home"].split(" § ")[0] for spec in design_documents.report_types().values()}
+    source = (ROOT / spec_text.TESTS / "scripts" / suite / "conftest.py").read_text(encoding="utf-8")
+    named = next(ast.literal_eval(node.value) for node in ast.parse(source).body
+                 if isinstance(node, ast.Assign) and node.targets[0].id == "FORM_FILES")
+    assert declaring and sorted(declaring - set(named)) == []

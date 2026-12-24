@@ -21,9 +21,15 @@ The coordinator fills each field of the audit assignment template, [`specs/metho
 
 An audit of the specs is run in passes. In each pass the audit skill's script packs the judgments into shares, fresh readers answer them, and the script joins what the readers wrote. A judgment is owed an answer as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has one owed.
 
+A pass allows a share the share size times the pass's size factor. [`§ An Audit Assignment § The Limits of a Share`](#the-limits-of-a-share) has the share size worked out.
+
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
-**Inputs:** none \
-**Output:** none \
+**Inputs:**
+  - kept answers
+
+**Output:**
+  - kept answers
+
 **Runs When:**
   - [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply)
   - a user starts an audit of the specs outside a design
@@ -33,12 +39,17 @@ An audit of the specs is run in passes. In each pass the audit skill's script pa
 | Step | Action | Terminates |
 |---|---|---|
 | 1 | Set size factor to 1 | none |
-| 2 | Pack each judgment owed an answer into a share, as [`§ An Audit Assignment § A Share`](#a-share) has a share packed, the pass allowing the share size times the size factor | none |
-| 3 | Start a fresh reader for each share with the brief of [`§ An Audit Assignment § A Reader's Brief`](#a-readers-brief), and wait for its answers file, written as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § A Reader's Answers`](/specs/methodology/working-files/check-evidence.md#a-readers-answers) has it. Run no more readers at once than [`§ An Audit Assignment § The Limits of a Share`](#the-limits-of-a-share) allows | none |
-| 4 | Take in each answers file, keeping an answer or leaving its judgment unanswered as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]`](/specs/methodology/working-files/check-evidence.md#script-checks) has it | none |
-| 5 | Set size factor to size factor / 2 | none |
-| 6 | If judgments owed > 0 and answers added > 0, Go to step 2; otherwise, continue | judgments unanswered |
-| 7 | Write the report [`specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report`](/specs/methodology/working-files/check-evidence.md#an-audits-report) gives. End | none |
+| 2 | For each share of packed shares(owed judgments(kept answers), size factor), at once, gathering answers accepted into pass answers: steps 3 to 6 | none |
+| 3 | Wait until fewer readers run than [`§ An Audit Assignment § The Limits of a Share`](#the-limits-of-a-share) allows at once | none |
+| 4 | Start a fresh reader of the share with the brief of [`§ An Audit Assignment § A Reader's Brief`](#a-readers-brief) | none |
+| 5 | Wait for the reader to end. Its answers file is written as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § A Reader's Answers`](/specs/methodology/working-files/check-evidence.md#a-readers-answers) has it | none |
+| 6 | Set answers accepted to accepted answers(share) | none |
+| 7 | Set answers added to count(flatten(pass answers)) | none |
+| 8 | Set kept answers to concatenate(kept answers, flatten(pass answers)) | none |
+| 9 | Set judgments owed to count(owed judgments(kept answers)) | none |
+| 10 | Set size factor to size factor / 2 | none |
+| 11 | If judgments owed > 0 and answers added > 0, Go to step 2; otherwise, continue | judgments unanswered(kept answers) |
+| 12 | Write the report [`specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report`](/specs/methodology/working-files/check-evidence.md#an-audits-report) gives. End | none |
 
 **Who runs it.** Starting readers and running the script ask no judgment and no coldness: the script packs, the brief is fixed, and no answer passes through whoever runs the audit. So anyone able to start agents runs an audit, the builder among them. Whoever runs it reads no audited file and no reader's answer, and adds no reading of its own. Every reader is a cold agent ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)).
 
@@ -46,10 +57,10 @@ An audit of the specs is run in passes. In each pass the audit skill's script pa
 
 A share is what one reader is given: the judgments it answers, and everything it opens to answer them. The script packs the owed judgments into shares:
 - Each judgment is in exactly one share. So no two readers answer one judgment, and nothing two readers return is reconciled.
-- The judgments of one check over one file go together. More checks over the file join them while their entry cost leaves the share room to read the file.
+- The judgments of one check over one file go together where one share holds them all. More checks over the file join them while their entry cost leaves the share room to read the file.
 - A unit's pairs go together while they fit. A unit with more pairs than one share holds has them spread over more shares, the unit in each.
-- A unit too large for a share is a share of its own.
-- No other share gives its reader more to open than the pass allows, as [`§ An Audit Assignment § An Audit's Run`](#an-audits-run) has it, from the share size [`§ An Audit Assignment § The Limits of a Share`](#the-limits-of-a-share) works out. A share's size counts everything it gives its reader to open.
+- A judgment too large for a share is a share of its own. Its unit alone may be too large, or its unit with what is read with it.
+- No other share gives its reader more to open than the pass allows, as [`§ An Audit Assignment § An Audit's Run`](#an-audits-run) has it. A share's size counts everything it gives its reader to open.
 
 For each judgment, a share holds the check with where its method is found, the unit and the exact place read with it. Where a check compares a unit with the text it replaced, that place is the unit's text at the earlier revision. For each file, a share holds the script's candidates.
 
@@ -67,11 +78,33 @@ The size of a share follows from the figures a share is limited by. A figure no 
 | `k` | Work per token read | 1.5 | a guess | a reader spends tokens reasoning and writing for each token it reads, and a share that left no room for them would stop its reader short |
 | `N` | Readers at once | 4 | a guess | too many agents at once has stopped work on a user's machine |
 
-The share size is the most a share gives its reader to open: `(W - E) / (1 + k)` tokens.
+The share size is the most a share of the first pass gives its reader to open. [`§ An Audit Assignment § Facts [Name: share size]`](#facts) works it out from these figures.
 
 ### Facts
 
 **Records:**
+  - **Name:** kept answers \
+    **Type:** list<string> \
+    **Means:** the fingerprint of each judgment holding a good kept answer ([`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer`](/specs/methodology/working-files/check-evidence.md#kept-answer))
+
+  - **Name:** owed judgments \
+    **Type:** function<list<string>> -> list<string> \
+    **Means:** given the kept answers, the judgments on the audit's list owed an answer. The audit skill's script works it out
+
+  - **Name:** packed shares \
+    **Type:** function<list<string>, number> -> list<string> \
+    **Means:** given the judgments owed and the size factor, the shares they are packed into, as [`§ An Audit Assignment § A Share`](#a-share) has a share packed. The audit skill's script works it out
+
+  - **Name:** accepted answers \
+    **Type:** function<string> -> list<string> \
+    **Means:** given a share, the fingerprint of each judgment its answers file answers, as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]`](/specs/methodology/working-files/check-evidence.md#script-checks) has an answer kept. The audit skill's script works it out
+
+  - **Name:** share size \
+    **Type:** function<number, number, number> -> number \
+    **Unit:** tokens \
+    **Derivation:** function(W, E, k) (W - E) / (1 + k) \
+    **Means:** the most a share of the first pass gives its reader to open, given the figures of [`§ An Audit Assignment § The Limits of a Share`](#the-limits-of-a-share) by their names
+
   - **Name:** judgments owed \
     **Type:** number \
     **Decimal Places:** 0 \
@@ -80,12 +113,12 @@ The share size is the most a share gives its reader to open: `(W - E) / (1 + k)`
   - **Name:** answers added \
     **Type:** number \
     **Decimal Places:** 0 \
-    **Means:** how many answers the pass kept as it joined
+    **Means:** how many answers the pass kept, however many times the script joined its answers files
 
   - **Name:** judgments unanswered \
-    **Type:** number \
+    **Type:** function<list<string>> -> number \
     **Decimal Places:** 0 \
-    **Means:** how many of the judgments the audit's checks could ask over its files hold no kept answer. The count takes in a judgment not yet owed, so a judgment that comes to be owed leaves it unchanged. Each answer kept lowers it
+    **Means:** given the kept answers, how many of the judgments the audit's checks could ask over its files hold none. The count takes in a judgment not yet owed, so a judgment that comes to be owed leaves it unchanged. Each answer kept lowers it. The audit skill's script works it out
 
 ### A Reader's Brief
 
@@ -97,9 +130,19 @@ You are a cold agent reading one share of a Spec of Record audit of the specs. Y
 Share: {share file}
 Answers: {answers file}
 
-Read specs/AGENTS.md, then specs/methodology/glossary/glossary.md. Your share names judgments. For each it gives the check and where its method is found, the unit and the exact place read with it. For each file it gives the script's candidates. Read a check's method before you judge by it. Read each unit and each place in full, and run no search for more to judge, as specs/methodology/semantic-check-methods/making-a-semantic-check.md § Making a Semantic Check has a reader read: the share holds everything you judge. You may search to confirm what a unit says about other text. Judge the files as they stand, and read what they replaced only where the share names it.
+Read specs/AGENTS.md, then specs/methodology/glossary/glossary.md, then your share file. The share names judgments. For each it gives the check and where its method is found, the unit and the exact place read with it. For each file it gives the script's candidates.
 
-Answer every judgment of your share. Write your answers to your answers file as you finish each file of the share, in the form specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § A Reader's Answers gives. Other readers work beside you, so keep each helper file you write in your answers file's folder, its name opening with your share file's name.
+Then print what the share has you read:
+
+python -B .ai/skills/audit-specs/scripts/audit-specs.py --show-share {share file} --piece 1
+
+The first line says how many pieces there are. Print each piece in turn and read it whole. The pieces hold each check's method and rules, then each unit and each place in full. Write no script of your own to pull them out. Where a tool cuts a piece short, read the lines it left out from the file itself. Leave open each judgment whose method, unit or place you did not read whole.
+
+Read a check's method before you judge by it. Run no search for more to judge, as specs/methodology/semantic-check-methods/making-a-semantic-check.md § Making a Semantic Check has a reader read: the share holds everything you judge. You may search to confirm what a unit says about other text. Judge the files as they stand. Read what they replaced only where the share names it.
+
+Answer every judgment of your share. Write your answers to your answers file as you finish each file of the share, in the form specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § A Reader's Answers gives.
+
+Other readers work beside you. In the folder of your share, open only your share, your answers file and helper files of your own. Keep each helper file there, its name opening with your share file's name. Run no other action of the audit's script and none of its code. The answers this project keeps are written by that code, and a reader's run could spoil them.
 
 To understand a unit you may open more than your share holds. A breach you meet there is a review observation. A finding answers a judgment of your share.
 ```

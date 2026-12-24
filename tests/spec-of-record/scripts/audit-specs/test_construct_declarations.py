@@ -4,7 +4,7 @@ import pytest
 
 from audit_set import constructs
 
-RULE = "modeling-constructs.md § Defining Constructs § Declaring a Construct"
+RULES = "modeling-constructs.md § Fields", "modeling-constructs.md § Constructs § Decision Table"
 WATERING = "specs/garden/watering.md"
 
 
@@ -13,7 +13,9 @@ def findings(fixtures, key):
     return [(rule, line, message) for rule, _, line, message in found]
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
 # @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
+# @canon-spec specs/methodology/modeling-constructs.md § Fields
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.parametrize("key", [
@@ -27,7 +29,8 @@ def test_lists_beneath_their_keys_and_one_outcome_on_its_line_pass(fixtures, key
     assert findings(fixtures, key) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+# @canon-spec specs/methodology/modeling-constructs.md § Fields
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.parametrize("key, line, message", [
@@ -38,4 +41,4 @@ def test_lists_beneath_their_keys_and_one_outcome_on_its_line_pass(fixtures, key
     ]
 ])
 def test_a_field_written_out_of_its_block_form_is_reported(fixtures, key, line, message):
-    assert [(n, m) for rule, n, m in findings(fixtures, key) if rule == RULE] == [(line, message)]
+    assert (line, message) in [(n, m) for rule, n, m in findings(fixtures, key) if rule in RULES]

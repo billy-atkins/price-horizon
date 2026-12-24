@@ -53,7 +53,7 @@ Names are unique across the list. The parts of each entry, each nonempty, in ord
 
 Close each Markdown code fence within the entry that opens it. An unclosed fence can hide the next entry, so the script reports the opening line. A repair must insert the approved closing fence before determining entry boundaries for any other correction.
 
-A check leaves the file unchanged and identifies each offending place, the rule it breaks and what would satisfy it. A change succeeds only when the whole result conforms, including any approved corrections. No unrelated entry changes. A refusal, failure or change to the file since approval leaves the current file intact.
+A check leaves the file unchanged. It reports each offending place, the rule the place breaks and what would satisfy the rule. A change succeeds only when the whole result conforms, including any approved corrections. No unrelated entry changes. A refusal, failure or change to the file since approval leaves the current file intact.
 
 ### Script Checks
 

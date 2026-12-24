@@ -1,6 +1,6 @@
 ## Kinds of Working File
 
-A working file is never committed, since no reader of the specs needs it. Which specs may name one is set in [`specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed`](/specs/methodology/sourcing-and-citation/which-citations-are-allowed.md#which-citations-are-allowed). What a working file settles reaches a reader only through the spec it changes. In construction's terms, a design document is a change order, and the specs are the as-built drawings: the plans kept true to what stands, so the next change starts from the building as it is.
+A working file is never committed. No reader of the specs needs one. Which specs may name one is set in [`specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed`](/specs/methodology/sourcing-and-citation/which-citations-are-allowed.md#which-citations-are-allowed). What a working file settles reaches a reader only through the spec it changes. In construction's terms, a design document is a change order, and the specs are the as-built drawings: the plans kept true to what stands, so the next change starts from the building as it is.
 
 **Reference Key:** File \
 **Required:** Holds
@@ -26,13 +26,26 @@ A design step never edits a working file. The skill writing a design maintains i
 | "a design's begun after the apply" | from its start |
 | "any other" | when the work next takes the file up, by the builder working it and by no one before then |
 
-While a design changing a form is designed and reviewed, its own working files are written and checked by the rules in force. So no round judges its record by a form its steps are still writing. The design's log takes the new form too. An entry's form changes, and the entry's record of its event never does ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)). Before commit the builder exercises the new checks on this design wherever its records supply the evidence they require. A missing historical fact limits only the conclusion that depends on it.
+While a design changing a form is designed and reviewed, its own working files are written and checked by the rules in force. So no round judges its record by a form its steps are still writing. A new form changes how a log entry is written, never what the entry records of its event ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)). Before commit the builder exercises the new checks on this design wherever its records supply the evidence they require. A missing historical fact limits only the conclusion that depends on it.
 
-No design's work reads another design's working files to bring them to its form, which would fill the builder's context with work that is not its own. Until a working file is brought to the form, it stands as it was written. A check asked of it reports what the form in force does not take. A record it holds from before that form is read under the form the record was written with. [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § A Design Written Under the Earlier Rules`](/specs/methodology/working-files/design-document/what-blocks-what.md#a-design-written-under-the-earlier-rules) gives a design written under the earlier dependency rules its reading.
-
-**A stale citation.** A change can leave a citation in a working file stale. In the changing design's own files, its builder rewrites the citation as the change is made. In any other working file, the builder who next takes the file up rewrites it. A record kept as history, such as a log entry, a steer's record or a report whose entry is appended, stays as it was written, its citations included.
+No design's work reads another design's working files to bring them to its form. Reading them would fill the builder's context with work that is not its own. Until a working file is brought to the form, it stands as it was written. A check asked of it reports what the form in force does not take. A record it holds from before that form is read under the form the record was written with. [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § A Design Written Under the Earlier Rules`](/specs/methodology/working-files/design-document/what-blocks-what.md#a-design-written-under-the-earlier-rules) gives a design written under the earlier dependency rules its reading.
 
 **An open question.** A question about what is specified is recorded in a spec, per [`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question). A working file never holds one.
+
+### A Stale Citation
+
+A design's change can leave a citation in a working file stale. What becomes of the citation is decided by the questions:
+- **Kept as history?** Whether the citation stands in a record kept as it was written, such as a log entry, a steer's record or a report whose entry is appended.
+- **The changing design's own file?** Whether the file is one of the changing design's own.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Kept as history?, The changing design's own file?
+
+| Kept as history? | The changing design's own file? | The Citation |
+|---|---|---|
+| true | - | left as it was written |
+| false | true | rewritten by the design's builder as the change is made |
+| false | false | rewritten by the builder who next takes the file up |
 
 ### A Design's Folder
 
@@ -55,13 +68,13 @@ Every agent searching in a design's work writes in a folder of its own, so no tw
 
 A design's folder lasts as long as the design's work. As the design finishes, the folder is deleted whole, as [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What`](/specs/methodology/working-files/design-document/what-blocks-what.md#what-blocks-what) has a finished design archived. So nothing a design hands on ever needs a file under `.ai/tmp/`. A spawned design, and the application work a canon design hands on, each carry what is needed to take them up, or name operative files to read fresh. A follow-up does as [`specs/methodology/working-files/follow-up.md § A Follow-up [Part: Body]`](/specs/methodology/working-files/follow-up.md#a-follow-up) has it.
 
-A report whose entry is not yet appended may not be in the form [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report) gives. Such a report sits in the design's `scratch/`. Its check is run again in the form. The design is taken up afresh as the user directs.
+A report with no entry yet can turn out to be written in another form than the one [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report) gives. That report is moved to the design's `scratch/`. Its check is run again, and the new report is written in the form. The user says where the design's work is taken up from.
 
 ### A Skill's Scratch Space
 
 Each skill keeps its output in `.ai/tmp/<skill-name>/`, a directory of its own, so one skill's output is never mistaken for another's. The skill creates the directory if it is not there. A skill does not delete its output when it finishes. The output is usually the whole point, and something downstream, an agent or a person, is about to read it.
 
-What a skill should clean is its *stale* output, a file left behind from a previous run that no longer corresponds to anything. A reader has no way to tell such a file from a current one. Output that some work still needs is not stale. A superseded report goes together with the assignment and evidence of its run, once no work needs the run. Output whose own rule says when it goes, as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer`](/specs/methodology/working-files/check-evidence.md#kept-answer) does for a kept answer, goes only then.
+What a skill should clean is its *stale* output, a file left behind from a previous run that no longer corresponds to anything. A reader has no way to tell such a file from a current one. Output that some work still needs is not stale. A superseded report goes together with the assignment and evidence of its run, once no work needs the run. A design's later targeted run of an audit supersedes none of its earlier ones. The design's log names each run's report. The code audit's runs join for the commit, as [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Audit Credit`](/specs/methodology/working-files/design-log-entry.md#audit-credit) has them. Output whose own rule says when it goes, as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer`](/specs/methodology/working-files/check-evidence.md#kept-answer) does for a kept answer, goes only then.
 
 ### A Skill's Serving Process
 

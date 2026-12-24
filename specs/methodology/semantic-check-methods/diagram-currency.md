@@ -10,7 +10,7 @@ This check reads a diagram against the sections it draws from and against the fi
 
 **Each label against the host file.** The reader lists each node label and each edge label, and finds where the host file's content names each one. [`specs/methodology/diagrams.md § Diagrams`](/specs/methodology/diagrams.md#diagrams) has a diagram show only what its host file names. The most common failure is a diagram that copies its source faithfully. The right aim is a diagram that agrees with its host file. A source drawn in full detail pulls that detail up into a host file that never discusses it, so the host file looks as if it covers things it does not. The opposite case happens too: the diagram needs a fact at the host file's own level of detail, and the host file never states it. That is often a real gap in the host file, and that section has it closed in the host file first.
 
-**Each label out of its sentence.** A label copied word for word from the host file can still be wrong in the diagram, because the diagram drops the sentence that limited it. Take a phrase saying how much a nightly job covers. Set beside a branch for the cases the job does not cover, it reads as a contradiction the prose never held. The reader asks whether each label still means the same thing without its sentence, and whether it is attached to the thing it describes.
+**Each label out of its sentence.** A label copied word for word from the host file can still be wrong in the diagram, because the diagram drops the sentence that limited it. See example [`§ Diagram Currency § Example of a label cut from its sentence`](#example-of-a-label-cut-from-its-sentence). The reader asks whether each label still means the same thing without its sentence, and whether it is attached to the thing it describes.
 
 **The drawing against the host file's prose.** The reader reads the prose around what the diagram shows, and asks whether the drawing denies anything the prose says. Containers are the usual cause. Grouping nodes into a subgraph says the grouping is the real structure. That is wrong where the prose says two structures cut across each other.
 
@@ -22,4 +22,19 @@ This check reads a diagram against the sections it draws from and against the fi
 
 **The Sources list against where each thing lives.** Is a source missing from the list? Is a listed section only a summary of the home, or broader than [`specs/methodology/diagrams.md § Diagrams`](/specs/methodology/diagrams.md#diagrams) asks? The citation back is the one most often forgotten, because it goes in a file the author was not otherwise editing.
 
-**What only the render shows.** Does the reading order match the story the sources tell? Has a node floated to a place that misleads? Has a caveat landed before the thing it limits? A reader with no technical background should be able to trace the diagram's main path without a legend.
+**What only the render shows.** Does the reading order match the story the sources tell? Has a node floated to a place that misleads? Has a caveat landed before the thing it limits? Can a reader with no technical background trace the diagram's main path without a legend, as [`specs/methodology/diagrams.md § Diagrams`](/specs/methodology/diagrams.md#diagrams) asks?
+
+### Example of a label cut from its sentence
+
+#### Example Introductions
+
+**Records:**
+  - **Name:** label-cut-from-its-sentence \
+    **Purpose:** Issue to recognize \
+    **Expected Behavior:** A label means the same in the diagram as in the sentence it was taken from. \
+    **Warning Sign:** The label drops the limit its sentence gave, and the branch beside it contradicts the label. \
+    **Consequence:** A reader sees a contradiction the prose never held.
+
+#### Specimen
+
+The host file says "The nightly job settles every order placed before the cutoff." The diagram's box reads "settles every order". A branch beside the box leads to "orders placed after the cutoff".

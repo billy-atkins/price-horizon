@@ -58,7 +58,7 @@ A principle the solution applies, one of the principles of a design frame's Appr
 
 ## Frame Outcome
 
-A Frame Outcome states an observable property of successful applied work and how to recognize it. The property holds wherever the goals and Scope require it, including relevant cases first encountered while working out the steps. The reviewer judges it against the steps before the apply and against the applied work afterward. The outcome names its goals as [`§ Frame Part`](#frame-part) requires. The step Objectives that uphold it name it as [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective`](/specs/methodology/working-files/design-plan-step.md#step-objective) requires.
+A Frame Outcome's property holds wherever the goals and Scope require it, including relevant cases first encountered while working out the steps. The reviewer judges it against the steps before the apply and against the applied work afterward. The outcome names its goals as [`§ Frame Part`](#frame-part) requires. The step Objectives that uphold it name it as [`specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective`](/specs/methodology/working-files/design-plan-step.md#step-objective) requires.
 
 A design's Frame Outcomes sit in its frame's record section of this type ([`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document)):
 
@@ -74,7 +74,7 @@ A design's Frame Outcomes sit in its frame's record section of this type ([`spec
 
 **Records:**
   - **Name:** outcome-upheld \
-    **Tests:** a Frame Outcome's Description identifies an observable property of successful applied work and how it is judged, and the step Objectives naming it in their Upholds Frame Outcomes together achieve that, judged as it says, in the steps before the apply and in the applied work after it, as this section has a Frame Outcome upheld \
+    **Tests:** a Frame Outcome's Description identifies an observable property of successful applied work and how the property is judged. The step Objectives naming the outcome in their Upholds Frame Outcomes together achieve the property, judged as the Description says. Before the apply this is tested of the steps. After the apply it is tested of the applied work, as this section has a Frame Outcome judged \
     **Reads:**
       - `working-files`
 

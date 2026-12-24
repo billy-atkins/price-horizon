@@ -1,6 +1,6 @@
 ## A Judgment Settled with a Round
 
-A judgment the builder handed off, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § A Handed-off Judgment`](/specs/methodology/design-workflow/design-refactor-refine.md#a-handed-off-judgment) has one handed off, is settled with a review's round or on its own. A round takes its judgments once, as it is first settled.
+A judgment the builder handed off, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § A Handed-off Judgment`](/specs/methodology/design-workflow/design-refactor-refine.md#a-handed-off-judgment) has one handed off, is settled with a review's round or on its own. A round takes its judgments once, as it is first settled. A judgment whose report does not identify it waits until the report is put right.
 
 Where a judgment is settled is decided by its answers to the questions:
 - **Research?** Whether its report is a report of research.
@@ -17,7 +17,7 @@ Where a judgment is settled is decided by its answers to the questions:
 | true | - | false | - | on its own, as the builder takes in its Read Assessments |
 | false | true | false | - | on its own, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § After the Last Round`](/specs/methodology/design-workflow/design-refactor-refine.md#after-the-last-round) has it settled |
 | false | false | false | true | with the round |
-| false | false | false | false | with no round |
+| false | false | false | false | not yet: the design script refuses the round until the report's Design and Entry name this design and this judgment |
 
 The log records each judgment's entry when [`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry) requires it.
 

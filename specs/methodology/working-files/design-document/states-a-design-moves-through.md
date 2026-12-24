@@ -5,6 +5,7 @@ The states a design document's Status moves through, and what moves it from one 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
 **Reads:**
   - blocked?: [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts [Name: blocked?]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#facts)
+  - goals agreed?: [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § Facts [Name: goals agreed?]`](/specs/methodology/design-workflow/order-of-a-designs-work.md#facts)
 
 **Table Name:** States
 
@@ -25,12 +26,12 @@ The states a design document's Status moves through, and what moves it from one 
 | in-progress | approved | none | none |
 | approved | in-progress | the user reopens it | none |
 | approved | in-progress | when blocked? | none |
-| approved | in-progress | the design is freed | none |
+| approved | in-progress | the design is freed | goals agreed? |
 | approved | in-progress | the user asks to step back | not(blocked?) |
-| approved | applying | the user gives the go-ahead to apply | its Depends On Designs names none, [`specs/methodology/working-files/design-document/uncommitted-changes.md § Uncommitted Changes`](/specs/methodology/working-files/design-document/uncommitted-changes.md#uncommitted-changes) admits every uncommitted change, and no other design is applying in the project |
+| approved | applying | the user gives the go-ahead to apply | its Depends On Designs names none, as [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What`](/specs/methodology/working-files/design-document/what-blocks-what.md#what-blocks-what) has a design applied, [`specs/methodology/working-files/design-document/uncommitted-changes.md § Uncommitted Changes`](/specs/methodology/working-files/design-document/uncommitted-changes.md#uncommitted-changes) admits every uncommitted change, and no other design is applying in the project |
 | applying | in-progress | none | exit = "sent back" |
 | applying | in-progress | the user asks to step back | not(blocked?) |
-| applying | in-progress | the design is freed | none |
+| applying | in-progress | the design is freed | goals agreed? |
 | applying | complete | none | exit = "applied" |
 | not-started | abandoned | the user abandons it | none |
 | in-progress | abandoned | the user abandons it | none |
@@ -43,13 +44,13 @@ While a design is applying, the files as they stand hold the apply's writing, wh
 
 ### A Send-back
 
-A design is sent back from applying by its apply, or from approved or applying to step back. It goes back to in-progress with its uncommitted changes kept in place, as [`specs/methodology/working-files/design-document/uncommitted-changes.md § Uncommitted Changes`](/specs/methodology/working-files/design-document/uncommitted-changes.md#uncommitted-changes) keeps them at a send-back. They are the plan's work with flaws to rework, so they are never set aside or reverted. The changes a send-back kept are these and each edit of the user's a `user-edit` entry logs since. What becomes of them at each later event is as [`specs/methodology/working-files/design-document/uncommitted-changes.md § Uncommitted Changes`](/specs/methodology/working-files/design-document/uncommitted-changes.md#uncommitted-changes) has it.
+A design is sent back from applying by its apply, or from approved or applying to step back. It goes back to in-progress with its uncommitted changes kept, as [`specs/methodology/working-files/design-document/uncommitted-changes.md § Uncommitted Changes`](/specs/methodology/working-files/design-document/uncommitted-changes.md#uncommitted-changes) keeps them at a send-back. The kept changes are these and each edit of the user's a `user-edit` entry logs since. They are the plan's work with flaws to rework, so they stay in the project's files until the design applies again or is abandoned. They leave the files for one reason alone, another design that has to apply first. [`specs/methodology/working-files/design-document/uncommitted-changes.md § Uncommitted Changes`](/specs/methodology/working-files/design-document/uncommitted-changes.md#uncommitted-changes) decides what becomes of them at each later event.
 
 The design's steps are revised against the last commit, as any design's are. The kept changes are the apply's unfinished writing, never a baseline.
 
-While kept changes stand in a project, every reading for a design in it reads the files as the last commit held them, wherever it would otherwise read the files as they stand. That holds for a review's reading, the builder's self-review and another design's readings alike. No commit holds a working file, so a working file is read as it stands. The reading takes the kept changes as the apply's unfinished writing, from their diff against that commit.
+While kept changes stand in a project, every reading for a design in it reads the files as the last commit held them, wherever it would otherwise read the files as they stand. That holds for a review's reading, the builder's self-review and another design's readings alike. A working file is read as it stands, since version control holds none ([`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file)). The reading takes the kept changes as the apply's unfinished writing, from their diff against that commit.
 
-A design is sent back only once the check sending it is settled and its passes have ended, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has a check run. It carries only what the kept changes do not hold, each taken into its rebuilt goals, frame or steps. Where each finding the check left unresolved goes is decided by its answers to the questions:
+A design is sent back only once the check sending it is settled and its passes have ended, as [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) has a check run. It carries only the unresolved findings the kept changes do not hold. Each finding it carries is taken into its rebuilt goals, frame or steps. Where each finding the check left unresolved goes is decided by its answers to the questions:
 - **Its fix changes the design plan?** True where its fix is a design fix or a step fix, as [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § What a Fix Changes`](/specs/methodology/design-workflow/flaws-and-fixes.md#what-a-fix-changes) tells one.
 - **In text the rework replaces?** Whether the finding stands in text a change sending the design back reworks.
 - **A flaw?** Whether it is marked a design flaw or an implementation flaw.
@@ -66,8 +67,8 @@ A design is sent back only once the check sending it is settled and its passes h
 
 No fix is made in text the rework replaces. Each fix the builder made stays one of the design's changes through the reapply. So the reapply's writing keeps the fix, and the design's commit holds it.
 
-The kept changes occupy the project as an apply's changes do. The design enters applying again as [`specs/methodology/working-files/design-document/uncommitted-changes.md § Uncommitted Changes`](/specs/methodology/working-files/design-document/uncommitted-changes.md#uncommitted-changes) admits. No other design applies in that project, so each commit holds one design's changes.
+The kept changes occupy the project as an apply's changes do. The design enters applying again as [`specs/methodology/working-files/design-document/uncommitted-changes.md § Uncommitted Changes`](/specs/methodology/working-files/design-document/uncommitted-changes.md#uncommitted-changes) admits. While the kept changes stand in the files, no other design applies in that project, so each commit holds one design's changes.
 
-A design may have to apply while the kept changes stand, such as a dependency the sent-back design gains. It applies in the same project on a branch of its own, made as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § A New Branch`](/specs/methodology/design-workflow/design-refactor-refine.md#a-new-branch) has a new branch made. The kept changes are stashed meanwhile, so nothing is uncommitted as it enters applying. They are restored as the sent-back design applies again, its writing reconciling them with that design's commit. The working files, untracked, stay in place for both. The sent-back design may be abandoned while its changes are stashed. The abandonment restores them first, so [`specs/methodology/working-files/design-document/uncommitted-changes.md § Uncommitted Changes`](/specs/methodology/working-files/design-document/uncommitted-changes.md#uncommitted-changes) decides what becomes of them.
+Another design may have to apply first, such as a dependency the sent-back design gains. The kept changes are then stashed, so nothing is uncommitted as that design enters applying. It applies in the same project on a branch of its own, made as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § A New Branch`](/specs/methodology/design-workflow/design-refactor-refine.md#a-new-branch) has a new branch made. The kept changes are restored as the sent-back design applies again, its writing reconciling them with the other design's commit. The working files, untracked, stay in place for both. The sent-back design may be abandoned while its changes are stashed. The abandonment restores them first, so [`specs/methodology/working-files/design-document/uncommitted-changes.md § Uncommitted Changes`](/specs/methodology/working-files/design-document/uncommitted-changes.md#uncommitted-changes) decides what becomes of them.
 
 Where the project has no version control, nothing can be stashed. So a sent-back design there takes on no dependency its kept changes would block. The change it needs joins its own steps, or the design is abandoned.

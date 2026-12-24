@@ -1,11 +1,12 @@
 ## Uncommitted Changes
 
-What becomes of each uncommitted change in a design's project, at each event of the design's work, by what the change is, sorted by its answers to the questions:
+What becomes of an uncommitted change in a design's project is decided by its answers to the questions:
 - **Written by the builder?** Whether the builder wrote the change, in this apply or in one a send-back kept.
 - **Reached by a step?** Whether a step of the plan as it now stands reaches it, the change lying within the steps' bound ([`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing)).
 - **Logged?** Whether a `direct-edit` or a `user-edit` entry names it ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)).
+- **Event.** The event of the design's work the change stands at.
 
-The user confirms a change as [`specs/methodology/working-files/steering-decision.md § Steering Decision § Telling a Steer Apart`](/specs/methodology/working-files/steering-decision.md#telling-a-steer-apart) has an edit of the user's confirmed. [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) says which changes are the design's. What becomes of each:
+The user confirms a change as [`specs/methodology/working-files/steering-decision.md § Steering Decision § Telling a Steer Apart`](/specs/methodology/working-files/steering-decision.md#telling-a-steer-apart) has an edit of the user's confirmed. [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) says which changes are the design's.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Written by the builder?, Reached by a step?, Logged?, Event \

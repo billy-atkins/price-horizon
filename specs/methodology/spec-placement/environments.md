@@ -12,7 +12,7 @@ Each environment's section opens with a required `**Kind:**` field ([`specs/meth
 |---|---|---|
 | local | It names each operating system its developers may use. The project supports only those. It has tools, a build task, a lint task, and a test task for every kind of test the project has, its acceptance tests among them. | developers' own machines or a development container, where code is written |
 | integration | It runs every build, lint and test task of the local environment. It names the operating systems it runs them on. A local operating system it does not run them on is still one the project supports. No run of the tasks shows that the system works there. | continuous integration |
-| shared | Nothing beyond every environment's own sections. | a deployed environment people or tests use, development, quality assurance, staging or a hotfix environment, say |
+| shared | Nothing beyond what every environment's section gives. | a deployed environment people or tests use, development, quality assurance, staging or a hotfix environment, say |
 | production | Where a product spec specifies the production environment, a customer's own installation, say, it cites that spec. It then adds only what the stack and that spec leave open. | the environment serving real users |
 
 After its Kind, each environment's section gives, as bold lead-ins ([`specs/methodology/spec-style/markdown.md § Bold Lead-ins`](/specs/methodology/spec-style/markdown.md#bold-lead-ins)) in this order:

@@ -328,7 +328,7 @@ def test_audit_choice_recommends_the_targeted_audit(fixtures, work, monkeypatch,
 @pytest.mark.passes
 def test_audit_choice_places_an_overview_an_application_design_names_in_the_application_specs(fixtures, work, monkeypatch, capsys):
     out = audit_choice_shown(work, fixtures, monkeypatch, capsys, "application-design-targeting-the-architecture")
-    assert ("Full audit, beside it.\nThe sub-scopes of an audit of the specs, targeted or full:\nChanged:\n- application-specs: 1 file\nRequired: application-specs\nOptions:\n"
+    assert ("Full audit, beside it.\nThe sub-scopes of an audit of the specs, targeted or full:\nChanged:\n- none\nRequired: application-specs\nOptions:\n"
             "- A. Required only (Default)\n") in out and "core-canon" not in out
 
 
@@ -338,8 +338,22 @@ def test_audit_choice_places_an_overview_an_application_design_names_in_the_appl
 @pytest.mark.passes
 def test_audit_choice_places_an_overview_a_canon_design_names_in_the_core_canon(fixtures, work, monkeypatch, capsys):
     out = audit_choice_shown(work, fixtures, monkeypatch, capsys, "canon-design-targeting-the-index")
-    assert ("Full audit, beside it.\nThe sub-scopes of an audit of the specs, targeted or full:\nChanged:\n- core-canon: 1 file\nRequired: core-canon\nOptions:\n"
+    assert ("Full audit, beside it.\nThe sub-scopes of an audit of the specs, targeted or full:\nChanged:\n- none\nRequired: core-canon\nOptions:\n"
             "- A. Required only (Default)\n") in out
+
+
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry")
+@pytest.mark.action("--show-audit-choice")
+@pytest.mark.passes
+def test_audit_choice_counts_only_the_files_the_design_changed(fixtures, work, monkeypatch, capsys):
+    root = committed(project(work, fixtures, {"island-guide": "docs/guide.md", "ferry-design-applying": DESIGN}))
+    assert acted(monkeypatch, root, dd.show_audit_choice, [DESIGN]) == 0
+    assert "Changed:\n- none\nRequired: documentation" in capsys.readouterr().out
+    project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md"})
+    assert acted(monkeypatch, root, dd.show_audit_choice, [DESIGN]) == 0
+    assert "Changed:\n- documentation: 1 file\nRequired: documentation" in capsys.readouterr().out
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: settled-sub-scopes-keep-what-changed]
@@ -451,6 +465,56 @@ def test_dependents_of_a_part_are_listed(fixtures, work, monkeypatch, capsys, na
 def test_dependents_of_no_part_are_refused(fixtures, work, monkeypatch, capsys):
     assert acted(monkeypatch, a_design(work, fixtures, "ferry-design-drafted"), dd.show_dependents, (DESIGN, "no-such-part")) == 2
     assert "holds no goal, case, principle, Frame Outcome, step or step Objective named no-such-part" in capsys.readouterr().err
+
+
+RENAMED, RENAMED_THROUGHOUT = "ferry-design-with-a-rename-in-its-bindings", "ferry-design-with-renamed-timetable"
+OBJECTIVE_RENAMED, OBJECTIVE_THROUGHOUT = "ferry-objective-renamed-in-its-bindings", "ferry-objective-renamed-throughout"
+
+
+@pytest.mark.action("--rename-part")
+@pytest.mark.passes
+@pytest.mark.parametrize("before, old, new, after", [
+    pytest.param(RENAMED, GOAL, "new-timetable", RENAMED_THROUGHOUT,
+                 marks=pytest.mark.reads("design-script-designs.md", RENAMED, RENAMED_THROUGHOUT)),
+    pytest.param(OBJECTIVE_RENAMED, "opening-hours", "opening-times", OBJECTIVE_THROUGHOUT,
+                 marks=pytest.mark.reads("design-script-designs.md", OBJECTIVE_RENAMED, OBJECTIVE_THROUGHOUT)),
+], ids=["goal", "objective"])
+def test_a_rename_its_bindings_hold_is_written_into_each_reference(fixtures, work, monkeypatch, before, old, new, after):
+    root = project(work, fixtures, {before: DESIGN})
+    assert acted(monkeypatch, root, dd.rename_part, (DESIGN, old, new)) == 0
+    assert (root / DESIGN).read_text(encoding="utf-8") == fixtures[after]
+
+
+@pytest.mark.reads("design-script-designs.md", RENAMED)
+@pytest.mark.action("--rename-part")
+@pytest.mark.reports
+def test_a_rename_no_binding_holds_is_refused_and_writes_nothing(fixtures, work, monkeypatch, capsys):
+    root = project(work, fixtures, {RENAMED: DESIGN})
+    before = held(root)
+    assert acted(monkeypatch, root, dd.rename_part, (DESIGN, GOAL, "winter-timetable")) == 1
+    assert "its Name Bindings hold no rename" in capsys.readouterr().out and held(root) == before
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.action("--check-design")
+@pytest.mark.parametrize("key, said", [
+    pytest.param("ferry-scope-item-handed-to-a-design", [], marks=[
+        pytest.mark.passes, pytest.mark.reads("design-script-designs.md", "ferry-scope-item-handed-to-a-design")]),
+    pytest.param("ferry-scope-item-handed-to-a-follow-up", [], marks=[
+        pytest.mark.passes, pytest.mark.reads("design-script-designs.md", "ferry-scope-item-handed-to-a-follow-up")]),
+    pytest.param("ferry-scope-item-citing-a-report", ["names the working file %s/adversarial-review/1.md, to which no work goes" % REPORTS],
+                 marks=[pytest.mark.reports, pytest.mark.reads("design-script-designs.md", "ferry-scope-item-citing-a-report")]),
+    pytest.param("ferry-scope-item-naming-two-designs", ["where its work goes to one"], marks=[
+        pytest.mark.reports, pytest.mark.reads("design-script-designs.md", "ferry-scope-item-naming-two-designs")]),
+])
+def test_out_of_scope_item_names_no_working_file_but_the_one_its_work_goes_to(fixtures, key, said):
+    problems = dd.item_citation_problems(fixtures[key])
+    assert len(problems) == len(said) and all(words in problem for words, problem in zip(said, problems))
+
+
+@pytest.mark.parametrize("path, is_one", [(DESIGN, True), (".ai/plans/briefs/ferry.md", False), ("docs/plans/ferry.md", False)])
+def test_a_brief_is_no_design_document(path, is_one):
+    assert dd.a_design(path) is is_one
 
 
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved")

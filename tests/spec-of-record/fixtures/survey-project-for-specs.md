@@ -20,6 +20,17 @@
         - `app/` Python
       ```
 
+  - **Fixture:** folders-of-other \
+    **Holds:** a Folders section listing the root and its `other/` folder, both of Python \
+    **Snippet:**
+
+      ```markdown
+      ## Folders
+
+      - `./` Python
+        - `other/` Python
+      ```
+
   - **Fixture:** brief \
     **Holds:** a survey brief of a project named Store, its one part in `app/`, with a local environment and no shared services \
     **Snippet:**
@@ -209,7 +220,7 @@
       ```
 
   - **Fixture:** brief-with-a-field-unfilled \
-    **Holds:** a survey brief of a project named Store whose section Slices holds an instruction in braces \
+    **Holds:** a survey brief of a project named Store whose section Slices holds its template's placeholder \
     **Snippet:**
 
       ```markdown
@@ -233,7 +244,7 @@
 
       ## Slices
 
-      {each slice in its order, the shared one first: its parts, its paths, and the slices it relies on. See `.ai/skills/survey-project-for-specs/SKILL.md § The Survey's Brief`}
+      {each slice in its order (`.ai/skills/survey-project-for-specs/SKILL.md § The Survey's Brief`)}
 
       ## Left Open
 

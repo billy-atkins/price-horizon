@@ -44,17 +44,24 @@ def canonical(name):
     return ALIASES.get(lower, lower)
 
 
-def undetected():
-    """-> what a caller reports where the package recognizing a language outside CODE is missing, or nothing."""
-    if importlib.util.find_spec("tree_sitter_language_pack"):
-        return ""
-    return ("tree-sitter-language-pack is missing, so a source file is recognized by the extensions this script lists "
-            "alone. Update the private runtime through setup-spec-of-record for the rest.")
+# the packages a caller may require, each with why
+WHY = {"tree-sitter-language-pack": "it recognizes a source file whose extension this script does not list, and holds each language's grammar",
+       "tree-sitter": "it reads a source file by its language's grammar"}
+
+
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
+def require(*packages):
+    """Raise where a package named, a key of WHY, is missing, saying which, why it is needed and how to install it. A
+    caller asks before it reads or writes."""
+    missing = [name for name in packages if not importlib.util.find_spec(name.replace("-", "_"))]
+    if missing:
+        raise RuntimeError("; ".join(f"{name} is missing, and {WHY[name]}" for name in missing)
+                           + ". Update the private runtime through setup-spec-of-record to install it.")
 
 
 def variant(path):
-    """-> the grammar a file's name calls for, or None for no code. Without the language pack it knows CODE's extensions
-    alone, which undetected() says."""
+    """-> the grammar a file's name calls for, or None for no code. A name whose extension CODE lacks needs the
+    language pack."""
     suffix = Path(path).suffix.lower()
     if suffix in TEST_DEFINITIONS:
         return None
@@ -70,13 +77,14 @@ def variant(path):
         return canonical(CODE[suffix])
     if suffix in ("", ".md", ".txt", ".toml", ".json", ".ini", ".yaml", ".yml"):
         return None
+    require("tree-sitter-language-pack")
+    from tree_sitter_language_pack import detect_language_from_path
     try:
-        from tree_sitter_language_pack import detect_language_from_path
         detected = detect_language_from_path(str(path))
         return detected if detected not in ("markdown", "json", "yaml", "toml", "ini", "csv", "tsv", "text",
                                              "xml", "pem", "gitignore", "gitattributes", "git_config", "gitcommit",
                                              "editorconfig", "dotenv", "po", "log", "properties") else None
-    except (ImportError, ValueError, RuntimeError):
+    except (ValueError, RuntimeError):
         return None
 
 

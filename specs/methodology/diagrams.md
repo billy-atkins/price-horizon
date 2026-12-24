@@ -19,9 +19,11 @@ Nothing else is in the diagram's section. Its shape is the same wherever it appe
 
 **The styles.** A `classDef` statement stands before every `class` statement naming its class. Mermaid takes either order. A reader of the source then meets each style before its use.
 
-**What it may show.** A diagram shows only what its host file's content, the prose or the tables of the file holding it, already names, whether or not that file's document is laid out as a folder. What stands behind a diagram is often far more granular, such as a State Machine's every state or an Algorithm's every step. That granularity stays where it is. Check each label against the host file before adding or editing a diagram. A name, step, or distinction the host file never states that belongs at that altitude is stated in the host file first and only then rendered. Any other name, step, or distinction the host file never states is collapsed out of the diagram. Choosing between them is a judgment about the host file's completeness, not about the picture. The bound falls on the diagram and not on a table beside it. A table can carry a citation in every cell and stays checkable however specific it gets. A rendering that descended into detail its host never states would show a reader things the text around it never explains.
+**What it may show.** A diagram shows only what its host file's content, the prose or the tables of the file holding it, already names, whether or not that file's document is laid out as a folder. What stands behind a diagram is often far more granular, such as a State Machine's every state or an Algorithm's every step. That granularity stays where it is. Check each label against the host file before adding or editing a diagram. [`§ Diagrams § What Becomes of a Label`](#what-becomes-of-a-label) decides what becomes of each. The bound falls on the diagram and not on a table beside it. A table can carry a citation in every cell and stays checkable however specific it gets. A rendering that descended into detail its host never states would show a reader things the text around it never explains.
 
 **Relationships, and no list.** A diagram shows relationships. A group of nodes with no edges between them has none to show, so it is a list. A list is drawn as one node whose label names its members. Drawn as a box each, the members take the weight of a structure and crowd out the parts that have one.
+
+**Its main path.** A reader with no technical background can trace a diagram's main path without a legend.
 
 **The diagrams of a document set.** The diagrams of one document set, such as the technical specs, are read as a family. A convention that shifts between them misleads a reader who has just learned it. Across a set's diagrams:
 - one relationship is drawn one way;
@@ -29,7 +31,7 @@ Nothing else is in the diagram's section. Its shape is the same wherever it appe
 - one thing has one name;
 - one kind of node has one shape.
 
-Where a diagram added or changed disagrees with another of its set, the change brings both to one convention.
+Where a diagram added or changed disagrees with another of its set, the change brings both to one convention. The convention kept is the one that matches what the prose claims.
 
 **A diagram and its sources.**
 - **The diagram's sources.** The Sources field cites the home of everything the diagram draws, a box, an arrow, or a label on either, in the same file or another. Each is cited at that fact's single home ([`specs/methodology/sourcing-and-citation/one-home-per-fact.md § One Home Per Fact`](/specs/methodology/sourcing-and-citation/one-home-per-fact.md#one-home-per-fact)), at the most specific section or record whose own text states it: a child section rather than its parent where the child states it. It is never cited at a test scenario. A box naming a grouping draws the grouping, not its members, unless the diagram names them too. A summary restating a fact, an overview's included, is not a source. It is a materialized view of that home, as the diagram is. A section stating something found nowhere else, as an overview's connecting prose can, is a source. It is that fact's home. Together the citations are as specific as they can be without leaving out anything the diagram uses. The list lets a reader go deeper. Nothing on the picture can carry a citation of its own, so the list is the way from the picture to the checkable detail. The more specific each citation, the less a reader wades through to find what a box stands for. The list also lets the diagram be checked: an agent confirming that the picture represents its sources correctly reads only what the diagram draws on.
@@ -38,3 +40,18 @@ Where a diagram added or changed disagrees with another of its set, the change b
 A section may be listed only where it may cite the diagram's file and be cited by it, per [`specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed`](/specs/methodology/sourcing-and-citation/which-citations-are-allowed.md#which-citations-are-allowed). So a diagram draws a fact only from a section able to name it back. A technical diagram draws a product fact from the technical section stating how the fact is made true, never from the product file.
 
 A diagram's heading is an ordinary heading, citable like any other, per [`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation). Any file may cite it to point a reader at it. It is never cited as the source of a fact. A citation asserting something is true names the prose or construct the diagram renders, never the rendering.
+
+### What Becomes of a Label
+
+A label is each name, step or distinction the diagram would draw. What becomes of one is decided by its answers to the questions:
+- **Stated by the host file?** Whether the host file's content already states it.
+- **At the host file's altitude?** Whether it belongs at the altitude the host file is written at ([`specs/methodology/spec-placement/index-architecture-detail.md § Index, Architecture, Detail`](/specs/methodology/spec-placement/index-architecture-detail.md#index-architecture-detail)). The answer is a judgment about whether the host file is complete.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Stated by the host file?, At the host file's altitude?
+
+| Stated by the host file? | At the host file's altitude? | The Label |
+|---|---|---|
+| true | - | may be drawn |
+| false | true | stated in the host file first, and only then drawn |
+| false | false | collapsed out of the diagram |

@@ -33,6 +33,7 @@ FENCE = re.compile(r"^(`{3,}|~{3,})(.*)$")
 LIST_MARKER = re.compile(r"^(?P<marker>[-*+]|\d{1,9}[.)])(?P<gap> {1,4}(?=\S)| *$)")
 THEMATIC = re.compile(r"^(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$")
 HEADING_LINE = re.compile(r"^#{1,6}(?:\s|$)")
+UNDERLINE = re.compile(r"^(?:=+|-+)$")  # the line making the paragraph above it a heading
 # an ATX heading that names a section: at the file's own level, its closing run of hashes no part of its title
 SECTION_HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$")
 QUOTE = re.compile(r"^(?: {0,3}>[ ]?)+")
@@ -266,6 +267,28 @@ def _read(text):
 def lines(text):
     """-> [Line], one to each line of the text, in order."""
     return _read(text)[0]
+
+
+# @canon-spec specs/methodology/spec-style/markdown.md § Markdown
+def underlined_headings(text):
+    """-> the numbers of the lines of each heading GFM reads from a paragraph underlined with `=` or `-`, its underline
+    among them. Such a heading names no section and its lines keep the kinds `lines` gives them, so a caller wanting it
+    apart from running text asks here."""
+    read, found = lines(text), set()
+
+    def content(ln):
+        quote = QUOTE.match(ln.text)
+        return bool(quote), (ln.text[quote.end():] if quote else ln.text).strip()
+    for n, ln in enumerate(read[1:], 1):
+        above, (quoted, mark) = read[n - 1], content(ln)
+        if (not UNDERLINE.match(mark) or ln.kind not in (TEXT, THEMATIC_BREAK, LIST_ITEM) or above.kind not in (TEXT, LIST_ITEM)
+                or above.number in found or ln.indent - (above.holder or 0) not in range(4) or content(above)[0] != quoted or not content(above)[1]):
+            continue
+        first = n - 1
+        while read[first].continues and read[first - 1].number not in found and content(read[first - 1])[0] == quoted:
+            first -= 1
+        found.update(range(first + 1, n + 2))
+    return found
 
 
 def blocks(text):

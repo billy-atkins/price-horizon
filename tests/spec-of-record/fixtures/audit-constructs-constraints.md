@@ -120,3 +120,66 @@
           **Type:** list<context<size: number>> \
           **Means:** the garden's plots, each with its size
       ```
+
+  - **Fixture:** plot-requests \
+    **Holds:** a file on a garden's plot requests: a DAG of one task running a Decision Table, the table, which tests the plots asked for against the plot limit its Reads cites, and a Facts section declaring the plots asked for, the plot limit and the answer \
+    **Snippet:**
+
+      ```markdown
+      ## Plot Requests
+
+      A day's requests for plots answered.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § DAG` \
+      **Runs When:** the garden office opens
+
+      | Task | Work | Depends On |
+      |---|---|---|
+      | answer request | `§ Request Answer` | none |
+
+      ## Request Answer
+
+      What a request for plots is told.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Reads:**
+        - plot limit: `§ Facts [Name: plot limit]`
+
+      **Conditions:** plots asked for
+
+      | plots asked for | answer |
+      |---|---|
+      | <= plot limit | granted |
+      | > plot limit | refused |
+
+      ## Facts
+
+      **Records:**
+        - **Name:** plots asked for \
+          **Type:** number \
+          **Means:** how many plots the request asks for
+
+        - **Name:** plot limit \
+          **Type:** number \
+          **Means:** the most plots one request may ask for
+
+        - **Name:** answer \
+          **Type:** string \
+          **Means:** what the request is told
+      ```
+
+  - **Fixture:** request-rules \
+    **Holds:** a file on a garden's allotments, declaring no fact: a Constraint of one rule on the plot limit, holding before the DAG of `specs/garden/requests.md` \
+    **Snippet:**
+
+      ```markdown
+      ## Request Rules
+
+      What holds as the day's requests begin to be answered.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Constraint`
+
+      | Constraint | Applies To | Enforced By |
+      |---|---|---|
+      | plot limit > 0 | before `specs/garden/requests.md § Plot Requests` | `specs/garden/requests.md § Request Answer` |
+      ```

@@ -86,7 +86,7 @@ def test_standalone_assignment_includes_the_application_source(auditor, applicat
     catalog.write_text(fixtures["project-code-checks"], encoding="utf-8")
     report = Path(".ai/tmp/audit-spec-implementation/standalone.md")
     assert auditor.main(["audit-spec-implementation.py", "--prepare-assignment", report.as_posix()]) == 0
-    assert not (work / report).exists()
+    assert "## Check Inventory" in (work / report).read_text(encoding="utf-8")
     assignment = json.loads((work / report.with_suffix(".assignment.json")).read_text(encoding="utf-8"))
     assert assignment["scope"] == ["code"]
     assert assignment["judgments"]["Scope membership"] == ["code/bird.py"]

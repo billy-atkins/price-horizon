@@ -1,11 +1,10 @@
 ## A Report's Stamp
 
 A report is validated by the design script's `--stamp-settled-report`, once the builder has settled it. The action makes every check `--check-settled-report` makes of the report, and then what only validating does:
-- Where the report's entry is one at which the research binding the design is read together, the action reads that research ([`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#what-the-design-script-checks)).
-- For a self-review over applied work, it runs the tests and the checks made with their run, as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run`](/specs/methodology/skills/authoring-a-skill.md#when-script-tests-run) has them run. It writes what they gave into the report's Script Output, with the unit digests [`§ A Report's Stamp § The Digest a Unit Takes`](#the-digest-a-unit-takes) gives.
-- It holds the report's evidence to its units, as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]`](/specs/methodology/working-files/check-evidence.md#script-checks) has it.
-
-Where nothing is reported, the action writes the report's stamp into the Validated field of its Settlement, in the form [`specs/methodology/working-files/stamp.md § A Stamp`](/specs/methodology/working-files/stamp.md#a-stamp) gives. The design script alone writes the stamp. Taking a report up and stamping it leave each part a cold agent wrote as it was handed back. Where anything is reported, the action writes no stamp and clears a stamp the report held.
+- For a self-review, it writes what its checks gave into the report's Script Output.
+- For a self-review over applied work, it runs the tests and the checks made with their run, as [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § When Script Tests Run`](/specs/methodology/skills/authoring-a-skill.md#when-script-tests-run) has them run. It writes what they gave into the Script Output too, with the unit digests [`§ A Report's Stamp § The Digest a Unit Takes`](#the-digest-a-unit-takes) gives.
+- Where nothing is reported, it writes the report's stamp into the Validated field of its Settlement, in the form [`specs/methodology/working-files/stamp.md § A Stamp`](/specs/methodology/working-files/stamp.md#a-stamp) gives.
+- Where anything is reported, it writes no stamp and clears a stamp the report held.
 
 `--check-settled-report` writes nothing and runs no test. So the builder may check its settling as often as it likes before it validates.
 
@@ -25,7 +24,7 @@ Which further files the stamp covers is decided by the report's answers to the q
 | Review round? | Self-review? | Over applied work? | Read the steps? | Further files covered |
 |---|---|---|---|---|
 | true | - | - | - | the reports of the judgments settled with the round, as [`specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md § A Judgment Settled with a Round`](/specs/methodology/working-files/checks-report/judgment-settled-with-a-round.md#a-judgment-settled-with-a-round) selects them |
-| false | true | true | - | the durable files in the design's changes, as [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) has them |
+| false | true | true | - | the reading's saved assignment, as [`specs/methodology/working-files/check-evidence.md § Check Evidence`](/specs/methodology/working-files/check-evidence.md#check-evidence) has one saved, and the durable files in the design's changes, as [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing) has them |
 | false | true | false | true | no file, but the plan digest, as [`specs/methodology/working-files/design-log-entry.md § Design Log Entry § Readiness for Review`](/specs/methodology/working-files/design-log-entry.md#readiness-for-review) has it taken and checked |
 | false | true | false | false | none |
 | false | false | - | - | none |

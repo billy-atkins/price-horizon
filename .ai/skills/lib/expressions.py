@@ -52,7 +52,8 @@ TYPE_NAMES = sorted(["number", "string", "boolean", "date", "time", "date and ti
                      "years and months duration", "list", "context", "range", "function", "Any", "Null"],
                     key=lambda n: -len(n.split()))
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
-# the parts a path names on a date, a time, a duration or a range, and the kind each gives
+# the parts a path names on a date, a time or a duration, and the kind each gives; a range's, whose ends are of its
+# own values' kind, stand in _property
 PROPERTIES = {
     "date": {"year": "number", "month": "number", "day": "number", "weekday": "number"},
     "date and time": {"year": "number", "month": "number", "day": "number", "weekday": "number", "hour": "number",
@@ -278,8 +279,13 @@ def _flat(k):
     return "context" if isinstance(k, tuple) and k[0] == "ctx" else k
 
 
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Arithmetic and Time
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Expressions
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Functions
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Values
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Null and Three-Valued Logic
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions
 # @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
 class _Parser:
     """A recursive descent over FEEL's tokens, giving each expression its kind: a name's its fact's, None where it
@@ -337,7 +343,7 @@ class _Parser:
             return ("list", self.scoped(binds + [("partial", ("list", None))], self.expr))
         if self.at("if"):
             self.take()
-            self._want(self.expr(), "boolean", "an if's condition")
+            self._truth(self.i, self.expr(), "an if's condition")
             self.take("then")
             a = self.expr()
             self.take("else")
@@ -353,7 +359,7 @@ class _Parser:
                     break
                 self.take()
             self.take("satisfies")
-            self._want(self.scoped(binds, self.expr), "boolean", "a quantifier's test")
+            self._truth(self.i, self.scoped(binds, self.expr), "a quantifier's test")
             return "boolean"
         return self.disjunction()
 
@@ -368,20 +374,22 @@ class _Parser:
         return " ".join(words)
 
     def disjunction(self):
+        start = self.i
         a = self.conjunction()
         while self.at("or"):
+            self._truth(start, a, "an or")
             self.take()
-            self._want(a, "boolean", "an or")
-            self._want(self.conjunction(), "boolean", "an or")
+            self._truth(self.i, self.conjunction(), "an or")
             a = "boolean"
         return a
 
     def conjunction(self):
+        start = self.i
         a = self.comparison()
         while self.at("and"):
+            self._truth(start, a, "an and")
             self.take()
-            self._want(a, "boolean", "an and")
-            self._want(self.comparison(), "boolean", "an and")
+            self._truth(self.i, self.comparison(), "an and")
             a = "boolean"
         return a
 
@@ -590,7 +598,10 @@ class _Parser:
                 return ("list", entries.get(part))
             return ("list", None)
         if isinstance(a, tuple) and a[0] == "range":
-            return {"start included": "boolean", "end included": "boolean"}.get(part, a[1])
+            parts = {"start": a[1], "end": a[1], "start included": "boolean", "end included": "boolean"}
+            if part not in parts:
+                self.problems.append(f"a range holding no part named {part}")
+            return parts.get(part)
         if a is not None:
             self.problems.append(f"a path into a {_shown(a)}, which holds no parts: {part}")
         return None
@@ -743,7 +754,7 @@ class _Parser:
             if val == "not" and self.peek(1) == ("op", "("):
                 self.take()
                 self.take("(")
-                self._want(self.expr(), "boolean", "a not")
+                self._truth(self.i, self.expr(), "a not")
                 self.take(")")
                 return "boolean"
             return self.name()
@@ -828,13 +839,22 @@ class _Parser:
         if self.at("-") and self.peek(1) == (None, None):
             self.take()
             return
-        if self.at("not") and self.peek(1) == ("op", "("):
+        if self.at("not") and self._closing(self.i + 1) == len(self.toks) - 1:
             self.take()
             self.take("(")
             self.positive_tests(value)
             self.take(")")
             return
         self.positive_tests(value)
+
+    def _closing(self, k):
+        """Where the parenthesis opening at token `k` closes, or None where none opens there or it never closes."""
+        depth = 0
+        for at in range(k, len(self.toks)):
+            depth += (self.toks[at] == ("op", "(")) - (self.toks[at] == ("op", ")"))
+            if depth == 0:
+                return at if at > k else None
+        return None
 
     def positive_tests(self, value=None):
         self.positive_test(value)
@@ -855,6 +875,17 @@ class _Parser:
         got = _flat(a[1] if isinstance(a, tuple) and a[0] == "list" else a)
         if got is not None and got != kind and (not isinstance(got, tuple) or got[0] == "range"):
             self.problems.append(f"{where} given a {_shown(_flat(a))}, not a {kind}")
+
+    def _truth(self, start, a, where):
+        """What stands where a yes or no is read, its tokens from `start` to here: judged by its kind, or, `null` written
+        alone, perhaps within parentheses, as no boolean."""
+        toks = self.toks[start:self.i]
+        while len(toks) > 2 and toks[0] == ("op", "(") and toks[-1] == ("op", ")"):
+            toks = toks[1:-1]
+        if toks == [("word", "null")]:
+            self.problems.append(f"{where} given a null, not a boolean")
+        else:
+            self._want(a, "boolean", where)
 
     def _same(self, a, b, where):
         ka = _flat(a[1] if isinstance(a, tuple) and a[0] == "range" else a)

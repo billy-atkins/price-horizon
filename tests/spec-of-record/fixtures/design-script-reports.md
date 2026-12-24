@@ -1288,7 +1288,7 @@
       ````
 
   - **Fixture:** settlement-of-a-round-finding-nothing \
-    **Holds:** a Settlement part with no settlements, ended by its own settling, its one Earlier Report the design's first handed-off judgment's and its Settling Reads none \
+    **Holds:** a Settlement part with no settlements, ended by its own settling, its Earlier Reports those of the design's first handed-off judgment and first self-review, and its Settling Reads none \
     **Snippet:**
 
       ```markdown
@@ -1297,6 +1297,24 @@
       **Ending:** its own settling \
       **Earlier Reports:**
         - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+        - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/self-review/1.md`
+
+      **Settling Reads:**
+        - none
+      ```
+
+  - **Fixture:** settlement-of-a-round-finding-nothing-after-a-plan-pass \
+    **Holds:** a Settlement part with no settlements, ended by its own settling, its Earlier Reports those of the design's first handed-off judgment, first plan pass and first self-review, and its Settling Reads none \
+    **Snippet:**
+
+      ```markdown
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+        - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/design-refactor-refine/1.md`
+        - `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/self-review/1.md`
 
       **Settling Reads:**
         - none

@@ -61,13 +61,13 @@ def _is_item(line):
 
 
 def _strip_break(line):
-    """-> (the line's text without the space and the backslash ending it, whether it ended with a backslash, whether
-    exactly one space stood before it)."""
+    """-> (the line's text without its last backslash and the space around it, whether the line ends with that
+    backslash, whether exactly one space stands before it). A backslash with a space after it ends no line."""
     stripped = line.rstrip()
     if not stripped.endswith("\\"):
         return stripped, False, False
     body = stripped[:-1]
-    return body.rstrip(), True, body.endswith(" ") and not body.endswith("  ") and len(body.rstrip()) < len(body)
+    return body.rstrip(), line.endswith("\\"), body.endswith(" ") and not body.endswith("  ") and len(body.rstrip()) < len(body)
 
 
 def _next_nonblank(lines, j, end):
@@ -97,8 +97,7 @@ def _own_line(lines, i, end, problems, consumed):
 def read_item(lines, i, end=None, problems=None, consumed=None):
     """-> an item of a field's list opening at line i: {"line", "indent", "text_indent", "lines", "text", "fields"},
     its fields read as a block where it opens a field's key, a record, and None where it is a plain item, whose text
-    is its first line's content. The item ends where the canon's Markdown rule has a list item end, before the first
-    line that is not blank and is indented less than its text."""
+    is its first line's content. The item ends as the canon's Markdown rule has a list item end."""
     end = len(lines) if end is None else end
     problems = [] if problems is None else problems
     raw = lines[i]
@@ -310,6 +309,8 @@ def value_of(field):
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Fields
+# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+# @canon-spec specs/methodology/spec-style/markdown.md § Markdown
 def block_findings(text, offset=0, consumed=None):
     """The reader's checks over every block of fields a file holds, a record's among
     them, a fenced `markdown` block's Markdown read as a file of its own -> [(rule, 1-based line, message)]."""
@@ -356,7 +357,7 @@ def derive(spec, holds=None):
         held = holds(f, v) if holds else None
         if held:
             spec["holds"][f] = held
-    spec["cited"] = {f: v for f, _, _, _, v in spec["table"] if constructs.CITED_SET.fullmatch(v) and f not in spec["holds"]}
+    spec["cited"] = {f: v for f, _, _, _, v in spec["table"] if CITATION.fullmatch(v) and f not in spec["holds"]}
     # its section fields, each row's Field, Required, Default Value and Values
     sec = spec.get("section_table", ())
     spec["section_required"] = [f for f, req, _, _ in sec if req == constructs.answers("Field.Required")[0]]
@@ -408,7 +409,7 @@ def block_path(r, start):
     return f"{r}#L{start + 1}"
 
 
-# @canon-spec specs/methodology/scope/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
+# @canon-spec specs/methodology/scope/form-templates.md § Form Templates
 def is_form_template(r):
     """Whether file `r` is a form template, a skill's or the core canon's, told by its name ending `-form-template`
     wherever it sits."""
@@ -423,13 +424,16 @@ def read_for_records(r):
 
 
 def type_of(title, r):
-    """The record type a section titled `title` holds in file `r`,
-    one whose Plural Name it is and whose records may sit there, a canon type's in any file read_for_records reads, an
-    application spec's type's in the application specs, and a fenced `markdown` block's in that block alone; or None."""
+    """The record type a section titled `title` holds in file `r`, one whose Plural Name it is and whose records may sit
+    there, or None. A canon type's records may sit in any file read_for_records reads, an application spec's type's in
+    the application specs, outside a fenced `markdown` block, and a block's type's in that block alone."""
     if r in BLOCK_TYPES and title in BLOCK_TYPES[r]:
         return BLOCK_TYPES[r][title]
     spec = TYPES.get(title)
-    return spec if spec and r is not None and r.split("#L")[0].startswith(spec["reach"]) else None
+    if not spec or r is None:
+        return None
+    reached = not spec["reach"] if "#L" in r else r.startswith(spec["reach"])
+    return spec if reached else None
 
 
 def _raw_type(r, line, fields, tables, lineage, reach):
@@ -451,28 +455,36 @@ def _raw_type(r, line, fields, tables, lineage, reach):
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
-def _resolve_types(raw, out, report=True):
+def _resolve_types(raw, out, report=True, resolved=()):
     """Each type's chain of bases read once, its fields and its Reference Key its own or its base's, and each field
-    holding records resolved to the type it cites; -> {plural: spec}, the problems appended to out where reported."""
-    by_home = {spec["home"]: p for p, spec in raw.items()}
+    holding records resolved to the type it cites; -> {plural: spec}, the problems appended to out where reported.
+    `resolved` gives types resolved before, {plural: spec}, which a type may extend or hold and none of which is
+    given back."""
+    held_by = {spec["home"]: (p, spec) for types in (dict(resolved), raw) for p, spec in types.items()}
+    before = {spec["home"] for spec in dict(resolved).values()}
 
-    def base_of(p):
-        e, r = raw[p]["extends"], raw[p]["declared"][0]
-        cites = CITATION.findall(e) if e != "none" else []
-        return by_home.get(" § ".join(resolve(cites[0], r))) if len(cites) == 1 else None
+    def base_of(home):
+        spec = held_by[home][1]
+        cites = CITATION.findall(spec["extends"]) if spec["extends"] != "none" else []
+        base = " § ".join(resolve(cites[0], spec["declared"][0])) if len(cites) == 1 else None
+        return base if base in held_by else None
 
-    def chain(p, seen=()):
-        b = base_of(p)
-        return (chain(b, seen + (p,)) if b and b not in seen + (p,) else ()) + (p,)
-    own = {p: (spec["table"], spec["section_table"], spec["key"]) for p, spec in raw.items()}
+    def chain(home, seen=()):
+        # a type resolved before holds its bases' fields already
+        b = None if home in before else base_of(home)
+        return (chain(b, seen + (home,)) if b and b not in seen + (home,) else ()) + (home,)
+    own = {home: (spec["table"], spec["section_table"], spec["key"],
+                  spec["nested"] if home in before else spec["own_nested"],
+                  spec["origin"] if home in before else {row[0]: spec["declared"][0] for row in spec["table"]})
+           for home, (_, spec) in held_by.items()}
     done = {}
     for p, spec in raw.items():
-        types = chain(p)
+        types = chain(spec["home"])
         spec["table"] = tuple(row for t in types for row in own[t][0])
         # the fields holding a construct nested beneath them, its own or its bases'
-        spec["nested"] = {f for t in types for f in raw[t]["own_nested"]}
+        spec["nested"] = {f for t in types for f in own[t][3]}
         # each field with the file declaring it, where a citation in its Values resolves
-        spec["origin"] = {row[0]: raw[t]["declared"][0] for t in types for row in own[t][0]}
+        spec["origin"] = {f: r for t in types for f, r in own[t][4].items()}
         # its Reference Key, its own or its nearest base's, of fields it gives and requires
         spec["key"] = next((own[t][2] for t in reversed(types) if own[t][2]), [])
         required = {row[0]: row[2] for row in spec["table"]}
@@ -494,29 +506,28 @@ def _resolve_types(raw, out, report=True):
                 return None
             origin = spec["origin"].get(field, spec["declared"][0])
             target = " § ".join(resolve(CITATION.findall(cite)[0], origin))
-            held = by_home.get(target)
+            held, held_spec = held_by.get(target, (None, None))
             # an abstract type holds no records, so no field cites its definition
-            if held and raw[held]["abstract"] and report:
+            if held and held_spec["abstract"] and report:
                 out.append((RECORD_FORM, *spec["declared"], f"a field citing an abstract type's definition: {field}"))
             return (held, m is not None) if held else None
         done[p] = derive(spec, holds)
     # an abstract type is a base, so a type extends it
-    bases = {base_of(p) for p in raw}
+    bases = {base_of(spec["home"]) for spec in raw.values()}
     for p, spec in raw.items():
-        if spec["abstract"] and p not in bases and report:
+        if spec["abstract"] and spec["home"] not in bases and report:
             out.append((RECORD_FORM, *spec["declared"], f"an abstract type no type extends: {p}"))
     return done
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
 def declared_types(text_of):
-    """Each record type a Record Form declares in a file
-    read_for_records reads, by its Plural Name, read from its declaration, a type extending another holding its base's fields first; each added to TYPES
-    and its fields' keys to FIELD_KEYS, and the closed-set resolver set. The types a fenced `markdown` block declares
-    are read too, each reaching that block alone and none of their declarations' findings reported. -> the
-    declarations' own findings: a defining section titled other than with the type's name, bare; a Plural Name two
-    types share; a field a type and its base both name; a Reference Key naming a field the type does not give or
-    does not require; and a type holding itself through fields whose Required is true."""
+    """Each record type a Record Form declares in a file read_for_records reads, by its Plural Name, a type extending
+    another holding its base's fields first; each added to TYPES and its fields' keys to FIELD_KEYS, and the closed-set
+    resolver set. The types a fenced `markdown` block declares are read too, each reaching that block alone and none of
+    their declarations' findings reported. -> the findings of each other declaration: its section's title, its Plural
+    Name, its fields beside its base's, its Reference Key, the types its fields hold and what it does as an abstract
+    type."""
     SET_UP_FROM[0] = text_of
     FIELD_KEYS.clear()
     FIELD_KEYS.update(FORM_FIELD_KEYS)
@@ -534,7 +545,7 @@ def declared_types(text_of):
             if name != "Record Form" or not plural or not rec and not constructs.extends(fields):
                 continue  # its form is the construct check's to report
             title = lineage.split(" § ")[-1]
-            if re.match(r"(?:A|An) ", title) or title == plural:
+            if re.match(r"(?:A|An|The) ", title) or title == plural:
                 out.append((RECORD_FORM, r, line, f"a record type's section titled other than with the type's name, bare: {title}"))
             if plural in raw:
                 out.append((RECORD_FORM, r, line, f"a Plural Name another record type declares: {plural}"))
@@ -565,7 +576,7 @@ def declared_types(text_of):
                     continue
                 block_raw[plural] = _raw_type(path, line, fields, tables, lineage, path)
             if block_raw:
-                BLOCK_TYPES[path] = _resolve_types(block_raw, [], report=False)
+                BLOCK_TYPES[path] = _resolve_types(block_raw, [], False, {p: spec for p, spec in TYPES.items() if not spec["reach"]})
                 for spec in BLOCK_TYPES[path].values():
                     for key in spec["fields"]:
                         FIELD_KEYS.setdefault(key, "record")
@@ -823,11 +834,11 @@ def part_citation(sel, path, target, text_of, r, line, found):
 
 
 def basic_tables(body):
-    """Each section's Basic Tables that a Reference Key field, a Required
-    field or both before it open, as constructs.TABLE_OPENERS gives them, in live text, a Why line closing a table's
-    opening fields leaving it opened -> {lineage: [{"key": [column], "required": [column], "header": [cell],
-    "rows": [(line, [cell])], "line": n, "field": n}]}, a table declaring no Reference Key keyed by no column; a table's
-    opening fields read through the one reader, so a backslash ending a field's line is no part of its value."""
+    """Each section's Basic Tables, a table opened by any of the fields constructs.TABLE_OPENERS gives, in live text ->
+    {lineage: [table]}. What a table holds: `name`, its Table Name or None; `key` and `required`, the columns its
+    Reference Key and its Required name; `openers`, its opening fields in the order written, and `order`, whether that
+    is their form's order; `header`, its cells; `rows`, each (line, cells); `line`, its header's line; and `field`, its
+    first opening field's line."""
     live = strip_fences(body)
     lines, secs = live.split("\n"), sorted(sections(body).items(), key=lambda x: x[1][0])
     decls = constructs.declarations(live, sections(body))

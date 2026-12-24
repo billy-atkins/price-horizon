@@ -25,8 +25,8 @@ Each rule a title meets, with its form:
   - **Name:** reserved-section-sign \
     **Purpose:** Issue to recognize \
     **Expected Behavior:** A heading can be named unambiguously in a citation. \
-    **Warning Sign:** The section separator occurs inside the heading text. \
-    **Consequence:** A citation using that separator cannot identify the intended heading unambiguously.
+    **Warning Sign:** The section sign occurs inside the heading text. \
+    **Consequence:** A citation using the section sign cannot identify the intended heading unambiguously.
 
 #### Specimen
 

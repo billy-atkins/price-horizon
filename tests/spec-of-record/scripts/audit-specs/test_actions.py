@@ -12,6 +12,7 @@ from audit_set import ENTRY, entry_script, project, spec_checks, spec_text
 
 # a project breaking no rule holds each table of its data the audit reads, each of the harbor's own
 PROJECT = {"project-reading-checks": "specs/methodology/semantic-check-methods/specification-reading-checks.md",
+           "project-reading-units": "specs/methodology/semantic-check-methods/reading-units.md",
            "project-methods-index": "specs/methodology/semantic-check-methods/index.md",
            "project-audit-checks": "specs/methodology/audit-script-checks.md",
            "project-code-checks": "specs/methodology/code-reading-checks.md",
@@ -46,19 +47,19 @@ def run(action, root, *values, detail=False):
 
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-reading-units", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
     "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
     "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings", "project-register",
     "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
     "project-spec-style-index", "project-specs-index", "project-verify-skill", "project-working-files", "project-working-files-index")
 def test_checking_a_project_breaking_no_rule_finds_nothing(fixtures, work, capsys):
     assert run(entry_script().check_scope, harbor(work, fixtures)) == 0
-    assert capsys.readouterr().out.strip().endswith("0 findings across 23 files")
+    assert capsys.readouterr().out.strip().endswith("0 findings across 24 files")
 
 
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-reading-units", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
     "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
     "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings-numbered", "project-register",
     "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
@@ -70,12 +71,12 @@ def test_checking_a_project_reports_each_finding_under_its_rule(fixtures, work, 
     rule = lines.index("sourcing-and-citation/titling-a-heading.md § Titling a Heading")
     assert lines[rule + 1] == "specs/moorings.md"
     assert "ordinal" in lines[rule + 2] and "1. Swinging Moorings" in lines[rule + 2]
-    assert out.strip().endswith("1 finding across 23 files")
+    assert out.strip().endswith("1 finding across 24 files")
 
 
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-reading-units", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
     "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
     "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings-numbered", "project-register",
     "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
@@ -83,12 +84,12 @@ def test_checking_a_project_reports_each_finding_under_its_rule(fixtures, work, 
 def test_checking_a_sub_scope_says_how_many_findings_stand_outside_it(fixtures, work, capsys):
     action, root = entry_script().check_scope, harbor(work, fixtures, "project-moorings-numbered")
     assert action(argparse.Namespace(detail=False), root, lambda path: path != "specs/moorings.md", None) == 0
-    assert "0 findings across 22 files\n1 more outside the sub-scopes chosen; run without --sub-scope to list them" in capsys.readouterr().out
+    assert "0 findings across 23 files\n1 more outside the sub-scopes chosen; run without --sub-scope to list them" in capsys.readouterr().out
 
 
 @pytest.mark.action("--list-candidates")
 @pytest.mark.passes
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-reading-units", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
     "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
     "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings", "project-register",
     "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
@@ -113,7 +114,7 @@ def test_only_a_registered_skill_is_read_for_candidates(fixtures, work, skill, l
 
 @pytest.mark.action("--list-candidates")
 @pytest.mark.reports
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-reading-units", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
     "project-audit-skill", "project-glossary-index", "project-glossary-of-one-term",
     "project-ignore-file", "project-methodology-index", "project-moorings", "project-register", "project-registry-of-three-skills",
     "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps", "project-spec-style-index",
@@ -129,7 +130,7 @@ def test_listing_candidates_lists_each_table_of_words_the_project_holds_none_of(
 
 @pytest.mark.action("--list-candidates")
 @pytest.mark.reports
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-reading-units", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
     "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
     "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings-counting-boats", "project-register",
     "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
@@ -156,7 +157,7 @@ def test_candidate_command_reports_the_passage_supplied_by_search(work, monkeypa
 
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-reading-units", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
     "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
     "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings-numbered", "project-register",
     "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
@@ -167,13 +168,13 @@ def test_the_entry_script_takes_a_flag_reaches_its_action_and_exits_as_it_says(f
                           capture_output=True, text=True, encoding="utf-8", **spec_text.background_worker())
     assert done.returncode == 1
     assert "specs/moorings.md" in done.stdout and "1. Swinging Moorings" in done.stdout
-    assert done.stdout.strip().endswith("1 finding across 23 files")
+    assert done.stdout.strip().endswith("1 finding across 24 files")
 
 
 # @canon-spec specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views § Script Checks [Name: audit-skill-holds-its-checks-view]
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-reading-units", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
     "project-audit-skill", "project-audit-skill-without-its-view", "project-clear-prose", "project-finished-style", "project-glossary-index",
     "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings", "project-register",
     "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
@@ -188,7 +189,7 @@ def test_a_skill_whose_view_of_its_checks_differs_from_its_sources_is_reported(f
 # @canon-spec specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views § Script Checks [Name: audit-skill-holds-its-checks-view]
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-reading-units", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
     "project-audit-skill", "project-clear-prose", "project-finished-style", "project-glossary-index",
     "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings", "project-register",
     "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
@@ -199,7 +200,7 @@ def test_a_skill_holding_the_view_its_sources_give_passes(fixtures, work):
 
 @pytest.mark.action("--write-checks-view")
 @pytest.mark.passes
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-reading-units", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
     "project-audit-skill", "project-audit-skill-without-its-view", "project-clear-prose", "project-finished-style", "project-glossary-index",
     "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings", "project-register",
     "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",
@@ -215,7 +216,7 @@ def test_the_view_is_written_as_its_sources_give_it_under_its_key_and_required_c
 
 @pytest.mark.action("--write-checks-view")
 @pytest.mark.reports
-@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
+@pytest.mark.reads("audit-whole-project.md", "project-reading-checks", "project-reading-units", "project-methods-index", "project-code-checks", "project-checks", "project-audit-checks",
     "project-audit-skill", "project-audit-skill-without-its-audits", "project-clear-prose", "project-finished-style", "project-glossary-index",
     "project-glossary-of-one-term", "project-ignore-file", "project-methodology-index", "project-moorings", "project-register",
     "project-registry-of-three-skills", "project-scope-index", "project-skill-file", "project-skills-index", "project-skipped-steps",

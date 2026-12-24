@@ -18,8 +18,12 @@ import reading
 FLAGS = (
     ("--write-map", "Write the project's map to FILE"),
     ("--show-next-run", "Show the next run number for PROJECT"),
-    ("--check-brief", "Check FILE against the template and the supplied maps"),
+    ("--check-brief", "Check FILE against the template and the maps of its run"),
 )
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs
+BRIEFS = Path(".ai/plans/briefs")
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space
+SCRATCH = Path(".ai/tmp") / SKILL.name  # holding a folder of maps for each run, named for it
 
 # ---- what a file is, by its extension alone -------------------------------------------------------------------------
 
@@ -319,7 +323,7 @@ def survey(root: Path, start: str, excludes: list[str], budget: int) -> tuple[st
     lines = [f"# Map of `{root.resolve().name}`" + (f", from `{start}/`" if start else ""), "",
              f"{len(found['files']):,} files seen, none of them opened, by {found['rules']}" +
              (f", less {', '.join(f'`{e}/`' for e in excludes)}" if excludes else "") + ". The project is in " +
-             tree.tally(tree.counts[start], top=12) + "." + (f" {missing}" if (missing := languages.undetected()) else ""), "",
+             tree.tally(tree.counts[start], top=12) + ".", "",
              "Every folder the project keeps is walked and no file is opened. Folder summaries group code by language. "
              "A declaration file is one in no programming language: where builds, workspaces, containers, "
              f"pipelines and tools declare themselves. Each folder holding one is a line, within a budget of {budget} "
@@ -375,6 +379,17 @@ def mapped_paths(text: str):
                 yield folder
 
 
+def maps_of(brief: Path) -> list[Path]:
+    """-> each map of a brief's run, in the run's folder of the scratch space, which the brief's name gives."""
+    named = re.fullmatch(r"survey-([a-z0-9]+(?:-[a-z0-9]+)*-run-[0-9]+)\.md", brief.name)
+    if not named:
+        raise ValueError(f"{brief.name} is no survey brief's name, survey-<project>-run-<n>.md, so its run's maps cannot be found")
+    maps = sorted((SCRATCH / named[1]).glob("*.md"))
+    if not maps:
+        raise ValueError(f"no map of the brief's run stands in {(SCRATCH / named[1]).as_posix()}/")
+    return maps
+
+
 # @canon-spec specs/methodology/scope/form-templates.md § Form Templates
 def brief_errors(text: str, maps: list[Path]):
     template = (SKILL / "references/survey-brief-form-template.md").read_text(encoding="utf-8")
@@ -389,7 +404,7 @@ def brief_errors(text: str, maps: list[Path]):
             yield f"Empty section: {h.title}"
     for token in re.findall(r"\{[^{}]+\}", template):
         if token in text:
-            yield f"Unfilled template field: {token}"
+            yield f"Unfilled placeholder: {token}"
     covered = {path.rstrip("/") for line in lines if not line.fenced
                for path in re.findall(r"`([^`]+)`", line.text)}
     folders = {folder for path in maps for folder in mapped_paths(path.read_text(encoding="utf-8"))}
@@ -397,19 +412,17 @@ def brief_errors(text: str, maps: list[Path]):
         yield f"Folder missing from brief: {folder}/"
 
 
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     actions = parser.add_mutually_exclusive_group(required=True)
     for flag, help_text in FLAGS:
         actions.add_argument(flag, help=help_text)
-    parser.add_argument("--map", type=Path, action="append", help="map used for the brief, repeat for each")
     parser.add_argument("--root", type=Path, help="project root for mapping, defaulting to the working folder")
     parser.add_argument("--folder", help="map one project-relative folder")
     parser.add_argument("--exclude", action="append", help="omit a folder, repeat for each")
     parser.add_argument("--lines", type=int, help="folder line budget (300)")
     args = parser.parse_args(argv)
-    if bool(args.map) != bool(args.check_brief):
-        parser.error("--check-brief requires --map and only this action uses it")
     if not args.write_map and any(x is not None for x in (args.root, args.folder, args.exclude, args.lines)):
         parser.error("mapping options require --write-map")
     if args.lines is not None and args.lines < 1:
@@ -418,13 +431,15 @@ def main(argv: list[str]) -> int:
         if args.show_next_run is not None:
             if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", args.show_next_run):
                 parser.error("give the project name in kebab-case")
-            print(next_run(args.show_next_run, Path(".ai/plans/briefs")))
+            print(next_run(args.show_next_run, BRIEFS))
         elif args.check_brief:
-            problems = list(brief_errors(Path(args.check_brief).read_text(encoding="utf-8"), args.map))
+            brief = Path(args.check_brief)
+            problems = list(brief_errors(brief.read_text(encoding="utf-8"), maps_of(brief)))
             if problems:
                 print("\n".join(problems), file=sys.stderr)
                 return 1
         else:
+            languages.require("tree-sitter-language-pack")
             root = (args.root or Path.cwd()).resolve(strict=True)
             folder = (root / (args.folder or ".")).resolve().relative_to(root).as_posix()
             text, count = survey(root, "" if folder == "." else folder, args.exclude or [], args.lines or 300)

@@ -94,18 +94,20 @@ PASSAGE = 1000    # the most characters of a passage, which the model reads whol
 SENTENCE = 40     # the fewest characters of a passage or a sentence worth ranking
 MAX_NAME = 150    # the longest a result's key grows, the words asked cut to fit
 
+# @canon-spec specs/methodology/working-files/checks-report/search.md § Search § Kinds of Search
 KINDS = ("citers", "cited sections", "lines", "terms", "code structure", "meaning", "pattern")
 STRUCTURES = ("defines", "calls", "constructs", "extends", "implements", "references", "annotated-with")
 
+# @canon-spec specs/methodology/working-files/checks-report/search.md § Search § Search Targets
 # the files a search answers over, one target to a search and to its result, each named for the files it reads
 CURRENT_OPERATIVE = "current-operative-files"
 COMMITTED_OPERATIVE = "committed-operative-files"
 CURRENT_FIXTURE = "current-fixture-files"
 COMMITTED_FIXTURE = "committed-fixture-files"
 WORKING = "working-files"
+TARGETS = (CURRENT_OPERATIVE, COMMITTED_OPERATIVE, CURRENT_FIXTURE, COMMITTED_FIXTURE, WORKING)
 # the leaves of the tree of scopes the candidates and the reading units place a file by
 CORE_CANON, SKILLS = spec_text.CORE_CANON, spec_text.SKILLS
-TARGETS = (CURRENT_OPERATIVE, COMMITTED_OPERATIVE, CURRENT_FIXTURE, COMMITTED_FIXTURE, WORKING)
 # the kind of durable file each target of the durable files reads, and the targets reading them as a commit held them
 DURABLE_KIND = {CURRENT_OPERATIVE: spec_text.OPERATIVE, COMMITTED_OPERATIVE: spec_text.OPERATIVE,
                 CURRENT_FIXTURE: spec_text.FIXTURE, COMMITTED_FIXTURE: spec_text.FIXTURE}
@@ -735,10 +737,8 @@ def markdown_parts(texts, fenced, headings):
     """-> [(lineage, key, first line, last line)] for each keyed part a file's sections hold, as a citation of the part
     writes its key: a record, by the field its item opens with, a row of a Basic Table declaring a Reference Key, by
     its key's columns, and a row of a construct's table, by the key its definition declares. A value is written as its
-    cell holds it, its backticks with it, and one no citation may name is left out. Only a part its own citation gives
-    back is listed, so a place citing a part never names another: a key two parts of a section share names the first alone. Where two headings share a path, a
-    citation of the path names what both hold together, so the parts under each are listed, and a key both hold names
-    the first."""
+    cell holds it, its backticks with it, and one no citation may name is left out. A key standing more than once
+    under one path, whether in one section or under two headings sharing the path, names its first part alone."""
     if any(h[0] == "Test Fixtures" for h in headings):
         return [("Test Fixtures", key, first, last)
                 for key, (first, last) in spec_text.fixture_spans("\n".join(texts)).items()]
@@ -1493,8 +1493,8 @@ def code_prose(text, language, unread=None):
 # what holds no prose in a Markdown text, by where the one reading says its lines stand; a fenced block is read as what
 # it holds
 NO_PROSE = (reading.FENCED, reading.FRONT_MATTER, reading.HEADING, reading.INDENTED, reading.THEMATIC_BREAK)
-# a line only CommonMark's own parser tells the meaning of: one that may underline a heading, or open HTML
-NOT_PROSE = re.compile(r"(?m)^\s*(?:=+\s*$|-+\s*$|<)")
+# a line only CommonMark's own parser tells the meaning of: one that may open HTML
+MAY_OPEN_HTML = re.compile(r"(?m)^\s*<")
 
 
 def markdown_prose(text, offset=0, selected=None, unread=None):
@@ -1504,16 +1504,15 @@ def markdown_prose(text, offset=0, selected=None, unread=None):
     search parses gives the prose of that language's code, or, where `selected` leaves the language out, its opening
     `//` comments alone. HTML holds no prose. `offset` is the number of lines standing above the text in its file."""
     from markdown_it import MarkdownIt
-    read = reading.lines(text)
-    held = ["" if ln.kind in NO_PROSE else ln.text for ln in read]
+    read, underlined = reading.lines(text), reading.underlined_headings(text)
+    held = ["" if ln.kind in NO_PROSE or ln.number in underlined else ln.text for ln in read]
     html = set()  # the 0-based lines HTML holds, a fence among them the HTML's own text
-    if NOT_PROSE.search(text):
+    if MAY_OPEN_HTML.search(text):
         body = "\n".join("" if ln.kind == reading.FRONT_MATTER else ln.text for ln in read)
         for tok in MarkdownIt("commonmark").enable("table").parse(body):
-            if tok.map and tok.type in ("heading_open", "html_block"):
-                span = range(*tok.map)
-                html.update(span if tok.type == "html_block" else ())
-                held[tok.map[0]:tok.map[1]] = [""] * len(span)
+            if tok.map and tok.type == "html_block":
+                html.update(range(*tok.map))
+                held[tok.map[0]:tok.map[1]] = [""] * len(range(*tok.map))
     prose, runs = "\n".join(held), []
     for tok in MarkdownIt("commonmark").enable("table").parse(prose):
         if tok.type == "inline" and tok.map:
@@ -1765,8 +1764,6 @@ class Result:
         if self.narrowed:
             out += "    **Narrowed To:**\n" + items(f"`{p}`" for p in self.narrowed) + "\n"
         out += f"    **Snapshot:** {self.snapshot} \\\n"
-        if self.operative:
-            out += f"    **Operative Snapshot:** {self.operative} \\\n"
         out += f"    **Run As:** {self.run_as} \\\n    **Completeness:** {self.completeness} \\\n"
         if self.completeness == "ranked":
             out += f"    **Ranking Part:** {self.ranking_part()} \\\n"
@@ -1775,6 +1772,8 @@ class Result:
             out += "\n    **Coverage:** " + json.dumps(self.coverage, ensure_ascii=False) + "\n"
         if self.notes:
             out += "\n    **Notes:**\n" + items(self.notes)
+        if self.operative:
+            out += f"\n    **Operative Snapshot:** {self.operative}\n"
         return out
 
     def key(self):
@@ -1817,6 +1816,9 @@ class Result:
         self.path = path
         return self.path
 
+    # each field a result may hold after its key, in its form's order
+    FORM = ("Kind", "Query", "Exact", "Target", "Commit", "Last Commit", "Narrowed To", "Snapshot", "Run As", "Completeness", "Ranking Part", "Places", "Coverage", "Notes", "Operative Snapshot")
+    # each of them holding one line's text, or none
     FIELDS = ("Kind", "Query", "Exact", "Target", "Commit", "Last Commit", "Snapshot", "Operative Snapshot", "Run As", "Completeness", "Ranking Part", "Places")
 
     @staticmethod
@@ -1859,6 +1861,15 @@ class Result:
                     isinstance(row, list) and len(row) == 5 and all(isinstance(v, str) and v for v in row)
                     for row in coverage)):
             problems.append(f"{path.name}: invalid Coverage")
+        written = re.findall(r"^    \*\*([^*\n]+):\*\*", text[m.end():], re.M)
+        if undeclared := [name for name in written if name not in Result.FORM]:
+            problems.append(f"{path.name}: it holds a field its form does not give: {', '.join(undeclared)}")
+        elif written != sorted(set(written), key=Result.FORM.index):
+            problems.append(f"{path.name}: its fields stand out of their form's order, or one stands twice: {', '.join(written)}")
+        if "Coverage" in written and coverage == "unverified":
+            problems.append(f"{path.name}: leave out Coverage when it has its default value `unverified`")
+        if held.get("Completeness") not in ("complete", "ranked", None):
+            problems.append(f"{path.name}: its Completeness is `{held['Completeness']}`, neither complete nor ranked")
         for field in Result.FIELDS:
             if field not in held and field not in ("Exact", "Commit", "Last Commit", "Operative Snapshot", "Ranking Part"):
                 problems.append(f"{path.name}: it holds no {field}")
@@ -1950,6 +1961,8 @@ def under(base, root):
                 yield (Path(folder) / name).relative_to(root).as_posix()
 
 
+# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
 def listed(tree, root, kind=spec_text.OPERATIVE, *, explore=False):
     """-> [path from the root] of every durable file of a kind a tree holds, the files as they stand or a commit's:
     read from the paths the tree of scopes gives that kind, and, for the operative files, from the stack's code roots
@@ -1957,14 +1970,12 @@ def listed(tree, root, kind=spec_text.OPERATIVE, *, explore=False):
     listed in their place. Each file is told for its kind by where it stands (`spec_text.durable_kind`), so neither
     listing holds a file of the other."""
     out = set()
-    # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
     for place in spec_text.scope_paths(tree, kind):
         base = tree / place
         if base.is_file():
             out.add(place)
         elif base.is_dir():
             out.update(under(base, root))
-    # @canon-spec specs/methodology/spec-placement/technical-stack.md § The Technical Stack
     stack = code_checks.code_roots(tree) if kind == spec_text.OPERATIVE else None
     if stack:
         out.update(rel for _, rel in code_checks.stack_files(tree, *stack) if "__pycache__" not in rel.split("/"))
@@ -1982,16 +1993,21 @@ def candidate_tree(root):
 
 # @canon-spec specs/methodology/semantic-check-methods/where-a-rule-lives.md § Where a Rule Lives
 def rule_comparison_units(root, sources, changed=None):
-    """Each passage can state a rule whose other home is outside the reader's assigned file."""
+    """Each passage can state a rule whose other home is outside the reader's assigned file: in Markdown, each
+    paragraph and each table; in code, each run of its comments and docstrings, an annotation aside."""
     units = set(sources)
     for path in sorted(sources):
         source = root / path
         if not source.is_file():
             continue
-        lines = reading.lines(spec_text.read(source))
-        prose = [(line.number, line.text.strip() if line.stands_in in (reading.TEXT, reading.TABLE) else "")
-                 for line in lines]
-        for passage in paragraphs(prose):
+        text = spec_text.read(source)
+        if path.endswith(".md"):
+            passages = paragraphs([(line.number, line.text.strip() if line.stands_in in (reading.TEXT, reading.TABLE) else "")
+                                   for line in reading.lines(text)])
+        else:
+            runs = code_prose(text, LANGUAGES.get(Path(path).suffix.lower()) or languages.variant(path))
+            passages = [p for run in runs for p in paragraphs([(n, "" if said.startswith("@") else said) for n, said in run])]
+        for passage in passages:
             first, last = passage[0][0], passage[-1][0]
             if changed is None or path not in changed or any(first <= n <= last for n in changed[path]):
                 units.add(f"{path}:{first}-{last} -> rule statements across the scope and their governing homes")
@@ -2079,16 +2095,18 @@ def zoom_out_reach(root, places, code=False, replaced=()):
 
 # @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 def skill_form_units(root, sources, files, full_run):
-    """The registered skills, their governing declarations, and the sections that own check records."""
+    """The registered skills, the shared code and the tests; the two homes of the skills' rules whole; the states a
+    design's work goes through, the steps its builder takes and the roles its checks have, each by itself; and each
+    section holding a record section of checks."""
     import spec_checks
     tree = spec_text.scope_tree(root)
     governed = {p for p in sources if SKILLS in tree.sub_scopes_of(p)}
-    homes = {"specs/methodology/skills/registered-skills.md", "specs/methodology/skills/authoring-a-skill.md",
-             "specs/methodology/design-workflow/order-of-a-designs-work.md", spec_checks.SHARED_STEPS,
-             "specs/methodology/design-workflow/design-refactor-refine.md", "specs/AGENTS.md"}
-    governed.update(p for p in homes if (full_run or p in files) and (root / p).is_file())
-    # The method reads the workflow states and roles alongside the check records they name.
-    candidates = {p.relative_to(root).as_posix() for p in spec_text.md_files(root)} if full_run else files
+    whole = {"specs/methodology/skills/registered-skills.md", "specs/methodology/skills/authoring-a-skill.md"}
+    in_parts = {"specs/methodology/design-workflow/order-of-a-designs-work.md",
+                "specs/methodology/design-workflow/design-refactor-refine.md"}
+    governed.update(p for p in whole if (full_run or p in files) and (root / p).is_file())
+    candidates = {p.relative_to(root).as_posix() for p in spec_text.md_files(root)} | in_parts | {
+        spec_checks.SHARED_STEPS} if full_run else files
     for path in candidates:
         if not path.endswith(".md") or not (root / path).is_file():
             continue
@@ -2097,9 +2115,9 @@ def skill_form_units(root, sources, files, full_run):
             owner, _, name = title.rpartition(" § ")
             if name in ("Script Checks", "Semantic Checks"):
                 governed.add(path + (" § " + owner if owner else ""))
-            elif path in homes and name in ("Check Roles", "The Order of a Design's Work"):
+            elif path == spec_checks.SHARED_STEPS and owner:
                 governed.add(path + " § " + title)
-        if path in homes and ("**Table Name:** States" in text or "## Check Roles" in text):
+        if path in in_parts:
             rows = markdown_lines(text)
             for title, key, _, _ in markdown_parts([r[0] for r in rows], [r[1] for r in rows], markdown_headings(rows)):
                 if key.startswith("States.State: ") or (title.endswith("Check Roles") and key.startswith("Check: ")):
@@ -2250,6 +2268,13 @@ def construct_candidates(files, sections, strip_fences):
         _kinds_named_only_here, _settled, checked_facts, declarations, fact_records
     )
     out = []
+
+    def cited(r, values):
+        # the facts an Algorithm's Inputs cite by a record, in its file or another
+        for item, name in constructs.io_items(values, "Inputs"):
+            cites = CITATION.findall(item)
+            if constructs.READ_FACT and constructs.READS_ITEM.fullmatch(item) and len(cites) == 1 and constructs.READ_FACT(r, cites[0], name):
+                yield name
     for r, body in files:
         live = strip_fences(body)
         declared = set()
@@ -2280,10 +2305,11 @@ def construct_candidates(files, sections, strip_fences):
                     out.append((r, line, f"{'an Algorithm' if name == 'Algorithm' else 'a DAG'} run on an occurrence in words",
                                 f"§ {lineage}: whether something runs it on that occurrence, and for a job's run what a missed and a late run do, is read"))
             if name == "Algorithm" and tables:
-                mode = dict((k, v) for _, k, v in fields).get("Rounding Mode")
-                if mode and mode not in ROUNDING_MODES and mode not in facts:
+                values = dict((k, v) for _, k, v in fields)
+                mode = values.get("Rounding Mode")
+                if mode and mode not in ROUNDING_MODES and mode not in facts and mode not in cited(r, values):
                     out.append((r, line, "a Rounding Mode naming a fact known by name alone",
-                                f"§ {lineage}: whether {mode}'s Values hold only the modes, the file holding no record of it, is read"))
+                                f"§ {lineage}: whether {mode}'s Values hold only the modes, no record of it being cited, is read"))
                 for ln, row in tables[0]["rows"]:
                     loop = _for_each(_form_of(row[1]).strip().rstrip("."))
                     if loop and loop["order"] in (ANY_ORDER, LEFT_OPEN):
@@ -2333,11 +2359,9 @@ def list_candidates(root):
                 continue
             own = [c.split(" § ", 1)[1] for c in cited if c.startswith(rel + " § ")]
             for lin in sorted(lineages(spec.read_text(encoding="utf-8"))):
-                # a section is covered by its own citation, or by one of the section it sits under
-                # or of one beneath it; a Test Scenarios section, which a test cites, only by its own
-                if lin in own:
-                    continue
-                if not lin.endswith("Test Scenarios") and any(lin.startswith(c + " § ") or c.startswith(lin + " § ") for c in own):
+                # a section is covered by its own citation, or by one of a section it sits under; a Test Scenarios
+                # section, which a test cites, only by its own
+                if lin in own or not lin.endswith("Test Scenarios") and any(lin.startswith(c + " § ") for c in own):
                     continue
                 out.append((rel, 0, "a section no annotation cites: § " + lin))
     return out
@@ -3593,19 +3617,23 @@ class Search:
     # -- which lines a citation names
 
     def lines(self, citation, narrowed=None):
-        return self._answer("lines", citation, [], lambda: self._lines(citation))
+        """-> the lines a citation names, where they stand within the paths the search is narrowed to."""
+        narrowed = self._narrow(narrowed)
+        return self._answer("lines", citation, narrowed, lambda: self._lines(citation, narrowed))
 
-    def _lines(self, citation):
+    def _lines(self, citation, narrowed):
         path, lineage, key, why = self._resolve(citation)
         if why:
-            return Result("lines", citation, [], "as asked", "complete", [], [f"the citation does not resolve: {why}"], names_nothing=[NO_PLACE])
-        if (self.root / path).is_dir():
-            return Result("lines", citation, [], "as asked", "complete", [f"`{path}/`"], ["it names a folder, which holds no lines of its own"])
+            return Result("lines", citation, narrowed, "as asked", "complete", [], [f"the citation does not resolve: {why}"], names_nothing=[NO_PLACE])
+        if not self._within(path, narrowed):
+            return Result("lines", citation, narrowed, "as asked", "complete", [], ["the citation names a place outside the paths the search was narrowed to"])
+        if not self.db.execute("select 1 from files where path=?", (path,)).fetchone():
+            return Result("lines", citation, narrowed, "as asked", "complete", [f"`{path}/`"], ["it names a folder, which holds no lines of its own"])
         heads = self.db.execute("select h.lineage, h.occurrence, h.level, h.line, h.own_end, h.subtree_end from files f join headings h on h.sha=f.sha "
                                 "where f.path=? order by h.line", (path,)).fetchall()
         total = self.db.execute("select count(*) from files f join lines l on l.sha=f.sha where f.path=?", (path,)).fetchone()[0]
         if not heads:
-            return Result("lines", citation, [], "as asked", "complete", [Place(path, "", None, 1, total, self._stands(path, 1, total))])
+            return Result("lines", citation, narrowed, "as asked", "complete", [Place(path, "", None, 1, total, self._stands(path, 1, total))])
         # where two headings share the path, a citation of it names what both hold together: each one's lines are
         # given, a keyed part being the first of them to hold its key
         mine = [h for h in heads if h[0] == lineage]
@@ -3617,7 +3645,7 @@ class Search:
         if key:
             head, span = next(((h, found) for h in mine for found in [self._part(path, h, key)] if found), (head, None))
             if not span:
-                return Result("lines", citation, [], "as asked", "complete", [], [f"the citation does not resolve: {cite} holds no part `[{key}]`"], names_nothing=[NO_PLACE])
+                return Result("lines", citation, narrowed, "as asked", "complete", [], [f"the citation does not resolve: {cite} holds no part `[{key}]`"], names_nothing=[NO_PLACE])
             places.append(Place(path, lineage, key, span[0], span[1], self._stands(path, span[0], span[1])))
             notes.append(f"{cite} lines {head[3]}-{head[5] - 1}: the section holding the part")
         else:
@@ -3636,7 +3664,7 @@ class Search:
                 notes.append(f"{label} lines {h[3]}-{h[5] - 1}: its parent whole")
             if h[4] > h[3]:
                 notes.append(f"{label} lines {h[3]}-{h[4] - 1}: " + ("its file's text before its first section" if not above else "an ancestor's text before its first child heading"))
-        return Result("lines", citation, [], "as asked", "complete", places, notes)
+        return Result("lines", citation, narrowed, "as asked", "complete", places, notes)
 
     def _part(self, path, head, key):
         """-> (first line, last line) of the keyed part a citation names within a section: a record, by its

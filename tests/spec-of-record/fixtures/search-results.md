@@ -246,7 +246,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-heron-9f08a0-f8382795 \
+        - **Result:** terms-heron-9f08a0-a7a1d782 \
           **Kind:** terms \
           **Query:** heron \
           **Target:** working-files \
@@ -254,11 +254,12 @@
             - `.ai/plans/design-specs`
 
           **Snapshot:** 2f509deed56230ca \
-          **Operative Snapshot:** 7c1d0e94a3b25f68 \
           **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `heron`. The glossary gives the term no other name \
           **Completeness:** complete \
           **Places:**
             - `.ai/plans/design-specs/a-design.md § The Problem` line 5
+
+          **Operative Snapshot:** 7c1d0e94a3b25f68
       ```
 
   - **Fixture:** working-files-result-naming-no-path \
@@ -271,16 +272,17 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-heron-9f08a0-3707227a \
+        - **Result:** terms-heron-9f08a0-b8e93bed \
           **Kind:** terms \
           **Query:** heron \
           **Target:** working-files \
           **Snapshot:** 2f509deed56230ca \
-          **Operative Snapshot:** 7c1d0e94a3b25f68 \
           **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `reeds`. The glossary gives the term no other name \
           **Completeness:** complete \
           **Places:**
             - `.ai/plans/design-specs/a-design.md § The Problem` line 5
+
+          **Operative Snapshot:** 7c1d0e94a3b25f68
       ```
 
   - **Fixture:** working-files-result-holding-no-operative-snapshot \
@@ -317,16 +319,17 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-reeds-e72fd3-0214e004 \
+        - **Result:** terms-reeds-e72fd3-60992c2c \
           **Kind:** terms \
           **Query:** reeds \
           **Target:** current-operative-files \
           **Snapshot:** 2f509deed56230ca \
-          **Operative Snapshot:** 7c1d0e94a3b25f68 \
           **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `reeds`. The glossary gives the term no other name \
           **Completeness:** complete \
           **Places:**
             - `specs/target.md § Target` line 5
+
+          **Operative Snapshot:** 7c1d0e94a3b25f68
       ```
 
   - **Fixture:** ranked-result-holding-its-part \
@@ -576,4 +579,91 @@
           **Completeness:** complete \
           **Places:**
             - ` ` line 1
+      ```
+
+  - **Fixture:** result-of-neither-completeness \
+    **Holds:** a result of the word reeds whose Completeness is `partial`, its key ending with the hash of its content \
+    **Snippet:**
+
+      ```markdown
+      # Search Result
+
+      The places are places to read, never findings. They are every place the search found.
+
+      **Records:**
+        - **Result:** terms-reeds-e72fd3-59d5d7fb \
+          **Kind:** terms \
+          **Query:** reeds \
+          **Target:** current-operative-files \
+          **Snapshot:** 2f509deed56230ca \
+          **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `reeds`. The glossary gives the term no other name \
+          **Completeness:** partial \
+          **Places:**
+            - `specs/target.md § Target` line 5
+      ```
+
+  - **Fixture:** result-stating-the-default-coverage \
+    **Holds:** a result of the word reeds closing with a Coverage of `"unverified"`, its key ending with the hash of its content \
+    **Snippet:**
+
+      ```markdown
+      # Search Result
+
+      The places are places to read, never findings. They are every place the search found.
+
+      **Records:**
+        - **Result:** terms-reeds-e72fd3-3d7ece6f \
+          **Kind:** terms \
+          **Query:** reeds \
+          **Target:** current-operative-files \
+          **Snapshot:** 2f509deed56230ca \
+          **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `reeds`. The glossary gives the term no other name \
+          **Completeness:** complete \
+          **Places:**
+            - `specs/target.md § Target` line 5
+
+          **Coverage:** "unverified"
+      ```
+
+  - **Fixture:** result-holding-a-field-of-no-form \
+    **Holds:** a result of the word reeds holding a field named Reader after its Target, its key ending with the hash of its content \
+    **Snippet:**
+
+      ```markdown
+      # Search Result
+
+      The places are places to read, never findings. They are every place the search found.
+
+      **Records:**
+        - **Result:** terms-reeds-e72fd3-6a3212ea \
+          **Kind:** terms \
+          **Query:** reeds \
+          **Target:** current-operative-files \
+          **Reader:** the one who asked \
+          **Snapshot:** 2f509deed56230ca \
+          **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `reeds`. The glossary gives the term no other name \
+          **Completeness:** complete \
+          **Places:**
+            - `specs/target.md § Target` line 5
+      ```
+
+  - **Fixture:** result-whose-fields-are-out-of-order \
+    **Holds:** a result of the word reeds whose Snapshot stands before its Target, its key ending with the hash of its content \
+    **Snippet:**
+
+      ```markdown
+      # Search Result
+
+      The places are places to read, never findings. They are every place the search found.
+
+      **Records:**
+        - **Result:** terms-reeds-e72fd3-dbde880d \
+          **Kind:** terms \
+          **Query:** reeds \
+          **Snapshot:** 2f509deed56230ca \
+          **Target:** current-operative-files \
+          **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `reeds`. The glossary gives the term no other name \
+          **Completeness:** complete \
+          **Places:**
+            - `specs/target.md § Target` line 5
       ```

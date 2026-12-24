@@ -304,3 +304,289 @@
           **Type:** context<bed: number, border: number> \
           **Means:** the water to pour on the bed and on its border this week
       ```
+
+  - **Fixture:** watering-ration-rounded-by-a-fact-elsewhere \
+    **Holds:** a file on a garden's watering: an Algorithm whose Rounding Mode names the fact ration rounding, which its Inputs cite from `specs/garden/rounding.md`, and a Facts section declaring the rain and the water \
+    **Snippet:**
+
+      ```markdown
+      ## Watering Ration
+
+      How much water a garden bed takes in a week.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+      **Inputs:**
+        - rain
+        - ration rounding: `specs/garden/rounding.md § Facts [Name: ration rounding]`
+
+      **Output:**
+        - water
+
+      **Runs When:** the gardener plans the week's watering \
+      **Rounding Mode:** ration rounding
+
+      | Step | Action |
+      |---|---|
+      | 1 | Set water to rain / 3 |
+      | 2 | End |
+
+      ## Facts
+
+      **Records:**
+        - **Name:** rain \
+          **Type:** number \
+          **Means:** the rain the bed took this week
+
+        - **Name:** water \
+          **Type:** number \
+          **Means:** the water to pour on the bed this week
+      ```
+
+  - **Fixture:** ration-rounding-by-a-mode \
+    **Holds:** a file declaring one fact, ration rounding, whose Values are two rounding modes, half up and half even \
+    **Snippet:**
+
+      ```markdown
+      ## Facts
+
+      **Records:**
+        - **Name:** ration rounding \
+          **Type:** string \
+          **Values:** "half up", "half even" \
+          **Means:** how the garden rounds a ration
+      ```
+
+  - **Fixture:** ration-rounding-by-a-color \
+    **Holds:** a file declaring one fact, ration rounding, whose Values are two colors, red and blue \
+    **Snippet:**
+
+      ```markdown
+      ## Facts
+
+      **Records:**
+        - **Name:** ration rounding \
+          **Type:** string \
+          **Values:** "red", "blue" \
+          **Means:** how the garden rounds a ration
+      ```
+
+  - **Fixture:** ration-run-by-a-beds-algorithm \
+    **Holds:** a file on a garden's beds: Bed, a record type whose Care field cites the rule of a nested construct; Beds, one record nesting an Algorithm that runs the Watering Ration; and the Watering Ration, an Algorithm whose Runs When cites that record \
+    **Snippet:**
+
+      ```markdown
+      ## Bed
+
+      A bed of the garden.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Plural Name:** Beds \
+      **Reference Key:** Bed
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Bed | true | true | | text | the bed's name |
+      | Care | false | true | | text | how it is watered, holding a construct as `specs/methodology/modeling-constructs.md § Fields § A Nested Construct` has one nested |
+
+      ## Beds
+
+      **Records:**
+        - **Bed:** north bed \
+          **Care:** watered as told
+
+            **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+            **Inputs:**
+              - rain
+
+            **Output:**
+              - water
+
+            **Runs When:** the gardener asks
+
+            | Step | Action |
+            |---|---|
+            | 1 | Run `§ Watering Ration`, giving water |
+            | 2 | End |
+
+      ## Watering Ration
+
+      How much water a garden bed takes in a week.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+      **Inputs:**
+        - rain
+
+      **Output:**
+        - water
+
+      **Runs When:** `§ Beds [Bed: north bed]`
+
+      | Step | Action |
+      |---|---|
+      | 1 | Set water to 25 - rain |
+      | 2 | End |
+
+      ## Facts
+
+      **Records:**
+        - **Name:** rain \
+          **Type:** number \
+          **Means:** the rain the bed took this week
+
+        - **Name:** water \
+          **Type:** number \
+          **Means:** the water to pour on the bed this week
+      ```
+
+  - **Fixture:** ration-run-by-an-uncited-beds-algorithm \
+    **Holds:** a file on a garden's beds: Bed, a record type whose Care field cites the rule of a nested construct; Beds, one record nesting an Algorithm that runs the Watering Ration; and the Watering Ration, an Algorithm whose Runs When cites the Beds section and no record of it \
+    **Snippet:**
+
+      ```markdown
+      ## Bed
+
+      A bed of the garden.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Plural Name:** Beds \
+      **Reference Key:** Bed
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Bed | true | true | | text | the bed's name |
+      | Care | false | true | | text | how it is watered, holding a construct as `specs/methodology/modeling-constructs.md § Fields § A Nested Construct` has one nested |
+
+      ## Beds
+
+      **Records:**
+        - **Bed:** north bed \
+          **Care:** watered as told
+
+            **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+            **Inputs:**
+              - rain
+
+            **Output:**
+              - water
+
+            **Runs When:** the gardener asks
+
+            | Step | Action |
+            |---|---|
+            | 1 | Run `§ Watering Ration`, giving water |
+            | 2 | End |
+
+      ## Watering Ration
+
+      How much water a garden bed takes in a week.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+      **Inputs:**
+        - rain
+
+      **Output:**
+        - water
+
+      **Runs When:** `§ Beds`
+
+      | Step | Action |
+      |---|---|
+      | 1 | Set water to 25 - rain |
+      | 2 | End |
+
+      ## Facts
+
+      **Records:**
+        - **Name:** rain \
+          **Type:** number \
+          **Means:** the rain the bed took this week
+
+        - **Name:** water \
+          **Type:** number \
+          **Means:** the water to pour on the bed this week
+      ```
+
+  - **Fixture:** ration-naming-a-bed-that-runs-nothing \
+    **Holds:** a file on a garden's beds: Bed, a record type whose Care field cites the rule of a nested construct; Beds, two records, the north bed's Algorithm running the Watering Ration and the south bed's setting the water itself; and the Watering Ration, an Algorithm whose Runs When cites both \
+    **Snippet:**
+
+      ```markdown
+      ## Bed
+
+      A bed of the garden.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+      **Plural Name:** Beds \
+      **Reference Key:** Bed
+
+      | Field | Unique | Required | Default Value | Values | Holds |
+      |---|---|---|---|---|---|
+      | Bed | true | true | | text | the bed's name |
+      | Care | false | true | | text | how it is watered, holding a construct as `specs/methodology/modeling-constructs.md § Fields § A Nested Construct` has one nested |
+
+      ## Beds
+
+      **Records:**
+        - **Bed:** north bed \
+          **Care:** watered as told
+
+            **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+            **Inputs:**
+              - rain
+
+            **Output:**
+              - water
+
+            **Runs When:** the gardener asks
+
+            | Step | Action |
+            |---|---|
+            | 1 | Run `§ Watering Ration`, giving water |
+            | 2 | End |
+
+        - **Bed:** south bed \
+          **Care:** watered as told
+
+            **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+            **Inputs:**
+              - rain
+
+            **Output:**
+              - water
+
+            **Runs When:** the gardener asks
+
+            | Step | Action |
+            |---|---|
+            | 1 | Set water to rain |
+            | 2 | End |
+
+      ## Watering Ration
+
+      How much water a garden bed takes in a week.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+      **Inputs:**
+        - rain
+
+      **Output:**
+        - water
+
+      **Runs When:** `§ Beds [Bed: north bed]` and `§ Beds [Bed: south bed]`
+
+      | Step | Action |
+      |---|---|
+      | 1 | Set water to 25 - rain |
+      | 2 | End |
+
+      ## Facts
+
+      **Records:**
+        - **Name:** rain \
+          **Type:** number \
+          **Means:** the rain the bed took this week
+
+        - **Name:** water \
+          **Type:** number \
+          **Means:** the water to pour on the bed this week
+      ```

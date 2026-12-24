@@ -14,6 +14,8 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / ".ai" / "skills" / "lib"))
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space
+SCRATCH = ".ai/tmp/setup-spec-of-record"
 
 
 import external_references
@@ -115,6 +117,7 @@ def verify_grammar(name, parser):
         print(f"LIMITED {name}: check structural coverage in results.")
 
 
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires
 def prepare_languages(root, argv):
     import argparse
     parser = argparse.ArgumentParser(allow_abbrev=False)
@@ -122,6 +125,11 @@ def prepare_languages(root, argv):
         parser.add_argument(option, action="append", default=[])
     parser.add_argument("--prepare-languages", action="store_true")
     args = parser.parse_args(argv)
+    try:
+        languages.require("tree-sitter-language-pack", *(["tree-sitter"] if args.prepare_languages else []))
+    except RuntimeError as error:
+        print(f"Cannot select or prepare a language: {error}")
+        return 1
     if args.add_language or args.remove_language:
         try:
             languages.change(root, args.add_language, args.remove_language)
@@ -130,8 +138,6 @@ def prepare_languages(root, argv):
             return 1
     selected = sorted(languages.selected(root))
     print("Selected languages:", ", ".join(selected) or "none")
-    if missing := languages.undetected():
-        print(missing)
     if not args.prepare_languages:
         return 0
     pack = languages.pack()
@@ -175,7 +181,7 @@ def check_workspace(root):
         print(f"FAILED  Python search runtime: {error}. Select a full Python build with SQLite support.\n"
               "BLOCKED Search verification and test collection.")
         return 1
-    scratch = root / ".ai" / "tmp" / "setup-spec-of-record"
+    scratch = root / SCRATCH
     try:
         scratch.mkdir(parents=True, exist_ok=True)
     except OSError as error:

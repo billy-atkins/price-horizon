@@ -308,10 +308,8 @@ RECORD_SELECTOR = reading.KEYED  # a citation's keyed part, the one reading's
 
 
 def strip_fences(text):
-    """Blank out fenced blocks so examples inside them are not linted as live content: each line of a fenced block, its
-    fences among them, as the one reading finds it, a fence indented within a list item, as a step's Draft stands,
-    among them, and a fence's closing one of its character at least as long, as the canon's Markdown style has it. An
-    indented code block's lines stand."""
+    """-> the text with each line of a fenced block blank, its fences among them, so a check reads no example as live
+    content and each other line keeps its number. An indented code block's lines stand."""
     return reading.live(text, blank="")
 
 

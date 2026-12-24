@@ -6,7 +6,7 @@ An agent may have many skills available. `specs/methodology/skills/registered-sk
 
 ## Constitutional Principles
 
-A constitutional principle (`specs/methodology/glossary/glossary.md`) binds code as it binds every other file in Spec of Record's scope. Whether a place in a file that `specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed`'s table names may cite it is left to that section. Whether a skill's text may cite it is left to `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill`. No rule, skill or instruction below the principles relaxes one. None exempts itself from one, and none overrides one.
+A constitutional principle (`specs/methodology/glossary/glossary.md`) binds code as it binds every other file in Spec of Record's scope. `specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed` says which files may cite one. `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill` says when a skill's text may. No rule, skill or instruction below the principles relaxes one. None exempts itself from one, and none overrides one.
 
 A principle stands on its own from its admission. It governs all the work after it. An amendment to a constitution stands on its own the same way. The change admitting a principle states it. That change cites each of the principle's checks wherever a review or a skill is to run that check. It brings no other passage into line. Each passage below the principles that conflicts with the principle is aligned afterward, by a migration the user hands on, spawned as a design or logged as a follow-up (`specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own`). Until that migration, new work follows the principle wherever such a passage conflicts with it.
 
@@ -28,7 +28,7 @@ A rule may be a constitutional principle only where it meets every requirement t
 
 ### Revise, Never Patch
 
-Every change to a file in scope, the specs, the skills and the code alike, is a revision, and never a patch. A patch is a change wedged into what stood: a clause, an exception, a condition on one path or a case added beside text left as it was, so the result reads as amended rather than written. A revision rewrites a whole unit, as if writing it afresh. The unit is the natural division of the text that holds what the change alters: a sentence, a paragraph, a rule, a section, a record or a method in code. A revision reaches past its unit only to each other unit stating what that unit states. Falling short of the unit is a patch. Running past it rewrites units that are separate for a reason. A set of units is revised as one only where the set is the unit. So a kept history, a design's steers, its log and a check's report among them, has one record as its unit. A change to it revises one record at a time, in the order its records were made. A record is still being made until its writer hands it on.
+Every change to a file in scope, the specs, the skills and the code alike, is a revision, and never a patch. A patch is a change wedged into what stood: a clause, an exception, a condition on one path or a case added beside text left as it was, so the result reads as amended rather than written. A revision rewrites a whole unit, as if writing it afresh. The unit is the natural division of the text that holds what the change alters: a sentence, a paragraph, a rule, a section, a record or a method in code. A revision reaches past its unit only to each other unit stating what that unit states. Falling short of the unit is a patch. Running past it rewrites units that are separate for a reason. A set of units is revised as one only where the set is the unit. So a kept history, a design's steers, its log and a check's report among them, has one record as its unit. A change to it revises only the record being made. A record is being made until its writer hands it on. After that it stands as written.
 
 Every fix is a revision at its unit, whatever its kind or its size. So a design fix, a step fix, a tactical fix and a nit's fix (`specs/methodology/glossary/glossary.md`) are each a revision. The principle changes nothing else that `specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes` says of each kind of fix. A fix deciding a case revises the whole rule or section that should decide it and every case like it. It never names the case. A case the specs decide is decided in the specs. The code is revised from them, as `specs/methodology/code.md § Changing Code` has governed code change only as its specs change. Every change the builder offers the user as an option is a revision. So no steer gives a patch authority. The principle does not reach an option that makes no change, such as leaving text standing or abandoning a design.
 
@@ -78,7 +78,7 @@ Before writing a change, at the moment the pull is strongest, ask whether a cold
     **Unit:** per fix
 
   - **Name:** unit-reads-as-written \
-    **Tests:** each unit of text as it stands, where what a change to it replaced cannot be read, reads as written in one sitting rather than amended, as this section has a revision read \
+    **Tests:** each unit of text reads as written in one sitting rather than amended, as this section has a revision read. The check applies where the text a change replaced cannot be read \
     **Reads:**
       - `canon-specs`
       - `application-specs`
@@ -118,7 +118,7 @@ Before writing a change, at the moment the pull is strongest, ask whether a cold
     **Unit:** per rule
 
   - **Name:** principle-admitted-by-its-own-change \
-    **Tests:** each change admitting a constitutional principle is made as this section has a principle admitted. It states the principle. It cites each of the principle's checks wherever a review or a skill is to run that check. It brings no other passage into line, and leaves each conflicting passage to a migration the user hands on \
+    **Tests:** each change admitting a constitutional principle, or amending a constitution, stands on its own as this section has it stand. It states the principle as admitted or amended. It cites each of the principle's checks wherever a review or a skill is to run that check. It brings no other passage into line, and leaves each conflicting passage to a migration the user hands on \
     **Reads:**
       - `canon-specs`
 
@@ -164,7 +164,7 @@ Before giving or doing a piece of work, placing a check, taking an agent's word 
 
 Every agent works for a result that is right for those who depend on it: the user, the agents who build from the work next and the product. That holds for the builder and for every cold agent, for all work on every file in scope, the specs, the skills, the code and the working files alike. Approval and passing checks follow from such a result. Neither stands in for it.
 
-Every check is on that side. A script reports at once, and with certainty, what the files alone decide, as a compiler does. A cold review finds in the work what its builder cannot see in it. An audit reads the whole before its parts and finds what no single change shows. The user makes the calls that are the user's. Each finds what the builder missed while it is still cheap to fix. So the builder wants each to find all it can. It makes its own reading the first and most demanding check of its work. A finding is information about the work and about how it was made. The counts of a design's findings, its runs and its step back are signals about how the work is being made, for the builder to learn from, never scores against whoever made it. So every passage saying what a check, a reviewer, a finding or a count of findings is to an agent's work states it as serving that result. None sets an agent against a check, none states a finding as a loss, and none states a count as a score against whoever made the work.
+Every check is on that side. A script reports at once, and with certainty, what the files alone decide, as a compiler does. A cold review finds in the work what its builder cannot see in it. An audit finds what no single change shows. The user makes the calls that are the user's. Each finds what the builder missed while it is still cheap to fix. So the builder wants each to find all it can. It makes its own reading the first and most demanding check of its work. A finding is information about the work and about how it was made. The counts of a design's findings, its runs and its step back are signals about how the work is being made, for the builder to learn from, never scores against whoever made it. So every passage saying what a check, a reviewer, a finding or a count of findings is to an agent's work states it as serving that result. None sets an agent against a check, none states a finding as a loss, and none states a count as a score against whoever made the work.
 
 The builder looks for each finding's cause in its own work first. It names its own lapses plainly. Whether a finding is kept or dropped is decided as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § The Test` has it decided. Whose call a kept finding's fix is, the builder's or the user's, is decided as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Settling a Round § Whose Fix It Is` has it decided. A fix the builder makes removes what the finding reports, and never only what makes the check stop reporting it. The builder solves each problem its role gives it, by every means the role allows and by none it does not. It brings the user only the calls `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Decides` gives the user, each as that section has a call brought. It makes none of those calls itself but one the user has handed it, as `specs/methodology/autopilot.md § Autopilot` has a call handed. Work leaves a design only by a route `specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md § Spawning a Change of Its Own` gives, on the user's call. A cold agent writes what it finds for the same result, so the builder can make the work right.
 
@@ -176,7 +176,7 @@ Before settling a finding, answering a script's refusal or bringing the user a p
 
 **Records:**
   - **Name:** fix-removes-what-the-finding-reports \
-    **Tests:** each fix made for a check's finding, read against the finding and against what it replaced, changes the work so that what the finding reports no longer holds, and never only what makes the check stop reporting it. A fix that only rewords the evidence, or narrows the check's input, scope, fixture or expected result, changes only that. The check holds each fix to what this section has a fix remove \
+    **Tests:** each fix made for a check's finding, read against the finding and against what it replaced, changes the work so that what the finding reports no longer holds, and never only what makes the check stop reporting it. A fix that only rewords the evidence, or narrows the check's input, scope, fixture or expected result, changes only what makes the check stop reporting. The check holds each fix to what this section has a fix remove \
     **Reads:**
       - `canon-specs`
       - `application-specs`
@@ -218,7 +218,9 @@ Before settling a finding, answering a script's refusal or bringing the user a p
 
     **Carried Out By:**
       - `.ai/skills/design-specs/` Refactor and refine, then the reviews and the approval
+      - `.ai/skills/design-specs/` Check what you wrote, then the post-apply review, the audit and the commit
       - `.ai/skills/implement-specs/` Design, Refactor, Refine, then the reviews
+      - `.ai/skills/implement-specs/` Check what you wrote, then the post-apply review, the audit and the commit
 
     **Unit:** per finding
 
@@ -297,7 +299,7 @@ Before adding anything, at the moment the pull is strongest, ask whether the goa
 | Keeping a materialized view, an `architecture.md`, an `index.md` row, the audit skill's view of its checks or a diagram, in sync with its sources, or a product spec aligned with its technical counterpart | `specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views`, `specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Product and Technical Counterparts`, `specs/methodology/spec-placement/index-architecture-detail.md § What an Overview Describes` |
 | Adding or changing a diagram | `specs/methodology/diagrams.md § Diagrams`, then `.ai/skills/author-mermaid-diagram/` |
 | Finding the places citing a place, each cited section with the places citing it, the lines a citation names, the uses of a term, the code holding a structure, the places saying the same as a passage, or the places holding a flaw in formatting or structure, over the operative files as they stand or as a commit held them, over the fixture files of the tests either way, or over the working files named | `.ai/skills/search-spec-of-record-scope/` |
-| Making a semantic check, checking a diagram again among them | `specs/methodology/semantic-check-methods/making-a-semantic-check.md § Making a Semantic Check`, then the file of that document named for the check |
+| Making a semantic check, checking a diagram again among them | `specs/methodology/semantic-check-methods/making-a-semantic-check.md § Making a Semantic Check`, then the file named for the check beside it in `specs/methodology/semantic-check-methods/` |
 | Recording a proposed change, its goals, the cases of its frame's Scope, the principles of its Approach, its Frame Outcomes and Assessed Areas, its steps and their Objectives, its log, a check's report and the Read Assessments of its research, the wording it retires, a steer given it, or work to take up later | `specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`, `specs/methodology/working-files/design-goal.md § Design Goal`, `specs/methodology/working-files/design-document/frame-part.md § Frame Part`, `specs/methodology/working-files/design-document/frame-part.md § Scope Case`, `specs/methodology/working-files/design-document/frame-part.md § Approach Principle`, `specs/methodology/working-files/design-document/frame-part.md § Frame Outcome`, `specs/methodology/working-files/design-document/assessed-area.md § Assessed Area`, `specs/methodology/working-files/design-plan-step.md § Design Plan Step`, `specs/methodology/working-files/design-plan-step.md § Design Plan Step § Step Objective`, `specs/methodology/working-files/design-log-entry.md § Design Log Entry`, `specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`, `specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment`, `specs/methodology/working-files/retired-phrase.md § Retired Phrase`, `specs/methodology/working-files/steering-decision.md § Steering Decision`, `specs/methodology/working-files/follow-up.md § A Follow-up` |
 | Checking or changing follow-ups | `specs/methodology/working-files/follow-up.md § A Follow-up`, then `.ai/skills/manage-follow-ups/` |
 | Refactoring and refining specs that have landed, the canon's or the application's | `specs/methodology/glossary/glossary.md`, `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`, then `.ai/skills/design-specs/` |
@@ -316,13 +318,13 @@ Before adding anything, at the moment the pull is strongest, ask whether the goa
 ### The Skill a Piece of Work Takes
 
 The skill for changing or checking a file is decided by the answers to the questions:
-- **The file.** The kind of file the work is on. A working file other than a design document or the follow-up list takes no skill of its own, and is changed as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File` has it.
+- **The file.** The kind of file the work is on. A check's report, for one, is another working file.
 - **Checks?** Whether the work checks the file, rather than changing or writing it.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** The file, Checks? \
 **Input Values:**
-  - The file: "code", "a design document", "the follow-up list", "a spec or another file in scope"
+  - The file: "code", "a design document", "the follow-up list", "another working file", "a spec or any other file in scope"
 
 | The file | Checks? | Its Skill |
 |---|---|---|
@@ -330,5 +332,7 @@ The skill for changing or checking a file is decided by the answers to the quest
 | "code" | true | `.ai/skills/audit-spec-implementation/` |
 | "a design document" | - | the skill writing the design, which checks its own plan (`specs/methodology/scope/rules-and-skills.md § Rules and Skills`). It is the skill this table gives for changing the files the design changes |
 | "the follow-up list" | - | `.ai/skills/manage-follow-ups/`, under `specs/methodology/working-files/follow-up.md § A Follow-up` |
-| "a spec or another file in scope" | false | `.ai/skills/design-specs/` |
-| "a spec or another file in scope" | true | `.ai/skills/audit-specs/` |
+| "another working file" | false | no skill of its own. The work is done as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File` has it |
+| "another working file" | true | the skill whose script checks the file, as `specs/methodology/scope/rules-and-skills.md § Rules and Skills § What Checks a Rule` gives it |
+| "a spec or any other file in scope" | false | `.ai/skills/design-specs/` |
+| "a spec or any other file in scope" | true | `.ai/skills/audit-specs/` |

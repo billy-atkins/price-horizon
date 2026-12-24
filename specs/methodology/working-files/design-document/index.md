@@ -5,7 +5,7 @@
 
 | File | Description |
 |---|---|
-| `parts-of-a-design-document.md` | The form of a design document: each part, when it is required and what it holds. How its records are named, and which files its citations read. |
+| `parts-of-a-design-document.md` | The form of a design document: each part, when it is required and what it holds. How its records are named, how a renamed goal or Objective stays one record, and which files its citations read. |
 | `standing-objective.md` | The Objective the canon keeps for every step of every design. |
 | `designs-version.md` | How a design's version is worked out and what raises it. |
 | `scope-a-design-declares.md` | The scopes a design may declare, and what the one it declares bounds. |
@@ -13,8 +13,8 @@
 | `frame-part.md` | The parts of a design's frame: the cases of its Scope, the principles of its Approach and its Frame Outcomes. |
 | `assessed-area.md` | The areas a design's research assessed and the sources of each area's judgments by goal. How a rebuilt frame links questions across major versions, which earlier answers the evidence still supports and which need fresh research. |
 | `design-documents-checks.md` | What the validation review checks of a design document, which research it reads, how it reads a changed decision convention, and the stamp it leaves. |
-| `spawning-a-change-of-its-own.md` | The routes for a problem a design did not cause, a spawned design or a follow-up among them, and the one the builder recommends. |
-| `what-blocks-what.md` | What blocks a design, how it is freed, when it is archived, and how the user chooses whether to archive each brief it cites. |
+| `spawning-a-change-of-its-own.md` | Which problems stand on a design's path, and the routes for a problem the design did not cause, a spawned design or a follow-up among them. The route the builder recommends, and what becomes of a problem left unfixed. |
+| `what-blocks-what.md` | What blocks a design, what a design that comes to be blocked does first, how a design is freed, and when it is archived. How the user chooses whether to archive each brief it cites, and how a design written under the earlier rules is read. |
 | `form-the-methodology-is-still-adding.md` | How a design's record keeps the form in force while a form is being added, and how a design changing the process works under the rules it writes. |
 | `change-needing-both-kinds.md` | How a change needing both kinds of specs is split, and where a canon change the application work needs is made. |
 | `design-changing-code.md` | How a design changing code differs, and how it carries out one product module. |

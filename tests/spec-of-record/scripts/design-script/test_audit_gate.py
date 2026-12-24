@@ -78,6 +78,20 @@ def test_preparation_and_a_report_alone_never_confirm_hand_back(fixtures, work, 
     assert expected.get(stage, "audit-requested-1 " + CODE_RUN + ": outcome unknown") in gate(root, monkeypatch, capsys, "code")
 
 
+@pytest.mark.reads("design-script-designs.md", APPLYING)
+@pytest.mark.reads("audit-whole-project.md", "project-code-checks")
+@pytest.mark.reads("audit-case-evidence.md", READINGS)
+def test_a_code_audits_assignment_starts_its_reports_inventory(fixtures, work, monkeypatch):
+    import json
+    root = both_owed(work, fixtures, monkeypatch)
+    project(work, fixtures, {READINGS: dd.spec_text.READING_CHECKS, "project-code-checks": "specs/methodology/code-reading-checks.md"})
+    assert dd.prepare_audit_assignment(root, root / CODE_RUN) == 0
+    assigned = json.loads((root / CODE_RUN).with_suffix(".assignment.json").read_text(encoding="utf-8"))
+    inventory = dd.section((root / CODE_RUN).read_text(encoding="utf-8"), "Check Inventory").strip()
+    assert json.loads(inventory.removeprefix("~~~json\n").removesuffix("\n~~~")) == {
+        key: assigned[key] for key in ("revision", "scope", "judgments")}
+
+
 def specs_run_started(work, fixtures, monkeypatch):
     """-> (the project's root, the specs audit's run), its shares packed and no answer joined."""
     import audit_run

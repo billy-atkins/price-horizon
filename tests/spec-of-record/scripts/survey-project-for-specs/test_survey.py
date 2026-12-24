@@ -170,6 +170,17 @@ def out_of_order(*found):
     return f"Expected sections in order: {', '.join(SECTIONS)}. Found: {', '.join(found)}"
 
 
+def checked(survey, work, monkeypatch, brief, maps, name="survey-store-run-1.md"):
+    """-> what checking a brief gives, written under the name given, its run's folder holding the maps."""
+    monkeypatch.chdir(work)
+    run = work / ".ai/tmp/survey-project-for-specs/store-run-1"
+    run.mkdir(parents=True)
+    for number, text in enumerate(maps):
+        (run / f"map-{number}.md").write_text(text, encoding="utf-8")
+    (work / name).write_text(brief, encoding="utf-8")
+    return survey.main(["--check-brief", name])
+
+
 # @canon-spec specs/methodology/scope/form-templates.md § Form Templates
 @pytest.mark.action("--check-brief")
 @pytest.mark.reads("survey-project-for-specs.md", "folders")
@@ -180,19 +191,39 @@ def out_of_order(*found):
     pytest.param("brief-with-a-section-added", out_of_order("Extra", *SECTIONS), marks=reported("brief-with-a-section-added")),
     pytest.param("brief-with-a-heading-renamed", out_of_order("Slices", *SECTIONS[1:]),
                  marks=reported("brief-with-a-heading-renamed")),
-    pytest.param("brief-with-a-field-unfilled", "Unfilled template field: {each slice in its order, the shared one first: its parts, "
-                 "its paths, and the slices it relies on. See `.ai/skills/survey-project-for-specs/SKILL.md § The Survey's Brief`}",
+    pytest.param("brief-with-a-field-unfilled", "Unfilled placeholder: {each slice in its order "
+                 "(`.ai/skills/survey-project-for-specs/SKILL.md § The Survey's Brief`)}",
                  marks=reported("brief-with-a-field-unfilled")),
     pytest.param("brief-with-an-empty-section", "Empty section: Left Open", marks=reported("brief-with-an-empty-section")),
     pytest.param("brief-naming-another-folder", "Folder missing from brief: app/", marks=reported("brief-naming-another-folder")),
 ])
-def test_a_brief_is_held_to_its_template_and_its_maps(survey, work, fixtures, capsys, key, said):
-    brief = work / "brief.md"
-    folders = work / "map.md"
-    folders.write_text(fixtures["folders"], encoding="utf-8")
-    brief.write_text(fixtures[key], encoding="utf-8")
-    assert survey.main(["--check-brief", str(brief), "--map", str(folders)]) == int(bool(said))
+def test_a_brief_is_held_to_its_template_and_its_map(survey, work, fixtures, monkeypatch, capsys, key, said):
+    assert checked(survey, work, monkeypatch, fixtures[key], [fixtures["folders"]]) == int(bool(said))
     assert capsys.readouterr().err.strip() == said
+
+
+@pytest.mark.action("--check-brief")
+@pytest.mark.reports
+@pytest.mark.reads("survey-project-for-specs.md", "brief", "folders", "folders-of-other")
+def test_a_brief_is_held_to_every_map_of_its_run(survey, work, fixtures, monkeypatch, capsys):
+    assert checked(survey, work, monkeypatch, fixtures["brief"], [fixtures["folders"], fixtures["folders-of-other"]]) == 1
+    assert capsys.readouterr().err.strip() == "Folder missing from brief: other/"
+
+
+@pytest.mark.action("--check-brief")
+@pytest.mark.reports
+@pytest.mark.reads("survey-project-for-specs.md", "brief")
+def test_a_brief_whose_run_left_no_map_is_refused(survey, work, fixtures, monkeypatch, capsys):
+    assert checked(survey, work, monkeypatch, fixtures["brief"], []) == 1
+    assert "no map of the brief's run stands in .ai/tmp/survey-project-for-specs/store-run-1/" in capsys.readouterr().err
+
+
+@pytest.mark.action("--check-brief")
+@pytest.mark.reports
+@pytest.mark.reads("survey-project-for-specs.md", "brief", "folders")
+def test_a_brief_whose_name_gives_no_run_is_refused(survey, work, fixtures, monkeypatch, capsys):
+    assert checked(survey, work, monkeypatch, fixtures["brief"], [fixtures["folders"]], name="brief.md") == 1
+    assert "brief.md is no survey brief's name" in capsys.readouterr().err
 
 
 @pytest.mark.action("--write-map")
@@ -205,18 +236,14 @@ def test_folders_past_the_named_ones_give_their_own_languages(survey, fixtures, 
 
 
 @pytest.mark.action("--write-map")
-@pytest.mark.passes
+@pytest.mark.reports
 @pytest.mark.reads("survey-project-for-specs.md", "mixed-map")
-def test_a_map_made_with_the_language_pack_says_nothing_of_it(survey, fixtures, work):
-    assert "is missing" not in mapped(survey, laid_out(work, fixtures["mixed-map"]))
-
-
-@pytest.mark.action("--write-map")
-@pytest.mark.passes
-@pytest.mark.reads("survey-project-for-specs.md", "mixed-map")
-def test_a_map_made_without_the_language_pack_says_it_is_missing(survey, fixtures, work, monkeypatch):
+def test_no_map_is_written_without_the_language_pack(survey, fixtures, work, monkeypatch, capsys):
     monkeypatch.setattr(survey.languages.importlib.util, "find_spec", lambda name: None)
-    assert "tree-sitter-language-pack is missing" in mapped(survey, laid_out(work, fixtures["mixed-map"]))
+    project = laid_out(work, fixtures["mixed-map"])
+    assert survey.main(["--write-map", str(work / "map.md"), "--root", str(project)]) == 1
+    assert "tree-sitter-language-pack is missing" in capsys.readouterr().err
+    assert not (work / "map.md").exists()
 
 
 @pytest.mark.parametrize("path, held", [

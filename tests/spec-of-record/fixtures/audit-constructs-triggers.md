@@ -130,3 +130,44 @@
       | ready | collected | the customer collects it |
       | ready | given away | at today() + @"P1D" |
       ```
+
+  - **Fixture:** bread-order-at-one-day-spaced-two-ways \
+    **Holds:** a file on a bakery's bread orders: a State Machine of an order whose two transitions from ready are taken at the pickup day, one trigger written with one space before its `+` and the other with two, each guarded by a comparison of the loaves left with the loaves ordered, and a Facts section declaring the three \
+    **Snippet:**
+
+      ```markdown
+      ## Bread Order
+
+      An order for bread waiting on a bakery's shelf, from ready to kept or given away.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
+      **Table Name:** States
+
+      | State | Description | Initial | Terminal |
+      |---|---|---|---|
+      | ready | baked and waiting on the shelf | true | false |
+      | kept | held for the customer | false | true |
+      | given away | handed to the food bank | false | true |
+
+      **Table Name:** Transitions
+
+      | From | To | Trigger | Guard |
+      |---|---|---|---|
+      | ready | kept | at pickup day + @"P1D" | loaves left < loaves ordered |
+      | ready | given away | at pickup day  + @"P1D" | loaves left >= loaves ordered |
+
+      ## Facts
+
+      **Records:**
+        - **Name:** loaves left \
+          **Type:** number \
+          **Means:** how many of the order's loaves are still on the shelf
+
+        - **Name:** loaves ordered \
+          **Type:** number \
+          **Means:** how many loaves the customer ordered
+
+        - **Name:** pickup day \
+          **Type:** date \
+          **Means:** the day the customer said they would collect the order
+      ```

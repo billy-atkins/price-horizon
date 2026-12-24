@@ -7,9 +7,9 @@
 
 {the builder's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). This note is removed with its braces once the part is written}
 
-**Design Version:** {the version of the design the check read, from the design's header as the check began ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))} \
+**Design Version:** {the version of the design the check read, as the design's header gave it when the check began, or `0.1.0` where the header leaves it out ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))} \
 **Reads:**
-  - {the report of the audit run being triaged, and each other place the builder read, one to an item ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Reading's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-readings-fields))}
+  - {the report of the audit run being triaged, and each other place the builder read, one to an item ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#an-audit-runs-own-report))}
 
 ## Findings
 
@@ -56,7 +56,7 @@
 
 {the builder's part ([`specs/methodology/working-files/checks-report/who-writes-each-part.md § Who Writes Each Part`](/specs/methodology/working-files/checks-report/who-writes-each-part.md#who-writes-each-part)). This note is removed with its braces once the part is written}
 
-**Validated:** {left out until the report is validated: the report's stamp, which the design script alone writes, never written by hand ([`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp))} \
+**Validated:** {left out until the report is validated: the report's stamp, which the design script alone writes ([`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp))} \
 **Ending:** {how the check ended: `its own settling`, or `decided` or `cut short` with a comma and what ended it in words ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Settlement's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-settlements-fields))} \
 **Earlier Reports:**
   - {an earlier report read, one to an item, or `none` alone where the round's phase holds none before it ([`specs/methodology/working-files/checks-report/reading-and-the-settlement.md § The Reading and the Settlement § The Settlement's Fields`](/specs/methodology/working-files/checks-report/reading-and-the-settlement.md#the-settlements-fields))}

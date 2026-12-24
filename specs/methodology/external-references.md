@@ -87,7 +87,7 @@
     **URL:** `https://github.com/agentsmd/agents.md/tree/d001185d792eb6402a58e4cbef1c228b309ec25d` \
     **Access:** free \
     **Relation:** adopts \
-    **Covers:** the file a project's instructions to an agent are written in, named AGENTS.md
+    **Covers:** the file a project's instructions to an agent are written in, named `AGENTS.md`
 
   - **Name:** Agent Skills \
     **Title:** the Agent Skills specification, agentskills.io \
@@ -119,7 +119,7 @@
     **URL:** `https://github.com/github/cmark-gfm/blob/0.29.0.gfm.13/test/spec.txt` \
     **Access:** free \
     **Relation:** adopts \
-    **Covers:** its blocks and inlines, its tables among them, and the forms the canon narrows them to: a record's list item marked by a hyphen and one space, a field's hard line break written as a backslash with one space before it, a field's list with its items two spaces beyond its key, and a field's fenced blocks two spaces beyond its key
+    **Covers:** its blocks and inlines, its tables among them, narrowed to the forms [`specs/methodology/modeling-constructs.md § Fields`](/specs/methodology/modeling-constructs.md#fields) gives a block of fields
 
   - **Name:** Gherkin \
     **Title:** Gherkin, Cucumber \
@@ -135,7 +135,7 @@
     **URL:** `https://doi.org/10.1109/IEEESTD.2008.4610935` \
     **Access:** paid \
     **Relation:** adopts \
-    **Covers:** a decimal format's precision and the rounding modes. The precision is the number of significant digits each operation's result is rounded to. An Algorithm's Precision generalizes it to fewer digits than decimal128's 34. The rounding modes rest on DMN's rounding functions
+    **Covers:** the decimal128 format and its precision, the significant digits each operation's result is rounded to
 
   - **Name:** ISO 4217 \
     **Title:** Codes for the representation of currencies, the International Organization for Standardization \

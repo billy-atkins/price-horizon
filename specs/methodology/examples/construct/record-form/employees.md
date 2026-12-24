@@ -7,7 +7,7 @@
 **Records:**
   - **Name:** employees \
     **Purpose:** Example to follow \
-    **Expected Behavior:** Each employee can be identified from the fields the declaration designates.
+    **Expected Behavior:** The type holds itself through an optional field, so its records nest as a tree and each stands once.
 
 #### Worked Example
 
@@ -16,7 +16,7 @@ An Employee type has an optional Direct Reports field, which holds a list of Emp
 ```markdown
 ## Employee
 
-An employee of the depot and, where they manage others, the employees reporting to them. The records of the depot's head sit in this spec, and every other employee's record sits beneath their manager's.
+An employee of the depot and, where they manage others, the employees reporting to them. The record of the depot's head sits in this spec, and every other employee's record sits beneath their manager's.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Employees \

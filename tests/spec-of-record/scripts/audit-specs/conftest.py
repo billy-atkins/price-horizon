@@ -2,8 +2,9 @@
 
 A test calls one of the audit's check units with the input the unit's kind takes, written from the test's fixtures:
 a file's path and its text, those with a scope, or a scope alone. A scope is read from a project of fixtures held in
-memory, each fixture placed at the path the test gives it, so no test writes a project to audit and none audits the
-project's own files. The audit reads its forms from the canon of the files its code stands in, as it does when it
+memory (`scope`), each fixture placed at the path the test gives it. An action, and a run of an audit by readers, is
+run over a project of fixtures written within the test's own folder (`project`). No test audits the project's own
+files. The audit reads its forms from the canon of the files its code stands in, as it does when it
 is run by hand. A test file takes these names by `from audit_set import ...`, the name this file is registered under
 as the runner reads it.
 """
@@ -21,11 +22,13 @@ FORM_FILES = (".ai/skills/search-spec-of-record-scope/SKILL.md",
               "specs/methodology/scope/rules-and-skills.md",
               "specs/methodology/scope/what-spec-of-record-governs.md",
               "specs/methodology/skills/authoring-a-skill.md",
+              "specs/methodology/skills/registered-skills.md",
               "specs/methodology/sourcing-and-citation/external-reference.md",
               "specs/methodology/spec-placement/design-decision.md",
               "specs/methodology/spec-placement/open-question.md",
               "specs/methodology/spec-style/clear-prose.md",
               "specs/methodology/spec-style/markdown.md",
+              "specs/methodology/spec-style/what-a-finished-spec-reads-like.md",
               "specs/methodology/working-files/check-evidence.md",
               "specs/methodology/working-files/checks-report/builder-check.md",
               "specs/methodology/working-files/checks-report/cause.md",
@@ -40,6 +43,7 @@ FORM_FILES = (".ai/skills/search-spec-of-record-scope/SKILL.md",
               "specs/methodology/working-files/checks-report/trace.md",
               "specs/methodology/working-files/design-document/assessed-area.md",
               "specs/methodology/working-files/design-document/frame-part.md",
+              "specs/methodology/working-files/design-document/parts-of-a-design-document.md",
               "specs/methodology/working-files/design-goal.md",
               "specs/methodology/working-files/design-log-entry.md",
               "specs/methodology/working-files/design-plan-step.md",
