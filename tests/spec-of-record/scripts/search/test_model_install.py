@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from search_set import search
+from search_set import ask, search
 
 
 @pytest.fixture
@@ -50,11 +50,13 @@ def test_a_partial_model_is_replaced_by_one_verified_before_it_is_published(work
 
 @pytest.mark.action("--install-model")
 @pytest.mark.passes
-def test_an_install_over_a_verified_model_verifies_it_again_and_downloads_nothing(work, installing):
+def test_an_install_over_a_verified_model_verifies_it_again_downloads_nothing_and_says_where_it_is(work, installing, capsys):
     installed = search.install_model(work)
     installing.downloaded.clear(), installing.verified.clear()
-    assert search.install_model(work) == installed and installing.downloaded == []
+    assert ask(work, "--install-model") == 0 and installing.downloaded == []
     assert installing.verified == [(installed, installed.name.encode("ascii"))]
+    printed = capsys.readouterr().out
+    assert f"the model's files are in {installed.as_posix()}, where every search of the project finds them" in printed
 
 
 @pytest.mark.action("--install-model")

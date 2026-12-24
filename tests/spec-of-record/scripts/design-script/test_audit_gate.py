@@ -59,7 +59,7 @@ def gate(root, monkeypatch, capsys, *due):
 @pytest.mark.parametrize("stage", [
     "absent", "requested", "prepared",
     pytest.param("written", marks=pytest.mark.reads("design-script-settled.md", RUN)),
-    pytest.param("returned", marks=pytest.mark.reads("design-script-settled.md", RUN)),
+    pytest.param("returned", marks=pytest.mark.reads("design-script-reports.md", "heron-code-report-complete")),
 ])
 def test_preparation_and_a_report_alone_never_confirm_hand_back(fixtures, work, monkeypatch, capsys, stage):
     root = both_owed(work, fixtures, monkeypatch)
@@ -71,7 +71,7 @@ def test_preparation_and_a_report_alone_never_confirm_hand_back(fixtures, work, 
         if dd.prepare_audit_assignment(root, root / CODE_RUN):
             pytest.fail("cannot prepare the assignment for the hand-back case")
     if stage in ("written", "returned"):
-        project(work, fixtures, {RUN: CODE_RUN})
+        project(work, fixtures, {RUN if stage == "written" else "heron-code-report-complete": CODE_RUN})
     if stage == "returned":
         logged(root, monkeypatch, audit_response("audit-completed"))
     expected = {"absent": "neither run nor bypassed", "returned": CODE_RUN + ": audit-completed, awaiting triage"}

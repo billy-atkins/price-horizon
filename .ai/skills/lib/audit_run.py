@@ -30,8 +30,11 @@ ENTRY = ("specs/AGENTS.md", "specs/methodology/glossary/glossary.md")
 RULE_LIVES, HOME_HOLDS, SUMMARIES = "Where a rule lives", "Whether the home holds the fact", "Directory summary currency"
 SKILL_FORM = "Skill form"
 RUN = ".assignment.json"  # the run's file beside its report, where the design script reads a run's revisions
+FORM = 2  # the form of a run's file, so a run packed in another form is refused and never misread
 BRIEF_TOKENS = 600
+RECORDS_LABEL = "**Records:**"  # the line a section's records stand under
 PIECE = 24000  # the characters of a printed piece, fewer than an agent's tool was seen to cut a command's output at
+ANNOTATION = re.compile(r"^\W*@(?:app|canon)-spec ")  # a spec annotation's line, a comment in any language
 ROW = re.compile(r"^(.+/index\.md) row `([^`]+)`$")  # a directory's index and the row it gives one name
 LINES = re.compile(r"^`?(.+?)`?(?::| lines? )(\d+(?:-\d+)?(?:,\d+(?:-\d+)?)*)$")  # a file's lines, one run or several
 
@@ -46,7 +49,7 @@ class Texts:
 
     def __init__(self, root):
         self.root, self.held, self.units, self.heads, self.places, self.before = Path(root), {}, {}, {}, {}, {}
-        self.tables, self.said = {}, {}
+        self.tables, self.said, self.code = {}, {}, {}
         self.readers = {}  # each fixture's unit with the units of the tests reading it, set as a run's list is made
 
     def lines(self, path):
@@ -55,6 +58,11 @@ class Texts:
             self.held[path] = (full.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n").split("\n")
                                if full.is_file() else None)
         return self.held[path]
+
+    # @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+    def reached(self, path):
+        """-> the 1-based lines of a file an audit reads: of the project's root instructions, those Spec of Record adds."""
+        return spec_text.lines_reached(path, "\n".join(self.lines(path) or []))
 
     def units_of(self, path):
         if path not in self.units:
@@ -69,6 +77,45 @@ class Texts:
                                  if line.kind == reading.TABLE}
         return self.tables[path]
 
+    # @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
+    def annotated(self, passage):
+        """-> what is read with a section a line of code cites, `path:line`: the unit of code the spec annotation there
+        covers, `path:first-last`, from the first comment line above it. The unit is the function, method or class
+        starting under the annotation, or else the one the annotation stands in. It is the module where nothing but
+        comments stands above, and any other statement up to the next blank line. A passage of a Markdown file is itself."""
+        path, _, line = passage.rpartition(":")
+        if path.endswith(".md") or self.lines(path) is None:
+            return passage
+        import search
+        lines, line = self.lines(path), int(line)
+        if path not in self.code:
+            language = search.LANGUAGES.get(Path(path).suffix.lower()) or search.languages.variant(path)
+            units, _, _, comments = search.read_units("\n".join(lines), Path(path).stem, language) if language else ([], 0, 0, None)
+            self.code[path] = [u for u in units if u[1] not in ("module", "file")], (comments or set()) | {
+                n for n, text in enumerate(lines, 1) if ANNOTATION.match(text)}
+        units, comments = self.code[path]
+        first = last = under = line
+        while first - 1 in comments:
+            first -= 1
+        while under <= len(lines) and (under == line or under in comments or not lines[under - 1].strip()):
+            under += 1
+        marks = under  # the decorators or attributes of a unit, which a language's reading may leave out of it
+        if under <= len(lines) and lines[under - 1].lstrip()[:1] in ("@", "["):
+            while marks < len(lines) and lines[marks - 1].strip() and all(u[2] != marks for u in units):
+                marks += 1
+        starting = [u for u in units if u[1] != "constant" and u[2] in (under, marks)]
+        around = [u for u in units if u[1] != "constant" and u[2] < line <= u[3]]
+        if starting or around:
+            _, _, start, last = min(starting or around, key=lambda u: u[3] - u[2])
+            first = first if starting else start
+        elif all(n in comments or not lines[n - 1].strip() for n in range(1, first)):
+            first, last = 1, max(n for n, text in enumerate(lines, 1) if text.strip())
+        else:
+            last = max([u[3] for u in units if u[2] == under] or [under])
+            while last < len(lines) and lines[last].strip():
+                last += 1
+        return "%s:%d-%d" % (path, first, last)
+
     def row(self, index, label):
         """-> the lines of a directory's index that are the row describing a name, the name linked or not."""
         at = re.compile(r"^\|\s*\[?`" + re.escape(label) + "`")
@@ -79,8 +126,9 @@ class Texts:
         """-> (path, the 1-based lines a place names) or (None, None) for a place no file holds. A unit judged alone is
         the unit text_units names, its own text and no section beneath it, a file's name its text before its first
         heading, and a keyed part that is no unit the section holding it. In a pair a file's name is the file whole and
-        a section is its unit. A rule a check enforces, named by its section, is taken with the sections beneath it.
-        Lines of a file are those lines, and a directory its index."""
+        a section is its unit, with its records where its own text is only their label. A rule a check
+        enforces, named by its section, is taken with the sections beneath it. Lines of a file are those lines, and a
+        directory its index."""
         if (name, role) not in self.places:
             self.places[name, role] = self.find(name.strip(), role)
         return self.places[name, role]
@@ -107,7 +155,10 @@ class Texts:
         if name == path and not (role == "alone" and name in units):
             return path, set(range(1, len(lines) + 1))
         if role != "rule" and name in units:
-            return path, set(units[name][1])
+            numbers = set(units[name][1])
+            if role == "pair" and self.records_alone(name):
+                numbers.update(*(set(value[1]) for unit, value in units.items() if unit.startswith(name + " [")))
+            return path, numbers
         if path not in self.heads:
             self.heads[path] = reading.sections("\n".join(lines))
         cited = reading.parse_citation(name)
@@ -124,17 +175,27 @@ class Texts:
         lines = self.lines(path)
         return "\n".join(lines[n - 1] for n in sorted(numbers) if 0 < n <= len(lines))
 
+    def saying(self, path, numbers):
+        """-> (the unit of a file saying a passage, given by its lines; the unit's lines): the first unit holding any of
+        them, the label of a section's records left out, since the record under the label is what a passage opening on it
+        says; the file and the passage's own lines where no unit holds one."""
+        lines = self.lines(path)
+        said = {n for n in numbers if 0 < n <= len(lines) and lines[n - 1].strip() != RECORDS_LABEL} or numbers
+        return next(((unit, set(value[1])) for unit, value in sorted(self.units_of(path).items()) if said & set(value[1])),
+                    (path, numbers))
+
     def records_alone(self, name):
         """-> whether a section's own text is only the label its records stand under, so it says nothing to judge: each
         record is a unit of its own."""
         lines = [line.strip() for line in self.text(name, "alone").split("\n") if line.strip()]
-        return " § " in name and self.place(name, "alone")[0] is not None and lines[1:] == ["**Records:**"]
+        return " § " in name and self.place(name, "alone")[0] is not None and lines[1:] == [RECORDS_LABEL]
 
     # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer § The Text Read With a Unit
     def earlier(self, base, unit, role):
         """-> the text of a unit as the revision `base` held it, the copy kept of that revision read before its commit;
         the text of its file there where the file held no unit of that name, and empty where the revision held no such
-        file."""
+        file. The text of a file outside its sections is named by its lines today, and is read there by the file's own
+        name, since those lines held something else then."""
         path = self.place(unit, role)[0] or designs.unit_file(unit)
         if (base, path) not in self.before:
             kept, old = designs.kept_copy(self.root, base), None
@@ -148,6 +209,8 @@ class Texts:
         there = self.before[base, path]
         if there.lines(path) is None:
             return ""
+        if LINES.match(unit):
+            return there.text(path, "alone")
         return there.text(unit, role) if there.place(unit, role)[0] else "\n".join(there.lines(path))
 
 
@@ -223,7 +286,8 @@ def same_saying(root, texts, passages):
     its own text, which finds a rule restated where a section asked whole does not, and the first five places the
     search gives outside the unit the passage stands in, a place citing the unit among them. Each is named by its
     section, or by the record the match lies in where the section's own text is only the label its records stand
-    under. The pair is the unit's, held once whichever side was asked."""
+    under. A passage opening on that label is the first record's. The pair is the unit's, held once whichever side was
+    asked."""
     import search
     import sys
     pairs, engine = set(), search.search_of(root)
@@ -232,8 +296,7 @@ def same_saying(root, texts, passages):
             path, numbers = texts.place(passage)
             if path is None:
                 continue
-            unit, own = next(((u, set(v[1])) for u, v in sorted(texts.units_of(path).items()) if numbers & set(v[1])),
-                             (path, numbers))
+            unit, own = texts.saying(path, numbers)
             if n % 200 == 0:
                 print("search by meaning %d of %d" % (n, len(passages)), file=sys.stderr)
             try:
@@ -244,10 +307,12 @@ def same_saying(root, texts, passages):
             for place in places:
                 if place.path == path and own & set(range(place.first, place.last + 1)):
                     continue
+                if place.first not in texts.reached(place.path):
+                    continue
                 name = place.path + (" § " + place.lineage if place.lineage else ":%d-%d" % (place.first, place.last))
                 if texts.records_alone(name):
-                    name = next((u for u, v in sorted(texts.units_of(place.path).items()) if place.first in v[1] and u != name), None)
-                    if name is None:
+                    name = texts.saying(place.path, set(range(place.first, place.last + 1)))[0]
+                    if texts.records_alone(name):
                         continue
                 if name != unit and name not in found:
                     found.append(name)
@@ -452,9 +517,9 @@ def judgments(root, texts, scope, base=None, comparisons=()):
             elif check == HOME_HOLDS:
                 if designs.is_working_file(place.split(" § ")[0]):
                     continue  # no audit reads a working file
-                unit, place = place, unit  # the cited section is the unit, read once with each passage citing it
-                if texts.records_alone(unit):
-                    continue
+                unit, place = place, texts.annotated(unit)  # the cited section is the unit, read once with each passage citing it
+                if unit == spec_text.ROOT_INSTRUCTIONS:  # cited whole, the file is the part an audit reads
+                    unit = "%s:%s" % (unit, ",".join("%d-%d" % run for run in designs.ranges(set(texts.reached(unit)))))
                 parts = texts.place(unit)[0] == unit and len(texts.units_of(unit)) > 1  # a file cited whole
                 if not full and hit(unit) and not hit(place):
                     # the passage depends on text it did not see change, so the section's comparison decides it
@@ -553,6 +618,11 @@ class Run:
         self.store_file = store_path(self.root)
         self.store = load(self.store_file)
         self.prints, self.tests = {}, None
+        self.given = self.given_prints()
+
+    def given_prints(self):
+        """-> the fingerprints this run's shares hold an answer to."""
+        return {print_ for share in self.data.get("shares", []) for _, print_ in share.get("kept", [])}
 
     def script_tests(self):
         """-> what script_tests gives of the run's sub-scopes, the tests collected once as the files stand."""
@@ -570,7 +640,24 @@ class Run:
     def good(self, key, judgment=None):
         """Whether a judgment holds a good kept answer: one whose fingerprint is the judgment's as the files stand,
         and, in a run started afresh, one this run was given."""
-        return self.fp(key, judgment) in self.store and (not self.data.get("afresh") or key in self.data["answered"])
+        return self.stands(self.fp(key, judgment))
+
+    def stands(self, print_):
+        return bool(print_) and print_ in self.store and (not self.data.get("afresh") or print_ in self.given)
+
+    # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer
+    def answers(self, print_):
+        """-> every answer kept on one text, the one that stands first."""
+        held = self.store.get(print_)
+        return [{k: v for k, v in held.items() if k != "others"}] + held.get("others", []) if held else []
+
+    # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer
+    def hold(self, print_, answers):
+        """Keep the answers given on one text, each whole: a finding stands before a satisfied one, whoever gave it."""
+        answers = sorted(answers, key=lambda one: one["result"] != "finding")
+        self.store.pop(print_, None)
+        if answers:
+            self.store[print_] = dict(answers[0], **({"others": answers[1:]} if answers[1:] else {}))
 
     # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
     def owed(self):
@@ -602,6 +689,7 @@ class Run:
         """Pack the owed judgments into the shares of the next pass -> the shares written."""
         limit, work, _ = limits(self.root)
         self.data["pass"] = number = self.data.get("pass", 0) + 1
+        self.data["added"] = 0  # the answers the joins of this pass add
         factor = 0.5 ** (number - 1)
         entry = sum(tokens("\n".join(self.texts.lines(p) or [])) for p in ENTRY) + BRIEF_TOKENS
         cost = {c: tokens(m) + sum(tokens(e) for e in enforced) for c, (_, m, enforced) in self.held.items()}
@@ -612,10 +700,22 @@ class Run:
             for path, line, name, context in listed:
                 candidates.setdefault(path, []).append((int(line), named, "%s:%s [%s] %s" % (path, line, name, context)))
         shares, now = [], None  # the shares filled, and the one being filled
+        alike = {}  # each judgment packed: the other judgments of its fingerprint, which its one answer closes
 
         def size(reads):
             return sum(tokens("\n".join(self.texts.lines(p)[n - 1] for n in sorted(ns) if n <= len(self.texts.lines(p))))
                        for p, ns in reads.items())
+
+        def depending_on(key):
+            """-> the passages depending on a changed section, at each place a judgment stands for."""
+            held = self.data.get("comparisons", {})
+            return list(dict.fromkeys(passage for k in [key] + alike[key] for _, _, passage in held.get(k, ())))
+
+        def also(key):
+            """-> what a judgment's line in its share says of the other places its one answer is for."""
+            named = ["`%s`%s" % (self.data["judgments"][k][1], " read with " + beside_it(k) if beside_it(k) else "")
+                     for k in alike[key]]
+            return " | the same texts stand at, and its answer is for: " + "; ".join(named) if named else ""
 
         def reads_of(key):
             _, unit, place = self.data["judgments"][key]
@@ -624,8 +724,9 @@ class Run:
                 path, numbers = self.texts.place(name, role_of(place)) if name else (None, None)
                 if path:
                     got.setdefault(path, set()).update(numbers)
-            for test in self.texts.readers.get(unit, ()) if place == READERS else ():
-                path, numbers = self.texts.place(test)
+            beside = self.texts.readers.get(unit, ()) if place == READERS else depending_on(key)
+            for name in beside:
+                path, numbers = self.texts.place(name)
                 if path:
                     got.setdefault(path, set()).update(numbers)
             return got
@@ -655,7 +756,7 @@ class Run:
             for key in keys:
                 for path, numbers in reads_of(key).items():
                     reads[path] = reads.get(path, set()) | numbers
-            lines = sum(tokens(" | ".join(self.data["judgments"][k][:2] + [beside_it(k)])) for k in keys)
+            lines = sum(tokens(" | ".join(self.data["judgments"][k][:2] + [beside_it(k), also(k)])) for k in keys)
             return {"keys": share["keys"] + keys, "checks": share["checks"] | {self.data["judgments"][k][0] for k in keys},
                     "reads": reads, "lines": share["lines"] + lines}
 
@@ -680,7 +781,11 @@ class Run:
         nothing = {"keys": [], "checks": set(), "reads": {}, "lines": 0}
         levels = (lambda k: self.data["judgments"][k][0], beside)  # a check's judgments over a file, then a unit's
         order = sorted(self.owed(), key=lambda k: (band(k), beside(k)[0] or "", self.data["judgments"][k][0], beside(k), k))
-        for _, banded in itertools.groupby(order, band):
+        asked = {}
+        for key in order:
+            asked.setdefault(self.fp(key) or key, []).append(key)
+        alike.update((group[0], group[1:]) for group in asked.values())
+        for _, banded in itertools.groupby([key for key in order if key in alike], band):
             now = nothing
             for _, over_file in itertools.groupby(banded, lambda k: beside(k)[0]):
                 for _, group in itertools.groupby(over_file, levels[0]):
@@ -691,15 +796,21 @@ class Run:
         written = []
         for n, share in enumerate(shares, 1):
             name = "share-%d-%d" % (number, n)
-            judged = {}
-            for k in share["keys"]:
-                check, unit, place = self.data["judgments"][k]
-                path, numbers = self.texts.place(unit, role_of(place))
-                judged.setdefault((check, path), set()).update(numbers or ())
-            files = sorted({path for _, path in judged if path})
-            given = {"C%d" % (i + 1): c for i, c in enumerate(
-                text for f in files for line, named, text in candidates.get(f, [])
-                if any(line in judged.get((check, f), ()) for check in named))}
+
+            def candidates_of(keys):
+                judged = {}
+                for k in keys:
+                    check, unit, place = self.data["judgments"][k]
+                    path, numbers = self.texts.place(unit, role_of(place))
+                    judged.setdefault((check, path), set()).update(numbers or ())
+                return [text for f in sorted({path for _, path in judged if path}) for line, named, text in candidates.get(f, [])
+                        if any(line in judged.get((check, f), ()) for check in named)]
+            own = candidates_of(share["keys"])
+            # another place a judgment stands for holds the candidates of the place read, so only one said otherwise is given
+            said = {text.partition(" ")[2] for text in own}
+            own += [text for text in candidates_of([k for key in share["keys"] for k in alike[key]])
+                    if text.partition(" ")[2] not in said]
+            given = {"C%d" % (i + 1): text for i, text in enumerate(own)}
             def file_of(k):
                 return self.texts.place(self.data["judgments"][k][1])[0] or ""
             ids = {"J%d" % (i + 1): [k, self.fp(k)] for i, k in enumerate(sorted(share["keys"], key=lambda k: (file_of(k), k)))}
@@ -715,34 +826,43 @@ class Run:
                     under = file_of(k)
                     lines += ["", "### %s" % under, ""]
                 rest = role_of(place) == "alone" and self.texts.lines(unit) is not None and len(self.texts.units_of(unit)) > 1
-                citing = self.data.get("comparisons", {}).get(k)
-                lines.append("- %s | %s | unit: `%s`%s%s%s" % (
+                citing = depending_on(k)
+                lines.append("- %s | %s | unit: `%s`%s%s%s%s" % (
                     jid, check, unit, " (its text outside its sections and named units)" if rest else "",
                     " | read with: " + beside_it(k) if place else "",
-                    " | the passages depending on it: %s" % ", ".join("`%s`" % p[2] for p in citing) if citing else ""))
+                    " | the passages depending on it: %s" % ", ".join("`%s`" % p for p in citing) if citing else "", also(k)))
             lines += ["", "## Candidates", ""] + (["- %s | %s" % c for c in given.items()] or ["none"])
             (folder / (name + ".md")).write_text("\n".join(lines) + "\n", encoding="utf-8")
             rel = folder.relative_to(self.root).as_posix() + "/" + name
             record = {"pass": number, "share": rel + ".md", "answers": rel + ".answers.jsonl", "judgments": ids,
-                      "candidates": given, "taken": False}
+                      "alike": {j: alike[k] for j, (k, _) in ids.items() if alike[k]}, "candidates": given, "taken": False}
             self.data.setdefault("shares", []).append(record)
             written.append(record)
         save(self.file, self.data)
         return written
 
+    def written(self, share):
+        """-> what tells one state of a share's answers file from another, None while there is no file."""
+        file = self.root / share["answers"]
+        return hashlib.sha256(file.read_bytes()).hexdigest() if file.is_file() else None
+
     # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]
     def take(self, share):
-        """Take in one share's answers file -> the count of answers kept. A line is kept only where it is one JSON
+        """Take in one share's answers file as it stands -> the count of texts it gives their first answer. A file taken
+        in before, its reader having written more since, is read whole again in place of what it gave then, and what any
+        other share gave is kept beside it. An answer is for every judgment of its text. A line is kept only where it is one JSON
         object of a kind the answers' form gives, holding that kind's keys and naming what its own share holds; an
         answer needs its Basis; and no line answering a judgment over a file is kept while a candidate of that file
         stands unanswered. Each line refused is recorded with why."""
         ids, given = share["judgments"], share["candidates"]
         info = {j: self.data["judgments"][k] for j, (k, _) in ids.items()}
-        results, declined, answered, refused, asked = {}, [], set(), [], []
-        try:
-            raw = Path(self.root / share["answers"]).read_text(encoding="utf-8").split("\n")
-        except OSError:
-            raw = []
+        results, declined, answered, refused, asked, observed = {}, [], set(), [], [], []
+        before = {print_ for _, print_ in share.get("kept", [])}
+        for print_ in before:
+            self.hold(print_, [one for one in self.answers(print_) if one.get("share") != share["share"]])
+        share["read"], share["kept"], left, added = self.written(share), [], 0, set()
+        self.given = self.given_prints()
+        raw = (self.root / share["answers"]).read_text(encoding="utf-8", errors="replace").split("\n")
         parsed = []
         for n, text in enumerate(raw, 1):
             if not text.strip():
@@ -790,7 +910,7 @@ class Run:
                 if line["judgment"] is None:
                     declined.append("%s: %s" % (given[line["candidate"]], line["reason"]))
             elif line["kind"] == "observation":
-                self.data.setdefault("observations", []).append([line["place"], line["text"]])
+                observed.append([line["place"], line["text"]])
             elif line["kind"] == "further":
                 named = line.get("judgment")  # the comparison the reading follows from, or each of its check's in the share
                 asked.append((line["check"], line["searches"], [
@@ -803,41 +923,63 @@ class Run:
                         results.setdefault(j, ("satisfied", ""))
             elif line["kind"] == "answer":
                 results[line["judgment"]] = (line["result"], str(line["basis"]))
-        kept = 0
+
+        def keep(key, print_, result, basis):
+            others = self.answers(print_)
+            own = next((one for one in others if one.get("share") == share["share"]), None)
+            if own and (own["result"] == "finding" or result == "satisfied"):
+                return  # one reader's finding on a unit stands before its satisfied answer on the file whole
+            if own:
+                others.remove(own)
+            else:
+                share["kept"].append([key, print_])
+                if not self.stands(print_) and print_ not in before:
+                    added.add(print_)
+            self.hold(print_, others + [{"judgment": key, "result": result, "basis": basis, "share": share["share"]}])
+            self.given.add(print_)
         for j, (key, print_) in ids.items():
             result, basis = results.get(j, (None, ""))
-            file = self.texts.place(info[j][1])[0]
+            every = asked_as(share, j)
             why = None
             if result is None:
                 why = "none was written"
-            elif file in open_files:
+            elif any(self.texts.place(self.data["judgments"][k][1])[0] in open_files for k in every):
                 why = "the script's check refused it: a candidate of its file stands unanswered"
             elif result == "open":
                 why = "its reader left it open: " + basis
             if why:
-                self.data.setdefault("unanswered", {})[key] = {"fingerprint": print_, "why": why}
+                self.data.setdefault("unanswered", {}).update((k, {"fingerprint": print_, "why": why}) for k in every)
+                left += len(every)
                 continue
-            self.store[print_] = {"judgment": key, "result": result, "basis": basis}
-            self.data.setdefault("unanswered", {}).pop(key, None)
-            self.data["answered"].append(key)
-            # a satisfied answer on a file whole was given on every unit of the file, so it is kept for each
-            for part in [p for side in part_pairs(self.texts, *info[j]) for p in side] if result == "satisfied" else []:
-                self.store[self.fp(key_of(*part), part)] = {"judgment": key_of(*part), "result": result, "basis": basis}
-                self.data["answered"].append(key_of(*part))
-            kept += 1
+            keep(key, print_, result, basis)
+            for k in every:
+                self.data.setdefault("unanswered", {}).pop(k, None)
+            # a satisfied answer on a file whole was given on every unit of the file as its reader was given it, so it is
+            # kept for each while the file stands so
+            if result == "satisfied" and self.fp(key) == print_:
+                for part in [p for side in part_pairs(self.texts, *info[j]) for p in side]:
+                    keep(key_of(*part), self.fp(key_of(*part), part), result, basis)
         # a further line is kept with the answer of each judgment it follows from, so every later list finds it
         sections = self.data.get("comparisons", {})
         for check, searches, following in asked:
             if any(ids[j][0] in sections for j in following):  # a line a section's comparison is among follows from it
                 following = [j for j in following if ids[j][0] in sections]
-            for print_ in sorted({ids[j][1] for j in following if ids[j][0] not in self.data.get("unanswered", {})}):
-                if [check, searches] not in self.store[print_].setdefault("further", []):
-                    self.store[print_]["further"].append([check, searches])
-        self.data.setdefault("declined", []).extend(declined)
-        self.data.setdefault("refused", []).extend(refused)
-        self.data.setdefault("readers", []).append([share["share"], kept, len(ids) - kept])
-        share["taken"] = True
-        return kept
+            for print_ in sorted({ids[j][1] for j in following}):
+                answers = self.answers(print_)
+                for own in (one for one in answers if one.get("share") == share["share"]):
+                    if [check, searches] not in own.setdefault("further", []):
+                        own["further"].append([check, searches])
+                self.hold(print_, answers)
+        share.update(taken=True, left=left, declined=declined, refused=refused, observations=observed)
+        taken = [s for s in self.data["shares"] if s["taken"]]
+        for part in ("declined", "refused", "observations"):
+            self.data[part] = [line for s in taken for line in s.get(part, [])]
+        self.data["readers"] = []
+        for s in taken:  # a judgment counts once for each it stands for, so the counts are the list's
+            kept = {print_ for _, print_ in s.get("kept", [])}
+            self.data["readers"].append([s["share"], sum(len(asked_as(s, j)) for j, (_, print_) in s["judgments"].items()
+                                                         if print_ in kept), s.get("left", 0)])
+        return len(added)
 
     # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read § Additional Reading for a Changed Rule
     def owe_further(self):
@@ -849,7 +991,7 @@ class Run:
         further judgments while those answers are good, wherever a later change moved a passage."""
         import search
         pending = [[check, searches, [key]] for key in sorted(self.data["judgments"]) if self.good(key)
-                   for check, searches in self.store[self.fp(key)].get("further", [])]
+                   for one in self.answers(self.fp(key)) for check, searches in one.get("further", [])]
         if not pending or self.data.get("furthered") == pending:
             return  # nothing new is asked since the lines were last read against these files
         self.data["furthered"] = pending
@@ -883,7 +1025,7 @@ class Run:
                 else:
                     for place in matches(searches):
                         name = reading.SPAN.match(str(place))
-                        if name and scope & set(tree.sub_scopes_of(place.path)):
+                        if name and scope & set(tree.sub_scopes_of(place.path)) and place.first in self.texts.reached(place.path):
                             with_ = READERS if check == SKILL_FORM and self.texts.readers.get(name.group(2)) else None
                             listed[key_of(check, name.group(2), with_)] = [check, name.group(2), with_]
         finally:
@@ -894,25 +1036,39 @@ class Run:
 
     # @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run
     def join(self):
-        """Take in the answers of the pass's shares, then pack the next pass or end the run -> the shares still to
-        read, of this pass while one has no answers file and of the next pass after, empty as the run ends."""
-        waiting = [s for s in self.data.get("shares", []) if not s["taken"]]
-        unread = [s for s in waiting if not (self.root / s["answers"]).exists()]
-        for share in waiting:
-            if share not in unread:
-                self.take(share)
+        """Take in what the readers wrote since the last join, in any pass, then pack the next pass or end the run -> the
+        shares still to read, of this pass while one has no answers file and of the next pass after, empty as the run
+        ends. An ended run packs no more: joined again it takes in what a reader wrote late, and raises ValueError where
+        a judgment its report accounts for is owed again, the files having changed. A run packed in another form raises
+        ValueError too, and nothing of it changes."""
+        if self.data.get("form") != FORM:
+            raise ValueError("another version of this script packed the run, so this one cannot join its answers: %s stands "
+                             "as it was written, and --pack-shares starts a run of its own" % self.report.as_posix())
+        late = [s for s in self.data.get("shares", []) if self.written(s) not in (None, s.get("read"))]
+        if self.data.get("ended"):
+            left = {key: value["fingerprint"] for key, value in self.data["unanswered"].items()}
+            if any(left.get(key) != self.fp(key) for key in self.owed()):
+                raise ValueError("the run has ended, and the files it read have changed since: %s stands as it was "
+                                 "written, and --pack-shares starts a run of its own over the files as they stand"
+                                 % self.report.as_posix())
+            if not late:
+                return []
+        for share in late:
+            self.data["added"] = self.data.get("added", 0) + self.take(share)
         save(self.store_file, self.store)
-        if unread:  # a share no reader has started is still this pass's, at its own size
+        # a share whose every judgment another share's late answers have settled leaves nothing to read
+        unread = [s for s in self.data.get("shares", []) if not s["taken"]
+                  and not all(self.good(key) for key, _ in s["judgments"].values())]
+        if unread and not self.data.get("ended"):  # a share no reader has started is still this pass's, at its own size
             save(self.file, self.data)
             return unread
         self.owe_further()
-        of_pass = {s["share"] for s in self.data.get("shares", []) if s["pass"] == self.data["pass"]}
-        added = sum(kept for share, kept, _ in self.data.get("readers", []) if share in of_pass)  # by any join of the pass
-        if self.owed() and added:
+        if self.owed() and self.data.get("added") and not self.data.get("ended"):  # added by any join of the pass
             return self.pack()
         self.data["ended"] = True
         for key in self.owed():
-            self.data.setdefault("unanswered", {}).setdefault(key, {"fingerprint": self.fp(key), "why": "none was written"})
+            # the text a judgment is left on is the one standing as the run ends, whatever stood as it was packed
+            self.data.setdefault("unanswered", {}).setdefault(key, {"why": "none was written"})["fingerprint"] = self.fp(key)
         owed = set(self.owed())  # one answered or covered since it was left unanswered is no longer owed
         self.data["unanswered"] = {k: v for k, v in self.data.get("unanswered", {}).items() if k in owed}
         save(self.file, self.data)
@@ -933,12 +1089,26 @@ class Run:
             results.setdefault(check, []).append(given)
         return designs.checks_without_cases(cases, results), invalid
 
+    # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report
+    def finding(self, key):
+        """-> what the report says of a finding: each reader's Basis, the judgment a reader was given where this one only
+        shares its texts, and that readers differed where another found the texts satisfied."""
+        answers = self.answers(self.fp(key))
+        found = [one for one in answers if one["result"] == "finding"]
+        said = " Another reader's Basis: ".join(dict.fromkeys(one["basis"] for one in found))
+        if key not in [one["judgment"] for one in found]:
+            said += " The reader was given the same texts as `%s`." % found[0]["judgment"]
+        if len(found) < len(answers):
+            said += " Readers differed: %d of %d answers on these texts found them satisfied." % (
+                len(answers) - len(found), len(answers))
+        return said
+
     # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
     def write_report(self):
         """Write the run's one report from the kept answers and the readers' files: each judgment of the list once,
         owed no answer, a finding among its Findings, or among its Unanswered judgments."""
         data = self.data
-        findings = [(k, self.store[self.fp(k)]["basis"]) for k in sorted(data["judgments"])
+        findings = [(k, self.finding(k)) for k in sorted(data["judgments"])
                     if self.good(k) and self.store[self.fp(k)]["result"] == "finding"]
         tree = spec_text.scope_tree(self.root)
         warned = []
@@ -956,7 +1126,13 @@ class Run:
         lines += ["", "## Review Observations", ""] + observation_records(data.get("observations", []))
         lines += ["", "## Unanswered Judgments", ""] + ([
             "- **%s.** %s Fingerprint `%s`." % (k, v["why"].rstrip(".") + ".", v["fingerprint"]) for k, v in sorted(data["unanswered"].items())] or ["none"])
+        good = [k for k in data["judgments"] if self.good(k)]
+        by_run = sum(self.fp(k) in self.given for k in good)
         lines += ["", "## Measurements", "", "- Judgments on the list: %d" % len(data["judgments"]),
+                  "  - answered by this run's readers: %d" % by_run,
+                  "  - answered by an answer kept before: %d" % (len(good) - by_run),
+                  "  - covered by the answers on their parts: %d" % (len(data["judgments"]) - len(good) - len(data["unanswered"])),
+                  "  - unanswered: %d" % len(data["unanswered"]),
                   "- Readers started: %d" % len(data.get("readers", []))]
         lines += ["- `%s`: %d answered, %d left" % tuple(r) for r in data.get("readers", [])]
         lines += ["- Answers the script's check refused: %d" % len(data.get("refused", []))]
@@ -965,6 +1141,11 @@ class Run:
         lines += ["", "## Case Results", ""] + (["```json", cases.read_text(encoding="utf-8").strip(), "```"]
                                                 if cases.is_file() else ["none recorded"])
         self.report.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def asked_as(share, j):
+    """-> the judgments one judgment of a share stands for: the one its line names, and each other of its fingerprint."""
+    return [share["judgments"][j][0]] + share.get("alike", {}).get(j, [])
 
 
 def runs_of(numbers):
@@ -1013,6 +1194,7 @@ def share_pieces(root, share):
         rows = {n for n, line in texts.table_lines(READING_CHECKS).items() if check in constructs._cells(line)}
         rules.setdefault(READING_CHECKS, set()).update(rows)
     for j, (check, unit, place) in asked.items():
+        citing = dict.fromkeys(p for k in asked_as(record, j) for _, _, p in data.get("comparisons", {}).get(k, ()))
         said = "%s, %s, unit `%s`: %s" % (j, check, unit, taken(judged, unit, role_of(place)))
         opening = next((o for o in (EARLIER, REPLACED) if place and place.startswith(o)), None)
         if place == READERS:
@@ -1021,6 +1203,8 @@ def share_pieces(root, share):
             said += "; read with %s, printed last" % place
             old = texts.earlier(place[len(opening):].partition(",")[0], unit, role_of(place))
             before += [(j, "== %s, %s" % (j, place))] + [(j, line) for line in old.split("\n")]
+            if citing:
+                said += "; the passages depending on it " + "; ".join("`%s`: %s" % (p, taken(judged, p, "pair")) for p in citing)
         elif place:
             said += "; read with `%s`: %s" % (place, taken(judged, place, "pair"))
         index.append(said)
@@ -1061,7 +1245,7 @@ def listed_run(run, scope, base, afresh=False):
     run.data = {"scope": sorted(scope)}
     listed, revision, scope, comparisons = judgments(run.root, run.texts, scope, base, run.script_tests()[1])
     run.data = {"revision": revision, "scope": scope, "judgments": {k: list(v) for k, v in listed.items()},
-                "comparisons": comparisons, "afresh": bool(afresh), "answered": [], "shares": [], "unanswered": {},
+                "comparisons": comparisons, "afresh": bool(afresh), "form": FORM, "shares": [], "unanswered": {},
                 "fixture readers": run.texts.readers}
     if base is not None:
         run.data["base revision"] = base

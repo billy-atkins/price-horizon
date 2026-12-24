@@ -503,3 +503,49 @@
           **Type:** boolean \
           **Means:** whether a customer ordered rye bread
       ```
+
+  - **Fixture:** morning-bake-defaulting-as-it-is-weighed \
+    **Holds:** a file on a bakery's morning bake: a DAG of two tasks free to start together, one leaving the flour weighed and one running the Batch Size table, and that table, whose Default Output for its computed column names the flour \
+    **Snippet:**
+
+      ```markdown
+      ## Morning Bake
+
+      The bakery's morning.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § DAG` \
+      **Runs When:** the bakery opens
+
+      | Task | Work | Depends On |
+      |---|---|---|
+      | weigh flour | none, leaving flour | none |
+      | size batch | `§ Batch Size` | none |
+
+      ## Batch Size
+
+      How many loaves a batch holds.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Conditions:** day \
+      **Computed:** loaves \
+      **Default Output:** flour * 2
+
+      | day | loaves |
+      |---|---|
+      | "Sunday" | 40 |
+
+      ## Facts
+
+      **Records:**
+        - **Name:** day \
+          **Type:** string \
+          **Means:** the day of the week
+
+        - **Name:** flour \
+          **Type:** number \
+          **Means:** the flour weighed
+
+        - **Name:** loaves \
+          **Type:** number \
+          **Means:** the loaves in a batch
+      ```

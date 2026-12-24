@@ -10,6 +10,8 @@
 
       ## Ferry Crossing
 
+      A crossing goes from the north quay to the mainland.
+
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
       **Recorded In:** crossing status: `§ Facts [Name: crossing status]` \
       **Table Name:** States
@@ -49,6 +51,8 @@
 
       ## Fare Stamp
 
+      The moment a crossing's fares are taken, recorded as the ferry casts off from the north quay.
+
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
       **Inputs:** none \
       **Output:**
@@ -62,6 +66,8 @@
       | 2 | End |
 
       ## Fares
+
+      What a passenger pays to cross, by their age.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** age band \

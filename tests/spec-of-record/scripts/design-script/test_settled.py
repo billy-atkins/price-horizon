@@ -401,6 +401,24 @@ def test_second_round_leaving_the_first_out_or_stating_its_order_is_reported(fix
     assert "== check-settled-report " + SECOND in out and said in out and held(root) == before
 
 
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-keys-name-records]
+@pytest.mark.action("--check-settled-report")
+@pytest.mark.parametrize("report, said", [
+    pytest.param("second-review-taken-up-landing-on-the-first", None, marks=[pytest.mark.passes, pytest.mark.reads(
+        "design-script-settled.md", "second-review-taken-up-landing-on-the-first")]),
+    pytest.param("second-review-taken-up-listing-no-earlier-report", "it cites `%s § Causes [Cause: times-by-season]`, in a report no entry" % REVIEW,
+                 marks=[pytest.mark.reports, pytest.mark.reads("design-script-settled.md", "second-review-taken-up-listing-no-earlier-report")]),
+])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-settled.md", "ferry-design-drafted-after-its-first-round", "review-taken-up-and-stamped")
+def test_key_of_a_report_no_entry_of_the_major_version_names_is_read_where_earlier_reports_names_it(fixtures, work, report, said):
+    root = second_round(work, fixtures, report)
+    text = dd.read(root / DESIGN)
+    ctx = dd.report_context(root, root / DESIGN, text, "adversarial-review", 2, dd.log_entries(text))
+    problems = [p for _, p in dd.key_problems(dd.read_report(dd.read(root / SECOND)), ctx, {})]
+    assert problems == [] if said is None else problems and all(said in p for p in problems)
+
+
 # a round of each kind, its report, the design it is of, the judgment its Cause owns and the file that report's fixture
 # stands in
 ADVERSARIAL = ("adversarial-review", "ferry-design-drafted", "review-taken-up-and-settled")
@@ -611,7 +629,7 @@ def test_misses_that_only_an_unrecorded_judgment_explains(fixtures, work, monkey
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: orders-follow-their-lineage]
 @pytest.mark.action("--check-settled-report", "--stamp-settled-report", "--log-entry")
-@pytest.mark.reports("--check-settled-report")
+@pytest.mark.reports("--check-settled-report", "orders-follow-their-lineage")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-settled.md", "review-changing-the-guide-for-the-judgment-alone", "winter-judgment-adversarial-cause",
@@ -677,9 +695,12 @@ def test_cut_short_round_citing_a_section_no_version_holds_is_settled_and_entere
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
-@pytest.mark.action("--check-settled-report", "--stamp-settled-report", "--log-entry")
+@pytest.mark.action("--check-settled-report")
 @pytest.mark.reports("--check-settled-report", "report-in-its-form")
-@pytest.mark.parametrize("logged", [False, True], ids=["first-settlement", "logged"])
+@pytest.mark.parametrize("logged", [
+    pytest.param(False, id="first-settlement"),
+    pytest.param(True, id="logged", marks=pytest.mark.action("--stamp-settled-report", "--log-entry")),
+])
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
 @pytest.mark.reads("design-script-settled.md", "winter-judgment-adversarial-cause", "winter-judgment-no-cause")
@@ -962,19 +983,19 @@ def test_audit_triage_leaving_out_a_finding_of_its_run_is_reported(fixtures, wor
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
-@pytest.mark.passes
-@pytest.mark.reads("design-script-reports.md", "heron-code-report-complete")
-@pytest.mark.reads("design-script-settled.md", "audit-triage-naming-no-finding-of-its-run")
-def test_code_audits_finding_is_named_by_its_judgment(fixtures):
-    report = fixtures["heron-code-report-complete"]
-    triage = dd.read_report(fixtures["audit-triage-naming-no-finding-of-its-run"])
-    report += "\n## Findings\n\n- **Location.** `src/heron.py`\n- **Rule.** `specs/heron.md`\n"
-    assert dd.audit_finding_problems(triage, "code", "run.md", report) == []
-    found = report.replace("**Result:** satisfied", "**Result:** finding", 1)
-    assert dd.audit_finding_problems(triage, "code", "run.md", found) == [
-        "the triage names in no Finding's Audit Findings the finding Scope membership of run.md"]
-    triage["records"]["Findings"][0]["Audit Findings"] = "Scope membership"
-    assert dd.audit_finding_problems(triage, "code", "run.md", found) == []
+@pytest.mark.parametrize("run, triage, unnamed", [
+    pytest.param(run, triage, unnamed, marks=[
+        pytest.mark.reports if unnamed else pytest.mark.passes,
+        pytest.mark.reads("design-script-reports.md", run), pytest.mark.reads("design-script-settled.md", triage)])
+    for run, triage, unnamed in [
+        ("heron-code-report-its-finding-of-no-judgment", "audit-triage-naming-no-finding-of-its-run", False),
+        ("heron-code-report-its-finding-of-scope-membership", "audit-triage-naming-no-finding-of-its-run", True),
+        ("heron-code-report-its-finding-of-scope-membership", "audit-triage-naming-the-scope-finding", False),
+    ]
+])
+def test_code_audits_finding_is_named_by_its_judgment(fixtures, run, triage, unnamed):
+    assert dd.audit_finding_problems(dd.read_report(fixtures[triage]), "code", "run.md", fixtures[run]) == [
+        "the triage names in no Finding's Audit Findings the finding Scope membership of run.md"][:unnamed]
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
@@ -984,13 +1005,16 @@ def test_code_audits_finding_is_named_by_its_judgment(fixtures):
 @pytest.mark.reads("audit-case-evidence.md", "ferry-run-ended-over-documentation")
 @pytest.mark.action("--check-settled-report", "--log-entry")
 @pytest.mark.parametrize("edited", [pytest.param(False, marks=pytest.mark.passes("--check-settled-report", "audit-findings-carried")),
-                                    pytest.param(True, marks=pytest.mark.reports("--check-settled-report", "audit-findings-carried"))])
+                                    pytest.param(True, marks=[
+                                        pytest.mark.reports("--check-settled-report", "audit-findings-carried"),
+                                        pytest.mark.reads("design-script-settled.md", "audit-triage-naming-no-finding-of-its-run-its-finding-renamed")])])
 def test_triage_stamped_before_its_findings_named_the_runs_is_read_as_it_was_written(fixtures, work, monkeypatch, capsys, edited):
     root = returned_audit(work, fixtures, monkeypatch, "audit-triage-naming-no-finding-of-its-run", "audit-run-finding-a-term-and-a-blank-line")
     stamped_as_earlier(root, "audit-triaged")
     if edited:
-        report = root / TRIAGE
-        report.write_text(report.read_text(encoding="utf-8").replace("guide-unkempt", "guide-untidy"), encoding="utf-8")
+        stamp = dd.report_stamp((root / TRIAGE).read_text(encoding="utf-8"))
+        project(work, fixtures, {"audit-triage-naming-no-finding-of-its-run-its-finding-renamed": TRIAGE})
+        dd.write_report_stamp(root / TRIAGE, stamp)
     assert acted(monkeypatch, root, dd.check_settled_report, TRIAGE) == int(edited)
     assert ("Audit Findings" in capsys.readouterr().out) == edited
     assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-triaged")) == int(edited)
@@ -1014,8 +1038,11 @@ def test_settlement_citing_a_section_no_version_holds_is_reported(fixtures, work
 @pytest.mark.parametrize("place, said", [
     pytest.param(("docs/guide.md", "The Ferry", None), None, id="section", marks=pytest.mark.passes),
     pytest.param(("docs/diagnosis.md", "Root Causes", "Root Cause: one-season-assumed"), None, id="part", marks=pytest.mark.passes),
-    # a citation holds none of the backticks a part's key is written in, so the key resolves without them
-    pytest.param(("docs/crossings.md", "The Ferry", "Name: winter"), None, id="part-key-in-backticks", marks=pytest.mark.passes),
+    # a key's value is matched exactly, its backticks with it
+    pytest.param(("docs/crossings.md", "The Ferry", "Name: `winter`"), None, id="part-key-in-backticks", marks=pytest.mark.passes),
+    pytest.param(("docs/crossings.md", "The Ferry", "Name: winter"),
+                 "names a part that stands in no version its check could read: Name: winter", id="part-key-without-its-backticks",
+                 marks=pytest.mark.reports),
     pytest.param(("docs/timetable.md", None, None), "names a file that stands in no version its check could read: docs/timetable.md",
                  id="file-missing", marks=pytest.mark.reports),
     pytest.param(("docs/guide.md", "The Winter Timetable", None),

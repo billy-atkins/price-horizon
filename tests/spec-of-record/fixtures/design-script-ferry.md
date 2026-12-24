@@ -19,6 +19,25 @@
       The lighthouse stands at the western point, and its keeper trims the lamp at dusk.
       ```
 
+  - **Fixture:** island-guide-its-ferry-line-wrapped \
+    **Holds:** a guide to an island, its section The Ferry naming the north quay in a sentence broken over two lines, and a section The Lighthouse naming its keeper \
+    **Snippet:**
+
+      ```markdown
+      # The Island Guide
+
+      A visitor reaches the island by water.
+
+      ## The Ferry
+
+      The ferry leaves
+      from the north quay.
+
+      ## The Lighthouse
+
+      The lighthouse stands at the western point, and its keeper trims the lamp at dusk.
+      ```
+
   - **Fixture:** ferry-diagnosis \
     **Holds:** a diagnosis of the design ferry-times-in-the-guide for its first design reassessment: one Flaw citing a finding of an adversarial review's report, one Root Cause the Flaw names, and a Scope holding a question and its answer \
     **Snippet:**
@@ -94,17 +113,11 @@
       ```
 
   - **Fixture:** island-guide-with-backticked-crossing \
-    **Holds:** the island guide's section The Ferry alone, with a table whose one crossing is named `winter` in backticks \
+    **Holds:** a guide's section The Ferry alone, holding only a table whose one crossing is named `winter` in backticks \
     **Snippet:**
 
       ```markdown
-      # The Island Guide
-
-      A visitor reaches the island by water.
-
       ## The Ferry
-
-      The ferry leaves from the north quay.
 
       **Reference Key:** Name \
       **Required:** Crossing

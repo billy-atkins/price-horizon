@@ -130,3 +130,17 @@
 
       Each boat is let a berth.
       ```
+
+  - **Fixture:** moorings-naming-a-yaml-file \
+    **Holds:** a Markdown file on a harbor's moorings whose front matter's technical-specs list names `specs/application/technical/fuel-dock.yaml`, a file that is no Markdown \
+    **Snippet:**
+
+      ```markdown
+      ---
+      technical-specs:
+        - specs/application/technical/fuel-dock.yaml
+      ---
+      # Moorings
+
+      Each boat takes one mooring.
+      ```

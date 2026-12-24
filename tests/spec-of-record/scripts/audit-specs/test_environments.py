@@ -19,9 +19,12 @@ def harbor(fixtures, key):
 # @canon-spec specs/methodology/spec-placement/environments.md § Environments
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
-@pytest.mark.reads("audit-environments.md", "harbor-office-environments")
-def test_environments_each_of_a_kind_one_local_pass(fixtures):
-    held = harbor(fixtures, "harbor-office-environments")
+@pytest.mark.parametrize("key", [
+    pytest.param(key, marks=pytest.mark.reads("audit-environments.md", key))
+    for key in ["harbor-office-environments", "harbor-office-environments-showing-their-form"]
+])
+def test_environments_each_of_a_kind_one_local_pass(fixtures, key):
+    held = harbor(fixtures, key)
     assert spec_checks.environments_findings(ENVIRONMENTS, held.text_of[ENVIRONMENTS], held) == []
 
 

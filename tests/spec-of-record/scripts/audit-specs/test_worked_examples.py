@@ -70,7 +70,7 @@ def test_introduced_case_stays_citable(fixtures, key, path):
 @pytest.mark.parametrize("key, reported", [
     pytest.param(key, reported, marks=pytest.mark.reads("audit-worked-examples.md", key))
     for key, reported in [
-        ("starter-unintroduced-first-case", [(7, FEEDING + "expected one Example Introductions section first")]),
+        ("starter-unintroduced-first-case", [(5, FEEDING + "expected one Example Introductions section first")]),
         ("starter-unintroduced-correction", [(20, FEEDING + "expected one Example Introductions section first")]),
         ("starter-late-introduction", [(5, FEEDING + "expected one Example Introductions section first")]),
         ("starter-missing-consequence", [(7, FORGETTING + "missing Consequence")]),
@@ -108,13 +108,13 @@ def test_a_citation_reaching_no_dedicated_case_section_is_reported(fixtures, key
 @pytest.mark.parametrize("key, reported", [
     pytest.param(key, reported, marks=pytest.mark.reads("audit-worked-examples.md", key))
     for key, reported in [
-        ("starter-introduced-with-no-name", (9, FEEDING + "missing Name")),
-        ("starter-introduced-with-no-purpose", (9, FEEDING + "missing Purpose")),
-        ("starter-issue-with-no-warning-sign", (22, FORGETTING + "missing Warning Sign")),
-        ("starter-with-fence-first", (7, FEEDING + "expected one Example Introductions section first")),
+        ("starter-introduced-with-no-name", (7, FEEDING + "missing Name")),
+        ("starter-introduced-with-no-purpose", (7, FEEDING + "missing Purpose")),
+        ("starter-issue-with-no-warning-sign", (20, FORGETTING + "missing Warning Sign")),
+        ("starter-with-fence-first", (5, FEEDING + "expected one Example Introductions section first")),
         ("starter-with-no-heading", (1, "worked-example file has no dedicated example section")),
-        ("starter-with-file-heading", (5, "Example of feeding a starter: expected a containing topic")),
-        ("starter-with-two-records", (9, FEEDING + "expected exactly one introduction record")),
+        ("starter-with-file-heading", (3, "Example of feeding a starter: expected a containing topic")),
+        ("starter-with-two-records", (7, FEEDING + "expected exactly one introduction record")),
     ]
 ])
 def test_standalone_opening_is_checked_without_a_caller(fixtures, key, reported):

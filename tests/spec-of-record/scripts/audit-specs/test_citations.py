@@ -2,6 +2,7 @@
 by its path from the root, never to an index, a record citation to the one record it names; and a skill's file
 citing a section of no other skill's file."""
 import pytest
+import search
 
 from audit_set import messages, scope, spec_checks
 
@@ -94,3 +95,17 @@ def test_a_key_headed_in_backticks_reaches_its_row_and_no_other(fixtures):
     held = bakery(fixtures, "bakery-citing-a-column-headed-in-backticks")
     assert messages(spec_checks.citation_findings(BAKERY, held.text_of[BAKERY], held)) == [
         "a row citation matches 0 rows: § Doughs [`rise`: `never`]"]
+
+
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
+@pytest.mark.action("--list-candidates")
+@pytest.mark.parametrize("key, lines", [
+    pytest.param("bakery-citing-outside-its-clauses", [], marks=[pytest.mark.passes,
+        pytest.mark.reads("audit-citations.md", "bakery-citing-outside-its-clauses")]),
+    pytest.param("bakery-citing-inside-its-clauses", [3, 5, 7], marks=[pytest.mark.reports,
+        pytest.mark.reads("audit-citations.md", "bakery-citing-inside-its-clauses")]),
+])
+@pytest.mark.reads("audit-citations.md", "bakery-ovens", "index-of-a-bakery-guide")
+def test_each_citation_inside_its_clause_is_a_candidate(fixtures, key, lines):
+    assert [(path, line) for path, line, kind, _ in search.citation_candidates(bakery(fixtures, key).root)
+            if kind == "a citation inside its clause"] == [(BAKERY, line) for line in lines]

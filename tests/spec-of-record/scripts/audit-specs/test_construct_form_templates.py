@@ -13,7 +13,6 @@ def findings(fixtures, path):
     return found
 
 
-# @canon-spec specs/methodology/scope/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.parametrize("path", ["specs/garden/bed-plan-form-template.md",
@@ -22,7 +21,7 @@ def test_a_construct_in_a_form_template_is_left_unchecked(fixtures, path):
     assert findings(fixtures, path) == []
 
 
-# @canon-spec specs/methodology/scope/form-templates.md § Form Templates § Script Checks [Name: form-template-in-its-form]
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 def test_the_same_construct_in_a_file_named_otherwise_is_checked(fixtures):

@@ -130,10 +130,6 @@
       |---|---|
       | "winter" | runs twice a day |
       | - | runs each hour |
-
-      ## The Lighthouse
-
-      The lighthouse stands at the western point, and its keeper trims the lamp at dusk.
       ```
 
   - **Fixture:** birds-spec-repeating-the-heron \

@@ -41,7 +41,7 @@ def test_citers_lists_every_place_citing_a_section_in_whatever_form(corpus, at):
     # the forms spec cites the section plainly, with a doubled space, across two lines, with a link, inside a tilde
     # fence, inside a backtick fence and as a fenced annotation; the code annotates it in Python, TypeScript and YAML
     want = {(FORMS, at(w)) for w in ("A plain citation", "a doubled space", "broken across lines", "carrying its link", "The span: `specs/target.md § Target`", ANNOTATED)}
-    want |= {(FORMS, at("## Not A Heading In Tildes") + 1), ("code/sample.py", 11), ("code/sample.ts", 7), ("code/settings.yaml", 1)}
+    want |= {(FORMS, at("## Not A Heading In Tildes") + 1), ("code/sample.py", 9), ("code/sample.ts", 7), ("code/settings.yaml", 1)}
     assert lines_of(corpus.citers(TARGET).places) == want
 
 
@@ -111,7 +111,7 @@ def test_a_citation_after_a_fenced_block_is_placed_at_its_own_line_and_section_a
 @pytest.mark.action("--show-citers")
 @pytest.mark.passes
 def test_an_annotation_in_a_language_with_no_parser_is_still_a_citer(corpus):
-    assert {("code/schema.sql", 1), ("code/sample.py", 3)} <= lines_of(corpus.citers("specs/target.md § Table").places)
+    assert {("code/schema.sql", 1), ("code/sample.py", 1)} <= lines_of(corpus.citers("specs/target.md § Table").places)
 
 
 @pytest.mark.action("--show-citers")
@@ -142,6 +142,16 @@ def test_lines_gives_the_lines_of_what_a_citation_names(corpus, cited, places):
 ], ids=["section", "child"])
 def test_lines_notes_what_holds_the_lines_named(corpus, cited, notes):
     assert all(any(said in n for n in corpus.lines(cited).notes) for said in notes)
+
+
+@pytest.mark.action("--show-lines")
+@pytest.mark.parametrize("narrowed, places, noted", [
+    pytest.param(["specs/target.md"], ["`specs/target.md § Target` lines 5-15"], False, id="within-the-paths", marks=pytest.mark.passes),
+    pytest.param(["code"], [], True, id="outside-the-paths", marks=pytest.mark.reports),
+])
+def test_lines_narrowed_to_paths_gives_no_place_outside_them_and_says_so(corpus, narrowed, places, noted):
+    r = corpus.lines(TARGET, narrowed)
+    assert r.places == places and ("the citation names a place outside the paths the search was narrowed to" in r.notes) == noted
 
 
 @pytest.mark.action("--show-lines")
@@ -205,7 +215,7 @@ def test_terms_finds_a_term_in_every_form_it_takes_and_marks_where_its_words_sta
     # broken across two lines, and once with its words standing apart in one sentence, which is found marked words
     # apart; the code calls and defines it in three languages
     together = {(FORMS, at(w)) for w in ("function append_entry", "flag --append-entry", "class AppendEntry", "appending entries", "the clerk will append")}
-    together |= {("code/sample.py", 19), ("code/sample.py", 27), ("code/sample.ts", 12), ("code/sample.ts", 18), ("code/sample.cs", 12), ("code/sample.cs", 15)}
+    together |= {("code/sample.py", 15), ("code/sample.py", 23), ("code/sample.ts", 12), ("code/sample.ts", 18), ("code/sample.cs", 12), ("code/sample.cs", 15)}
     places = corpus.terms("append entry").places
     assert lines_of(p for p in places if not p.apart) == together
     assert lines_of(p for p in places if p.apart) == {(FORMS, at("Nothing here appends an unrelated thing"))}
@@ -252,14 +262,14 @@ def unavailable(result):
 @pytest.mark.action("--show-code-structure")
 @pytest.mark.passes
 @pytest.mark.parametrize("structure, name, found", [
-    ("calls", "append_entry", {"code/sample.py:19 Ledger.post"}),
+    ("calls", "append_entry", {"code/sample.py:15 Ledger.post"}),
     ("calls", "appendEntry", {"code/sample.ts:12 Ledger.post"}),
     ("calls", "AppendEntry", {"code/sample.cs:12 Ledger.Post"}),
-    ("constructs", "Receipt", {"code/sample.py:18 Ledger.post", "code/sample.ts:11 Ledger.post", "code/sample.cs:11 Ledger.Post"}),
-    ("extends", "Base", {"code/sample.py:13 Ledger", "code/sample.ts:8 Ledger", "code/sample.cs:6 Ledger"}),
+    ("constructs", "Receipt", {"code/sample.py:14 Ledger.post", "code/sample.ts:11 Ledger.post", "code/sample.cs:11 Ledger.Post"}),
+    ("extends", "Base", {"code/sample.py:11 Ledger", "code/sample.ts:8 Ledger", "code/sample.cs:6 Ledger"}),
     ("implements", "Auditable", {"code/sample.ts:8 Ledger"}),
     ("implements", "IAuditable", {"code/sample.cs:6 Ledger"}),
-    ("defines", "Ledger", {"code/sample.py:13 Ledger", "code/sample.ts:8 Ledger", "code/sample.cs:6 Ledger"}),
+    ("defines", "Ledger", {"code/sample.py:11 Ledger", "code/sample.ts:8 Ledger", "code/sample.cs:6 Ledger"}),
 ])
 def test_code_structure_lists_the_units_holding_a_structure_in_each_language(corpus, structure, name, found):
     # each of the three samples of code holds a class Ledger that extends Base, and a method that constructs a
@@ -278,7 +288,7 @@ def test_code_structure_never_matches_a_name_in_a_comment_or_a_string(corpus, st
 
 @pytest.mark.action("--show-code-structure")
 @pytest.mark.passes
-@pytest.mark.parametrize("path, line", [("code/sample.py", 12), ("code/sample.cs", 5)])
+@pytest.mark.parametrize("path, line", [("code/sample.py", 10), ("code/sample.cs", 5)])
 def test_code_structure_lists_a_unit_carrying_an_annotation(corpus, path, line):
     result = corpus.code_structure("annotated-with", TARGET + " § Child")
     said = f"`{path}`:" if path in unavailable(result) else f"`{path}` line {line}: the unit `Ledger`"

@@ -68,6 +68,21 @@ def test_an_unannotated_file_is_a_reading_candidate(auditor, application, fixtur
 
 
 @pytest.mark.action("--list-candidates")
+@pytest.mark.reports
+@pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-spec-with-a-nest-section", "index-of-the-bird-specs")
+@pytest.mark.reads("search-corpus-code.md", "bird-citing-a-child-of-the-target")
+def test_a_section_whose_child_alone_is_cited_is_a_reading_candidate(auditor, application, work, fixtures, capsys):
+    product = work / "specs/application/product"
+    product.mkdir(parents=True)
+    (product / "index.md").write_text(fixtures["index-of-the-bird-specs"], encoding="utf-8")
+    (product / "bird.md").write_text(fixtures["heron-spec-with-a-nest-section"], encoding="utf-8")
+    (application / "bird.py").write_text(fixtures["bird-citing-a-child-of-the-target"], encoding="utf-8")
+    assert auditor.main(["audit-spec-implementation.py", "--list-candidates"]) == 0
+    uncited = [line for line in capsys.readouterr().out.split("\n") if "a section no annotation cites" in line and "product/bird.md" in line]
+    assert [line.partition("cites: ")[2] for line in uncited] == ["§ Target"]
+
+
+@pytest.mark.action("--list-candidates")
 @pytest.mark.passes
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root")
 def test_empty_code_root_has_no_candidate(auditor, application, capsys):
@@ -207,17 +222,31 @@ def test_targeted_code_assignment_reads_what_the_change_wrote(auditor, applicati
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-function")
 @pytest.mark.reads("search-corpus-code.md", "ledger-typescript", "ledger-typescript-returning-a-copy")
 @pytest.mark.reads("audit-whole-project.md", "project-code-checks")
-def test_targeted_code_assignment_reads_code_not_in_python_whole(auditor, application, fixtures, work):
-    # one line of a committed TypeScript file changed: a check reads the file whole, since only code in
-    # Python is read for the unit holding the change
-    (application / "ledger.ts").write_text(fixtures["ledger-typescript"], encoding="utf-8", newline="\n")
+def test_targeted_code_assignment_reads_a_changed_unit_its_callees_and_its_callers_in_any_language_parsed(auditor, application, fixtures, work):
+    # one line of a committed TypeScript function changed: a check reads the function, and the method calling it in
+    # its own file and in another
+    for name in ("ledger.ts", "copies.ts"):
+        (application / name).write_text(fixtures["ledger-typescript"], encoding="utf-8", newline="\n")
     base = code_project(application, fixtures, work)
     changed = fixtures["ledger-typescript-returning-a-copy"]
     (application / "ledger.ts").write_text(changed, encoding="utf-8", newline="\n")
     assignment = assigned(auditor, work, ".ai/tmp/audit-spec-implementation/run.md", base)
     assert assignment["scope"] == ["code/ledger.ts"]
     assert [unit.split(" -> ")[0] for unit in assignment["judgments"]["Terms defined"]] == [
-        "code/ledger.ts:1-%d" % len(changed.split("\n"))]
+        "code/copies.ts:9-13", "code/ledger.ts:18-20", "code/ledger.ts:9-13"]
+
+
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-function")
+@pytest.mark.reads("search-corpus-code.md", "ledger-settings-yaml")
+@pytest.mark.reads("audit-whole-project.md", "project-code-checks")
+def test_targeted_code_assignment_reads_a_file_no_parser_reads_whole(auditor, application, fixtures, work):
+    base = code_project(application, fixtures, work)
+    (application / "settings.yaml").write_text(fixtures["ledger-settings-yaml"], encoding="utf-8", newline="\n")
+    assignment = assigned(auditor, work, ".ai/tmp/audit-spec-implementation/run.md", base)
+    assert [unit.split(" -> ")[0] for unit in assignment["judgments"]["Terms defined"]] == [
+        "code/settings.yaml:1-%d" % len(fixtures["ledger-settings-yaml"].split("\n"))]
 
 
 @pytest.mark.action("--prepare-assignment")

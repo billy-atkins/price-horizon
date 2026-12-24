@@ -68,6 +68,24 @@ def test_a_canon_section_holding_no_such_table_stops_the_script(columns):
         dd.canon_table(dd.TRIAGES_HOME, *columns)
 
 
+def test_each_question_of_an_audits_sub_scopes_is_read_with_the_leaf_it_asks_of():
+    _, _, conditions, _, asks = dd.audit_choice_table()
+    assert set(asks) == set(conditions) and asks["Other files changed?"] == "other"
+
+
+@pytest.mark.reads("design-script-record-parts.md", "audit-sub-scopes-asked-in-other-words")
+def test_a_question_of_an_audits_sub_scopes_naming_no_leaf_the_script_reads_stops_it(fixtures, monkeypatch):
+    monkeypatch.setattr(dd, "canon_texts", lambda: {dd.AUDIT_CHOICE_HOME[0]: fixtures["audit-sub-scopes-asked-in-other-words"]})
+    with pytest.raises(dd.CanonTableError, match="the question of Documentation changed\\? names no leaf"):
+        dd.audit_choice_table()
+
+
+def test_an_audits_sub_scopes_given_by_no_table_stop_the_script(monkeypatch):
+    monkeypatch.setattr(dd, "canon_texts", lambda: {})
+    with pytest.raises(dd.CanonTableError, match="holds no Decision Table"):
+        dd.audit_choice_table()
+
+
 def test_the_scopes_a_design_declares_are_read_from_the_canon_bare():
     scopes = dd.declared_scopes()
     assert "documentation" in scopes and not any("`" in scope for scope in scopes)

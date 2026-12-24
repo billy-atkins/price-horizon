@@ -128,15 +128,11 @@ def test_a_file_beside_those_the_steps_name_is_outside_their_bound(fixtures, wor
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.passes
-@pytest.mark.parametrize("design", [
-    pytest.param(design, marks=pytest.mark.reads("design-script-designs.md", design))
-    for design in [
-        "ferry-design-applying-its-audit-bypassed",
-    ]
-])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-audit-bypassed")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-def test_audit_run_or_bypassed_since_the_apply_passes(fixtures, work, monkeypatch, capsys, design):
-    assert acted(monkeypatch, project(work, fixtures, {**GUIDE, design: DESIGN}), dd.check_audits, DESIGN) == 0
+def test_audit_bypassed_since_the_apply_passes(fixtures, work, monkeypatch, capsys):
+    root = project(work, fixtures, {**GUIDE, "ferry-design-applying-its-audit-bypassed": DESIGN})
+    assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 0
     assert "== check-audits %s\n0 problems" % NAME in capsys.readouterr().out
 
 
@@ -494,6 +490,17 @@ def test_current_links_are_left(fixtures, work, monkeypatch, capsys):
     before = held(root)
     assert acted(monkeypatch, root, dd.refresh_links, str(root)) == 0
     assert "0 files changed" in capsys.readouterr().out and held(root) == before
+
+
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-holding-the-hours-table", "guide-giving-the-first-ferry")
+def test_a_self_review_checks_the_constructs_of_each_changed_file_the_steps_do_not_name(fixtures, work, monkeypatch):
+    root = committed(project(work, fixtures, {**GUIDE, "ferry-design-applying": DESIGN}))
+    project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md", "guide-holding-the-hours-table": "docs/hours.md"})
+    monkeypatch.chdir(root)
+    output = dd.self_review_output(root, root / DESIGN, dd.read(root / DESIGN))
+    assert [line for line in output.split("\n") if line.startswith("$ --check-constructs")] == ["$ --check-constructs docs/hours.md"]
 
 
 @pytest.mark.action("--check-constructs")

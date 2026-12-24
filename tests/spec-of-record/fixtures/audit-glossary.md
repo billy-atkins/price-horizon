@@ -143,7 +143,7 @@
       ```
 
   - **Fixture:** bakery-glossary-with-a-slash-in-a-code-span \
-    **Holds:** a glossary titled Glossary, one table with the header Term, Abbreviation and Definition and two rows, Crust and Proving Drawer, Crust's definition holding `cut/uncut` in a code span \
+    **Holds:** a glossary titled Glossary, one table with the header Term, Abbreviation and Definition and one row, Crust, its definition holding `cut/uncut` in a code span \
     **Snippet:**
 
       ```markdown
@@ -152,5 +152,16 @@
       | Term | Abbreviation | Definition |
       |---|---|---|
       | Crust | | The baked outer layer of a loaf, marked `cut/uncut` on its label. |
-      | Proving Drawer | PD | A warm cabinet where dough rises. |
+      ```
+
+  - **Fixture:** bakery-glossary-abbreviation-holding-a-space \
+    **Holds:** a glossary titled Glossary, one table with the header Term, Abbreviation and Definition and one row on the fifth line, Proving Drawer, its Abbreviation cell P D, with a space \
+    **Snippet:**
+
+      ```markdown
+      # Glossary
+
+      | Term | Abbreviation | Definition |
+      |---|---|---|
+      | Proving Drawer | P D | the warm drawer a dough rises in |
       ```

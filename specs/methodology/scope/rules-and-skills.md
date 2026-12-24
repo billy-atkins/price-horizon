@@ -1374,7 +1374,7 @@ A Skipped Step is one failure left when a step carrying out an operating rule is
 
   - **Failure:** a design's changes committed unbidden \
     **Sections:**
-      - [`specs/methodology/working-files/design-document/applying-and-committing.md § Applying and Committing`](/specs/methodology/working-files/design-document/applying-and-committing.md#applying-and-committing)
+      - [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply)
 
     **Rule:** [`specs/methodology/design-workflow/order-of-a-designs-work.md § The Order of a Design's Work § The Apply`](/specs/methodology/design-workflow/order-of-a-designs-work.md#the-apply) \
     **Leaves:** a commit that no entry of the user's authorization covers. An entry alone does not show that the user spoke \
@@ -1658,7 +1658,6 @@ A Skipped Step is one failure left when a step carrying out an operating rule is
     **Leaves:** a self-review's report recording no run of the task \
     **Caught By:**
       - [`specs/methodology/spec-placement/environments.md § Environments`](/specs/methodology/spec-placement/environments.md#environments)
-      - [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § Check Roles [Check: the post-apply review]`](/specs/methodology/design-workflow/design-refactor-refine.md#check-roles)
 
   - **Failure:** governed code doing what no spec states \
     **Sections:**

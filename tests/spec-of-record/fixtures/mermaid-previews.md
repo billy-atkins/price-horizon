@@ -2,10 +2,10 @@
 
 **Records:**
   - **Fixture:** raw-flow \
-    **Holds:** a raw flowchart declaration \
+    **Holds:** Mermaid source of one line, a flowchart declaration \
     **Snippet:**
 
-      ````markdown
+      ````mermaid
       flowchart TD
       ````
 
@@ -62,6 +62,5 @@
       ~~~mermaid
       good
       ~~~"
-      What follows the quote.
       ~~~
       ````

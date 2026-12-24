@@ -731,7 +731,7 @@ An instance is reported for:
 - two tasks free at once, one of which reads, by its work or its guard, a fact the other gives;
 - a task reading a fact a task after it gives without reading it;
 - a task reading a fact that some task before it gives and none gives surely, whose record does not say it may be absent;
-- a Runs When citing a construct that does not run the DAG;
+- a Runs When citing a construct that does not run the DAG, or a part of one that does;
 - a Runs When leaving out a DAG or a State Machine that runs the DAG.
 
 #### A Task's End
@@ -1202,7 +1202,7 @@ An Algorithm is authored as a numbered table of steps, its columns each headed b
 - a jump or an `End` that does not end its branch;
 - an `End` with words after it;
 - a last step, or a branch of it, that neither ends nor jumps;
-- a Runs When citing a construct that does not run it;
+- a Runs When citing a construct that does not run it, or a part of one that does;
 - a Runs When leaving out a construct that runs it.
 
 #### A Loop's Order
@@ -1377,7 +1377,7 @@ An instance is reported for:
 - an Applies To citing a step;
 - an Applies To citing a task;
 - an Applies To citing a construct that is no operation;
-- an Applies To citing a record section;
+- an Applies To citing a record section, or a record that holds no nested construct;
 - an Applies To citing a State Machine rather than a transition of it;
 - an Enforced By that is neither citations joined by `and` nor `nothing:` and words;
 - a rule that nothing keeps, listed on every audit run as a warning, never as a finding.
@@ -1401,7 +1401,7 @@ How the row of one path is written, where some paths keep a rule and others do n
 
 An operation is a run of an Algorithm or of a DAG, a transition taken with its effect, an occurrence a State Machine answers, or what a section's own text states is done. An operation either completes or fails. It completes by reaching its end. It fails where an error, a timeout or a precondition it cannot meet stops it. By default a failed operation rolls back its writes. So a rule holding as the operation began holds as it ends. A request turned away completes, and keeps what it wrote, as [`§ Constructs § Decision Table § A Request Turned Away`](#a-request-turned-away) has it. A construct that retains specified writes on failure defines the exception in its failure rule, as [`§ Constructs § DAG`](#dag) does for cleanup. Applies To is `always`, `after {citation}` or `before {citation}`. The citation is an operation's. A rule `always` holds at every rest, whenever no operation is running. A rule `after` an operation holds once a run of it completes: the operation's postcondition. A rule that holds only once some part has run, as a summary a job recomputes, is `after` that operation. A rule `before` an operation holds as its run begins: its precondition, what the operation relies on. Such a rule is Enforced By the parts of what runs the operation that make it hold. Applies To draws the same line Design by Contract draws in programming, between an invariant, a precondition and a postcondition. A check the system makes of a request is no precondition, as [`§ Constructs § Decision Table § A Request Turned Away`](#a-request-turned-away) has it.
 
-Applies To's citation names the operation whole, an Algorithm's or a DAG's section, a transition by its Name, or a section whose own text states what is done, never a step or a task.
+Applies To's citation names the operation whole: an Algorithm's or a DAG's section, the record holding one nested as [`§ Fields § A Nested Construct`](#a-nested-construct) has it, a transition by its Name, or a section whose own text states what is done. It never names a step or a task.
 
 ##### What a Rule Reads
 

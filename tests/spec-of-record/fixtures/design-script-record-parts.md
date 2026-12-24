@@ -54,3 +54,24 @@
       | a berth moves | `moves` |
       | no berth moves | `none` |
       ```
+
+
+  - **Fixture:** audit-sub-scopes-asked-in-other-words \
+    **Holds:** a section giving an audit's sub-scopes by a Decision Table of two conditions, the question of the first naming its leaf as the script reads it and that of the second naming its leaf in other words \
+    **Snippet:**
+
+      ```markdown
+      #### The Sub-scopes of a Design's Audit
+
+      - **Skills changed?** Whether `skills` names one of the files.
+      - **Documentation changed?** Whether a file belongs to `documentation`.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+      **Hit Policy:** Collect \
+      **Conditions:** Skills changed?, Documentation changed?
+
+      | Skills changed? | Documentation changed? | Sub-scopes |
+      |---|---|---|
+      | true | - | `skills` |
+      | - | true | `documentation` |
+      ```

@@ -162,8 +162,6 @@
       ```markdown
       ## Registered Skills
 
-      A skill is registered here.
-
       ### Skill Registrations
 
       **Records:**
@@ -196,13 +194,11 @@
       ```
 
   - **Fixture:** project-skipped-steps \
-    **Holds:** a Markdown file whose section Rules and Skills holds one sentence and a section Skipped Steps of one record, a term left undefined, its Sections citing `specs/methodology/glossary/glossary.md § Glossary` \
+    **Holds:** a Markdown file whose section Rules and Skills holds a section Skipped Steps of one record, a term left undefined, its Sections citing `specs/methodology/glossary/glossary.md § Glossary` \
     **Snippet:**
 
       ```markdown
       ## Rules and Skills
-
-      Each rule of the guide is checked by an audit or kept by a skill's step.
 
       ### Skipped Steps
 

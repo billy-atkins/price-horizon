@@ -47,7 +47,7 @@
       ```
 
   - **Fixture:** blank-line-table-naming-each-element \
-    **Holds:** a section titled Blank Lines holding a Decision Table of where a blank line stands, its conditions The element above, The element below, Ends a list item? and Nested beneath the field above?, its Input Values naming front matter, a heading, a paragraph, a field, a record, a list item, a table, a code block and a thematic break, and one row giving true for every case \
+    **Holds:** a section titled Blank Lines holding a sentence, then a Decision Table of where a blank line stands, its conditions The element above, The element below, Ends a list item? and Nested beneath the field above?, its Input Values naming front matter, a heading, a paragraph, a field, a record, a list item, a table, a code block and a thematic break, and one row giving true for every case \
     **Snippet:**
 
       ```markdown
@@ -68,11 +68,13 @@
       ```
 
   - **Fixture:** blank-line-table-naming-a-quote \
-    **Holds:** a section titled Blank Lines holding a Decision Table of where a blank line stands, its Input Values naming a quote among the elements below \
+    **Holds:** a section titled Blank Lines holding a sentence, then a Decision Table of where a blank line stands, its Input Values naming the elements blank-line-table-naming-each-element names and, last among the elements below, a quote \
     **Snippet:**
 
       ```markdown
       ## Blank Lines
+
+      A blank line separates groups that differ.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** The element above, The element below, Ends a list item?, Nested beneath the field above? \

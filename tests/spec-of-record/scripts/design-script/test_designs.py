@@ -95,7 +95,7 @@ def test_draft_decision_rejects_bad_role_table(fixtures, key):
     pytest.param("draft-inherited-obligations", marks=[pytest.mark.passes, pytest.mark.reads("design-script-designs.md", "draft-inherited-obligations")]),
     pytest.param("draft-old-presence", marks=[pytest.mark.reports, pytest.mark.reads("design-script-designs.md", "draft-old-presence")]),
 ])
-def test_draft_decision_across_steps(fixtures, monkeypatch, work, change, later, register_key):
+def test_a_drafted_register_is_read_by_the_roles_the_steps_to_its_own_leave(fixtures, monkeypatch, work, change, later, register_key):
     import spec_text
     path = dd.constructs.HOME
     start = {path: fixtures["draft-prior-roles"]}
@@ -126,7 +126,7 @@ def test_draft_decision_across_steps(fixtures, monkeypatch, work, change, later,
     pytest.param("draft-unquoted-protocol", True, marks=[pytest.mark.reports, pytest.mark.reads("design-script-designs.md", "draft-unquoted-protocol")]),
     pytest.param("draft-bound-protocol", False, marks=[pytest.mark.passes, pytest.mark.reads("design-script-designs.md", "draft-bound-protocol")]),
 ])
-def test_draft_decision_protocol(fixtures, key, conflict):
+def test_a_drafted_protocol_differing_from_its_role_binding_is_reported(fixtures, key, conflict):
     home = fixtures[key]
     found = []
     with dd.constructs.drafted_copy(dd.projected_definitions(home), dd.constructs.draft_conventions(home)[0]):
@@ -146,7 +146,7 @@ def test_draft_decision_protocol(fixtures, key, conflict):
     design_case("draft-renamed-ledger", 1),
     design_case("draft-empty-ledger", 1),
 ])
-def test_draft_decision_examples(fixtures, work, key, count):
+def test_a_drafted_citation_resolving_to_no_heading_is_reported_at_its_line(fixtures, work, key, count):
     body = fixtures[key]
     files = {dd.constructs.HOME: fixtures["draft-decision-roles"], REGISTER: body}
     errors = dd.heading_findings(files, [(None, (REGISTER, 0, len(body.splitlines()) - 1, 0))], work)
@@ -232,6 +232,20 @@ def test_initial_design_reads_a_changed_file_as_it_stands(fixtures, work, monkey
     project(work, fixtures, {"guide-ferry-retitled-beside-a-harbor": "docs/guide.md"})
     assert acted(monkeypatch, root, dd.check_cited_headings, DESIGN) == 1
     assert "BROKEN    docs/guide.md  § The Ferry" in capsys.readouterr().out
+
+
+@pytest.mark.action("--check-cited-headings")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-ferry-retitled-beside-a-harbor")
+@pytest.mark.reads("design-script-workstack.md", "quay-rebuilt-sent-back")
+def test_design_beside_one_sent_back_reads_the_last_commit_while_its_changes_are_kept(fixtures, work, monkeypatch, capsys):
+    root = committed(project(work, fixtures, {"island-guide": "docs/guide.md", "ferry-design-drafted": DESIGN,
+                                              "quay-rebuilt-sent-back": ".ai/plans/implement-specs/quay-rebuilt.md"}))
+    project(work, fixtures, {"guide-ferry-retitled-beside-a-harbor": "docs/guide.md"})
+    assert acted(monkeypatch, root, dd.check_cited_headings, DESIGN) == 0
+    assert "1 citation, 0 broken" in capsys.readouterr().out
 
 
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -468,6 +482,7 @@ def test_dependents_of_no_part_are_refused(fixtures, work, monkeypatch, capsys):
 
 
 RENAMED, RENAMED_THROUGHOUT = "ferry-design-with-a-rename-in-its-bindings", "ferry-design-with-renamed-timetable"
+BESIDE = "-beside-another-designs-goal"
 OBJECTIVE_RENAMED, OBJECTIVE_THROUGHOUT = "ferry-objective-renamed-in-its-bindings", "ferry-objective-renamed-throughout"
 
 
@@ -478,7 +493,9 @@ OBJECTIVE_RENAMED, OBJECTIVE_THROUGHOUT = "ferry-objective-renamed-in-its-bindin
                  marks=pytest.mark.reads("design-script-designs.md", RENAMED, RENAMED_THROUGHOUT)),
     pytest.param(OBJECTIVE_RENAMED, "opening-hours", "opening-times", OBJECTIVE_THROUGHOUT,
                  marks=pytest.mark.reads("design-script-designs.md", OBJECTIVE_RENAMED, OBJECTIVE_THROUGHOUT)),
-], ids=["goal", "objective"])
+    pytest.param(RENAMED + BESIDE, GOAL, "new-timetable", RENAMED_THROUGHOUT + BESIDE,
+                 marks=pytest.mark.reads("design-script-designs.md", RENAMED + BESIDE, RENAMED_THROUGHOUT + BESIDE)),
+], ids=["goal", "objective", "beside-another-designs-goal"])
 def test_a_rename_its_bindings_hold_is_written_into_each_reference(fixtures, work, monkeypatch, before, old, new, after):
     root = project(work, fixtures, {before: DESIGN})
     assert acted(monkeypatch, root, dd.rename_part, (DESIGN, old, new)) == 0
@@ -495,6 +512,37 @@ def test_a_rename_no_binding_holds_is_refused_and_writes_nothing(fixtures, work,
     assert "its Name Bindings hold no rename" in capsys.readouterr().out and held(root) == before
 
 
+@pytest.mark.action("--rename-part")
+@pytest.mark.reports
+@pytest.mark.parametrize("key, path, said", [
+    design_case(RENAMED, DESIGN.replace("/design-specs/", "/design-specs/archive/"), "it stands in no plans folder"),
+    design_case(RENAMED + "-its-status-no-state", DESIGN, "its Status is `draftish`, which is no state of a design"),
+    design_case(RENAMED + "-the-name-another-goal-holds", DESIGN, "another part of its plan already holds the Name new-timetable"),
+], ids=["archived", "no-state", "name-taken"])
+def test_a_design_no_rename_may_write_is_left_as_it_stands(fixtures, work, monkeypatch, capsys, key, path, said):
+    root = project(work, fixtures, {key: path})
+    before = held(root)
+    assert acted(monkeypatch, root, dd.rename_part, (path, GOAL, "new-timetable")) == 1
+    assert said in capsys.readouterr().out and held(root) == before
+
+
+@pytest.mark.reads("design-script-designs.md", RENAMED)
+@pytest.mark.action("--rename-part")
+@pytest.mark.reports
+def test_a_rename_cut_short_leaves_the_design_as_it_stood(fixtures, work, monkeypatch):
+    root = project(work, fixtures, {RENAMED: DESIGN})
+    before = (root / DESIGN).read_bytes()
+
+    def cut_short(pending, target):
+        raise PermissionError("denied")
+
+    with monkeypatch.context() as failing:
+        failing.setattr(dd.Path, "replace", cut_short)
+        with pytest.raises(PermissionError):
+            acted(failing, root, dd.rename_part, (DESIGN, GOAL, "new-timetable"))
+    assert (root / DESIGN).read_bytes() == before
+
+
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design")
 @pytest.mark.parametrize("key, said", [
@@ -502,6 +550,8 @@ def test_a_rename_no_binding_holds_is_refused_and_writes_nothing(fixtures, work,
         pytest.mark.passes, pytest.mark.reads("design-script-designs.md", "ferry-scope-item-handed-to-a-design")]),
     pytest.param("ferry-scope-item-handed-to-a-follow-up", [], marks=[
         pytest.mark.passes, pytest.mark.reads("design-script-designs.md", "ferry-scope-item-handed-to-a-follow-up")]),
+    pytest.param("ferry-scope-item-citing-its-own-steer-by-path", [], marks=[
+        pytest.mark.passes, pytest.mark.reads("design-script-designs.md", "ferry-scope-item-citing-its-own-steer-by-path")]),
     pytest.param("ferry-scope-item-citing-a-report", ["names the working file %s/adversarial-review/1.md, to which no work goes" % REPORTS],
                  marks=[pytest.mark.reports, pytest.mark.reads("design-script-designs.md", "ferry-scope-item-citing-a-report")]),
     pytest.param("ferry-scope-item-naming-two-designs", ["where its work goes to one"], marks=[
@@ -526,19 +576,26 @@ def test_validated_design_is_shown_validated(fixtures, work, monkeypatch, capsys
     assert NAME + ": validated; stamped sha256:" in capsys.readouterr().out
 
 
+def saved_results(test):
+    """Mark a test as reading what with_saved_results places."""
+    for file, key in [("design-script-designs.md", "ferry-design-approved-its-stamp-to-be-filled"),
+                      ("design-script-ferry.md", "island-guide"),
+                      ("design-script-test-runs.md", "saved-search-results-of-no-route")]:
+        test = pytest.mark.reads(file, key)(test)
+    return test
+
+
 def with_saved_results(work, fixtures, monkeypatch, labelled, newline):
     """-> (the root of a project holding an approved design and the search results saved at its approval, their lines
     ended as given, the results' file): the design stamped over both, by the way stamps were once made where labelled."""
-    root = a_design(work, fixtures, "ferry-design-approved")
+    root = a_design(work, fixtures, "ferry-design-approved-its-stamp-to-be-filled")
     monkeypatch.chdir(root)
     monkeypatch.setattr(dd, "repo_root", lambda: root)
     text = (root / DESIGN).read_text(encoding="utf-8")
     saved = next(dd.receipt_paths(text))
     saved.parent.mkdir(parents=True, exist_ok=True)
-    saved.write_bytes(('{' + newline + '  "routes": []' + newline + '}').encode("utf-8"))
-    old = dict(dd.read_design(root / DESIGN)[1])["Validated"]
-    stamp = "2026-10-01T09:00:00Z " + dd.content_hash(text, labelled_results=labelled)
-    (root / DESIGN).write_text(text.replace(old, stamp), encoding="utf-8")
+    saved.write_bytes(fixtures["saved-search-results-of-no-route"].replace("\n", newline).encode("utf-8"))
+    (root / DESIGN).write_text(text.replace("STAMP", dd.content_hash(text, labelled_results=labelled)), encoding="utf-8")
     return root, saved
 
 
@@ -548,8 +605,7 @@ def state_shown(monkeypatch, capsys, root):
     return capsys.readouterr().out
 
 
-@pytest.mark.reads("design-script-designs.md", "ferry-design-approved")
-@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@saved_results
 @pytest.mark.action("--show-validation")
 @pytest.mark.passes
 def test_stamp_takes_in_the_saved_results_whatever_their_line_endings(fixtures, work, monkeypatch, capsys):
@@ -559,8 +615,7 @@ def test_stamp_takes_in_the_saved_results_whatever_their_line_endings(fixtures, 
     assert NAME + ": validated; " in state_shown(monkeypatch, capsys, root)
 
 
-@pytest.mark.reads("design-script-designs.md", "ferry-design-approved")
-@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@saved_results
 @pytest.mark.action("--show-validation")
 @pytest.mark.passes
 def test_stamp_made_the_earlier_way_still_stands(fixtures, work, monkeypatch, capsys):
@@ -570,8 +625,7 @@ def test_stamp_made_the_earlier_way_still_stands(fixtures, work, monkeypatch, ca
     assert NAME + ": validated; " in state_shown(monkeypatch, capsys, root)
 
 
-@pytest.mark.reads("design-script-designs.md", "ferry-design-approved")
-@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@saved_results
 @pytest.mark.action("--show-validation")
 @pytest.mark.reports
 @pytest.mark.parametrize("labelled", [False, True])
@@ -869,10 +923,10 @@ def test_heading_cited_by_a_draft_already_applied_passes(fixtures, work, monkeyp
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design-form")
 @pytest.mark.passes
-@pytest.mark.reads("design-script-designs.md", "in-progress-design-creating-a-quoted-fixture")
+@pytest.mark.reads("design-script-designs.md", "in-progress-design-creating-a-fixture-file")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 def test_sent_back_design_stands_its_drafts_in_the_last_commit_while_its_changes_are_kept(fixtures, work):
-    key = "in-progress-design-creating-a-quoted-fixture"
+    key = "in-progress-design-creating-a-fixture-file"
     root = drafts_applied(work, fixtures, key)
     assert dd.kept_changes(root, fixtures[key])
     assert dd.draft_problems(DESIGN, fixtures[key], root) == []
@@ -933,8 +987,8 @@ FARES = {"fares-crossing": "docs/crossing.md", "fares-fares": "docs/fares.md"}
     ("a record citation matches 0 records: § Proving § Script Checks [Name: loaf-proved-an-hour]", True),
     ("matches 0 records: § Proving § Script Checks [Name: dough-proved]", False),
 ])
-def test_removed_key_in_standing_code_and_supplied_annotations(fixtures, work, monkeypatch, capsys, action,
-                                                              diagnostic, expected):
+def test_a_citation_of_the_key_a_draft_removes_is_reported_and_of_the_one_it_adds_is_not(
+        fixtures, work, monkeypatch, capsys, action, diagnostic, expected):
     root = project(work, fixtures, {
         "design-retargeting-a-proving-check": DESIGN,
         "loaves-spec-of-a-script-check": "specs/methodology/loaves.md",
@@ -1228,7 +1282,7 @@ def test_form_reports_a_drafts_part_citation_matching_no_part(fixtures, work, mo
     root = a_design(work, fixtures, "ferry-design-citing-a-fare-the-fares-do-not-name", **FARES)
     assert acted(monkeypatch, root, dd.check_design_form, DESIGN) == 1
     out = capsys.readouterr().out
-    assert "design plan step infants-fared's Draft, line 88" in out
+    assert "design plan step infants-fared's Draft, line 76" in out
     assert "a part citation matches no part" in out and "[Name: Infant Fare]" in out and "1 problem" in out
 
 
@@ -1355,8 +1409,13 @@ LINKS, CARRIED = "Question Links", "Research Carried Forward"
 
 
 @pytest.mark.reads("design-script-designs.md", QUOTING)
-def test_status_and_scope_are_read_from_the_header_alone(fixtures):
-    assert not dd.is_applying(fixtures[QUOTING]) and dd.design_scope_of(fixtures[QUOTING]) == "documentation"
+def test_status_is_read_from_the_header_alone(fixtures):
+    assert not dd.is_applying(fixtures[QUOTING])
+
+
+@pytest.mark.reads("design-script-designs.md", QUOTING)
+def test_scope_is_read_from_the_header_alone(fixtures):
+    assert dd.design_scope_of(fixtures[QUOTING]) == "documentation"
 
 
 @pytest.mark.reads("design-script-designs.md", QUOTING)

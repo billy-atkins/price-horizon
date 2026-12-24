@@ -363,7 +363,7 @@ def test_protected_section_keeps_nested_text_and_the_next_record(fixtures):
 @pytest.mark.parametrize("text, problem", [
     pytest.param(text, problem, marks=pytest.mark.reads(source, text))
     for source, text, problem in [
-        ("design-script-fixture-sections.md", "nested-legacy", (1, "expected ## Test Fixtures at the start of the file")),
+        ("design-script-fixture-sections.md", "records-under-no-heading", (1, "expected ## Test Fixtures at the start of the file")),
         ("design-script-test-coverage.md", "fixture-file-holding-text-beside-its-fixture", (12, "text that is no part of a fixture: A line written beside the fixtures.")),
         ("design-script-test-coverage.md", "fixture-file-whose-fixture-lacks-its-holds", (5, "the fixture quay-line lacks its Holds, what the snippet holds")),
         ("design-script-test-coverage.md", "fixture-file-whose-fixture-lacks-its-snippet", (6, "the fixture quay-line lacks its Snippet")),

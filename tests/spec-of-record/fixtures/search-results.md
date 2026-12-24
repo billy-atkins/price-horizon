@@ -263,7 +263,7 @@
       ```
 
   - **Fixture:** working-files-result-naming-no-path \
-    **Holds:** a result of the working files holding no Narrowed To and the snapshot code of the operative files it read against, its key ending with the hash of its content \
+    **Holds:** a result of the word heron over the working files holding no Narrowed To and the snapshot code of the operative files it read against, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -272,12 +272,12 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-heron-9f08a0-b8e93bed \
+        - **Result:** terms-heron-9f08a0-f752e642 \
           **Kind:** terms \
           **Query:** heron \
           **Target:** working-files \
           **Snapshot:** 2f509deed56230ca \
-          **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `reeds`. The glossary gives the term no other name \
+          **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `heron`. The glossary gives the term no other name \
           **Completeness:** complete \
           **Places:**
             - `.ai/plans/design-specs/a-design.md § The Problem` line 5
@@ -295,7 +295,7 @@
       The places are places to read, never findings. They are every place the search found.
 
       **Records:**
-        - **Result:** terms-heron-9f08a0-412ed10e \
+        - **Result:** terms-heron-9f08a0-c2cb2c54 \
           **Kind:** terms \
           **Query:** heron \
           **Target:** working-files \
@@ -303,7 +303,7 @@
             - `.ai/plans/design-specs`
 
           **Snapshot:** 2f509deed56230ca \
-          **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `reeds`. The glossary gives the term no other name \
+          **Run As:** each form searched as a phrase, every word reduced to its stem and every identifier split into its words: `heron`. The glossary gives the term no other name \
           **Completeness:** complete \
           **Places:**
             - `.ai/plans/design-specs/a-design.md § The Problem` line 5

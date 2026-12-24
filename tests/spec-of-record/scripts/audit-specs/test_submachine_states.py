@@ -36,3 +36,13 @@ def test_a_governed_state_left_by_its_machines_one_end_passes(fixtures):
 ])
 def test_a_governed_state_out_of_step_with_its_machine_is_reported(fixtures, key, found):
     assert findings(fixtures, key) == found
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-constructs-submachines.md", "bread-order-protocol-baked-in-one-batch")
+def test_a_protocol_machines_state_governed_by_a_machine_is_reported(fixtures):
+    assert findings(fixtures, "bread-order-protocol-baked-in-one-batch") == [
+        ("modeling-constructs.md § Constructs § State Machine", 20, "a protocol machine's transition with no trigger"),
+        ("modeling-constructs.md § Constructs § State Machine", 12, "a protocol machine's state governed by a machine: baking")]

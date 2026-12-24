@@ -665,8 +665,8 @@ def key_columns(value):
 # @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
 def find_part(rows, key, parts=None):
     """-> (first line, last line) of the keyed part a key names within a section's lines, [(line, text)]: a record, by
-    its identifying fields, or a table's row, by the columns its key names, a value written with its backticks before
-    one written without them, or None where it names none."""
+    its identifying fields, or a table's row, by the columns its key names, each value matched exactly as written, or
+    None where it names none."""
     pairs = [tuple(squeeze(x) for x in p.split(":", 1)) for p in key.split("; ") if ":" in p]
     if not pairs:
         return None
@@ -674,7 +674,7 @@ def find_part(rows, key, parts=None):
         span = spec_text.fixture_spans("\n".join(text for _, text in rows)).get(key)
         return tuple(rows[i - 1][0] for i in span) if span else None
     items, tabled = parts or section_parts(rows)
-    table = loose = None
+    table = None
     if "." in pairs[0][0]:
         table = pairs[0][0].split(".", 1)[0]
         pairs = [(k.split(".", 1)[-1], v) for k, v in pairs]
@@ -698,9 +698,7 @@ def find_part(rows, key, parts=None):
         held = [cells[names.index(k)] if k in names and names.index(k) < len(cells) else None for k, _ in pairs]
         if held == [v for _, v in pairs]:
             return n, n
-        if loose is None and None not in held and [h.strip("`") for h in held] == [v.strip("`") for _, v in pairs]:
-            loose = n, n
-    return loose
+    return None
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
@@ -2014,6 +2012,72 @@ def rule_comparison_units(root, sources, changed=None):
     return units
 
 
+# a language whose files call the units of another's, and that other
+CALLS_INTO = {"tsx": "typescript", "javascript": "typescript"}
+
+
+def code_language(path):
+    """-> the language a file's name calls for, or None for a file no parser reads."""
+    return LANGUAGES.get(Path(path).suffix.lower()) or languages.variant(path)
+
+
+def language_family(path):
+    """-> the language standing for those whose files call one another's units, or None for a file no parser reads."""
+    language = code_language(path)
+    return CALLS_INTO.get(language, language)
+
+
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit
+def definitions_and_calls(path, text):
+    """-> ([(name, first line, last line)] of the definitions a file holds, [(the name called, its line)]), or None
+    where no parser reads the file's units."""
+    language = code_language(path)
+    if not language:
+        return None
+    units, structures, gap, _ = read_units(text, Path(path).stem, language)
+    held = [(name.rsplit(".", 1)[-1], first, last) for name, kind, first, last in units if kind not in ("module", "file", "constant")]
+    if gap and (gap != TAG_LIMIT or not held):
+        return None
+    return held, [(name, line) for structure, name, _, line in structures if structure in ("calls", "constructs")]
+
+
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
+def code_reach(changes, texts):
+    """-> {path: 1-based lines} of the reach in code from `changes`, {path: the 1-based lines a change wrote}: the unit
+    holding each change, the units it calls and the units calling it among `texts`, {path: text}, the files of its
+    language; a file whose units no parser reads, whole. A unit is a definition, the narrowest one holding a line, or
+    the rest of the file outside every definition."""
+    def every(path):
+        return set(range(1, len(texts[path].split("\n")) + 1))
+
+    def unit_at(path, line):
+        held, _ = read[path]
+        around = [u for u in held if u[1] <= line <= u[2]]
+        if around:
+            name, first, last = min(around, key=lambda u: u[2] - u[1])
+            return name, set(range(first, last + 1))
+        return None, every(path) - {n for _, first, last in held for n in range(first, last + 1)}
+
+    families = {language_family(p) for p in changes} - {None}
+    read = {p: definitions_and_calls(p, t) for p, t in texts.items() if language_family(p) in families}
+    reach = {}
+    for path, lines in changes.items():
+        if not read.get(path):
+            reach.setdefault(path, set()).update(every(path))
+            continue
+        for name, own in {name: (name, own) for name, own in (unit_at(path, line) for line in sorted(lines))}.values():
+            reach.setdefault(path, set()).update(own)
+            called = {to for to, line in read[path][1] if line in own}
+            for other in (p for p in read if read[p] and language_family(p) == language_family(path)):
+                for defined, first, last in read[other][0]:
+                    if defined in called:
+                        reach.setdefault(other, set()).update(range(first, last + 1))
+                for to, line in read[other][1]:
+                    if name and to == name:
+                        reach.setdefault(other, set()).update(unit_at(other, line)[1])
+    return reach
+
+
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Measure Twice, Cut Once § The Zoom-Out
 # @canon-spec specs/methodology/semantic-check-methods/passage-still-stating-replaced-wording.md § A Passage Still Stating Replaced Wording
 def zoom_out_reach(root, places, code=False, replaced=()):
@@ -2024,27 +2088,34 @@ def zoom_out_reach(root, places, code=False, replaced=()):
     phrases, the bold terms and the code spans it holds but a citation's or a path's, asked of the search by terms,
     which finds each in whatever form it takes, and the text itself asked of the search by meaning, its ranking's
     first part read as one, a text closing on a question put as a statement of the rule answering it; each passage reached across in Markdown read around and up in turn and no further, and
-    one in any other file read as it stands; for code in Python, the unit holding the change, its callees and its
-    callers among the scope's scripts and the tests; any other file whole."""
+    one in any other file read as it stands; for code, the unit holding the change, its callees and its callers, among
+    the code roots' files where `code` is true, and among the scope's scripts and the tests otherwise; any other file,
+    one whose units no parser reads among it, whole."""
     import design_documents as designs
     root = Path(root)
     reach = {}
     markdown = {p: l for p, l in places.items() if p.endswith(".md") and (root / p).is_file()}
-    scripts = {p: l for p, l in places.items() if p.endswith(".py")}
-    # any other file, code not in Python among it, whole, as the units a change rewrote take it
-    for path in places:
-        if path not in markdown and path not in scripts and (root / path).is_file():
-            count = len((root / path).read_text(encoding="utf-8", errors="replace").split("\n"))
-            reach.setdefault(path, set()).update(range(1, count + 1))
-    # the scripts read for callers and callees: every script of the scope, and the tests calling them
-    tops = set(spec_text.scope_paths(root)) | {spec_text.TESTS} if scripts else set()
-    texts = {f.relative_to(root).as_posix(): f.read_text(encoding="utf-8", errors="replace")
-             for top in tops for f in ([root / top] if (root / top).is_file() else
-                                       (root / top).rglob("*.py") if (root / top).is_dir() else [])
-             if f.is_file() and f.suffix == ".py" and not designs.is_working_file(f.relative_to(root).as_posix())}
-    texts.update({p: (root / p).read_text(encoding="utf-8", errors="replace") for p in scripts if (root / p).is_file()})
-    for path, lines in designs.script_reach(root, scripts, texts).items():
-        reach.setdefault(path, set()).update(lines)
+    other = {p: l for p, l in places.items() if p not in markdown and (root / p).is_file()}
+    # the files read for callers and callees: those in a changed file's language or one whose files call into it, a name
+    # whose ending the search does not list being read only where a changed file ends so
+    if code:
+        stack = code_checks.code_roots(root)
+        near = [f for f, _ in code_checks.code_files(root, *stack)] if other and stack else []
+    else:
+        tops = set(spec_text.scope_paths(root)) | {spec_text.TESTS} if other else set()
+        near = [f for top in tops for f in ([root / top] if (root / top).is_file() else (root / top).rglob("*"))]
+    families, endings = {language_family(p) for p in other} - {None}, set(languages.CODE) | {Path(p).suffix.lower() for p in other}
+    texts = {}
+    for f in near:
+        path = f.relative_to(root).as_posix()
+        if f.suffix.lower() in endings and f.is_file() and not designs.is_working_file(path) and language_family(path) in families:
+            texts[path] = f.read_text(encoding="utf-8", errors="replace")
+    texts.update({p: (root / p).read_text(encoding="utf-8", errors="replace") for p in other})
+    python = {p: l for p, l in other.items() if p.endswith(".py")}
+    for found in (designs.script_reach(root, python, {p: t for p, t in texts.items() if p.endswith(".py")}),
+                  code_reach({p: l for p, l in other.items() if p not in python}, texts)):
+        for path, lines in found.items():
+            reach.setdefault(path, set()).update(lines)
     if code:
         return reach
     text_of = {}
@@ -2647,11 +2718,11 @@ def counterpart_candidates(text_of):
 def candidate_groups(root):
     """-> [(heading, [(path, line, name, context)], counted)]: each reading audit's candidates, in the order they are
     listed; counted marks the group of Clear Prose's reader tests, listed as a count for each file unless asked in
-    detail."""
+    detail. Of the project's root instructions, only the part Spec of Record adds gives a candidate."""
     from spec_checks import md_files, read
     root = candidate_tree(root)
     text_of = {f.relative_to(root).as_posix(): read(f) for f in md_files(root)}
-    return [
+    groups = [
         ("Candidates for the Ordinals and counts audit: numbers, places to read, not findings", candidates(root), False),
         ("Candidates for the Markup audit: places to read, not findings", literal_candidates(root), False),
         ("Candidates for the Glossary terms audit: places to read, not findings", glossary_candidates(root), False),
@@ -2667,6 +2738,7 @@ def candidate_groups(root):
         ("Candidates for the Counterpart currency audit: places to read, not findings",
          counterpart_candidates(text_of), False),
     ]
+    return [(heading, spec_text.reached(root, listed, 0), counted) for heading, listed, counted in groups]
 
 
 def operative_files(root, committed=False):
@@ -4169,89 +4241,135 @@ def process_started(pid):
 
 
 def _process_table():
-    """-> ({the id of each process alive: its parent's id}, the ids of those running Python), as the system's table of
-    processes gives them, the second read on Windows alone."""
+    """-> {the id of each process: (its parent's id, when it started, whether it runs Python)}, each process's row read
+    from the system at one moment, so no id given again between two readings mixes two processes in it. Whether a
+    process runs Python is read on Windows alone."""
     if os.name == "nt":
         import ctypes
         from ctypes import wintypes
 
         class Entry(ctypes.Structure):
-            _fields_ = [("dwSize", wintypes.DWORD), ("cntUsage", wintypes.DWORD), ("th32ProcessID", wintypes.DWORD),
-                        ("th32DefaultHeapID", ctypes.c_size_t), ("th32ModuleID", wintypes.DWORD),
-                        ("cntThreads", wintypes.DWORD), ("th32ParentProcessID", wintypes.DWORD),
-                        ("pcPriClassBase", ctypes.c_long), ("dwFlags", wintypes.DWORD), ("szExeFile", ctypes.c_wchar * 260)]
-        k = ctypes.WinDLL("kernel32", use_last_error=True)
-        k.CreateToolhelp32Snapshot.argtypes = (wintypes.DWORD, wintypes.DWORD)
-        k.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
-        k.Process32FirstW.argtypes = k.Process32NextW.argtypes = (wintypes.HANDLE, ctypes.POINTER(Entry))
-        k.Process32FirstW.restype = k.Process32NextW.restype = wintypes.BOOL
-        snapshot = k.CreateToolhelp32Snapshot(0x2, 0)
-        if not snapshot or snapshot == ctypes.c_void_p(-1).value:
-            return {}, set()
-        parents, pythons = {}, set()
-        try:
-            entry = Entry()
-            entry.dwSize = ctypes.sizeof(Entry)
-            more = k.Process32FirstW(snapshot, ctypes.byref(entry))
-            while more:
-                parents[entry.th32ProcessID] = entry.th32ParentProcessID
-                if entry.szExeFile.casefold() in ("python.exe", "pythonw.exe"):
-                    pythons.add(entry.th32ProcessID)
-                more = k.Process32NextW(snapshot, ctypes.byref(entry))
-        finally:
-            _kernel().CloseHandle(snapshot)
-        return parents, pythons
+            # the opening fields of Windows's SYSTEM_PROCESS_INFORMATION
+            _fields_ = [("next", wintypes.ULONG), ("threads", wintypes.ULONG), ("private", ctypes.c_int64),
+                        ("faults", wintypes.ULONG), ("most_threads", wintypes.ULONG), ("cycles", ctypes.c_uint64),
+                        ("created", ctypes.c_int64), ("user", ctypes.c_int64), ("kernel", ctypes.c_int64),
+                        ("name_bytes", wintypes.USHORT), ("name_room", wintypes.USHORT), ("name", ctypes.c_void_p),
+                        ("priority", ctypes.c_long), ("id", ctypes.c_size_t), ("parent", ctypes.c_size_t)]
+        ask = ctypes.WinDLL("ntdll").NtQuerySystemInformation
+        ask.argtypes = (ctypes.c_int, ctypes.c_void_p, wintypes.ULONG, ctypes.POINTER(wintypes.ULONG))
+        ask.restype = wintypes.LONG
+        room, needed, processes, too_small = 1 << 20, wintypes.ULONG(), 5, -0x3FFFFFFC
+        while True:
+            held = ctypes.create_string_buffer(room)
+            answer = ask(processes, held, room, ctypes.byref(needed))
+            if answer != too_small:
+                break
+            room = max(room, needed.value) * 2
+        if answer < 0:
+            return {}
+        table, at = {}, 0
+        while True:
+            entry = Entry.from_buffer(held, at)
+            name = ctypes.wstring_at(entry.name, entry.name_bytes // 2) if entry.name else ""
+            table[entry.id] = entry.parent, str(entry.created), name.casefold() in ("python.exe", "pythonw.exe")
+            if not entry.next:
+                return table
+            at += entry.next
     if Path("/proc/self/stat").is_file():
-        parents = {}
+        table = {}
         for stat in Path("/proc").glob("[0-9]*/stat"):
             try:
                 text = stat.read_text()
             except OSError:
                 continue
-            parents[int(stat.parent.name)] = int(text[text.rindex(")") + 2:].split()[1])
-        return parents, set()
-    said = subprocess.run(["ps", "-A", "-o", "pid=,ppid="], capture_output=True, text=True).stdout.split()
-    return {int(child): int(parent) for child, parent in zip(said[::2], said[1::2])}, set()
+            fields = text[text.rindex(")") + 2:].split()
+            table[int(stat.parent.name)] = int(fields[1]), fields[19], False
+        return table
+    said = subprocess.run(["ps", "-A", "-o", "pid=,ppid=,lstart="], capture_output=True, text=True).stdout
+    rows = [line.split() for line in said.splitlines() if line.strip()]
+    return {int(row[0]): (int(row[1]), " ".join(row[2:]), False) for row in rows}
+
+
+class Started:
+    """What one process, known by its id and when it started, started. A process names its parent by the id alone, so
+    one is told as started by another only while that id can name no third. On Windows a process keeps its parent's id
+    after the parent has ended, and an open handle keeps an id from being given again: one is held on the process, and
+    on each redirector found, until this closes. Elsewhere the system gives an ended process's children another parent
+    at once, so only a process still alive after the table was read is read as having started any."""
+
+    def __init__(self, pid, started):
+        self.first, self.starters, self.handles = int(pid), [], []
+        self._keep(self.first, started)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        for handle in self.handles:
+            _kernel().CloseHandle(handle)
+
+    def _keep(self, pid, started):
+        if os.name == "nt":
+            handle = _kernel().OpenProcess(QUERY, False, pid)
+            if not handle:
+                return
+            self.handles.append(handle)
+            if _creation_of(handle) != started:
+                return
+        self.starters.append((pid, started))
+
+    def read(self):
+        """-> [(id, when it started)] of each process, alive or ending, the process started. A virtual environment's
+        Python on Windows is a redirector starting the interpreter it stands for, so the Python processes a Python
+        process there started count too. A process older than its parent there was started by an earlier process of
+        the parent's id."""
+        table, out = _process_table(), {}
+        redirected = os.name == "nt" and sys.prefix != sys.base_prefix
+        for starter, born in self.starters:
+            if os.name != "nt" and process_started(starter) != born:
+                continue
+            for child, (parent, when, python) in table.items():
+                if parent != starter or child == self.first or child in out or starter != self.first and not python:
+                    continue
+                if os.name == "nt" and int(when) < int(born):
+                    continue
+                out[child] = when
+                if redirected and python and child != os.getpid() and (child, when) not in self.starters:
+                    self._keep(child, when)
+        return list(out.items())
 
 
 def started_by(pid, started):
-    """-> [(id, when it started)] of each process alive that the process of `pid`, started at `started`, started, by its
-    parent's id. A virtual environment's Python on Windows is a redirector starting the interpreter it stands for, so a
-    Python process there counts the Python processes it started as its starter's too. Where the system gives start
-    times that compare, a process starting before its parent is left out, its parent's id being one the system reused."""
-    parents, pythons = _process_table()
-    redirected = os.name == "nt" and sys.prefix != sys.base_prefix
-    out, starters = {}, [(int(pid), started)]
-    for starter, born in starters:
-        for child, parent in parents.items():
-            if parent != starter or child == int(pid) or child in out or starter != int(pid) and child not in pythons:
-                continue
-            when = process_started(child)
-            if when and (not str(when).isdigit() or not str(born).isdigit() or int(when) >= int(born)):
-                out[child] = when
-                if redirected and child in pythons and child != os.getpid():
-                    starters.append((child, when))
-    return list(out.items())
+    """-> [(id, when it started)] of each process alive that the process of `pid`, started at `started`, started."""
+    with Started(pid, started) as begun:
+        return [child for child in begun.read() if process_started(child[0]) == child[1]]
 
 
 def end_outright(pid, started):
     """End outright, from outside it, the process recorded by its id and when it started, and only where the process
     alive with that id started then, never by what any answer names -> whether it was so ended. It returns once the
-    process is gone. Each process it started that still stands, a git process its search runs among them, is read
-    before it is ended and ended after it, the process making the ending never among them, so none outlives it
-    holding a folder open, and a watcher ending its serving process ends that process before anything else."""
+    process is gone. Each process it started that still stands, a git process its search runs among them, is ended
+    after it, the process making the ending never among them, so none outlives it holding a folder open, and a watcher
+    ending its serving process ends that process before anything else. What it started is read before it is ended, since
+    a system may give an ended process's children another parent. It is read again once those found have ended, until a
+    reading finds no more, since only an ended process starts no other. Each is waited for until it has let go of its
+    files, one the system ended with its redirector among them. `Started` tells what it started from a process it did
+    not, and one it cannot tell is left standing."""
     if not started or process_started(pid) != started:
         return False
-    children = [child for child in started_by(pid, started) if child[0] != os.getpid()]
-    if os.name == "nt" and sys.prefix != sys.base_prefix:
-        # A redirector can publish its PID before the selected interpreter has started.
-        time.sleep(0.1)
-        children = list(dict.fromkeys(children + [item for item in started_by(pid, started)
-                                                 if item[0] != os.getpid()]))
-    ended = _end_one(pid, started)
-    for child, when in children:
-        _end_one(child, when)
-    return ended
+    with Started(pid, started) as begun:
+        met = set()
+        found = begun.read()
+        ended = _end_one(pid, started)
+        while True:
+            for child, when in found:
+                if child != os.getpid():
+                    _end_one(child, when)
+                    released(child, when)
+            met.update(found)
+            found = [child for child in begun.read() if child not in met]
+            if not found:
+                return ended
 
 
 def _end_one(pid, started):

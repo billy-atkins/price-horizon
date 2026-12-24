@@ -185,12 +185,12 @@ The audit skill's script writes the one report of an audit of the specs as its r
 | Part | Holds |
 |---|---|
 | Revision, Scope, Base Revision | the fields opening the report: the Revision the run read, as [`§ Check Evidence § Check Inventory`](#check-inventory) gives an audit its Revision, the sub-scopes the run covered and, for a targeted run alone, the Base Revision its change is read from |
-| `## Findings` | each judgment of the audit's list whose good answer is a finding, with its Basis, or `none` |
+| `## Findings` | each judgment of the audit's list whose good answer is a finding, with its Basis, or `none`. A finding stands as [`§ Check Evidence § Kept Answer`](#kept-answer) has differing answers stand, and one readers differed on says so |
 | `## Script Checks` | each finding the script's own checks report in the run's sub-scopes, or `none`. Its `### Warnings` holds each warning those checks list there, or `none` |
 | `## Candidates Declined` | each candidate a reader declined, with its reason, or `none` |
 | `## Review Observations` | each `observation` line of a reader's answers file, held as [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report) has an audit run's report hold a review observation. Its text is the Description, and its place is named in the Rationale |
 | `## Unanswered Judgments` | each judgment of the audit's list owed an answer as the run ends, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has a judgment owed, named by its check, its unit and the place read with it, with its fingerprint and why no answer passed. The reason is that none was written, that the script's check refused its line, or that its reader left it open, given with the reader's Basis. `none` where no judgment is owed an answer |
-| `## Measurements` | the count of judgments on the list, the readers the run started, the judgments each answered and left, and each answer the script's check refused, with why |
+| `## Measurements` | the count of judgments on the list. Of those, the count answered by the run's readers, the count answered by an answer kept before, the count covered by the answers on their parts, and the count unanswered, which add up to the list. The readers the run started, the judgments each answered and left, and each answer the script's check refused, with why. A judgment is counted at each place it stands for |
 | `## Case Results` | the script cases the audit owes, as [`§ Check Evidence § Audit Case Result`](#audit-case-result) has them, or `none recorded` where the run holds none |
 
 What follows a report naming unanswered judgments is the user's to choose, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § An Audit § An Unfinished Audit`](/specs/methodology/design-workflow/design-refactor-refine.md#an-unfinished-audit) has the choice.
@@ -338,21 +338,26 @@ A kept answer is a reader's answer to one judgment of an audit of the specs, kep
 - the text of the check's method;
 - the text of each section the check's row cites in Enforces, in the row's order, each taken with the sections beneath it.
 
-A cited section read as one side of a pair is its own text, with no section beneath it. Each text is UTF-8 with LF endings, preceded by its eight-byte big-endian length. The fingerprint is made from the text and from no path, revision or date. So one answer serves every working copy of the project holding the same text.
+A cited section read as one side of a pair is read as [`specs/methodology/semantic-check-methods/reading-units.md § Reading Units`](/specs/methodology/semantic-check-methods/reading-units.md#reading-units) has it, with no section beneath it. Each text is UTF-8 with LF endings, preceded by its eight-byte big-endian length. The fingerprint is made from the text and from no path, revision or date. So one answer serves every working copy of the project holding the same text.
+
+**One question at many places.** Judgments with one fingerprint ask one question, since a reader would read the same texts for each of them. So one reader answers it once, for every place it stands for. A finding is reported at each of those places. A satisfied answer closes them all.
+
+**Answers that differ.** No reader's answer is overwritten by another's, whichever share or run either came from. Where two answers to one fingerprint differ, the finding stands, and the report says that readers differed. A finding dropped for a satisfied answer would be lost with nobody told. A reader changing its own answers file changes its own answer.
 
 **A new place.** A place newly read with a unit is a new judgment. It leaves the answers of the unit's other judgments good.
 
 **An earlier finding.** A breach whose answer is good still stands. The report holds it as [`§ Check Evidence § Audit Hand-Back § An Audit's Report`](#an-audits-report) has a finding held.
 
-**Where the answers are kept.** The kept answers stand in the audit skill's scratch space, which [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space`](/specs/methodology/working-files/kinds-of-working-file.md#a-skills-scratch-space) gives a skill. They stand in the main project's copy of it, which every worktree of the project shares. An answer is kept under its Fingerprint, so a newer answer given on the same text replaces it, and an answer whose text stands in no working copy is never read. In a run the user has made again from the start, each answer given replaces the one kept.
+**Where the answers are kept.** The kept answers stand in the audit skill's scratch space, which [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space`](/specs/methodology/working-files/kinds-of-working-file.md#a-skills-scratch-space) gives a skill. They stand in the main project's copy of it, which every worktree of the project shares. An answer is kept under its Fingerprint and its Share, so an answer whose text stands in no working copy is never read. In a run the user has made again from the start, each answer given is kept beside those kept before.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Kept Answers \
-**Reference Key:** Fingerprint
+**Reference Key:** Fingerprint, Share
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Fingerprint | true | true | | text | the fingerprint of the text the answer was given on |
+| Fingerprint | false | true | | text | the fingerprint of the text the answer was given on |
+| Share | false | true | | text | the share whose reader gave the answer, by its file's path |
 | Judgment | false | true | | text | the check, the unit and, for a pair, the place read with it, each place by its citation |
 | Result | false | true | | "satisfied", "finding" | the reader's answer: the unit meets the check or breaches it |
 | Basis | false | unless Result is "satisfied" | | text | for a finding, the rule broken, the place breaking it and the evidence |

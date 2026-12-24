@@ -14,7 +14,6 @@ def findings(fixtures, key):
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
-# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
 # @canon-spec specs/methodology/modeling-constructs.md § Fields
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes

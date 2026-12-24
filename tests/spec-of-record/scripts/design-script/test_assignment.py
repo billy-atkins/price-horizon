@@ -49,6 +49,21 @@ def test_code_in_each_language_the_search_parses_owes_its_units_of_code(fixtures
     assert set(dd.text_units(path, fixtures[key])) == {path, *(path + "::" + unit for unit in units)}
 
 
+@pytest.mark.parametrize("key, path, wrote, unit", [
+    pytest.param("ledger-typescript-returning-a-copy", "ledger.ts", "receipt.copy()", ["function appendEntry", "receipt.copy()", "}"],
+                 marks=pytest.mark.reads("search-corpus-code.md", "ledger-typescript-returning-a-copy")),
+    pytest.param("ferry-diagnosis", "diagnosis.md", "**Account:**", ["**Root Cause:**", "**Question:**", "**Description:**", "**Account:**"],
+                 marks=pytest.mark.reads("design-script-ferry.md", "ferry-diagnosis")),
+], ids=["a-function-in-typescript", "a-record"])
+def test_a_line_the_change_wrote_rewrites_the_unit_holding_it_and_no_other(fixtures, work, key, path, wrote, unit):
+    root = project(work, fixtures, {key: path})
+    lines = fixtures[key].split("\n")
+    at = next(n for n, line in enumerate(lines, 1) if wrote in line)
+    [(first, last)] = dd.rewritten_units(root, {path: {at}})[path]
+    held = [line for line in lines[first - 1:last] if line.strip()]
+    assert len(held) == len(unit) and all(words in line for words, line in zip(unit, held))
+
+
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
 @pytest.mark.action("--prepare-assignment")
 @pytest.mark.reports
@@ -78,7 +93,7 @@ def test_an_eval_case_declares_each_field_its_type_requires(fixtures, work, key,
     assert (cases, gaps) == (({"ferry-script-read": {"Skill form"}}, []) if valid else ({}, ["invalid eval declaration: " + place]))
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-evidence-holds-its-units]
 @pytest.mark.action("--check-settled-report")
 @pytest.mark.parametrize("changed, case, missing_reader", [
     pytest.param(GUIDE_TESTS, "reader-only", True, marks=[

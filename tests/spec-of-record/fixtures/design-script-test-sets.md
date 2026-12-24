@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** guide-script \
-    **Holds:** a Python script stating one action, `--show-guide`, in a tuple named FLAGS at its top level, and printing two words \
+    **Holds:** a Python script stating one action, `--show-guide`, in a tuple named FLAGS at its top level \
     **Snippet:**
 
       ```python
@@ -10,7 +10,6 @@
       FLAGS = (
           ("--show-guide", "", None, "show the guide"),
       )
-      print("the guide")
       ```
 
   - **Fixture:** guide-script-importing-the-tides \
@@ -229,7 +228,6 @@
 
       ```python
       # the hours, as specs/methodology/tides.md has them read
-      HIGH = "high"
       ```
 
   - **Fixture:** test-reporting-its-console \

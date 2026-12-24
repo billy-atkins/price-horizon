@@ -170,7 +170,7 @@ The brief is titled `Survey for Application Specs`. Its introduction, a paragrap
 
 | Check | Effect | Enforces |
 |---|---|---|
-| `--write-map <file>` | Write the map to the file after a successful scan. Report any obstacle to a complete scan and leave the destination untouched on failure. | `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill` |
+| `--write-map <file>` | Write the map to the file after a successful scan. Report any obstacle to a complete scan and leave the destination untouched on failure. | `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § A Script Missing What It Requires` |
 | `--show-next-run <project>` | Show the next run number for this project, counting its briefs in `.ai/plans/briefs/` and its `archive/`, as `§ Workflow § Number the run` defines it. |  |
 | `--check-brief <file>` | Check the brief's sections against `§ The Survey's Brief` for order, uniqueness and content. Report unexpected sections, unfilled template placeholders and explicit folder paths from the maps of the brief's run absent from the brief. Report a run holding no map. | `specs/methodology/scope/form-templates.md § Form Templates` |
 | `--folder <path>` | Map only this folder under the root. |  |

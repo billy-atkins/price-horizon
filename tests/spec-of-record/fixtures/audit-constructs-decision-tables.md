@@ -330,6 +330,8 @@
       ```markdown
       ## Garden Decisions
 
+      How much water a garden bed is given, by its soil and the season.
+
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** soil, season \
       **Hit Policy:** Unique
@@ -346,6 +348,8 @@
 
       ```markdown
       ## Garden Decisions
+
+      How much water a garden bed is given, by its soil and the season.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** soil, season \
@@ -365,6 +369,8 @@
       ```markdown
       ## Garden Decisions
 
+      The tasks a garden bed is given, by its soil and the season.
+
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** soil, season \
       **Hit Policy:** Any
@@ -381,6 +387,8 @@
 
       ```markdown
       ## Garden Decisions
+
+      How much water a garden bed is given, by its soil and the season.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** soil, season \
@@ -401,6 +409,8 @@
       ```markdown
       ## Garden Decisions
 
+      How much water a garden bed is given, by its soil and the season.
+
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** soil, season \
       **Hit Policy:** First
@@ -419,6 +429,8 @@
       ```markdown
       ## Garden Decisions
 
+      How much water a garden bed is given, by its soil and the season.
+
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** soil, season \
       **Hit Policy:** Rule order
@@ -436,6 +448,8 @@
 
       ```markdown
       ## Garden Decisions
+
+      How much water a garden bed is given, by its soil and the season.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** soil, season \
@@ -456,6 +470,8 @@
       ```markdown
       ## Garden Decisions
 
+      The tasks a garden bed is given, by its soil and the season.
+
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** soil, season \
       **Hit Policy:** Collect \
@@ -474,6 +490,8 @@
       ```markdown
       ## Garden Decisions
 
+      The tasks a garden bed is given, by its soil and the season.
+
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** soil, season \
       **Hit Policy:** Any
@@ -490,6 +508,8 @@
 
       ```markdown
       ## Garden Decisions
+
+      The task a garden bed is given, by whether there is frost.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** frost? \
@@ -508,6 +528,8 @@
       ```markdown
       ## Garden Decisions
 
+      The water a garden bed is given, by the week's rainfall.
+
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** rainfall \
       **Hit Policy:** Unique
@@ -524,6 +546,8 @@
 
       ```markdown
       ## Garden Decisions
+
+      The litres of water a garden bed is given, by its soil and the season.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** soil, season \
@@ -542,6 +566,8 @@
       ```markdown
       ## Garden Decisions
 
+      The litres of water a garden bed is given, by its soil and the season.
+
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** soil, season \
       **Hit Policy:** Collect count
@@ -559,6 +585,8 @@
       ```markdown
       ## Garden Decisions
 
+      The litres of water a garden bed is given, by its soil and the season.
+
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** soil, season \
       **Hit Policy:** Collect min
@@ -575,6 +603,8 @@
 
       ```markdown
       ## Garden Decisions
+
+      The litres of water a garden bed is given, by its soil and the season.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** soil, season \
@@ -680,6 +710,8 @@
 
       ```markdown
       ## Garden Decisions
+
+      How a garden bed stands, by the week's rainfall.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Hit Policy:** First \

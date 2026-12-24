@@ -159,6 +159,22 @@
       Read the day's order sheet before anything else.
       ```
 
+  - **Fixture:** bakery-agent-instructions-with-the-same-faults-twice \
+    **Holds:** an agent instructions file of two sections, the bakery's own and the one titled Spec of Record, each holding the same paragraph, which sets a word in bold mid-line, counts loaves, cites a section no file holds and gives the citation a link \
+    **Snippet:**
+
+      ```markdown
+      # Bakery Agent Instructions
+
+      ## The Bakery's Own
+
+      Bake **all** three loaves by [`docs/opening-hours.md § Baking Order`](/docs/opening-hours.md#baking-order).
+
+      ## Spec of Record
+
+      Bake **all** three loaves by [`docs/opening-hours.md § Baking Order`](/docs/opening-hours.md#baking-order).
+      ```
+
   - **Fixture:** bakery-readme \
     **Holds:** a bakery's readme, a title and one sentence \
     **Snippet:**

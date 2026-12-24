@@ -299,7 +299,6 @@ def save(data, expected):
 
 
 # @canon-spec specs/methodology/working-files/follow-up.md § A Follow-up § Script Checks [Name: follow-up-change-valid]
-# @canon-spec specs/methodology/working-files/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]
 def main(argv=None):
     parser = argparse.ArgumentParser(allow_abbrev=False, description="Manage .ai/follow-ups.md from the project root")
     action = parser.add_mutually_exclusive_group(required=True)

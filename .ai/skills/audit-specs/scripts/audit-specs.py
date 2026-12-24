@@ -95,7 +95,10 @@ def join_answers(args, root, keep, report):
     run = audit_run.Run(root, root / report)
     if "judgments" not in run.data:
         raise SystemExit("audit-specs.py: error: --join-answers names no run --pack-shares started: " + report)
-    return told(run, [] if run.data.get("ended") else run.join())
+    try:
+        return told(run, run.join())
+    except ValueError as error:
+        raise SystemExit("audit-specs.py: error: %s" % error)
 
 
 def told(run, shares):
@@ -103,7 +106,8 @@ def told(run, shares):
     and each invalid declaration of an offline eval case -> the exit status."""
     total, left = len(run.data["judgments"]), len(run.owed())
     for share in shares:
-        print("%s -> %s  (%d judgments)" % (share["share"], share["answers"], len(share["judgments"])))
+        print("%s -> %s  (%d judgments)" % (
+            share["share"], share["answers"], sum(len(audit_run.asked_as(share, j)) for j in share["judgments"])))
     if shares:
         print("\n%d shares to read, %d judgments owed of %d" % (len(shares), left, total))
         return 0

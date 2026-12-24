@@ -5,7 +5,7 @@ import sys
 
 import pytest
 
-from audit_set import ENTRY, audit_run, project, spec_text
+from audit_set import ENTRY, audit_run, entry_script, project, spec_text
 
 REPORT = ".ai/tmp/audit-specs/tides.md"
 CHECKS, METHOD = "specs/methodology/semantic-check-methods/specification-reading-checks.md", "specs/methodology/semantic-check-methods/finished-style.md"
@@ -429,13 +429,211 @@ def test_the_entry_script_reports_a_run_ended_with_judgments_unanswered(work, fi
     assert "Finished style: no test case; its reading: 2 without a result, 1 satisfied" in done.stdout.splitlines()
 
 
-def joined_with_an_eval_case(work, fixtures, declared):
-    """-> (the exit code, the lines printed) of joining an ended run once the project holds the eval case declared."""
+@pytest.mark.action("--pack-shares", "--join-answers")
+@pytest.mark.reports("--join-answers")
+@pytest.mark.reads(*READS)
+@pytest.mark.reads("audit-run.md", "tide-guide-neaps-changed")
+@pytest.mark.reads("audit-reader-answers.md", "tide-answers-satisfied")
+def test_an_ended_run_joined_again_after_its_files_changed_is_refused_and_packs_nothing(work, fixtures):
+    root = tides(work, fixtures)
+    run = ended(root, fixtures)
+    assert ran(root, "--join-answers", REPORT).returncode == 0  # its files as they were, it is as it ended
+    held = (run.file.read_bytes(), run.report.read_bytes())
+    (root / GUIDE).write_text(fixtures["tide-guide-neaps-changed"], encoding="utf-8", newline="\n")
+    refused = ran(root, "--join-answers", REPORT)
+    assert refused.returncode != 0 and "the run has ended, and the files it read have changed since" in refused.stderr
+    assert (run.file.read_bytes(), run.report.read_bytes()) == held
+
+
+@pytest.mark.action("--pack-shares", "--join-answers")
+@pytest.mark.passes("--join-answers")
+@pytest.mark.reads(*READS)
+@pytest.mark.reads("audit-reader-answers.md", "tide-answers-satisfied-over-the-rule")
+@pytest.mark.parametrize("whole, observed", [
+    pytest.param(ALL, 0, id="satisfied", marks=pytest.mark.reads("audit-reader-answers.md", "tide-answers-satisfied")),
+    pytest.param("tide-answers-finding-and-observation", 1, id="a-finding",
+                 marks=pytest.mark.reads("audit-reader-answers.md", "tide-answers-finding-and-observation")),
+])
+def test_answers_a_reader_writes_after_a_join_are_counted_once_at_the_next(work, fixtures, whole, observed):
+    root = tides(work, fixtures)
+    run, (share,) = started(root)
+    answer(root, share, fixtures[OVER_RULE])
+    (second,) = run.join()  # the reader still writes, and the two sections it has not reached go to another share
+    answer(root, share, fixtures[whole])
+    late = audit_run.Run(root, root / REPORT)
+    # the late answers settle every judgment, so the share packed meanwhile is left to no reader
+    assert not (root / second["answers"]).exists() and late.join() == [] and late.data["unanswered"] == {}
+    assert late.data["readers"] == [[share["share"], 3, 0]] and len(late.data["observations"]) == observed
+    # what the reader's file says of the rule at the last join is its answer
+    assert late.store[late.fp(KEY + RULE)]["result"] == ("finding" if observed else "satisfied")
+
+
+@pytest.mark.action("--pack-shares", "--join-answers")
+@pytest.mark.passes("--join-answers")
+@pytest.mark.reads(*READS)
+@pytest.mark.reads("audit-reader-answers.md", "tide-answers-satisfied")
+def test_answers_written_after_a_run_ended_are_counted_in_its_report(work, fixtures):
+    root = tides(work, fixtures)
+    run, (share,) = started(root)
+    answer(root, share)  # the reader has opened its file and written nothing yet
+    assert run.join() == [] and audit_run.unanswered(root / REPORT) == 3
+    answer(root, share, fixtures[ALL])
+    assert audit_run.Run(root, root / REPORT).join() == [] and audit_run.unanswered(root / REPORT) == 0
+
+
+COPY = "docs/styles.md § Tide Style"
+
+
+def with_a_copy(work, fixtures):
+    """-> a tide guide's project holding its rule of style at a second place, in the same words."""
+    root = tides(work, fixtures)
+    (root / "docs/styles.md").write_text(fixtures["tide-style"], encoding="utf-8", newline="\n")
+    return root
+
+
+def findings(root, report=REPORT):
+    return (root / report).read_text(encoding="utf-8").split("## Findings")[1].split("## ")[0]
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+@pytest.mark.action("--pack-shares", "--join-answers")
+@pytest.mark.passes
+@pytest.mark.reads(*READS)
+@pytest.mark.reads("audit-reader-answers.md", "tide-answers-finding-and-observation")
+def test_judgments_on_the_same_texts_are_asked_once_and_a_finding_is_reported_at_each_place(work, fixtures):
+    root = with_a_copy(work, fixtures)
+    run, (share,) = started(root)
+    assert len(run.data["judgments"]) == 4 and keys([share]) == sorted(KEY + unit for unit in (RULE, SPRING, NEAP))
+    line = next(line for line in (root / share["share"]).read_text(encoding="utf-8").split("\n") if line.startswith("- J1 "))
+    assert "unit: `%s`" % RULE in line and "its answer is for: `%s`" % COPY in line
+    answer(root, share, fixtures["tide-answers-finding-and-observation"])
+    assert run.join() == [] and run.data["unanswered"] == {}
+    told = findings(root)
+    assert "- **%s.** The rule names no time zone.\n" % (KEY + RULE) in told
+    assert "- **%s.** The rule names no time zone. The reader was given the same texts as `%s`." % (KEY + COPY, KEY + RULE) in told
+
+
+@pytest.mark.action("--pack-shares", "--join-answers")
+@pytest.mark.passes("--join-answers")
+@pytest.mark.reads(*READS)
+@pytest.mark.reads("audit-reader-answers.md", "tide-answers-satisfied-over-the-rule")
+def test_an_answer_counts_for_each_judgment_on_its_texts_and_the_reports_counts_add_up(work, fixtures):
+    root = with_a_copy(work, fixtures)
+    run, (share,) = started(root)
+    answer(root, share, fixtures[OVER_RULE])
+    (second,) = run.join()
+    answer(root, second)
+    assert run.join() == [] and run.data["readers"] == [[share["share"], 2, 2], [second["share"], 0, 2]]
+    report = (root / REPORT).read_text(encoding="utf-8")
+    assert ("- Judgments on the list: 4\n  - answered by this run's readers: 2\n  - answered by an answer kept before: 0\n"
+            "  - covered by the answers on their parts: 0\n  - unanswered: 2\n") in report
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+@pytest.mark.action("--pack-shares", "--join-answers")
+@pytest.mark.reports("--join-answers", "audit-report-accounts-for-every-judgment")
+@pytest.mark.reads(*READS)
+@pytest.mark.reads("audit-reader-answers.md", "tide-answers-satisfied-over-the-guide", "tide-answers-finding-and-observation")
+@pytest.mark.parametrize("second, late", [
+    pytest.param(OVER_RULE, "tide-answers-finding-and-observation", id="a-finding-after-a-satisfied-answer",
+                 marks=pytest.mark.reads("audit-reader-answers.md", "tide-answers-satisfied-over-the-rule")),
+    pytest.param("tide-answers-finding-and-observation", ALL, id="a-satisfied-answer-after-a-finding",
+                 marks=pytest.mark.reads("audit-reader-answers.md", "tide-answers-satisfied")),
+])
+def test_where_two_readers_differ_on_the_same_texts_the_finding_stands_whichever_came_first(work, fixtures, second, late):
+    root = tides(work, fixtures)
+    run, (first,) = started(root)
+    answer(root, first, fixtures[OVER_GUIDE])
+    (after,) = run.join()
+    answer(root, after, fixtures[second])
+    assert run.join() == [] and run.data["ended"]
+    answer(root, first, fixtures[late])  # the first reader answers the rule once another has
+    assert audit_run.Run(root, root / REPORT).join() == []
+    assert ("- **%s.** The rule names no time zone. Readers differed: 1 of 2 answers on these texts found them satisfied."
+            % (KEY + RULE)) in findings(root)
+
+
+@pytest.mark.action("--pack-shares", "--join-answers")
+@pytest.mark.passes("--join-answers")
+@pytest.mark.reads(*READS)
+@pytest.mark.reads("audit-reader-answers.md", "tide-answers-finding-and-observation", "tide-answers-satisfied")
+def test_a_finding_kept_from_an_earlier_run_is_not_overwritten_by_a_run_started_again(work, fixtures):
+    root = tides(work, fixtures)
+    run, (share,) = started(root)
+    answer(root, share, fixtures["tide-answers-finding-and-observation"])
+    assert run.join() == []
+    later = ".ai/tmp/audit-specs/afresh.md"
+    afresh, (share,) = started(root, afresh=True, report=later)
+    answer(root, share, fixtures[ALL])
+    assert afresh.join() == []
+    assert "The rule names no time zone. Readers differed" in findings(root, later)
+
+
+@pytest.mark.action("--pack-shares", "--join-answers")
+@pytest.mark.reports("--join-answers")
+@pytest.mark.reads(*READS)
+@pytest.mark.reads("audit-reader-answers.md", "tide-answers-satisfied-over-the-rule", "tide-answers-two-left-open")
+def test_a_satisfied_answer_its_reader_then_leaves_open_stands_no_longer(work, fixtures):
+    root = tides(work, fixtures)
+    run, (share,) = started(root)
+    answer(root, share, fixtures[OVER_RULE])
+    (second,) = run.join()
+    assert not run.good(KEY + NEAP) and run.good(KEY + RULE)
+    answer(root, share, fixtures["tide-answers-two-left-open"])
+    assert run.join() == [second] and run.owed() == sorted(KEY + unit for unit in (RULE, SPRING, NEAP))
+
+
+@pytest.mark.action("--pack-shares", "--join-answers")
+@pytest.mark.passes("--join-answers")
+@pytest.mark.reads(*READS)
+@pytest.mark.reads("audit-reader-answers.md", "tide-answers-satisfied-over-the-rule")
+def test_an_ended_run_packs_no_more_where_late_answers_settle_only_part(work, fixtures):
+    root = tides(work, fixtures)
+    run, (share,) = started(root)
+    answer(root, share)
+    assert run.join() == []
+    answer(root, share, fixtures[OVER_RULE])
+    late = audit_run.Run(root, root / REPORT)
+    assert late.join() == [] and late.data["pass"] == 1 and audit_run.unanswered(root / REPORT) == 2
+
+
+@pytest.mark.action("--pack-shares", "--join-answers")
+@pytest.mark.passes("--join-answers")
+@pytest.mark.reads(*READS)
+@pytest.mark.reads("audit-run.md", "tide-guide-neaps-changed")
+def test_a_run_whose_files_changed_only_before_it_ended_is_joined_again(work, fixtures):
+    root = tides(work, fixtures)
+    run, (share,) = started(root)
+    (root / GUIDE).write_text(fixtures["tide-guide-neaps-changed"], encoding="utf-8", newline="\n")
+    answer(root, share)
+    late = audit_run.Run(root, root / REPORT)
+    assert late.join() == [] and late.data["ended"]
+    assert audit_run.Run(root, root / REPORT).join() == []
+
+
+@pytest.mark.action("--pack-shares", "--join-answers")
+@pytest.mark.reports("--join-answers")
+@pytest.mark.reads(*READS)
+@pytest.mark.reads("audit-reader-answers.md", "tide-answers-satisfied")
+def test_a_run_packed_in_another_form_is_refused_and_left_as_it_was(work, fixtures):
+    root = tides(work, fixtures)
+    run = ended(root, fixtures)
+    del run.data["form"]
+    audit_run.save(run.file, run.data)
+    held = (run.file.read_bytes(), run.report.read_bytes(), run.store_file.read_bytes())
+    refused = ran(root, "--join-answers", REPORT)
+    assert refused.returncode != 0 and "another version of this script packed the run" in refused.stderr
+    assert (run.file.read_bytes(), run.report.read_bytes(), run.store_file.read_bytes()) == held
+
+
+def joined_with_an_eval_case(work, fixtures, capsys, declared):
+    """-> (the exit status, the lines printed) of joining an ended run once the project holds the eval case declared."""
     root = tides(work, fixtures)
     ended(root, fixtures)
     project(work, fixtures, {declared: "tests/spec-of-record/evals/tides.json"})
-    done = ran(root, "--join-answers", REPORT)
-    return done.returncode, done.stdout.splitlines()
+    capsys.readouterr()
+    status = entry_script().join_answers(None, root, None, REPORT)
+    return status, capsys.readouterr().out.splitlines()
 
 
 @pytest.mark.action("--pack-shares", "--join-answers")
@@ -443,8 +641,8 @@ def joined_with_an_eval_case(work, fixtures, declared):
 @pytest.mark.reads(*READS)
 @pytest.mark.reads("audit-run.md", "tide-eval-case")
 @pytest.mark.reads("audit-reader-answers.md", "tide-answers-satisfied")
-def test_a_check_an_offline_eval_case_is_declared_for_is_not_said_to_hold_no_test_case(work, fixtures):
-    status, printed = joined_with_an_eval_case(work, fixtures, "tide-eval-case")
+def test_a_check_an_offline_eval_case_is_declared_for_is_not_said_to_hold_no_test_case(work, fixtures, capsys):
+    status, printed = joined_with_an_eval_case(work, fixtures, capsys, "tide-eval-case")
     assert status == 0 and [line for line in printed if "no test case" in line] == []
 
 
@@ -453,8 +651,8 @@ def test_a_check_an_offline_eval_case_is_declared_for_is_not_said_to_hold_no_tes
 @pytest.mark.reads(*READS)
 @pytest.mark.reads("audit-run.md", "tide-eval-case-without-a-task")
 @pytest.mark.reads("audit-reader-answers.md", "tide-answers-satisfied")
-def test_an_invalid_eval_case_is_reported_and_counts_for_no_check(work, fixtures):
-    status, printed = joined_with_an_eval_case(work, fixtures, "tide-eval-case-without-a-task")
+def test_an_invalid_eval_case_is_reported_and_counts_for_no_check(work, fixtures, capsys):
+    status, printed = joined_with_an_eval_case(work, fixtures, capsys, "tide-eval-case-without-a-task")
     assert status == 1 and "invalid eval declaration: tests/spec-of-record/evals/tides.json" in printed
     assert "Finished style: no test case; its reading: 3 satisfied" in printed
 
@@ -696,7 +894,23 @@ def test_a_satisfied_answer_on_a_file_whole_is_kept_for_each_unit_so_a_later_cha
     assert keys(shares) == sorted("%s | %s -> %s" % (SUMMARY, MOORINGS, place) for place in (OVERVIEW, ROW))
 
 
-CITED, PASSAGE = "docs/style.md § Tide Style", "docs/notes.md:3"
+@pytest.mark.action("--pack-shares", "--join-answers")
+@pytest.mark.reports("--join-answers")
+@pytest.mark.reads(*HARBOR_READS)
+@pytest.mark.reads("audit-run.md", "tide-product-harbor-moorings-changed")
+@pytest.mark.reads("audit-reader-answers.md", "tide-answers-summaries-satisfied")
+def test_a_satisfied_answer_on_a_file_changed_since_its_share_was_packed_is_kept_for_no_unit(work, fixtures):
+    root = project(work, fixtures, TWO_SECTIONS)
+    run, shares = audit_run.start(root, REPORT, spec_text.run_sub_scopes())
+    for share in shares:
+        answer(root, share, fixtures["tide-answers-summaries-satisfied"])
+    (root / HARBOR).write_text(fixtures["tide-product-harbor-moorings-changed"], encoding="utf-8", newline="\n")
+    # no reader saw the changed section, so the file is owed whole again
+    owed = keys(audit_run.Run(root, root / REPORT).join())
+    assert {"%s | %s -> %s" % (SUMMARY, HARBOR, place) for place in (OVERVIEW, ROW)} <= set(owed)
+
+
+CITED, PASSAGE, BOATS = "docs/style.md § Tide Style", "docs/notes.md:3", GUIDE + " § Harbor Boats"
 NOTES = dict(PAIRS, **{"tide-guide": GUIDE, "tide-notes-citing": "docs/notes.md", "tide-follow-ups": ".ai/follow-ups.md"})
 
 
@@ -707,6 +921,22 @@ NOTES = dict(PAIRS, **{"tide-guide": GUIDE, "tide-notes-citing": "docs/notes.md"
 def test_a_cited_section_is_listed_as_a_pair_with_the_passage_citing_it(work, fixtures):
     run, _ = audit_run.start(project(work, fixtures, NOTES), REPORT, spec_text.run_sub_scopes())
     assert [HOME, CITED, PASSAGE] in run.data["judgments"].values()
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+@pytest.mark.action("--pack-shares")
+@pytest.mark.passes
+@pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-guide-of-boats",
+                   "tide-guide-of-boats-ferry-moved", "tide-notes-citing-the-boats")
+def test_a_cited_section_holding_only_its_records_is_read_with_them(work, fixtures):
+    root = project(work, fixtures, dict(PAIRS, **{"tide-guide-of-boats": GUIDE, "tide-notes-citing-the-boats": "docs/notes.md"}))
+    run, _ = audit_run.start(root, REPORT, ["documentation"])
+    (key, (check, unit, place)), = run.data["judgments"].items()
+    assert (check, unit, place) == (HOME, BOATS, PASSAGE)
+    assert run.texts.text(unit, audit_run.role_of(place)).strip() == fixtures["tide-guide-of-boats"].strip()
+    # an answer on the passage falls with a change to a record it rests on
+    (root / GUIDE).write_text(fixtures["tide-guide-of-boats-ferry-moved"], encoding="utf-8", newline="\n")
+    assert audit_run.Run(root, root / REPORT).fp(key) != run.fp(key)
 
 
 @pytest.mark.action("--pack-shares")
@@ -803,7 +1033,7 @@ def test_a_comparisons_fingerprint_stands_whatever_its_revision_is_named(work, f
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
 @pytest.mark.action("--pack-shares")
-@pytest.mark.passes
+@pytest.mark.reports
 @pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-guide", "tide-notes-citing",
                    "tide-follow-ups", "tide-style-revised")
 def test_a_comparisons_fingerprint_changes_with_the_earlier_text(work, fixtures):
@@ -850,6 +1080,21 @@ def test_an_unanswered_judgment_the_user_accepted_is_still_found_after_its_passa
     def owed(*accepted):
         return audit_run.owed_for_change(root, root / ".ai/tmp/audit-specs", ["documentation"], base, accepted=accepted)
     assert owed() == [moved] and owed(REPORT) == []
+
+
+@pytest.mark.action("--pack-shares")
+@pytest.mark.passes
+@pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-guide-opening",
+                   "tide-guide-opening-longer", "tide-notes-citing", "tide-follow-ups")
+def test_a_comparison_of_a_files_opening_takes_the_earlier_opening_and_no_line_beside_it(work, fixtures):
+    placed = dict(NOTES, **{"tide-guide-opening": GUIDE})
+    del placed["tide-guide"]
+    root, base = changed_since_a_commit(work, fixtures, placed, "tide-guide-opening-longer", GUIDE)
+    run, _ = audit_run.start(root, REPORT, ["documentation"], base)
+    # the notes cite the guide whole, so its changed opening is compared for them, named by the lines it now holds
+    (unit, place), = [(unit, place) for check, unit, place in run.data["judgments"].values() if check == HOME]
+    assert unit == GUIDE + ":1-4" and place.startswith(audit_run.EARLIER)
+    assert run.texts.earlier(base, unit, audit_run.role_of(place)) == "The guide gives the tides.\n"
 
 
 def replaced_read(work, fixtures):
@@ -991,6 +1236,17 @@ def test_a_share_names_each_test_reading_a_fixture_once(work, fixtures, monkeypa
     assert high == ["%s, `%s`: `test_a_high_tide_is_read`, `test_a_low_tide_follows_a_high_tide`" % (WITH_TESTS, TESTS)]
 
 
+@pytest.mark.parametrize("asked", [GUIDE + ":3-5", PASSAGE], ids=["by-the-record", "by-the-place-saying-it"])
+@pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-guide-of-boats",
+                   "tide-notes-citing-the-boats")
+def test_a_passage_under_the_label_of_a_sections_records_is_the_first_records(work, fixtures, asked):
+    root = project(work, fixtures, dict(PAIRS, **{"tide-guide-of-boats": GUIDE, "tide-notes-citing-the-boats": "docs/notes.md"}))
+    pairs = {frozenset(pair) for pair in audit_run.same_saying(root, audit_run.Texts(root), {asked})}
+    # the record's own words are compared, whichever side is asked, and never the section's heading and label
+    assert {BOATS + " [Name: ferry]", "docs/notes.md § Notes"} in pairs
+    assert not [pair for pair in pairs if BOATS in pair]
+
+
 @pytest.mark.reads("audit-run.md", "tide-guide-asking")
 def test_a_passage_closing_on_a_question_is_asked_as_a_statement(work, fixtures):
     texts = audit_run.Texts(project(work, fixtures, {"tide-guide-asking": GUIDE}))
@@ -1046,6 +1302,106 @@ def test_a_line_longer_than_a_piece_is_shown_whole_over_pieces(work, fixtures, m
     assert max(len(piece) for piece in pieces) <= 100 + len("== %s, continued\n" % CHECKS)
 
 
+def shown(root, share):
+    """-> (the lines a share's pieces open with, saying where each thing it gives stands, the lines of its units and the
+    places read with them)."""
+    lines = "\n".join(audit_run.share_pieces(root, share["share"])).split("\n")
+    return (lines[:lines.index("=== The methods and the rules they enforce")],
+            lines[lines.index("=== The units and the places read with them") + 1:])
+
+
+def numbered(root, path, first, last):
+    """-> the lines of a file as a piece prints them, each after its number."""
+    lines = (root / path).read_text(encoding="utf-8").split("\n")
+    return ["%d: %s" % (n, lines[n - 1]) for n in range(first, last + 1)]
+
+
+@pytest.mark.action("--show-share")
+@pytest.mark.passes
+@pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-guide", "tide-notes-citing",
+                   "tide-follow-ups")
+def test_a_pair_is_shown_with_both_its_sides(work, fixtures):
+    root = project(work, fixtures, NOTES)
+    _, (share,) = audit_run.start(root, REPORT, ["documentation"])
+    said, printed = shown(root, share)
+    pair, = [line for line in said if "unit `%s`" % CITED in line]
+    assert pair.endswith("; read with `%s`: `docs/notes.md` lines 3-3" % PASSAGE)
+    at = printed.index("== docs/notes.md, lines 3-3")
+    assert printed[at + 1] == numbered(root, "docs/notes.md", 3, 3)[0]
+    at = next(n for n, line in enumerate(printed) if line.startswith("== %s, lines 1-" % STYLE))
+    assert printed[at + 1:at + 4] == numbered(root, STYLE, 1, 3)
+
+
+@pytest.mark.action("--show-share")
+@pytest.mark.passes
+@pytest.mark.reads(*CLOCK_READS)
+def test_a_fixture_is_shown_with_each_test_reading_it(work, fixtures, monkeypatch):
+    root = project(work, fixtures, CLOCK)
+    _, shares = clock_run(root, monkeypatch)
+    share = next(share for share in shares if "Skill form | %s -> %s" % (HIGH, WITH_TESTS) in keys([share]))
+    said, printed = shown(root, share)
+    high, = [line for line in said if "unit `%s`" % HIGH in line]
+    assert "`%s::test_a_high_tide_is_read`: `%s` lines 1-2" % (TESTS, TESTS) in high
+    assert "`%s::test_a_low_tide_follows_a_high_tide`: `%s` lines 5-6" % (TESTS, TESTS) in high
+    lines = (root / FIXTURE_FILE).read_text(encoding="utf-8").split("\n")
+    snippet = next(n for n, line in enumerate(lines, 1) if line.strip() == "06:10")
+    for line in numbered(root, TESTS, 1, 2) + numbered(root, TESTS, 5, 6) + numbered(root, FIXTURE_FILE, snippet, snippet):
+        assert line in printed
+
+
+@pytest.mark.action("--show-share")
+@pytest.mark.passes
+@pytest.mark.reads("audit-run.md", "tide-reading-checks-style-alone", "tide-style-method", "tide-reading-units-reading-a-change", "tide-limits", "tide-style",
+                   "tide-guide", "tide-guide-neaps-changed")
+def test_a_unit_read_against_the_text_replaced_is_shown_with_that_text(work, fixtures):
+    run, replaced = replaced_read(work, fixtures)
+    (share,), place = run.data["shares"], run.data["judgments"][replaced][2]
+    _, printed = shown(run.root, share)
+    neaps = fixtures["tide-guide"].split("\n")
+    neaps = "\n".join(neaps[neaps.index("## Neap Tides"):]).rstrip("\n")
+    # the unit stands as the change left it, and after it, last of the share, as the revision held it
+    now, _, before = "\n".join(printed).partition("== %s, %s\n" % (named(share, NEAP + " -> " + place), place))
+    assert "The ferry runs at every tide." in now and before.rstrip("\n") == neaps
+
+
+@pytest.mark.action("--show-share")
+@pytest.mark.passes
+@pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-guide", "tide-notes-citing",
+                   "tide-follow-ups", "tide-style-revised")
+def test_a_changed_section_is_shown_with_its_earlier_text(work, fixtures):
+    run, comparison, _ = compared(work, fixtures)
+    (share,), place = run.data["shares"], run.data["judgments"][comparison][2]
+    _, printed = shown(run.root, share)
+    now, _, before = "\n".join(printed).partition("== %s, %s\n" % (named(share, CITED + " -> " + place), place))
+    assert "It gives each height in meters." in now and before.rstrip("\n") == fixtures["tide-style"].rstrip("\n")
+
+
+@pytest.mark.action("--pack-shares", "--show-share")
+@pytest.mark.passes
+@pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-guide", "tide-notes-citing",
+                   "tide-follow-ups", "tide-style-revised")
+def test_a_changed_section_is_shown_with_the_passages_depending_on_it(work, fixtures):
+    run, comparison, _ = compared(work, fixtures)
+    (share,) = run.data["shares"]
+    said, printed = shown(run.root, share)
+    line, = [line for line in said if "unit `%s`" % CITED in line and "for the passages depending on it" in line]
+    assert line.endswith("; the passages depending on it `%s`: `docs/notes.md` lines 3-3" % PASSAGE)
+    assert printed[printed.index("== docs/notes.md, lines 3-3") + 1] == numbered(run.root, "docs/notes.md", 3, 3)[0]
+
+
+@pytest.mark.action("--pack-shares")
+@pytest.mark.passes
+@pytest.mark.reads("audit-run.md", "tide-reading-checks-of-pairs", "tide-limits", "tide-style", "tide-guide", "tide-notes-citing",
+                   "tide-follow-ups", "tide-style-revised")
+def test_the_passages_depending_on_a_changed_section_count_in_its_shares_size(work, fixtures, monkeypatch):
+    run, comparison, _ = compared(work, fixtures)
+    asked, place = [], run.texts.place
+    monkeypatch.setattr(run.texts, "place", lambda name, role="pair": asked.append(name) or place(name, role))
+    monkeypatch.setattr(run, "owed", lambda: [comparison])
+    run.pack()
+    assert PASSAGE in asked  # the size of a share is the size of the places packing looks up
+
+
 @pytest.mark.action("--show-share")
 @pytest.mark.reports
 @pytest.mark.reads(*READS)
@@ -1055,6 +1411,119 @@ def test_a_share_or_a_piece_the_run_does_not_hold_is_refused(work, fixtures, ask
     _, (share,) = started(root)
     refused = ran(root, "--show-share", share["share"].replace("share-1-1.md", asked[0]), *asked[1:])
     assert refused.returncode == 1 and told in refused.stdout
+
+
+ADDED, OWN = "AGENTS.md § Spec of Record", "AGENTS.md § The Harbor's Own"
+INSTRUCTIONS = dict(PAIRS, **{"tide-agents-citing-the-style-twice": "AGENTS.md"})
+INSTRUCTIONS_READS = ("audit-run.md", *INSTRUCTIONS)
+
+
+@pytest.mark.action("--pack-shares")
+@pytest.mark.passes
+@pytest.mark.reads(*INSTRUCTIONS_READS)
+def test_an_audit_reads_only_what_spec_of_record_added_to_the_root_instructions(work, fixtures):
+    root = project(work, fixtures, INSTRUCTIONS)
+    run, _ = audit_run.start(root, REPORT, spec_text.run_sub_scopes())
+    # both sections cite the rule in the same words
+    assert [(unit, place) for check, unit, place in run.data["judgments"].values() if check == HOME] == [(CITED, "AGENTS.md:9")]
+
+
+@pytest.mark.reads(*INSTRUCTIONS_READS)
+def test_a_place_saying_the_same_is_never_the_projects_own_part_of_the_root_instructions(work, fixtures):
+    texts = audit_run.Texts(project(work, fixtures, INSTRUCTIONS))
+    found = {name for pair in audit_run.same_saying(texts.root, texts, {STYLE + ":3"}) for name in pair}
+    assert ADDED in found and OWN not in found
+
+
+@pytest.mark.action("--pack-shares")
+@pytest.mark.passes
+@pytest.mark.reads(*INSTRUCTIONS_READS)
+def test_a_change_to_the_projects_own_part_of_the_root_instructions_owes_no_judgment(work, fixtures):
+    root = project(work, fixtures, INSTRUCTIONS)
+    base = committed(root)
+    text = (root / "AGENTS.md").read_text(encoding="utf-8")
+    (root / "AGENTS.md").write_text(text.replace("## The Harbor's Own\n", "## The Harbor's Own\n\nWind the clock.\n"),
+                                    encoding="utf-8", newline="\n")
+    run, shares = audit_run.start(root, REPORT, spec_text.run_sub_scopes(), base)
+    assert run.data["judgments"] == {} and shares == []
+
+
+@pytest.mark.action("--pack-shares", "--join-answers")
+@pytest.mark.passes
+@pytest.mark.reads(*READS)
+@pytest.mark.reads("audit-run.md", "tide-agents-citing-the-style-twice", "tide-guide-neaps-changed")
+@pytest.mark.reads("audit-reader-answers.md", "tide-answers-further-search")
+def test_a_further_search_lists_nothing_of_the_projects_own_part_of_the_root_instructions(work, fixtures):
+    root = tides(work, fixtures, tide_agents_citing_the_style_twice="AGENTS.md")
+    text = (root / "AGENTS.md").read_text(encoding="utf-8")
+    (root / "AGENTS.md").write_text(text.replace("own time, as", "own time, and the slipway floods, as"), encoding="utf-8", newline="\n")
+    base = committed(root)
+    (root / GUIDE).write_text(fixtures["tide-guide-neaps-changed"], encoding="utf-8", newline="\n")
+    run, (share,) = audit_run.start(root, REPORT, spec_text.run_sub_scopes(), base)
+    answer(root, share, fixtures["tide-answers-further-search"])
+    run.join()
+    # both sections hold the words searched for
+    assert KEY + ADDED in run.data["judgments"] and KEY + OWN not in run.data["judgments"]
+
+
+@pytest.mark.action("--pack-shares")
+@pytest.mark.passes
+@pytest.mark.reads(*INSTRUCTIONS_READS)
+@pytest.mark.reads("audit-run.md", "tide-notes-citing-the-instructions")
+def test_a_passage_citing_the_root_instructions_is_read_with_the_added_part_alone(work, fixtures, monkeypatch):
+    import search
+    root = project(work, fixtures, dict(INSTRUCTIONS, **{"tide-notes-citing-the-instructions": "docs/notes.md"}))
+    engine = type(search.search_of(root))
+    given = engine.cited_sections
+
+    def with_the_file_whole(self, *args):
+        """The search reads the bare name on line 7 as no citation, so what it would give for one is added."""
+        answer = given(self, *args)
+        answer.places.append(next(str(p) for p in answer.places if " line 5 cites" in str(p)).replace(
+            " line 5 ", " line 7 ").replace(ADDED, "AGENTS.md"))
+        return answer
+    monkeypatch.setattr(engine, "cited_sections", with_the_file_whole)
+    run, _ = audit_run.start(root, REPORT, ["documentation"])
+    read = {place: run.texts.text(unit) for check, unit, place in run.data["judgments"].values() if unit.startswith("AGENTS.md")}
+    # the notes cite the project's own section on line 3, the added one on line 5 and the file whole on line 7
+    assert sorted(read) == ["docs/notes.md:5", "docs/notes.md:7"]
+    assert all(text.startswith("## Spec of Record") and "The Harbor's Own" not in text for text in read.values())
+
+
+@pytest.mark.reads(*INSTRUCTIONS_READS)
+def test_a_check_reads_no_unit_and_no_passage_of_the_projects_own_part_of_the_root_instructions(work, fixtures):
+    root = project(work, fixtures, INSTRUCTIONS)
+    pair = " -> " + CITED
+    assert audit_run.designs.instructions_reached(root, {"AGENTS.md", STYLE}) == {ADDED, STYLE}
+    assert audit_run.designs.instructions_reached(root, {
+        "AGENTS.md:5", "AGENTS.md:9", OWN, ADDED, "AGENTS.md:5" + pair, "AGENTS.md:9" + pair, OWN + pair}) == {
+        "AGENTS.md:9", ADDED, "AGENTS.md:9" + pair}
+
+
+CLOCK_CODE = ".ai/skills/lib/clock.py"
+
+
+@pytest.mark.reads("audit-run.md", "tide-clock-citing-the-style")
+@pytest.mark.parametrize("line, span", [
+    pytest.param(1, "1-21", id="the-module"), pytest.param(6, "6-9", id="a-statement"),
+    pytest.param(12, "12-14", id="a-function"), pytest.param(18, "18-21", id="a-method")])
+def test_a_line_of_code_citing_a_section_is_read_as_the_unit_its_annotation_covers(work, fixtures, line, span):
+    texts = audit_run.Texts(project(work, fixtures, {"tide-clock-citing-the-style": CLOCK_CODE}))
+    assert texts.annotated("%s:%d" % (CLOCK_CODE, line)) == "%s:%s" % (CLOCK_CODE, span)
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: kept-answer-good-only-on-its-text]
+@pytest.mark.action("--pack-shares")
+@pytest.mark.reports
+@pytest.mark.reads("audit-run.md", *PAIRS, "tide-clock-citing-the-style")
+def test_an_answer_on_a_section_cited_from_code_falls_with_a_change_to_the_code(work, fixtures):
+    root = project(work, fixtures, dict(PAIRS, **{"tide-clock-citing-the-style": CLOCK_CODE}))
+    run, _ = audit_run.start(root, REPORT, spec_text.run_sub_scopes())
+    key = "%s | %s -> %s:12-14" % (HOME, CITED, CLOCK_CODE)
+    assert key in run.data["judgments"]
+    text = (root / CLOCK_CODE).read_text(encoding="utf-8")
+    (root / CLOCK_CODE).write_text(text.replace("return time.hour", "return time.hour + 1"), encoding="utf-8", newline="\n")
+    assert audit_run.Run(root, root / REPORT).fp(key) != run.fp(key)
 
 
 SKILL_FOLDER = ".ai/skills/bake-bread/"
@@ -1068,8 +1537,8 @@ def test_each_check_reads_a_registered_skills_files_and_principles_held_the_shar
         "tide-reading-checks-of-the-instructions": CHECKS, "tide-style": STYLE, "tide-agents-naming-a-helper": "AGENTS.md",
         "tide-helper": "tools/tide-helper.txt", "tide-fixture-tests": SKILL_FOLDER + "scripts/bake.py",
         "registry-of-a-bread-skill": spec_text.REGISTRY, "bread-skill-in-its-form": SKILL_FOLDER + "SKILL.md"})
-    project(work, fixtures, {"tide-fixture-tests": ".ai/skills/lib/clock.py"})
+    project(work, fixtures, {"tide-fixture-tests": ".ai/skills/lib/clock.py", "tide-helper": "tools/tide-clock.txt"})
     units = audit_run.designs.independent_readings(root, spec_text.run_sub_scopes())
     of_the_skill = {SKILL_FOLDER + "SKILL.md", SKILL_FOLDER + "scripts/bake.py"}
-    assert units["Agent agnostic"] == of_the_skill | {"AGENTS.md", "tools/tide-helper.txt"}
+    assert units["Agent agnostic"] == of_the_skill | {"AGENTS.md § Spec of Record", "tools/tide-helper.txt"}
     assert units["Principles held"] == of_the_skill | {".ai/skills/lib/clock.py", CHECKS, spec_text.REGISTRY}

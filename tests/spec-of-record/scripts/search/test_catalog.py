@@ -14,9 +14,9 @@ GAPS = ("ptx", "jinja2")
 # each structure's name in the six examples read through an index, with the unit holding it and its line there. The
 # name Fake stands in their strings and comments alone.
 INDEXED = {
-    "python": ("ledger-python", "py", {"defines": ("Ledger", "Ledger", 13), "calls": ("append_entry", "Ledger.post", 19),
-                                       "references": ("append_entry", "Ledger.post", 19), "constructs": ("Receipt", "Ledger.post", 18),
-                                       "extends": ("Base", "Ledger", 13)}),
+    "python": ("ledger-python", "py", {"defines": ("Ledger", "Ledger", 11), "calls": ("append_entry", "Ledger.post", 15),
+                                       "references": ("append_entry", "Ledger.post", 15), "constructs": ("Receipt", "Ledger.post", 14),
+                                       "extends": ("Base", "Ledger", 11)}),
     "typescript": ("ledger-typescript", "ts", {"defines": ("Ledger", "Ledger", 8), "calls": ("appendEntry", "Ledger.post", 12),
                                                "references": ("appendEntry", "Ledger.post", 12), "constructs": ("Receipt", "Ledger.post", 11),
                                                "extends": ("Base", "Ledger", 8), "implements": ("Auditable", "Ledger", 8)}),

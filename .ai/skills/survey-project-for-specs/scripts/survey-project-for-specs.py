@@ -70,7 +70,6 @@ def kind(name: str) -> tuple[str, str]:
 
 # ---- the folders a survey opens ------------------------------------------------------------------------------------
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 def walk(root: Path, start: str, excludes: list[str]) -> dict:
     """-> the names of every file the project keeps, by its ignore rules, a level of folders at a time, each level
     checked in one call to git. No file is opened. A folder holding a repository of its own is not walked: it is a

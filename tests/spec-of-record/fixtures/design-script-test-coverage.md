@@ -46,7 +46,6 @@
       **Records:**
         - **Fixture:** quay-line \
           **Holds:** one sentence naming the quay the ferry leaves from \
-          **Example:** a sentence
       ```
 
   - **Fixture:** fixture-file-whose-block-names-no-language \

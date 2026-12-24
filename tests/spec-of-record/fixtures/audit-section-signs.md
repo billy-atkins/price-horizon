@@ -40,3 +40,15 @@
       |---|---|
       | Pontoon | Moorings § Pontoons |
       ```
+
+  - **Fixture:** section-sign-after-an-unpaired-backtick \
+    **Holds:** a Markdown file on a harbor whose second paragraph holds one backtick, which closes no span, directly before a section sign \
+    **Snippet:**
+
+      ```markdown
+      # The Harbor
+
+      Each boat takes one mooring.
+
+      See Moorings `§ Pontoons for the berths.
+      ```

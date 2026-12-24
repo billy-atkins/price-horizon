@@ -123,3 +123,34 @@
 
       A crust's colour departs from BreadML, as the ovens need.
       ```
+
+  - **Fixture:** crusts-departing-in-a-table-cell \
+    **Holds:** a methodology file on crusts whose one section holds a table that is no mapping, headed Crust and Colour, its one row on line 7 holding a cell that says a crust's colour departs from BreadML and cites nothing \
+    **Snippet:**
+
+      ```markdown
+      # Crusts
+
+      ## Crust
+
+      | Crust | Colour |
+      |---|---|
+      | rye | dark, which departs from BreadML |
+      ```
+
+  - **Fixture:** crusts-departing-in-their-mapping \
+    **Holds:** a methodology file on crusts whose one section holds a table named BreadML Elements, headed BreadML, Treatment and Why, its one row holding a Why cell that says a colour departs from BreadML and cites nothing \
+    **Snippet:**
+
+      ```markdown
+      # Crusts
+
+      ## Crust
+
+      **Table Name:** BreadML Elements \
+      **Reference Key:** BreadML
+
+      | BreadML | Treatment | Why |
+      |---|---|---|
+      | colour | changed | a crust's colour departs from BreadML |
+      ```

@@ -39,6 +39,10 @@ Discovery settings stay outside version control, as `specs/methodology/scope/age
 | false | false | used once an exact path entry in the checkout's local exclude file has Git ignore it, verified with `git check-ignore` |
 | false | true | used |
 
+### Add the section to the root instructions
+
+A project's root `AGENTS.md` holds the section `specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File` has Spec of Record add. Where a new project's file lacks it, write the section as that rule gives it, show it to the user and ask before adding it. With the user's agreement, add it at the end of the file and change nothing else there. Where the project has no root `AGENTS.md`, offer to create one holding that section alone. Take in the user's answer as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in. Where the user declines, report the section as still to add.
+
 ### Select the environment
 
 Take in what each command of this step reports, each refusal, and each answer the user gives, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` has feedback taken in.

@@ -13,6 +13,7 @@ import reading
 # specs' instructions to agents
 LINKED_SCOPES = ("specs", "documentation")
 UNLINKED_NAMES = ("AGENTS.md",)
+# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § The Shape of the Scope
 # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 # @canon-spec specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes
 # These containers hold documents. Below them a spec may itself be laid out as a folder.
@@ -72,6 +73,7 @@ def anchors(text):
     return out
 
 
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link
 class Resolver:
     """Resolves a citation's span, in the file holding it, to the link it carries, reading each file once."""
 
@@ -153,8 +155,8 @@ def refresh_tree(root):
 # @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link
 def problems(scope):
     """-> (path, line, problem) for each line of a file a person reads whose links refresh would change, and each link in
-    a file no person reads on GitHub, a skill or a file of instructions to agents, or in a Construct, an Extends or an Implements field:
-    read from the scope's tree, the audit's scope read once or a test's fixtures."""
+    a file no person reads on GitHub, a skill or a file of instructions to agents: read from the scope's tree, the
+    audit's scope read once or a test's fixtures."""
     root = scope.root
     resolver, out = Resolver(root), []
     linked = set(linked_files(root))
@@ -173,6 +175,7 @@ def problems(scope):
     return out
 
 
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link
 def refresh(text, host, resolver):
     """-> the text with each citation a reader sees carrying the link its citation resolves to, a link that no longer
     resolves removed, a fenced block, the front matter, a heading and a Construct, an Extends or an Implements

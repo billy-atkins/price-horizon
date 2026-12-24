@@ -56,3 +56,27 @@
 
       A visiting boat pays by the night.
       ```
+
+  - **Fixture:** harbor-fee-rates \
+    **Holds:** a YAML file of one rate, the fee of a night \
+    **Snippet:**
+
+      ```yaml
+      night: 12
+      ```
+
+  - **Fixture:** index-of-the-harbor-fees-and-their-rates \
+    **Holds:** an index titled Fees, a table of two rows naming a file `nightly.md` and a file that is no Markdown, `rates.yaml` \
+    **Snippet:**
+
+      ```markdown
+      # Fees
+
+      **Reference Key:** File \
+      **Required:** Description
+
+      | File | Description |
+      |---|---|
+      | `nightly.md` | What a visiting boat pays by the night |
+      | `rates.yaml` | Each fee's rate |
+      ```

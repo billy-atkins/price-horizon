@@ -180,3 +180,33 @@
 
       A loaf takes ``docs/bakery.md § Doughs [`rise`: `slow`]``, and none ``docs/bakery.md § Doughs [`rise`: `never`]``.
       ```
+
+  - **Fixture:** bakery-citing-inside-its-clauses \
+    **Holds:** a Markdown file on a bakery of three sentences, each a paragraph holding one citation of `docs/ovens.md § Proving` before its clause ends: after "per" on line 3, within a quotation on line 5 and in the possessive on line 7 \
+    **Snippet:**
+
+      ```markdown
+      # The Bakery
+
+      The rise is set per `docs/ovens.md § Proving` and then rounded.
+
+      The card "read `docs/ovens.md § Proving` first" hangs by the door.
+
+      The rise follows `docs/ovens.md § Proving`'s own times and more.
+      ```
+
+  - **Fixture:** bakery-citing-outside-its-clauses \
+    **Holds:** a Markdown file on a bakery of four sentences, each a paragraph holding one citation of `docs/ovens.md § Proving`: closing its clause, in parentheses, opening its sentence and after "as" \
+    **Snippet:**
+
+      ```markdown
+      # The Bakery
+
+      The rise is given by `docs/ovens.md § Proving`, and the baker rounds it.
+
+      The rise (`docs/ovens.md § Proving`) is rounded.
+
+      `docs/ovens.md § Proving` gives the rise in minutes.
+
+      A dough rises as `docs/ovens.md § Proving` has it.
+      ```

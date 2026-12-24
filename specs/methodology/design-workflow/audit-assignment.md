@@ -56,13 +56,13 @@ A pass allows a share the share size times the pass's size factor. [`§ An Audit
 ### A Share
 
 A share is what one reader is given: the judgments it answers, and everything it opens to answer them. The script packs the owed judgments into shares:
-- Each judgment is in exactly one share. So no two readers answer one judgment, and nothing two readers return is reconciled.
+- Each judgment is in exactly one share of a pass. Judgments with one fingerprint go in as one, naming every place it stands for, as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer`](/specs/methodology/working-files/check-evidence.md#kept-answer) has one reader answer them. So no two readers of a pass answer one question.
 - The judgments of one check over one file go together where one share holds them all. More checks over the file join them while their entry cost leaves the share room to read the file.
 - A unit's pairs go together while they fit. A unit with more pairs than one share holds has them spread over more shares, the unit in each.
 - A judgment too large for a share is a share of its own. Its unit alone may be too large, or its unit with what is read with it.
 - No other share gives its reader more to open than the pass allows, as [`§ An Audit Assignment § An Audit's Run`](#an-audits-run) has it. A share's size counts everything it gives its reader to open.
 
-For each judgment, a share holds the check with where its method is found, the unit and the exact place read with it. Where a check compares a unit with the text it replaced, that place is the unit's text at the earlier revision. For each file, a share holds the script's candidates.
+For each judgment, a share holds the check with where its method is found, the unit, the exact place read with it and each other place its answer is for. Where a check compares a unit with the text it replaced, that place is the unit's text at the earlier revision. For each file, a share holds the script's candidates.
 
 ### The Limits of a Share
 

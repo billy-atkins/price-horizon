@@ -8,8 +8,6 @@
       `````markdown
       # Forms
 
-      This file holds each form of heading, fenced block, table, keyed part and citation the search must read. Its faults are deliberate.
-
       ## Citations
 
       A plain citation: `specs/target.md § Target`.
@@ -208,6 +206,8 @@
 
       ## Firing
 
+      How a load is fired.
+
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
       **Accepts:** the load \
       **Returns:** the fired load
@@ -219,6 +219,8 @@
 
       ## Loading
 
+      How the kiln is loaded.
+
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § DAG`
 
       | Task | Work | Depends On |
@@ -226,6 +228,8 @@
       | stack-shelves | Stack the shelves | none |
 
       ## Kiln Door
+
+      How the kiln's door stands.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
       **Entity:** the door

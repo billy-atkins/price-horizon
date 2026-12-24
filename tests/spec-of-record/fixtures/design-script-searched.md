@@ -230,7 +230,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-retiring-the-north-quay \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its steps naming the guide, a log of five entries ending in apply, its Retired Phrases retiring north quay for north pier \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its step naming the guide, a log of five entries ending in apply, its Retired Phrases retiring north quay for north pier \
     **Snippet:**
 
       ```markdown
@@ -243,7 +243,7 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:7013bf55c36d31e2
+      **Validated:** 2026-01-01T00:00:00Z sha256:cfdb081b949be5a0
 
       ## The Problem
 
@@ -348,7 +348,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-retiring-the-north-quay-and-creating-under-the-tides \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its steps naming the guide, a log of five entries ending in apply, its Retired Phrases retiring north quay for north pier, its step naming the tides folder as created under beside the guide \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its step naming the guide and, as created under, the tides folder, a log of five entries ending in apply, its Retired Phrases retiring north quay for north pier \
     **Snippet:**
 
       ```markdown
@@ -361,7 +361,7 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:7013bf55c36d31e2
+      **Validated:** 2026-01-01T00:00:00Z sha256:91433c0264a7e8b6
 
       ## The Problem
 
@@ -466,7 +466,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-retiring-the-north-quay-in-a-fixture-file \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its steps naming the guide and the fixture file tests/spec-of-record/fixtures/guide.md, a log of five entries ending in apply, its Retired Phrases retiring north quay for north pier \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its step naming the guide and the fixture file tests/spec-of-record/fixtures/guide.md, a log of five entries ending in apply, its Retired Phrases retiring north quay for north pier \
     **Snippet:**
 
       ```markdown
@@ -479,7 +479,7 @@
       **Scope:** documentation \
       **Spawned By:** none \
       **Depends On Designs:** none \
-      **Validated:** 2026-01-01T00:00:00Z sha256:5aefc191af4c587b
+      **Validated:** 2026-01-01T00:00:00Z sha256:fe29d99104a6a81c
 
       ## The Problem
 
@@ -584,21 +584,15 @@
       ```
 
   - **Fixture:** island-guide-naming-the-north-pier \
-    **Holds:** a guide to an island: a line saying a visitor arrives by water, a section The Ferry naming the north pier the ferry leaves from, and a section The Lighthouse naming its keeper \
+    **Holds:** a guide to an island: a section The Ferry naming the north pier the ferry leaves from, and no north quay \
     **Snippet:**
 
       ```markdown
       # The Island Guide
 
-      A visitor reaches the island by water.
-
       ## The Ferry
 
       The ferry leaves from the north pier.
-
-      ## The Lighthouse
-
-      The lighthouse stands at the western point, and its keeper trims the lamp at dusk.
       ```
 
   - **Fixture:** island-guide-its-lighthouse-beam-reaching-the-north-quay \
@@ -607,8 +601,6 @@
 
       ```markdown
       # The Island Guide
-
-      A visitor reaches the island by water.
 
       ## The Ferry
 
@@ -1476,18 +1468,6 @@
       ## Searches
 
       **Records:**
-        - **Search:** reviewer-1-winter-hours \
-          **For:** every place giving the hours the ferry keeps in winter \
-          **Goals:**
-            - none
-
-          **Kind:** meaning \
-          **Query:** In winter the ferry makes fewer crossings than in summer. \
-          **Ranking Part:** 1 to 20 \
-          **Snapshot:** 0123456789abcdef \
-          **Places:**
-            - `docs/guide.md § The Ferry`
-
         - **Search:** first-crossing-named \
           **For:** every place of the design naming the first crossing \
           **Goals:**
@@ -1509,7 +1489,6 @@
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
-      - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
 
@@ -1607,18 +1586,6 @@
       ## Searches
 
       **Records:**
-        - **Search:** reviewer-1-winter-hours \
-          **For:** every place giving the hours the ferry keeps in winter \
-          **Goals:**
-            - none
-
-          **Kind:** meaning \
-          **Query:** In winter the ferry makes fewer crossings than in summer. \
-          **Ranking Part:** 1 to 20 \
-          **Snapshot:** 0123456789abcdef \
-          **Places:**
-            - `docs/guide.md § The Ferry`
-
         - **Search:** first-crossing-named \
           **For:** every place of the design naming the first crossing \
           **Goals:**
@@ -1640,7 +1607,6 @@
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
-      - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
 
@@ -1738,18 +1704,6 @@
       ## Searches
 
       **Records:**
-        - **Search:** reviewer-1-winter-hours \
-          **For:** every place giving the hours the ferry keeps in winter \
-          **Goals:**
-            - none
-
-          **Kind:** meaning \
-          **Query:** In winter the ferry makes fewer crossings than in summer. \
-          **Ranking Part:** 1 to 20 \
-          **Snapshot:** 0123456789abcdef \
-          **Places:**
-            - `docs/guide.md § The Ferry`
-
         - **Search:** first-crossing-named \
           **For:** every place of the design naming the first crossing \
           **Goals:**
@@ -1771,7 +1725,6 @@
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
-      - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
 
@@ -1940,7 +1893,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-to-the-guide-the-notes-and-the-fixtures \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its steps naming the guide, docs/notes.md and the folder tests/spec-of-record/fixtures/, and a log of five entries ending in apply \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its step naming the guide, docs/notes.md and the folder tests/spec-of-record/fixtures/, and a log of five entries ending in apply \
     **Snippet:**
 
       ```markdown
@@ -2052,7 +2005,7 @@
       ```
 
   - **Fixture:** ferry-design-applying-to-the-guide-and-the-notes \
-    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its steps naming the guide and docs/notes.md, and a log of five entries ending in apply \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its step naming the guide and docs/notes.md, and a log of five entries ending in apply \
     **Snippet:**
 
       ```markdown
@@ -2213,18 +2166,6 @@
       ## Searches
 
       **Records:**
-        - **Search:** reviewer-1-winter-hours \
-          **For:** every place giving the hours the ferry keeps in winter \
-          **Goals:**
-            - none
-
-          **Kind:** meaning \
-          **Query:** In winter the ferry makes fewer crossings than in summer. \
-          **Ranking Part:** 1 to 20 \
-          **Snapshot:** 0123456789abcdef \
-          **Places:**
-            - `docs/guide.md § The Ferry`
-
         - **Search:** ferry-times-by-terms \
           **For:** every use of the quay the ferry leaves from \
           **Goals:**
@@ -2243,7 +2184,6 @@
       - Title: ca91fe73369d04df2a5030b9c2c36bfff06b023de176ece50845786cc2f67ea2
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 54fbd6e1410036805178e8b035c3f8486f98e73ae39bacf2db5f7915812a82c6
-      - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
 
@@ -2299,6 +2239,124 @@
           **How Settled:** The Objective was revised to give each season's first and last crossing.
       ```
 
+  - **Fixture:** post-apply-review-taken-up-its-nit-handed-on-beside-a-proposed-change \
+    **Holds:** a post-apply review's report on the design ferry-times-in-the-guide taken up, its one finding settled as a nit that lies in work handed on, departing from the reviewer's flaw in the applied work, its Cause holding a Proposed Change all the same \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** post-apply-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-last-crossing-in-winter \
+          **Verdict:** implementation flaw \
+          **Decision:** the times the section gives \
+          **Affected Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The step's Objective gives one first and one last crossing, and the ferry keeps other hours in winter. \
+          **Evidence:**
+            - **Description:** The section names one quay and no season. \
+              **Places:**
+                - `docs/guide.md § The Ferry`
+
+          **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
+          **Possible Fix:**
+            - **Kind:** step fix \
+              **Delivers:** An Objective giving the first and the last crossing of each season.
+
+          **Lies In:** the applied work
+
+      ## Searches
+
+      **Records:**
+        - **Search:** ferry-times-by-terms \
+          **For:** every use of the quay the ferry leaves from \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Kind:** terms \
+          **Query:** north quay \
+          **Exact:** true \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+            - `docs/notes.md`
+
+      ## Hand-back
+
+      - Title: ca91fe73369d04df2a5030b9c2c36bfff06b023de176ece50845786cc2f67ea2
+      - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
+      - Findings: 54fbd6e1410036805178e8b035c3f8486f98e73ae39bacf2db5f7915812a82c6
+
+      ## Causes
+
+      **Records:**
+        - **Cause:** times-by-season \
+          **Decision:** the times the section gives \
+          **Proposed Change:**
+            - **Kind:** tactical fix \
+              **Search:** ferry-times-by-terms \
+              **Reason:** The section's meaning stands, and only its wording names the quay. \
+              **Places:**
+                - **Place:** `docs/guide.md § The Ferry` \
+                  **Order:** primary \
+                  **Settles:**
+                    - reviewer-1-last-crossing-in-winter
+
+                - **Place:** `docs/notes.md` \
+                  **Order:** primary \
+                  **Settles:**
+                    - reviewer-1-last-crossing-in-winter
+
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+
+      **Settling Reads:**
+        - `docs/guide.md § The Ferry`
+
+      **Settlements:**
+        - **Settlement:** times-by-season-kept \
+          **Settled Findings:**
+            - reviewer-1-last-crossing-in-winter
+
+          **Verdict:** nit \
+          **Required By:** the goals \
+          **Justifying Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Assessment:** The guide says when the ferry runs only where it gives each season's hours. \
+          **Order:** primary \
+          **Fix Authority:** the user's \
+          **User Decision:** left as it stands \
+          **Lies In:** handed on \
+          **Cause:** times-by-season \
+          **Departure Reason:** A visitor finds the winter hours at the quay, and another design rewrites the section. \
+          **How Settled:** Handed on to the design rewriting the section.
+      ```
+
   - **Fixture:** post-apply-review-taken-up-searching-the-fixture-files-beside-changing-the-operative-places \
     **Holds:** a post-apply review's report on the design ferry-times-in-the-guide taken up, its finding and the finding's Settlement each lying in the applied work, settled by a tactical fix naming ferry-times-by-terms, a Search by terms for north quay of the operative files giving the guide's section The Ferry and docs/notes.md, beside it ferry-times-by-terms-in-the-fixtures, the same asked of the current fixture files and giving the fixture files guide.md and harbor.md, the fix changing the two operative places alone \
     **Snippet:**
@@ -2349,18 +2407,6 @@
       ## Searches
 
       **Records:**
-        - **Search:** reviewer-1-winter-hours \
-          **For:** every place giving the hours the ferry keeps in winter \
-          **Goals:**
-            - none
-
-          **Kind:** meaning \
-          **Query:** In winter the ferry makes fewer crossings than in summer. \
-          **Ranking Part:** 1 to 20 \
-          **Snapshot:** 0123456789abcdef \
-          **Places:**
-            - `docs/guide.md § The Ferry`
-
         - **Search:** ferry-times-by-terms \
           **For:** every use of the quay the ferry leaves from \
           **Goals:**
@@ -2393,7 +2439,6 @@
       - Title: ca91fe73369d04df2a5030b9c2c36bfff06b023de176ece50845786cc2f67ea2
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 54fbd6e1410036805178e8b035c3f8486f98e73ae39bacf2db5f7915812a82c6
-      - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
 
@@ -2499,18 +2544,6 @@
       ## Searches
 
       **Records:**
-        - **Search:** reviewer-1-winter-hours \
-          **For:** every place giving the hours the ferry keeps in winter \
-          **Goals:**
-            - none
-
-          **Kind:** meaning \
-          **Query:** In winter the ferry makes fewer crossings than in summer. \
-          **Ranking Part:** 1 to 20 \
-          **Snapshot:** 0123456789abcdef \
-          **Places:**
-            - `docs/guide.md § The Ferry`
-
         - **Search:** ferry-times-by-terms \
           **For:** every use of the quay the ferry leaves from \
           **Goals:**
@@ -2543,7 +2576,6 @@
       - Title: ca91fe73369d04df2a5030b9c2c36bfff06b023de176ece50845786cc2f67ea2
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 54fbd6e1410036805178e8b035c3f8486f98e73ae39bacf2db5f7915812a82c6
-      - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
 
@@ -2718,18 +2750,6 @@
       ## Searches
 
       **Records:**
-        - **Search:** reviewer-1-winter-hours \
-          **For:** every place giving the hours the ferry keeps in winter \
-          **Goals:**
-            - none
-
-          **Kind:** meaning \
-          **Query:** In winter the ferry makes fewer crossings than in summer. \
-          **Ranking Part:** 1 to 20 \
-          **Snapshot:** 0123456789abcdef \
-          **Places:**
-            - `docs/guide.md § The Ferry`
-
         - **Search:** first-crossing-named \
           **For:** every place of the design naming the first crossing \
           **Goals:**
@@ -2750,7 +2770,6 @@
       - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
       - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
       - Findings: 3b1e20819290a948c271ef99ea08901606c8d45df7f80b8bcae3cf952f187cef
-      - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
 
       ## Causes
 

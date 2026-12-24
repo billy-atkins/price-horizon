@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** index-of-a-harbor-methodology \
-    **Holds:** an index titled How the Harbor Works, a table of two rows naming the files `tides.md` and `moorings.md` \
+    **Holds:** an index titled How the Harbor Works, a table of three rows naming the files `tides.md`, `moorings.md` and `code.md` \
     **Snippet:**
 
       ```markdown
@@ -15,6 +15,7 @@
       |---|---|
       | `tides.md` | When the water rises |
       | `moorings.md` | Where a boat lies |
+      | `code.md` | How the harbor's code is written |
       ```
 
   - **Fixture:** harbor-tides-of-two-sections \
@@ -196,7 +197,7 @@
       ```
 
   - **Fixture:** harbor-code-checks \
-    **Holds:** a Markdown file titled Verify the Harbor's Code whose section Code Reading Checks holds a table with the header Check and Enforces and one row, its Enforces cell citing `specs/methodology/moorings.md § Moorings` \
+    **Holds:** a Markdown file titled Verify the Harbor's Code whose section Code Reading Checks holds a table with the header Check and Enforces and one row, its Enforces cell citing `specs/methodology/code.md § Harbor Code` \
     **Snippet:**
 
       ```markdown
@@ -206,5 +207,63 @@
 
       | Check | Enforces |
       |---|---|
-      | Moorings laid | `specs/methodology/moorings.md § Moorings` |
+      | Code kept plain | `specs/methodology/code.md § Harbor Code` |
+      ```
+
+  - **Fixture:** harbor-code-checks-naming-neap-tides \
+    **Holds:** a Markdown file titled Verify the Harbor's Code whose section Code Reading Checks holds a table with the header Check and Enforces and two rows, one Enforces cell citing `specs/methodology/code.md § Harbor Code` and the other a section of another file, `specs/methodology/tides.md § Neap Tides` \
+    **Snippet:**
+
+      ```markdown
+      # Verify the Harbor's Code
+
+      ## Code Reading Checks
+
+      | Check | Enforces |
+      |---|---|
+      | Code kept plain | `specs/methodology/code.md § Harbor Code` |
+      | Neap tides told | `specs/methodology/tides.md § Neap Tides` |
+      ```
+
+  - **Fixture:** harbor-code-section \
+    **Holds:** a Markdown file titled Code of one section, Harbor Code, holding one sentence \
+    **Snippet:**
+
+      ```markdown
+      # Code
+
+      ## Harbor Code
+
+      The harbor's code is kept plain.
+      ```
+
+  - **Fixture:** harbor-code-and-lamp-code-sections \
+    **Holds:** a Markdown file titled Code of two sections, Harbor Code and Lamp Code, each holding one sentence \
+    **Snippet:**
+
+      ```markdown
+      # Code
+
+      ## Harbor Code
+
+      The harbor's code is kept plain.
+
+      ## Lamp Code
+
+      The lamp's code is kept short.
+      ```
+
+  - **Fixture:** harbor-audits-naming-tides-and-lamp-code \
+    **Holds:** a Markdown file titled Audit the Harbor whose section Specification Reading Checks holds a table with the header Audit and Enforces and two rows, one Enforces cell citing `specs/methodology/tides.md § Tides` and the other `specs/methodology/code.md § Lamp Code` \
+    **Snippet:**
+
+      ```markdown
+      # Audit the Harbor
+
+      ## Specification Reading Checks
+
+      | Audit | Enforces |
+      |---|---|
+      | Tide table | `specs/methodology/tides.md § Tides` |
+      | Lamp code | `specs/methodology/code.md § Lamp Code` |
       ```

@@ -486,6 +486,31 @@ def canon_texts():
 canon_texts.held = {}
 
 
+# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File
+# the project's root instructions, and the title of the one section Spec of Record adds to them
+ROOT_INSTRUCTIONS, ADDED_SECTION = "AGENTS.md", "Spec of Record"
+
+
+# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File
+def lines_reached(path, text):
+    """-> the 1-based lines of a file the methodology's rules reach: of the project's root instructions, the section Spec
+    of Record adds, with the sections beneath it, and none where the file holds no such section; of any other file,
+    every line."""
+    if path != ROOT_INSTRUCTIONS:
+        return range(1, text.count("\n") + 2)
+    added = next((heading for lineage, heading in reading.sections(text).items() if lineage[-1:] == (ADDED_SECTION,)), None)
+    return range(added.line, added.subtree_ends) if added else range(0)
+
+
+# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § The Rules That Reach a File
+def reached(root, found, at):
+    """-> of what the scripts found in the files, each a tuple holding a path at the index given and its line next, those
+    standing where the methodology's rules reach."""
+    home = root / ROOT_INSTRUCTIONS
+    lines = lines_reached(ROOT_INSTRUCTIONS, read(home)) if home.is_file() else range(0)
+    return [one for one in found if one[at] != ROOT_INSTRUCTIONS or one[at + 1] in lines]
+
+
 def canon_files(root):
     """-> each file of the canon by its path from the root, in the paths' order: each file of `canon-specs`, the
     tests' fixture files among them, and the overviews of `specs` above it, as the tree of scopes places them."""
@@ -1044,6 +1069,7 @@ def fixture_spans(text):
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Where a Test Run Writes
 # where a run of the tests writes, among the working files, the report it leaves there, and the name a run
 # started by another is told its own folder under
 TEST_RUN, TEST_REPORT, TEST_RUN_NAMED = ".ai/tmp/tests", "report.xml", "SPEC_OF_RECORD_TEST_RUN"

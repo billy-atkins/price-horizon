@@ -119,3 +119,19 @@
       ```
       </div>
       ````
+
+  - **Fixture:** table-keyed-in-backticks-and-plain \
+    **Holds:** a section holding a table keyed by Word whose first row's key is written in backticks and whose second row's is written plain \
+    **Snippet:**
+
+      ```markdown
+      ## Words of the Heronry
+
+      **Reference Key:** Word \
+      **Required:** Meaning
+
+      | Word | Meaning |
+      |---|---|
+      | `reeds` | where the heron stands |
+      | nest | where the heron sleeps |
+      ```

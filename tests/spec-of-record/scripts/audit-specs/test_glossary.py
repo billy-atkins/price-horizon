@@ -41,6 +41,8 @@ def test_a_glossary_in_its_form_passes(fixtures):
         marks=pytest.mark.reads("audit-glossary.md", "bakery-glossary-other-name-mid-definition")),
     pytest.param("bakery-glossary-term-not-bare", [(5, "not a bare term: Crust (baked)")], marks=pytest.mark.reads("audit-glossary.md",
         "bakery-glossary-term-not-bare")),
+    pytest.param("bakery-glossary-abbreviation-holding-a-space", [(5, "Proving Drawer: not a bare abbreviation: P D")],
+        marks=pytest.mark.reads("audit-glossary.md", "bakery-glossary-abbreviation-holding-a-space")),
 ])
 def test_a_glossary_out_of_its_form_is_reported(fixtures, key, found):
     placed = {key: GLOSSARY} if key else {}

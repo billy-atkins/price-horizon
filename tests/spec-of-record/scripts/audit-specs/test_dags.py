@@ -75,9 +75,11 @@ def test_each_task_name_fault_is_reported_once_even_in_combination(fixtures):
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
-@pytest.mark.reads("audit-constructs-dags.md", "morning-bake-priced-as-it-is-weighed")
-def test_a_task_whose_tables_computed_header_reads_what_a_task_free_at_once_gives_is_reported(fixtures):
-    assert findings(fixtures, "morning-bake-priced-as-it-is-weighed") == [
+@pytest.mark.parametrize("key", [
+    pytest.param(key, marks=pytest.mark.reads("audit-constructs-dags.md", key))
+    for key in ("morning-bake-priced-as-it-is-weighed", "morning-bake-defaulting-as-it-is-weighed")])
+def test_a_task_whose_table_computes_from_what_a_task_free_at_once_gives_is_reported(fixtures, key):
+    assert findings(fixtures, key) == [
         (RULE, 8, "a task reading a fact a task free at once gives: size batch reads flour, which weigh flour gives")]
 
 

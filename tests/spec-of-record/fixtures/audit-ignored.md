@@ -29,11 +29,10 @@
       ```
 
   - **Fixture:** ignore-the-bakery-folder \
-    **Holds:** an ignore file of a comment line and one line naming the folder `.bakery/` \
+    **Holds:** an ignore file of one line naming the folder `.bakery/` \
     **Snippet:**
 
       ```gitignore
-      # what the bakery keeps out of version control
       .bakery/
       ```
 
@@ -118,11 +117,10 @@
       ```
 
   - **Fixture:** ignore-the-log-after-a-blank-line \
-    **Holds:** an ignore file of a comment line, a blank line and a line naming the file `.bakery/oven-log.md` \
+    **Holds:** an ignore file of a blank line and a line naming the file `.bakery/oven-log.md` \
     **Snippet:**
 
       ```gitignore
-      # what the bakery keeps out of version control
 
       .bakery/oven-log.md
       ```

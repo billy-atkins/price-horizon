@@ -874,26 +874,51 @@ def nested_places(text_of, sections, strip_fences):
     return out
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+def cited_records_constructs(cite, place, nested):
+    """-> the place of each construct nested beneath the record a citation names, `place` the file and the section it
+    resolves to and `nested` as nested_places gives it; none where it names no such record."""
+    written = reading.parse_citation(cite.strip("`"))
+    part = written.part if written else ()
+    return {k for k, (home, _, pairs) in nested.items()
+            if part and (k[0], home) == place and all((names[-1], v) in pairs for names, v in part)}
+
+
+# what a step or a transition runs, and what a task's work does
+RUN_KINDS = ("Algorithm", "Decision Table")
+WORK_KINDS = (*RUN_KINDS, "DAG")
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
+def named_whole(cite, r, kinds, decls, nested, resolve):
+    """-> the place a citation in the file `r` names whole: the section it cites, or the construct nested beneath the
+    record it cites, one of `kinds` before another; None where it names another part, which runs nothing."""
+    place = resolve(cite.strip("`"), r)
+    if "[" not in cite:
+        return place
+    held = sorted(cited_records_constructs(cite, place, nested), key=lambda k: (decls[k][1] not in kinds, nested[k][1]))
+    return held[0] if held else None
+
+
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
-# @canon-spec specs/methodology/modeling-constructs.md § Fields § A Nested Construct
 def runs_when_findings(key, line, value, runners, decls, nested, citation, resolve, unread=()):
-    """A Runs When names each construct that runs its construct, `runners`, and no other, one nested beneath a record's
-    field cited by its record -> [(line, message)]. A citation naming no construct is the citation check's to report,
-    and one an unread table may run is not reported, its own table's finding standing."""
-    cited = set()
+    """A Runs When names each construct that runs its construct, `runners`, whole, and no other, one nested beneath a
+    record's field cited by its record -> [(line, message)]. A citation naming no construct is the citation check's to
+    report, and one an unread table may run is not reported, its own table's finding standing."""
+    cited, parts = set(), []
     for c in citation.findall(value):
-        path, section = resolve(c, key[0])
-        written = reading.parse_citation(c)
-        part = written.part if written else ()
-        held = {k for k, (home, _, pairs) in nested.items()
-                if part and (k[0], home) == (path, section) and all((names[-1], v) in pairs for names, v in part)}
-        cited |= (held & runners or held) or {(path, section)}
+        place = resolve(c, key[0])
+        held = cited_records_constructs(c, place, nested) if "[" in c else set()
+        if "[" in c and not held and place in runners:
+            parts.append(c)
+        cited |= (held & runners or held) or {place}
 
     def shown(k):
         return f"{nested[k][0]}, line {nested[k][1]}" if k in nested else k[1]
 
-    return ([(line, f"a Runs When citing a construct that does not run it: § {shown(k)}")
+    return ([(line, f"a Runs When citing a part of a construct, which does not run it: {c}") for c in parts] +
+            [(line, f"a Runs When citing a construct that does not run it: § {shown(k)}")
              for k in sorted(k for k in cited - runners if k in decls and k not in unread)] +
             [(line, f"a Runs When leaving out a construct that runs it: {k[0]} § {shown(k)}")
              for k in sorted(runners - cited)])
@@ -1487,6 +1512,7 @@ def _cell(row, i):
     return row[i] if i is not None and i < len(row) else NONE_CELL
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine § A Submachine State
 def submachine_findings(text_of, found, sections, strip_fences, citation, resolve):
     """A submachine state: what its form fixes. A state is governed by the State Machine
@@ -1529,7 +1555,7 @@ def submachine_findings(text_of, found, sections, strip_fences, citation, resolv
             if not governing:
                 continue
             if protocol:
-                found.append((SUBMACHINE, r, ln, f"a protocol machine's state governed by a machine: {row[0]}"))
+                found.append((f"{RULE} § State Machine", r, ln, f"a protocol machine's state governed by a machine: {row[0]}"))
             if len(set(governing)) > 1:
                 found.append((SUBMACHINE, r, ln, f"a state governed by more than one machine: {row[0]}"))
             gov = governing[0]
@@ -1799,10 +1825,10 @@ def _named_otherwise(lines, i):
 def effect_findings(text_of, found, sections, strip_fences, citation, resolve):
     """An Effect cell cites the Algorithm or the Decision Table its transition runs, or
     is `none`. `citation` and `resolve` are the citation check's own."""
-    kinds = {}
+    decls, beneath = {}, nested_places(text_of, sections, strip_fences)
     for r, body in text_of.items():
         for line, name, fields, tables, lineage in placed_declarations(strip_fences(body), sections(body)):
-            kinds[(r, lineage)] = name
+            decls[(r, lineage)] = (line, name)
     for r, body in text_of.items():
         for line, name, fields, tables, lineage in declarations(strip_fences(body), sections(body)):
             if name != "State Machine" or len(tables) != 2 or "Effect" not in tables[1]["header"]:
@@ -1813,8 +1839,9 @@ def effect_findings(text_of, found, sections, strip_fences, citation, resolve):
                 if cell == NONE_CELL:
                     continue
                 cites = citation.findall(cell)
-                if (len(cites) != 1 or citation.sub("", cell).strip() or "[" in cites[0]
-                        or kinds.get(resolve(cites[0], r)) not in ("Algorithm", "Decision Table")):
+                alone = len(cites) == 1 and not citation.sub("", cell).strip()
+                run = named_whole(cites[0], r, RUN_KINDS, decls, beneath, resolve) if alone else None
+                if decls.get(run, (0, ""))[1] not in RUN_KINDS:
                     found.append((f"{RULE} § State Machine", r, ln, f"an Effect cell citing no Algorithm or Decision Table: {cell}"))
 
 
@@ -1972,19 +1999,26 @@ def computing(header):
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
 def table_takes(values, table, facts):
     """-> each fact a Decision Table's run takes, by name: its conditions' facts, the facts its computed headers and
-    computed outcomes name, and its Reads; a function they call is the table's own, none of them. `facts` are those its
-    file declares."""
-    wanted = []
+    computed outcomes name, a computed column's Default Output among those outcomes, and its Reads; a function they
+    call is the table's own, none of them. `facts` are those its file declares."""
+    reads = []
+    for item in [] if values.get("Reads", "none") == "none" else values["Reads"].split("\n"):
+        mm = READS_ITEM.fullmatch(item.strip())
+        reads.append((mm.group(1) if mm else item).strip())
+    known, wanted = [*facts, *reads], []
     for c in [c.strip() for c in values.get("Conditions", "").split(",") if c.strip()]:
-        wanted += _names_in(c, facts) if computing(c) else [c]
-    for col in computed_columns(values, table):
+        wanted += _names_in(c, known) if computing(c) else [c]
+    computed = computed_columns(values, table)
+    for col in computed:
         i = table["header"].index(col)
         for _, row in table["rows"]:
             if i < len(row) and row[i].strip() not in ("-", ""):
-                wanted += _names_in(row[i], facts)
-    for item in [] if values.get("Reads", "none") == "none" else values["Reads"].split("\n"):
-        mm = READS_ITEM.fullmatch(item.strip())
-        wanted.append((mm.group(1) if mm else item).strip())
+                wanted += _names_in(row[i], known)
+    if _has_default(values):
+        given = _default_items(values, table_gives(values, table))
+        for col in computed:
+            wanted += _names_in(given[col], known) if given.get(col) else []
+    wanted += reads
     return [n for n in dict.fromkeys(wanted) if n not in facts or _kind_name(kind_of_type(facts[n][0])) != "function"]
 
 
@@ -2081,14 +2115,19 @@ def aggregate(policy, outcomes):
     return {"Collect sum": sum, "Collect min": min, "Collect max": max}[policy](nums)
 
 
+def _default_items(values, outputs):
+    """-> {outcome column: value}, as a Default Output gives them, a column it leaves out among none."""
+    field = values["Default Output"].strip()
+    if len(outputs) == 1:
+        return {outputs[0]: field}
+    return {k.strip(): v.strip() for k, _, v in (i.partition(":") for i in field.split("\n"))}
+
+
 def default_output(values, outputs):
     """-> the Default Output as a row the case matched, {outcome column: value}, its value read as the checks read
     that field: the field's one value for a table of one outcome column, and each column's value the field names for
     a table of several, so a case the Default Output takes reads as a case a row decides."""
-    field = values["Default Output"].strip()
-    if len(outputs) == 1:
-        return {outputs[0]: field}
-    named = dict((k.strip(), v.strip()) for k, _, v in (i.partition(":") for i in field.split("\n")))
+    named = _default_items(values, outputs)
     return {o: named[o] for o in outputs}
 
 
@@ -2706,7 +2745,7 @@ def dag_findings(text_of, found, sections, strip_fences, citation, resolve):
     surely declared May Be Absent; and a Runs When naming each DAG and State Machine that runs the DAG, and no other.
     `citation` and `resolve` are the citation check's own."""
     rule = f"{RULE} § DAG"
-    decls, facts_in, places = {}, {}, set()
+    decls, facts_in, places, beneath = {}, {}, set(), nested_places(text_of, sections, strip_fences)
     for r, body in text_of.items():
         live, secs = strip_fences(body), sections(body)
         places.update((r, lineage) for lineage in secs)
@@ -2753,11 +2792,11 @@ def dag_findings(text_of, found, sections, strip_fences, citation, resolve):
                     found.append((rule, r, ln, f"a `none` leaving a fact nothing declares: {f}"))
             elif work != "none":
                 c = citation.fullmatch(work)
-                key = resolve(c.group(1), r) if c else None
-                target = decls.get(key) if key else None
-                if c and "[" in work:
+                key = named_whole(c.group(1), r, WORK_KINDS, decls, beneath, resolve) if c else None
+                target = decls.get(key)
+                if c and not key:
                     found.append((rule, r, ln, f"a work citing a part of a construct, which runs nothing: {work}"))
-                elif not c or (key in places and (not target or target[1] not in ("Algorithm", "Decision Table", "DAG"))):
+                elif not c or ((target or key in places) and (not target or target[1] not in WORK_KINDS)):
                     found.append((rule, r, ln, f"a work that is neither `none` nor the citation of an Algorithm, a Decision Table or a DAG: {work}"))
                 elif target and target[1] == "DAG":
                     nested.setdefault((r, lineage), set()).add(key)
@@ -2770,8 +2809,8 @@ def dag_findings(text_of, found, sections, strip_fences, citation, resolve):
                 expressions.check(cell("Guard", "none"), known, used=guard_reads)
             tasks[row[0]] = {
                 "line": ln, "deps": deps, "ended": ended, "leaves": leaves or set(),
-                "work": key if target and "[" not in work else None,
-                "kind": target[1] if target and "[" not in work else None,
+                "work": key if target else None,
+                "kind": target[1] if target else None,
                 "guarded": cell("Guard", "none") != "none", "timed": cell("Timeout", "none") != "none",
                 "tolerated": cell("Tolerated", answers("Task.Tolerated")[1]) == answers("Task.Tolerated")[0], "guard_reads": set(guard_reads),
             }
@@ -2783,7 +2822,7 @@ def dag_findings(text_of, found, sections, strip_fences, citation, resolve):
             wi = tables[0]["header"].index("Work")
             for _, row in tables[0]["rows"]:
                 c = citation.fullmatch(row[wi]) if wi < len(row) else None
-                key = resolve(c.group(1), r) if c else None
+                key = named_whole(c.group(1), r, ("DAG",), decls, beneath, resolve) if c else None
                 if key and decls.get(key, (0, ""))[1] == "DAG":
                     nested.setdefault((r, lineage), set()).add(key)
     # a DAG holding itself through the DAGs its tasks' work cites
@@ -2937,9 +2976,9 @@ def dag_findings(text_of, found, sections, strip_fences, citation, resolve):
             d = tables[0]["header"].index("Description")
             for _, row in tables[0]["rows"]:
                 for c in citation.findall(row[d] if d < len(row) else ""):
-                    if "[" not in c and decls.get(resolve(c, key[0]), (0, ""))[1] == "DAG":
-                        runners.setdefault(resolve(c, key[0]), set()).add(key)
-    beneath = nested_places(text_of, sections, strip_fences)
+                    target = named_whole(c, key[0], ("DAG",), decls, beneath, resolve)
+                    if decls.get(target, (0, ""))[1] == "DAG":
+                        runners.setdefault(target, set()).add(key)
     for key, (line, tline, tasks) in sorted(dags.items()):
         values = decls[key][2]
         if "Runs When" not in values:
@@ -3401,7 +3440,7 @@ def algorithm_findings(text_of, found, sections, strip_fences, citation, resolve
     only what it gives; and a Terminates cell where a step goes back or a run recurs, and only there, judged on one
     graph of what runs what. `citation` and `resolve` are the citation check's own."""
     rule = f"{RULE} § Algorithm"
-    decls, facts_in, places = {}, {}, set()
+    decls, facts_in, places, beneath = {}, {}, set(), nested_places(text_of, sections, strip_fences)
     for r, body in text_of.items():
         live, secs = strip_fences(body), sections(body)
         places.update((r, lineage) for lineage in secs)
@@ -3429,10 +3468,10 @@ def algorithm_findings(text_of, found, sections, strip_fences, citation, resolve
             run = _run(raw)
             if not run:
                 return None
-            key = resolve(run[0].strip("`"), r)
+            key = named_whole(run[0], r, RUN_KINDS, decls, beneath, resolve)
             target = decls.get(key)
             out = dict(cite=run[0], key=key, kind=target[1] if target else None, withs=[], gives=[], unbound=[])
-            if not target or target[1] not in ("Algorithm", "Decision Table"):
+            if not target or target[1] not in RUN_KINDS:
                 out["gives"] = [(g, g, None) for g in run[2]]
                 return out
             ins, outs = takes(key)
@@ -3470,7 +3509,7 @@ def algorithm_findings(text_of, found, sections, strip_fences, citation, resolve
         for _, step, _, _, _, done in steps:
             for _, body, braw, _ in done:
                 b = bind(braw) if body.startswith("Run ") else None
-                if b and b["kind"] in ("Algorithm", "Decision Table"):
+                if b and b["kind"] in RUN_KINDS:
                     edges.setdefault(key, set()).add(b["key"])
                     if b["key"] != key:
                         runners.setdefault(b["key"], set()).add(key)
@@ -3492,10 +3531,8 @@ def algorithm_findings(text_of, found, sections, strip_fences, citation, resolve
             cells += [row[w] for _, row in tables[0]["rows"] if w < len(row)]
         for cell in cells:
             for c in citation.findall(cell):
-                if "[" in c:
-                    continue
-                target = resolve(c, key[0])
-                if target != key and decls.get(target, (0, ""))[1] in ("Algorithm", "Decision Table"):
+                target = named_whole(c, key[0], RUN_KINDS, decls, beneath, resolve)
+                if target != key and decls.get(target, (0, ""))[1] in RUN_KINDS:
                     if decls[target][1] == "Algorithm":
                         runners.setdefault(target, set()).add(key)
                     if name == "Decision Table":
@@ -3507,7 +3544,6 @@ def algorithm_findings(text_of, found, sections, strip_fences, citation, resolve
                 return True
         return False
 
-    beneath = nested_places(text_of, sections, strip_fences)
     for key, steps in algos.items():
         r = key[0]
         line, _, values, tables = decls[key]
@@ -3545,11 +3581,11 @@ def algorithm_findings(text_of, found, sections, strip_fences, citation, resolve
                     # reference names a step or a row, and runs nothing
                     if body and not body.startswith(("Set ", "Run ", "For each")):
                         for c in citation.findall(braw):
-                            if "[" not in c and decls.get(resolve(c, r), (0, ""))[1] in ("Algorithm", "Decision Table"):
+                            if decls.get(named_whole(c, r, RUN_KINDS, decls, beneath, resolve), (0, ""))[1] in RUN_KINDS:
                                 found.append((rule, r, ln, f"work running a construct, a run not written in its form: {c}"))
                     continue
-                if b["kind"] not in ("Algorithm", "Decision Table"):
-                    if b["kind"] or b["key"] in places:
+                if b["kind"] not in RUN_KINDS:
+                    if b["kind"] or not b["key"] or b["key"] in places:
                         found.append((rule, r, ln, f"a run citing no Algorithm or Decision Table: {b['cite']}"))
                     continue
                 recurs = recurs or b["key"] == key or reaches(b["key"], key, set())
@@ -3672,7 +3708,7 @@ def constraint_findings(text_of, found, warned, sections, strip_fences, citation
     before: an Algorithm, the one a transition's effect runs, or a DAG. `citation` and `resolve` are the citation
     check's own."""
     rule = f"{RULE} § Constraint"
-    decls, facts_in, record_secs = {}, {}, set()
+    decls, facts_in, record_secs, beneath = {}, {}, set(), nested_places(text_of, sections, strip_fences)
     for r, body in text_of.items():
         live, secs = strip_fences(body), sections(body)
         lines = live.split(chr(10))
@@ -3708,8 +3744,8 @@ def constraint_findings(text_of, found, warned, sections, strip_fences, citation
             if max(w, di) >= len(row) or (when == "before" and row[di] != "none"):
                 continue
             c = citation.search(row[w])
-            k = resolve(c.group(1), dkey[0]) if c else None
-            t = decls.get(k) if k else None
+            k = named_whole(c.group(1), dkey[0], WORK_KINDS, decls, beneath, resolve) if c else None
+            t = decls.get(k)
             if not t:
                 # work done outside the specs gives what it leaves, `none, leaving {fact}, {fact}`
                 for n in (_leaves(row[w]) or set()) if when == "after" else set():
@@ -3764,15 +3800,16 @@ def constraint_findings(text_of, found, warned, sections, strip_fences, citation
             elif m["cite"] and not citation.fullmatch(m["cite"]):
                 found.append((rule, r, ln, f"an Applies To citing a whole file, no operation: {m['cite']}"))
             elif m["cite"]:
-                key = resolve(m["cite"].strip("`"), r)
+                whole = named_whole(m["cite"], r, ("Algorithm", "DAG"), decls, beneath, resolve)
+                key = whole or resolve(m["cite"].strip("`"), r)
                 target = decls.get(key)
                 # a citation resolving to no section is the citation checks' to report; a section declaring no
                 # construct is an operation its own text states, read with the file's facts alone
                 if key in record_secs:
                     found.append((rule, r, ln, f"an Applies To citing a record section, which states no operation: {m['cite']}"))
-                elif target and target[1] == "Algorithm" and "[" in m["cite"]:
+                elif target and target[1] == "Algorithm" and not whole:
                     found.append((rule, r, ln, f"an Applies To citing a step of an Algorithm, not the Algorithm: {m['cite']}"))
-                elif target and target[1] == "DAG" and "[" in m["cite"]:
+                elif target and target[1] == "DAG" and not whole:
                     found.append((rule, r, ln, f"an Applies To citing a task of a DAG, not the DAG: {m['cite']}"))
                 elif target and target[1] == "DAG":
                     dag_io(key, m["when"], names)
@@ -3783,7 +3820,7 @@ def constraint_findings(text_of, found, warned, sections, strip_fences, citation
                 elif target and target[1] == "State Machine":
                     effect = effect_of(key, m["cite"])
                     if effect:
-                        io_of(resolve(effect.strip("`"), key[0]), m["when"], names)
+                        io_of(named_whole(effect, key[0], RUN_KINDS, decls, beneath, resolve), m["when"], names)
                 elif target:
                     io_of(key, m["when"], names)
             kind, problems = expressions.check(text, names)
@@ -4386,14 +4423,19 @@ def field_role(path, owner, field):
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § A Changed Decision Convention § Words That Open a Condition for Presence
+OPENING_WORDS_HOME = ("specs/methodology/working-files/design-document/design-documents-checks.md",
+                      "A Design Document's Checks § A Changed Decision Convention § Words That Open a Condition for Presence")
+
+
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § A Changed Decision Convention § Words That Open a Condition for Presence
 def opening_words():
-    """The words that open a condition for presence under a changed convention, the canon's own table read once."""
+    """The words that open a condition for presence under a changed convention, the canon's own table read once; none
+    where its section holds no such table, which run_checks reports."""
     if not opening_words.held:
         from record_types import basic_tables
         from spec_text import canon_texts
-        home = "specs/methodology/working-files/design-document/design-documents-checks.md"
-        owner = "A Design Document's Checks § A Changed Decision Convention § Words That Open a Condition for Presence"
-        for table in basic_tables(canon_texts()[home])[owner]:
+        home, owner = OPENING_WORDS_HOME
+        for table in basic_tables(canon_texts().get(home, "")).get(owner, []):
             opening_words.held.update(cells[0] for _, cells in table["rows"])
     return opening_words.held
 
@@ -4404,13 +4446,15 @@ opening_words.held = set()
 # @canon-spec specs/methodology/modeling-constructs.md § Fields
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § A Changed Decision Convention
 def valid_presence(marker):
-    """Ordinary conditions use prose. Only a changed presence convention limits their openings."""
+    """Ordinary conditions use prose. Only a changed presence convention limits their openings, to the words the canon's
+    table gives."""
     pair = answers("Field.Required")
     if marker in pair:
         return True
     if pair != INSTALLED["Field.Required"]:
         word, _, rest = marker.partition(" ")
-        return word in opening_words() and bool(rest.strip())
+        words = opening_words()
+        return (not words or word in words) and bool(rest.strip())
     return len(marker.split()) > 1 and not re.fullmatch(r'''(["'`]).*\1''', marker)
 
 
@@ -4473,6 +4517,9 @@ def run_checks(text_of, definitions=None, citations=False, draft=False, decision
     with drafted_copy(definitions or {}, conventions):
         found, warnings, candidates = _run_checks(text_of, citations, draft)
         if draft:
+            if answers("Field.Required") != INSTALLED["Field.Required"] and not opening_words():
+                home, owner = OPENING_WORDS_HOME
+                errors = errors + [(DRAFT_CHECK, home, 1, f"no table of the words that open a condition for presence under § {owner}")]
             from spec_checks import record_findings
             from record_types import is_form_template
             for path, body in text_of.items():
