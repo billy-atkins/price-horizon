@@ -24,6 +24,32 @@ def test_sections_each_named_and_operating_rules_each_cited_pass(fixtures):
     assert spec_checks.coverage_findings(scope(fixtures, HARBOUR)) == []
 
 
+def with_shared_steps(fixtures, skill):
+    """-> what the coverage check reports of a harbor whose skill, the one given, cites its shared steps."""
+    placed = {k: p for k, p in HARBOUR.items() if k != "mooring-skill"}
+    return messages(spec_checks.coverage_findings(scope(fixtures, {
+        **placed, skill: HARBOUR["mooring-skill"], "harbor-shared-steps": spec_checks.SHARED_STEPS})))
+
+
+# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-coverage.md", "harbor-audits-naming-tides", "harbor-code-checks", "harbor-shared-steps", "harbor-tides-of-two-sections",
+    "mooring-skill-citing-a-shared-step")
+def test_what_a_shared_step_reaches_counts_as_the_skills_own(fixtures):
+    assert with_shared_steps(fixtures, "mooring-skill-citing-a-shared-step") == []
+
+
+# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-coverage.md", "harbor-audits-naming-tides", "harbor-code-checks", "harbor-shared-steps", "harbor-tides-of-two-sections",
+    "mooring-skill-citing-the-shared-steps-whole")
+def test_the_shared_steps_cited_whole_give_no_step_of_theirs(fixtures):
+    assert ("no registered skill's Workflow step cites the section stating operating rules specs/methodology/moorings.md § Moorings"
+            in with_shared_steps(fixtures, "mooring-skill-citing-the-shared-steps-whole"))
+
+
 # @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports

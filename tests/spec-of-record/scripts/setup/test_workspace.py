@@ -304,6 +304,30 @@ def test_an_update_is_published_only_once_it_is_verified(published, monkeypatch)
     assert [published.active()] == staged != [before]
 
 
+@pytest.mark.action("--update-runtime")
+@pytest.mark.passes
+def test_an_update_through_the_action_publishes_a_new_generation(prepared, published, work, monkeypatch):
+    before = published.active()
+    monkeypatch.setattr(published, "verify", lambda folder: None)
+    assert prepared.main(["--update-runtime", sys.executable], work) == 0
+    assert published.active() != before
+
+
+@pytest.mark.action("--update-runtime")
+@pytest.mark.reports
+def test_an_update_that_fails_says_why_and_leaves_the_active_generation(prepared, published, work, capsys):
+    before = published.active()
+    assert prepared.main(["--update-runtime", str(work / "absent-uv")], work) == 1
+    assert "Private runtime: " in capsys.readouterr().err and published.active() == before
+
+
+@pytest.mark.action("--update-runtime")
+@pytest.mark.reports
+def test_an_update_naming_no_uv_prints_the_usage(prepared, work, capsys):
+    assert prepared.main(["--update-runtime"], work) == 2
+    assert "--update-runtime UV" in capsys.readouterr().out
+
+
 def test_an_update_leaves_the_generation_a_running_child_uses(published, monkeypatch):
     before = published.active()
     monkeypatch.setattr(published, "verify", lambda folder: None)
@@ -351,42 +375,42 @@ def required(monkeypatch, runtime, **others):
                         lambda name: others.get(name, "3.11" if name == "Python" else "99.41"))
 
 
-@pytest.mark.action("--runtime")
+@pytest.mark.action("--launch-runtime")
 @pytest.mark.passes
 def test_a_generation_fitting_a_checkouts_versions_is_launched(prepared, published, launched, work, monkeypatch):
     required(monkeypatch, published)
-    assert prepared.main(["--runtime", "-B", "check.py"], work) == 0
+    assert prepared.main(["--launch-runtime", "-B", "check.py"], work) == 0
     assert launched == [published.executable(published.active())]
 
 
-@pytest.mark.action("--runtime")
+@pytest.mark.action("--launch-runtime")
 @pytest.mark.reports
 def test_a_generation_another_checkout_cannot_use_is_named_and_left_active(prepared, published, launched, work, monkeypatch, capsys):
     before = published.active()
     required(monkeypatch, published, Python="3.12", fastembed="99.42")
-    assert prepared.main(["--runtime", "-B", "check.py"], work) == 1
+    assert prepared.main(["--launch-runtime", "-B", "check.py"], work) == 1
     assert launched == [] and published.active() == before
     errors = capsys.readouterr().err
     assert "found Python 3.11.9, require 3.12.x" in errors
     assert "found fastembed 99.41.0, require 99.42.x" in errors
 
 
-@pytest.mark.action("--runtime")
+@pytest.mark.action("--launch-runtime")
 @pytest.mark.reports
 def test_launch_before_setup_explains_repair(prepared, work, monkeypatch, capsys):
     monkeypatch.setenv("SPEC_OF_RECORD_HOME", str(work / "empty"))
-    assert prepared.main(["--runtime", "-m", "pytest"], work) == 1
+    assert prepared.main(["--launch-runtime", "-m", "pytest"], work) == 1
     assert "setup-spec-of-record" in capsys.readouterr().err
     assert not prepared.runtime.home().exists()
 
 
-@pytest.mark.action("--runtime")
+@pytest.mark.action("--launch-runtime")
 @pytest.mark.passes
 def test_launch_passes_the_call_to_the_checked_generation(prepared, published, work, monkeypatch):
     folder = published.active()
     done = []
     monkeypatch.setattr(published, "verify", lambda checked: done.append(("checked", checked)))
     monkeypatch.setattr(published.subprocess, "call", lambda command, env: done.append((command, env["SPEC_OF_RECORD_GENERATION"])) or 0)
-    assert prepared.main(["--runtime", "-m", "pytest", "-q"], work) == 0
+    assert prepared.main(["--launch-runtime", "-m", "pytest", "-q"], work) == 0
     assert done == [("checked", folder),
                     ([published.executable(folder), "-E", "-s", "-B", "-m", "pytest", "-q"], str(folder))]

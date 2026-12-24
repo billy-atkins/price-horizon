@@ -123,8 +123,8 @@ def test_listing_candidates_lists_each_table_of_words_the_project_holds_none_of(
     assert run(entry_script().list_candidates, project(work, fixtures, {**placed, "project-moorings": "specs/moorings.md"}), detail=True) == 0
     out = capsys.readouterr().out
     assert "  specs/methodology/spec-style/clear-prose.md:0  [missing table]\n    no Clear Prose tables of words to read the prose against\n" in out
-    assert ("  specs/methodology/spec-style/what-a-finished-spec-reads-like.md:0  [missing table]\n"
-            "    no table of a finished spec's phrases to read the specs against\n") in out
+    assert ("  specs/methodology/spec-style/what-a-finished-spec-reads-like.md:0  [missing records]\n"
+            "    no records of a finished spec's drafting residue to read the specs against\n") in out
 
 
 @pytest.mark.action("--list-candidates")

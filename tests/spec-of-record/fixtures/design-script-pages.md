@@ -113,6 +113,80 @@
       The ferry stands in `docs/guide.md § The Ferry`.
       ```
 
+  - **Fixture:** ferry-reading-units-one-reading-a-change \
+    **Holds:** the table of the reading units of a project, one of its two checks reading a change \
+    **Snippet:**
+
+      ```markdown
+      ## Reading Units
+
+      | Audit | Unit | Reads Changes |
+      |---|---|---|
+      | Placement | each file | false |
+      | Finished style | each section | true |
+      ```
+
+  - **Fixture:** ferry-code-checks-one-reading-a-change \
+    **Holds:** the table of the code's checks of a project, one of its two checks reading a change and the other's How naming one \
+    **Snippet:**
+
+      ```markdown
+      ## Code Reading Checks
+
+      | Check | How | Reads Changes | Enforces |
+      |---|---|---|---|
+      | Terms defined | reading, a change against what it replaced aside | false | Ferry terms |
+      | Revise, Never Patch | reading | true | Ferry patches |
+      ```
+
+  - **Fixture:** ferry-reading-units-before-the-column \
+    **Holds:** the table of the reading units of a project as a commit held it before the table said which check reads a change, its two checks Placement and Finished style \
+    **Snippet:**
+
+      ```markdown
+      ## Reading Units
+
+      | Audit | Unit |
+      |---|---|
+      | Placement | each file |
+      | Finished style | each section |
+      ```
+
+  - **Fixture:** ferry-method-reading-a-change \
+    **Holds:** a check's method saying that a change is read against what it replaced \
+    **Snippet:**
+
+      ```markdown
+      ## Finished Style
+
+      A change is read against what it replaced.
+      ```
+
+  - **Fixture:** ferry-code-checks-before-the-column \
+    **Holds:** the table of the code's checks of a project as a commit held it before the table said which check reads a change, the How of one of its two checks saying so \
+    **Snippet:**
+
+      ```markdown
+      ## Code Reading Checks
+
+      | Check | How | Enforces |
+      |---|---|---|
+      | Terms defined | reading | Ferry terms |
+      | Revise, Never Patch | reading, a change against what it replaced | Ferry patches |
+      ```
+
+  - **Fixture:** ferry-residue-in-a-table \
+    **Holds:** the finished style of a project as a commit held it before its drafting residue patterns were records, a table of one pattern whose Example quotes "for the season," \
+    **Snippet:**
+
+      ```markdown
+      ## What a Finished Spec Reads Like
+
+      | Pattern | Example | Instead |
+      |---|---|---|
+      | Hedged framing | "for the season," | state the hours |
+      ```
+
   - **Fixture:** crossing-flowchart \
     **Holds:** a Mermaid block holding a flowchart of no node \
     **Snippet:**

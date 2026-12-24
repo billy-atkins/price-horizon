@@ -462,6 +462,61 @@ def test_validated_design_is_shown_validated(fixtures, work, monkeypatch, capsys
     assert NAME + ": validated; stamped sha256:" in capsys.readouterr().out
 
 
+def with_saved_results(work, fixtures, monkeypatch, labelled, newline):
+    """-> (the root of a project holding an approved design and the search results saved at its approval, their lines
+    ended as given, the results' file): the design stamped over both, by the way stamps were once made where labelled."""
+    root = a_design(work, fixtures, "ferry-design-approved")
+    monkeypatch.chdir(root)
+    monkeypatch.setattr(dd, "repo_root", lambda: root)
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    saved = next(dd.receipt_paths(text))
+    saved.parent.mkdir(parents=True, exist_ok=True)
+    saved.write_bytes(('{' + newline + '  "routes": []' + newline + '}').encode("utf-8"))
+    old = dict(dd.read_design(root / DESIGN)[1])["Validated"]
+    stamp = "2026-10-01T09:00:00Z " + dd.content_hash(text, labelled_results=labelled)
+    (root / DESIGN).write_text(text.replace(old, stamp), encoding="utf-8")
+    return root, saved
+
+
+def state_shown(monkeypatch, capsys, root):
+    """-> what --show-validation prints of the design."""
+    assert acted(monkeypatch, root, dd.show_validation, DESIGN) == 0
+    return capsys.readouterr().out
+
+
+@pytest.mark.reads("design-script-designs.md", "ferry-design-approved")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--show-validation")
+@pytest.mark.passes
+def test_stamp_takes_in_the_saved_results_whatever_their_line_endings(fixtures, work, monkeypatch, capsys):
+    root, saved = with_saved_results(work, fixtures, monkeypatch, False, "\r\n")
+    assert NAME + ": validated; " in state_shown(monkeypatch, capsys, root)
+    saved.write_bytes(saved.read_bytes().replace(b"\r\n", b"\n"))
+    assert NAME + ": validated; " in state_shown(monkeypatch, capsys, root)
+
+
+@pytest.mark.reads("design-script-designs.md", "ferry-design-approved")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--show-validation")
+@pytest.mark.passes
+def test_stamp_made_the_earlier_way_still_stands(fixtures, work, monkeypatch, capsys):
+    root, _ = with_saved_results(work, fixtures, monkeypatch, True, "\n")
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    assert dd.content_hash(text) != dd.content_hash(text, labelled_results=True)
+    assert NAME + ": validated; " in state_shown(monkeypatch, capsys, root)
+
+
+@pytest.mark.reads("design-script-designs.md", "ferry-design-approved")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.action("--show-validation")
+@pytest.mark.reports
+@pytest.mark.parametrize("labelled", [False, True])
+def test_stamp_is_stale_once_the_saved_results_change(fixtures, work, monkeypatch, capsys, labelled):
+    root, saved = with_saved_results(work, fixtures, monkeypatch, labelled, "\n")
+    saved.write_bytes(b"{}")
+    assert NAME + ": stale; " in state_shown(monkeypatch, capsys, root)
+
+
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.action("--show-validation")
 @pytest.mark.reports
@@ -1232,7 +1287,7 @@ def test_fixture_drafts_validate_the_whole_result(fixtures, work, key, expected)
 
 
 QUOTING = "ferry-design-quoting-parts-of-a-design"
-CARRIED = "Research Carried Forward"
+LINKS, CARRIED = "Question Links", "Research Carried Forward"
 
 
 @pytest.mark.reads("design-script-designs.md", QUOTING)
@@ -1241,20 +1296,22 @@ def test_status_and_scope_are_read_from_the_header_alone(fixtures):
 
 
 @pytest.mark.reads("design-script-designs.md", QUOTING)
-def test_research_carried_forward_is_written_after_the_frames_own_assessed_areas(fixtures):
-    parts = dd.frame_parts(dd.with_admissions(fixtures[QUOTING], "### %s\n\nan earlier question" % CARRIED))
+def test_question_links_are_written_after_the_frames_own_assessed_areas(fixtures):
+    parts = dd.frame_parts(dd.with_admissions(fixtures[QUOTING], "### %s\n\nan earlier question" % LINKS))
     before = list(dd.frame_parts(fixtures[QUOTING]))
     at = before.index("Assessed Areas") + 1
-    assert list(parts) == before[:at] + [CARRIED] + before[at:] and parts[CARRIED] == "an earlier question"
+    assert list(parts) == before[:at] + [LINKS] + before[at:] and parts[LINKS] == "an earlier question"
 
 
+@pytest.mark.parametrize("held", [LINKS, CARRIED])
 @pytest.mark.reads("design-script-designs.md", QUOTING)
-def test_research_carried_forward_takes_the_place_of_the_one_the_frame_holds(fixtures):
-    once = dd.with_admissions(fixtures[QUOTING], "### %s\n\nan earlier question" % CARRIED)
-    parts = dd.frame_parts(dd.with_admissions(once, "### %s\n\na later question" % CARRIED))
-    assert list(parts) == list(dd.frame_parts(once)) and parts[CARRIED] == "a later question"
+def test_question_links_take_the_place_of_those_the_frame_holds_under_either_title(fixtures, held):
+    once = dd.with_admissions(fixtures[QUOTING], "### %s\n\nan earlier question" % held)
+    assert dd.carried_forward(dd.frame_parts(once)) == "an earlier question"
+    parts = dd.frame_parts(dd.with_admissions(once, "### %s\n\na later question" % LINKS))
+    assert list(parts) == [LINKS if p == held else p for p in dd.frame_parts(once)] and parts[LINKS] == "a later question"
 
 
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-def test_text_holding_no_frame_takes_no_research_carried_forward(fixtures):
-    assert dd.with_admissions(fixtures["island-guide"], "### %s\n\nan earlier question" % CARRIED) is None
+def test_text_holding_no_frame_takes_no_question_links(fixtures):
+    assert dd.with_admissions(fixtures["island-guide"], "### %s\n\nan earlier question" % LINKS) is None

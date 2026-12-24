@@ -1,6 +1,6 @@
 # Refactoring and refining existing specs
 
-These are the steps a Refactor and Refine cycle (`specs/methodology/glossary/glossary.md`) over the canon's specs or the application's owes beyond the Workflow of `.ai/skills/design-specs/SKILL.md`. They are read at `.ai/skills/design-specs/SKILL.md § Workflow § Frame the change`. `.ai/skills/design-specs/SKILL.md § Workflow § Fork on the kind of specification` says how they join the Workflow. Each judgment a step hands off has its report taken up, stamped and logged by `.ai/skills/design-specs/SKILL.md § Workflow § Verify mechanically § A Cold Agent's Report`.
+These are the steps a Refactor and Refine cycle (`specs/methodology/glossary/glossary.md`) over the canon's specs or the application's owes beyond the Workflow of `.ai/skills/design-specs/SKILL.md`. They are read at `.ai/skills/design-specs/SKILL.md § Workflow § Frame the change`. `.ai/skills/design-specs/SKILL.md § Workflow § Fork on the kind of specification` says how they join the Workflow. Each judgment a step hands off has its report taken up, stamped and logged by `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § A Cold Agent's Report`.
 
 ## Workflow
 
@@ -8,7 +8,7 @@ These are the steps a Refactor and Refine cycle (`specs/methodology/glossary/glo
 
 **Start from a baseline commit.** Within `.ai/skills/design-specs/SKILL.md § Workflow § Frame the change`, record in the design frame's Scope the commit the cycle starts from, never a copy of the specs. Every review then diffs the work against it with `git diff <baseline> -- specs .ai/skills` and reads an original with `git show <baseline>:<path>`. Where the cycle carries out what canon designs handed on in their Impact on the Application Specs, its stub carries that hand-off whole. A finished design's folder, its reports among it, is deleted as it is archived, as `specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What` has it.
 
-**Sweep the baseline, and wide.** Research the sweep over the files as they stand at the baseline, handed off as `.ai/skills/design-specs/SKILL.md § Workflow § Frame the change` has research handed off. The cold agent reads them fresh rather than recalling an earlier survey, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Reading Fresh` has it. Read each placement rule for what its words make true of the files.
+**Sweep the baseline, and wide.** Research the sweep over the files as they stand at the baseline, handed off as `specs/methodology/design-workflow/builders-steps.md § The Builder's Steps § Researching the Sweep` has research handed off. The cold agent reads them fresh rather than recalling an earlier survey, as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Reading Fresh` has it. Read each placement rule for what its words make true of the files.
 
 For each file or section that moves or goes, choose Searches finding every citation of it:
 - a search for its citers in the committed files at the baseline;

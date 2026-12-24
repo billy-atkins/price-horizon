@@ -112,6 +112,17 @@ def returned_audit(work, fixtures, monkeypatch, triage, run="audit-run-noticing-
     return root
 
 
+def stamped_as_earlier(root, kind, n=1):
+    """Stamp a report of the ferry's design as it stands, as a script asking less of it once did."""
+    dd = design_documents
+    path, text = root / REPORTS / kind / ("%d.md" % n), (root / DESIGN).read_text(encoding="utf-8")
+    entries = dd.log_entries(text)
+    dd.write_report_stamp(path, "2026-01-01T00:00:00Z sha256:" + "0" * 16)
+    files = dd.report_stamp_files(root, text, kind, entries, root / DESIGN)
+    dd.write_report_stamp(path, "2026-01-01T00:00:00Z " + dd.report_hash(
+        root, path.read_text(encoding="utf-8"), files, None, path, dd.review_digest(kind, entries)))
+
+
 def reader_run(root, path, base=None, scope=("documentation",), left=0):
     """Run an audit of the specs by readers to its end, its report at `path`, a targeted run reading the change since
     `base` where one is given: each candidate declined and each judgment answered as satisfied, but the last `left`

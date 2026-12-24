@@ -1,25 +1,8 @@
 ## What Spec of Record Governs
 
-Spec of Record places each file it governs in one tree of scopes. Its root, `spec-of-record`, is the scope Spec of Record governs. Each other scope stands beneath the one its Parent names. A design declares as its Scope one of those [`specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares`](/specs/methodology/working-files/design-document/scope-a-design-declares.md#the-scope-a-design-declares) lets it declare. The tree's leaves are the sub-scopes ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) says which of them each audit is given. Each scope, with the scope it stands beneath, what it holds and the paths it names:
+Spec of Record places each file it governs in one tree of scopes. Its root, `spec-of-record`, is the scope Spec of Record governs. Each other scope stands beneath the one its Parent names. A design declares as its Scope one of those [`specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares`](/specs/methodology/working-files/design-document/scope-a-design-declares.md#the-scope-a-design-declares) lets it declare. The tree's leaves are the sub-scopes ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). [`specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews`](/specs/methodology/design-workflow/designs-reviews.md#a-designs-reviews) says which of them each audit is given. [`§ What Spec of Record Governs § Scopes`](#scopes) gives each scope, with the scope it stands beneath, what it holds and the paths it names.
 
-**Table Name:** Scopes \
-**Reference Key:** Scope \
-**Required:** Parent, Holds
-
-| Scope | Parent | Holds | Named By |
-|---|---|---|---|
-| `spec-of-record` | none | every file of the scopes beneath it | |
-| `specs` | `spec-of-record` | the specifications, and the overviews describing both their kinds | `specs/index.md`, [`specs/architecture.md`](/specs/architecture.md), and each other file under [`specs/`](/specs) that no scope beneath it names |
-| `canon-specs` | `specs` | the canon: the methodology, the skills applying it, and the tests of the skills' scripts, their fixture files among them ([`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests`](/specs/methodology/skills/authoring-a-skill.md#script-tests)) | [`tests/spec-of-record/`](/tests/spec-of-record) |
-| `core-canon` | `canon-specs` | the methodology, its entry point among it | [`specs/AGENTS.md`](/specs/AGENTS.md) and [`specs/methodology/`](/specs/methodology) |
-| `skills` | `canon-specs` | the procedures that apply the methodology's rules, and the code their scripts share | each registered skill's directory ([`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills)) and [`.ai/skills/lib/`](/.ai/skills/lib) |
-| `application-specs` | `specs` | the application specifications | [`specs/application/`](/specs/application) |
-| `code` | `spec-of-record` | the application's code, governed code and the wiring connecting it | the code roots the technical specs' stack names ([`specs/methodology/spec-placement/technical-stack.md § The Technical Stack`](/specs/methodology/spec-placement/technical-stack.md#the-technical-stack)) |
-| `documentation` | `spec-of-record` | the project's README and its guides | `README.md` at the project's root, and [`docs/`](/docs) |
-| `working-files` | `spec-of-record` | the working files | [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file) |
-| `other` | `spec-of-record` | a project's own instructions to an agent, its root AGENTS.md file ([`specs/methodology/external-references.md § External References [Name: AGENTS.md]`](/specs/methodology/external-references.md#external-references)) | `AGENTS.md` at the project's root |
-
-A path naming a directory names each file beneath it. No file is named by two scopes. A file lies in the scope naming it and in each scope above that one. The Scopes table names each path once. Every other text saying which files a scope holds cites it.
+A path naming a directory names each file beneath it. No file is named by two scopes. A file lies in the scope naming it and in each scope above that one. [`§ What Spec of Record Governs § Scopes`](#scopes) names each path once. Every other text saying which files a scope holds cites it.
 
 A file no scope names is outside the scope. A design may still change one, as [`specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares`](/specs/methodology/working-files/design-document/scope-a-design-declares.md#the-scope-a-design-declares) has it. Such a file lies in `other` among the design's sub-scopes, so no file a design changes goes unplaced. A project's root `AGENTS.md` holds that project's own instructions, and the project sets what those instructions reach. [`§ What Spec of Record Governs § The Rules That Reach a File`](#the-rules-that-reach-a-file) says which of the methodology's rules reach each file.
 
@@ -34,6 +17,86 @@ A file no scope names is outside the scope. A design may still change one, as [`
 Where a reader names a scope, it names that scope's operative files ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). It also names each operative file that [`§ What Spec of Record Governs § A File Serving Several Sub-scopes`](#a-file-serving-several-sub-scopes) places in that scope, or in a sub-scope beneath it, for a run. So a reader of either kind of specs reads the root overviews.
 
 **What reads a fixture file.** The fixture files ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)) are named by a value of their own, `fixture-files`. So a search asked for no target reads none, and neither does a check or an audit naming a scope and not the fixture files. What a design of a Scope may change is another question, which [`specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares`](/specs/methodology/working-files/design-document/scope-a-design-declares.md#the-scope-a-design-declares) answers: a design of `canon-specs` may change the tests' folder whole, its fixture files among it.
+
+### Scope
+
+A Scope is one part of the tree. It is a record type ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)), its records standing in [`§ What Spec of Record Governs § Scopes`](#scopes):
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+**Plural Name:** Scopes \
+**Reference Key:** Name
+
+| Field | Unique | Required | Default Value | Values | Holds |
+|---|---|---|---|---|---|
+| Name | true | true | | text | the scope's name, by which a design, a check or a script names it |
+| Parent | false | false | none | [`§ What Spec of Record Governs § Scopes`](#scopes) | the scope it stands beneath. It is none for the tree's root |
+| Holds | false | true | | text | what the scope's files are |
+| Named By | false | false | none | text | the paths the scope names, as a list. An item gives a path, or cites the section giving the paths. It is none for a scope naming no path of its own |
+
+### Scopes
+
+**Records:**
+  - **Name:** spec-of-record \
+    **Holds:** every file of the scopes beneath it
+
+  - **Name:** specs \
+    **Parent:** spec-of-record \
+    **Holds:** the specifications, and the overviews describing both their kinds \
+    **Named By:**
+      - `specs/index.md`
+      - [`specs/architecture.md`](/specs/architecture.md)
+      - each other file under [`specs/`](/specs) that no scope beneath it names
+
+  - **Name:** canon-specs \
+    **Parent:** specs \
+    **Holds:** the canon: the methodology, the skills applying it, and the tests of the skills' scripts, their fixture files among them ([`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests`](/specs/methodology/skills/authoring-a-skill.md#script-tests)) \
+    **Named By:**
+      - [`tests/spec-of-record/`](/tests/spec-of-record)
+
+  - **Name:** core-canon \
+    **Parent:** canon-specs \
+    **Holds:** the methodology, its entry point among it \
+    **Named By:**
+      - [`specs/AGENTS.md`](/specs/AGENTS.md)
+      - [`specs/methodology/`](/specs/methodology)
+
+  - **Name:** skills \
+    **Parent:** canon-specs \
+    **Holds:** the procedures that apply the methodology's rules, and the code their scripts share \
+    **Named By:**
+      - each registered skill's directory ([`specs/methodology/skills/registered-skills.md § Registered Skills`](/specs/methodology/skills/registered-skills.md#registered-skills))
+      - [`.ai/skills/lib/`](/.ai/skills/lib)
+
+  - **Name:** application-specs \
+    **Parent:** specs \
+    **Holds:** the application specifications \
+    **Named By:**
+      - [`specs/application/`](/specs/application)
+
+  - **Name:** code \
+    **Parent:** spec-of-record \
+    **Holds:** the application's code, governed code and the wiring connecting it \
+    **Named By:**
+      - the code roots the technical specs' stack names ([`specs/methodology/spec-placement/technical-stack.md § The Technical Stack`](/specs/methodology/spec-placement/technical-stack.md#the-technical-stack))
+
+  - **Name:** documentation \
+    **Parent:** spec-of-record \
+    **Holds:** the project's README and its guides \
+    **Named By:**
+      - `README.md` at the project's root
+      - [`docs/`](/docs)
+
+  - **Name:** working-files \
+    **Parent:** spec-of-record \
+    **Holds:** the working files \
+    **Named By:**
+      - [`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`](/specs/methodology/working-files/kinds-of-working-file.md#kinds-of-working-file)
+
+  - **Name:** other \
+    **Parent:** spec-of-record \
+    **Holds:** a project's own instructions to an agent, its root AGENTS.md file ([`specs/methodology/external-references.md § External References [Name: AGENTS.md]`](/specs/methodology/external-references.md#external-references)) \
+    **Named By:**
+      - `AGENTS.md` at the project's root
 
 ### A File Serving Several Sub-scopes
 

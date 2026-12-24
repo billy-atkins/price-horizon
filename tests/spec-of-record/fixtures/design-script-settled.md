@@ -6236,6 +6236,186 @@
           **How Settled:** Passed over, written nowhere.
       ```
 
+  - **Fixture:** audit-run-finding-a-term-and-a-blank-line \
+    **Holds:** the report a specs audit run wrote of the guide, holding one finding of a reader on the section The Ferry, one of a script check whose rule names a keyed part, and no review observation \
+    **Snippet:**
+
+      ```markdown
+      # Audit of the specs
+
+      ## Findings
+
+      - **Terms defined | docs/guide.md § The Ferry.** The section names a quay the glossary does not define.
+
+      ## Script Checks
+
+      - `docs/guide.md:5` docs/rules.md § Rules [Name: blank-lines]: a blank line is missing before the heading
+
+      ### Warnings
+
+      none
+
+      ## Review Observations
+
+      none
+      ```
+
+  - **Fixture:** audit-triage-naming-each-finding-of-its-run \
+    **Holds:** the builder's triage of a specs audit of the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the guide and its audit run's report, one Finding, not caused, its Audit Findings naming both findings of the run, and a Settlement leaving it as it stands \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** audit-triaged-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `docs/guide.md`
+        - `.ai/tmp/audit-specs/ferry-guide-2026-01-01.md`
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** guide-unkempt-before-the-change \
+          **Verdict:** not caused \
+          **Description:** The guide's section on the ferry names an undefined quay and misses a blank line. \
+          **Evidence:**
+            - **Description:** Both stood before the change. \
+              **Places:**
+                - `docs/guide.md § The Ferry`
+
+          **Rationale:** The change touched neither. \
+          **Audit Findings:**
+            - Terms defined | docs/guide.md § The Ferry
+            - `docs/guide.md:5` docs/rules.md § Rules [Name: blank-lines]
+
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+
+      **Settlements:**
+        - **Settlement:** guide-left-as-it-stands \
+          **Settled Findings:**
+            - guide-unkempt-before-the-change
+
+          **Verdict:** not caused \
+          **Required By:** nothing \
+          **Assessment:** No goal of the design asks for either. \
+          **Order:** primary \
+          **Fix Authority:** the user's \
+          **User Decision:** left as it stands \
+          **How Settled:** The user left the guide as it stands.
+      ```
+
+  - **Fixture:** audit-triage-naming-a-finding-its-run-lacks \
+    **Holds:** the builder's triage of a specs audit of the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the guide and its audit run's report, one Finding, not caused, its Audit Findings naming one finding of the run and one the run does not hold, and a Settlement leaving it as it stands \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** audit-triaged-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `docs/guide.md`
+        - `.ai/tmp/audit-specs/ferry-guide-2026-01-01.md`
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** guide-unkempt-before-the-change \
+          **Verdict:** not caused \
+          **Description:** The guide's section on the ferry names an undefined quay and misses a blank line. \
+          **Evidence:**
+            - **Description:** Both stood before the change. \
+              **Places:**
+                - `docs/guide.md § The Ferry`
+
+          **Rationale:** The change touched neither. \
+          **Audit Findings:**
+            - Terms defined | docs/guide.md § The Ferry
+            - Terms defined | docs/guide.md § The Lighthouse
+
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+
+      **Settlements:**
+        - **Settlement:** guide-left-as-it-stands \
+          **Settled Findings:**
+            - guide-unkempt-before-the-change
+
+          **Verdict:** not caused \
+          **Required By:** nothing \
+          **Assessment:** No goal of the design asks for either. \
+          **Order:** primary \
+          **Fix Authority:** the user's \
+          **User Decision:** left as it stands \
+          **How Settled:** The user left the guide as it stands.
+      ```
+
+  - **Fixture:** audit-triage-naming-no-finding-of-its-run \
+    **Holds:** the builder's triage of a specs audit of the design ferry-times-in-the-guide, read at version 1.0.1: its Reads the guide and its audit run's report, one Finding, not caused, holding no Audit Findings, and a Settlement leaving it as it stands \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** audit-triaged-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `docs/guide.md`
+        - `.ai/tmp/audit-specs/ferry-guide-2026-01-01.md`
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** guide-unkempt-before-the-change \
+          **Verdict:** not caused \
+          **Description:** The guide's section on the ferry names an undefined quay and misses a blank line. \
+          **Evidence:**
+            - **Description:** Both stood before the change. \
+              **Places:**
+                - `docs/guide.md § The Ferry`
+
+          **Rationale:** The change touched neither. 
+
+      ## Settlement
+
+      **Ending:** its own settling \
+      **Earlier Reports:**
+        - none
+
+      **Settlements:**
+        - **Settlement:** guide-left-as-it-stands \
+          **Settled Findings:**
+            - guide-unkempt-before-the-change
+
+          **Verdict:** not caused \
+          **Required By:** nothing \
+          **Assessment:** No goal of the design asks for either. \
+          **Order:** primary \
+          **Fix Authority:** the user's \
+          **User Decision:** left as it stands \
+          **How Settled:** The user left the guide as it stands.
+      ```
+
   - **Fixture:** audit-triage-naming-no-run \
     **Holds:** the builder's triage of a specs audit of the design ferry-times-in-the-guide, read at version 1.0.1, holding no finding: its Reads the guide alone, naming no report of the audit run it triages \
     **Snippet:**

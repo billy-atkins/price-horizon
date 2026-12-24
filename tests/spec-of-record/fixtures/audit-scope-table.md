@@ -1,8 +1,8 @@
 ## Test Fixtures
 
 **Records:**
-  - **Fixture:** scope-table-of-every-scope \
-    **Holds:** a file on what a bakery's methodology governs, its section What Spec of Record Governs holding a table named Scopes of each scope with its parent, spec-of-record above specs, code, documentation, working-files and other, specs above canon-specs and application-specs, and canon-specs above core-canon and skills, whose Named By column names `AGENTS.md`, `specs/`, `README.md` and `docs/` in backticks and the other scopes' files in plain words \
+  - **Fixture:** records-of-every-scope \
+    **Holds:** a file on what a bakery's methodology governs, its section What Spec of Record Governs holding a section Scopes of a record to each scope with its parent, spec-of-record above specs, code, documentation, working-files and other, specs above canon-specs and application-specs, and canon-specs above core-canon and skills, whose Named By fields name `AGENTS.md`, `specs/`, `README.md` and `docs/` in backticks and the other scopes' files in plain words \
     **Snippet:**
 
       ```markdown
@@ -10,24 +10,70 @@
 
       ## What Spec of Record Governs
 
-      **Table Name:** Scopes
+      ### Scopes
 
-      | Scope | Parent | Holds | Named By |
-      |---|---|---|---|
-      | `spec-of-record` | none | everything the bakery keeps | |
-      | `specs` | `spec-of-record` | what the bakery bakes | `specs/` |
-      | `canon-specs` | `specs` | how the bakery bakes | the tests' folder |
-      | `core-canon` | `canon-specs` | the bakery's rules | the rules' folder |
-      | `skills` | `canon-specs` | the bakery's tools | the registry of skills |
-      | `application-specs` | `specs` | the bakery's recipes | the recipes' folder |
-      | `code` | `spec-of-record` | the bakery's ovens | the stack |
-      | `documentation` | `spec-of-record` | the bakery's notices | `README.md` and `docs/` |
-      | `working-files` | `spec-of-record` | the bakery's day sheets | the working files' own rules |
-      | `other` | `spec-of-record` | how an agent works in the bakery | `AGENTS.md` |
+      **Records:**
+        - **Name:** spec-of-record \
+          **Holds:** everything the bakery keeps
+
+        - **Name:** specs \
+          **Parent:** spec-of-record \
+          **Holds:** what the bakery bakes \
+          **Named By:**
+            - `specs/`
+
+        - **Name:** canon-specs \
+          **Parent:** specs \
+          **Holds:** how the bakery bakes \
+          **Named By:**
+            - the tests' folder
+
+        - **Name:** core-canon \
+          **Parent:** canon-specs \
+          **Holds:** the bakery's rules \
+          **Named By:**
+            - the rules' folder
+
+        - **Name:** skills \
+          **Parent:** canon-specs \
+          **Holds:** the bakery's tools \
+          **Named By:**
+            - the registry of skills
+
+        - **Name:** application-specs \
+          **Parent:** specs \
+          **Holds:** the bakery's recipes \
+          **Named By:**
+            - the recipes' folder
+
+        - **Name:** code \
+          **Parent:** spec-of-record \
+          **Holds:** the bakery's ovens \
+          **Named By:**
+            - the stack
+
+        - **Name:** documentation \
+          **Parent:** spec-of-record \
+          **Holds:** the bakery's notices \
+          **Named By:**
+            - `README.md`
+            - `docs/`
+
+        - **Name:** working-files \
+          **Parent:** spec-of-record \
+          **Holds:** the bakery's day sheets \
+          **Named By:**
+            - the working files' own rules
+
+        - **Name:** other \
+          **Parent:** spec-of-record \
+          **Holds:** how an agent works in the bakery \
+          **Named By:**
+            - `AGENTS.md`
       ```
 
-  - **Fixture:** scope-table-without-code \
-    **Holds:** a file on what a bakery's methodology governs, its section What Spec of Record Governs holding a table named Scopes of every scope but code, each with its parent, whose Named By column names `AGENTS.md`, `specs/`, `README.md` and `docs/` in backticks and the other scopes' files in plain words \
+  - **Fixture:** records-without-code \
+    **Holds:** a file on what a bakery's methodology governs, its section What Spec of Record Governs holding a section Scopes of a record to every scope but code, each with its parent, whose Named By fields name `AGENTS.md`, `specs/`, `README.md` and `docs/` in backticks and the other scopes' files in plain words \
     **Snippet:**
 
       ```markdown
@@ -35,23 +81,64 @@
 
       ## What Spec of Record Governs
 
-      **Table Name:** Scopes
+      ### Scopes
 
-      | Scope | Parent | Holds | Named By |
-      |---|---|---|---|
-      | `spec-of-record` | none | everything the bakery keeps | |
-      | `specs` | `spec-of-record` | what the bakery bakes | `specs/` |
-      | `canon-specs` | `specs` | how the bakery bakes | the tests' folder |
-      | `core-canon` | `canon-specs` | the bakery's rules | the rules' folder |
-      | `skills` | `canon-specs` | the bakery's tools | the registry of skills |
-      | `application-specs` | `specs` | the bakery's recipes | the recipes' folder |
-      | `documentation` | `spec-of-record` | the bakery's notices | `README.md` and `docs/` |
-      | `working-files` | `spec-of-record` | the bakery's day sheets | the working files' own rules |
-      | `other` | `spec-of-record` | how an agent works in the bakery | `AGENTS.md` |
+      **Records:**
+        - **Name:** spec-of-record \
+          **Holds:** everything the bakery keeps
+
+        - **Name:** specs \
+          **Parent:** spec-of-record \
+          **Holds:** what the bakery bakes \
+          **Named By:**
+            - `specs/`
+
+        - **Name:** canon-specs \
+          **Parent:** specs \
+          **Holds:** how the bakery bakes \
+          **Named By:**
+            - the tests' folder
+
+        - **Name:** core-canon \
+          **Parent:** canon-specs \
+          **Holds:** the bakery's rules \
+          **Named By:**
+            - the rules' folder
+
+        - **Name:** skills \
+          **Parent:** canon-specs \
+          **Holds:** the bakery's tools \
+          **Named By:**
+            - the registry of skills
+
+        - **Name:** application-specs \
+          **Parent:** specs \
+          **Holds:** the bakery's recipes \
+          **Named By:**
+            - the recipes' folder
+
+        - **Name:** documentation \
+          **Parent:** spec-of-record \
+          **Holds:** the bakery's notices \
+          **Named By:**
+            - `README.md`
+            - `docs/`
+
+        - **Name:** working-files \
+          **Parent:** spec-of-record \
+          **Holds:** the bakery's day sheets \
+          **Named By:**
+            - the working files' own rules
+
+        - **Name:** other \
+          **Parent:** spec-of-record \
+          **Holds:** how an agent works in the bakery \
+          **Named By:**
+            - `AGENTS.md`
       ```
 
-  - **Fixture:** scope-section-without-a-table \
-    **Holds:** a file on what a bakery's methodology governs, its section What Spec of Record Governs one sentence and no table \
+  - **Fixture:** scope-section-without-records \
+    **Holds:** a file on what a bakery's methodology governs, its section What Spec of Record Governs one sentence and no section Scopes \
     **Snippet:**
 
       ```markdown

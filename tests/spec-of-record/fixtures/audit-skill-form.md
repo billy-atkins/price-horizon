@@ -2,15 +2,18 @@
 
 **Records:**
   - **Fixture:** registry-of-a-bread-skill \
-    **Holds:** a Markdown file titled Registered Skills, a table with the header Skill and Purpose and one row naming the skill `bake-bread` \
+    **Holds:** a registry of skills titled Registered Skills, a section Skill Registrations of one record registering the skill `bake-bread` \
     **Snippet:**
 
       ```markdown
-      # Registered Skills
+      ## Registered Skills
 
-      | Skill | Purpose |
-      |---|---|
-      | `bake-bread` | Bakes a loaf |
+      ### Skill Registrations
+
+      **Records:**
+        - **Skill:** bake-bread \
+          **The Rules It Serves:**
+            - Bakes a loaf
       ```
 
   - **Fixture:** bread-skill-in-its-form \

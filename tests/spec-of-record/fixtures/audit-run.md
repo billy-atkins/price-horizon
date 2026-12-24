@@ -328,14 +328,16 @@
       A boat on the inner moorings leaves at any state of the tide and clears the bar.
       ```
 
-  - **Fixture:** tide-style-method-reading-a-change \
-    **Holds:** the method of the check Finished style with a second sentence having a targeted run read each change against what it replaced \
+  - **Fixture:** tide-reading-units-reading-a-change \
+    **Holds:** a Reading Units table of one check, Finished style, its Reads Changes `true` \
     **Snippet:**
 
       ```markdown
-      ## Finished Style
+      ## Reading Units
 
-      Read each unit for a sentence that reads as a draft. A targeted run reads each change against what it replaced.
+      | Audit | Unit | Reads Changes |
+      |---|---|---|
+      | Finished style | each section | true |
       ```
 
   - **Fixture:** tide-harbor-folder-index-showing-a-row \

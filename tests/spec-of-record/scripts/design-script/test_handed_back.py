@@ -59,6 +59,78 @@ def test_cold_part_in_its_form_passes(fixtures, work, monkeypatch, capsys, repor
     assert after == before
 
 
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]
+@pytest.mark.passes
+@pytest.mark.parametrize("action", [pytest.param(p.values[0], marks=p.marks) for p in MET])
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-handed-back.md", "review-handed-back-quoting-the-guide")
+def test_words_quoted_as_their_places_hold_them_pass(fixtures, work, monkeypatch, capsys, action):
+    root = handed_back(work, fixtures, "review-handed-back-quoting-the-guide")
+    guide = root / "docs/guide.md"
+    guide.write_text(guide.read_text(encoding="utf-8").replace("The ferry leaves from", "The ferry leaves\nfrom"), encoding="utf-8")
+    assert acted(monkeypatch, root, action, REVIEW) == 0
+    assert "%s\n0 problems" % REVIEW in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]
+@pytest.mark.reports
+@pytest.mark.parametrize("action, heading", MET)
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-handed-back.md", "review-handed-back-quoting-words-its-place-lacks")
+def test_words_quoted_that_no_place_of_theirs_holds_are_reported(fixtures, work, monkeypatch, capsys, action, heading):
+    out = refused(work, fixtures, monkeypatch, capsys, action, heading, "review-handed-back-quoting-words-its-place-lacks")
+    said = "Finding %s quotes words that stand at none of its Places: " % FINDING
+    assert said + '"The ferry leaves from the south quay."' in out and said + '"The lighthouse stands at the western point"' in out
+    assert "Finding %s holds a Quoted Words item outside double quotation marks: The ferry leaves" % FINDING in out
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-handed-back.md", "review-handed-back-quoting-the-guide")
+@pytest.mark.parametrize("version, asked", [
+    pytest.param("1.0.1", True, marks=pytest.mark.reports),
+    pytest.param("1.0.2", False, marks=pytest.mark.passes),
+])
+def test_words_quoted_from_a_design_are_asked_at_the_version_the_report_read(fixtures, work, version, asked):
+    root = handed_back(work, fixtures, "review-handed-back-quoting-the-guide")
+    design = fixtures["ferry-design-drafted"].replace("without saying when it runs", "and gives no times").replace(
+        "**Version:** 1.0.1", "**Version:** " + version, 1)
+    (root / DESIGN).write_text(design, encoding="utf-8")
+    problems = dd.quoted_problems(root, design, dd.read_report(fixtures["review-handed-back-quoting-the-guide"]))
+    assert bool(problems) == asked
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-handed-back.md", "review-handed-back-quoting-the-guide")
+@pytest.mark.parametrize("wrong", [pytest.param(True, marks=pytest.mark.reports), pytest.param(False, marks=pytest.mark.passes)])
+def test_words_quoted_from_a_design_whose_header_leaves_out_its_first_version_are_asked(fixtures, work, wrong):
+    root = handed_back(work, fixtures, "review-handed-back-quoting-the-guide")
+    design = fixtures["ferry-design-drafted"].replace("**Version:** 1.0.1 \\\n", "", 1)
+    if wrong:
+        design = design.replace("without saying when it runs", "and gives no times")
+    (root / DESIGN).write_text(design, encoding="utf-8")
+    report = fixtures["review-handed-back-quoting-the-guide"].replace("**Design Version:** 1.0.1", "**Design Version:** 0.1.0", 1)
+    assert bool(dd.quoted_problems(root, design, dd.read_report(report))) == wrong
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-handed-back.md", "review-handed-back-quoting-the-guide")
+@pytest.mark.parametrize("places, said", [
+    pytest.param("`docs/`", True, marks=pytest.mark.reports),
+    pytest.param("`docs/`\n`docs/guide.md`", False, marks=pytest.mark.passes),
+])
+def test_words_quoted_beside_a_directory_are_sent_to_their_file(fixtures, work, places, said):
+    root = handed_back(work, fixtures, "review-handed-back-quoting-the-guide")
+    report = dd.read_report(fixtures["review-handed-back-quoting-the-guide"])
+    evidence = report["records"]["Findings"][0]["Evidence"]
+    evidence[:] = [{**e, "Places": places} for e in evidence if "docs/guide.md" in e.get("Places", "")]
+    assert evidence
+    problems = [message for _, message in dd.quoted_problems(root, fixtures["ferry-design-drafted"], report)]
+    assert bool(problems) == said and all("`docs` is a directory, which holds no words, so its Places must name the file" in p for p in problems)
+
+
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.reports
 @pytest.mark.parametrize("action, heading", MET)

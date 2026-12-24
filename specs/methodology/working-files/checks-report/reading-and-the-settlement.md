@@ -11,7 +11,7 @@ Each field of a report's Reading:
 
 | Reading Field | Reports | Holds |
 |---|---|---|
-| Design Version | every report | the version of the design the check read, from the design's header as the check began |
+| Design Version | every report | the version of the design the check read, from the design's header as the check began, written at 0.1.0 too, where the header leaves it out |
 | Reviewer Readings | a review's | a list of [`specs/methodology/working-files/checks-report/reviewer-reading.md § Reviewer Reading`](/specs/methodology/working-files/checks-report/reviewer-reading.md#reviewer-reading) records, one for each reviewer |
 | Reads | any but a review's | the places the check read, or `none` where it read nothing |
 | Research Scope | a report of research | `initial sweep` for every share of the first sweep, or `focused research`, copied from the brief |

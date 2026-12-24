@@ -133,18 +133,27 @@ A heading's anchor follows GitHub's convention, which GitHub Flavored Markdown d
 - a link not reaching what its citation resolves to;
 - a link where none belongs.
 
-The target each citation's link takes:
+The target a citation's link takes is decided by what the citation is.
 
-**Reference Key:** Citation \
-**Required:** Link Target
+**The citation.** What it is, one of:
+- "a field's value", for the value of a Construct, an Extends or an Implements field, whatever it names;
+- "a part", for a part of a keyed instance, a record or a row;
+- "a section in another file" or "a section in the same file", for any other citation of a section;
+- "a whole file or a directory", for a whole file, named by its path from the project root, or a directory that is no document, as a skill's folder is.
 
-| Citation | Link Target | Why |
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** The citation \
+**Annotations:** Why \
+**Input Values:**
+  - The citation: "a section in another file", "a section in the same file", "a part", "a whole file or a directory", "a field's value"
+
+| The citation | Link Target | Why |
 |---|---|---|
-| a section in another file | the path from the repository's root, then the cited heading's anchor: `/path#anchor` | |
-| a section in the same file | the cited heading's anchor: `#anchor` | |
-| a part of a keyed instance, a record or a row | the anchor of the section holding it, the citation's key naming the part | |
-| a whole file, named by its path from the project root, or a directory that is no document, as a skill's folder is | that path: `/path` | |
-| a Construct, an Extends or an Implements field's value | no link | the value declares what a definition or an instance is |
+| "a section in another file" | the path from the repository's root, then the cited heading's anchor: `/path#anchor` | |
+| "a section in the same file" | the cited heading's anchor: `#anchor` | |
+| "a part" | the anchor of the section holding it, the citation's key naming the part | |
+| "a whole file or a directory" | that path: `/path` | |
+| "a field's value" | no link | the value declares what a definition or an instance is |
 
 #### Example of linking a section citation
 

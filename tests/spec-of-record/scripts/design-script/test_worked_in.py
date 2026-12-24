@@ -305,6 +305,16 @@ def test_skill_form_reads_the_section_that_owns_a_check(work, fixtures):
     assert search.skill_form_units(root, set(), set(), True) == {"specs/moorings.md § Proving"}
 
 
+@pytest.mark.reads("audit-coverage.md", "harbor-shared-steps")
+@pytest.mark.parametrize("full_run, changed, read", [(True, False, True), (False, True, True), (False, False, False)])
+def test_skill_form_reads_the_steps_skills_share(work, fixtures, full_run, changed, read):
+    import search
+    import spec_checks
+    home = spec_checks.SHARED_STEPS
+    root = project(work, fixtures, {"harbor-shared-steps": home})
+    assert (home in search.skill_form_units(root, set(), {home} if changed else set(), full_run)) == read
+
+
 @pytest.mark.reads("audit-indexes.md", "index-including-the-bread-workflow")
 @pytest.mark.reads("audit-canon-spec-annotations.md", "bread-workflow-check-roles")
 @pytest.mark.parametrize("full_run", [False, True])

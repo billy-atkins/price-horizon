@@ -2080,10 +2080,11 @@ def zoom_out_reach(root, places, code=False, replaced=()):
 # @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 def skill_form_units(root, sources, files, full_run):
     """The registered skills, their governing declarations, and the sections that own check records."""
+    import spec_checks
     tree = spec_text.scope_tree(root)
     governed = {p for p in sources if SKILLS in tree.sub_scopes_of(p)}
     homes = {"specs/methodology/skills/registered-skills.md", "specs/methodology/skills/authoring-a-skill.md",
-             "specs/methodology/design-workflow/order-of-a-designs-work.md",
+             "specs/methodology/design-workflow/order-of-a-designs-work.md", spec_checks.SHARED_STEPS,
              "specs/methodology/design-workflow/design-refactor-refine.md", "specs/AGENTS.md"}
     governed.update(p for p in homes if (full_run or p in files) and (root / p).is_file())
     # The method reads the workflow states and roles alongside the check records they name.
@@ -2405,7 +2406,7 @@ def style_and_agent_candidates(root):
     tree = spec_text.scope_tree(root)
     named = lambda rel: tree.scope_naming(rel)  # noqa: E731
     if style is None:
-        out.append((FINISHED_STYLE_FILE, 0, "missing table", "no table of a finished spec's phrases to read the specs against"))
+        out.append((FINISHED_STYLE_FILE, 0, "missing records", "no records of a finished spec's drafting residue to read the specs against"))
     for f in md_files(root) if style else []:
         rel = f.relative_to(root).as_posix()
         if spec_text.SPECS not in tree.scopes_of(rel) or named(rel) == spec_text.CANON_SPECS or rel == SPECS_AGENTS or rel.startswith(STYLE_RULE_DIR):
@@ -5342,7 +5343,7 @@ FLAGS = (
     ("--check-requirements", "", run_check_requirements, "what the search requires, and whether each is present"),
     ("--check-result", "FILE", run_check_result, "whether a result's file is in its form and its content is as the search gave it"),
     ("--install-model", "", run_install_model, "download the model's files, the one action that reaches the network"),
-    ("--dispose", "", run_dispose, "dispose of the process serving the project's searches, where one is up"),
+    ("--dispose-serving-process", "", run_dispose, "dispose of the process serving the project's searches, where one is up"),
 )
 # what an action may be given beside its values: each option's flag, the value it takes and what it sets
 OPTIONS = (

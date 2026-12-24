@@ -1266,7 +1266,7 @@ def first_table(text, title, column=None, level=2):
 def workflow_citations(root):
     """-> {(path, section)} each registered skill's steps cite, under ## Workflow in the skill's own file
     and in each of its references, from the first step on: a Workflow's opening paragraph is
-    not a step."""
+    not a step; with what each shared step they reach cites."""
     cited = set()
     for n in registry(root)[0]:
         d = root / ".ai/skills" / n
@@ -1277,6 +1277,25 @@ def workflow_citations(root):
                 path, _, target = m.group(1).partition(" § ")
                 if target:
                     cited.add((path.strip(), target.strip()))
+    return cited | shared_step_citations(root, {target for path, target in cited if path == SHARED_STEPS})
+
+
+# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills
+SHARED_STEPS = "specs/methodology/design-workflow/builders-steps.md"
+
+
+# @canon-spec specs/methodology/scope/rules-and-skills.md § Rules and Skills
+def shared_step_citations(root, due):
+    """-> {(path, section)} the shared steps due cite, and those of each shared step they cite in turn. A section's
+    own text alone is its step, so citing the whole home takes none of the steps under it."""
+    home = root / SHARED_STEPS
+    text = strip_fences(read(home)) if home.exists() else ""
+    lines, steps, cited, due = text.split("\n"), sections(text), set(), set(due)
+    while due:
+        first, end = steps.pop(due.pop(), (0, 0))
+        found = {resolve(m.group(1), SHARED_STEPS) for m in CITATION.finditer("\n".join(lines[first:end]))}
+        cited |= {(path, target) for path, target in found if target}
+        due |= {target for path, target in found if path == SHARED_STEPS}
     return cited
 
 
@@ -1288,7 +1307,8 @@ def coverage_findings(scope):
     record type's declaration, or, for a section of the canon's rules for code, in the methodology's code reading table;
     or is named by a record section of checks standing directly under it, which names no section under
     that one; and each section stating operating rules is cited, itself or through a section it
-    sits under, by a step of a registered skill's Workflow, which is where its step is found. A record
+    sits under, by a step of a registered skill's Workflow, or by a shared step such a step reaches, which is
+    where its step is found. A record
     section of checks holds records and no rule, so none is reported."""
     root = scope.root
     sk = in_place(root, READING_CHECKS)
@@ -1394,18 +1414,20 @@ def ignored_findings(scope):
 
 STYLE_RULE_DIR = "specs/methodology/spec-style/"
 FINISHED_STYLE_FILE = STYLE_RULE_DIR + "what-a-finished-spec-reads-like.md"
+RESIDUE_PATTERNS = "What a Finished Spec Reads Like § Drafting Residue Patterns"
 CLEAR_PROSE_FILE = STYLE_RULE_DIR + "clear-prose.md"
 
 
 def style_phrases(root):
-    """-> a pattern of the phrases the Example column of the finished style's table quotes, the one list of them, or
-    None where it cannot be read."""
+    """-> a pattern of the phrases the finished style's drafting residue patterns quote, the one list of them, or
+    None where it cannot be read. A commit made before the patterns were records is read by the table it held."""
     f = in_place(root, FINISHED_STYLE_FILE)
-    table = first_table(read(f), "What a Finished Spec Reads Like", "Example") if f.exists() else None
-    if table is None:
-        return None
-    k = table[0].index("Example")
-    phrases = {q.strip(" ,.") for row in table[1] if k < len(row) for q in re.findall(r'"([^"]+)"', row[k])}
+    patterns = spec_text.section_records(read(f), RESIDUE_PATTERNS) if f.exists() else None
+    quoting = [values.get("Phrases", "") for values, _ in patterns or []]
+    if patterns is None and type(root) is spec_text.CommitTree and f.exists():
+        header, rows = first_table(read(f), "What a Finished Spec Reads Like", "Example") or ([], [])
+        quoting = [dict(zip(header, row)).get("Example", "") for row in rows]
+    phrases = {q.strip(" ,.") for held in quoting for q in re.findall(r'"([^"]+)"', held)}
     phrases = sorted((p for p in phrases if p), key=len, reverse=True)
     return re.compile(r"\b(" + "|".join(map(re.escape, phrases)) + r")\b", re.I) if phrases else None
 
@@ -1960,9 +1982,9 @@ def registry_findings(scope):
 
 # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def scope_findings(scope):
-    """The scopes of the Scopes table, each with its parent, are the ones the script holds, and so are the working
+    """The scopes of the Scopes records, each with its parent, are the ones the script holds, and so are the working
     files the table of working files names, the working-files scope's paths, so a difference is reported for the
-    user to review; and each home the table names exists."""
+    user to review; and each home a scope names exists."""
     root = scope.root
     found = []
     held_files = root / WORKING_FILES
@@ -1974,18 +1996,18 @@ def scope_findings(scope):
     scope = root / SCOPE_TREE
     if not scope.exists():
         return found
-    rows, header = spec_text.scope_rows(read(scope))
-    if header is None:
-        return found + [(SCOPE_HOME, SCOPE_TREE, 0, "the section holds no table named Scopes")]
-    held = [(s, p) for s, p, _ in rows]
+    scopes = spec_text.scope_records(read(scope))
+    if scopes is None:
+        return found + [(SCOPE_HOME, SCOPE_TREE, 0, "the section holds no section titled Scopes")]
+    held = [(s, p) for s, p, _ in scopes]
     if held != list(spec_text.SCOPES):
         found.append((SCOPE_HOME, SCOPE_TREE, 0, f"the scopes, each with its parent, are {held}, not the ones the script "
                                                  f"reads, {list(spec_text.SCOPES)}"))
-    for name, _, named in rows:
+    for name, _, named in scopes:
         for home in re.findall(r'`([^`]+)`', named):
             path = home.split(" § ")[0].strip()
             if path.endswith((".md", "/")) and not (root / path.rstrip("/")).exists():
-                found.append((SCOPE_HOME, SCOPE_TREE, 0, f"the {name} row names {path}, which does not exist"))
+                found.append((SCOPE_HOME, SCOPE_TREE, 0, f"the scope {name} names {path}, which does not exist"))
     return found
 
 

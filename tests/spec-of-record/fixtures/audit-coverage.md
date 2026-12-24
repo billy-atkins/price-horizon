@@ -112,15 +112,18 @@
       ```
 
   - **Fixture:** registry-of-a-mooring-skill \
-    **Holds:** a Markdown file titled Registered Skills, a table with the header Skill and Purpose and one row naming the skill `moor-a-boat` \
+    **Holds:** a registry of skills titled Registered Skills, a section Skill Registrations of one record registering the skill `moor-a-boat` \
     **Snippet:**
 
       ```markdown
-      # Registered Skills
+      ## Registered Skills
 
-      | Skill | Purpose |
-      |---|---|
-      | `moor-a-boat` | Moors a boat |
+      ### Skill Registrations
+
+      **Records:**
+        - **Skill:** moor-a-boat \
+          **The Rules It Serves:**
+            - Moors a boat
       ```
 
   - **Fixture:** mooring-skill \
@@ -138,6 +141,58 @@
       ## Workflow
 
       **Tie the line.** Tie it as `specs/methodology/moorings.md § Moorings` has it.
+      ```
+
+  - **Fixture:** mooring-skill-citing-a-shared-step \
+    **Holds:** a skill file opening with front matter naming `moor-a-boat`, then a title and a Workflow section of one step citing the section Coming In of the harbor's shared steps \
+    **Snippet:**
+
+      ```markdown
+      ---
+      name: moor-a-boat
+      description: Moor a boat. Use when a boat comes in.
+      ---
+
+      # Moor a Boat
+
+      ## Workflow
+
+      **Come in.** Take `specs/methodology/design-workflow/builders-steps.md § The Harbor's Steps § Coming In`.
+      ```
+
+  - **Fixture:** mooring-skill-citing-the-shared-steps-whole \
+    **Holds:** a skill file opening with front matter naming `moor-a-boat`, then a title and a Workflow section of one step citing the top section of the harbor's shared steps \
+    **Snippet:**
+
+      ```markdown
+      ---
+      name: moor-a-boat
+      description: Moor a boat. Use when a boat comes in.
+      ---
+
+      # Moor a Boat
+
+      ## Workflow
+
+      **Come in.** Read `specs/methodology/design-workflow/builders-steps.md § The Harbor's Steps`.
+      ```
+
+  - **Fixture:** harbor-shared-steps \
+    **Holds:** a section The Harbor's Steps holding two steps, Coming In citing the step Tying Up, and Tying Up citing Coming In and `specs/methodology/moorings.md § Moorings` \
+    **Snippet:**
+
+      ```markdown
+      ## The Harbor's Steps
+
+      Each skill of the harbor takes these.
+
+      ### Coming In
+
+      Slow the boat, then take `§ The Harbor's Steps § Tying Up`.
+
+      ### Tying Up
+
+      After `§ The Harbor's Steps § Coming In`, tie the line as `specs/methodology/moorings.md § Moorings` has it.
       ```
 
   - **Fixture:** harbor-code-checks \

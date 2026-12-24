@@ -249,7 +249,8 @@ def check_workspace(root):
 
 
 FLAGS = (
-    ("--runtime", "ARGS", runtime.main, "check, update or launch the private environment"),
+    ("--launch-runtime", "ARGS", runtime.launch, "check the private environment and launch a command in it"),
+    ("--update-runtime", "UV", runtime.update, "install or update the private environment with the uv named"),
     ("--check-workspace", "", check_workspace, "verify local rendering, search and test readiness"),
     ("--add-language", "NAME", prepare_languages, "record a project language"),
     ("--remove-language", "NAME", prepare_languages, "remove a manual selection"),
@@ -260,13 +261,15 @@ FLAGS = (
 def main(argv, root=ROOT):
     for flag, _, action, _ in FLAGS:
         if argv and argv[0] == flag:
-            if action is runtime.main:
-                return action(argv[1:])
+            if action is runtime.launch:
+                return runtime.attempt(action, argv[1:])
+            if action is runtime.update and len(argv) == 2:
+                return runtime.attempt(action, argv[1])
             if action is prepare_languages:
                 return action(root, argv)
-            if argv == [flag]:
+            if argv == [flag] and action is not runtime.update:
                 return action(root)
-    print("Usage: setup-spec-of-record.py --runtime [ARGS] | --check-workspace | [--add-language NAME] [--remove-language NAME] [--prepare-languages]")
+    print("Usage: setup-spec-of-record.py --launch-runtime [ARGS] | --update-runtime UV | --check-workspace | [--add-language NAME] [--remove-language NAME] [--prepare-languages]")
     return 2
 
 

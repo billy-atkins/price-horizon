@@ -3,7 +3,7 @@ columns and its section's other tables stand, a table its section does not hold 
 table writes in backticks read bare; and a citation whose key holds a backtick read and written as the canon has it."""
 import pytest
 
-from design_script_set import design_documents as dd
+from design_script_set import design_documents as dd, project
 
 
 @pytest.mark.parametrize("key, column, held", [
@@ -17,6 +17,49 @@ from design_script_set import design_documents as dd
 def test_a_table_is_found_by_its_reference_key_wherever_its_column_and_the_other_tables_stand(fixtures, key, column, held):
     header, rows = dd.record_types.table_holding(fixtures[key], column)
     assert header[0] == column and [row[0] for row in rows] == held
+
+
+@pytest.mark.parametrize("key, path, code, held", [
+    pytest.param(key, path, code, held, marks=pytest.mark.reads("design-script-pages.md", key))
+    for key, path, code, held in [
+        ("ferry-reading-units-one-reading-a-change", "semantic-check-methods/reading-units.md", False, {"Finished style"}),
+        ("ferry-code-checks-one-reading-a-change", "code-reading-checks.md", True, {"Revise, Never Patch"}),
+    ]
+])
+def test_a_check_reading_a_change_is_the_one_its_column_marks(fixtures, work, key, path, code, held):
+    root = project(work, fixtures, {key: "specs/methodology/" + path})
+    assert dd.change_reading_checks(root, code) == held and dd.change_reading_checks(root, not code) == set()
+
+
+METHODS = "specs/methodology/semantic-check-methods/"
+
+
+def as_a_commit(work, held):
+    """-> a commit's tree holding each text given at its path."""
+    blobs = {path: text.encode() for path, text in held.items()}
+    dirs = {""} | {path.rsplit("/", i)[0] for path in held for i in range(1, path.count("/") + 1)}
+    return dd.spec_text.CommitTree(work, "HEAD", store={"files": {path: path for path in held}, "dirs": dirs, "blobs": blobs})
+
+
+@pytest.mark.reads("design-script-pages.md", "ferry-reading-units-before-the-column", "ferry-method-reading-a-change",
+                   "ferry-code-checks-before-the-column")
+def test_a_commit_made_before_the_column_is_read_by_what_it_said(fixtures, work):
+    placed = {"ferry-reading-units-before-the-column": METHODS + "reading-units.md",
+              "ferry-method-reading-a-change": METHODS + "finished-style.md",
+              "ferry-code-checks-before-the-column": "specs/methodology/code-reading-checks.md"}
+    tree = as_a_commit(work, {path: fixtures[key] for key, path in placed.items()})
+    assert dd.change_reading_checks(tree, False) == {"Finished style"} and dd.change_reading_checks(tree, True) == {"Revise, Never Patch"}
+    root = project(work, fixtures, placed)
+    assert dd.change_reading_checks(root, False) == set() == dd.change_reading_checks(root, True)
+
+
+@pytest.mark.reads("design-script-pages.md", "ferry-residue-in-a-table")
+def test_a_commit_s_residue_patterns_are_read_from_the_table_it_held(fixtures, work):
+    import spec_checks
+    held = "ferry-residue-in-a-table"
+    pattern = spec_checks.style_phrases(as_a_commit(work, {spec_checks.FINISHED_STYLE_FILE: fixtures[held]}))
+    assert pattern.search("It runs for the season, daily.") and not pattern.search("It states the hours.")
+    assert spec_checks.style_phrases(project(work, fixtures, {held: spec_checks.FINISHED_STYLE_FILE})) is None
 
 
 @pytest.mark.parametrize("columns", [["Ferry"], ["Triage", "Ferry"]], ids=["no-table-of-its-key", "no-column-beside-its-key"])

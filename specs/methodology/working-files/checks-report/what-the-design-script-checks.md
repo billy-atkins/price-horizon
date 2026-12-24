@@ -42,6 +42,17 @@ The script compares each set the current design can supply with the review's Nam
 | true | false | true | compared with reviewed goals | reviewer's account only |
 | true | false | false | compared with reviewed goals | compared with reviewed frame |
 
+### Of a Finding's Quoted Words
+
+The design script finds each item of a Finding's Quoted Words ([`specs/methodology/working-files/checks-report/finding.md § Report Evidence`](/specs/methodology/working-files/checks-report/finding.md#report-evidence)) at one of the Places beside it. It asks this of a cold agent's report, as the report is handed back and as it is taken up:
+- **The files it reads.** It reads a place in the versions [`specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/checks-report/value-holding-places.md#a-value-holding-places) gives, a place in the design document among them.
+- **What counts as the same words.** The words match character for character, any run of white space read as one space. So a quotation running over a line's end is found.
+- **A directory.** It holds no words, so a quotation beside a directory alone is refused. Its Places name the file.
+- **A design that has moved on.** No earlier version of a design document is kept. So evidence citing the design is not asked for its words once the design's Version is past the version the report read.
+- **A report cut short.** It is asked for none, since it binds nothing.
+
+Whether the words support the finding takes a reader. The builder's own reports are not asked, since their fixes may already have changed what they quote.
+
 ### Of a Report Holding Read Assessments
 
 Of a report holding Read Assessments, the design script checks that:
@@ -132,9 +143,12 @@ The design script works out the order each Settlement and each Changed Place sho
 
 A report whose entry the log holds is read under the field names it was written with:
 - A Weighs Again is read as a Lands On.
+- A Reading with no Design Version is read as one of an unknown version.
 - A Search with no Snapshot is asked for none.
 - A Search with no Goals, outside a report of research, is asked for none.
 - A field none of the report's Settlements holds is asked of none of them. So where none holds an Order, each earlier change the report records is read as primary. Where none holds a Required By, a Departure Reason or a Confirmed By, nothing is refused for its absence.
+
+A report not yet logged whose stamp is current was found whole under the form it was written with. So it is read as a logged report is wherever it lacks a field declared since: a Finding's Audit Findings, or a Builder Check's Construct.
 
 #### A Search Holding a Pattern
 
@@ -205,11 +219,7 @@ Validation records the selection the check used at the start of the report's own
 
 On a recheck, the selection supplies the expected mechanisms and paths, whatever the builder's Traces hold. A malformed selection is reported.
 
-A report written before the selection was kept may hold construct-choice Builder Checks over applied work. They can establish mechanisms one by one:
-- A result that identifies the construct at each section it cites establishes those mechanisms within the review's scope.
-- A result that identifies no row or transition establishes no path of any mechanism.
-- A result that does not say which section holds which construct establishes nothing for them.
-- A result quoted from another report is no evidence for this one.
+A report written before the selection was kept may hold construct-choice Builder Checks over applied work. Each establishes the mechanism its Construct names at each section it cites, within the review's scope. It establishes no path of any mechanism. A check whose Construct is `none`, and one written before the field, establishes nothing.
 
 ### Reading a Search
 
