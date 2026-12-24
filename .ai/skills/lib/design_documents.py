@@ -6171,11 +6171,13 @@ def unresolved_places(root, design_text, places, search_commits):
 
 def holds_part(text, lineage, key):
     """-> whether a file's text holds the keyed part a key names within the section a lineage names, or within any
-    section where the lineage is empty: a record or a table's row whose key, as a citation of the part writes it,
-    equals the key, read as the search lists a file's keyed parts."""
+    section where the lineage is empty: a record or a table's row whose key equals the key, read as the search
+    lists a file's keyed parts. A key is compared without its backticks, since a citation of a part, written in
+    one backtick span, holds none of the backticks the part's own key is written in."""
     import search
     rows = search.markdown_lines(text)
-    return any(k == key and (not lineage or title == lineage)
+    bare = key.replace("`", "")
+    return any(k.replace("`", "") == bare and (not lineage or title == lineage)
                for title, k, _, _ in search.markdown_parts([r[0] for r in rows], [r[1] for r in rows], search.markdown_headings(rows)))
 
 
