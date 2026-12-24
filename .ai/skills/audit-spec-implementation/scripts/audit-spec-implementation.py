@@ -54,6 +54,10 @@ def main(argv):
                         help="with --prepare-assignment, a targeted code run's assignment, reading the change since "
                              "REVISION, each code reading check read as How an Audit's Checks Read has it read; "
                              "without it, the full run's")
+    parser.add_argument("--full-run", metavar="REPORT",
+                        help="with --prepare-assignment and --base, the report of a settled full code audit of the same "
+                             "apply: the targeted run is left the readings of the change against what it replaced and "
+                             "the units changed since that audit read them")
     args = parser.parse_args(argv[1:])
     root = Path.cwd()
     if args.check_report is not None:
@@ -68,7 +72,7 @@ def main(argv):
     if not (args.check_annotations or args.list_candidates or args.prepare_assignment):
         parser.print_usage(sys.stderr)
         return 2
-    status = (prepare_audit_assignment(root, args.prepare_assignment, base=args.base)
+    status = (prepare_audit_assignment(root, args.prepare_assignment, base=args.base, full_run=args.full_run)
               if args.prepare_assignment else 0)
     if args.check_annotations:
         status = max(status, report("check-annotations", check_annotations(root)))

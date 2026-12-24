@@ -118,6 +118,23 @@ def test_legacy_settlements_keep_their_kinds_numbers_and_scopes_without_inventin
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
 @pytest.mark.action("--log-entry")
 @pytest.mark.passes
+def test_a_targeted_specs_request_logged_before_sub_scopes_were_settled_for_it_is_read_as_entered():
+    fields = {**SPECS, dd.AUDIT_KIND: "targeted"}
+    _, latest = dd.audit_history([APPLY, ("audit-requested", 1, fields)])
+    assert latest["specs"].scope == ()
+
+
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+def test_a_logged_targeted_specs_request_owes_no_settled_sub_scopes():
+    fields = {**SPECS, dd.AUDIT_KIND: "targeted"}
+    kinds = {"audit-requested": ["Audit", "Audit Report", dd.AUDIT_KIND, "Settled Sub-scopes"]}
+    assert dd.entry_fields("audit-requested", list(fields.items()), kinds, True) == list(fields)
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
 def test_new_apply_carries_only_check_reports_and_needs_its_own_audits():
     log = [APPLY, FIRST, SECOND, FAILED, RETURNED, SETTLED, BYPASS,
            ("entered", 1, {"Reason": "sent back"}), ("apply", 2, {})]

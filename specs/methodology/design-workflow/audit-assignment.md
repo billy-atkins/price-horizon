@@ -12,19 +12,19 @@ The coordinator fills each field of the audit assignment template, [`specs/metho
 | Field | Description |
 |---|---|
 | Audit and revision | The audit kind, audited revision and report |
-| Scope | For a targeted audit, the change its run reads, from the revision its Base Revision names, with the reach each check declares; for a full audit, the selected sub-scopes. Either way, the reading methods governing its checks |
+| Scope | `code` for a full audit, and for a targeted audit the change its run reads, from the revision its Base Revision names. Either way, the reading methods governing its checks |
 | Assignment | The units and judgments the reader owns |
-| Shared comparisons | The relationships the reader judges or supplies evidence for, a compared check's matches in one section among them |
+| Shared comparisons | The relationships the reader judges or supplies evidence for |
 | Return | The place for results, evidence and outstanding judgments |
 
 ### An Audit's Run
 
 An audit of the specs is run in passes. Each pass packs, reads and joins:
-- **Pack.** The audit skill's script takes the judgments on the audit's list holding no good answer, as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer`](/specs/methodology/working-files/check-evidence.md#kept-answer) has an answer good. It packs them into shares, as [`§ An Audit Assignment § A Share`](#a-share) has a share packed.
+- **Pack.** The audit skill's script takes the judgments on the audit's list owed an answer, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has a judgment owed. It packs them into shares, as [`§ An Audit Assignment § A Share`](#a-share) has a share packed.
 - **Read.** A fresh reader is started for each share with the brief [`§ An Audit Assignment § A Reader's Brief`](#a-readers-brief) holds. No more readers run at once than [`§ An Audit Assignment § The Limits of a Share`](#the-limits-of-a-share) allows. Each reader writes its answers file as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § A Reader's Answers`](/specs/methodology/working-files/check-evidence.md#a-readers-answers) has it written.
 - **Join.** The script takes in each reader's answers file. It keeps an answer, or leaves its judgment unanswered, as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: reader-answers-in-their-form]`](/specs/methodology/working-files/check-evidence.md#script-checks) has an answer kept.
 
-The passes go on until no judgment on the list lacks a good answer, or a pass adds no answer. A judgment a pass leaves unanswered is packed in the next pass into a share half the size of the one it was last packed in, so a reader stopped short by the size of its share meets the judgment again with room to answer it. As the run ends, the script writes the report [`specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report`](/specs/methodology/working-files/check-evidence.md#an-audits-report) gives.
+The passes go on until no judgment on the list is owed an answer, or a pass adds no answer. A judgment a pass leaves unanswered is packed in the next pass into a share half the size of the one it was last packed in, so a reader stopped short by the size of its share meets the judgment again with room to answer it. As the run ends, the script writes the report [`specs/methodology/working-files/check-evidence.md § Check Evidence § Audit Hand-Back § An Audit's Report`](/specs/methodology/working-files/check-evidence.md#an-audits-report) gives.
 
 **Who runs it.** Starting readers and running the script ask no judgment and no coldness: the script packs, the brief is fixed, and no answer passes through whoever runs the audit. So anyone able to start agents runs an audit, the builder among them. Whoever runs it reads no audited file and no reader's answer, and adds no reading of its own. Every reader is a cold agent ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)).
 

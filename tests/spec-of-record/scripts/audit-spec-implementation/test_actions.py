@@ -180,8 +180,8 @@ def assigned(auditor, work, report, base=None):
 @pytest.mark.passes
 @pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-function", "egret-function")
 @pytest.mark.reads("audit-whole-project.md", "project-code-checks")
-def test_targeted_code_assignment_follows_reach(auditor, application, fixtures, work):
-    # a function added beside the committed one: the local check reads the added unit alone, told it is the unit
+def test_targeted_code_assignment_reads_what_the_change_wrote(auditor, application, fixtures, work):
+    # a function added beside the committed one: a check reads the added unit alone, told it is the unit
     # the change rewrote
     base = code_project(application, fixtures, work)
     (application / "egret.py").write_text(fixtures["egret-function"], encoding="utf-8", newline="\n")
@@ -197,7 +197,7 @@ def test_targeted_code_assignment_follows_reach(auditor, application, fixtures, 
 @pytest.mark.reads("search-corpus-code.md", "ledger-typescript", "ledger-typescript-returning-a-copy")
 @pytest.mark.reads("audit-whole-project.md", "project-code-checks")
 def test_targeted_code_assignment_reads_code_not_in_python_whole(auditor, application, fixtures, work):
-    # one line of a committed TypeScript file changed: the local check reads the file whole, since only code in
+    # one line of a committed TypeScript file changed: a check reads the file whole, since only code in
     # Python is read for the unit holding the change
     (application / "ledger.ts").write_text(fixtures["ledger-typescript"], encoding="utf-8", newline="\n")
     base = code_project(application, fixtures, work)
@@ -219,6 +219,45 @@ def test_full_code_assignment_unchanged(auditor, application, fixtures, work):
     assignment = assigned(auditor, work, ".ai/tmp/audit-spec-implementation/audit.md")
     assert "base revision" not in assignment and assignment["scope"] == ["code"]
     assert assignment["judgments"]["Terms defined"] == ["code/bird.py", "code/egret.py"]
+
+
+@pytest.mark.action("--prepare-assignment")
+@pytest.mark.passes
+@pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-function", "egret-function", "heron-class")
+@pytest.mark.reads("audit-whole-project.md", "project-code-checks")
+def test_a_targeted_code_run_leaves_a_full_audit_the_units_standing_as_it_read_them(auditor, application, fixtures, work):
+    # a function added, a full audit of the code, then a fix to the committed function: the targeted run given that
+    # audit's report reads the fixed file, and leaves the added one, which stands as the full audit read it, to it
+    base = code_project(application, fixtures, work)
+    (application / "egret.py").write_text(fixtures["egret-function"], encoding="utf-8", newline="\n")
+    full, run = ".ai/tmp/audit-spec-implementation/full.md", ".ai/tmp/audit-spec-implementation/run.md"
+    assigned(auditor, work, full)
+    (application / "bird.py").write_text(fixtures["heron-class"], encoding="utf-8", newline="\n")
+    assert auditor.main(["verify", "--prepare-assignment", run, "--base", base, "--full-run", full]) == 0
+    assignment = json.loads((work / run).with_suffix(".assignment.json").read_text(encoding="utf-8"))
+    assert assignment["accounted by"] == full and assignment["scope"] == ["code/bird.py", "code/egret.py"]
+    assert {unit.split(":")[0] for unit in assignment["judgments"]["Terms defined"]} == {"code/bird.py"}
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-matches-assignment]
+@pytest.mark.action("--check-report")
+@pytest.mark.reports
+@pytest.mark.reads("search-heron-project.md", "stack-naming-one-code-root", "heron-function", "egret-function", "heron-class")
+@pytest.mark.reads("audit-whole-project.md", "project-code-checks")
+@pytest.mark.reads("design-script-reports.md", "heron-code-report-of-a-targeted-run")
+def test_a_targeted_code_runs_report_owes_no_unit_its_assignment_left_a_full_audit(auditor, application, fixtures, work):
+    import design_documents as dd
+
+    base = code_project(application, fixtures, work)
+    (application / "egret.py").write_text(fixtures["egret-function"], encoding="utf-8", newline="\n")
+    full, run = ".ai/tmp/audit-spec-implementation/full.md", ".ai/tmp/audit-spec-implementation/run.md"
+    assigned(auditor, work, full)
+    (application / "bird.py").write_text(fixtures["heron-class"], encoding="utf-8", newline="\n")
+    assert auditor.main(["verify", "--prepare-assignment", run, "--base", base, "--full-run", full]) == 0
+    body = fixtures["heron-code-report-of-a-targeted-run"].replace("REVISION", dd.evidence_revision(work))
+    gaps = dd.assigned_evidence(work, work / run, body, ["code"], code=True, audit=True)
+    owed = {gap.split("inventory missing ")[1].split(" -> ")[0] for gap in gaps if gap.startswith("Terms defined: inventory missing ")}
+    assert owed == {"code/bird.py:1-2", "code/bird.py:5-6"}
 
 
 @pytest.mark.action("--prepare-assignment")

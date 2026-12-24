@@ -118,7 +118,7 @@ def test_audit_choice_shows_the_sub_scopes_a_fixture_file_a_step_names_lies_in(f
     root = holding_a_set_reading_it(work, fixtures, **{"canon-design-targeting-a-fixture-file": DESIGN})
     before = held(root)
     assert acted(monkeypatch, root, dd.show_audit_choice, [DESIGN]) == 0
-    assert ("Full audit, beside it:\nChanged:\n- documentation: 1 file\nRequired: documentation\nOptions:\n"
+    assert ("Full audit, beside it.\nThe sub-scopes of an audit of the specs, targeted or full:\nChanged:\n- documentation: 1 file\nRequired: documentation\nOptions:\n"
             "- A. Required only (Default)\n") in capsys.readouterr().out and held(root) == before
 
 

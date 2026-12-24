@@ -10,6 +10,26 @@
       {"kind": "satisfied", "check": "Finished style", "file": "docs/tides.md", "except": []}
       ```
 
+  - **Fixture:** tide-answers-summaries-satisfied \
+    **Holds:** a reader's answers finding Directory summary currency satisfied over the specs' harbor folder's file, its overview and its index \
+    **Snippet:**
+
+      ```text
+      {"kind": "satisfied", "check": "Directory summary currency", "file": "specs/harbor/posting.md", "except": []}
+      {"kind": "satisfied", "check": "Directory summary currency", "file": "specs/harbor/architecture.md", "except": []}
+      {"kind": "satisfied", "check": "Directory summary currency", "file": "specs/harbor/index.md", "except": []}
+      ```
+
+  - **Fixture:** tide-answers-home-satisfied-with-further-reading \
+    **Holds:** a reader's answers finding Whether the home holds the fact and Directory summary currency satisfied over the rule of style, and asking further reading of every pair for Whether the home holds the fact \
+    **Snippet:**
+
+      ```text
+      {"kind": "satisfied", "check": "Whether the home holds the fact", "file": "docs/style.md", "except": []}
+      {"kind": "satisfied", "check": "Directory summary currency", "file": "docs/style.md", "except": []}
+      {"kind": "further", "check": "Whether the home holds the fact", "searches": "all", "reason": "the rule no longer gives the time alone"}
+      ```
+
   - **Fixture:** tide-answers-satisfied-over-the-guide \
     **Holds:** a reader's answers finding Finished style satisfied over the guide alone \
     **Snippet:**

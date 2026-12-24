@@ -1199,6 +1199,18 @@
       ```
       ````
 
+  - **Fixture:** heron-code-report-of-a-targeted-run \
+    **Holds:** the inventory of a targeted code run's report on the heron function, its scope the bird file and the egret file \
+    **Snippet:**
+
+      ````markdown
+      ## Check Inventory
+
+      ```json
+      {"scope":["code/bird.py","code/egret.py"],"revision":"REVISION","judgments":{"Terms defined":["code/bird.py"]}}
+      ```
+      ````
+
   - **Fixture:** heron-code-report-without-examined-source \
     **Holds:** the heron code audit with an empty Examined list for Scope membership and the assigned source for Terms defined \
     **Snippet:**

@@ -3,7 +3,7 @@
 
 `--check-scope` runs the checks, each enforcing one stated rule and naming it, so a failure points at the rule.
 `--list-candidates` lists places for a reading audit to look, printed apart from any finding and never affecting the
-exit status. `--pack-shares` lists a run's judgments and packs those with no good kept answer into shares for the
+exit status. `--pack-shares` lists a run's judgments and packs those owed an answer into shares for the
 readers. `--join-answers` takes in what the readers wrote, keeps the answers that pass its check, and packs the next
 pass or writes the report. `--write-checks-view` writes the skill's view of its checks from the tables that are its
 sources. No action answers what a reader answers, since a script decides nothing that needs reasoning.
@@ -84,8 +84,8 @@ def list_candidates(args, root, keep, _):
 
 # @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run
 def pack_shares(args, root, keep, report):
-    """List the run's judgments and pack those holding no good kept answer into the first pass's shares: a targeted
-    run's, reading the change since the revision --base gives, or a full audit's for the selected sub-scopes."""
+    """List the run's judgments over the selected sub-scopes and pack those owed an answer into the first pass's
+    shares: a targeted run's, reading the change since the revision --base gives, or a full audit's."""
     run, shares = audit_run.start(root, report, args.sub_scope or run_sub_scopes(), args.base, args.afresh)
     return told(run, shares)
 
@@ -121,11 +121,11 @@ def write_view(args, root, keep, _):
 
 FLAGS = (
     ("--pack-shares", "REPORT", pack_shares,
-     "list the run's judgments beside REPORT and pack those holding no good kept answer into shares: given --base, a "
-     "targeted run's, reading the change since it; otherwise a full audit's for the selected sub-scopes"),
+     "list the run's judgments over the selected sub-scopes beside REPORT and pack those owed an answer into shares: "
+     "given --base, a targeted run's, reading the change since it; otherwise a full audit's"),
     ("--join-answers", "REPORT", join_answers,
      "take in the answers the readers of REPORT's shares wrote, then pack the next pass's shares, or write REPORT once "
-     "no judgment lacks a good answer or a pass adds none; exits 1 where the report leaves a judgment unanswered"),
+     "no judgment is owed an answer or a pass adds none; exits 1 where the report leaves a judgment unanswered"),
     ("--write-checks-view", None, write_view,
      "write the skill's view of its checks, in its section on the audits, from the tables that are its sources; exits 1 "
      "where the skill holds no such section"),
@@ -152,14 +152,13 @@ def main(argv):
                         help="with --list-candidates, list every word and construction Clear Prose has a reader test, "
                              "rather than their count for each file")
     parser.add_argument("--sub-scope", nargs="+", choices=run_sub_scopes(),
-                        help="select the sub-scopes a full audit reads, or whose findings, warnings or candidates are reported, "
-                             "a targeted run taking none; "
-                             "default: every sub-scope. The mechanical checks examine the full scope.")
+                        help="select the sub-scopes an audit, targeted or full, reads, or whose findings, warnings or "
+                             "candidates are reported; default: every sub-scope. The mechanical checks examine the full scope.")
     parser.add_argument("--afresh", action="store_true",
                         help="with --pack-shares, a run started again: it takes no kept answer as good")
     parser.add_argument("--base", metavar="REVISION",
-                        help="with --pack-shares, a targeted run, reading the change since REVISION: "
-                             "the Revision the design's last targeted run read, or the last commit for its first run")
+                        help="with --pack-shares, a targeted run, reading the change since REVISION, the revision the "
+                             "design's change runs from")
     parser.add_argument("--root", metavar="DIR", default=".",
                         help="the project root the scope is read from; the current directory unless given")
     args = parser.parse_args(argv[1:])

@@ -152,42 +152,41 @@ def specs_problems(root, monkeypatch, capsys):
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
-@pytest.mark.reports
+@pytest.mark.passes
 @pytest.mark.parametrize("ending", [None, pytest.param(b"\r", id="cr"), pytest.param(b"\r\n", id="crlf")])
-def test_a_full_run_whose_answers_are_good_leaves_only_the_targeted_audit_owed(fixtures, work, monkeypatch, capsys, ending):
+def test_a_full_run_whose_answers_are_good_accounts_for_the_change(fixtures, work, monkeypatch, capsys, ending):
     root = full_run(work, fixtures)
     if ending:  # an answer is given on a text whatever its line endings
         guide = root / "docs/guide.md"
         guide.write_bytes(guide.read_bytes().replace(b"\n", ending))
-    (problem,) = specs_problems(root, monkeypatch, capsys)
-    assert "targeted audit neither run nor bypassed" in problem
+    # the commit rests on the answers, whichever audit gave them, so no targeted audit is owed beside the full one
+    assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 0
+    assert "== check-audits %s\n0 problems" % NAME in capsys.readouterr().out
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.reports
 @pytest.mark.reads("search-heron-project.md", "heron-spec")
-def test_a_full_run_stands_for_its_audit_no_longer_once_a_text_it_judged_changes(fixtures, work, monkeypatch, capsys):
+def test_a_full_runs_answers_account_for_a_text_no_longer_once_it_changes(fixtures, work, monkeypatch, capsys):
     root = full_run(work, fixtures)
     (root / "docs/guide.md").write_text(fixtures["heron-spec"], encoding="utf-8")
     problems = specs_problems(root, monkeypatch, capsys)
-    assert all("audit-requested-1 .ai/tmp/audit-specs/ferry.md" in line for line in problems)
-    assert any("no good answer as the files stand: " in line for line in problems)
-    assert not any("targeted audit" in line for line in problems)
+    assert all("no good answer as the files stand: " in line and "docs/guide.md" in line for line in problems)
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
 @pytest.mark.reports
-def test_a_full_run_leaving_a_judgment_unanswered_stands_for_no_audit(fixtures, work, monkeypatch, capsys):
+def test_a_judgment_a_full_run_left_unanswered_is_owed_at_the_commit(fixtures, work, monkeypatch, capsys):
     root = full_run(work, fixtures, left=1)
     (problem,) = specs_problems(root, monkeypatch, capsys)
-    assert "audit-requested-1 .ai/tmp/audit-specs/ferry.md" in problem and "no good answer as the files stand: " in problem
+    assert "no good answer as the files stand: " in problem
 
 
-for case in (test_a_full_run_whose_answers_are_good_leaves_only_the_targeted_audit_owed,
-             test_a_full_run_stands_for_its_audit_no_longer_once_a_text_it_judged_changes,
-             test_a_full_run_leaving_a_judgment_unanswered_stands_for_no_audit):
+for case in (test_a_full_run_whose_answers_are_good_accounts_for_the_change,
+             test_a_full_runs_answers_account_for_a_text_no_longer_once_it_changes,
+             test_a_judgment_a_full_run_left_unanswered_is_owed_at_the_commit):
     for mark in FULL_RUN:
         mark(case)
 
@@ -616,8 +615,9 @@ def changed_guide(root, fixtures, key):
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-targeted-and-full-audit-runs")
 @pytest.mark.reads(*TARGETED_READS[:4], "ferry-notes", "targeted-run-triage")
 @LIMITS_READ
-def test_commit_rests_on_the_targeted_audit(fixtures, work, monkeypatch, capsys):
-    # the targeted run current, and a full audit beside it whose run no report holds: the full audit is never read
+def test_commit_rests_on_the_answers_a_targeted_audit_gave(fixtures, work, monkeypatch, capsys):
+    # the targeted run answered every judgment the change raises, so a full audit beside it whose run no report holds
+    # leaves nothing owed
     root = targeted_project(work, fixtures, "ferry-design-applying-its-targeted-and-full-audit-runs")
     changed_guide(root, fixtures, "ferry-guide-morning-changed")
     targeted_run(root, fixtures, 1, dd.last_commit(root))
@@ -631,17 +631,19 @@ def test_commit_rests_on_the_targeted_audit(fixtures, work, monkeypatch, capsys)
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-two-targeted-audit-runs")
 @pytest.mark.reads(*TARGETED_READS)
 @LIMITS_READ
-def test_two_joined_runs_accepted(fixtures, work, monkeypatch, capsys):
-    # a fix after the first run: the second reads the change since the first's Revision, the first's evidence
-    # complete for the revision it read, though the files have since changed
+def test_the_answers_of_two_targeted_runs_of_the_whole_change_account_for_it_at_the_commit(fixtures, work, monkeypatch, capsys):
+    # each targeted run reads the design's whole change since the last commit, so no run's change joins another's:
+    # the answers both runs were given stand for the commit's own list
     root = targeted_project(work, fixtures, "ferry-design-applying-its-two-targeted-audit-runs")
     changed_guide(root, fixtures, "ferry-guide-morning-changed")
-    first = targeted_run(root, fixtures, 1, dd.last_commit(root))
+    targeted_run(root, fixtures, 1, dd.last_commit(root))
     changed_guide(root, fixtures, "ferry-guide-both-changed")
-    targeted_run(root, fixtures, 2, first["revision"])
+    targeted_run(root, fixtures, 2, dd.last_commit(root))
     before = held(root)
     assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 0
-    assert "== check-audits %s\n0 problems" % NAME in capsys.readouterr().out and held(root) == before
+    kept = ".ai/tmp/design-specs/%s/audit-specs/commit-list.assignment.json" % NAME  # the gate's own list of the change
+    assert "== check-audits %s\n0 problems" % NAME in capsys.readouterr().out
+    assert {p: d for p, d in held(root).items() if p != kept} == before
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
@@ -651,36 +653,40 @@ def test_two_joined_runs_accepted(fixtures, work, monkeypatch, capsys):
 @pytest.mark.reads(*TARGETED_READS)
 @LIMITS_READ
 @pytest.mark.parametrize("case, said", [
-    ("overlap", "audit-specs-2: its change starts from"),
-    ("incomplete", "audit-specs-1: no good answer as the files stand: "),
-    pytest.param("stale", "audit-specs-2: the files have changed since the Revision it read, and no run reads that change",
+    ("incomplete", "no good answer as the files stand: "),
+    pytest.param("stale", "no good answer as the files stand: Finished style | docs/notes.md",
                  marks=pytest.mark.reads("audit-targeted-assignment.md", "ferry-notes-revised")),
 ])
-def test_gap_between_targeted_runs_refused(fixtures, work, monkeypatch, capsys, case, said):
-    # the second run reading again from the last commit, the first run leaving a judgment unanswered, or the files
-    # changed after the last run
+def test_a_judgment_of_the_change_no_answer_accounts_for_is_refused(fixtures, work, monkeypatch, capsys, case, said):
+    # the runs leaving a judgment unanswered, or the files changed after the last run
     root = targeted_project(work, fixtures, "ferry-design-applying-its-two-targeted-audit-runs")
     changed_guide(root, fixtures, "ferry-guide-morning-changed")
-    first = targeted_run(root, fixtures, 1, dd.last_commit(root), complete=case != "incomplete")
+    targeted_run(root, fixtures, 1, dd.last_commit(root), complete=case != "incomplete")
     changed_guide(root, fixtures, "ferry-guide-both-changed")
-    targeted_run(root, fixtures, 2, dd.last_commit(root) if case == "overlap" else first["revision"])
+    targeted_run(root, fixtures, 2, dd.last_commit(root), complete=case != "incomplete")
     if case == "stale":
         (root / "docs/notes.md").write_text(fixtures["ferry-notes-revised"], encoding="utf-8", newline="\n")
     assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 1
-    assert said in capsys.readouterr().out
+    assert "the specs audit, .ai/skills/audit-specs/: " + said in capsys.readouterr().out
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
+@pytest.mark.passes
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-full-audit-run")
 @pytest.mark.reads(*TARGETED_READS[:4], "ferry-notes")
 @LIMITS_READ
-def test_full_audit_alone_does_not_account_for_the_commit(fixtures, work, monkeypatch, capsys):
+def test_a_full_audit_accounts_for_the_commit_by_the_answers_it_was_given(fixtures, work, monkeypatch, capsys):
     root = targeted_project(work, fixtures, "ferry-design-applying-its-full-audit-run")
     changed_guide(root, fixtures, "ferry-guide-morning-changed")
+    # the log's full audit left no answer on the changed text, so each judgment the change raises is owed, by its name
     assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 1
-    assert "targeted audit neither run nor bypassed since the last apply entry: the specs audit" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "no good answer as the files stand: " in out and "targeted audit neither run nor bypassed" not in out
+    # a full audit's answers on the text as it stands account for the change, with no targeted audit beside it
+    reader_run(root, ".ai/tmp/audit-specs/full.md")
+    assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 0
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
@@ -694,7 +700,8 @@ def test_a_targeted_run_settled_by_its_triage_earns_the_specs_audit_its_credit(f
     root = targeted_project(work, fixtures, "ferry-design-applying")
     changed_guide(root, fixtures, "ferry-guide-morning-changed")
     path = ".ai/tmp/audit-specs/ferry-guide-2026-01-01.md"
-    request = [DESIGN, "audit-requested", "Audit=specs", "Audit Kind=targeted", "Audit Report=" + path]
+    request = [DESIGN, "audit-requested", "Audit=specs", "Audit Kind=targeted", "Audit Report=" + path,
+               "Settled Sub-scopes=documentation"]
     assert acted(monkeypatch, root, dd.log_entry, request) == 0
     reader_run(root, path, dd.last_commit(root))
     assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-completed")) == 0

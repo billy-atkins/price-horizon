@@ -302,7 +302,7 @@ def test_audit_request_keeping_each_changed_sub_scope_is_appended(fixtures, work
     assert "**Settled Sub-scopes:** core-canon; documentation" in capsys.readouterr().out
 
 
-# an audit entry names its kind: a targeted run's settles no sub-scope, and a full run's names those settled for it
+# an audit entry names its kind, and an audit of the specs names the sub-scopes settled for it, targeted or full
 AUDITED = request_audit()[:-1] + ["Audit Kind=full"]
 TARGETED_ENTRY = request_audit()[:-1] + ["Audit Kind=targeted"]
 
@@ -311,22 +311,22 @@ TARGETED_ENTRY = request_audit()[:-1] + ["Audit Kind=targeted"]
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-def test_targeted_audit_entry_names_its_kind(fixtures, work, monkeypatch, capsys):
+def test_targeted_audit_entry_names_its_kind_and_its_settled_sub_scopes(fixtures, work, monkeypatch, capsys):
     root = researched(work, fixtures, "ferry-design-applying")
-    assert acted(monkeypatch, root, dd.log_entry, TARGETED_ENTRY) == 0
+    assert acted(monkeypatch, root, dd.log_entry, TARGETED_ENTRY + ["Settled Sub-scopes=documentation"]) == 0
     out = capsys.readouterr().out
-    assert "**Audit Kind:** targeted" in out and "Settled Sub-scopes" not in out
+    assert "**Audit Kind:** targeted" in out and "**Settled Sub-scopes:** documentation" in out
 
 
 @pytest.mark.action("--log-entry")
 @pytest.mark.reports
 @pytest.mark.parametrize("entry", [
-    pytest.param(TARGETED_ENTRY + ["Settled Sub-scopes=core-canon; documentation"], id="targeted-naming-sub-scopes"),
+    pytest.param(TARGETED_ENTRY, id="targeted-naming-none"),
     pytest.param(AUDITED, id="full-naming-none"),
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-def test_audit_entry_holding_settled_sub_scopes_other_than_where_its_audit_is_full_refused(fixtures, work, monkeypatch, capsys, entry):
+def test_an_audit_of_the_specs_requested_with_no_settled_sub_scopes_is_refused_whichever_its_kind(fixtures, work, monkeypatch, capsys, entry):
     root = researched(work, fixtures, "ferry-design-applying")
     unchanged(root, monkeypatch, dd.log_entry, entry)
     out = capsys.readouterr().out
