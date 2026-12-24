@@ -30,15 +30,11 @@
       ```
 
   - **Fixture:** heading-numbered \
-    **Holds:** a Markdown file on a harbor whose second section's heading opens with a number and a period \
+    **Holds:** a Markdown file on a harbor of a title and one section, whose heading opens with a number and a period \
     **Snippet:**
 
       ```markdown
       # The Harbor
-
-      ## Moorings
-
-      Each boat takes one mooring.
 
       ## 2. Tides
 
@@ -46,15 +42,11 @@
       ```
 
   - **Fixture:** heading-holding-a-section-sign \
-    **Holds:** a Markdown file on a harbor whose second section's heading holds a section sign between two words \
+    **Holds:** a Markdown file on a harbor of a title and one section, whose heading holds a section sign between two words \
     **Snippet:**
 
       ```markdown
       # The Harbor
-
-      ## Moorings
-
-      Each boat takes one mooring.
 
       ## Tides § Springs
 
@@ -62,15 +54,11 @@
       ```
 
   - **Fixture:** heading-holding-a-bracket \
-    **Holds:** a Markdown file on a harbor whose second section's heading ends in a word in square brackets \
+    **Holds:** a Markdown file on a harbor of a title and one section, whose heading ends in a word in square brackets \
     **Snippet:**
 
       ```markdown
       # The Harbor
-
-      ## Moorings
-
-      Each boat takes one mooring.
 
       ## Tides [Springs]
 

@@ -109,7 +109,7 @@
       ```
 
   - **Fixture:** bread-workflow-check-roles \
-    **Holds:** a workflow with check roles for shaping and proving bread \
+    **Holds:** a section Bread Workflow whose subsection Check Roles lists two checks, shaping and proving \
     **Snippet:**
 
       ```markdown
@@ -118,11 +118,9 @@
       ### Check Roles
 
       **Records:**
-        - **Check:** shaping \
-          **Made By:** the baker
+        - **Check:** shaping
 
-        - **Check:** proving \
-          **Made By:** the inspector
+        - **Check:** proving
       ```
 
   - **Fixture:** bread-script-annotations-shaping-first \

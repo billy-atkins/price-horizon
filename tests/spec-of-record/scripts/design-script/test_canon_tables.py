@@ -1,23 +1,38 @@
-"""The design script's readings of a table of the canon: found by the Reference Key it declares, wherever its columns
-and its section's other tables stand, and a table gone from its section stopping the script; and a citation whose key
-holds a backtick read and written as the canon has it."""
+"""The design script's readings of a table of the canon: a table found by the Reference Key it declares, wherever its
+columns and its section's other tables stand, a table its section does not hold stopping the script, and the values a
+table writes in backticks read bare; and a citation whose key holds a backtick read and written as the canon has it."""
 import pytest
 
 from design_script_set import design_documents as dd
 
 
-@pytest.mark.reads("design-script-record-parts.md", "triages-under-a-table-of-ferries")
-def test_a_canon_table_is_found_by_its_reference_key_wherever_its_column_stands(fixtures, monkeypatch):
-    monkeypatch.setattr(dd, "declaration", lambda home: (fixtures["triages-under-a-table-of-ferries"], home[0]))
-    assert dd.triages() == ("folded in", "open")
+@pytest.mark.parametrize("key, column, held", [
+    pytest.param(key, column, held, marks=pytest.mark.reads("design-script-record-parts.md", key))
+    for key, column, held in [
+        ("triages-under-a-table-of-ferries", "Triage", ["folded in", "open"]),
+        ("scopes-and-impacts-written-last", "Scope", ["`north`", "`south`"]),
+        ("scopes-and-impacts-written-last", "Impact", ["`moves`", "`none`"]),
+    ]
+])
+def test_a_table_is_found_by_its_reference_key_wherever_its_column_and_the_other_tables_stand(fixtures, key, column, held):
+    header, rows = dd.record_types.table_holding(fixtures[key], column)
+    assert header[0] == column and [row[0] for row in rows] == held
 
 
-def test_a_canon_table_gone_from_its_section_stops_the_script(monkeypatch):
-    monkeypatch.setattr(dd, "declaration", lambda home: ("The table moved.", home[0]))
-    with pytest.raises(dd.CanonTableError, match="holds no table of Triage"):
-        dd.triages()
-    with pytest.raises(dd.CanonTableError, match="holds no table of Part, Heading, Required, Holds"):
-        dd.report_parts()
+@pytest.mark.parametrize("columns", [["Ferry"], ["Triage", "Ferry"]], ids=["no-table-of-its-key", "no-column-beside-its-key"])
+def test_a_canon_section_holding_no_such_table_stops_the_script(columns):
+    with pytest.raises(dd.CanonTableError, match="holds no table of " + ", ".join(columns)):
+        dd.canon_table(dd.TRIAGES_HOME, *columns)
+
+
+def test_the_scopes_a_design_declares_are_read_from_the_canon_bare():
+    scopes = dd.declared_scopes()
+    assert "documentation" in scopes and not any("`" in scope for scope in scopes)
+
+
+def test_the_impacts_are_read_from_the_canon_bare():
+    impacts, problems = dd.impact_members()
+    assert {"changes", "none"} <= set(impacts) and not any("`" in impact for impact in impacts) and problems == []
 
 
 @pytest.mark.parametrize("written, read", [
@@ -26,12 +41,6 @@ def test_a_canon_table_gone_from_its_section_stops_the_script(monkeypatch):
 ])
 def test_a_citation_whose_key_holds_a_backtick_is_read_and_written_as_the_canon_has_it(written, read):
     assert dd.place_of(written) == read and (read is None or dd.cite(read) == written)
-
-
-@pytest.mark.reads("design-script-record-parts.md", "scopes-and-impacts-written-last")
-def test_the_scopes_and_the_impacts_are_read_from_the_column_their_reference_key_names(fixtures, monkeypatch):
-    monkeypatch.setattr(dd, "declaration", lambda home: (fixtures["scopes-and-impacts-written-last"], home[0]))
-    assert dd.declared_scopes() == ["north", "south"] and dd.impact_members() == (("moves", "none"), [])
 
 
 def test_a_citing_place_whose_own_heading_holds_the_word_cites_is_kept(monkeypatch):

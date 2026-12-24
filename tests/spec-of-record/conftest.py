@@ -56,7 +56,7 @@ def pytest_configure(config):
         compiled.rmdir()
     if not sys.dont_write_bytecode:
         raise pytest.UsageError("the tests are run with python -B, so a run compiles no module beside a file it reads: "
-                                "python -B -m pytest tests/spec-of-record")
+                                "<bootstrap> -E -s -B .ai/skills/setup-spec-of-record/scripts/setup-spec-of-record.py --runtime -B -m pytest tests/spec-of-record")
     # a run leaves the machine to the person using it: this process, and each one a test starts, runs below the
     # priority of a person's own work
     spec_text.yield_the_machine()

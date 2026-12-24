@@ -53,3 +53,14 @@ def test_working_files_other_than_the_script_s_are_reported(fixtures):
     found = spec_checks.scope_findings(scope(fixtures, placed))
     assert [(path, m) for _, path, _, m in found] == [(WORKING_FILES, "the working files are ['.bakery/drafts/', "
         "'.bakery/oven-log.md'], not the ones the script reads, %s" % list(spec_text.WORKING_FILE_PATHS))]
+
+
+# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-scope-table.md", "scope-section-without-a-table", "bakery-readme")
+@pytest.mark.reads("audit-ignored.md", "bakery-working-files")
+def test_a_missing_table_of_scopes_hides_no_finding_of_the_working_files(fixtures):
+    placed = {k: p for k, p in BAKERY.items() if p != TABLE} | {"scope-section-without-a-table": TABLE, "bakery-working-files": WORKING_FILES}
+    found = spec_checks.scope_findings(scope(fixtures, placed))
+    assert [(path, line) for _, path, line, _ in found] == [(WORKING_FILES, 0), (TABLE, 0)]

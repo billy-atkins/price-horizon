@@ -1,9 +1,8 @@
-"""A spec's text as the skills' scripts share it: its sections and their lineages, where a citation resolves, and
-which files are in scope, by the skills registry, and their texts. Where a line stands, in a fenced block or under a
-heading, and the form a citation takes are the one reading's, which each function here gives in the
-shape its callers read.
-audit-specs, design-specs, implement-specs and audit-spec-implementation read a spec through it, each reading this
-one copy."""
+"""A spec's text as the skills' scripts share it: its sections and their lineages, where a citation resolves, the
+tree of scopes placing each file, the files in scope with their texts, and the tests' fixture files. It also holds
+what a run of the tests and the scripts starting one share: the run's folder, its turn and its environment. Where a
+line stands, in a fenced block or under a heading, and the form a citation takes are the one reading's, which each
+function here gives in the shape its callers read. Every skill's script reads the project through it."""
 import fnmatch
 import os
 import re
@@ -360,20 +359,16 @@ def resolve(cite, host):
     return path, target
 
 
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
 def lineages(text):
-    """-> set of ancestor paths, one per heading, each joined by the section sign.
-
-    A level-1 heading is the file's own title, not a section, so a lineage starts at
-    level 2. This is why a citation of the section Overview resolves in a file whose
-    first line is `# Payments Service`.
-    """
+    """-> {the path of a section below the file's title, its headings joined by the section sign}, one to each
+    section."""
     return {" § ".join(lineage) for lineage in reading.sections(text)}
 
 
 # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
-# the tree of scopes is read from its home's tables, its Scopes table and the table placing a file that serves several
-# sub-scopes, by scope_tree; no script holds a scope's path but WORKING_FILE_PATHS, the working files' paths, which the
-# audit holds to their table
+# the home of the tree of scopes: scope_tree reads its Scopes table and the table placing a file that serves several
+# sub-scopes, so a scope's paths are read from there
 SCOPE_HOME = "scope/what-spec-of-record-governs.md § What Spec of Record Governs"
 SCOPE_TREE_HOME = "specs/methodology/scope/what-spec-of-record-governs.md"
 SCOPES_TITLE = "What Spec of Record Governs"
@@ -406,6 +401,8 @@ REGISTRY = "specs/methodology/skills/registered-skills.md"
 REGISTRY_RULE = "skills/registered-skills.md § Registered Skills"
 
 
+# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec specs/methodology/skills/registered-skills.md § Registered Skills
 def registry(root):
     """-> (skill names, problems): the skills the skills registry registers.
 
@@ -441,8 +438,11 @@ def skill_dirs(root):
     return registry(root)[0] + (["lib"] if (root / ".ai/skills/lib").is_dir() else [])
 
 
-TESTS = "tests/spec-of-record"  # the folder of the skills' tests
-FIXTURES = TESTS + "/fixtures"  # the one folder of the tests' fixture files
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § Fixture
+# the folder of the skills' tests, the one folder of their fixture files, and the section holding a file's fixtures
+TESTS = "tests/spec-of-record"
+FIXTURES, FIXTURES_SECTION = TESTS + "/fixtures", "Test Fixtures"
 OPERATIVE, FIXTURE = "operative", "fixture"  # the two kinds of durable file
 
 
@@ -501,10 +501,8 @@ def scope_paths(root, kind=OPERATIVE):
 
 
 # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § A File Serving Several Sub-scopes
-# the outcomes of the table placing a file serving several sub-scopes the script reads, each by the words of its cell:
-# the sub-scopes it names in backticks, or the sub-scopes of a test set's files, of the sets reading a fixture file or
-# of every set; and the table's conditions and their values, a copy of the names it gives, compared with them
-SERVED_BY_SET, SERVED_BY_READERS, SERVED_BY_ANY_SET = "the set's files", "the sets reading it", "every set"
+# the conditions of the table placing a file serving several sub-scopes, and their values, a copy of the names the
+# table gives, compared with them as it is read
 THE_FILE, READ_FOR, DESIGN_SCOPE = "The file", "Read for", "The design's Scope"
 OVERVIEW, TEST_SET_FILE, FIXTURE_FILE, TESTS_FILE = "an overview", "a test set's file", "a fixture file", "another file of the tests"
 DESIGNS_CHANGE, A_RUN = "a design's change", "a run"
@@ -615,8 +613,7 @@ SCRATCH_SPACE = ".ai/tmp/"
 WORKING_FILE_PATHS = (".ai/plans/", ".ai/follow-ups.md", SCRATCH_SPACE)
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 def working_files_table(text):
     """-> the paths the table of working files names in the text of its home, a directory's ending in a slash, or
     None where the home holds no such table."""
@@ -964,7 +961,7 @@ def fixtures_of(text):
     found, problems, n = [], [], 0
     while n < len(lines) and not lines[n].strip():
         n += 1
-    if n == len(lines) or lines[n] != "## Test Fixtures":
+    if n == len(lines) or lines[n] != "## " + FIXTURES_SECTION:
         return [], [(n + 1 if n < len(lines) else 1, "expected ## Test Fixtures at the start of the file")]
     heading = n
     n += 1
@@ -1150,15 +1147,20 @@ TEST_RUN_TURN = "turn.lock"
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run
 def take_run_turn(folder, named=False, say=print, starter=None, keep=(), project=None, clean=True):
     """Take a turn over a run's folder for as long as the run writes there -> the turn, freed by `free` or as the
-    run's process ends. A project root's run holds its run folder's turn: where another run holds it, it says so and
-    waits for it to end, then waits for each run an earlier run started that still writes within the folder, its
-    starter's ending having ended none of them, ends each serving process an earlier run left there, and clears the
-    folder, keeping the turn's file and each name in `keep`. A run another run starts, `named`, marks the folder its
-    starter names it with a turn the project root's next run waits on, itself waiting on nothing and clearing nothing.
-    Given its `starter`, the "pid started" its starter handed it, it marks the folder only while its starter still
-    runs, so the project root's next run either waits for the mark or cleared the folder before it: where the starter has ended
-    before the mark is taken, it gives None, writing nothing, and where it ended as the mark was taken, it frees the
-    mark and gives None, writing nothing but the mark's file, which the next clean-up removes."""
+    run's process ends, or None for a run whose starter has ended.
+
+    The one run of a project at a time holds the turn of the project's shared folder of runs, that of the root
+    `project`, or of `folder` where no project is given. Where another run holds it, this one says so and waits for it
+    to end. It then waits for each run an earlier run started that still writes: one marking a folder within the shared
+    one, or, for a project's own shared folder, one marking a `tests` folder within the scratch space of a skill. Its
+    starter's ending ended none of these. Where `clean` is true it ends each serving process an earlier run left within
+    `folder` and clears `folder`, keeping the turn's file, the report, the folder of evidence and each name in `keep`.
+
+    A run another run starts, `named`, marks `folder`, the one its starter names it, with a turn the project's next run
+    waits on. It waits on nothing and clears nothing. Given its `starter`, the "pid started" its starter handed it, it
+    marks the folder only while its starter still runs, so the project's next run either waits for the mark or cleared
+    the folder before it. Where the starter has ended before the mark is taken, nothing is written. Where it ended as
+    the mark was taken, the mark is freed, and its file alone is left, which the next clean-up removes."""
     import search
     folder = Path(folder)
     shared = Path(project) / TEST_RUN if project is not None else folder

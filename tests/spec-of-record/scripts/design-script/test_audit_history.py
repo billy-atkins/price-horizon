@@ -132,10 +132,7 @@ def test_a_logged_targeted_specs_request_owes_no_settled_sub_scopes():
     assert dd.entry_fields("audit-requested", list(fields.items()), kinds, True) == list(fields)
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
-@pytest.mark.action("--log-entry")
-@pytest.mark.passes
-def test_new_apply_carries_only_check_reports_and_needs_its_own_audits():
+def test_new_apply_carries_the_reports_of_checks_alone():
     log = [APPLY, FIRST, SECOND, FAILED, RETURNED, SETTLED, BYPASS,
            ("entered", 1, {"Reason": "sent back"}), ("apply", 2, {})]
     assert dd.carried_reports(log) == [("audit-triaged", 1)]

@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
-"""audit-spec-implementation's entry script: checks the app-spec annotations in the application's code
-against the canon's rule for citing the specs from code and the form it cites, and lists places
-for the reading to look.
+"""audit-spec-implementation's entry script. It checks the app-spec annotations in the application's code, lists places
+for the reading to look, writes the audit's independent assignment, and checks the audit's saved report against that
+assignment and the current revision.
 
-The application's code is the code roots, less what is excluded, that the technical specs' stack.md
-names. Standard library only, and the code the skills share. Exit 0 when nothing is found, 1 when something is, 2 for
-a usage error.
-
-The code the skills share that it imports: the check of the code and its candidate list, one copy of each, read
-through the shared reading of a spec's text.
+The application's code is the code roots, less what is excluded, that the technical specs' stack document names. The
+script holds only the command line: the check of the annotations and the candidate list are code_checks', and the
+assignment and the check of the report design_documents'. Exit 0 when nothing is found, 1 when something is, 2 for a
+usage error.
 """
 
 import argparse
@@ -17,7 +15,8 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True  # no cache beside the shared code, untracked in the project
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
-from design_documents import audit_destination, audit_report_gaps, prepare_audit_assignment  # noqa: E402
+from design_documents import (  # noqa: E402
+    audit_destination, audit_report_gaps, code_checks_without_cases, prepare_audit_assignment)
 from code_checks import check_annotations, list_candidates  # noqa: E402
 
 
@@ -35,7 +34,7 @@ FLAGS = (
     ('--list-candidates', None,
      'list the spec sections no annotation cites and the files citing none, places for the reading to look; never findings'),
     ('--check-report', 'REPORT',
-     'compare the saved code report with its independent assignment and the current revision before hand-back'),
+     'compare the saved code report with its independent assignment and the current revision before hand-back, and list each check with no test case'),
     ('--prepare-assignment', 'REPORT',
      'write the independent code audit assignment beside the requested REPORT under .ai/tmp/audit-spec-implementation/'),
 )
@@ -63,12 +62,17 @@ def main(argv):
     if args.check_report is not None:
         if args.check_annotations or args.list_candidates or args.prepare_assignment is not None:
             parser.error("--check-report runs alone on a saved report")
+        without = []
         try:
             path = audit_destination(root, "audit-spec-implementation", args.check_report)
             gaps = audit_report_gaps(root, path, ["code"])
+            without = code_checks_without_cases(path)
         except (OSError, ValueError) as error:
             gaps = [str(error)]
-        return report("check-report", [(args.check_report, 0, gap) for gap in gaps])
+        status = report("check-report", [(args.check_report, 0, gap) for gap in gaps])
+        for line in without:
+            print(line)
+        return status
     if not (args.check_annotations or args.list_candidates or args.prepare_assignment):
         parser.print_usage(sys.stderr)
         return 2

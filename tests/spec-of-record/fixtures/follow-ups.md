@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** duplicate-tides \
-    **Holds:** two tide entries with one name, the introduction “Tides.” and an empty location \
+    **Holds:** two tide entries with one name, the introduction "Tides." and an empty location \
     **Snippet:**
 
       ```markdown

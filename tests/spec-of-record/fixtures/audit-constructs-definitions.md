@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** garden-forms-defining-and-construct \
-    **Holds:** a file titled Garden Forms whose section Defining Constructs holds a table of fields, headed Field, Required, Default Value, Values and Holds, of three rows: Modifier, no, none, "Abstract", "Interface"; Extends, where it is neither `§ Constructs § Construct` nor an interface, or is an interface extending interfaces, empty, text; and Implements, no, none, text; and whose section Constructs holds a subsection Construct, with a sentence, a Modifier field of Abstract and a Column | Holds table of five rows, `Field`, `Required`, `Default Value`, `Values` and `Holds`, and, after them, a table of fields of one row, Why, no, none, text \
+    **Holds:** a file titled Garden Forms whose section Defining Constructs holds a table of fields, headed Field, Required, Default Value, Values and Holds, of three rows: Modifier, false, none, "Abstract", "Interface"; Extends, where it is neither `§ Constructs § Construct` nor an interface, or is an interface extending interfaces, empty, text; and Implements, false, none, text; and whose section Constructs holds a subsection Construct, with a sentence, a Modifier field of Abstract and a Column | Holds table of five rows, `Field`, `Required`, `Default Value`, `Values` and `Holds`, and, after them, a table of fields of one row, Why, false, none, text \
     **Snippet:**
 
       ```markdown
@@ -44,7 +44,7 @@
       ```
 
   - **Fixture:** garden-forms-implements-required \
-    **Holds:** a file titled Garden Forms whose section Defining Constructs holds a table of fields, headed Field, Required, Default Value, Values and Holds, of three rows, Modifier, Extends and Implements, the Implements row on line 11 holding Required true and its Default Value empty; and whose section Constructs holds a subsection Construct, with a sentence and a Modifier field of Abstract \
+    **Holds:** a file titled Garden Forms whose section Defining Constructs holds a table of fields, headed Field, Required, Default Value, Values and Holds, of three rows, Modifier, Extends and Implements, the Implements row on line 11 holding Required true and its Default Value empty; and whose section Constructs holds a subsection Construct, with a Modifier field of Abstract \
     **Snippet:**
 
       ```markdown
@@ -64,13 +64,11 @@
 
       ### Construct
 
-      The root every form of the garden's builds on.
-
       **Modifier:** Abstract
       ```
 
   - **Fixture:** garden-forms-construct-without-a-modifier \
-    **Holds:** a file titled Garden Forms whose section Defining Constructs holds a table of fields, headed Field, Required, Default Value, Values and Holds, of three rows: Modifier, no, none, "Abstract", "Interface"; Extends, where it is neither `§ Constructs § Construct` nor an interface, or is an interface extending interfaces, empty, text; and Implements, no, none, text; and whose section Constructs holds a subsection Construct, headed on line 15, with a sentence and no field \
+    **Holds:** a file titled Garden Forms whose section Defining Constructs holds a table of fields, headed Field, Required, Default Value, Values and Holds, of three rows: Modifier, false, none, "Abstract", "Interface"; Extends, where it is neither `§ Constructs § Construct` nor an interface, or is an interface extending interfaces, empty, text; and Implements, false, none, text; and whose section Constructs holds a subsection Construct, headed on line 15, with a sentence and no field \
     **Snippet:**
 
       ```markdown
@@ -94,7 +92,7 @@
       ```
 
   - **Fixture:** garden-forms-construct-columns-without-holds \
-    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Construct, with a sentence, a Modifier field of Abstract and, on line 11, a Column | Holds table of four rows, `Field`, `Required`, `Default Value` and `Values`, and, after them, a table of fields of one row, Why, no, none, text \
+    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Construct, with a sentence, a Modifier field of Abstract and, on line 11, a Column | Holds table of four rows, `Field`, `Required`, `Default Value` and `Values`, and, after them, a table of fields of one row, Why, false, none, text \
     **Snippet:**
 
       ```markdown
@@ -115,15 +113,13 @@
       | `Default Value` | what it holds where a bed gives none |
       | `Values` | what it may hold |
 
-      Each form of the garden's may hold this field:
-
       | Field | Required | Default Value | Values | Holds |
       |---|---|---|---|---|
       | Why | false | none | text | why the form holds as a whole |
       ```
 
   - **Fixture:** garden-forms-implements-values-in-words \
-    **Holds:** a file titled Garden Forms whose section Defining Constructs holds a table of fields of three rows, Modifier, Extends and Implements, the Implements row on line 11 holding Values the names of some beds; and whose section Constructs holds a subsection Construct, with a sentence, a Modifier field of Abstract and a Column | Holds table of five rows, `Field`, `Required`, `Default Value`, `Values` and `Holds`, and, after them, a table of fields of one row, Why, no, none, text \
+    **Holds:** a file titled Garden Forms whose section Defining Constructs holds a table of fields of three rows, Modifier, Extends and Implements, the Implements row on line 11 holding Values the names of some beds; and whose section Constructs holds a subsection Construct, with a Modifier field of Abstract and a Column | Holds table of five rows, `Field`, `Required`, `Default Value`, `Values` and `Holds`, and, after them, a table of fields of one row, Why, false, none, text \
     **Snippet:**
 
       ```markdown
@@ -143,8 +139,6 @@
 
       ### Construct
 
-      The root every form of the garden's builds on.
-
       **Modifier:** Abstract
 
       | Column | Holds |
@@ -154,8 +148,6 @@
       | `Default Value` | what it holds where a bed gives none |
       | `Values` | what it may hold |
       | `Holds` | what it says of the bed |
-
-      Each form of the garden's may hold this field:
 
       | Field | Required | Default Value | Values | Holds |
       |---|---|---|---|---|
@@ -226,7 +218,7 @@
       ```
 
   - **Fixture:** garden-forms-ordered-construct \
-    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Ordered Construct, with a sentence, a Modifier field of Interface and a table of members, headed Field, Specified By, Required, Default Value, Values and Holds, of one row: Order, Instance, where the construct leaves open the order it takes its inputs or gives its results in, empty, text \
+    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Ordered Construct, with a Modifier field of Interface and a table of members, headed Field, Specified By, Required, Default Value, Values and Holds, of one row: Order, Instance, where the construct leaves open the order it takes its inputs or gives its results in, empty, text \
     **Snippet:**
 
       ```markdown
@@ -235,8 +227,6 @@
       ## Constructs
 
       ### Ordered Construct
-
-      What a form of the garden's shares whose result could turn on the order the beds are taken in.
 
       **Modifier:** Interface
 
@@ -266,7 +256,7 @@
       ```
 
   - **Fixture:** garden-forms-configured-construct \
-    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Configured Construct, with a sentence, a Modifier field of Interface and a table of members, headed Field, Specified By, Required, Default Value, Values and Holds, of one row: Held In, Instance, false, none, text \
+    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Configured Construct, with a Modifier field of Interface and a table of members, headed Field, Specified By, Required, Default Value, Values and Holds, of one row: Held In, Instance, false, none, text \
     **Snippet:**
 
       ```markdown
@@ -275,8 +265,6 @@
       ## Constructs
 
       ### Configured Construct
-
-      What a form of the garden's shares whose rows the gardeners keep as data.
 
       **Modifier:** Interface
 
@@ -306,7 +294,7 @@
       ```
 
   - **Fixture:** garden-forms-decision-table-fields \
-    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Decision Table, with a sentence and a table of fields, headed Field, Required, Default Value, Values and Holds, of eight rows: Hit Policy, no, Unique, `§ Constructs § Decision Table`; Reads, no, none, text; Conditions, yes, empty, text; Computed, no, none, text; Annotations, no, none, text; Input Values, no, none, text; Output Values, where its hit policy is Priority or Output order, empty, text; and Default Output, no, none, text \
+    **Holds:** a file titled Garden Forms whose section Constructs holds a subsection Decision Table, with a table of fields, headed Field, Required, Default Value, Values and Holds, of eight rows: Hit Policy, false, Unique, `§ Constructs § Decision Table`; Reads, false, none, text; Conditions, true, empty, text; Computed, false, none, text; Annotations, false, none, text; Input Values, false, none, text; Output Values, where its hit policy is Priority or Output order, empty, text; and Default Output, false, none, text \
     **Snippet:**
 
       ```markdown
@@ -315,8 +303,6 @@
       ## Constructs
 
       ### Decision Table
-
-      A table deciding what a garden bed is given.
 
       | Field | Required | Default Value | Values | Holds |
       |---|---|---|---|---|
@@ -366,13 +352,9 @@
 
       ### Tabular Construct
 
-      The rows and columns every tabular form of the garden's takes.
-
       | Field | Required | Default Value | Values | Holds |
       |---|---|---|---|---|
       | Table Name | where the definition names the table, the key requires a distinguishing name, or the author chooses a name for a Basic Table | | text | the table's name |
-
-      A row's why takes this column, closing a table:
 
       | Column | Holds |
       |---|---|
@@ -380,16 +362,12 @@
 
       ### State Machine
 
-      The seasons a bed passes through.
-
       | Column | Holds |
       |---|---|
       | `State` | a season of the bed |
       | `Description` | what the bed holds in it |
       | `Initial` | whether a bed starts in it |
       | `Terminal` | whether a bed ends in it |
-
-      Its moves:
 
       | Column | Holds |
       |---|---|
@@ -400,16 +378,12 @@
       | `Guard` | what must hold first |
       | `Effect` | what the move does |
 
-      Its kinds of trigger:
-
       | Column | Holds |
       |---|---|
       | `Member` | a trigger |
       | `Class` | its kind |
 
       ### DAG
-
-      The jobs of a planting day.
 
       | Column | Holds |
       |---|---|
@@ -422,8 +396,6 @@
 
       ### Algorithm
 
-      The steps of pruning a hedge.
-
       | Column | Holds |
       |---|---|
       | `Step` | the step's number |
@@ -431,8 +403,6 @@
       | `Terminates` | why a loop ends |
 
       ### Constraint
-
-      A rule every bed keeps.
 
       | Column | Holds |
       |---|---|
@@ -442,8 +412,6 @@
       | `Enforced By` | what keeps it |
 
       ### Decision Table
-
-      A table deciding what a bed is given.
 
       | Column | Holds |
       |---|---|
@@ -575,16 +543,12 @@
 
       ### State Machine
 
-      The seasons a bed passes through.
-
       | Column | Holds |
       |---|---|
       | `State` | a season of the bed |
       | `Description` | what the bed holds in it |
       | `Initial` | whether a bed starts in it |
       | `Terminal` | whether a bed ends in it |
-
-      Its moves:
 
       | Column | Holds |
       |---|---|
@@ -595,16 +559,12 @@
       | `Guard` | what must hold first |
       | `Effect` | what the move does |
 
-      Its kinds of trigger:
-
       | Column | Holds |
       |---|---|
       | `Member` | a trigger |
       | `Class` | its kind |
 
       ### DAG
-
-      The jobs of a planting day.
 
       | Column | Holds |
       |---|---|
@@ -617,8 +577,6 @@
 
       ### Algorithm
 
-      The steps of pruning a hedge.
-
       | Column | Holds |
       |---|---|
       | `Step` | the step's number |
@@ -626,8 +584,6 @@
       | `Terminates` | why a loop ends |
 
       ### Constraint
-
-      A rule every bed keeps.
 
       | Column | Holds |
       |---|---|
@@ -637,8 +593,6 @@
       | `Enforced By` | what keeps it |
 
       ### Decision Table
-
-      A table deciding what a bed is given.
 
       | Column | Holds |
       |---|---|
@@ -764,8 +718,8 @@
           **Means:** the tenant the plot is let to
       ```
 
-  - **Fixture:** allotment-rules-with-a-why-column-and-broken-rules \
-    **Holds:** a file on a garden's allotments: an Algorithm letting a plot to a tenant, a Constraint whose table closes with a Why column, of three rules: one on line 28 malformed in FEEL, one on line 29 naming rainfall, a fact it does not read, and one on line 30 applying weekly, neither `always` nor `after` or `before` a citation; and a Facts section declaring the plots, the plot let and its tenant \
+  - **Fixture:** allotment-rules-with-a-why-column-and-an-unfinished-rule \
+    **Holds:** a file on a garden's allotments: an Algorithm letting a plot to a tenant, a Constraint whose table closes with a Why column, of three rules: one on line 28 with nothing after its `<=`, one on line 29 naming rainfall, a fact it does not read, and one on line 30 applying weekly, neither `always` nor `after` or `before` a citation; and a Facts section declaring the plots, the plot let and its tenant \
     **Snippet:**
 
       ```markdown
@@ -1058,4 +1012,122 @@
       |---|---|---|---|---|
       | tide | High Water | the same | | |
       | berth | Berths | differs: a berth is named, not numbered | the canon's form | a name reads plainly to a visitor |
+      ```
+
+  - **Fixture:** garden-forms-a-table-extending-a-form \
+    **Holds:** a file titled Garden Forms whose section Constructs holds two subsections: Construct, of Modifier Abstract, and after it Tabular Construct, of Modifier Abstract, extending Construct \
+    **Snippet:**
+
+      ```markdown
+      # Garden Forms
+
+      ## Constructs
+
+      ### Construct
+
+      The root every form of the garden's builds on.
+
+      **Modifier:** Abstract
+
+      ### Tabular Construct
+
+      A form of the garden's written in a table.
+
+      **Modifier:** Abstract \
+      **Extends:** `§ Constructs § Construct`
+      ```
+
+  - **Fixture:** garden-forms-a-table-extending-nothing \
+    **Holds:** a file titled Garden Forms whose section Constructs holds two subsections: Construct, of Modifier Abstract, and after it Tabular Construct, of Modifier Abstract and no Extends \
+    **Snippet:**
+
+      ```markdown
+      # Garden Forms
+
+      ## Constructs
+
+      ### Construct
+
+      The root every form of the garden's builds on.
+
+      **Modifier:** Abstract
+
+      ### Tabular Construct
+
+      **Modifier:** Abstract
+      ```
+
+  - **Fixture:** garden-forms-a-table-of-another-modifier \
+    **Holds:** a file titled Garden Forms whose section Constructs holds two subsections: Construct, of Modifier Abstract, and after it Tabular Construct, of Modifier Partial \
+    **Snippet:**
+
+      ```markdown
+      # Garden Forms
+
+      ## Constructs
+
+      ### Construct
+
+      The root every form of the garden's builds on.
+
+      **Modifier:** Abstract
+
+      ### Tabular Construct
+
+      **Modifier:** Partial \
+      **Extends:** `§ Constructs § Construct`
+      ```
+
+  - **Fixture:** watering-rules-under-a-bare-construct-name \
+    **Holds:** a file titled Watering of one section, Watering Rules, declaring a Constraint by its bare name \
+    **Snippet:**
+
+      ```markdown
+      # Watering
+
+      ## Watering Rules
+
+      What holds of every bed watered.
+
+      **Construct:** Constraint
+
+      | Constraint | Applies To | Enforced By |
+      |---|---|---|
+      | 1 < 2 | always | nothing: a sum |
+      ```
+
+  - **Fixture:** watering-rules-under-an-abstract-definition \
+    **Holds:** a file titled Watering of one section, Watering Rules, holding a table of one constraint, its Construct field citing the definition of the Tabular Construct \
+    **Snippet:**
+
+      ```markdown
+      # Watering
+
+      ## Watering Rules
+
+      What holds of every bed watered.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Tabular Construct`
+
+      | Constraint | Applies To | Enforced By |
+      |---|---|---|
+      | 1 < 2 | always | nothing: a sum |
+      ```
+
+  - **Fixture:** watering-rules-under-a-cited-definition \
+    **Holds:** a file titled Watering of one section, Watering Rules, holding a table of one constraint, its Construct field citing the definition of the Constraint \
+    **Snippet:**
+
+      ```markdown
+      # Watering
+
+      ## Watering Rules
+
+      What holds of every bed watered.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Constraint`
+
+      | Constraint | Applies To | Enforced By |
+      |---|---|---|
+      | 1 < 2 | always | nothing: a sum |
       ```

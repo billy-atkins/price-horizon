@@ -23,7 +23,7 @@
       ```
 
   - **Fixture:** result-whose-place-was-changed \
-    **Holds:** that result of the word reeds with its one place naming line 4 where it named line 5, under the same key \
+    **Holds:** a search's result of the word reeds over the operative files as they stand, one place, naming line 4, its key ending with the hash the result has when that place names line 5 \
     **Snippet:**
 
       ```markdown
@@ -65,7 +65,7 @@
       ```
 
   - **Fixture:** cited-sections-listing-of-the-kind-citers \
-    **Holds:** that listing with its Kind written as citers, its key ending with the hash of its content \
+    **Holds:** a listing of cited sections over the operative files as they stand, its Kind written citers and its one place saying what it cites, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -86,7 +86,7 @@
       ```
 
   - **Fixture:** result-whose-snapshot-is-no-code \
-    **Holds:** the result of the word reeds with its Snapshot written as words, its key ending with the hash of its content \
+    **Holds:** a search's result of the word reeds over the operative files as they stand, its Snapshot written as words, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -107,7 +107,7 @@
       ```
 
   - **Fixture:** result-holding-no-snapshot \
-    **Holds:** the result of the word reeds holding no Snapshot, its key ending with the hash of its content \
+    **Holds:** a search's result of the word reeds over the operative files as they stand, holding no Snapshot, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -353,7 +353,7 @@
       ```
 
   - **Fixture:** ranked-result-whose-part-holds-more-places \
-    **Holds:** that ranked result saying its part is 41 to 70 while it holds two places, its key ending with the hash of its content \
+    **Holds:** a ranked result by meaning whose Ranking Part is 41 to 70 and which holds two places, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown
@@ -485,7 +485,7 @@
       ```
 
   - **Fixture:** meaning-result-asked-for-exact \
-    **Holds:** a ranked result by meaning holding an Exact of true, which only a search by terms holds, its key ending with the hash of its content \
+    **Holds:** a ranked result by meaning holding an Exact of true, its key ending with the hash of its content \
     **Snippet:**
 
       ```markdown

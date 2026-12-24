@@ -61,17 +61,14 @@
       **Records:**
         - **Name:** flour \
           **Type:** number \
-          **Unit:** kilogram \
           **Means:** the flour weighed out for the morning
 
         - **Name:** dough \
           **Type:** number \
-          **Unit:** kilogram \
           **Means:** the dough mixed from the flour
 
         - **Name:** oven heat \
           **Type:** number \
-          **Unit:** degrees Celsius \
           **Means:** how hot the oven is once heated
 
         - **Name:** loaves \

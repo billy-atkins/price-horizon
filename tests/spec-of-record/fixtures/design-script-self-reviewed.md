@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** ferry-plan-reading \
-    **Holds:** a complete self-review of the ferry plan before dispatch, including the goal and frame judgments \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: a Goal Judgment and three Frame Judgments, each met, three Builder Checks, and the Delivery Records of the goal, the step Objective and the Frame Outcome \
     **Snippet:**
 
       ```markdown
@@ -102,7 +102,7 @@
       ```
 
   - **Fixture:** entered-ferry-review-missing-the-recorded-table \
-    **Holds:** a pre-apply ferry review with a recorded obligation for the ferry table and no Trace for it \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: a Goal Judgment with no Reason, no Frame Judgments, three Builder Checks, and a Script Output whose Trace obligations name the ferry's Decision Table, with no Traces \
     **Snippet:**
 
       ````markdown
@@ -164,7 +164,7 @@
       ````
 
   - **Fixture:** applied-ferry-review-owing-the-season-table \
-    **Holds:** an applied review identifying the new ferry decision table in its construct-choice judgment and supplying no Trace \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: four Builder Checks, one a construct choice naming the ferry section's new decision table, and no judgments, Traces or Script Output \
     **Snippet:**
 
       ```markdown
@@ -218,7 +218,7 @@
       ```
 
   - **Fixture:** unchanged-proposal-second-review \
-    **Holds:** a second complete builder reading of the same proposal after the independent round \
+    **Holds:** the second self-review's report on the design ferry-times-in-the-guide, read at version 1.0.0: a Goal Judgment and three Frame Judgments, each met, and two Builder Checks, of steers against the user's messages and of linked work \
     **Snippet:**
 
       ```markdown
@@ -287,7 +287,7 @@
       ```
 
   - **Fixture:** ferry-proposal-self-review \
-    **Holds:** the builder’s reading of the goals and frame before drafting \
+    **Holds:** the first self-review's report on the design ferry-times-in-the-guide, read at version 1.0.0: a Goal Judgment and three Frame Judgments, each met, and three Builder Checks \
     **Snippet:**
 
       ```markdown
@@ -363,7 +363,7 @@
       ```
 
   - **Fixture:** applied-ferry-review-tracing-the-season-table \
-    **Holds:** the applied ferry review tracing winter and the default season, with the Delivery Records naming where the work delivers the design's goal, step Objective and Frame Outcome \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: a Trace of the ferry's table through winter and every other season, an inventory and evidence records of the judgments Scope membership and schedule, four Builder Checks, one a construct choice, and the Delivery Records of the goal, the step Objective and the Frame Outcome \
     **Snippet:**
 
       ```markdown
@@ -476,7 +476,7 @@
       ```
 
   - **Fixture:** historical-field-in-command-output \
-    **Holds:** command output reproducing the earlier field name in a report \
+    **Holds:** one line giving a field Weighs Again \
     **Snippet:**
 
       ```markdown
@@ -484,7 +484,7 @@
       ```
 
   - **Fixture:** old-guide-review-with-disjoint-table-rows \
-    **Holds:** a missing lighthouse Trace where a construct choice identifies both tables by describing their disjoint rows \
+    **Holds:** the Traces and Builder Checks of a self-review, its construct choice saying both of two cited sections contain a Decision Table with no overlapping rows, and its one Trace the ferry's \
     **Snippet:**
 
       ```markdown
@@ -516,7 +516,7 @@
       ```
 
   - **Fixture:** old-guide-review-with-independent-row-comment \
-    **Holds:** a missing lighthouse Trace after an affirmative assignment of both tables and a separate judgment about their rows \
+    **Holds:** the Traces and Builder Checks of a self-review, its construct choice saying in one sentence that both of two cited sections contain a Decision Table and in another that the rows do not overlap, and its one Trace the ferry's \
     **Snippet:**
 
       ```markdown
@@ -548,7 +548,7 @@
       ```
 
   - **Fixture:** old-guide-review-mentioning-another-table \
-    **Holds:** a construct-choice result that expressly excludes its cited section from the table it mentions \
+    **Holds:** the Builder Checks of a self-review with no Traces, its construct choice citing the ferry's section and saying the new Decision Table covers neither that section nor its rules \
     **Snippet:**
 
       ```markdown
@@ -569,7 +569,7 @@
       ```
 
   - **Fixture:** old-guide-review-quoting-a-multisentence-choice \
-    **Holds:** a quotation from a different review spanning two sentences and naming tables in that review \
+    **Holds:** the Traces and Builder Checks of a self-review, its construct choice quoting an earlier reviewer's three sentences, the second saying both sections contain a Decision Table, and its one Trace the ferry's \
     **Snippet:**
 
       ```markdown
@@ -601,7 +601,7 @@
       ```
 
   - **Fixture:** two-sections-have-tables \
-    **Holds:** a construct-choice result identifying a First decision table at both cited sections \
+    **Holds:** one sentence saying both sections now have a First decision table \
     **Snippet:**
 
       ```markdown
@@ -678,7 +678,7 @@
       ```
 
   - **Fixture:** old-guide-review-tracing-both-tables \
-    **Holds:** the Traces and Builder Checks of an older applied self-review whose construct-choice result identifies a decision table at each of two named sections and whose two Traces cover those sections \
+    **Holds:** the Traces and Builder Checks of a self-review, its construct choice saying both of two cited sections now have a First decision table, and its two Traces of those sections \
     **Snippet:**
 
       ```markdown
@@ -716,7 +716,7 @@
       ```
 
   - **Fixture:** old-guide-review-missing-one-table \
-    **Holds:** the same older applied review evidence with only the ferry Trace, although its construct-choice result identifies a table at the ferry and at the lighthouse \
+    **Holds:** the Traces and Builder Checks of a self-review, its construct choice saying both of two cited sections now have a First decision table, and its one Trace the ferry's \
     **Snippet:**
 
       ```markdown
@@ -747,8 +747,39 @@
           **Result:** The two choices each depend on more than one fact. Both now have a First decision table with an explicit result for each combination of facts.
       ```
 
+  - **Fixture:** old-guide-review-reading-the-ferry-alone \
+    **Holds:** the Traces and Builder Checks of a self-review, its Reads and its one Trace the ferry's alone, its construct choice saying both of two cited sections now have a First decision table \
+    **Snippet:**
+
+      ```markdown
+      ## Reading
+
+      **Reads:**
+        - `docs/guide.md § The Ferry`
+
+      ## Traces
+
+      **Records:**
+        - **Trace:** ferry-hours \
+          **Mechanism:** `docs/guide.md § The Ferry` \
+          **Paths:**
+            - **Path:** true \
+              **Result:** The guide gives the weekday time.
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** choices-in-the-guide \
+          **Kind:** construct choice \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+            - `docs/guide.md § The Lighthouse`
+
+          **Result:** The two choices each depend on more than one fact. Both now have a First decision table with an explicit result for each combination of facts.
+      ```
+
   - **Fixture:** old-guide-review-with-an-unassigned-table \
-    **Holds:** a ferry Trace and a construct-choice judgment about two places that does not identify which place has a table \
+    **Holds:** the Traces and Builder Checks of a self-review, its construct choice citing two sections and saying one of the two places has a decision table, and its one Trace the ferry's \
     **Snippet:**
 
       ```markdown
@@ -780,23 +811,23 @@
       ```
 
   - **Fixture:** guide-review-with-an-owed-ferry-path \
-    **Holds:** the applied self-review’s script-owned selection of the ferry table with its two required row identities \
+    **Holds:** a line of Trace obligations, on the basis applied, owing the ferry's Decision Table by its two paths, true and false \
     **Snippet:**
 
-      ```json
-      {"review":"self-review-3","basis":"applied","required":[{"place":"docs/guide.md § The Ferry","kind":"Decision Table","paths":["true","false"]}]}
+      ```text
+      Trace obligations: {"review":"self-review-3","basis":"applied","required":[{"place":"docs/guide.md § The Ferry","kind":"Decision Table","paths":["true","false"]}]}
       ```
 
   - **Fixture:** guide-review-with-an-empty-selection \
-    **Holds:** the applied self-review’s script-owned selection recording that it owed no mechanisms \
+    **Holds:** a line of Trace obligations, on the basis applied, owing nothing \
     **Snippet:**
 
-      ```json
-      {"review":"self-review-3","basis":"applied","required":[]}
+      ```text
+      Trace obligations: {"review":"self-review-3","basis":"applied","required":[]}
       ```
 
   - **Fixture:** guide-review-quoting-another-selection \
-    **Holds:** a command transcript quoting another review’s selection, with no top-level selection belonging to the report being read \
+    **Holds:** the output of a command, an indented line of it holding the obligations of the ferry's Decision Table with no Trace obligations label \
     **Snippet:**
 
       ```text
@@ -805,7 +836,7 @@
       ```
 
   - **Fixture:** guide-review-tracing-both-ferry-paths \
-    **Holds:** the supplied ferry Trace with a Result for both required paths \
+    **Holds:** a Traces part of one Trace, of the ferry's section, holding a Result for the path true and one for the path false \
     **Snippet:**
 
       ```markdown
@@ -823,7 +854,7 @@
       ```
 
   - **Fixture:** guide-review-missing-the-weekend-path \
-    **Holds:** the supplied ferry Trace reporting the weekday path alone \
+    **Holds:** a Traces part of one Trace, of the ferry's section, holding a Result for the path true alone \
     **Snippet:**
 
       ```markdown
@@ -1338,7 +1369,7 @@
       ```
 
   - **Fixture:** ferry-design-reassessed-after-a-self-review \
-    **Holds:** a reassessed ferry design with a self-review in the earlier major version and a revision in the next, neither proving current completion \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 2.0.1, its log holding a self-review at version 1.0.1, then a design-reassessment, a goals-agreed and a plan-change of the second major version, and no self-review after them \
     **Snippet:**
 
       ```markdown
@@ -1948,7 +1979,7 @@
       ```
 
   - **Fixture:** self-review-missing-directional-reason \
-    **Holds:** a current full self-review whose goal has a passing answer without a reason \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: a Goal Judgment with no Reason, three Frame Judgments and three Builder Checks \
     **Snippet:**
 
       ```markdown
@@ -2023,7 +2054,7 @@
       ```
 
   - **Fixture:** entered-ferry-goal-only-review \
-    **Holds:** a goal-only self-review entered before directional reasons and frame judgments were recorded, retaining its obligation and trace of the hours table \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: a Goal Judgment with no Reason, no Frame Judgments, a Trace of the ferry's section, three Builder Checks, and a Script Output whose Trace obligations name the ferry's Decision Table \
     **Snippet:**
 
       ````markdown
@@ -2092,7 +2123,7 @@
       ````
 
   - **Fixture:** ferry-guide-review \
-    **Holds:** the applied self-review reading the design and the guide, its Builder Checks, and the Delivery Records naming where the work delivers the design's goal, step Objective and Frame Outcome \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: an inventory and an evidence record of the judgment Scope membership over docs/guide.md, three Builder Checks, and the Delivery Records of the goal, the step Objective and the Frame Outcome \
     **Snippet:**
 
       ```markdown
@@ -2178,8 +2209,95 @@
         - none
       ```
 
+  - **Fixture:** ferry-guide-review-examining-nothing \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: an inventory and an evidence record of the judgment Scope membership over docs/guide.md, the record's Examined list empty, three Builder Checks, and the Delivery Records of the goal, the step Objective and the Frame Outcome \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** self-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reads:**
+        - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+        - `docs/guide.md`
+
+      ## Check Inventory
+
+      ~~~json
+      {"scope": ["docs/guide.md"], "revision": "REVISION", "judgments": {"Scope membership": ["docs/guide.md"]}}
+      ~~~
+
+      ## Check Evidence Records
+
+      **Records:**
+        - **Judgment:** Scope membership \
+          **Required By:** the files changed in the project \
+          **Required Evidence:** ["docs/guide.md"] \
+          **Examined:** [] \
+          **Result:** satisfied \
+          **Basis:** The changed files are the guide.
+
+      ## Builder Checks
+
+      **Records:**
+        - **Check:** steers-read-against-the-messages \
+          **Kind:** steers against the user's messages \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+
+          **Result:** The design records no steer, and the user gave none.
+
+        - **Check:** work-handed-on \
+          **Kind:** linked work \
+          **Places Checked:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md § Out of Scope`
+
+          **Result:** The design hands no work on.
+
+        - **Check:** problem-read-against-the-guide \
+          **Kind:** problem re-evaluation \
+          **Places Checked:**
+            - `docs/guide.md § The Ferry`
+
+          **Result:** The section still names the ferry and gives no time.
+
+      ## Delivery Records
+
+      **Records:**
+        - **Delivers:** guide-says-when-the-ferry-runs \
+          **Kind:** goal \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** The section gives the ferry's crossing times.
+
+        - **Delivers:** section-gives-the-first-and-last-crossing \
+          **Kind:** step Objective \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** The section names the first and the last crossing.
+
+        - **Delivers:** crossing-planned-from-the-guide \
+          **Kind:** Frame Outcome \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+          **Account:** A reader plans a crossing from the section alone.
+
+      ## Settlement
+
+      **Earlier Reports:**
+        - none
+      ```
+
   - **Fixture:** ferry-self-review-report-missing-a-delivery-record \
-    **Holds:** the applied ferry self-review recording where the work delivers its goal and its step Objective, and no Delivery Record of its Frame Outcome \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: an inventory and an evidence record of the judgment Scope membership over docs/guide.md, three Builder Checks, and the Delivery Records of the goal and the step Objective, none of the Frame Outcome \
     **Snippet:**
 
       ```markdown
@@ -2259,7 +2377,7 @@
       ```
 
   - **Fixture:** ferry-guide-and-notes-review \
-    **Holds:** the applied self-review of the guide and an invalid notes file, its Builder Checks, and the Delivery Records naming where the work delivers the design's goal, step Objective and Frame Outcome \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: an inventory and an evidence record of the judgment Scope membership over docs/guide.md and tests/spec-of-record/fixtures/notes/agents.md, three Builder Checks, and the Delivery Records of the goal, the step Objective and the Frame Outcome \
     **Snippet:**
 
       ```markdown
@@ -2346,7 +2464,7 @@
       ```
 
   - **Fixture:** ferry-spring-tides-review \
-    **Holds:** the applied self-review of the spring tides change, its Builder Checks, and the Delivery Records naming where the work delivers the design's goal, step Objective and Frame Outcome \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: an inventory and an evidence record of the judgment Scope membership over docs/tides/spring.md, three Builder Checks, and the Delivery Records of the goal, the step Objective and the Frame Outcome \
     **Snippet:**
 
       ```markdown

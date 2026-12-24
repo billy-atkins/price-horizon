@@ -15,6 +15,9 @@ ORDERED = "modeling-constructs.md § Constructs § Ordered Construct"
 CONFIGURED = "modeling-constructs.md § Constructs § Configured Construct"
 DECISION = "modeling-constructs.md § Constructs § Decision Table"
 TABULAR = "modeling-constructs.md § Constructs § Tabular Construct"
+INHERITANCE = "modeling-constructs.md § Defining Constructs § Inheritance"
+MODIFIERS = "modeling-constructs.md § Defining Constructs § Modifiers"
+REFERENCES = "modeling-constructs.md § Defining Constructs § References and Names"
 MEMBERS = "modeling-constructs.md § Defining Constructs § Interfaces and Members"
 DECLARING = "modeling-constructs.md § Defining Constructs § Declaring a Construct"
 CONSTRAINT = "modeling-constructs.md § Constructs § Constraint"
@@ -22,6 +25,7 @@ STATE_MACHINE = "modeling-constructs.md § Constructs § State Machine"
 BASIC = "modeling-constructs.md § Constructs § Basic Table"
 BEDS = "specs/garden/beds.md"
 ALLOTMENTS = "specs/garden/allotments.md"
+CANON_WATERING = "specs/methodology/watering.md"
 WATERING = "specs/garden/watering.md"
 BOATS = "docs/boats.md"
 TIDE_RECORDS = "docs/tide-records.md"
@@ -210,7 +214,6 @@ def test_a_why_after_a_constructs_other_fields_and_a_why_annotation_closing_its_
     assert instance_findings(fixtures, "garden-bed-watering-why-after-its-fields", BEDS) == []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
 # @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
@@ -249,9 +252,9 @@ def test_a_why_column_closing_a_constraints_or_a_transitions_table_a_cell_blank_
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
-@pytest.mark.reads("audit-constructs-definitions.md", "allotment-rules-with-a-why-column-and-broken-rules")
+@pytest.mark.reads("audit-constructs-definitions.md", "allotment-rules-with-a-why-column-and-an-unfinished-rule")
 def test_a_constraint_closing_with_a_why_column_has_its_rules_read(fixtures):
-    assert instance_findings(fixtures, "allotment-rules-with-a-why-column-and-broken-rules", ALLOTMENTS) == [
+    assert instance_findings(fixtures, "allotment-rules-with-a-why-column-and-an-unfinished-rule", ALLOTMENTS) == [
         (CONSTRAINT, 28, "a rule: an expression in no form FEEL has: no FEEL expression at: the end"),
         (CONSTRAINT, 29, "a rule: a name no fact declares: rainfall"),
         (CONSTRAINT, 30, "an Applies To that is neither `always` nor `after` or `before` a citation: weekly")]
@@ -302,7 +305,6 @@ def test_a_basic_table_whose_why_closes_its_opening_fields_keeps_its_key_checked
         (BASIC, 12, "two rows sharing their key: ('Curlew',)")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
 # @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
@@ -314,7 +316,6 @@ def test_a_mapping_whose_last_opening_line_is_its_why_passes_the_mapping_check(f
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
-# @canon-spec specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard
 @pytest.mark.action("--check-scope")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-definitions.md", "harborml-mapping-with-a-why")
@@ -322,3 +323,58 @@ def test_a_mapping_whose_last_opening_line_is_its_why_passes_the_mapping_check(f
 def test_a_mapping_whose_last_opening_line_is_its_why_passes_the_table_check(fixtures):
     held = scope(fixtures, {"register-of-harborml": REGISTER, "harborml-mapping-with-a-why": TIDE_RECORDS})
     assert spec_checks.table_findings(TIDE_RECORDS, held.text_of[TIDE_RECORDS], held) == []
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Inheritance
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Modifiers
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-a-table-extending-a-form")
+@pytest.mark.parametrize("rule", [INHERITANCE, MODIFIERS])
+def test_a_definition_of_a_known_modifier_extending_one_before_it_passes(fixtures, rule):
+    assert held_to_home(fixtures, "garden-forms-a-table-extending-a-form", rule) == []
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Inheritance
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-a-table-extending-nothing")
+def test_a_definition_extending_nothing_is_reported(fixtures):
+    assert held_to_home(fixtures, "garden-forms-a-table-extending-nothing", INHERITANCE) == [
+        (11, "a definition but Construct and an interface extending none: Tabular Construct")]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Modifiers
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-constructs-definitions.md", "garden-forms-a-table-of-another-modifier")
+def test_a_modifier_that_is_neither_abstract_nor_interface_is_reported(fixtures):
+    assert held_to_home(fixtures, "garden-forms-a-table-of-another-modifier", MODIFIERS) == [
+        (11, "a Modifier neither Abstract nor Interface: Partial")]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Modifiers
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § References and Names
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-constructs-definitions.md", "watering-rules-under-a-cited-definition")
+def test_a_construct_field_citing_a_definition_an_instance_may_declare_passes(fixtures):
+    assert instance_findings(fixtures, "watering-rules-under-a-cited-definition", CANON_WATERING) == []
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § References and Names
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-constructs-definitions.md", "watering-rules-under-a-bare-construct-name")
+def test_a_canon_construct_field_giving_a_bare_name_is_reported(fixtures):
+    assert instance_findings(fixtures, "watering-rules-under-a-bare-construct-name", CANON_WATERING) == [
+        (REFERENCES, 7, "a Construct field that is no citation of its construct's definition, locally qualified: Constraint")]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Modifiers
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-constructs-definitions.md", "watering-rules-under-an-abstract-definition")
+def test_a_construct_field_citing_an_abstract_definition_is_reported(fixtures):
+    assert instance_findings(fixtures, "watering-rules-under-an-abstract-definition", CANON_WATERING) == [
+        (MODIFIERS, 7, "a Construct field naming an abstract definition, which no instance declares: Tabular Construct")]

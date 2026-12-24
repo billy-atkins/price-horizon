@@ -92,3 +92,41 @@
 
       Each mooring chain is surveyed each spring.
       ```
+
+  - **Fixture:** moorings-naming-the-berth-ledger-alone \
+    **Holds:** a Markdown file on a harbor's moorings whose front matter's technical-specs list names `specs/application/technical/berth-ledger.md` and no other file \
+    **Snippet:**
+
+      ```markdown
+      ---
+      technical-specs:
+        - specs/application/technical/berth-ledger.md
+      ---
+      # Moorings
+
+      Each boat is let a berth.
+      ```
+
+  - **Fixture:** chain-survey-citing-the-moorings \
+    **Holds:** a Markdown file on a harbor's chain survey citing `specs/application/product/moorings.md § Moorings` \
+    **Snippet:**
+
+      ```markdown
+      # Chain Survey
+
+      Each mooring chain is surveyed each spring, as `specs/application/product/moorings.md § Moorings` promises.
+      ```
+
+  - **Fixture:** moorings-naming-one-file-closed-by-dots \
+    **Holds:** a Markdown file on a harbor's moorings whose front matter, closed by `...`, holds a technical-specs list naming `specs/application/technical/fuel-dock.md` \
+    **Snippet:**
+
+      ```markdown
+      ---
+      technical-specs:
+        - specs/application/technical/fuel-dock.md
+      ...
+      # Moorings
+
+      Each boat is let a berth.
+      ```

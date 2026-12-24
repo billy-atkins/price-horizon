@@ -94,9 +94,15 @@ def test_a_search_of_the_committed_files_stops_saying_which_case_it_is_in_and_wr
     with pytest.raises(search.CannotSearch) as stopped:
         opened(projects(name), scratch=work / "index", target=search.COMMITTED_OPERATIVE)
     assert all(words in str(stopped.value) for words in said) and not (unsaid and unsaid in str(stopped.value))
-    if name == "spoiled":
-        assert git(projects(name), "rev-parse", "HEAD:specs/target.md") in str(stopped.value)
     assert not (work / "index").exists()
+
+
+@pytest.mark.reads("search-commits.md", "spoiled-git-object")
+def test_a_search_of_the_committed_files_git_gives_no_content_for_names_the_object(projects, opened, work):
+    root = projects("spoiled")
+    with pytest.raises(search.CannotSearch) as stopped:
+        opened(root, scratch=work / "index", target=search.COMMITTED_OPERATIVE)
+    assert git(root, "rev-parse", "HEAD:specs/target.md") in str(stopped.value)
 
 
 @pytest.mark.action("--show-term-uses", "--show-citers")
@@ -123,19 +129,23 @@ def test_the_entry_script_s_main_stops_with_the_words_of_a_search_it_cannot_answ
     printed = capsys.readouterr().out
     assert said in printed and "usage:" not in printed
 
+
+@pytest.mark.parametrize("read", [
+    lambda opened, root, scratch: opened(root, target=search.COMMITTED_OPERATIVE, scratch=scratch),
+    lambda opened, root, scratch: search.operative_files(root, committed=True),
+    lambda opened, root, scratch: search.fixture_files(root, committed=True),
+], ids=["a-search-opened", "the-operative-files", "the-fixture-files"])
 @pytest.mark.parametrize("operation", ["rev-parse", "ls-tree", "cat-file"])
-@pytest.mark.action("--show-term-uses")
-@pytest.mark.reports
-def test_denied_committed_launch_identifies_the_command(projects, opened, work, monkeypatch, operation):
-    root, scratch = projects("under-git"), work / "index"
+def test_a_reading_of_the_committed_files_git_is_denied_names_the_command(projects, opened, work, monkeypatch, operation, read):
+    root = projects("under-git")
     run = search.subprocess.run
+
     def deny(command, **kwargs):
         if command[:2] == ["git", operation]:
             raise PermissionError("launch denied")
         return run(command, **kwargs)
+
     monkeypatch.setattr(search.subprocess, "run", deny)
-    for read in (lambda: opened(root, target=search.COMMITTED_OPERATIVE, scratch=scratch),
-                 lambda: search.operative_files(root, committed=True), lambda: search.fixture_files(root, committed=True)):
-        with pytest.raises(search.CannotSearch) as stopped:
-            read()
-        assert "git " + operation in str(stopped.value) and "launch denied" in str(stopped.value)
+    with pytest.raises(search.CannotSearch) as stopped:
+        read(opened, root, work / "index")
+    assert "git " + operation in str(stopped.value) and "launch denied" in str(stopped.value)

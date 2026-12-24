@@ -2,18 +2,41 @@
 
 A working file is never committed, since no reader of the specs needs it. Which specs may name one is set in [`specs/methodology/sourcing-and-citation/which-citations-are-allowed.md § Which Citations Are Allowed`](/specs/methodology/sourcing-and-citation/which-citations-are-allowed.md#which-citations-are-allowed). What a working file settles reaches a reader only through the spec it changes. In construction's terms, a design document is a change order, and the specs are the as-built drawings: the plans kept true to what stands, so the next change starts from the building as it is.
 
-A design step never edits a working file. The skill writing a design maintains its document. [Showing and changing follow-ups](/.ai/skills/manage-follow-ups) is available at any time under [`specs/methodology/working-files/follow-up.md § A Follow-up`](/specs/methodology/working-files/follow-up.md#a-follow-up). Anyone may write a brief at any time. A design changing a working file's form keeps its own working files in the form in force while it is designed and reviewed. They are written and checked by the rules in force, so no round judges its record by a form its steps are still writing. As its apply lands the new form, it brings its own working files to that form, every part of a design document the same way. Its log is among them: an entry's form changes, and its record of its event never does ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)). Before commit the builder exercises the new checks on this design wherever its records supply the evidence they require. A missing historical fact limits only the conclusion that depends on it. Later checks are recorded in the new form. A design begun after the apply uses the new form from its start. Every other working file is brought to the form when the work next takes it up, as its due, by the builder working it and by no one before then. So no design's work reads another design's working files to bring them to its form, which would fill the builder's context with work that is not its own. Until then, a working file written before a form stands as it was written. A check asked of it reports what the form in force does not take, and a record it holds from before that form is read under the form it was written with. [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § A Design Written Under the Earlier Rules`](/specs/methodology/working-files/design-document/what-blocks-what.md#a-design-written-under-the-earlier-rules) gives a design written under the earlier dependency rules its reading. A working file lies in `working-files`, a scope no design declares ([`specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares`](/specs/methodology/working-files/design-document/scope-a-design-declares.md#the-scope-a-design-declares)).
-
 **Reference Key:** File \
 **Required:** Holds
 
 | File | Holds |
 |---|---|
 | `.ai/plans/` | the plans the skills write, a design document among them ([`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document)), and independent briefs under `.ai/plans/briefs/` |
-| `.ai/follow-ups.md` | optional to-dos maintained by [`.ai/skills/manage-follow-ups/`](/.ai/skills/manage-follow-ups) under [`specs/methodology/working-files/follow-up.md § A Follow-up`](/specs/methodology/working-files/follow-up.md#a-follow-up) |
+| `.ai/follow-ups.md` | optional to-dos, shown and changed at any time through [`.ai/skills/manage-follow-ups/`](/.ai/skills/manage-follow-ups) under [`specs/methodology/working-files/follow-up.md § A Follow-up`](/specs/methodology/working-files/follow-up.md#a-follow-up) |
 | `.ai/tmp/` | the skills' own output, a design's check reports and an audit run's reports among it, the folder a skill's serving process keeps its files in, and the folder a run of the tests writes within |
 
-**A design's folder.** A design's folder is `.ai/tmp/<skill-name>/<design>/`. Every file a design's work leaves under `.ai/tmp/` sits in the design's folder, under the folder of the skill writing the design, so a reader and a script find a design's files by where they sit. A file no design's work writes, such as an audit run's report with the files of the run beside it, or a diagram's render, stays where its own skill puts it. A design's folder holds these kinds of file, each where its row has it:
+A design step never edits a working file. The skill writing a design maintains its document. A working file lies in `working-files`, a scope no design declares ([`specs/methodology/working-files/design-document/scope-a-design-declares.md § The Scope a Design Declares`](/specs/methodology/working-files/design-document/scope-a-design-declares.md#the-scope-a-design-declares)).
+
+**A changed form.** A design may change the form a working file takes. When a working file takes the new form is decided by whose file it is:
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** Whose file \
+**Input Values:**
+  - Whose file: "the changing design's own", "a design's begun after the apply", "any other"
+
+| Whose file | Takes the New Form |
+|---|---|
+| "the changing design's own" | as its apply lands the form, every part of a design document the same way |
+| "a design's begun after the apply" | from its start |
+| "any other" | when the work next takes the file up, by the builder working it and by no one before then |
+
+While a design changing a form is designed and reviewed, its own working files are written and checked by the rules in force. So no round judges its record by a form its steps are still writing. The design's log takes the new form too. An entry's form changes, and the entry's record of its event never does ([`specs/methodology/working-files/design-log-entry.md § Design Log Entry`](/specs/methodology/working-files/design-log-entry.md#design-log-entry)). Before commit the builder exercises the new checks on this design wherever its records supply the evidence they require. A missing historical fact limits only the conclusion that depends on it.
+
+No design's work reads another design's working files to bring them to its form, which would fill the builder's context with work that is not its own. Until a working file is brought to the form, it stands as it was written. A check asked of it reports what the form in force does not take. A record it holds from before that form is read under the form the record was written with. [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § A Design Written Under the Earlier Rules`](/specs/methodology/working-files/design-document/what-blocks-what.md#a-design-written-under-the-earlier-rules) gives a design written under the earlier dependency rules its reading.
+
+**A stale citation.** A change can leave a citation in a working file stale. In the changing design's own files, its builder rewrites the citation as the change is made. In any other working file, the builder who next takes the file up rewrites it. A record kept as history, such as a log entry, a steer's record or a report whose entry is appended, stays as it was written, its citations included.
+
+**An open question.** A question about what is specified is recorded in a spec, per [`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question). A working file never holds one.
+
+### A Design's Folder
+
+A design's folder is `.ai/tmp/<skill-name>/<design>/`. Every file a design's work leaves under `.ai/tmp/` sits in the design's folder, under the folder of the skill writing the design. So a reader and a script find a design's files by where they sit. A file no design's work writes, such as an audit run's report with the files of the run beside it, or a diagram's render, stays where its own skill puts it. The kinds of file a design's folder holds, each where its row has it:
 
 **Reference Key:** Kind \
 **Required:** Sits In
@@ -22,26 +45,49 @@ A design step never edits a working file. The skill writing a design maintains i
 |---|---|
 | report | `reports/<check kind>/`, named `{n}.md` by the kind and the number of the log entry naming it, as `reports/self-review/3.md` for `self-review-3` ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report)) |
 | diagnosis | `diagnosis/`, named `{n}.md`, n counting the diagnoses the design's `design-reassessment` entries name, as `diagnosis/3.md` for the third, whatever the count of the entry naming it ([`specs/methodology/working-files/diagnosis.md § A Diagnosis`](/specs/methodology/working-files/diagnosis.md#a-diagnosis)) |
-| search | `searches/<kind>/<n>/`: the files the searches of one check write, named as the check's report `reports/<kind>/<n>.md` is, as `searches/adversarial-review/1/` beside `reports/adversarial-review/1.md`; the builder's own searches in `searches/builder/` |
+| search | `searches/<kind>/<n>/`, holding the files the searches of one check write. It is named as the check's report `reports/<kind>/<n>.md` is, as `searches/adversarial-review/1/` beside `reports/adversarial-review/1.md`. The builder's own searches sit in `searches/builder/` |
 | script | `scripts/` |
 | test run | the `tests` subfolder, holding what [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run`](/specs/methodology/skills/authoring-a-skill.md#a-run) has a run write |
 | backup | `backups/`: a copy of a file taken before the builder changes it, named for the file it copies and the moment it was taken |
 | scratch | `scratch/`: every other file, a script's input or output and the builder's working text among it |
 
-So every agent searching in a design's work writes in a folder of its own, a cold agent working its folder out from the report its brief names, and no two agents write one file. Work belonging to no design names the files of its searches where its own work keeps its files, never in the search's own scratch space, and where they go and how long they stay are its own to decide. A design's folder lasts as long as the design's work: as the design finishes it is deleted whole, none of it kept, as [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What`](/specs/methodology/working-files/design-document/what-blocks-what.md#what-blocks-what) has a finished design archived. So nothing a design hands on ever needs a file under `.ai/tmp/`, the design's folder among them: a spawned design and the application work a canon design hands on each carry what is needed to take them up, or name operative files to read fresh ([`specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document`](/specs/methodology/working-files/design-document/parts-of-a-design-document.md#parts-of-a-design-document)). For a follow-up use the [Body requirements](/specs/methodology/working-files/follow-up.md#a-follow-up).
+Every agent searching in a design's work writes in a folder of its own, so no two agents write one file. A cold agent works its folder out from the report its brief names. Work belonging to no design keeps the files of its searches with its other files, never in the search's own scratch space. That work decides how long those files stay.
 
-A report not in the form [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report) gives whose entry is not yet appended sits in the design's `scratch/`, and its check is run again in the form, the design taken up afresh as the user directs.
+A design's folder lasts as long as the design's work. As the design finishes, the folder is deleted whole, as [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What`](/specs/methodology/working-files/design-document/what-blocks-what.md#what-blocks-what) has a finished design archived. So nothing a design hands on ever needs a file under `.ai/tmp/`. A spawned design, and the application work a canon design hands on, each carry what is needed to take them up, or name operative files to read fresh. A follow-up does as [`specs/methodology/working-files/follow-up.md § A Follow-up [Part: Body]`](/specs/methodology/working-files/follow-up.md#a-follow-up) has it.
 
-**A skill's scratch space.** Each skill uses `.ai/tmp/<skill-name>/`. The skill creates the directory if it is not there. Each skill has a directory of its own, so one skill's output is never mistaken for another's. The directory sits under `.ai/tmp/`, so none of it is ever committed. A skill does not delete its output when it finishes. The output is usually the whole point, and something downstream, an agent or a person, is about to read it. What a skill should clean is its *stale* output: a file left behind from a previous run that no longer corresponds to anything, because a reader has no way to tell such a file from a current one. Clear a superseded audit report together with its assignment and evidence only once no work needs the run. The answers an audit of the specs keeps are no stale output: each goes only as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer`](/specs/methodology/working-files/check-evidence.md#kept-answer) has an answer go.
+A report whose entry is not yet appended may not be in the form [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#parts-of-a-checks-report) gives. Such a report sits in the design's `scratch/`. Its check is run again in the form. The design is taken up afresh as the user directs.
 
-**A skill's serving process.** A skill's serving process keeps its files in `.ai/tmp/<skill-name>-process/`. A skill whose script runs one process serving the project's callers keeps the files that process is found and reached by in that folder: its lock, its address, and what it records of its own state. The folder is apart from the skill's scratch space, so the process holds no file of the scratch space open while it serves nothing, and never blocks the scratch space from being deleted while no work runs. Like the scratch space, it sits under `.ai/tmp/` and is never committed.
+### A Skill's Scratch Space
 
-**Test run ownership.** A design's test run writes where the `test run` kind sits in the design's folder. The design's check reports and its test evidence stay inside the design's folder until the design is archived. No test output goes in the design document. Standalone runs use `.ai/tmp/tests/`. The project turn file remains there for all runs. Nested runs stay under their parent run. [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run`](/specs/methodology/skills/authoring-a-skill.md#a-run) sets what a run writes there, how a project root's runs take turns there, what clears it and what a run leaves in it.
+Each skill keeps its output in `.ai/tmp/<skill-name>/`, a directory of its own, so one skill's output is never mistaken for another's. The skill creates the directory if it is not there. A skill does not delete its output when it finishes. The output is usually the whole point, and something downstream, an agent or a person, is about to read it.
 
-**Briefs.** A brief is a free-form collection of thoughts saved under `.ai/plans/briefs/`. It can hold a discovery, a question to explore, research, a rough approach or anything else worth remembering. It needs no design, template, required fields, validation or approval. Its contents bind no one. The briefs folder is never a skill's plans folder. A brief stays outside the workstack whatever text it contains.
+What a skill should clean is its *stale* output, a file left behind from a previous run that no longer corresponds to anything. A reader has no way to tell such a file from a current one. Output that some work still needs is not stale. A superseded report goes together with the assignment and evidence of its run, once no work needs the run. Output whose own rule says when it goes, as [`specs/methodology/working-files/check-evidence.md § Check Evidence § Kept Answer`](/specs/methodology/working-files/check-evidence.md#kept-answer) does for a kept answer, goes only then.
+
+### A Skill's Serving Process
+
+A skill whose script runs one process serving the project's callers keeps that process's files in `.ai/tmp/<skill-name>-process/`. The folder holds the files the process is found and reached by: its lock, its address, and what it records of its own state. The folder is apart from the skill's scratch space. So the process holds no file of the scratch space open while it serves nothing, and never blocks the scratch space from being deleted while no work runs.
+
+### Where a Test Run Writes
+
+Where a run of the tests writes is decided by the kind of run. No test output goes in the design document. The project's turn file sits in `.ai/tmp/tests/` for every run. [`specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Tests § A Run`](/specs/methodology/skills/authoring-a-skill.md#a-run) sets what a run writes, how a project root's runs take turns, what clears a run's files and what a run leaves.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** The run \
+**Input Values:**
+  - The run: "a design's", "standalone", "nested in another run"
+
+| The run | Writes In |
+|---|---|
+| "a design's" | where the `test run` kind sits in [`§ Kinds of Working File § A Design's Folder`](#a-designs-folder) |
+| "standalone" | `.ai/tmp/tests/` |
+| "nested in another run" | under its parent run |
+
+### Briefs
+
+A brief is a free-form collection of thoughts saved under `.ai/plans/briefs/`. Anyone may write one at any time. It can hold a discovery, a question to explore, research, a rough approach or anything else worth remembering. It needs no design, template, required fields, validation or approval. Its contents bind no one. The briefs folder is never a skill's plans folder. A brief stays outside the workstack whatever text it contains.
 
 To follow a brief reference, run the shared design script's `--find-brief ./NAME` with the filename from the cited path. The `./` prefix keeps a leading hyphen part of the name. The script checks `.ai/plans/briefs/` and `.ai/plans/briefs/archive/` together. It returns the sole match and gives a `Selection` only for an active brief. Take in the result as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) directs. Report a missing or ambiguous reference without choosing a file. [`specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What § Cited Briefs`](/specs/methodology/working-files/design-document/what-blocks-what.md#cited-briefs) covers the user's archive choice at completion.
 
-**A skill's plans.** A skill's plans are `.ai/plans/<skill-name>/`. A skill describing a change before making it writes each plan to a file of its own in that directory. The skill creates the directory if it is not there. Each skill has a directory of its own, so one skill's plans are never mistaken for another's. Each plan has a file of its own, so each plan is read, reviewed and handed to a cold agent whole.
+### A Skill's Plans
 
-An open question about what is specified is recorded in a spec, per [`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question). A working file never holds one.
+A skill's plans are `.ai/plans/<skill-name>/`. A skill describing a change before making it writes each plan to a file of its own in that directory. So each plan is read, reviewed and handed to a cold agent whole. The skill creates the directory if it is not there. Each skill has a directory of its own, so one skill's plans are never mistaken for another's.

@@ -11,7 +11,7 @@
 
 #### Worked Example
 
-A trade's settlement date and a coupon's payment date, written whole as a file would hold it, each counted on a calendar of business days. The settlement falls two business days after the trade, passing over a weekend and the calendar's holidays. A coupon date on no business day moves to the following business day, unless that falls in the next month, and then to the preceding one, the convention FpML names MODFOLLOWING:
+The example computes a trade's settlement date and a coupon's payment date. Each is counted on a calendar of business days. The trade settles two business days after it is made, and weekends and the calendar's holidays are passed over. A coupon date that is no business day moves by the convention MODFOLLOWING, which [`specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions § Time`](/specs/methodology/expressions.md#time) defines. The example is written whole, as a file would hold it:
 
 ```markdown
 ## Trade Dates
@@ -49,7 +49,7 @@ A trade's settlement date and its coupon's payment date.
 
   - **Name:** trading calendar \
     **Type:** context<weekend: list<number>, holidays: list<date>> \
-    **Means:** the market's business days, its weekend Saturday and Sunday, `[6, 7]`, and its holidays the market's
+    **Means:** the market's business days. The weekend is Saturday and Sunday, `[6, 7]`. The holidays are the dates the market closes for
 
   - **Name:** settlement date \
     **Type:** date \
@@ -60,7 +60,10 @@ A trade's settlement date and its coupon's payment date.
     **Means:** the date the coupon is paid
 ```
 
-The dates each step gives, the calendar's holidays December 25 and 26, 2024:
+The dates each step gives, where the calendar's holidays are December 25 and 26, 2024:
+
+**Reference Key:** Input \
+**Required:** Gives
 
 | Input | Gives |
 |---|---|

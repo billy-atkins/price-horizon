@@ -11,18 +11,18 @@
 
 #### Worked Example
 
-A rule of code carrying out the specs in a methodology the example invents, with the script check reading the code for it standing under it, written whole as a file would hold it:
+The example invents a methodology with a rule of how code names the specs it carries out. The script check that reads the code stands under the rule. The example is written whole, as a file would hold it:
 
 ```markdown
 ## Annotated Units
 
-Each unit of the governed code carrying out a spec names the section it carries out, on the unit's first line, so a reader of the code finds the promise it keeps.
+Each unit of the governed code that carries out a spec names the section it carries out, on the unit's first line. A reader of the code then finds the promise the unit keeps.
 
 ### Script Checks
 
 **Records:**
   - **Name:** unit-names-its-spec \
-    **Tests:** each governed unit has an annotation at its start naming an existing section, as the Annotated Units rule has it \
+    **Tests:** each governed unit has an annotation at its start naming an existing section, as this section has it \
     **Reads:**
       - `application-specs`
       - `code`
@@ -31,7 +31,7 @@ Each unit of the governed code carrying out a spec names the section it carries 
       - `.ai/skills/verify-depot-code/` `--check-unit-annotations`
 ```
 
-The unit of the invented skill's script carrying the check out:
+The unit of the invented skill's script that carries out the check:
 
 ```python
 # @canon-spec specs/methodology/depot-code.md § Annotated Units § Script Checks [Name: unit-names-its-spec]
@@ -42,4 +42,6 @@ def annotation_findings(root, sections):
             yield unit.path, unit.line, "expected a first-line reference to an existing section"
 ```
 
-The rule guards that code carries out what the specs state, so its check falls in implementation conformance, as [`specs/methodology/checks.md § The Areas of Checking`](/specs/methodology/checks.md#the-areas-of-checking) has the area. The area's link is the annotation, held where the unit it marks starts: the governed code's annotations the check reads, and the one on the script's unit carrying the check out. The check stands under the rule the annotation keeps. It reads the governed code and the application specs its annotations name, so its Reads holds both scopes, and its Carried Out By names the invented skill checking the code.
+The rule guards that code carries out what the specs state. Its check falls in implementation conformance, as [`specs/methodology/checks.md § The Areas of Checking`](/specs/methodology/checks.md#the-areas-of-checking) has the area. An annotation links the two, held where the unit it marks starts. The example has two kinds. Each governed unit's annotation names an application spec, and the check reads it. The script unit's own annotation names the check that unit carries out.
+
+The check stands under the rule the annotations keep. The check reads the governed code and the application specs the code's annotations name, so the check's Reads holds both scopes. The check's Carried Out By names the invented skill that checks the code.

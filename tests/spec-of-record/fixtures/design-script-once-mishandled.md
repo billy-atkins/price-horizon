@@ -309,7 +309,7 @@
       ```
 
   - **Fixture:** harbor-dredged-complete \
-    **Holds:** an earlier complete harbor design whose current stamp survives a history ending at apply, before commit events existed \
+    **Holds:** the design harbor-dredged complete at version 1.0.1, its Validated holding a stamp, and a log of five entries ending in plan-approval and apply, with no entry of a commit \
     **Snippet:**
 
       ```markdown
@@ -421,7 +421,7 @@
       ```
 
   - **Fixture:** ferry-research-report-reading-the-lighthouse \
-    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide, read at version 1.0.0: one Search by meaning naming the design's goal and giving the guide's sections The Ferry and The Lighthouse, and one Read Assessment, of The Ferry alone \
+    **Holds:** a handed-off judgment's report of research for the design ferry-times-in-the-guide, read at version 1.0.0: one Search by meaning naming the design's goal and giving the guide's sections The Ferry and The Lighthouse, and one Read Assessment, of The Ferry alone, with a Settlement \
     **Snippet:**
 
       ```markdown

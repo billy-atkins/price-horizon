@@ -9,29 +9,45 @@ Survey an existing project with missing or partial application specs. Start with
 
 The script groups files by name and language without reading their contents. It limits the folder lines in the map and summarizes long lists. You identify the tools and read the declarations the first specs need (`specs/AGENTS.md § Constitutional Principles § Agents Reason, Scripts Do the Rest`).
 
-Its output is one brief per run, a working file (`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`), with evidence for each shared file and the proposed slices. Writing those files is `design-specs`' work. The survey offers to start that work, and starts it only where the user agrees. The survey never writes under `specs/application/`.
+Its output is one brief per run, a working file (`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs`), with evidence for each shared file and the proposed slices. Writing those files is `design-specs`' work. The survey offers to start that work, and starts it only where the user agrees. The survey never writes under `specs/application/`, which `§ Workflow § Report the brief` confirms.
 
 ## Workflow
 
-Run every command from the project root, on the host (`specs/methodology/skills/registered-skills.md § Registered Skills § Running a registered skill`). The script is `scripts/survey-project-for-specs.py`, and its `--help` gives its actions. It uses Git for ignore rules and the shared Markdown reader for maps and briefs. Take in the result as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` directs. Stop if the script cannot produce an equivalent map.
+Run every command from the project root, on the host (`specs/methodology/skills/registered-skills.md § Registered Skills § Running a registered skill`). The script is `scripts/survey-project-for-specs.py`, and its `--help` gives its actions. It uses Git for ignore rules and the shared Markdown reader for maps and briefs.
 
 ### Number the run
 
-Each survey of a project is a run, numbered from 1, so two runs' briefs can be compared. Run the script with `--show-next-run <project>`. Take in the result as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` directs. Its answer is one more than the highest `-run-<n>` among the project's briefs in `.ai/plans/briefs/`, or 1 where there is none. Write the run's maps to `.ai/tmp/survey-project-for-specs/<project>-run-<n>/` and its brief to `.ai/plans/briefs/survey-<project>-run-<n>.md`, where `<project>` is the project's folder name in kebab-case. Leave every earlier run's brief as it stands.
+Each survey of a project is a run, numbered from 1, so two runs' briefs can be compared. Run the script with `--show-next-run <project>`, where `<project>` is the name of the project's folder, converted as `specs/methodology/spec-placement/kebab-case-conversion.md § Kebab-Case Conversion` has a name converted. The script refuses a name in any other form, a path among them. Take in the result as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` directs. Its answer is one more than the highest `-run-<n>` among the project's briefs in `.ai/plans/briefs/` and its `archive/`, or 1 where there is none.
+
+What the run writes goes in two places:
+- its maps in `.ai/tmp/survey-project-for-specs/<project>-run-<n>/`, as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Skill's Scratch Space` has a skill keep its output;
+- its brief at `.ai/plans/briefs/survey-<project>-run-<n>.md`, as `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs` has a brief saved.
+
+Leave every earlier run's brief as it stands.
 
 ### Map the project
 
-Read Language evidence in the map before summarizing it. The map uses `.ai/skills/lib/languages.py` to give one source path per variant, including TSX and languages omitted from folder summaries. Confirm unresolved extensions against declarations and ownership. The provisional map establishes no audit boundary.
-
-Follow `specs/methodology/code.md § Tests` when mapping Gherkin scenarios. Use the example paths and stack declarations to identify which part implements the steps.
+Write the run's map of the project:
 
     python -B .ai/skills/survey-project-for-specs/scripts/survey-project-for-specs.py --write-map .ai/tmp/survey-project-for-specs/<project>-run-<n>/map.md
 
-Take in the result as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` directs. Read the whole map. The script reads paths and sizes, skips nested repositories and applies the project's ignore rules. It reports sizes from 10 KB. The folder budget can close a branch. For a closed branch the brief needs, repeat `--write-map` with `--folder <path>`.
+Take in the result as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` directs. Stop where the script reports that it could not complete the map.
 
-Siblings of one shape share a line with up to 30 names. At each open folder the script keeps up to 39 declaration or grouped entries and summarizes the rest. It lists up to 10 ungrouped folders without declarations individually. Above 10 it combines them on one line naming the first 10. Each declaration list shows up to 14 names. A summary count signals omitted names. Check a focused map before inferring absence from a summary.
+The script reads paths and sizes, skips nested repositories and applies the project's ignore rules. The map is evidence for the brief alone, and sets no boundary for an audit. How it shortens what it shows:
+- It holds a budget of folder lines, which `--lines` sets. A folder the budget has no room to open is closed: its line says so, and the folders in it have no lines.
+- Siblings of one shape share a line with up to 30 names.
+- At each open folder the script keeps up to 39 declaration or grouped entries and summarizes the rest.
+- It lists up to 10 ungrouped folders without declarations individually. Above 10 it combines them on one line naming the 10 that hold the most files.
+- Each declaration list shows up to 14 names.
+- It reports sizes from 10 KB.
 
-After the folders the script lists every README.md found, regardless of case, then up to 30 declaration names occurring in three or more folders.
+After the folders the script gives the languages under `Language evidence`, then every `README.md` found, regardless of case, then up to 30 declaration names occurring in three or more folders.
+
+Read the whole map. A summary count signals omitted names. For each closed folder the brief needs, write a focused map, a map of that folder alone, by `--write-map` with `--folder <path>`. Check a focused map before inferring absence from a summary.
+
+Read `Language evidence` before summarizing the languages. It gives one source path per variant from `.ai/skills/lib/languages.py`, including TSX and languages omitted from folder summaries. Confirm unresolved extensions against declarations and ownership.
+
+Follow `specs/methodology/code.md § Tests` when mapping Gherkin scenarios. Use the example paths and stack declarations to identify which part implements the steps.
 
 ### Rule out what is not the project's own
 
@@ -58,59 +74,88 @@ Read one member of a line of one shape, not each. Read a large file, such as a l
 
 ### Make the calls the files allow
 
-Defer questions the files leave open until `design-specs` takes the brief. Make each call from what was read, and give the files it rests on:
-- which parts the stack holds: one for the projects a declaration file builds together, and one for each project alone, its tests with it;
+Make each call from what was read, and give the files it rests on. The calls:
+- which parts the stack holds, as `specs/methodology/spec-placement/technical-stack.md § The Technical Stack` has a part;
 - each project's Runs As;
 - the part each folder of tests belongs in, and where each folder of code no part holds goes;
-- whether each service is the stack's, relied on in every environment, or one environment's, such as a local stand-in;
+- whether each service is the stack's or one environment's, such as a local stand-in, as `specs/methodology/spec-placement/technical-stack.md § The Technical Stack` tells the two apart;
 - the environment names, and which environment is each Kind (`specs/methodology/spec-placement/environments.md § Environments`).
 
-Where the files do not decide a call, make none: write it under Left Open, with what the files show of it. Take nothing for what a project or a service is for. `design-specs`' own research finds that.
+Where the files do not decide a call, make none: write it under Left Open, with what the files show of it, for `design-specs` to take up. The brief says nothing of what a project or a service is for. `design-specs`' own research finds that.
 
 ### Write the brief
 
-Copy `references/survey-brief-form-template.md` to the run's brief, and fill each section from the map and the declaration files read, as `§ The Survey's Brief` has it. These tables summarize the evidence available to the survey. Leave unsupported values unresolved, mark each affected cell and explain the gap under Left Open. Formal open questions belong in the later specs (`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`). Name every path in backticks from the project root. Place each folder the map shows in the section it informs, or rule it out under Left out with why.
+Copy `references/survey-brief-form-template.md` to the run's brief, and fill each section from the map and the declaration files read, as `§ The Survey's Brief` has it. Place each folder the map shows in the section it informs, or rule it out under Left out with why.
 
-Use `./` for the root. Expand grouped names and qualify loose names with their parent.
+The brief summarizes the evidence available to the survey. Leave a value no file supports unresolved, mark its cell, and explain the gap under Left Open. Formal open questions belong in the later specs (`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`).
 
-Check the completed brief with `--check-brief <file>`. Supply `--map <file>` for every map in the run, including the original before exclusions. Take in the result as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` directs. Resolve each reported error. Before reporting the brief, compare each inclusion and exclusion with the project evidence, verify the reason for each omission, check unresolved calls against Left Open and verify the slice order against dependencies.
+Name every path in backticks from the project root, and the root as `./`. Expand grouped names and qualify loose names with their parent.
 
-**Cutting the slices.** A slice is the part of the project one `design-specs` run takes. The first is the shared slice: the stack, the environments and the project structure, drafted in the brief's first four sections, with whatever builds or runs the parts together. Then:
-- one slice per part that starts a program or serves an API, with the libraries only it references;
-- a library several parts reference is a slice of its own, taken before them;
-- a part's tests go in its slice;
-- projects that only a deployment or a run relates, and that no program starts, are sliced as a deployment or a run groups them, or the slicing is left open.
+Cut the slices by `§ Workflow § Write the brief § A Project's Slice`. A slice is the part of the project one `design-specs` run takes. The shared slice comes before every other. It takes the stack, the environments and the project structure, drafted in the brief's Parts, What the parts rely on, Environments and Project structure, with whatever builds or runs the parts together.
 
-Give each slice its parts, its paths, the slices it relies on, and its place in the order.
+Check the completed brief with `--check-brief <file>`. Supply `--map <file>` for every map in the run, including the original before exclusions. Take in the result as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` directs. Resolve each reported error. Then check by reading what the script does not:
+- each claim, including each version and task, against the file it cites, supplying a missing path and moving a claim no file supports to Left Open;
+- each inclusion and exclusion against the project's evidence, and the reason for each omission;
+- each unresolved call against Left Open;
+- the slice order against dependencies.
+
+#### A Project's Slice
+
+The slice a project goes in, the shared slice aside, is decided by its answers to the questions:
+- **A part's tests?** Whether the project holds the tests of a part.
+- **Starts a program or serves an API?** Whether it is itself a part that runs.
+- **Parts referencing it.** How many parts reference it.
+- **Grouped by a deployment or a run?** Whether a deployment or a run groups it with other projects.
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
+**Conditions:** A part's tests?, Starts a program or serves an API?, Parts referencing it, Grouped by a deployment or a run? \
+**Input Values:**
+  - Parts referencing it: "none", "one", "several"
+
+| A part's tests? | Starts a program or serves an API? | Parts referencing it | Grouped by a deployment or a run? | Its Slice |
+|---|---|---|---|---|
+| true | - | - | - | its part's slice |
+| false | true | - | - | a slice of its own |
+| false | false | "one" | - | the slice of the part referencing it |
+| false | false | "several" | - | a slice of its own, taken before the parts referencing it |
+| false | false | "none" | true | one slice with the projects the deployment or the run groups it with |
+| false | false | "none" | false | left open, under Left Open |
 
 ### Report the brief
 
-Ask the user, in these words, the brief's path filled in, and nothing more of the brief:
+Confirm that the run's maps and its brief are the only files the survey wrote. Then ask the user, in these words, the brief's path filled in, and nothing more of the brief:
 
 > The survey brief is available at `<the brief's path>`. Would you like me to create a design to bootstrap the application specs?
 >
 > A: Yes \
 > B: No
 
-Take in the answer as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` directs. Where the user answers yes, run `design-specs` for a new design of the application specifications' scope, named `bootstrap-application-specs-run-<n>` with the brief's own run number, so each run's design stands apart from any earlier run's, giving it the brief as the design's cited brief (`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File`) and the uncovered work in the shared slice as the change it designs. Its Source quotes the user's yes, and its `## The Problem` is the standard statement, the brief's path filled in:
+Take in the answer as `specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback` directs. Where the user answers no, the survey ends: the brief stands for a later design.
+
+Where the user answers yes, run `design-specs` for a new design of the application specifications' scope. What the design is given:
+- its name, `bootstrap-application-specs-run-<n>` with the brief's own run number, so each run's design stands apart from any earlier run's;
+- the brief, as the design's cited brief (`specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § Briefs`);
+- the uncovered work in the shared slice, as the change it designs;
+- its Source, quoting the user's yes;
+- its `## The Problem`, the standard statement with the brief's path filled in.
+
+The standard statement:
 
 > The project has code that application specs do not yet cover. Establish the missing shared specifications while preserving any existing coverage. The survey's brief, [`<the brief's path>`](/<the brief's path>), records what the code holds, the slices the specs are to be written in, and what it leaves open.
 
-`design-specs`' own workflow takes it from there, its goals agreed with the user and the brief's Left Open raised in its research. Where the user answers no, the survey ends: the brief stands for a later design.
+`design-specs`' own workflow takes it from there, its goals agreed with the user and the brief's Left Open raised in its research.
 
 ## The Survey's Brief
 
-Use the title Survey for Application Specs. Introduce the project by name, repository layout, run number, date and exclusions. Use one `##` heading for each section below, in order.
-
-Give the source paths for each fact. Before reporting the brief, verify each claim, including each version and task, against the file it cites. Supply missing paths and move unsupported claims to Left Open.
+The brief is titled `Survey for Application Specs`. Its introduction gives the project's name, repository layout, run number, date and exclusions. Each fact gives its source paths. Each section this section's table names has a `##` heading, in the table's order:
 
 **Reference Key:** Section \
 **Required:** Holds
 
 | Section | Holds | Informs |
 |---|---|---|
-| Parts | evidence about the parts, one for the projects a workspace builds together or for one project with its tests: each part's Part, Language, Framework, Build Tool, Test Framework, Code Roots and Excluded, each version the files give, the lint tools among its build tools. Framework holds what the part is built on and the libraries that shape how its code is written; a client library for a service the part reaches is no framework, but evidence of that service under What the parts rely on. Excluded holds each path from the project root, not an ignore pattern | `specs/methodology/spec-placement/technical-stack.md § The Technical Stack`, its parts |
-| What the parts rely on | evidence about shared dependencies: each database, cache, queue or other service, by its Technology and Kind, with its version and the projects that reach it | `specs/methodology/spec-placement/technical-stack.md § The Technical Stack`, what the parts rely on |
+| Parts | evidence about the parts: a row for each part, in the columns `specs/methodology/spec-placement/technical-stack.md § The Technical Stack` gives its table of the parts, with each version the files give. Under the table, a line for each folder of tests and each folder of code no part holds says where it goes. A client library for a service a part reaches is evidence of that service, under What the parts rely on | `specs/methodology/spec-placement/technical-stack.md § The Technical Stack`, its parts |
+| What the parts rely on | evidence about shared dependencies: a row for each database, cache, queue or other service the parts rely on in every environment, by its Technology and Kind, with its version and the projects that reach it. Under the table, a line for each service only some environments use names those environments | `specs/methodology/spec-placement/technical-stack.md § The Technical Stack`, what the parts rely on |
 | Environments | each environment with its Kind; the local environment's operating systems, its tools with their versions, and its build, lint and test tasks, each test task's targeted form; what each pipeline runs and on what | `specs/methodology/spec-placement/environments.md § Environments` |
 | Project structure | a table of the projects: each project's Location, Runs As, what it ships as, and its tests; where projects meet, by a reference in a build or a name in configuration; which build together, run together and ship together; the folder conventions the paths follow | `specs/methodology/spec-placement/product-module.md § A Product Module § Project Structure` |
 | Slices | each slice in its order, the shared one first: its parts, its paths, and the slices it relies on | the `design-specs` runs that write the application specs |
@@ -125,8 +170,8 @@ Give the source paths for each fact. Before reporting the brief, verify each cla
 | Check | Effect | Enforces |
 |---|---|---|
 | `--write-map <file>` | Write the map to the file after a successful scan. Report any obstacle to a complete scan and leave the destination untouched on failure. | `specs/methodology/skills/authoring-a-skill.md § Authoring a Skill` |
-| `--show-next-run <project>` | Show the next run number for this project under `.ai/plans/briefs/` as `§ Workflow § Number the run` defines it. | `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File` |
-| `--check-brief <file>` | Check the seven sections against `§ The Survey's Brief` for order, uniqueness and content. Report unexpected sections, unfilled template placeholders and explicit folder paths from the supplied maps absent from the brief. | `specs/methodology/scope/form-templates.md § Form Templates` |
+| `--show-next-run <project>` | Show the next run number for this project, counting its briefs in `.ai/plans/briefs/` and its `archive/`, as `§ Workflow § Number the run` defines it. |  |
+| `--check-brief <file>` | Check the brief's sections against `§ The Survey's Brief` for order, uniqueness and content. Report unexpected sections, unfilled template placeholders and explicit folder paths from the supplied maps absent from the brief. | `specs/methodology/scope/form-templates.md § Form Templates` |
 | `--map <file>` | Supply a map to the brief check. Repeat for each map in the run. |  |
 | `--folder <path>` | Map only this folder under the root. |  |
 | `--exclude <folder>` | Omit this folder. Repeat for each exclusion. |  |

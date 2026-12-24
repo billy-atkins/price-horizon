@@ -1,10 +1,6 @@
 """A citation's link: the anchor GitHub gives the heading a citation names, the link a citation in a file a person reads
 carries, and the link stripped again for a script reading the citation. Run by no agent directly: the design-specs
 skill's entry script writes the links, and the audit-specs skill's checks them.
-
-A citation names a heading by its lineage, and GitHub addresses a heading by a flat anchor, its title lowercased, its
-punctuation dropped and its spaces made hyphens, a title met again numbered by its place among the headings of its
-file. The citation is resolved to its one heading first, so the anchor reaches that heading even where titles repeat.
 """
 import re
 from pathlib import Path
@@ -22,6 +18,7 @@ UNLINKED_NAMES = ("AGENTS.md",)
 # These containers hold documents. Below them a spec may itself be laid out as a folder.
 SPEC_COLLECTIONS = {"specs", "specs/methodology", "specs/application",
                     "specs/application/product", "specs/application/technical"}
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link
 # a field whose value declares what a definition or an instance is, rather than sending a reader to text: its key's
 # line, its value ending at the space and the backslash that end a field's line; the list beneath its key is read
 # through the one reader of a block of fields
@@ -153,6 +150,7 @@ def refresh_tree(root):
     return changed
 
 
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation § A Citation's Link
 def problems(scope):
     """-> (path, line, problem) for each line of a file a person reads whose links refresh would change, and each link in
     a file no person reads on GitHub, a skill or a file of instructions to agents, or in a Construct, an Extends or an Implements field:

@@ -7,11 +7,11 @@
 **Records:**
   - **Name:** inspection-reports \
     **Purpose:** Example to follow \
-    **Expected Behavior:** An inspection record contains the observations its form requires.
+    **Expected Behavior:** Each inspector and each defect is a record written inside the report holding it, under a field that cites the record's type.
 
 #### Worked Example
 
-An inspection report's record type, a field holding one record of another type, a field holding a list of records, a nested record ending with a list of plain items, and a record holding two lists in the order its type gives them, each type declared once in a section of its own, written whole as a file would hold it:
+An inspection report's record type has a field holding one record of another type and a field holding a list of records. One nested record ends with a list of plain items. One report holds more than one list, in the order its type gives them. Each type is declared once, in a section of its own. The example is written whole, as a file would hold it:
 
 ```markdown
 ## Inspector
@@ -87,4 +87,8 @@ A report an inspector files after inspecting a site. Its records sit in this spe
       - file the repair order for D-14
 ```
 
-The Inspector field holds one record, its Values the citation of the Inspector type's definition. The Defects field holds a list of records, its Values `a list of` and the citation of the Defect type's definition. Neither type's records sit in a record section of their own, and no Values cites one, so nothing bars either type from nesting, and each record nests as [`specs/methodology/modeling-constructs.md § Constructs § Record Form § Held by Value`](/specs/methodology/modeling-constructs.md#held-by-value) has a record held by value. Defect D-14 of report IR-1042 ends with its Photos list, a list of plain items, and the report holds Defects and Actions, two lists, in the order its type gives them, each list two spaces beyond its key. A blank line falls where [`specs/methodology/spec-style/markdown.md § Blank Lines`](/specs/methodology/spec-style/markdown.md#blank-lines) places one: between two records of one field, and before a field that follows a nested record or a list, since the field opens its block's next paragraph.
+The Inspector field holds one record. Its Values is the citation of the Inspector type's definition. The Defects field holds a list of records. Its Values is `a list of`, then the citation of the Defect type's definition. Neither type has a record section, and no Values cites one, so nothing bars either type from nesting. Each record nests as [`specs/methodology/modeling-constructs.md § Constructs § Record Form § Held by Value`](/specs/methodology/modeling-constructs.md#held-by-value) has a record held by value.
+
+Defect D-14 of report IR-1042 ends with its Photos, a list of plain items. The report itself holds two lists, Defects and then Actions, in the order the Inspection Report type gives them. Each list stands two spaces beyond its key.
+
+Blank lines fall as [`specs/methodology/spec-style/markdown.md § Blank Lines`](/specs/methodology/spec-style/markdown.md#blank-lines) has them. In the specimen, one stands between the records of the two reports and one between the records of the two defects. In report IR-1042, one stands before the Defects field and one before the Actions field.

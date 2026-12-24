@@ -1,7 +1,10 @@
 """Workspace setup checks the active runtime, preserves the user's environment and reports blocked work."""
 import importlib.metadata
 import importlib.util
+import shutil
+import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import search
@@ -39,31 +42,35 @@ def test_verified_workspace_reports_observed_git_version_and_interpreter(prepare
     assert "verified offline" in report and "120 tests collected" in report and "Workspace ready." in report
 
 
-@pytest.mark.action("--check-workspace")
-@pytest.mark.reports
-@pytest.mark.parametrize("git_missing, pytest_old", [(True, False), (False, True), (True, True)])
-def test_missing_prerequisite_blocks_collection_and_reports_remedy(prepared, work, capsys, monkeypatch, git_missing, pytest_old):
+def no_git(prepared, monkeypatch):
     probe = prepared.run
 
-    def versions_only(command, root, env=None):
-        assert command in (["git", "--version"], ["mmdc", "--version"]), command
-        if git_missing and command[0] == "git":
+    def refused(command, root, env=None):
+        if command[0] == "git":
             raise PermissionError("launch denied")
         return probe(command, root, env)
 
-    def unexpected_collection(*args):
-        pytest.fail("setup attempted collection with a missing prerequisite")
+    monkeypatch.setattr(prepared, "run", refused)
 
-    monkeypatch.setattr(prepared, "run", versions_only)
-    monkeypatch.setattr(prepared, "test_collection", unexpected_collection)
-    if pytest_old:
-        monkeypatch.setattr(importlib.metadata, "version", lambda name: "8.4.0")
+
+def old_pytest(prepared, monkeypatch):
+    monkeypatch.setattr(importlib.metadata, "version", lambda name: "8.4.0")
+
+
+@pytest.mark.action("--check-workspace")
+@pytest.mark.reports
+@pytest.mark.parametrize("lacking, said", [
+    ([no_git], ["launch denied", "correct PATH"]),
+    ([old_pytest], ["found pytest 8.4.0"]),
+    ([no_git, old_pytest], ["launch denied", "correct PATH", "found pytest 8.4.0"]),
+], ids=["git", "pytest", "both"])
+def test_missing_prerequisite_blocks_collection_and_reports_remedy(prepared, work, capsys, monkeypatch, lacking, said):
+    monkeypatch.setattr(prepared, "test_collection", lambda *args: pytest.fail("setup attempted collection"))
+    for prerequisite in lacking:
+        prerequisite(prepared, monkeypatch)
     assert prepared.main(["--check-workspace"], work) == 1
     report = capsys.readouterr().out
-    if git_missing:
-        assert "launch denied" in report and "correct PATH" in report
-    if pytest_old:
-        assert "found pytest 8.4.0" in report
+    assert [words for words in said if words not in report] == []
     assert "BLOCKED Required test collection" in report and "Workspace ready." not in report
 
 
@@ -73,7 +80,7 @@ def test_unsupported_python_blocks_probes(prepared, work, capsys, monkeypatch):
     def unexpected_probe(*args, **kwargs):
         pytest.fail("setup started a probe under unsupported Python")
 
-    monkeypatch.setattr(prepared.sys, "version_info", (3, 9))
+    monkeypatch.setattr(prepared.platform, "python_version", lambda: "3.9.1")
     for probe in ("run", "windows_paths", "local_diagram", "offline_search", "test_collection"):
         monkeypatch.setattr(prepared, probe, unexpected_probe)
     monkeypatch.setattr(importlib.metadata, "version", unexpected_probe)
@@ -82,7 +89,8 @@ def test_unsupported_python_blocks_probes(prepared, work, capsys, monkeypatch):
     for requirement in search.REQUIREMENTS:
         monkeypatch.setattr(requirement, "present", unexpected_probe)
     assert prepared.main(["--check-workspace"], work) == 1
-    assert "Python 3.11 or later" in capsys.readouterr().out
+    required = prepared.external_references.required_version("Python")
+    assert f"found Python 3.9.1, require {required}.x" in capsys.readouterr().out
     assert not (work / ".ai").exists()
 
 
@@ -128,7 +136,8 @@ def test_path_probe_cleans_temporary_tree(work):
 @pytest.mark.reads("setup-package-versions.md", "workspace-package-series")
 def test_canon_change_updates_setup_repair(prepared, work, fixtures, monkeypatch, capsys):
     source = work / "external-references.md"
-    source.write_text(fixtures["workspace-package-series"], encoding="utf-8")
+    running = "%d.%d" % prepared.sys.version_info[:2]
+    source.write_text(fixtures["workspace-package-series"].replace("{python}", running), encoding="utf-8")
     monkeypatch.setattr(prepared.external_references, "REGISTER", source)
     monkeypatch.setattr(importlib.metadata, "version", lambda name: "99.41.0")
     assert prepared.main(["--check-workspace"], work) == 1
@@ -170,14 +179,27 @@ def test_unused_grammar_never_loaded(prepared, work, monkeypatch):
     assert prepared.main(["--check-workspace"], work) == 0
 
 
-def test_preferences_survive_index_loss_and_stay_local(prepared, work, monkeypatch):
+def test_preferences_survive_the_loss_of_the_index(prepared, work, monkeypatch):
     monkeypatch.setenv("SPEC_OF_RECORD_HOME", str(work / "private"))
-    a, b = work / "first", work / "second"
-    prepared.languages.change(a, ["Go", "tsx"], [])
-    assert prepared.languages.manual(a) == {"go", "tsx"}
-    assert prepared.languages.manual(b) == set()
-    prepared.languages.change(a, [], ["Go"])
-    assert prepared.languages.manual(a) == {"tsx"}
+    project = work / "project"
+    index = project / search.SCRATCH
+    index.mkdir(parents=True)
+    prepared.languages.change(project, ["Go", "tsx"], [])
+    shutil.rmtree(index)
+    assert prepared.languages.manual(project) == {"go", "tsx"}
+
+
+def test_one_checkouts_choices_reach_no_other(prepared, work, monkeypatch):
+    monkeypatch.setenv("SPEC_OF_RECORD_HOME", str(work / "private"))
+    prepared.languages.change(work / "first", ["Go"], [])
+    assert prepared.languages.manual(work / "second") == set()
+
+
+def test_a_removed_choice_leaves_the_others(prepared, work, monkeypatch):
+    monkeypatch.setenv("SPEC_OF_RECORD_HOME", str(work / "private"))
+    prepared.languages.change(work, ["Go", "tsx"], [])
+    prepared.languages.change(work, [], ["Go"])
+    assert prepared.languages.manual(work) == {"tsx"}
 
 
 def test_failed_update_preserves_active_runtime(prepared, work, monkeypatch):
@@ -195,124 +217,155 @@ def test_failed_update_preserves_active_runtime(prepared, work, monkeypatch):
     assert not (runtime.home() / "updating").exists()
 
 
-@pytest.mark.action("--add-language", "--remove-language")
+@pytest.mark.action("--add-language")
 @pytest.mark.passes
-def test_manual_choices_do_not_download_or_hide_observations(prepared, work, monkeypatch):
+def test_adding_a_language_selects_it_and_downloads_nothing(prepared, work, monkeypatch):
     monkeypatch.setenv("SPEC_OF_RECORD_HOME", str(work / "home"))
     monkeypatch.setattr(prepared.languages, "pack", lambda: pytest.fail("unexpected grammar access"))
     root = work / "project"
     root.mkdir()
     assert prepared.main(["--add-language", "Go"], root) == 0
     assert prepared.languages.selected(root) == {"go"}
+
+
+@pytest.mark.action("--remove-language")
+@pytest.mark.passes
+def test_removing_a_choice_leaves_a_language_the_files_show(prepared, work, monkeypatch):
+    monkeypatch.setenv("SPEC_OF_RECORD_HOME", str(work / "home"))
+    monkeypatch.setattr(prepared.languages, "pack", lambda: pytest.fail("unexpected grammar access"))
+    root = work / "project"
+    root.mkdir()
     (root / "main.go").touch()
+    prepared.languages.change(root, ["go"], [])
     assert prepared.main(["--remove-language", "go"], root) == 0
     assert not prepared.languages.manual(root)
     assert prepared.languages.selected(root) == {"go"}
 
 
-@pytest.mark.action("--add-language", "--remove-language")
 @pytest.mark.reports
-def test_invalid_choice_leaves_preferences_intact(prepared, work, monkeypatch, capsys):
+@pytest.mark.parametrize("option", [pytest.param(flag, marks=pytest.mark.action(flag))
+                                    for flag in ("--add-language", "--remove-language")])
+def test_invalid_choice_leaves_preferences_intact(prepared, work, monkeypatch, capsys, option):
     monkeypatch.setenv("SPEC_OF_RECORD_HOME", str(work / "private"))
     prepared.languages.change(work, ["tsx"], [])
-    for option in ("--add-language", "--remove-language"):
-        assert prepared.main([option, "../lang"], work) == 1
-        assert "Expected a parser name" in capsys.readouterr().out
-        assert prepared.languages.manual(work) == {"tsx"}
+    assert prepared.main([option, "../lang"], work) == 1
+    assert "Expected a parser name" in capsys.readouterr().out
+    assert prepared.languages.manual(work) == {"tsx"}
 
 
 @pytest.mark.action("--prepare-languages")
-@pytest.mark.parametrize("blocked", [pytest.param(False, marks=pytest.mark.passes),
-                                     pytest.param(True, marks=pytest.mark.reports)])
-def test_prepare_only_selected_grammars(prepared, work, monkeypatch, capsys, blocked):
-    monkeypatch.setattr(prepared.languages, "selected", lambda root: {"go"} if blocked else set())
-    class Cache:
-        def download(self, names):
-            assert blocked and names == ["go"]
-            raise PermissionError("blocked")
-    monkeypatch.setattr(prepared.languages, "pack", Cache)
-    assert prepared.main(["--prepare-languages"], work) == int(blocked)
-    report = capsys.readouterr().out
-    assert ("Unavailable go: blocked" in report) == blocked
-    assert ("--prepare-languages" in report) == blocked
+@pytest.mark.passes
+def test_preparing_no_language_downloads_no_grammar(prepared, work, monkeypatch, capsys):
+    monkeypatch.setattr(prepared.languages, "selected", lambda root: set())
+    monkeypatch.setattr(prepared.languages, "pack", lambda: SimpleNamespace(download=pytest.fail))
+    assert prepared.main(["--prepare-languages"], work) == 0
+    assert "Selected languages: none" in capsys.readouterr().out
 
 
-def test_update_publishes_only_after_verification_and_preserves_running_children(prepared, work, monkeypatch):
-    from concurrent.futures import ThreadPoolExecutor
-    from threading import Event
+@pytest.mark.action("--prepare-languages")
+@pytest.mark.reports
+def test_a_grammar_that_cannot_be_had_is_named_with_its_repair(prepared, work, monkeypatch, capsys):
+    asked = []
 
-    runtime = prepared.languages.runtime
+    def blocked(names):
+        asked.append(names)
+        raise PermissionError("blocked")
+
+    monkeypatch.setattr(prepared.languages, "selected", lambda root: {"go"})
+    monkeypatch.setattr(prepared.languages, "pack", lambda: SimpleNamespace(download=blocked))
+    assert prepared.main(["--prepare-languages"], work) == 1
+    assert asked == [["go"]]
+    assert "Unavailable go: blocked. Retry setup-spec-of-record.py --prepare-languages." in capsys.readouterr().out
+
+
+@pytest.fixture
+def published(prepared, work, monkeypatch):
+    """-> the private runtime with a generation active, its installs done by stand-ins."""
+    runtime = prepared.runtime
     monkeypatch.setenv("SPEC_OF_RECORD_HOME", str(work / "private"))
-    monkeypatch.setenv("VIRTUAL_ENV", str(work / "application"))
-    monkeypatch.setenv("PYTHONPATH", str(work / "packages"))
-    original_path = runtime.os.environ["PATH"]
-    before = runtime.home() / runtime.uuid.uuid4().hex
-    before.mkdir(parents=True)
-    runtime.atomic_write(runtime.home() / "active", before.name)
-    running = runtime.environment(runtime.active())
-    checking, release = Event(), Event()
+    folder = runtime.home() / runtime.uuid.uuid4().hex
+    folder.mkdir(parents=True)
+    runtime.atomic_write(runtime.home() / "active", folder.name)
+    monkeypatch.setattr(runtime.subprocess, "check_output", lambda *a, **kw: "uv 0.13.10")
+    monkeypatch.setattr(runtime.subprocess, "run", lambda *a, **kw: None)
+    return runtime
+
+
+def test_an_update_is_published_only_once_it_is_verified(published, monkeypatch):
+    before = published.active()
     staged = []
 
     def verify(folder):
+        assert published.active() == before
         staged.append(folder)
-        checking.set()
-        assert release.wait(10)
 
-    monkeypatch.setattr(runtime, "verify", verify)
-    monkeypatch.setattr(runtime.subprocess, "check_output", lambda *a, **kw: "uv 0.13.10")
-    monkeypatch.setattr(runtime.subprocess, "run", lambda *a, **kw: None)
-    with ThreadPoolExecutor(max_workers=1) as pool:
-        update = pool.submit(runtime.update, prepared.sys.executable)
-        try:
-            assert checking.wait(10)
-            assert runtime.active() == before
-            with pytest.raises(FileExistsError):
-                runtime.update(prepared.sys.executable)
-            assert runtime.active() == before
-        finally:
-            release.set()
-        update.result(timeout=10)
-    assert runtime.active() == staged[0] != before
-    assert running["SOR_GENERATION"] == str(before) and before.is_dir()
-    assert "VIRTUAL_ENV" not in running and "PYTHONPATH" not in running
-    assert runtime.os.environ["PATH"] == original_path
-    assert runtime.os.environ["VIRTUAL_ENV"] == str(work / "application")
-    assert runtime.os.environ["PYTHONPATH"] == str(work / "packages")
+    monkeypatch.setattr(published, "verify", verify)
+    published.update(sys.executable)
+    assert [published.active()] == staged != [before]
+
+
+def test_an_update_leaves_the_generation_a_running_child_uses(published, monkeypatch):
+    before = published.active()
+    monkeypatch.setattr(published, "verify", lambda folder: None)
+    published.update(sys.executable)
+    assert published.active() != before and before.is_dir()
+
+
+def test_a_second_update_is_refused_while_one_is_under_way(published, monkeypatch):
+    before = published.active()
+    refused = []
+
+    def verify(folder):
+        with pytest.raises(FileExistsError):
+            published.update(sys.executable)
+        refused.append(published.active())
+
+    monkeypatch.setattr(published, "verify", verify)
+    published.update(sys.executable)
+    assert refused == [before] and published.active() != before
+
+
+def test_a_childs_environment_drops_the_callers_packages_and_leaves_the_callers_own(published, work, monkeypatch):
+    monkeypatch.setenv("VIRTUAL_ENV", str(work / "application"))
+    monkeypatch.setenv("PYTHONPATH", str(work / "packages"))
+    callers = dict(published.os.environ)
+    child = published.environment(published.active())
+    assert child["SPEC_OF_RECORD_GENERATION"] == str(published.active())
+    assert "VIRTUAL_ENV" not in child and "PYTHONPATH" not in child
+    assert dict(published.os.environ) == callers
+
+
+@pytest.fixture
+def launched(published, monkeypatch):
+    """-> the calls handed to a generation holding Python 3.11.9 and every package at 99.41.0."""
+    installed = dict.fromkeys(published.refs.PACKAGES, "99.41.0") | {"Python": "3.11.9"}
+    calls = []
+    monkeypatch.setattr(published.subprocess, "check_output", lambda command, **kwargs: published.json.dumps(installed))
+    monkeypatch.setattr(published.subprocess, "call", lambda command, env: calls.append(command[0]) or 0)
+    return calls
+
+
+def required(monkeypatch, runtime, **others):
+    """Have the checkout require the versions installed, but for the ones named."""
+    monkeypatch.setattr(runtime.refs, "required_version",
+                        lambda name: others.get(name, "3.11" if name == "Python" else "99.41"))
+
+
+@pytest.mark.action("--runtime")
+@pytest.mark.passes
+def test_a_generation_fitting_a_checkouts_versions_is_launched(prepared, published, launched, work, monkeypatch):
+    required(monkeypatch, published)
+    assert prepared.main(["--runtime", "-B", "check.py"], work) == 0
+    assert launched == [published.executable(published.active())]
 
 
 @pytest.mark.action("--runtime")
 @pytest.mark.reports
-def test_shared_generation_is_checked_against_each_checkout(prepared, work, monkeypatch, capsys):
-    runtime = prepared.runtime
-    monkeypatch.setenv("SPEC_OF_RECORD_HOME", str(work / "private"))
-    generation = runtime.home() / runtime.uuid.uuid4().hex
-    generation.mkdir(parents=True)
-    runtime.atomic_write(runtime.home() / "active", generation.name)
-    first, second, third = (work / name for name in ("first", "second", "third"))
-    for root in (first, second, third):
-        root.mkdir()
-    installed = dict.fromkeys(runtime.refs.PACKAGES, "99.41.0")
-    installed["Python"] = "3.11.9"
-    incompatible = {"Python": "3.12", "fastembed": "99.42"}
-
-    def requirement(name):
-        if Path.cwd() == third and name in incompatible:
-            return incompatible[name]
-        return "3.11" if name == "Python" else "99.41"
-
-    def inventory(command, **kwargs):
-        assert command[0] == runtime.executable(generation)
-        return runtime.json.dumps(installed)
-
-    launched = []
-    monkeypatch.setattr(runtime.refs, "required_version", requirement)
-    monkeypatch.setattr(runtime.subprocess, "check_output", inventory)
-    monkeypatch.setattr(runtime.subprocess, "call", lambda command, env: launched.append((Path.cwd(), command[0])) or 0)
-    for root, status in ((first, 0), (third, 1), (second, 0)):
-        monkeypatch.chdir(root)
-        assert prepared.main(["--runtime", "-B", "check.py"], root) == status
-        assert runtime.active() == generation
-    assert launched == [(root, runtime.executable(generation)) for root in (first, second)]
+def test_a_generation_another_checkout_cannot_use_is_named_and_left_active(prepared, published, launched, work, monkeypatch, capsys):
+    before = published.active()
+    required(monkeypatch, published, Python="3.12", fastembed="99.42")
+    assert prepared.main(["--runtime", "-B", "check.py"], work) == 1
+    assert launched == [] and published.active() == before
     errors = capsys.readouterr().err
     assert "found Python 3.11.9, require 3.12.x" in errors
     assert "found fastembed 99.41.0, require 99.42.x" in errors
@@ -329,17 +382,11 @@ def test_launch_before_setup_explains_repair(prepared, work, monkeypatch, capsys
 
 @pytest.mark.action("--runtime")
 @pytest.mark.passes
-def test_launch_passes_the_call_to_the_checked_generation(prepared, work, monkeypatch):
-    runtime = prepared.runtime
-    monkeypatch.setenv("SPEC_OF_RECORD_HOME", str(work / "private"))
-    folder = runtime.home() / runtime.uuid.uuid4().hex
-    runtime.atomic_write(runtime.home() / "active", folder.name)
-    checked = []
-    monkeypatch.setattr(runtime, "verify", checked.append)
-    def child(command, env):
-        assert checked == [folder]
-        assert command == [runtime.executable(folder), "-E", "-s", "-B", "-m", "pytest", "-q"]
-        assert env["SOR_GENERATION"] == str(folder)
-        return 0
-    monkeypatch.setattr(runtime.subprocess, "call", child)
+def test_launch_passes_the_call_to_the_checked_generation(prepared, published, work, monkeypatch):
+    folder = published.active()
+    done = []
+    monkeypatch.setattr(published, "verify", lambda checked: done.append(("checked", checked)))
+    monkeypatch.setattr(published.subprocess, "call", lambda command, env: done.append((command, env["SPEC_OF_RECORD_GENERATION"])) or 0)
     assert prepared.main(["--runtime", "-m", "pytest", "-q"], work) == 0
+    assert done == [("checked", folder),
+                    ([published.executable(folder), "-E", "-s", "-B", "-m", "pytest", "-q"], str(folder))]

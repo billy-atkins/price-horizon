@@ -64,7 +64,7 @@
       ```
 
   - **Fixture:** ledger-typescript-returning-a-copy \
-    **Holds:** the TypeScript ledger of ledger-typescript with appendEntry returning a copy of the receipt \
+    **Holds:** a TypeScript file with a class Ledger extending Base and implementing Auditable, a method that constructs a Receipt and calls appendEntry, and a function appendEntry returning a copy of the receipt it is given \
     **Snippet:**
 
       ```typescript
@@ -146,7 +146,7 @@
       ```
 
   - **Fixture:** ledger-tsx \
-    **Holds:** a component assigned to a constant and a misleading call in a string \
+    **Holds:** a component assigned to a constant and holding a call, a call resembling it inside a string, a class Store extending Base and implementing Auditable whose method save constructs a Receipt, and a comment holding a class Fake of the same shape \
     **Snippet:**
 
       ```tsx
@@ -157,7 +157,7 @@
       ```
 
   - **Fixture:** ledger-js \
-    **Holds:** a method and a comment resembling a call \
+    **Holds:** a class Ledger extending Base whose method post calls appendEntry and constructs a Receipt, a string holding a class Fake of the same shape, and a comment holding a call of appendEntry \
     **Snippet:**
 
       ```javascript
@@ -202,7 +202,7 @@
       ```
 
   - **Fixture:** ledger-go \
-    **Holds:** a receiver method calling a function \
+    **Holds:** a type Ledger whose method post, written Post, calls appendEntry and constructs a Receipt, and a comment holding a function Fake with two calls \
     **Snippet:**
 
       ```go
@@ -213,7 +213,7 @@
       ```
 
   - **Fixture:** ledger-python-generic \
-    **Holds:** a generic function valid in Python 3.12 and rejected by Python 3.11 \
+    **Holds:** a generic function named post, in a form Python 3.12 reads and Python 3.11 does not, calling append_entry, and a comment holding a function Fake with the same call \
     **Snippet:**
 
       ```python

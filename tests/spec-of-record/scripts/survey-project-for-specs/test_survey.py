@@ -5,6 +5,15 @@ from pathlib import Path
 import pytest
 
 
+def reads(key):
+    return pytest.mark.reads("survey-project-for-specs.md", key)
+
+
+def reported(key):
+    """-> the marks of a brief the check reports."""
+    return [pytest.mark.reports, reads(key)]
+
+
 @pytest.fixture
 def survey():
     path = Path(__file__).resolve().parents[4] / ".ai/skills/survey-project-for-specs/scripts/survey-project-for-specs.py"
@@ -14,57 +23,92 @@ def survey():
     return module
 
 
+def laid_out(work, listing):
+    """-> a project beside the map, holding an empty file at each path listed."""
+    project = work / "project"
+    project.mkdir()
+    for name in listing.splitlines():
+        path = project / name
+        path.parent.mkdir(exist_ok=True)
+        path.touch()
+    return project
+
+
+def mapped(survey, project, *options):
+    """-> the map written of a project."""
+    output = project.parent / "map.md"
+    assert survey.main(["--write-map", str(output), "--root", str(project), *options]) == 0
+    return output.read_text(encoding="utf-8")
+
+
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 @pytest.mark.action("--write-map")
 @pytest.mark.passes
 @pytest.mark.reads("survey-project-for-specs.md", "ignore", "layout")
-def test_map_respects_ignores_exclusions_groups_and_budget(survey, work, fixtures):
-    project = work / "project"
-    project.mkdir()
+def test_the_map_leaves_out_what_the_project_ignores(survey, work, fixtures):
+    project = laid_out(work, fixtures["layout"])
     (project / ".gitignore").write_text(fixtures["ignore"], encoding="utf-8")
-    for name in fixtures["layout"].splitlines():
-        path = project / name
-        path.parent.mkdir()
-        path.touch()
-    output = work / "map.md"
-    args = ["--write-map", str(output), "--root", str(project), "--exclude", "vendor"]
-    assert survey.main(args) == 0
-    text = output.read_text(encoding="utf-8")
-    assert "build.xml" in text and "ignored" not in text
-    assert set(survey.mapped_paths(text)) == {".", "app", "lib", "{api}"}
-    assert survey.main(args + ["--lines", "1"]) == 0
-    assert list(survey.mapped_paths(output.read_text(encoding="utf-8"))) == ["."]
-    assert survey.main(args + ["--folder", "app"]) == 0
-    assert list(survey.mapped_paths(output.read_text(encoding="utf-8"))) == ["app"]
+    assert set(survey.mapped_paths(mapped(survey, project))) == {".", "app", "lib", "vendor", "{api}"}
+
+
+@pytest.mark.action("--write-map")
+@pytest.mark.passes
+@pytest.mark.reads("survey-project-for-specs.md", "layout")
+def test_the_map_leaves_out_an_excluded_folder(survey, work, fixtures):
+    text = mapped(survey, laid_out(work, fixtures["layout"]), "--exclude", "vendor")
+    assert set(survey.mapped_paths(text)) == {".", "app", "ignored", "lib", "{api}"}
+
+
+@pytest.mark.action("--write-map")
+@pytest.mark.passes
+@pytest.mark.reads("survey-project-for-specs.md", "layout")
+def test_folders_of_one_shape_share_a_line_and_each_is_read_back(survey, work, fixtures):
+    text = mapped(survey, laid_out(work, fixtures["layout"]))
+    assert "- 4 folders of one shape, each like the first: `{app, ignored, lib, vendor}/`" in text
+    assert list(survey.mapped_paths(text)) == [".", "app", "ignored", "lib", "vendor", "{api}"]
+
+
+@pytest.mark.action("--write-map")
+@pytest.mark.passes
+@pytest.mark.reads("survey-project-for-specs.md", "layout")
+@pytest.mark.parametrize("options, shown", [(["--lines", "1"], ["."]), (["--folder", "app"], ["app"])], ids=["lines", "folder"])
+def test_an_option_narrows_the_folders_mapped(survey, work, fixtures, options, shown):
+    assert list(survey.mapped_paths(mapped(survey, laid_out(work, fixtures["layout"]), *options))) == shown
+
+
+def no_git(survey, root, monkeypatch):
+    monkeypatch.setenv("PATH", "")
+
+
+def no_folder(survey, root, monkeypatch):
+    scan = survey.os.scandir
+
+    def deny_project(path):
+        if path == root.resolve():
+            raise PermissionError("folder inaccessible")
+        return scan(path)
+
+    monkeypatch.setattr(survey.os, "scandir", deny_project)
+
+
+@pytest.mark.action("--write-map")
+@pytest.mark.passes
+def test_the_map_of_an_empty_project_says_no_file_was_seen(survey, work):
+    assert "\n0 files seen" in mapped(survey, laid_out(work, ""))
 
 
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 @pytest.mark.action("--write-map")
 @pytest.mark.reports
-@pytest.mark.parametrize("missing", ["git", "folder"])
-def test_scan_failure_keeps_previous_empty_project_map(survey, work, monkeypatch, capsys, missing):
-    root = work / "empty"
-    root.mkdir()
-    output = work / "map.md"
-    args = ["--write-map", str(output), "--root", str(root)]
-    assert survey.main(args) == 0
-    before = output.read_bytes()
-    assert b"0 files seen" in before
+@pytest.mark.parametrize("deny", [no_git, no_folder], ids=["git", "folder"])
+def test_a_scan_that_fails_says_so_and_keeps_the_map_written_before(survey, work, monkeypatch, capsys, deny):
+    root = laid_out(work, "")
+    before = mapped(survey, root)
     (root / "new.xml").touch()
-    if missing == "git":
-        monkeypatch.setenv("PATH", "")
-    else:
-        scan = survey.os.scandir
-
-        def deny_project(path):
-            if path == root.resolve():
-                raise PermissionError("folder inaccessible")
-            return scan(path)
-
-        monkeypatch.setattr(survey.os, "scandir", deny_project)
-    assert survey.main(args) == 1
+    deny(survey, root, monkeypatch)
+    assert survey.main(["--write-map", str(work / "map.md"), "--root", str(root)]) == 1
     assert "Survey failed" in capsys.readouterr().err
-    assert output.read_bytes() == before
+    assert (work / "map.md").read_text(encoding="utf-8") == before
 
 
 @pytest.mark.action("--write-map")
@@ -76,24 +120,41 @@ def test_action_and_options_must_be_explicit(survey, args):
     assert error.value.code == 2
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
+def next_run(survey, capsys):
+    assert survey.main(["--show-next-run", "store"]) == 0
+    return capsys.readouterr().out.strip()
+
+
+@pytest.mark.action("--show-next-run")
+@pytest.mark.passes
+def test_a_projects_first_run_is_numbered_one(survey, work, monkeypatch, capsys):
+    monkeypatch.chdir(work)
+    assert next_run(survey, capsys) == "1"
+
+
 @pytest.mark.action("--show-next-run")
 @pytest.mark.passes
 @pytest.mark.reads("survey-project-for-specs.md", "previous-runs")
-def test_run_sequence_is_per_project(survey, work, monkeypatch, capsys, fixtures):
+def test_the_next_run_follows_the_projects_own_highest(survey, work, monkeypatch, capsys, fixtures):
     monkeypatch.chdir(work)
-    args = ["--show-next-run", "store"]
-    assert survey.main(args) == 0
-    assert capsys.readouterr().out.strip() == "1"
     briefs = work / ".ai/plans/briefs"
     briefs.mkdir(parents=True)
     for name in fixtures["previous-runs"].splitlines():
         (briefs / name).touch()
-    assert survey.main(args) == 0
-    assert capsys.readouterr().out.strip() == "11"
+    assert next_run(survey, capsys) == "11"
 
 
-# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
+@pytest.mark.action("--show-next-run")
+@pytest.mark.passes
+@pytest.mark.reads("survey-project-for-specs.md", "archived-run")
+def test_an_archived_runs_number_is_never_given_again(survey, work, monkeypatch, capsys, fixtures):
+    monkeypatch.chdir(work)
+    archive = work / ".ai/plans/briefs/archive"
+    archive.mkdir(parents=True)
+    (archive / fixtures["archived-run"].strip()).touch()
+    assert next_run(survey, capsys) == "13"
+
+
 @pytest.mark.action("--show-next-run")
 @pytest.mark.reports
 def test_run_rejects_path_instead_of_project_name(survey):
@@ -102,53 +163,101 @@ def test_run_rejects_path_instead_of_project_name(survey):
     assert error.value.code == 2
 
 
+SECTIONS = ["Parts", "What the parts rely on", "Environments", "Project structure", "Slices", "Left Open", "Left out"]
+
+
+def out_of_order(*found):
+    return f"Expected sections in order: {', '.join(SECTIONS)}. Found: {', '.join(found)}"
+
+
 # @canon-spec specs/methodology/scope/form-templates.md § Form Templates
 @pytest.mark.action("--check-brief")
-@pytest.mark.reads("survey-project-for-specs.md", "brief", "folders")
-@pytest.mark.parametrize("before,after,expected", [
-    pytest.param("", "", "", marks=pytest.mark.passes),
-    pytest.param("## Parts", "Parts", "Expected sections", marks=pytest.mark.reports),
-    pytest.param("## Parts", "## Parts\n## Parts", "Expected sections", marks=pytest.mark.reports),
-    pytest.param("## Parts", "## Extra\n## Parts", "Expected sections", marks=pytest.mark.reports),
-    pytest.param("## Parts", "## Slices", "Expected sections", marks=pytest.mark.reports),
-    pytest.param("None open.", "{each slice in its order, the shared one first: its parts, its paths, and the slices it relies on. See `.ai/skills/survey-project-for-specs/SKILL.md § The Survey's Brief`}", "Unfilled template", marks=pytest.mark.reports),
-    pytest.param("None open.", "", "Empty section", marks=pytest.mark.reports),
-    pytest.param("`app/`", "`other/`", "Folder missing", marks=pytest.mark.reports),
+@pytest.mark.reads("survey-project-for-specs.md", "folders")
+@pytest.mark.parametrize("key, said", [
+    pytest.param("brief", "", marks=[pytest.mark.passes, reads("brief")]),
+    pytest.param("brief-with-parts-unheaded", out_of_order(*SECTIONS[1:]), marks=reported("brief-with-parts-unheaded")),
+    pytest.param("brief-with-parts-twice", out_of_order("Parts", *SECTIONS), marks=reported("brief-with-parts-twice")),
+    pytest.param("brief-with-a-section-added", out_of_order("Extra", *SECTIONS), marks=reported("brief-with-a-section-added")),
+    pytest.param("brief-with-a-heading-renamed", out_of_order("Slices", *SECTIONS[1:]),
+                 marks=reported("brief-with-a-heading-renamed")),
+    pytest.param("brief-with-a-field-unfilled", "Unfilled template field: {each slice in its order, the shared one first: its parts, "
+                 "its paths, and the slices it relies on. See `.ai/skills/survey-project-for-specs/SKILL.md § The Survey's Brief`}",
+                 marks=reported("brief-with-a-field-unfilled")),
+    pytest.param("brief-with-an-empty-section", "Empty section: Left Open", marks=reported("brief-with-an-empty-section")),
+    pytest.param("brief-naming-another-folder", "Folder missing from brief: app/", marks=reported("brief-naming-another-folder")),
 ])
-def test_brief_sections_and_paths(survey, work, fixtures, capsys, before, after, expected):
+def test_a_brief_is_held_to_its_template_and_its_maps(survey, work, fixtures, capsys, key, said):
     brief = work / "brief.md"
-    source = work / "map.md"
-    source.write_text(fixtures["folders"], encoding="utf-8")
-    brief.write_text(fixtures["brief"].replace(before, after), encoding="utf-8")
-    assert survey.main(["--check-brief", str(brief), "--map", str(source)]) == int(bool(expected))
-    assert expected in capsys.readouterr().err
+    folders = work / "map.md"
+    folders.write_text(fixtures["folders"], encoding="utf-8")
+    brief.write_text(fixtures[key], encoding="utf-8")
+    assert survey.main(["--check-brief", str(brief), "--map", str(folders)]) == int(bool(said))
+    assert capsys.readouterr().err.strip() == said
+
+
+@pytest.mark.action("--write-map")
+@pytest.mark.passes
+@pytest.mark.reads("survey-project-for-specs.md", "folders-of-code")
+def test_folders_past_the_named_ones_give_their_own_languages(survey, fixtures, work):
+    text = mapped(survey, laid_out(work, fixtures["folders-of-code"]))
+    line = next(row for row in text.splitlines() if "holding no declaration file" in row)
+    assert "`zulu/`" in line and "`alpha/`" not in line and line.endswith("and 1 more folders: Go")
 
 
 @pytest.mark.action("--write-map")
 @pytest.mark.passes
 @pytest.mark.reads("survey-project-for-specs.md", "mixed-map")
-def test_variant_evidence_survives_summary_limits(survey, fixtures, work):
-    paths = fixtures["mixed-map"].splitlines()
-    for rel in paths:
-        path = work / rel
-        path.parent.mkdir(exist_ok=True)
-        path.touch()
-    assert [survey.kind(p)[1] for p in paths] == ["TypeScript", "TypeScript", "Go"]
-    (work / "acceptance.feature").touch()
-    assert survey.kind("acceptance.feature") == ("declaration", ".feature")
-    assert survey.languages.selected(work) == {"typescript", "tsx", "go"}
-    for ext in ("py", "rb", "rs", "cs", "js", "cpp", "c", "java", "kt", "hs", "php", "lua", "h"):
-        (work / f"sample.{ext}").touch()
-    (work / "src" / "z.tsx").touch()
-    output = work / "map.md"
-    args = ["--write-map", str(output), "--root", str(work), "--lines", "1"]
-    assert survey.main(args) == 0
-    summary, evidence = output.read_text(encoding="utf-8").split("## Language evidence")
+def test_a_map_made_with_the_language_pack_says_nothing_of_it(survey, fixtures, work):
+    assert "is missing" not in mapped(survey, laid_out(work, fixtures["mixed-map"]))
+
+
+@pytest.mark.action("--write-map")
+@pytest.mark.passes
+@pytest.mark.reads("survey-project-for-specs.md", "mixed-map")
+def test_a_map_made_without_the_language_pack_says_it_is_missing(survey, fixtures, work, monkeypatch):
+    monkeypatch.setattr(survey.languages.importlib.util, "find_spec", lambda name: None)
+    assert "tree-sitter-language-pack is missing" in mapped(survey, laid_out(work, fixtures["mixed-map"]))
+
+
+@pytest.mark.parametrize("path, held", [
+    ("src/a.ts", ("code", "TypeScript")),
+    ("src/a.tsx", ("code", "TypeScript")),
+    ("services/main.go", ("code", "Go")),
+    ("sample.h", ("code", "unresolved .h")),
+    ("acceptance.feature", ("declaration", ".feature")),
+])
+def test_a_files_kind_is_told_by_its_extension(survey, path, held):
+    assert survey.kind(path) == held
+
+
+@pytest.mark.action("--write-map")
+@pytest.mark.passes
+@pytest.mark.reads("survey-project-for-specs.md", "mixed-map")
+def test_the_evidence_gives_one_path_for_each_variant(survey, fixtures, work):
+    project = laid_out(work, fixtures["mixed-map"])
+    for name in ("src/z.tsx", "sample.h", "acceptance.feature"):
+        (project / name).touch()
+    evidence = mapped(survey, project).split("## Language evidence")[1]
+    assert [row for row in evidence.splitlines() if row.startswith("- ")] == [
+        "- `go` from `services/main.go`", "- `tsx` from `src/a.tsx`", "- `typescript` from `src/a.ts`",
+        "- `unresolved .h` from `sample.h`"]
+
+
+@pytest.mark.action("--write-map")
+@pytest.mark.passes
+@pytest.mark.reads("survey-project-for-specs.md", "mixed-map")
+def test_a_variant_the_summary_leaves_out_keeps_its_evidence(survey, fixtures, work):
+    project = laid_out(work, fixtures["mixed-map"])
+    for ext in ("py", "rb", "rs", "cs", "js", "cpp", "c", "java", "kt", "hs", "php", "lua"):
+        (project / f"sample.{ext}").touch()
+    summary, evidence = mapped(survey, project, "--lines", "1").split("## Language evidence")
     assert "more languages" in summary
-    for path in paths:
-        assert f"`{survey.languages.variant(path)}` from `{path}`" in evidence
-    assert "`unresolved .h` from `sample.h`" in evidence
-    assert "acceptance.feature" not in evidence and "z.tsx" not in evidence
-    assert survey.main(args + ["--folder", "src"]) == 0
-    focused = output.read_text(encoding="utf-8").split("## Language evidence")[1]
-    assert "`tsx` from `src/a.tsx`" in focused and "services/main.go" not in focused
+    assert evidence.count("\n- ") == 15
+
+
+@pytest.mark.action("--write-map")
+@pytest.mark.passes
+@pytest.mark.reads("survey-project-for-specs.md", "mixed-map")
+def test_a_map_of_one_folder_gives_evidence_from_that_folder_alone(survey, fixtures, work):
+    evidence = mapped(survey, laid_out(work, fixtures["mixed-map"]), "--folder", "src").split("## Language evidence")[1]
+    assert "`tsx` from `src/a.tsx`" in evidence and "services/main.go" not in evidence

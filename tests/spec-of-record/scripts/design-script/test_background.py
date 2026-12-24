@@ -4,7 +4,6 @@ import pytest
 from design_script_set import design_documents
 
 
-@pytest.mark.action("--check-tests")
 @pytest.mark.reads("design-script-test-sets.md", "test-reporting-its-console")
 def test_pytest_worker_and_its_child_run_without_a_visible_console(work, fixtures):
     probe = work / "test_console.py"

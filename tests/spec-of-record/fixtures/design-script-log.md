@@ -360,7 +360,7 @@
       ```
 
   - **Fixture:** ferry-design-drafted-its-review-logged \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, naming no other design, and a log of four entries: entered, goals-agreed, plan-change and an adversarial-review at version 1.0.1 \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, naming no other design, and a log of four entries: entered, goals-agreed, plan-change and an adversarial-review at version 1.0.1 of no flaws \
     **Snippet:**
 
       ```markdown
@@ -474,7 +474,7 @@
       ```
 
   - **Fixture:** ferry-proposal-researched \
-    **Holds:** the ferry proposal with the research judgment entered and steps still open \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.0, its goal and frame stated and its steps not yet drafted, and a log of four entries: history-started, entered, goals-agreed and a handed-off-judgment \
     **Snippet:**
 
       ```markdown
@@ -574,7 +574,7 @@
       ```
 
   - **Fixture:** ferry-steps-awaiting-completion \
-    **Holds:** steps written under an earlier agreement, before the completion event \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, its one step stated, and a log holding a handed-off-judgment, a frame-agreed at version 1.0.0 and then a plan-change, and no drafting-finished \
     **Snippet:**
 
       ```markdown
@@ -841,7 +841,7 @@
       ```
 
   - **Fixture:** log-of-a-step-back-holding-no-diagnosis \
-    **Holds:** an earlier step-back reassessment with a decision and no diagnosis, testing that the missing diagnosis is still detected \
+    **Holds:** the Records of a design's Design Log Entries section, holding the entries entered, goals-agreed and plan-change, then a design-reassessment whose Cause is a step back for a run of flaws, holding a Decision and no Diagnosis \
     **Snippet:**
 
       ```markdown
@@ -892,7 +892,7 @@
       ```
 
   - **Fixture:** log-early-autopilot \
-    **Holds:** an earlier log with agreed goals and autopilot enabled before approval \
+    **Holds:** a Design Log Entries section of two entries, goals-agreed and then autopilot-enabled, neither naming a Design Version \
     **Snippet:**
 
       ```markdown
@@ -907,7 +907,7 @@
       ```
 
   - **Fixture:** log-frame-withdrawn \
-    **Holds:** a drafted frame withdrawn after a change to the goals \
+    **Holds:** a Design Log Entries section whose goals-agreed, frame-agreed and drafting-finished entries are followed by a frame-invalidated naming changed goals \
     **Snippet:**
 
       ```markdown
@@ -933,7 +933,7 @@
       ```
 
   - **Fixture:** log-frame-renewed \
-    **Holds:** agreement renewed after the earlier draft was withdrawn \
+    **Holds:** a Design Log Entries section whose frame-agreed and drafting-finished entries are followed by a frame-invalidated and then a second frame-agreed \
     **Snippet:**
 
       ```markdown
@@ -962,7 +962,7 @@
       ```
 
   - **Fixture:** log-draft-renewed \
-    **Holds:** drafting finished again under the renewed agreement \
+    **Holds:** a Design Log Entries section whose frame-agreed and drafting-finished entries are followed by a frame-invalidated, a second frame-agreed and a second drafting-finished \
     **Snippet:**
 
       ```markdown
@@ -994,7 +994,7 @@
       ```
 
   - **Fixture:** log-reassessment-unanswered \
-    **Holds:** a reassessment following a step back without a recorded answer \
+    **Holds:** a Design Log Entries section whose step-back entry is followed at once by a design-reassessment, with no step-back-choice between them \
     **Snippet:**
 
       ```markdown
@@ -1015,8 +1015,7 @@
           **Timestamp:** 2026-01-01T00:00:03Z
 
         - **Entry:** step-back-1 \
-          **Timestamp:** 2026-01-01T00:00:04Z \
-          **Running Work:** none
+          **Timestamp:** 2026-01-01T00:00:04Z
 
         - **Entry:** design-reassessment-1 \
           **Timestamp:** 2026-01-01T00:00:05Z \
@@ -1026,7 +1025,7 @@
       ```
 
   - **Fixture:** log-reassessment-declined \
-    **Holds:** a reassessment following a step back with the answer `do not reassess` \
+    **Holds:** a Design Log Entries section holding a step-back, a step-back-choice of `do not reassess` and then a design-reassessment \
     **Snippet:**
 
       ```markdown
@@ -1047,8 +1046,7 @@
           **Timestamp:** 2026-01-01T00:00:03Z
 
         - **Entry:** step-back-1 \
-          **Timestamp:** 2026-01-01T00:00:04Z \
-          **Running Work:** none
+          **Timestamp:** 2026-01-01T00:00:04Z
 
         - **Entry:** step-back-choice-1 \
           **Timestamp:** 2026-01-01T00:00:05Z \
@@ -1062,7 +1060,7 @@
       ```
 
   - **Fixture:** log-reassessment-chosen \
-    **Holds:** a reassessment following a step back with the answer `design reassessment` \
+    **Holds:** a Design Log Entries section holding a step-back, a step-back-choice of `design reassessment` and then a design-reassessment \
     **Snippet:**
 
       ```markdown
@@ -1083,8 +1081,7 @@
           **Timestamp:** 2026-01-01T00:00:03Z
 
         - **Entry:** step-back-1 \
-          **Timestamp:** 2026-01-01T00:00:04Z \
-          **Running Work:** none
+          **Timestamp:** 2026-01-01T00:00:04Z
 
         - **Entry:** step-back-choice-1 \
           **Timestamp:** 2026-01-01T00:00:05Z \
@@ -1098,7 +1095,7 @@
       ```
 
   - **Fixture:** log-feedback-without-words \
-    **Holds:** a feedback receipt naming the apply alone \
+    **Holds:** a Design Log Entries section holding an apply, a history-started naming it, and a feedback-received whose Activity names the apply and no words \
     **Snippet:**
 
       ```markdown
@@ -1118,7 +1115,7 @@
       ```
 
   - **Fixture:** log-feedback-pending \
-    **Holds:** feedback held while the apply is in progress \
+    **Holds:** a Design Log Entries section holding an apply, a history-started naming it, and a feedback-received whose Activity names the apply and the words `Change the departure time` \
     **Snippet:**
 
       ```markdown
@@ -1138,7 +1135,7 @@
       ```
 
   - **Fixture:** log-return-with-feedback \
-    **Holds:** return from the apply with a receipt still open \
+    **Holds:** a Design Log Entries section holding an apply, a feedback-received and then an entered whose Reason is sent back, with no feedback-resolved \
     **Snippet:**
 
       ```markdown
@@ -1162,7 +1159,7 @@
       ```
 
   - **Fixture:** log-return-after-resolution \
-    **Holds:** return from the apply after the receipt was resolved \
+    **Holds:** a Design Log Entries section holding an apply, a feedback-received, a feedback-resolved and then an entered whose Reason is sent back \
     **Snippet:**
 
       ```markdown
@@ -1190,7 +1187,7 @@
       ```
 
   - **Fixture:** log-commit-without-review \
-    **Holds:** a commit without a review of the result \
+    **Holds:** a Design Log Entries section holding an apply, a commit-authorized and a committed, with no result-reviewed \
     **Snippet:**
 
       ```markdown
@@ -1214,7 +1211,7 @@
       ```
 
   - **Fixture:** log-commit-another-round \
-    **Holds:** a commit following the answer `another round` \
+    **Holds:** a Design Log Entries section holding an apply, a result-reviewed of `another round`, a commit-authorized and a committed \
     **Snippet:**
 
       ```markdown
@@ -1242,7 +1239,7 @@
       ```
 
   - **Fixture:** log-commit-approved \
-    **Holds:** a commit following the answer `approved` \
+    **Holds:** a Design Log Entries section holding an apply, a result-reviewed of `approved`, a commit-authorized and a committed \
     **Snippet:**
 
       ```markdown
@@ -1270,7 +1267,7 @@
       ```
 
   - **Fixture:** log-completion-without-review \
-    **Holds:** completion without version control without a review of the result \
+    **Holds:** a Design Log Entries section holding an apply and an applied-without-commit, with no result-reviewed \
     **Snippet:**
 
       ```markdown
@@ -1290,7 +1287,7 @@
       ```
 
   - **Fixture:** log-completion-another-round \
-    **Holds:** completion without version control following the answer `another round` \
+    **Holds:** a Design Log Entries section holding an apply, a result-reviewed of `another round` and an applied-without-commit \
     **Snippet:**
 
       ```markdown
@@ -1314,7 +1311,7 @@
       ```
 
   - **Fixture:** log-completion-approved \
-    **Holds:** completion without version control following the answer `approved` \
+    **Holds:** a Design Log Entries section holding an apply, a result-reviewed of `approved` and an applied-without-commit \
     **Snippet:**
 
       ```markdown
@@ -1338,7 +1335,7 @@
       ```
 
   - **Fixture:** log-branch-unknown-base \
-    **Holds:** a branch authorization with unknown as the base \
+    **Holds:** a Design Log Entries section holding a branch-authorized for the branch guide whose base is `unknown` \
     **Snippet:**
 
       ```markdown
@@ -1355,7 +1352,7 @@
       ```
 
   - **Fixture:** log-branch-other-name \
-    **Holds:** creation of the other branch at the chosen base after authorization of guide \
+    **Holds:** a Design Log Entries section holding a branch-authorized for the branch guide and a branch-created of the branch other, both at one base \
     **Snippet:**
 
       ```markdown
@@ -1376,7 +1373,7 @@
       ```
 
   - **Fixture:** log-branch-other-base \
-    **Holds:** creation of the guide branch at another base after authorization of guide \
+    **Holds:** a Design Log Entries section holding a branch-authorized for the branch guide and a branch-created of that branch at another base \
     **Snippet:**
 
       ```markdown
@@ -1397,7 +1394,7 @@
       ```
 
   - **Fixture:** log-branch-as-chosen \
-    **Holds:** creation of the guide branch at the chosen base after authorization of guide \
+    **Holds:** a Design Log Entries section holding a branch-authorized for the branch guide and a branch-created of that branch, both at one base \
     **Snippet:**
 
       ```markdown
@@ -1418,7 +1415,7 @@
       ```
 
   - **Fixture:** ferry-proposal \
-    **Holds:** the ferry proposal after initial agreement on the goal, before joint agreement and drafting \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.0, its goal and frame stated and its steps not yet drafted, and a log of three entries: history-started, entered and goals-agreed \
     **Snippet:**
 
       ```markdown
@@ -1508,7 +1505,7 @@
       ```
 
   - **Fixture:** blocked-ferry-proposal \
-    **Holds:** the ferry proposal waiting for the quay to be rebuilt \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.0, its Depends On Designs naming quay-rebuilt, its steps not yet drafted, and a log of three entries: history-started, entered and goals-agreed \
     **Snippet:**
 
       ```markdown

@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** quay-rebuilt-in-progress \
-    **Holds:** the design quay-rebuilt in progress at version 1.0.0, its parts as the design of the ferry's times holds them, naming no other design, and a log of two entries: entered and goals-agreed \
+    **Holds:** the design quay-rebuilt in progress at version 1.0.0, its goal, its frame and its one step on the guide saying when the ferry runs, naming no other design, and a log of two entries: entered and goals-agreed \
     **Snippet:**
 
       ```markdown
@@ -101,7 +101,7 @@
       ```
 
   - **Fixture:** pier-closed-abandoned \
-    **Holds:** a pier design abandoned before framing, with the choice and abandonment recorded separately \
+    **Holds:** the design pier-closed abandoned at version 1.0.0, its goal agreed, its frame and steps not yet stated, and a log of five entries: history-started, entered, goals-agreed, abandonment-chosen and abandoned \
     **Snippet:**
 
       ```markdown
@@ -481,7 +481,7 @@
       ```
 
   - **Fixture:** ferry-design-waiting-at-its-frame-naming-an-abandoned-design \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.0, its goals and frame agreed and its steps not yet drafted, a log of two entries: entered and goals-agreed, and its Depends On Designs naming pier-closed \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.0, its goals agreed, its frame stated and its steps not yet drafted, a log of two entries: entered and goals-agreed, and its Depends On Designs naming pier-closed \
     **Snippet:**
 
       ```markdown
@@ -1057,7 +1057,7 @@
       ```
 
   - **Fixture:** ferry-design-entered-naming-a-gone-design \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 0.1.0, its steps not yet drafted, a log of one entry, entered, and its Depends On Designs naming tide-tables-printed \
+    **Holds:** the design ferry-times-in-the-guide in progress, its header holding no Version, its steps not yet drafted, a log of one entry, entered, and its Depends On Designs naming tide-tables-printed \
     **Snippet:**
 
       ```markdown
@@ -2139,7 +2139,7 @@
       ```
 
   - **Fixture:** ferry-design-relying-on-a-complete-design \
-    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, naming no design in its Depends On Designs, a log of three entries: entered, goals-agreed and plan-change, and its Scope holding a Reliances field, as earlier rules had one written, holding one Reliance, on the design harbor-dredged \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, naming no design in its Depends On Designs, a log of three entries: entered, goals-agreed and plan-change, and its Scope holding a Reliances field holding one Reliance, on the design harbor-dredged \
     **Snippet:**
 
       ```markdown
@@ -2482,98 +2482,8 @@
       Nothing the research found is left out.
       ```
 
-  - **Fixture:** ferry-review-report-handed-back \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide, read at version 1.0.1, as its cold agent hands it back: one reviewer's Reading, one Finding marked an implementation flaw naming the design's goal and one Search by meaning naming no goal, and no part the builder writes \
-    **Snippet:**
-
-      ```markdown
-      # Check's Report
-
-      **Design:** ferry-times-in-the-guide \
-      **Entry:** adversarial-review-1 \
-      **Goal Comparison:** compared with reviewed goals \
-      **Frame Comparison:** compared with reviewed frame
-
-      ## Reading
-
-      **Design Version:** 1.0.1 \
-      **Reviewer Readings:**
-        - **Reviewer:** reviewer-1 \
-          **Collecting Reads:**
-            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
-            - `docs/guide.md`
-
-          **Earlier Reports:**
-            - none
-
-          **Weighing Reads:**
-            - `docs/guide.md § The Ferry`
-
-      ## Goal Judgments
-
-      **Records:**
-        - **Goal:** guide-says-when-the-ferry-runs \
-          **Wording:** The guide says when the ferry runs. \
-          **Outcome Only:** met \
-          **Genuine Change:** met \
-          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
-
-      ## Frame Judgments
-
-      **Records:**
-        - **Part:** visitor-planning-a-crossing \
-          **Wording:** A visitor uses the guide to plan a crossing. \
-          **Direction:** met \
-          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
-
-        - **Part:** times-stated-where-the-ferry-is-named \
-          **Wording:** A visitor can find the current ferry times in the guide. \
-          **Direction:** met \
-          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
-
-        - **Part:** crossing-planned-from-the-guide \
-          **Wording:** A visitor can choose an available crossing using the guide alone. \
-          **Direction:** met \
-          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
-
-      ## Findings
-
-      **Records:**
-        - **Finding:** reviewer-1-last-crossing-in-winter \
-          **Verdict:** implementation flaw \
-          **Decision:** the times the section gives \
-          **Affected Goals:**
-            - guide-says-when-the-ferry-runs
-
-          **Description:** The step's Objective gives one first and one last crossing, and the ferry keeps other hours in winter. \
-          **Evidence:**
-            - **Description:** The section names one quay and no season. \
-              **Places:**
-                - `docs/guide.md § The Ferry`
-
-          **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
-          **Possible Fix:**
-            - **Kind:** step fix \
-              **Delivers:** An Objective giving the first and the last crossing of each season.
-
-      ## Searches
-
-      **Records:**
-        - **Search:** reviewer-1-winter-hours \
-          **For:** every place giving the hours the ferry keeps in winter \
-          **Goals:**
-            - none
-
-          **Kind:** meaning \
-          **Query:** In winter the ferry makes fewer crossings than in summer. \
-          **Ranking Part:** 1 to 20 \
-          **Snapshot:** 0123456789abcdef \
-          **Places:**
-            - `docs/guide.md § The Ferry`
-      ```
-
   - **Fixture:** ferry-design-drafted-naming-an-unfinished-design-its-status-completed \
-    **Holds:** the ferry design of ferry-design-drafted-naming-an-unfinished-design, its Status written completed \
+    **Holds:** the design ferry-times-in-the-guide at version 1.0.1 with its Status written completed, which is none of a design's states, its Depends On Designs naming quay-rebuilt, and a log of three entries: entered, goals-agreed and plan-change \
     **Snippet:**
 
       ```markdown
@@ -2676,7 +2586,7 @@
       ```
 
   - **Fixture:** ferry-design-drafted-naming-an-unfinished-design-holding-no-status \
-    **Holds:** the ferry design of ferry-design-drafted-naming-an-unfinished-design, its header holding no Status field \
+    **Holds:** the design ferry-times-in-the-guide at version 1.0.1, its header holding no Status field, its Depends On Designs naming quay-rebuilt, and a log of three entries: entered, goals-agreed and plan-change \
     **Snippet:**
 
       ```markdown
@@ -2778,7 +2688,7 @@
       ```
 
   - **Fixture:** quay-rebuilt-its-status-completed \
-    **Holds:** the design quay-rebuilt of quay-rebuilt-in-progress, its Status written completed \
+    **Holds:** the design quay-rebuilt at version 1.0.0 with its Status written completed, which is none of a design's states, naming no other design, and a log of two entries: entered and goals-agreed \
     **Snippet:**
 
       ```markdown

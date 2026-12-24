@@ -11,7 +11,7 @@ Each environment's section opens with a required `**Kind:**` field ([`specs/meth
 | Kind | What it owes | Holds |
 |---|---|---|
 | local | It names each operating system its developers may use. The project supports only those. It has tools, a build task, a lint task, and a test task for every kind of test the project has, its acceptance tests among them. | developers' own machines or a development container, where code is written |
-| integration | It runs every build, lint and test task of the local environment. It names the operating systems it runs them on. A local operating system it does not run them on is supported as stated, not as shown. | continuous integration |
+| integration | It runs every build, lint and test task of the local environment. It names the operating systems it runs them on. A local operating system it does not run them on is still one the project supports. No run of the tasks shows that the system works there. | continuous integration |
 | shared | Nothing beyond every environment's own sections. | a deployed environment people or tests use, development, quality assurance, staging or a hotfix environment, say |
 | production | Where a product spec specifies the production environment, a customer's own installation, say, it cites that spec. It then adds only what the stack and that spec leave open. | the environment serving real users |
 

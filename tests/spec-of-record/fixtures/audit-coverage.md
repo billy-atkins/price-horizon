@@ -34,7 +34,7 @@
       ```
 
   - **Fixture:** harbor-tides-with-neap-tides \
-    **Holds:** a Markdown file titled Tides of a section Tides holding one sentence and, under it, a section Springs holding one sentence, then a section Neap Tides holding one sentence \
+    **Holds:** a Markdown file titled Tides of a section Tides holding one sentence, then a section Neap Tides holding one sentence \
     **Snippet:**
 
       ```markdown
@@ -43,10 +43,6 @@
       ## Tides
 
       The harbor keeps a table of tides.
-
-      ### Springs
-
-      A spring tide rises highest.
 
       ## Neap Tides
 

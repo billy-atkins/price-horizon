@@ -34,17 +34,14 @@
       **Records:**
         - **Name:** bed area \
           **Type:** number \
-          **Unit:** square metre \
           **Means:** the area of the bed
 
         - **Name:** rain \
           **Type:** number \
-          **Unit:** litre \
           **Means:** the rain the bed took this week
 
         - **Name:** water \
           **Type:** number \
-          **Unit:** litre \
           **Means:** the water to pour on the bed this week
       ```
 
@@ -179,4 +176,131 @@
         - **Name:** water \
           **Type:** number \
           **Means:** the water to pour on the bed this week
+      ```
+
+  - **Fixture:** watering-ration-unset-on-one-path \
+    **Holds:** a file on a garden's watering: an Algorithm whose comparison, step 2 on line 15, ends the run on one branch before step 3 sets the water its Output names, and a Facts section declaring the rain and the water \
+    **Snippet:**
+
+      ```markdown
+      ## Watering Ration
+
+      How much water a garden bed takes in a week.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+      **Inputs:** none \
+      **Output:**
+        - water
+
+      **Runs When:** the gardener plans the week's watering
+
+      | Step | Action |
+      |---|---|
+      | 1 | Set rain to 10 |
+      | 2 | If rain > 20, End; otherwise, continue |
+      | 3 | Set water to 20 - rain. End |
+
+      ## Facts
+
+      **Records:**
+        - **Name:** rain \
+          **Type:** number \
+          **Means:** the rain the bed took this week
+
+        - **Name:** water \
+          **Type:** number \
+          **Means:** the water to pour on the bed this week
+      ```
+
+  - **Fixture:** watering-ration-set-only-within-a-loop \
+    **Holds:** a file on a garden's watering: an Algorithm whose loop over the week's showers sets the water its Output names, ending at step 3 on line 18, and a Facts section declaring the showers and the water \
+    **Snippet:**
+
+      ```markdown
+      ## Watering Ration
+
+      How much water a garden bed takes in a week.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+      **Inputs:**
+        - showers
+
+      **Output:**
+        - water
+
+      **Runs When:** the gardener plans the week's watering
+
+      | Step | Action |
+      |---|---|
+      | 1 | For each shower of showers, in any order: steps 2 to 2 |
+      | 2 | Set water to 0 |
+      | 3 | End |
+
+      ## Facts
+
+      **Records:**
+        - **Name:** showers \
+          **Type:** list<number> \
+          **Means:** the rain of each shower this week
+
+        - **Name:** water \
+          **Type:** number \
+          **Means:** the water to pour on the bed this week
+      ```
+
+  - **Fixture:** watering-ration-set-in-one-part \
+    **Holds:** a file on a garden's watering: an Algorithm whose one step, on line 14, sets the bed's part of the water its Output names and ends, and a Facts section declaring the water a context of two parts \
+    **Snippet:**
+
+      ```markdown
+      ## Watering Ration
+
+      How much water a garden bed takes in a week.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+      **Inputs:** none \
+      **Output:**
+        - water
+
+      **Runs When:** the gardener plans the week's watering
+
+      | Step | Action |
+      |---|---|
+      | 1 | Set water.bed to 10. End |
+
+      ## Facts
+
+      **Records:**
+        - **Name:** water \
+          **Type:** context<bed: number, border: number> \
+          **Means:** the water to pour on the bed and on its border this week
+      ```
+
+  - **Fixture:** watering-ration-set-whole-then-in-one-part \
+    **Holds:** a file on a garden's watering: an Algorithm setting the water its Output names whole, then the bed's part of it, and a Facts section declaring the water a context of two parts \
+    **Snippet:**
+
+      ```markdown
+      ## Watering Ration
+
+      How much water a garden bed takes in a week.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
+      **Inputs:** none \
+      **Output:**
+        - water
+
+      **Runs When:** the gardener plans the week's watering
+
+      | Step | Action |
+      |---|---|
+      | 1 | Set water to { bed: 5, border: 2 } |
+      | 2 | Set water.bed to 10. End |
+
+      ## Facts
+
+      **Records:**
+        - **Name:** water \
+          **Type:** context<bed: number, border: number> \
+          **Means:** the water to pour on the bed and on its border this week
       ```

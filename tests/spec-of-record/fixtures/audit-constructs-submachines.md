@@ -127,6 +127,5 @@
       **Records:**
         - **Name:** oven heat \
           **Type:** number \
-          **Unit:** degrees Celsius \
           **Means:** how hot the oven is
       ```

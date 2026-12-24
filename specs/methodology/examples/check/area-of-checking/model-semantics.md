@@ -26,18 +26,18 @@ The schedule requires Monday and Tuesday. The submitted rota lists Tuesday once 
 
 #### Worked Check
 
-A rule of a construct's soundness in the file of a methodology the example invents defining the construct, with the script check holding each instance to it standing under it, written whole as a file would hold it:
+The example invents a methodology, and a file of it that defines a construct. The file states a rule of the construct's soundness. The script check that holds each instance to the rule stands under it. The example is written whole, as a file would hold it:
 
 ```markdown
 ## Shift Rota
 
-A rota assigns each shift of a week to one crew. The weekly schedule supplies the required shifts independently of the rows, and no shift is assigned twice, so a crew reading the rota finds one answer for the shift it asks about.
+A rota assigns each shift of a week to one crew. The weekly schedule supplies the required shifts, independently of the rota's rows. No shift is assigned twice. A crew reading the rota then finds one answer for the shift it asks about.
 
 ### Script Checks
 
 **Records:**
   - **Name:** shift-assigned-once \
-    **Tests:** each required shift has exactly one row with one named crew, and each row names a required shift, as the Shift Rota rule has it \
+    **Tests:** each required shift has exactly one row with one named crew, and each row names a required shift, as this section has it \
     **Reads:**
       - `canon-specs`
       - `application-specs`
@@ -46,7 +46,7 @@ A rota assigns each shift of a week to one crew. The weekly schedule supplies th
       - `.ai/skills/check-depot-files/` `--check-shift-rotas`
 ```
 
-The unit of the invented skill's script carrying the check out:
+The unit of the invented skill's script that carries out the check:
 
 ```python
 # @canon-spec specs/methodology/rotas.md § Shift Rota § Script Checks [Name: shift-assigned-once]
@@ -60,4 +60,4 @@ def rota_findings(root):
                 yield path, rota.line, f"invalid assignment for {shift}"
 ```
 
-The rule guards that a construct's instance is unambiguous, so its check falls in model semantics, as [`specs/methodology/checks.md § The Areas of Checking`](/specs/methodology/checks.md#the-areas-of-checking) has the area. The check stands under the construct's definition, which is its link to what it checks. A rota may stand in the methodology's worked examples or in the application specs, so the check's Reads names both scopes. The unit carrying it out cites its record.
+The rule guards that a construct's instance is unambiguous. Its check falls in model semantics, as [`specs/methodology/checks.md § The Areas of Checking`](/specs/methodology/checks.md#the-areas-of-checking) has the area. The check stands under the construct's definition, and that place links it to what it checks. A rota may stand in the methodology's worked examples or in the application specs, so the check's Reads names both scopes. The script's unit cites the check's record.

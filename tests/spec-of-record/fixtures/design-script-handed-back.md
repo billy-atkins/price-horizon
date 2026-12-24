@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** review-handed-back \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1, its Reading, one Finding marked an implementation flaw naming the design's goal and one Search by meaning, and no part the builder writes \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1: its Reading, a Goal Judgment, three Frame Judgments, one Finding marked an implementation flaw naming the design's goal and one Search by meaning, and no part the builder writes \
     **Snippet:**
 
       ```markdown
@@ -91,8 +91,97 @@
             - `docs/guide.md § The Ferry`
       ```
 
+  - **Fixture:** review-handed-back-leaving-out-its-design-version \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its Reading giving no Design Version \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1 \
+      **Goal Comparison:** compared with reviewed goals \
+      **Frame Comparison:** compared with reviewed frame
+
+      ## Reading
+
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Goal Judgments
+
+      **Records:**
+        - **Goal:** guide-says-when-the-ferry-runs \
+          **Wording:** The guide says when the ferry runs. \
+          **Outcome Only:** met \
+          **Genuine Change:** met \
+          **Reason:** A timetable or a sentence giving the operating hours would both tell the visitor when the ferry runs.
+
+      ## Frame Judgments
+
+      **Records:**
+        - **Part:** visitor-planning-a-crossing \
+          **Wording:** A visitor uses the guide to plan a crossing. \
+          **Direction:** met \
+          **Reason:** A visitor reading on either shore can plan an outward or a return crossing.
+
+        - **Part:** times-stated-where-the-ferry-is-named \
+          **Wording:** A visitor can find the current ferry times in the guide. \
+          **Direction:** met \
+          **Reason:** The same hours can appear in the ferry entry, in the guide’s trip planner, or in both places.
+
+        - **Part:** crossing-planned-from-the-guide \
+          **Wording:** A visitor can choose an available crossing using the guide alone. \
+          **Direction:** met \
+          **Reason:** A seasonal timetable and a departure selector can each give the visitor enough information to choose a crossing.
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-last-crossing-in-winter \
+          **Verdict:** implementation flaw \
+          **Decision:** the times the section gives \
+          **Affected Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The step's Objective gives one first and one last crossing, and the ferry keeps other hours in winter. \
+          **Evidence:**
+            - **Description:** The section names one quay and no season. \
+              **Places:**
+                - `docs/guide.md § The Ferry`
+
+          **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
+          **Possible Fix:**
+            - **Kind:** step fix \
+              **Delivers:** An Objective giving the first and the last crossing of each season.
+
+      ## Searches
+
+      **Records:**
+        - **Search:** reviewer-1-winter-hours \
+          **For:** every place giving the hours the ferry keeps in winter \
+          **Goals:**
+            - none
+
+          **Kind:** meaning \
+          **Query:** In winter the ferry makes fewer crossings than in summer. \
+          **Ranking Part:** 1 to 20 \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+      ```
+
   - **Fixture:** review-handed-back-weighing-a-section-the-guide-lacks \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, as review-handed-back holds it but for its reviewer's Weighing Reads, which name the section The Winter Timetable of docs/guide.md, a section the guide does not hold \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its reviewer's Weighing Reads naming the section The Winter Timetable of docs/guide.md \
     **Snippet:**
 
       ```markdown
@@ -182,7 +271,7 @@
       ```
 
   - **Fixture:** goals-all-met \
-    **Holds:** an adversarial review of the ferry design where both questions are met for the design’s one goal and there are no findings \
+    **Holds:** an adversarial review of the ferry design where both questions are met for the design's one goal and there are no findings \
     **Snippet:**
 
       ```markdown
@@ -237,7 +326,7 @@
       ```
 
   - **Fixture:** goals-upheld-failure \
-    **Holds:** an adversarial review of the ferry design where one answer names a design flaw upheld on the goal \
+    **Holds:** an adversarial review of the ferry design whose judgment of the design's one goal names under Outcome Only its Finding, a design flaw of that goal \
     **Snippet:**
 
       ```markdown
@@ -312,7 +401,7 @@
       ```
 
   - **Fixture:** goals-historical-account \
-    **Holds:** an adversarial review of the ferry design where the reviewer names an earlier goal through its own account and upholds a flaw on it \
+    **Holds:** an adversarial review of the ferry design whose comparisons of goals and frame are the reviewer's account only, its Goal Judgment naming under Outcome Only its Finding, a design flaw of that goal \
     **Snippet:**
 
       ```markdown
@@ -387,7 +476,7 @@
       ```
 
   - **Fixture:** goals-structure \
-    **Holds:** an adversarial review of the ferry design where the reviewer stopped at the structure \
+    **Holds:** an adversarial review of the ferry design stopped at the structure, with one Finding, an implementation flaw of a step Objective that specifies typesetting, and no judgments \
     **Snippet:**
 
       ```markdown
@@ -434,7 +523,7 @@
       ```
 
   - **Fixture:** goals-missing \
-    **Holds:** an adversarial review of the ferry design where the goal judgments are absent \
+    **Holds:** an adversarial review of the ferry design holding its Reading alone, with no Goal Judgments \
     **Snippet:**
 
       ```markdown
@@ -523,7 +612,7 @@
       ```
 
   - **Fixture:** goals-stale \
-    **Holds:** an adversarial review of the ferry design where the wording differs from the reviewed goal \
+    **Holds:** an adversarial review of the ferry design whose Goal Judgment gives the goal guide-says-when-the-ferry-runs the Wording `The guide names the quay.` \
     **Snippet:**
 
       ```markdown
@@ -578,7 +667,7 @@
       ```
 
   - **Fixture:** goals-misattributed \
-    **Holds:** an adversarial review of the ferry design where the judgment names a different goal \
+    **Holds:** an adversarial review of the ferry design whose one Goal Judgment names the goal guide-names-the-quay \
     **Snippet:**
 
       ```markdown
@@ -633,7 +722,7 @@
       ```
 
   - **Fixture:** goals-unsubstantiated \
-    **Holds:** an adversarial review of the ferry design where the second answer names no finding \
+    **Holds:** an adversarial review of the ferry design whose Goal Judgment names under Genuine Change a finding reviewer-1-no-change, which the report does not hold \
     **Snippet:**
 
       ```markdown
@@ -688,7 +777,7 @@
       ```
 
   - **Fixture:** goals-dropped \
-    **Holds:** an adversarial review of the ferry design where the answer names a finding the reviewer dropped \
+    **Holds:** an adversarial review of the ferry design whose Goal Judgment names under Outcome Only its one Finding, whose Verdict is dropped \
     **Snippet:**
 
       ```markdown
@@ -763,7 +852,7 @@
       ```
 
   - **Fixture:** goals-different-goal \
-    **Holds:** an adversarial review of the ferry design where the finding supports a different goal \
+    **Holds:** an adversarial review of the ferry design whose Goal Judgment names under Outcome Only its one Finding, whose Affected Goals name another-ferry-goal \
     **Snippet:**
 
       ```markdown
@@ -838,7 +927,7 @@
       ```
 
   - **Fixture:** goals-structure-with-answers \
-    **Holds:** an adversarial review of the ferry design where a stopped review nevertheless gives goal judgments \
+    **Holds:** an adversarial review of the ferry design stopped at the structure, holding a Goal Judgment and no Finding \
     **Snippet:**
 
       ```markdown
@@ -874,7 +963,7 @@
 
 
   - **Fixture:** goals-unexplained-stop \
-    **Holds:** an adversarial review claiming a structural stop with no finding \
+    **Holds:** an adversarial review of the ferry design stopped at the structure, holding its Reading alone \
     **Snippet:**
 
       ```markdown
@@ -901,7 +990,7 @@
       ```
 
   - **Fixture:** goals-before-agreement \
-    **Holds:** an adversarial review naming a version from before the agreement of any goals \
+    **Holds:** an adversarial review of the ferry design read at version 0.1.0, its Goal Judgment and its Finding naming the goal earlier-ferry-goal \
     **Snippet:**
 
       ```markdown
@@ -976,7 +1065,7 @@
       ```
 
   - **Fixture:** goals-future \
-    **Holds:** an adversarial review of the ferry design where the review names a later version \
+    **Holds:** an adversarial review of the ferry design read at version 1.0.9 \
     **Snippet:**
 
       ```markdown
@@ -1081,7 +1170,7 @@
       ```
 
   - **Fixture:** review-handed-back-making-no-search \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1, its Reading, one Finding marked an implementation flaw naming the design's goal, no Searches part, and no part the builder writes \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its one Finding marked an implementation flaw naming the design's goal, and no Searches part \
     **Snippet:**
 
       ```markdown
@@ -1156,7 +1245,7 @@
       ```
 
   - **Fixture:** review-handed-back-titled-for-another-entry \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1, its Reading, one Finding marked an implementation flaw naming the design's goal and one Search by meaning, and no part the builder writes; its title's Entry adversarial-review-7 \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its title's Entry adversarial-review-7 \
     **Snippet:**
 
       ```markdown
@@ -1246,7 +1335,7 @@
       ```
 
   - **Fixture:** review-handed-back-titled-for-another-design \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1, its Reading, one Finding marked an implementation flaw naming the design's goal and one Search by meaning, and no part the builder writes; its title's Design another-design \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its title's Design another-design \
     **Snippet:**
 
       ```markdown
@@ -1336,7 +1425,7 @@
       ```
 
   - **Fixture:** review-handed-back-holding-no-reading \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, one Finding marked an implementation flaw naming the design's goal and one Search by meaning, and no part the builder writes; it holds no Reading part \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, holding no Reading part \
     **Snippet:**
 
       ```markdown
@@ -1411,7 +1500,7 @@
       ```
 
   - **Fixture:** review-handed-back-its-parts-out-of-order \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1, its Reading, one Finding marked an implementation flaw naming the design's goal and one Search by meaning, and no part the builder writes; its Searches part standing before its Findings part \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its Searches part standing before its Findings part \
     **Snippet:**
 
       ```markdown
@@ -1501,7 +1590,7 @@
       ```
 
   - **Fixture:** review-handed-back-holding-a-part-of-no-form \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1, its Reading, one Finding marked an implementation flaw naming the design's goal and one Search by meaning, and no part the builder writes; and a last part Afterthoughts \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its last part one named Afterthoughts \
     **Snippet:**
 
       ```markdown
@@ -1595,7 +1684,7 @@
       ```
 
   - **Fixture:** review-handed-back-its-marked-finding-holding-no-decision \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1, its Reading, one Finding marked an implementation flaw naming the design's goal and one Search by meaning, and no part the builder writes; its Finding holding no Decision \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its one Finding marked an implementation flaw and holding no Decision \
     **Snippet:**
 
       ```markdown
@@ -1684,7 +1773,7 @@
       ```
 
   - **Fixture:** review-handed-back-its-verdict-out-of-its-values \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1, its Reading, one Finding whose Verdict is a worry naming the design's goal and one Search by meaning, and no part the builder writes \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its one Finding's Verdict `a worry` \
     **Snippet:**
 
       ```markdown
@@ -1774,7 +1863,7 @@
       ```
 
   - **Fixture:** review-handed-back-holding-the-builders-part \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1, its Reading, one Finding marked an implementation flaw naming the design's goal and one Search by meaning, followed by the builder's Causes and Settlement \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, followed by the builder's Causes and Settlement \
     **Snippet:**
 
       ```markdown
@@ -1910,7 +1999,7 @@
       ```
 
   - **Fixture:** review-handed-back-its-finding-naming-a-goal-not-held \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1, its Reading, one Finding marked an implementation flaw naming the goal guide-says-what-the-ferry-costs and one Search by meaning, and no part the builder writes \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its one Finding marked an implementation flaw and naming the goal guide-says-what-the-ferry-costs, which its Goal Judgments do not name \
     **Snippet:**
 
       ```markdown
@@ -2000,7 +2089,7 @@
       ```
 
   - **Fixture:** review-handed-back-its-marked-finding-naming-nothing \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1, its Reading, one Finding marked an implementation flaw holding no Affected Goals and citing no rule and one Search by meaning, and no part the builder writes \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its one Finding marked an implementation flaw, holding no Affected Goals and citing no rule \
     **Snippet:**
 
       ```markdown
@@ -2087,7 +2176,7 @@
       ```
 
   - **Fixture:** review-handed-back-its-reads-holding-no-citation \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1, its Reading, one Finding marked an implementation flaw naming the design's goal and one Search by meaning, and no part the builder writes; its reviewer's Collecting Reads holding the words the guide in place of a citation of the guide \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its reviewer's Collecting Reads holding the words the guide in place of a citation of the guide \
     **Snippet:**
 
       ```markdown
@@ -2177,7 +2266,7 @@
       ```
 
   - **Fixture:** review-handed-back-landing-on-a-change-not-cited \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1, its Reading, one Finding marked an implementation flaw naming the design's goal and one Search by meaning, and no part the builder writes; its Finding's Lands On naming times-by-season, a change no report it cites holds \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its Finding's Lands On naming a change times-by-season, no report cited in the Finding \
     **Snippet:**
 
       ```markdown
@@ -2269,7 +2358,7 @@
       ```
 
   - **Fixture:** review-handed-back-citing-a-report-no-entry-names \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1, its Reading, one Finding marked an implementation flaw naming the design's goal and one Search by meaning, and no part the builder writes; its Evidence citing a Finding of the design's ninth adversarial review's report \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its Evidence citing a Finding of the design's ninth adversarial review's report \
     **Snippet:**
 
       ```markdown
@@ -2359,7 +2448,7 @@
       ```
 
   - **Fixture:** review-handed-back-its-ranking-part-none \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1, its Reading, one Finding marked an implementation flaw naming the design's goal and one Search by meaning whose Ranking Part is none and whose Places hold one place, and no part the builder writes \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its one Search by meaning, whose Ranking Part is none and whose Places hold one place \
     **Snippet:**
 
       ```markdown
@@ -2449,7 +2538,7 @@
       ```
 
   - **Fixture:** review-handed-back-its-snapshot-no-code \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1, its Reading, one Finding marked an implementation flaw naming the design's goal and one Search by meaning whose Snapshot is yesterday, and no part the builder writes \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its one Search by meaning, whose Snapshot is yesterday \
     **Snippet:**
 
       ```markdown
@@ -2539,7 +2628,7 @@
       ```
 
   - **Fixture:** review-handed-back-a-field-line-unbroken \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1, its Reading, one Finding marked an implementation flaw naming the design's goal and one Search by meaning, and no part the builder writes; its Finding's Verdict line ending with no backslash before the field after it \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, its Finding's Verdict line ending with no backslash before the field after it \
     **Snippet:**
 
       ```markdown
@@ -2629,7 +2718,7 @@
       ```
 
   - **Fixture:** review-handed-back-no-blank-line-after-a-list \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, read at version 1.0.1, its Reading, one Finding marked an implementation flaw naming the design's goal and one Search by meaning, and no part the builder writes; no blank line after its Finding's Affected Goals list, before its Description \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide as its cold agent hands it back, no blank line after its Finding's Affected Goals list, before its Description \
     **Snippet:**
 
       ```markdown
@@ -2718,7 +2807,7 @@
       ```
 
   - **Fixture:** ferry-and-fares-missing-verdict \
-    **Holds:** initial research assigned to the timetable and fare goals with only the timetable verdict \
+    **Holds:** a report of an initial sweep assigned the section The Ferry for the goals of the timetable and the fares, its Read Assessment giving a verdict for the timetable alone \
     **Snippet:**
 
       ```markdown
@@ -2768,7 +2857,7 @@
       ```
 
   - **Fixture:** ferry-and-fares-both-verdicts \
-    **Holds:** initial research with a change verdict for times and a verdict of none for fares \
+    **Holds:** a report of an initial sweep assigned the section The Ferry for the goals of the timetable and the fares, its Read Assessment giving the timetable an Impact of changes and the fares one of none \
     **Snippet:**
 
       ```markdown
@@ -2800,7 +2889,8 @@
 
           **Kind:** meaning \
           **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
-          **Ranking Part:** 1 to 20 \
+          **Requested Window:** start 1 count 20 \
+          **Ranking Part:** 1 to 1 \
           **Snapshot:** 0123456789abcdef \
           **Places:**
             - `docs/guide.md § The Ferry`
@@ -2814,17 +2904,21 @@
               **Impact:**
                 - changes
 
-              **Reason:** The section names the ferry and is where its times are to stand.
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
 
             - **Goal:** passenger-fares \
               **Impact:**
                 - none
 
-              **Reason:** The ferry section gives no fare.
+              **Reason:** The ferry section gives no fare. \
+              **Context:** none \
+              **Search Evidence:** none
       ```
 
   - **Fixture:** ferry-assessment-broader-than-assignment \
-    **Holds:** research assigned the ferry section whose verdict names the whole guide \
+    **Holds:** a report of an initial sweep assigned the section The Ferry, its Read Assessment's Area the whole of docs/guide.md \
     **Snippet:**
 
       ```markdown
@@ -2873,7 +2967,7 @@
       ```
 
   - **Fixture:** initial-ferry-claiming-focused \
-    **Holds:** a first research report whose scope is focused research \
+    **Holds:** the report of a first handed-off judgment, assigned the section The Ferry, its Research Scope focused research \
     **Snippet:**
 
       ```markdown
@@ -2922,7 +3016,7 @@
       ```
 
   - **Fixture:** first-ferry-verdict-with-cause \
-    **Holds:** an initial ferry verdict naming steer-999 as its replacement cause \
+    **Holds:** a report of an initial sweep of the section The Ferry, its one verdict's Assessed Again For naming steer-999 \
     **Snippet:**
 
       ```markdown
@@ -2972,7 +3066,7 @@
       ```
 
   - **Fixture:** no-ferry-matches \
-    **Holds:** an initial search-only assignment with no places and no Read Assessments \
+    **Holds:** a report of an initial sweep with no Assignments, one Search giving no Places, and no Read Assessments \
     **Snippet:**
 
       ```markdown
@@ -3000,6 +3094,7 @@
 
           **Kind:** meaning \
           **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
+          **Requested Window:** start 1 count 20 \
           **Ranking Part:** none \
           **Snapshot:** 0123456789abcdef \
           **Places:**
@@ -3007,7 +3102,7 @@
       ```
 
   - **Fixture:** ferry-verdict-for-keyed-search-hit \
-    **Holds:** a keyed ferry search hit assessed at its containing section for the assigned goal \
+    **Holds:** a report of an initial sweep with no Assignments, its Search giving the place `docs/guide.md § The Ferry [Name: winter]` and its Read Assessment's Area the section The Ferry \
     **Snippet:**
 
       ```markdown
@@ -3035,7 +3130,8 @@
 
           **Kind:** meaning \
           **Query:** The ferry makes its first crossing in the morning and its last in the evening. \
-          **Ranking Part:** 1 to 20 \
+          **Requested Window:** start 1 count 20 \
+          **Ranking Part:** 1 to 1 \
           **Snapshot:** 0123456789abcdef \
           **Places:**
             - `docs/guide.md § The Ferry [Name: winter]`
@@ -3049,11 +3145,13 @@
               **Impact:**
                 - changes
 
-              **Reason:** The section names the ferry and is where its times are to stand.
+              **Reason:** The section names the ferry and is where its times are to stand. \
+              **Context:** none \
+              **Search Evidence:** none
       ```
 
   - **Fixture:** keyed-part-as-verdict-area \
-    **Holds:** a keyed ferry search hit repeated as the Area of the verdict \
+    **Holds:** a report of an initial sweep with no Assignments, its Search giving the place `docs/guide.md § The Ferry [Name: winter]` and its Read Assessment's Area that keyed part \
     **Snippet:**
 
       ```markdown
@@ -3099,7 +3197,7 @@
       ```
 
   - **Fixture:** frame-part-missing \
-    **Holds:** a full review missing the judgment on its Scope case \
+    **Holds:** an adversarial review of the ferry design with its one goal met, its Frame Judgments naming the Approach principle and the Frame Outcome and not the Scope case \
     **Snippet:**
 
       ```markdown
@@ -3149,7 +3247,7 @@
       ```
 
   - **Fixture:** frame-part-stale \
-    **Holds:** a full review judging a former wording of the Approach principle \
+    **Holds:** an adversarial review of the ferry design with its one goal met, its Frame Judgment of the Approach principle giving the Wording `The times can appear anywhere.` \
     **Snippet:**
 
       ```markdown
@@ -3204,7 +3302,7 @@
       ```
 
   - **Fixture:** frame-part-unsubstantiated \
-    **Holds:** a failed frame judgment with no supporting finding \
+    **Holds:** an adversarial review of the ferry design with its one goal met, its Frame Judgment of the Scope case naming under Direction a finding absent-finding, which the report does not hold \
     **Snippet:**
 
       ```markdown
@@ -3259,7 +3357,7 @@
       ```
 
   - **Fixture:** frame-part-repeated \
-    **Holds:** a full review with two judgments of the same part \
+    **Holds:** an adversarial review of the ferry design with its one goal met, its Frame Judgments naming the Scope case twice and the Approach principle not at all \
     **Snippet:**
 
       ```markdown
@@ -3314,7 +3412,7 @@
       ```
 
   - **Fixture:** frame-only-historical \
-    **Holds:** a full review whose goals can be compared and whose earlier frame is known from the reviewer’s account \
+    **Holds:** an adversarial review of the ferry design with its one goal met, its Goal Comparison made with the reviewed goals and its Frame Comparison the reviewer's account only \
     **Snippet:**
 
       ```markdown
@@ -3369,7 +3467,7 @@
       ```
 
   - **Fixture:** frame-upheld-failure \
-    **Holds:** a failed judgment on the Approach principle that requires exclusive placement \
+    **Holds:** an adversarial review of the ferry design whose Frame Judgment of the Approach principle, worded as the times standing in one section and nowhere else, names under Direction its Finding, a design flaw whose Evidence cites that principle \
     **Snippet:**
 
       ```markdown
@@ -3444,7 +3542,7 @@
       ```
 
   - **Fixture:** frame-wrong-finding \
-    **Holds:** a failed frame judgment pointing to evidence about another part \
+    **Holds:** an adversarial review of the ferry design whose Frame Judgment of the Approach principle names under Direction its Finding, whose Evidence cites a Scope case another-case \
     **Snippet:**
 
       ```markdown
@@ -3519,7 +3617,7 @@
       ```
 
   - **Fixture:** frame-former-outcome \
-    **Holds:** a full review naming a restrictive outcome that a frame steer has since removed \
+    **Holds:** an adversarial review of the ferry design whose Frame Comparison is the reviewer's account only, its Frame Judgment, its Finding and that Finding's Evidence naming the outcome departure-in-the-ferry-entry \
     **Snippet:**
 
       ```markdown
@@ -3594,7 +3692,7 @@
       ```
 
   - **Fixture:** ferry-proposal-reading \
-    **Holds:** an independent reading of the proposal with a judgment on each goal and frame part \
+    **Holds:** an adversarial review of the ferry design read at version 1.0.0, its judgments of the one goal and of each of the three frame parts met \
     **Snippet:**
 
       ```markdown
@@ -3649,7 +3747,7 @@
       ```
 
   - **Fixture:** ferry-proposal-missing-outcome \
-    **Holds:** an independent reading of the proposal ending after its principle \
+    **Holds:** an adversarial review of the ferry design read at version 1.0.0, its Frame Judgments naming the Scope case and the Approach principle and not the Frame Outcome \
     **Snippet:**
 
       ```markdown
@@ -3699,7 +3797,7 @@
       ```
 
   - **Fixture:** frame-former-outcome-unrelated \
-    **Holds:** a historical review whose finding names a different removed outcome from its judgment and evidence \
+    **Holds:** an adversarial review of the ferry design whose Frame Comparison is the reviewer's account only, its Frame Judgment and its Finding's Evidence naming the outcome departure-in-the-ferry-entry, and that Finding's Affected Frame Outcomes naming an-unrelated-outcome \
     **Snippet:**
 
       ```markdown
@@ -3774,7 +3872,7 @@
       ```
 
   - **Fixture:** frame-former-outcome-current-only \
-    **Holds:** a historical review whose finding names the current outcome in place of the one its reviewer read \
+    **Holds:** an adversarial review of the ferry design whose Frame Comparison is the reviewer's account only, its Frame Judgment and its Finding's Evidence naming the outcome departure-in-the-ferry-entry, and that Finding's Affected Frame Outcomes naming crossing-planned-from-the-guide \
     **Snippet:**
 
       ```markdown

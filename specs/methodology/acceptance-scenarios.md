@@ -1,6 +1,6 @@
 ## Acceptance Scenarios
 
-A product capability's spec gets acceptance scenarios in Gherkin form ([`specs/methodology/external-references.md § External References [Name: Gherkin]`](/specs/methodology/external-references.md#external-references)). The scenarios sit inside that capability's own section, never in a separate scenarios file, so a capability laid out as a file unit carries them into its own file ([`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes)). This applies to every product capability with its own section in a product spec file, whether or not it already has a scenario block.
+A product capability's spec gets acceptance scenarios in Gherkin form ([`specs/methodology/external-references.md § External References [Name: Gherkin]`](/specs/methodology/external-references.md#external-references)). The scenarios sit inside that capability's own section, never in a separate scenarios file. A capability laid out as a file unit therefore carries them into its own file ([`specs/methodology/spec-placement/where-a-file-goes.md § Where a File Goes`](/specs/methodology/spec-placement/where-a-file-goes.md#where-a-file-goes)). This applies to every product capability with its own section in a product spec file, whether or not it already has a scenario block.
 
 **Reference Key:** Rule \
 **Required:** Form
@@ -9,16 +9,28 @@ A product capability's spec gets acceptance scenarios in Gherkin form ([`specs/m
 |---|---|
 | Where they live | under a child heading titled `Test Scenarios`, one level below the capability's own heading, whatever level that is |
 | What the section holds | a single fenced code block tagged `gherkin`, containing every scenario for that capability |
-| Syntax | literal Gherkin scenarios, not prose formatted to resemble them, with no `Feature:` line, the capability's own heading standing in for one. Each `Scenario:` is followed by at least one `Given`, `When` and `Then` step, and `And` continues any of them |
+| Syntax | literal Gherkin scenarios, not prose formatted to resemble them |
+| Opening line | the first `Scenario:`, with no `Feature:` line before it ([`§ Acceptance Scenarios [Gherkin Elements.Gherkin: Feature]`](#acceptance-scenarios)) |
+| A scenario's steps | at least one `Given`, `When` and `Then` step after each `Scenario:`. An `And` step may continue any of them |
 | Individual scenarios | given no heading of their own. A citation names the whole `Test Scenarios` section |
 
 The title is the same every time and does not restate the capability, because the capability's heading is already the parent every citation carries. A repeated title lets a reader or a search recognize the pattern once and rely on it everywhere.
 
 **Why a fenced block.** The specs are the authoritative source that code and its tests are written against and checked back against. Whoever writes that code parses a fenced block rather than transcribing prose by hand. A JSON payload or a config file would be fenced rather than described in sentences, for the same reason. Fencing makes a scenario precise and stable to cite. It does not make the scenario executable on its own. An executable copy generated into application code is a test that cites the capability's `Test Scenarios` section ([`specs/methodology/code.md § Tests`](/specs/methodology/code.md#tests)), not a separately maintained copy that drifts from it.
 
-**Concrete values, not categories.** A scenario's `Given` and `When` steps use a named entity, a real date, a stated amount. A scenario proves that one specific case produces the promised outcome. A step written in the abstract proves nothing a reader could check.
+**A step's values.** A scenario's `Given` and `When` steps use a named entity, a real date, a stated amount. A scenario proves that one specific case produces the promised outcome. A step written in the abstract proves nothing a reader could check.
 
-**Actors are named by role.** A `Given` names its actor by the exact role name the product specs define, never an informal stand-in. If a scenario needs an actor that no defined role names, the roles are what is incomplete. Define the role first, as a real decision about the access model, then write the scenario against it.
+**A scenario's actor.** A `Given` names its actor by the exact role name the product specs define, never an informal stand-in. If a scenario needs an actor that no defined role names, the roles are what is incomplete. Define the role first, as a real decision about the access model, then write the scenario against it.
+
+**What the mapping means.** A scenario and its steps are written as Gherkin writes them. Gherkin has a scenario stand within a Feature. The section of the capability takes the Feature's place. Gherkin's element the canon leaves unwritten, as [`specs/methodology/sourcing-and-citation/external-reference.md § External Reference § A Mapping onto a Standard`](/specs/methodology/sourcing-and-citation/external-reference.md#a-mapping-onto-a-standard) has a mapping written:
+
+**Table Name:** Gherkin Elements \
+**Reference Key:** Gherkin \
+**Required:** Section, Treatment
+
+| Gherkin | Section | Treatment | Departs For | Why |
+|---|---|---|---|---|
+| Feature | the grammar's `Feature` rule | not written: a scenario stands under its capability's own heading | the canon's form | the heading already names the capability, so a `Feature:` line would name it twice |
 
 ## Deciding What to Write
 
@@ -36,11 +48,9 @@ The scenarios a capability's own section owes, one for each claim the section st
 | false | that one concrete case reaches the outcome the claim promises |
 | true | that the guardrail triggers in place of the promise |
 
-A guardrail is a stated boundary, exception or fallback, or a stated "instead of" clause. A promise is any other claim the section states, such as "the output includes X" or "the system does Y."
+A guardrail is a stated boundary, exception or fallback, or a stated "instead of" clause. A promise is any other claim the section states, such as "the output includes X" or "the system does Y." A capability whose own section states no guardrail gets only its promise scenarios. It owes no pair of a happy path and a guardrail.
 
 If a scenario would need a case that the section's prose does not already assert, the prose is what is incomplete. Fix the prose first, in whichever section governs the behavior, then write the scenario against the corrected prose.
-
-A capability whose own section states no guardrail gets only its promise scenarios. It owes no happy-path-plus-guardrail pair.
 
 A guarantee stated only in a cross-cutting file, rather than in one capability's own section, gets no scenario under that capability. It gets one only where the section stating it is a capability of its own, and then in that section's `Test Scenarios`.
 

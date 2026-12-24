@@ -11,7 +11,7 @@
 
 #### Worked Example
 
-A penalty rate that changes from a date on, and the penalty accrued over a period it changes within, written whole as a file would hold it. The rate in force is a function of the day, read only by a call naming the day. The penalty is accrued day by day, each day at that day's rate, so a period a change falls within is split at the change:
+A penalty rate changes within a period, and the example computes the penalty the period accrues. The rate in force is a function of the day. It is read only by a call naming the day. The penalty accrues day by day, each day at that day's rate. The period is therefore split at the change. The example is written whole, as a file would hold it:
 
 ```markdown
 ## Period Penalty
@@ -68,7 +68,10 @@ The penalty an overdue balance accrues over a period, each day at the penalty ra
     **Means:** the penalty the period accrues, absent if the first chargeable day has no rate
 ```
 
-From a balance of 1,000.00 over a period from `@"2024-03-01"` to `@"2024-04-01"`, the rate 7.3% to March 15 and 10.95% from March 16:
+The balance is 1,000.00, and the period runs from `@"2024-03-01"` to `@"2024-04-01"`. The rate is 7.3% to March 15 and 10.95% from March 16. What the period accrues:
+
+**Reference Key:** Days \
+**Required:** Penalty
 
 | Days | Rate | Penalty |
 |---|---|---|
@@ -76,6 +79,6 @@ From a balance of 1,000.00 over a period from `@"2024-03-01"` to `@"2024-04-01"`
 | March 16 to 31, 16 days | 0.1095 | 4.80 |
 | the period, 31 days | | 7.80 |
 
-A period whose end is its start accrues nothing. Read at the period's start alone, as `penalty rate values(period start)[1]` would, the whole period would take 0.073 and accrue 6.20. Which one a spec writes is the rule the business holds, and the instant each read names says it.
+A spec could instead read the rate at the period's start alone, as `penalty rate values(period start)[1]`. The whole period would then take 0.073 and accrue 6.20. Whether a change within a period splits it is the business's rule. The day each call names states that rule.
 
-An empty rate history, or a first effective date later than the first chargeable day, leaves the penalty absent. A period with no chargeable days still accrues zero.
+A period whose end is its start has no chargeable day and accrues zero. For any other period, an empty rate history leaves the penalty absent. So does a first effective date later than the first chargeable day.

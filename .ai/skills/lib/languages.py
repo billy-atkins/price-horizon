@@ -1,5 +1,6 @@
 """Classify project paths without loading parsers. Keep per-checkout preferences outside indexes."""
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -10,6 +11,8 @@ from contextlib import contextmanager
 
 import runtime
 
+# @canon-spec specs/methodology/code.md § Tests
+# files defining test scenarios, which are no code and count toward no language
 TEST_DEFINITIONS = {".feature": "gherkin"}
 CODE = {
     ".c": "C", ".h": "C", ".cc": "C++", ".cpp": "C++", ".cxx": "C++", ".hpp": "C++", ".hh": "C++", ".cs": "C#",
@@ -41,7 +44,17 @@ def canonical(name):
     return ALIASES.get(lower, lower)
 
 
+def undetected():
+    """-> what a caller reports where the package recognizing a language outside CODE is missing, or nothing."""
+    if importlib.util.find_spec("tree_sitter_language_pack"):
+        return ""
+    return ("tree-sitter-language-pack is missing, so a source file is recognized by the extensions this script lists "
+            "alone. Update the private runtime through setup-spec-of-record for the rest.")
+
+
 def variant(path):
+    """-> the grammar a file's name calls for, or None for no code. Without the language pack it knows CODE's extensions
+    alone, which undetected() says."""
     suffix = Path(path).suffix.lower()
     if suffix in TEST_DEFINITIONS:
         return None

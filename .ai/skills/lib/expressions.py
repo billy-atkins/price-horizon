@@ -30,7 +30,8 @@ LITERAL = {
     "days and time duration": re.compile(
         r'duration\("(-?)P(?=\d|T\d)(?:(\d+)D)?(?:T(?=\d)(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?"\)'),
 }
-# the string an `@` literal holds, each kind's, and which kind it is
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Values
+# the string an `@` value holds, a form to each kind
 AT_FORMS = (
     ("date and time", re.compile(r'-?\d{4,}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2}|@[\w/+-]+)?')),
     ("date", re.compile(r'-?\d{4,}-\d{2}-\d{2}')),
@@ -277,6 +278,9 @@ def _flat(k):
     return "context" if isinstance(k, tuple) and k[0] == "ctx" else k
 
 
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Expressions
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Names
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
 class _Parser:
     """A recursive descent over FEEL's tokens, giving each expression its kind: a name's its fact's, None where it
     cannot be told; each problem it can decide appended to `problems`."""
@@ -847,9 +851,10 @@ class _Parser:
 
     # -- kinds
     def _want(self, a, kind, where):
-        a = _flat(a)
-        if a is not None and a != kind and not isinstance(a, tuple):
-            self.problems.append(f"{where} given a {a}, not a {kind}")
+        # a list of one value is that value where a value is wanted, so a list is judged by the kind of its items
+        got = _flat(a[1] if isinstance(a, tuple) and a[0] == "list" else a)
+        if got is not None and got != kind and (not isinstance(got, tuple) or got[0] == "range"):
+            self.problems.append(f"{where} given a {_shown(_flat(a))}, not a {kind}")
 
     def _same(self, a, b, where):
         ka = _flat(a[1] if isinstance(a, tuple) and a[0] == "range" else a)
@@ -886,6 +891,7 @@ class _Parser:
         return None
 
 
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Its Expressions
 def check(text, facts, known=None, used=None):
     """A FEEL expression, and each fact it may name with its kind or None -> (its kind or None, [problem]); `known`,
     where given, tells whether a name no fact is named is one the caller knows."""
@@ -912,6 +918,7 @@ def called(text, facts):
         return set()
 
 
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
 def check_tests(text, facts, value=None, known=None):
     """A cell's unary tests, the value they test of kind `value` -> [problem]."""
     try:

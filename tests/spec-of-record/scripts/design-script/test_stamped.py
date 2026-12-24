@@ -8,8 +8,8 @@ pytestmark = [pytest.mark.reads("design-script-designs.md", "ferry-design-applyi
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
-@pytest.mark.action("--stamp-settled-report")
-@pytest.mark.passes
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--stamp-settled-report", "report-stamped-only-where-its-checks-pass")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
 @pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
@@ -25,8 +25,8 @@ def test_report_whose_checks_pass_is_stamped(fixtures, work, monkeypatch, capsys
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-stamped-only-where-its-checks-pass]
-@pytest.mark.action("--stamp-settled-report")
-@pytest.mark.reports
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
+@pytest.mark.reports("--stamp-settled-report", "report-stamped-only-where-its-checks-pass")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-settled.md", "audit-run-noticing-nothing")
 @pytest.mark.reads("design-script-reports.md", "audit-report-stamped-ending-otherwise")

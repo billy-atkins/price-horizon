@@ -32,7 +32,7 @@
       ```
 
   - **Fixture:** notes-citing-the-pilot-skill \
-    **Holds:** directory references to a skill, the methodology collection and a document laid out as a folder \
+    **Holds:** a page of notes naming in backticks, with no link, the directory of a skill, that of the methodology and one beneath it \
     **Snippet:**
 
       ```markdown
@@ -95,4 +95,46 @@
       ## The Egret
 
       The egret wades the shallows at first light, far from the reeds of [`specs/birds.md § The Heron`](/specs/birds.md#the-heron).
+      ```
+
+  - **Fixture:** index-row-of-the-tides-page \
+    **Holds:** one row of a directory's index, naming the page tides.md \
+    **Snippet:**
+
+      ```markdown
+      | `tides.md` | the tides of the island |
+      ```
+
+  - **Fixture:** sentence-citing-the-ferry \
+    **Holds:** one sentence citing the guide's section The Ferry \
+    **Snippet:**
+
+      ```markdown
+      The ferry stands in `docs/guide.md § The Ferry`.
+      ```
+
+  - **Fixture:** crossing-flowchart \
+    **Holds:** a Mermaid block holding a flowchart of no node \
+    **Snippet:**
+
+      ````markdown
+      ```mermaid
+      flowchart LR
+      ```
+      ````
+
+  - **Fixture:** sentence-naming-no-page \
+    **Holds:** one sentence naming no page and no section \
+    **Snippet:**
+
+      ```markdown
+      The ferry runs hourly.
+      ```
+
+  - **Fixture:** sentence-added-to-a-design \
+    **Holds:** one sentence saying the guide keeps the times in one place \
+    **Snippet:**
+
+      ```markdown
+      The guide keeps the times in one place.
       ```

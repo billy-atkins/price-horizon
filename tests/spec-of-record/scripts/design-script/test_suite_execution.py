@@ -3,6 +3,7 @@ run in a project of fixtures by that project's own runner, each result read from
 run, each held by calling it: the sets read from their files, what the runner gives of each test it finds, the run's
 report read and held to the registered schema, and the run leaving the machine to the person using it."""
 import json
+import re
 import subprocess
 import sys
 import threading
@@ -28,26 +29,23 @@ def ran_for(output):
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 @pytest.mark.action("--check-tests")
 @pytest.mark.passes
-@pytest.mark.parametrize("changed, run", [
-    (["docs/guide.md"], {"guide": "docs/guide.md"}),
-    (["tools/tides.py", "docs/notes.md"], {"tides": "tools/tides.py"}),
-    ([TEST_FIXTURES + "/guide.md"], {"guide": TEST_FIXTURES + "/guide.md"}),
-    ([TEST_FOLDER + "/scripts/tides/test_tides.py"], {"tides": TEST_FOLDER + "/scripts/tides/test_tides.py"}),
-    ([TEST_FOLDER + "/pytest.ini"], {"guide": TEST_FOLDER + "/pytest.ini", "tides": TEST_FOLDER + "/pytest.ini"}),
-    ([TEST_FIXTURES + "/index.md"], {}),
+@pytest.mark.parametrize("changed, run, counts", [
+    (["docs/guide.md"], {"guide": "docs/guide.md"}, ["2 tests"]),
+    (["tools/tides.py", "docs/notes.md"], {"tides": "tools/tides.py"}, ["2 tests"]),
+    ([TEST_FIXTURES + "/guide.md"], {"guide": TEST_FIXTURES + "/guide.md"}, ["1 test"]),
+    ([TEST_FOLDER + "/scripts/tides/test_tides.py"], {"tides": TEST_FOLDER + "/scripts/tides/test_tides.py"}, ["2 tests"]),
+    ([TEST_FOLDER + "/pytest.ini"], {"guide": TEST_FOLDER + "/pytest.ini", "tides": TEST_FOLDER + "/pytest.ini"}, ["2 tests"] * 2),
+    ([TEST_FIXTURES + "/index.md"], {}, []),
 ])
 @pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
 @pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "guide-set-tests",
     "index-listing-one-file", "tides-script", "tides-set-conftest", "tides-set-tests")
-def test_tests_of_each_script_a_change_holds_a_file_of_are_run_and_no_others(fixtures, work, changed, run):
+def test_tests_of_each_script_a_change_holds_a_file_of_are_run_and_no_others(fixtures, work, changed, run, counts):
     output, problems = dd.tests_run(make_test_set(work, fixtures, TIDES), changed)
     assert problems == []
     assert ran_for(output) == run
     assert "the checks of %s as a whole were made\n" % TEST_FOLDER in output
-    if changed == [TEST_FIXTURES + "/guide.md"]:
-        assert "  1 test, 0 failed" in output
-    else:
-        assert output.count("  2 tests, 0 failed\n") == len(run)
+    assert re.findall(r"  (\d+ tests?), 0 failed", output) == counts
 
 
 @pytest.mark.action("--check-tests")
@@ -74,12 +72,22 @@ def test_change_holding_no_file_of_a_set_runs_no_test_and_says_so(fixtures, work
 def test_failing_test_is_named_with_what_it_reported_from_the_report(fixtures, work):
     root = make_test_set(work, fixtures, tests="guide-set-tests-one-failing")
     output, problems = dd.tests_run(root, ["docs/guide.md"])
-    retry, failures = dd.tests_run(root, ["docs/guide.md"])
-    assert failures == problems and "1 executed, 1 reused" in retry
     assert "  2 tests, 1 failed\n  FAILED %s\n" % FAILED in output and "two and two make four" in output
     assert "FAILED scripts.guide.test_guide::test_the_quay_is_named" not in output
     assert "passed scripts/guide/test_guide.py::test_the_quay_is_named" in output
     assert problems == [(dd.TESTS_RULE, "%s holds a test that fails: %s" % (GUIDE_TESTS, FAILED))]
+
+
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
+@pytest.mark.action("--check-tests")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing", "test-runner-conftest", "test-runner-settings")
+@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "index-listing-one-file")
+def test_failing_test_is_run_again_beside_a_pass_reused(fixtures, work):
+    root = make_test_set(work, fixtures, tests="guide-set-tests-one-failing")
+    _, problems = dd.tests_run(root, ["docs/guide.md"])
+    retry, failures = dd.tests_run(root, ["docs/guide.md"])
+    assert "1 executed, 1 reused" in retry and problems and failures == problems
 
 
 @pytest.mark.action("--check-tests")
@@ -240,32 +248,48 @@ def test_design_results_do_not_leak_into_other_runs(fixtures, work):
     assert (root / TEST_RUN / spec_text.TEST_RUN_TURN).is_file()
 
 
+PASSED = "scripts.guide.test_guide::test_the_quay_is_named"
+
+
+def audited_with_one_failing(work, fixtures):
+    """-> (the project's root, the audit's report, its assignment, the problems) of an audit's run of the guide's two
+    cases, one of them failing."""
+    root = make_test_set(work, fixtures, tests="guide-set-tests-one-failing")
+    report = root / ".ai/tmp/audit-specs/guide.md"
+    report.parent.mkdir(parents=True)
+    manifest = {"revision": "current", "judgments": {"guide": []}, "cases": {"guide": [PASSED, FAILED]}}
+    assignment = report.with_suffix(".assignment.json")
+    assignment.write_text(json.dumps(manifest), encoding="utf8")
+    audit = {"wanted": {PASSED, FAILED}, "manifest": manifest, "report": report, "assignment": dd.file_digest(assignment)}
+    return root, report, manifest, dd.tests_run(root, [], audit=audit)[1]
+
+
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing", "test-runner-conftest", "test-runner-settings")
 @pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "index-listing-one-file")
 def test_audit_preserves_both_completed_siblings_when_one_fails(fixtures, work):
-    root = make_test_set(work, fixtures, tests="guide-set-tests-one-failing")
-    report = root / ".ai/tmp/audit-specs/guide.md"
-    report.parent.mkdir(parents=True)
-    passed = "scripts.guide.test_guide::test_the_quay_is_named"
-    manifest = {"revision": "current", "judgments": {"guide": []}, "cases": {"guide": [passed, FAILED]}}
-    assignment = report.with_suffix(".assignment.json")
-    assignment.write_text(json.dumps(manifest), encoding="utf8")
-    audit = {"wanted": {passed, FAILED}, "manifest": manifest, "report": report,
-             "assignment": dd.file_digest(assignment)}
-    _, errors = dd.tests_run(root, [], audit=audit)
-    assert errors and FAILED in errors[0][1]
-    bundle = report.with_suffix(".cases.json").read_text(encoding="utf8")
-    cases = json.loads(bundle)["cases"]
-    assert {name: row["status"] for name, row in cases.items()} == {passed: "passed", FAILED: "failed"}
-    evidence = "## Case Results\n\n```json\n" + bundle + "\n```\n"
-    gaps = dd.case_evidence_gaps(report, evidence, manifest, {passed, FAILED}, root=root)
+    _, report, _, problems = audited_with_one_failing(work, fixtures)
+    assert problems and FAILED in problems[0][1]
+    cases = json.loads(report.with_suffix(".cases.json").read_text(encoding="utf8"))["cases"]
+    assert {name: row["status"] for name, row in cases.items()} == {PASSED: "passed", FAILED: "failed"}
+
+
+@pytest.mark.action("--check-audits")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing", "test-runner-conftest", "test-runner-settings")
+@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "index-listing-one-file")
+def test_failed_case_of_an_audit_asks_for_a_finding(fixtures, work):
+    root, report, manifest, _ = audited_with_one_failing(work, fixtures)
+    evidence = "## Case Results\n\n```json\n" + report.with_suffix(".cases.json").read_text(encoding="utf8") + "\n```\n"
+    gaps = dd.case_evidence_gaps(report, evidence, manifest, {PASSED, FAILED}, root=root)
     assert gaps == ["guide: failed cases require a finding: " + FAILED]
 
 
-@turns
-def test_audit_checks_the_original_pass_against_current_inputs(fixtures, work):
+def audited_from_a_pass(work, fixtures):
+    """-> (what the audit's run printed, its assignment's file, the audit's bundle of results, a call giving whether the
+    pass it took still proves its case over the inputs given or those it ran on) of an audit taking a pass an earlier
+    run made."""
     root = make_test_set(work, fixtures)
     run = root / TEST_RUN
     assert not dd.tests_run(root, ["docs/guide.md"])[1]
@@ -279,52 +303,72 @@ def test_audit_checks_the_original_pass_against_current_inputs(fixtures, work):
     audit = {"wanted": {case}, "manifest": {"revision": "later"}, "report": report,
              "assignment": dd.file_digest(assignment)}
     output, errors = dd.tests_run(root, [], audit=audit)
-    assert not errors and "0 executed, 1 reused" in output
+    assert not errors
     bundle = json.loads(report.with_suffix(".cases.json").read_text(encoding="utf8"))
-    row = bundle["cases"][case]
-    assert bundle["revision"] == "later"
-    inputs = {node: (state[node]["inputs"], set())}
-    assert dd.audit_proof_matches(root, report, case, row, inputs, state, run, {})
-    assert not dd.audit_proof_matches(root, report, case, row, {node: ("changed", set())}, state, run, {})
-    assignment.write_text("changed", encoding="utf8")
-    assert not dd.audit_proof_matches(root, report, case, row, inputs, state, run, {})
+
+    def proven(inputs=state[node]["inputs"]):
+        return dd.audit_proof_matches(root, report, case, bundle["cases"][case], {node: (inputs, set())}, state, run, {})
+    return output, assignment, bundle, proven
 
 
 @turns
-def test_changed_fixture_reaches_its_reader_and_corrupt_evidence_cannot_pass(fixtures, work):
+def test_audit_takes_a_pass_already_made_into_its_own_revision(fixtures, work):
+    output, _, bundle, proven = audited_from_a_pass(work, fixtures)
+    assert "0 executed, 1 reused" in output and bundle["revision"] == "later" and proven()
+
+
+@turn_inputs
+@pytest.mark.reports
+def test_pass_an_audit_took_proves_nothing_once_its_inputs_change(fixtures, work):
+    assert not audited_from_a_pass(work, fixtures)[3]("changed")
+
+
+@turn_inputs
+@pytest.mark.reports
+def test_pass_an_audit_took_proves_nothing_once_its_assignment_changes(fixtures, work):
+    _, assignment, _, proven = audited_from_a_pass(work, fixtures)
+    assignment.write_text("changed", encoding="utf8")
+    assert not proven()
+
+
+@turns
+@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line-naming-the-south-quay")
+def test_changed_fixture_runs_its_reader_again(fixtures, work):
     root = make_test_set(work, fixtures)
     assert not dd.tests_run(root, ["docs/guide.md"])[1]
-    state = dd.read_results(root / TEST_RUN)
-    result = next(iter(state.values()))
-    (root / TEST_RUN / "evidence" / (result["xml"] + ".xml")).write_bytes(b"broken")
+    project(work, fixtures, {"fixture-file-of-one-line-naming-the-south-quay": TEST_FIXTURES + "/guide.md"})
     output, errors = dd.tests_run(root, [TEST_FIXTURES + "/guide.md"])
     assert not errors and "1 executed, 0 reused" in output
 
 
 @turns
-@pytest.mark.reads("design-script-test-runs.md", "ferry-departures", "ferry-return", "ferry-teardown", "guide-set-tests-one-failing")
-def test_two_review_fixes_then_one_audit_fix_and_fresh_equivalence(work, fixtures):
-    second = GUIDE_SET + "/test_second.py"
-    last = GUIDE_SET + "/test_return.py"
-    root = make_test_set(work, fixtures, {"ferry-departures": GUIDE_SET + "/test_departures.py",
-                                          "guide-set-tests-one-failing": second, "ferry-teardown": last})
-    design = root / ".ai/plans/design-specs/guide.md"
-    run = dd.design_folder(design) / "tests"
-    for rel, count, variant in ((GUIDE_TESTS, 2, None), (second, 2, "guide-set-tests"), (last, 1, "ferry-return")):
-        if variant:
-            project(work, fixtures, {variant: rel})
-        before = dd.read_results(run)
-        output, problems = dd.tests_run(root, [rel], design=design)
-        assert not problems and "%d executed" % count in output
-        after = dd.read_results(run)
-        changed = {key for key in after if after[key] != before.get(key)}
-        assert len(changed) == count and all(rel.endswith(k.split("::")[0]) for k in changed)
-    output, problems = dd.tests_run(root, [], design=design, full=True)
-    assert not problems and "10 executed, 0 reused" in output
-    baseline = dd.read_results(run)
-    assert all(baseline[k]["status"] == v["status"] for k, v in after.items())
-    output, problems = dd.tests_run(root, [last], design=design)
-    assert not problems and "0 executed, 10 reused" in output
+def test_pass_whose_evidence_is_corrupt_is_run_again(fixtures, work):
+    root = make_test_set(work, fixtures)
+    assert not dd.tests_run(root, ["docs/guide.md"])[1]
+    for result in dd.read_results(root / TEST_RUN).values():
+        (root / TEST_RUN / "evidence" / (result["xml"] + ".xml")).write_bytes(b"broken")
+    output, errors = dd.tests_run(root, ["docs/guide.md"])
+    assert not errors and "2 executed, 0 reused" in output
+
+
+@turns
+@pytest.mark.reads("design-script-test-runs.md", "ferry-departures")
+@pytest.mark.parametrize("broken, fixed, count", [
+    pytest.param(broken, fixed, count, marks=[pytest.mark.reads("design-script-test-runs.md", broken), pytest.mark.reads(source, fixed)])
+    for broken, source, fixed, count in [("guide-set-tests-one-failing", "design-script-test-sets.md", "guide-set-tests", 2),
+                                         ("ferry-teardown", "design-script-test-runs.md", "ferry-return", 1)]
+])
+def test_fix_to_a_file_of_tests_runs_that_files_cases_alone(work, fixtures, broken, fixed, count):
+    changed = GUIDE_SET + "/test_second.py"
+    root = make_test_set(work, fixtures, {"ferry-departures": GUIDE_SET + "/test_departures.py", broken: changed})
+    assert dd.tests_run(root, ["docs/guide.md"])[1]
+    before = dd.read_results(root / TEST_RUN)
+    (root / changed).write_text(fixtures[fixed], encoding="utf-8")
+    output, problems = dd.tests_run(root, [changed])
+    assert not problems and "%d executed, 0 reused" % count in output
+    after = dd.read_results(root / TEST_RUN)
+    rerun = [key for key in after if after[key] != before.get(key)]
+    assert len(rerun) == count and all(changed.endswith(key.split("::")[0]) for key in rerun)
 
 
 @turn_inputs
@@ -414,7 +458,11 @@ def test_edited_declaration_cannot_drop_surviving_actions(work, fixtures):
     assert len(gaps) == 2 and all("--show-guide" in message for _, message in gaps)
 
 
-@turns
+@pytest.mark.action("--stamp-settled-report")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
+@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest",
+                   "guide-set-tests", "index-listing-one-file")
 @pytest.mark.reads("design-script-test-runs.md", "guide-set-tests-one-failing")
 def test_no_commit_uses_the_changed_child_in_the_apply_copy(work, fixtures, monkeypatch):
     root = make_test_set(work, fixtures)
@@ -759,21 +807,19 @@ OWN_PRIORITY = ("import os\n"
                 "    print('below' if os.getpriority(os.PRIO_PROCESS, 0) >= 10 else 'ordinary')\n")
 
 
-@pytest.mark.action("--check-tests")
 def test_run_stands_below_the_priority_of_a_persons_own_work_and_so_does_each_process_it_starts():
     assert spec_text.yield_the_machine() is True
     started = subprocess.run([sys.executable, "-c", OWN_PRIORITY], capture_output=True, text=True, **spec_text.background_worker())
     assert started.stdout.strip() == "below", started.stdout + started.stderr
 
 
-# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: test-results-read-from-the-report]
+# @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill § Script Checks [Name: tests-pass-at-the-self-review]
 @pytest.mark.action("--check-tests")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
 @pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest", "guide-set-tests",
                    "index-listing-one-file", "test-skipped-for-a-closed-quay")
 def test_a_selected_case_skipped_by_pytest_leaves_its_named_result_open(fixtures, work):
-    import xml.etree.ElementTree as ET
     path = GUIDE_SET + "/test_boarding.py"
     root = make_test_set(work, fixtures, {"test-skipped-for-a-closed-quay": path})
     output, problems = dd.tests_run(root, ["docs/guide.md"])
@@ -783,78 +829,3 @@ def test_a_selected_case_skipped_by_pytest_leaves_its_named_result_open(fixtures
     report = ET.parse(dd.test_run_folder(root) / "report.xml").getroot()
     assert dd.junit_problems(report) == []
     assert report.find(f"testsuite[@name='{path}']").get("skipped") == "1"
-
-
-FARES = "docs/fares.md"
-
-
-def units_changed(before, after):
-    """-> the units of the fares guide whose digest the change from before to after moved."""
-    old, new = dd.text_units(FARES, before), dd.text_units(FARES, after)
-    return {unit for unit, (digest, _) in new.items() if old.get(unit, (None,))[0] != digest}
-
-
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
-@pytest.mark.action("--prepare-assignment")
-@pytest.mark.passes
-@pytest.mark.reads("audit-case-evidence.md", "ferry-fares-guide", "ferry-fares-guide-opening-the-harbour-earlier")
-def test_a_changed_row_of_a_collection_owes_that_row_alone(fixtures):
-    before, after = fixtures["ferry-fares-guide"], fixtures["ferry-fares-guide-opening-the-harbour-earlier"]
-    assert units_changed(before, after) == {FARES + " § Ferry Fares § Ferry Stops [Stop: Harbour]"}
-
-
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
-@pytest.mark.action("--prepare-assignment")
-@pytest.mark.passes
-@pytest.mark.reads("audit-case-evidence.md", "ferry-fares-guide", "ferry-fares-guide-raising-the-weekday-fare")
-def test_a_changed_row_of_a_logic_construct_owes_the_whole_construct(fixtures):
-    before, after = fixtures["ferry-fares-guide"], fixtures["ferry-fares-guide-raising-the-weekday-fare"]
-    assert units_changed(before, after) == {FARES + " § Ferry Fares § Fare by Day"}
-    assert not any(unit.startswith(FARES + " § Ferry Fares § Fare by Day [") for unit in dd.text_units(FARES, before))
-
-
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
-@pytest.mark.action("--prepare-assignment")
-@pytest.mark.passes
-@pytest.mark.reads("search-corpus-code.md", "ledger-typescript", "ledger-csharp")
-def test_code_in_each_language_the_search_parses_owes_its_units_of_code(fixtures):
-    assert set(dd.text_units("src/ledger.ts", fixtures["ledger-typescript"])) == {
-        "src/ledger.ts", "src/ledger.ts::Auditable", "src/ledger.ts::Base", "src/ledger.ts::Ledger", "src/ledger.ts::appendEntry"}
-    assert set(dd.text_units("src/Ledger.cs", fixtures["ledger-csharp"])) == {
-        "src/Ledger.cs", "src/Ledger.cs::Base", "src/Ledger.cs::Ledger"}
-
-
-# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: applied-assignment-owes-its-units]
-@pytest.mark.action("--prepare-assignment")
-@pytest.mark.reports
-@pytest.mark.reads("audit-case-evidence.md", "unit-table-giving-an-entry-its-whole-section")
-def test_a_unit_the_canons_table_gives_and_the_script_does_not_carry_out_is_refused(fixtures):
-    # the action reports the table's fault, as it reports any canon table giving no decision it can carry out
-    with pytest.raises(dd.CanonTableError, match="gives a part of a collection of entries the whole section"):
-        dd.unit_table_held(fixtures["unit-table-giving-an-entry-its-whole-section"])
-    assert dd.unit_table_held()
-
-
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
-@pytest.mark.parametrize("changed, case, missing_reader", [
-    pytest.param(GUIDE_TESTS, "reader-only", True, marks=[
-        pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "reader-only-assignment", "reader-only-review")]),
-    pytest.param(TEST_FIXTURES + "/guide.md", "fixture-only", True, marks=[
-        pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "fixture-only-assignment", "fixture-only-review")]),
-    pytest.param(TEST_FIXTURES + "/guide.md", "fixture-with-reader", False, marks=[
-        pytest.mark.passes, pytest.mark.reads("audit-case-evidence.md", "fixture-with-reader-assignment", "fixture-with-reader-review")]),
-    pytest.param(TEST_FIXTURES + "/index.md", "index-only", False, marks=[
-        pytest.mark.passes, pytest.mark.reads("audit-case-evidence.md", "index-only-assignment", "index-only-review")]),
-])
-@pytest.mark.reads("design-script-test-runs.md", "test-runner-conftest", "test-runner-settings")
-@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line", "guide-script", "guide-set-conftest",
-                   "guide-set-tests", "index-listing-one-file")
-def test_applied_review_compares_a_fixture_with_its_collected_reader(fixtures, work, changed, case, missing_reader):
-    root = make_test_set(work, fixtures)
-    report = work / "review.md"
-    revision = dd.evidence_revision(root)
-    report.with_suffix(".assignment.json").write_text(fixtures[case + "-assignment"].replace("REVISION", revision), encoding="utf-8")
-    text = fixtures[case + "-review"].replace("REVISION", revision)
-    link = "tests/spec-of-record/fixtures/guide.md [Fixture: quay-line] -> scripts.guide.test_guide::test_the_quay_is_named"
-    assert dd.assigned_evidence(root, report, text, [changed]) == (
-        ["Skill form: inventory missing " + link] if missing_reader else [])

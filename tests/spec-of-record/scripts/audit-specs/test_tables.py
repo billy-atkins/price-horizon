@@ -28,6 +28,7 @@ def test_a_basic_table_in_its_form_passes(fixtures):
     pytest.param(key, line, message, marks=[*checks, pytest.mark.reads("audit-tables.md", key)])
     for key, line, message, checks in [
         ("visiting-boats-table-with-a-lowercase-header", 8, "a header that is no field label: home port", ()),
+        ("visiting-boats-table-in-a-list-with-a-lowercase-header", 5, "a header that is no field label: home port", ()),
         ("visiting-boats-table-keyed-by-name", 5, "a Reference Key naming no column its table holds: Name", (pytest.mark.reports('specs/methodology/modeling-constructs.md § Constructs § Keyed Construct'),)),
         ("visiting-boats-table-naming-curlew-twice", 11, "two rows sharing their key: ('Curlew',)", (pytest.mark.reports('specs/methodology/modeling-constructs.md § Constructs § Keyed Construct'),)),
         ("visiting-boats-table-missing-a-length", 11, "a blank cell in a column its Required names: Length", ()),

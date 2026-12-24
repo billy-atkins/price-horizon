@@ -3,7 +3,7 @@ handed back, checked and logged, and the research binding a design read against 
 project of fixtures the search reads as the action runs. Ranked cases supply a deterministic answer at the search interface."""
 import pytest
 
-from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, held, project
+from design_script_set import DESIGN, NAME, REPORTS, acted, committed, design_documents as dd, kept, project
 
 pytestmark = [pytest.mark.reads("audit-whole-project.md", "project-registry-of-one-skill")]
 REVIEW, RESEARCH, SELF = REPORTS + "/adversarial-review/1.md", REPORTS + "/handed-off-judgment/1.md", REPORTS + "/self-review/1.md"
@@ -14,7 +14,6 @@ FERRY, LIGHTHOUSE, GOAL = "`docs/guide.md § The Ferry`", "`docs/guide.md § The
 FIXTURE_FILE, OTHER_FIXTURE_FILE = "tests/spec-of-record/fixtures/guide.md", "tests/spec-of-record/fixtures/harbor.md"
 QUAY = "[north quay]  The ferry leaves from the north quay."
 SEARCH_GIVES = "Search reviewer-1-winter-hours gives %s, which its Places do not cover"
-SEARCH_INDEX = ".ai/tmp/search-spec-of-record-scope/"
 HANDED = [
     pytest.param(dd.check_handed_back, "== check-handed-back ", marks=pytest.mark.action("--check-handed-back")),
     pytest.param(dd.take_up_report, "== take-up-report ", marks=pytest.mark.action("--take-up-report")),
@@ -26,12 +25,6 @@ def searched(work, fixtures, design, guide="island-guide", notes="walkers-notes"
     further fixtures given at their paths."""
     return project(work, fixtures, {guide: "docs/guide.md", notes: "docs/notes.md", design: DESIGN,
                                     "project-registry-of-one-skill": "specs/methodology/skills/registered-skills.md", **placed})
-
-
-def kept(root):
-    """-> {path: bytes} of each file of a project but the index the search keeps of it, to compare before and after
-    an action."""
-    return {p: b for p, b in held(root).items() if not p.startswith(SEARCH_INDEX)}
 
 
 @pytest.mark.action("--show-reach")
@@ -126,12 +119,15 @@ def tides_reads(test):
 
 
 @tides_reads
-def test_steps_places_keep_a_directory_created_under_and_bound_the_files_created_beneath_it(fixtures, work, monkeypatch):
+def test_steps_places_keep_a_directory_created_under(fixtures, work):
     root = creating_under_the_tides(work, fixtures)
-    places = dd.step_places((root / DESIGN).read_text(encoding="utf-8"))
-    assert places == {"docs/guide.md", "docs/tides/"}
-    monkeypatch.chdir(root)
-    assert dd.step_files(places, dd.created_paths()) == ["docs/guide.md", "docs/tides/spring.md"]
+    assert dd.step_places((root / DESIGN).read_text(encoding="utf-8")) == {"docs/guide.md", "docs/tides/"}
+
+
+@tides_reads
+def test_steps_files_take_a_file_created_under_a_directory_a_step_names(fixtures, work, monkeypatch):
+    monkeypatch.chdir(creating_under_the_tides(work, fixtures))
+    assert dd.step_files({"docs/guide.md", "docs/tides/"}, dd.created_paths()) == ["docs/guide.md", "docs/tides/spring.md"]
 
 
 @tides_reads
@@ -173,6 +169,7 @@ def test_scope_reads_a_directory_created_under_by_the_scope_naming_it(fixtures, 
     assert acted(monkeypatch, root, dd.check_scope_of_steps, DESIGN) == 0
     assert "0 problems" in capsys.readouterr().out
 
+
 def holding_fixture_files(work, fixtures, design):
     """-> the root of a project holding two fixture files, each one line naming the north quay, and the index listing
     them, beside the guide and the notes."""
@@ -180,37 +177,55 @@ def holding_fixture_files(work, fixtures, design):
     return project(work, fixtures, {"fixture-file-of-one-line": OTHER_FIXTURE_FILE})
 
 
-@pytest.mark.action("--show-reach", "--check-retired-wording")
-@pytest.mark.passes("--show-reach")
-@pytest.mark.reports("--check-retired-wording")
+@pytest.mark.action("--show-reach")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line")
+@pytest.mark.reads("design-script-pages.md", "walkers-notes")
+@pytest.mark.reads("design-script-searched.md", "ferry-design-applying-retiring-the-north-quay-in-a-fixture-file", "index-listing-two-files")
+def test_reach_lists_a_fixture_file_within_the_steps_bound_alone(fixtures, work, monkeypatch, capsys):
+    root = holding_fixture_files(work, fixtures, "ferry-design-applying-retiring-the-north-quay-in-a-fixture-file")
+    assert acted(monkeypatch, root, dd.show_reach, DESIGN) == 0
+    out = capsys.readouterr().out
+    assert "3 lines" in out and "docs/guide.md:7  " + QUAY in out and "%s:9  %s" % (FIXTURE_FILE, QUAY) in out
+    assert "docs/notes.md:3  (outside the steps' bound)" in out and OTHER_FIXTURE_FILE not in out
+
+
+@pytest.mark.action("--check-retired-wording")
+@pytest.mark.reports
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
 @pytest.mark.reads("design-script-searched.md", "ferry-design-applying-retiring-the-north-quay-in-a-fixture-file", "index-listing-two-files")
 def test_retired_wording_is_found_in_a_fixture_file_within_the_steps_bound(fixtures, work, monkeypatch, capsys):
     root = holding_fixture_files(work, fixtures, "ferry-design-applying-retiring-the-north-quay-in-a-fixture-file")
-    assert acted(monkeypatch, root, dd.show_reach, DESIGN) == 0
-    out = capsys.readouterr().out
-    assert "3 lines" in out and "docs/guide.md:7  " + QUAY in out and "%s:9  %s" % (FIXTURE_FILE, QUAY) in out
-    assert "docs/notes.md:3  (outside the steps' bound)" in out and OTHER_FIXTURE_FILE not in out
     assert acted(monkeypatch, root, dd.check_retired_wording, DESIGN) == 1
     out = capsys.readouterr().out
     assert "%s\n  line 9 holds north quay, retired for north pier: The ferry leaves from the north quay." % FIXTURE_FILE in out
     assert "docs/guide.md\n  line 7 holds north quay" in out and "2 problems" in out and OTHER_FIXTURE_FILE not in out
 
 
-@pytest.mark.action("--show-reach", "--check-retired-wording")
-@pytest.mark.passes("--show-reach")
-@pytest.mark.reports("--check-retired-wording")
+@pytest.mark.action("--show-reach")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line")
+@pytest.mark.reads("design-script-pages.md", "walkers-notes")
+@pytest.mark.reads("design-script-searched.md", "ferry-design-applying-retiring-the-north-quay", "index-listing-two-files")
+def test_reach_lists_no_fixture_file_outside_the_steps_bound(fixtures, work, monkeypatch, capsys):
+    root = holding_fixture_files(work, fixtures, "ferry-design-applying-retiring-the-north-quay")
+    assert acted(monkeypatch, root, dd.show_reach, DESIGN) == 0
+    out = capsys.readouterr().out
+    assert "2 lines" in out and "tests/spec-of-record" not in out
+
+
+@pytest.mark.action("--check-retired-wording")
+@pytest.mark.reports
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-test-sets.md", "fixture-file-of-one-line")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
 @pytest.mark.reads("design-script-searched.md", "ferry-design-applying-retiring-the-north-quay", "index-listing-two-files")
 def test_retired_wording_is_found_in_no_fixture_file_outside_the_steps_bound(fixtures, work, monkeypatch, capsys):
     root = holding_fixture_files(work, fixtures, "ferry-design-applying-retiring-the-north-quay")
-    assert acted(monkeypatch, root, dd.show_reach, DESIGN) == 0
-    out = capsys.readouterr().out
-    assert "2 lines" in out and "tests/spec-of-record" not in out
     assert acted(monkeypatch, root, dd.check_retired_wording, DESIGN) == 1
     out = capsys.readouterr().out
     assert "docs/guide.md\n  line 7 holds north quay" in out and "1 problem" in out and "tests/spec-of-record" not in out
@@ -254,8 +269,11 @@ def test_reviewers_search_giving_a_place_its_places_leave_out_is_reported(fixtur
     assert heading + REVIEW in out and SEARCH_GIVES % gives in out and kept(root) == before
 
 
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: findings-settled-once]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
 @pytest.mark.action("--check-settled-report")
-@pytest.mark.reports
+@pytest.mark.passes("searches-cover-their-matches")
+@pytest.mark.reports("--check-settled-report", "findings-settled-once")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
 @pytest.mark.reads("design-script-searched.md", "island-guide-its-lighthouse-beam-reaching-the-north-quay",
@@ -271,7 +289,8 @@ def test_taken_up_report_is_refused_for_the_builders_fault_alone_through_a_later
     assert "its Places do not cover" not in out and "goes back to its cold agent" not in out and kept(root) == before
 
 
-@pytest.mark.action("--check-settled-report", "--log-entry")
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
+@pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")
@@ -281,11 +300,23 @@ def test_taken_up_report_passes_whatever_the_files_hold_since_the_take_up(fixtur
                     **{"review-taken-up-searching-by-terms": REVIEW})
     assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 0
     assert "== check-settled-report %s\n0 problems" % REVIEW in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
+@pytest.mark.action("--stamp-settled-report", "--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-pages.md", "walkers-notes")
+@pytest.mark.reads("design-script-searched.md", "island-guide-its-lighthouse-beam-reaching-the-north-quay", "review-taken-up-searching-by-terms")
+def test_round_entry_is_appended_whatever_the_files_hold_since_the_take_up(fixtures, work, monkeypatch, capsys):
+    root = searched(work, fixtures, "ferry-design-drafted", "island-guide-its-lighthouse-beam-reaching-the-north-quay",
+                    **{"review-taken-up-searching-by-terms": REVIEW})
     assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
     assert acted(monkeypatch, root, dd.log_entry, REVIEWED) == 0
     assert "- **Entry:** adversarial-review-1" in capsys.readouterr().out
 
 
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -333,7 +364,7 @@ def test_research_whose_search_gives_a_place_its_places_leave_out_is_refused(fix
 def test_research_searching_by_terms_asked_for_exact_is_refused(fixtures, work, monkeypatch, capsys):
     root = searched(work, fixtures, "ferry-design-drafted", notes="notes-citing-nothing", **{"research-handed-back-with-an-exact-term-search": RESEARCH})
     assert acted(monkeypatch, root, dd.check_handed_back, RESEARCH) == 1
-    assert ("Search ferry-times-by-terms is research's search by terms, which the canon has ask by default, and it was asked for exact"
+    assert ("Search ferry-times-by-terms, research's, is a search by terms the canon has ask by default, and it was asked for exact"
             in capsys.readouterr().out)
 
 
@@ -347,7 +378,7 @@ def test_research_searching_by_terms_asked_for_exact_is_refused(fixtures, work, 
 def test_tactical_fix_whose_search_by_terms_was_asked_by_default_is_refused(fixtures, work, monkeypatch, capsys):
     root = tactical(work, fixtures, "tactical-fix-with-a-default-term-search")
     assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 1
-    assert ("Search first-crossing-named is a round's tactical fix's search by terms, which the canon has ask for exact, and it was asked by default"
+    assert ("Search first-crossing-named, a round's tactical fix's, is a search by terms the canon has ask for exact, and it was asked by default"
             in capsys.readouterr().out)
 
 
@@ -371,8 +402,10 @@ def test_research_naming_each_goal_both_ways_over_every_operative_file_passes(fi
     assert "== check-design %s\n0 problems" % NAME in capsys.readouterr().out
 
 
-@pytest.mark.action("--log-entry")
-@pytest.mark.passes
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--log-entry", "goals-searched-over-the-sweeps-bound", "research-covers-its-matches")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
@@ -385,8 +418,10 @@ def test_first_builder_check_after_research_searching_both_ways_is_appended(fixt
     assert "- **Entry:** self-review-1" in capsys.readouterr().out
 
 
-@pytest.mark.action("--stamp-validation")
-@pytest.mark.passes
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--stamp-validation", "--stamp-settled-report", "--log-entry")
+@pytest.mark.passes("--stamp-validation", "goals-searched-over-the-sweeps-bound", "research-covers-its-matches")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")
 @pytest.mark.reads("design-script-reports.md", "ferry-self-review-before-approval")
@@ -514,6 +549,7 @@ def test_design_of_another_scope_is_held_to_every_operative_file(fixtures, work)
     assert found == ["the Searches by terms naming the goal %s were narrowed to paths that together leave out `%s`" % (GOAL, APPLICATION_FILE)]
 
 
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: searches-cover-their-matches]
 @pytest.mark.action("--check-handed-back")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -529,7 +565,6 @@ def test_research_searching_by_terms_for_no_word_is_reported(fixtures, work, mon
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
 @pytest.mark.action("--check-design")
 @pytest.mark.passes
-@pytest.mark.reports
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")
 @pytest.mark.reads("design-script-researched.md", "ferry-design-drafted-researched")
@@ -540,7 +575,18 @@ def test_research_logged_under_an_earlier_target_name_is_read_as_the_canon_gives
     root = researched(work, fixtures, "research-searching-both-ways-under-an-earlier-target-name")
     assert acted(monkeypatch, root, dd.check_design, DESIGN) == 0
     assert "== check-design %s\n0 problems" % NAME in capsys.readouterr().out
-    # the scope gains an operative file outside the two folders
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+@pytest.mark.action("--check-design")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "notes-citing-nothing")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-drafted-researched")
+@pytest.mark.reads("design-script-searched.md", "research-searching-both-ways-under-an-earlier-target-name")
+def test_research_under_an_earlier_target_name_leaving_an_operative_file_out_is_reported(fixtures, work, monkeypatch, capsys):
+    root = researched(work, fixtures, "research-searching-both-ways-under-an-earlier-target-name")
+    # an operative file outside the two folders the Searches were narrowed to
     project(work, fixtures, {"notes-citing-nothing": "README.md"})
     assert acted(monkeypatch, root, dd.check_design, DESIGN) == 1
     out = capsys.readouterr().out
@@ -554,7 +600,7 @@ def tactical(work, fixtures, report):
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
-@pytest.mark.action("--check-settled-report", "--log-entry")
+@pytest.mark.action("--check-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
@@ -564,6 +610,17 @@ def test_tactical_fix_changing_each_place_its_search_of_the_design_found_passes(
     root = tactical(work, fixtures, "review-taken-up-its-tactical-fix-changing-what-its-search-of-the-design-found")
     assert acted(monkeypatch, root, dd.check_settled_report, REVIEW) == 0
     assert "== check-settled-report %s\n0 problems" % REVIEW in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: tactical-fixes-cover-their-searches]
+@pytest.mark.action("--stamp-settled-report", "--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "walkers-notes")
+@pytest.mark.reads("design-script-searched.md", "review-taken-up-its-tactical-fix-changing-what-its-search-of-the-design-found")
+def test_round_entry_is_appended_where_its_tactical_fix_covers_its_search(fixtures, work, monkeypatch, capsys):
+    root = tactical(work, fixtures, "review-taken-up-its-tactical-fix-changing-what-its-search-of-the-design-found")
     assert acted(monkeypatch, root, dd.stamp_settled_report, REVIEW) == 0
     assert acted(monkeypatch, root, dd.log_entry, REVIEWED) == 0
     assert "- **Entry:** adversarial-review-1" in capsys.readouterr().out
@@ -653,8 +710,8 @@ def test_builder_adds_the_searches_part_to_a_review_whose_reviewer_made_none(fix
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]
-@pytest.mark.action("--log-entry")
-@pytest.mark.passes
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--log-entry", "cold-parts-kept")
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes")

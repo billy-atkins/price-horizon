@@ -61,6 +61,23 @@
             ```
       ````
 
+  - **Fixture:** fixture-file-of-one-line-naming-the-south-quay \
+    **Holds:** a fixture file holding one fixture, quay-line, whose snippet is one Markdown sentence naming the south quay \
+    **Snippet:**
+
+      ````markdown
+      ## Test Fixtures
+
+      **Records:**
+        - **Fixture:** quay-line \
+          **Holds:** one sentence naming the quay the ferry leaves from \
+          **Snippet:**
+
+            ```markdown
+            The ferry leaves from the south quay.
+            ```
+      ````
+
   - **Fixture:** index-listing-one-file \
     **Holds:** the index of a fixtures folder, a title and a table listing one file, guide.md, with its description \
     **Snippet:**
@@ -201,7 +218,7 @@
       ```
 
   - **Fixture:** test-reporting-its-console \
-    **Holds:** a pytest case that checks its console and starts a second Python process to report the console it inherited \
+    **Holds:** a file of one test written for pytest, which on Windows asserts that its console window is hidden, starts the file as a second process and compares the console that one prints with its own \
     **Snippet:**
 
       ```python
@@ -231,7 +248,7 @@
       ```
 
   - **Fixture:** test-skipped-for-a-closed-quay \
-    **Holds:** a ferry test skipped while its quay is closed \
+    **Holds:** a file of one test written for pytest, marked to be skipped because the quay is closed \
     **Snippet:**
 
       ```python

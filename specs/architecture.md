@@ -1,6 +1,6 @@
 ## The Shape of the Specifications
 
-The specifications are layered, each layer describing a different kind of thing, the methodology above the application, its rules reaching the application's specs, and the product above the technical. What each overview describes beyond its directory is set in [`specs/methodology/spec-placement/index-architecture-detail.md § What an Overview Describes`](/specs/methodology/spec-placement/index-architecture-detail.md#what-an-overview-describes).
+The specifications are layered. The methodology stands above the application, and its rules reach the application's specs. Within the application, the product stands above the technical. This tree names only the layers and the files that establish them:
 
 ```
 specs/
@@ -16,18 +16,19 @@ specs/
     └── technical/
 ```
 
-At the top of [`specs/`](/specs) sits [`specs/AGENTS.md`](/specs/AGENTS.md), Spec of Record's entry point. It holds:
+Each directory's own `index.md` lists what the directory holds. [`specs/methodology/scope/what-spec-of-record-governs.md § The Shape of the Scope`](/specs/methodology/scope/what-spec-of-record-governs.md#the-shape-of-the-scope) draws the specifications down to each methodology file or folder, beside the skills, the tests of their scripts and the documentation. What each overview describes beyond its directory is set in [`specs/methodology/spec-placement/index-architecture-detail.md § What an Overview Describes`](/specs/methodology/spec-placement/index-architecture-detail.md#what-an-overview-describes).
+
+**[`specs/AGENTS.md`](/specs/AGENTS.md).** Spec of Record's entry point. It is agent instructions, and no spec. It holds:
 - the constitutional principles, above every other rule of Spec of Record;
-- that every design declares a scope bounding its change, and the skills every change and every check is sent to, each forking on whether the canon or the application specs are touched, and the skills designing, writing and checking code;
-- where to find a rule mid-step;
-- how what a change reaches is kept in sync with it.
+- the skill each piece of work is sent to, whether the work changes a file or checks one;
+- the rule that every design declares a Scope, which bounds its change;
+- an index that finds a rule mid-step;
+- the rule that what a change reaches is kept in sync with it.
 
-The methodology holds the design, review and approval workflow, including who makes each check, how findings are settled and who decides each fix. See [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine).
+**[`specs/methodology/`](/specs/methodology).** The rules for writing a specification here, and for the code the specs govern. They include the workflow every change is designed, reviewed and approved by: who makes each check, how findings are settled and who decides each fix ([`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine`](/specs/methodology/design-workflow/design-refactor-refine.md#design-refactor-refine)). The methodology's overview, [`specs/methodology/architecture.md`](/specs/methodology/architecture.md), describes how its rules fit together, with the skills carrying them out.
 
-The entry point is agent instructions, and no spec.
+**[`specs/application/`](/specs/application).** The specification of the product itself, split by what a reader can rely on and how it is made true:
+- `product/` covers what a user or an integrating caller can experience, rely on or build against. Each is stated as a capability or a guarantee, rather than as an implementation choice. Its overview is [`specs/application/product/architecture.md`](/specs/application/product/architecture.md).
+- `technical/` describes the algorithms, schemas, service boundaries, models and infrastructure that fulfill those promises. Its overview is [`specs/application/technical/architecture.md`](/specs/application/technical/architecture.md).
 
-[`specs/methodology/scope/what-spec-of-record-governs.md § The Shape of the Scope`](/specs/methodology/scope/what-spec-of-record-governs.md#the-shape-of-the-scope) draws the whole scope, down to each methodology file or folder, and each directory's own `index.md` lists what it holds, so this tree names only the layers and the files that establish them. The methodology has its own overview, [`specs/methodology/architecture.md`](/specs/methodology/architecture.md), and the application one for each half, [`specs/application/product/architecture.md`](/specs/application/product/architecture.md) and [`specs/application/technical/architecture.md`](/specs/application/technical/architecture.md).
-
-**[`specs/methodology/`](/specs/methodology).** The rules for writing a specification here, and for the code the specs govern, described in its own overview, [`specs/methodology/architecture.md`](/specs/methodology/architecture.md), with the skills carrying its rules out.
-
-**[`specs/application/`](/specs/application).** The specification of the product itself, split by what a reader can rely on versus how it is made true. `product/` covers what a user or an integrating caller can experience, rely on, or build against, stated as a capability or a guarantee rather than as an implementation choice. `technical/` describes the algorithms, schemas, service boundaries, models and infrastructure that fulfill those promises. A product spec and its technical counterpart are two drawings of one subject, each from its own perspective, kept aligned ([`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Product and Technical Counterparts`](/specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md#product-and-technical-counterparts)).
+A product spec and its technical counterpart are two drawings of one subject, each from its own perspective, kept aligned ([`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Product and Technical Counterparts`](/specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md#product-and-technical-counterparts)).

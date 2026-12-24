@@ -4,11 +4,11 @@
 
 ## Parts
 
-{the observed parts, headed Part, Language, Framework, Build Tool, Test Framework, Code Roots and Excluded, a row for the projects a workspace builds together or for one project with its tests, with each version the files give; a line under it for each test folder, code no part holds, downloaded folder and generated output, saying where it goes. See `.ai/skills/survey-project-for-specs/SKILL.md § The Survey's Brief`}
+{the observed parts, headed Part, Language, Framework, Build Tool, Test Framework, Code Roots and Excluded, a row for the projects a workspace builds together or for one project with its tests, with each version the files give; under it, a line for each folder of tests and each folder of code no part holds, saying where it goes. See `.ai/skills/survey-project-for-specs/SKILL.md § The Survey's Brief`}
 
 ## What the parts rely on
 
-{the observed dependencies, headed Technology and Kind, a row for each database, cache, queue or other service the parts rely on in every environment, with its version and the projects that reach it; a line for each service only some environments use, naming them. See `.ai/skills/survey-project-for-specs/SKILL.md § The Survey's Brief`}
+{the observed dependencies, headed Technology and Kind, a row for each database, cache, queue or other service the parts rely on in every environment, with its version and the projects that reach it; under it, a line for each service only some environments use, naming them. See `.ai/skills/survey-project-for-specs/SKILL.md § The Survey's Brief`}
 
 ## Environments
 
@@ -24,8 +24,8 @@
 
 ## Left Open
 
-{each call the files did not decide, with what they show of it, for `design-specs` to raise; "None open." where there is none. See `.ai/skills/survey-project-for-specs/SKILL.md § The Survey's Brief`}
+{each call the files did not decide, with what they show of it, for `design-specs` to raise; `None open.` where there is none. See `.ai/skills/survey-project-for-specs/SKILL.md § The Survey's Brief`}
 
 ## Left out
 
-{what the survey did not read and why, each file it opened to settle a question; each folder ruled out, named with why; "None ruled out." where there is none. See `.ai/skills/survey-project-for-specs/SKILL.md § The Survey's Brief`}
+{what the survey did not read and why, each file it opened to settle a question; each folder ruled out, named with why; `None ruled out.` where there is none. See `.ai/skills/survey-project-for-specs/SKILL.md § The Survey's Brief`}

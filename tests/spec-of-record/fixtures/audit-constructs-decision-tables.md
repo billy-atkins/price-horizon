@@ -298,7 +298,7 @@
       ```
 
   - **Fixture:** garden-tasks-collected-without-a-why \
-    **Holds:** the same file and table, the Construct field on line 7, holding no Why field \
+    **Holds:** a file titled Garden Tasks of one section, Bed Tasks, declaring on line 7 a Collect Decision Table of the tasks a bed is given by its soil and the season, its Order any, holding no Why field, and three rows: clay aerated, winter mulched and sand in summer watered deeply \
     **Snippet:**
 
       ```markdown

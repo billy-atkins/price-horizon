@@ -141,3 +141,49 @@
       **Sources:**
         - `specs/crossing.md § Sailing`
       ````
+
+  - **Fixture:** crossing-captioned-with-a-slash \
+    **Holds:** a Markdown file on a ferry's crossing of two sections, Sailing and Crossing Diagram, the last holding a mermaid flowchart with its Caption and its Sources, the Caption holding `ebb/flood` in a code span \
+    **Snippet:**
+
+      ````markdown
+      # The Crossing
+
+      ## Sailing
+
+      The ferry leaves the quay on the hour, as `specs/crossing.md § Crossing Diagram` shows.
+
+      ## Crossing Diagram
+
+      ```mermaid
+      flowchart LR
+        Quay --> Island
+      ```
+
+      **Caption:** A ferry loading at the quay and sailing to the island, on an `ebb/flood` tide. \
+      **Sources:**
+        - `specs/crossing.md § Sailing`
+      ````
+
+  - **Fixture:** crossing-captioned-with-a-citation \
+    **Holds:** a Markdown file on a ferry's crossing of two sections, Sailing and Crossing Diagram, the last holding a mermaid flowchart with its Caption and its Sources, the Caption citing `specs/crossing.md § Sailing` \
+    **Snippet:**
+
+      ````markdown
+      # The Crossing
+
+      ## Sailing
+
+      The ferry leaves the quay on the hour, as `specs/crossing.md § Crossing Diagram` shows.
+
+      ## Crossing Diagram
+
+      ```mermaid
+      flowchart LR
+        Quay --> Island
+      ```
+
+      **Caption:** A ferry loading at the quay and sailing to the island, as `specs/crossing.md § Sailing` has it. \
+      **Sources:**
+        - `specs/crossing.md § Sailing`
+      ````

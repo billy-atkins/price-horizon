@@ -1,6 +1,6 @@
 ## Who Writes Each Part
 
-A report is written by more than one hand, each writing only its own parts, and no hand changes a record another wrote. Which hand writes each part of each kind of report:
+A report is written by more than one hand. Each hand writes only its own parts, and no hand changes a record another wrote. Which hand writes each part of each kind of report:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Kind of report, Part \
@@ -18,34 +18,36 @@ A report is written by more than one hand, each writing only its own parts, and 
 | "research", "another handed-off judgment's" | not("Script Output", "Causes", "Settlement", "Hand-back") | the cold agent |
 | "a Design, Refactor, Refine pass's", "a self-review's", "an audit's triage" | not("Script Output", "Causes", "Settlement", "Hand-back") | the builder |
 
-The Reading's Design Version is written by the agent that read the design's header, with the rest of the Reading, never by the builder at settling nor by `--log-entry` as the entry is appended, since either can come after a set of steers has raised the version.
+The Reading's Design Version is written with the rest of the Reading, by the agent that read the design's header. The builder never writes it at settling, and `--log-entry` never writes it as the entry is appended. Either can come after a set of steers has raised the version.
 
 The design script checks each part while the hand that wrote it holds the report, as [`§ Who Writes Each Part § Which Action Checks a Part`](#which-action-checks-a-part) has each part checked.
 
-Once the builder takes a report up, no check reads a part its cold agent wrote against the design or the files again. The part stands as it was taken up, held only to the fingerprint the take-up wrote of it ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)), which `--check-settled-report` and `--stamp-settled-report` confirm. A check of the builder's parts reads a cold agent's records for what they hold, as a Settlement names the Findings it settles, and holds those records to nothing. The builder changes files after the take-up, the design document while settling among them. A fix can write a searched phrase somewhere new, and a change to the design can remove a goal, a Frame Outcome or a step Objective a Finding names. So no later change refuses a part that was right as it was taken up, no taken-up report is left with the builder unable to be settled, and a report goes back to its cold agent only as [`§ Who Writes Each Part § The Report's Workflow`](#the-reports-workflow) returns one.
+**Once a report is taken up.** No check reads a part the cold agent wrote against the design or the files again. The part stands as it was taken up, held only to the fingerprint the take-up wrote of it ([`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#script-checks)). `--check-settled-report` and `--stamp-settled-report` confirm that the part still matches it. A check of the builder's parts reads a cold agent's records for what they hold, as a Settlement names the Findings it settles, and holds those records to nothing.
 
-The research binding the design is still read together as a report is validated, the report of each entry [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#what-the-design-script-checks) names. That reading is no check of a research report: it refuses no research report and returns none.
+The builder changes files after the take-up, the design document while settling among them. A fix can write a searched phrase somewhere new. A change to the design can remove a goal, a Frame Outcome or a step Objective a Finding names. So no later change refuses a part that was right as it was taken up, and no taken-up report is left with the builder unable to be settled. A report goes back to its cold agent only as [`§ Who Writes Each Part § The Report's Workflow`](#the-reports-workflow) returns one.
+
+**Research read together.** The research binding the design is still read together as a report is validated, the report of each entry [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#what-the-design-script-checks) names. That reading is no check of a research report. It refuses no research report and returns none.
 
 ### Which Action Checks a Part
 
-Which action of the design script checks a part of a report turns on whose part it is. What it checks of a report is [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#what-the-design-script-checks)'s to say:
+Which action of the design script checks a part of a report is decided by which hand wrote the part, as [`§ Who Writes Each Part`](#who-writes-each-part) has it. The order of a report's parts is no one hand's. What each action checks is as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#what-the-design-script-checks) has it:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Written by \
 **Input Values:**
-  - Written by: "a cold agent", "the builder", "no one hand"
+  - Written by: "a cold agent", "the builder", "the design script", "no one hand"
 
 | Written by | Checked by |
 |---|---|
 | "a cold agent" | `--check-handed-back`, as the cold agent hands the report back, and `--take-up-report`, which runs that check again as the builder takes the report up |
-| "the builder" | `--check-settled-report`, each time it is run, and `--stamp-settled-report`, which runs that check before it stamps |
+| "the builder", "the design script" | `--check-settled-report`, each time it is run, and `--stamp-settled-report` |
 | "no one hand" | each of those actions |
 
-The part no one hand wrote is the order of a report's parts. In a report the builder writes alone, every other part is the builder's. In a report a cold agent wrote, the builder's parts are the Causes, the Settlement and, in a review's report, each Search the builder adds after the reviewer's. The two actions checking a cold agent's part each read it against the design and the files as they then stand: its form and its layout, the form of each value holding places, each key it cites, each part of the design a Finding names, each place its Reads hold and each cause it names for assessing an area again where the report holds Read Assessments, and each Search it recorded, read as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Reading a Search`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#reading-a-search) has a cold agent's Search read at each.
+Each action checking a cold agent's part reads the part against the design and the files as they then stand.
 
 ### The Report's Workflow
 
-The fact independent author? holds when a cold agent writes part of the report. It stays fixed through rechecks.
+A check's report moves from its first writing to its entry in the design's log. The machine says who holds the report in each state, and what moves it on:
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
 **Table Name:** States
@@ -75,6 +77,15 @@ The fact independent author? holds when a cold agent writes part of the report. 
 | settled | entered | `--log-entry` appends the report's entry | the report's stamp is current |
 | with the builder | being written | the design script returns the report to its cold agent, clearing every part the builder and the take-up wrote | a part the cold agent wrote no longer matches the fingerprint the take-up wrote of it |
 
-Each action checks the parts [`§ Who Writes Each Part`](#who-writes-each-part) gives it. `--check-handed-back` holds the cold agent's parts to everything the design script checks of them, and refuses any other part the report holds. `--take-up-report` runs that check again and, where it passes, writes the report's Hand-back part, a fingerprint of each part the cold agent wrote. `--check-settled-report` holds the builder's parts to everything the design script checks of them, a report the builder writes alone in every part. It confirms that each part the cold agent wrote still matches its fingerprint, the builder's own Searches after a review's Searches aside, and checks nothing else of such a part. `--stamp-settled-report` makes each check `--check-settled-report` makes and stamps the report where they pass, as [`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp) has a report stamped.
+**Taking a report up.** Each action checks the parts [`§ Who Writes Each Part § Which Action Checks a Part`](#which-action-checks-a-part) gives it. `--check-handed-back` refuses any part the cold agent does not write. `--take-up-report`, where its check passes, writes the report's Hand-back. The Hand-back holds a fingerprint of each part the cold agent wrote. For a report of research, it holds too the content of each source area it can verify, as [`specs/methodology/working-files/checks-report/read-assessment.md § Read Assessment § Goal Verdict`](/specs/methodology/working-files/checks-report/read-assessment.md#goal-verdict) has the take-up keep an answer's evidence. The builder's own Searches after a review's Searches stand outside the fingerprint. `--stamp-settled-report` stamps the report as [`specs/methodology/working-files/checks-report/reports-stamp.md § A Report's Stamp`](/specs/methodology/working-files/checks-report/reports-stamp.md#a-reports-stamp) has a report stamped.
 
-A report goes back to its cold agent as [`§ Who Writes Each Part § The Report's Workflow`](#the-reports-workflow) moves it, with what the check reports. So the builder never edits or strips a cold part. The builder takes a refusal of its report in as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in. A report refused for a fault in the builder's own parts stays with the builder, who leaves the cold parts and the settlement as they stand and puts the builder's own parts right. Where the agent in use cannot continue a report that goes back, its check is run again with the same brief. The cold agent puts the refused part right and hands the report back, and `--take-up-report` reads it as a report newly handed back, so a research share so returned binds once it is taken up again.
+**A report sent back.** The design script returns a report to its cold agent with what the check reports. So the builder never edits or strips a cold part. The cold agent puts the refused part right and hands the report back. `--take-up-report` then reads it as a report newly handed back, so a research share so returned binds once it is taken up again. Where the agent in use cannot continue a report that goes back, its check is run again with the same brief.
+
+**A report refused for the builder's own parts.** The builder takes a refusal of its report in as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § What Sets the Work § Receiving Feedback`](/specs/methodology/design-workflow/design-refactor-refine.md#receiving-feedback) has feedback taken in. A report refused for a fault in the builder's own parts stays with the builder. The builder puts those parts right, and leaves the cold parts and the settlement as they stand.
+
+### Facts
+
+**Records:**
+  - **Name:** independent author? \
+    **Type:** boolean \
+    **Means:** whether a cold agent writes part of the report. It stays fixed through rechecks

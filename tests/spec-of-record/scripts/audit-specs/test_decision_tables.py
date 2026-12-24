@@ -59,16 +59,22 @@ def test_a_table_of_another_hit_policy_with_no_why_is_reported(fixtures):
     assert checked(fixtures, "garden-tasks-collected-without-a-why")[0] == [(RULE, 7, "a Collect table with no Why field")]
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
 @pytest.mark.action("--list-candidates")
 @pytest.mark.passes
 @pytest.mark.reads("audit-constructs-decision-tables.md", "watering-by-questions")
 def test_conditions_asked_as_questions_are_not_listed_for_reading(fixtures):
-    found, candidates = checked(fixtures, "watering-by-questions")
-    assert found == [] and [c for c in candidates if c[2] == KINDS] == []
+    _, candidates = checked(fixtures, "watering-by-questions")
+    assert [c for c in candidates if c[2] == KINDS] == []
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-constructs-decision-tables.md", "watering-by-questions")
+def test_a_table_whose_conditions_are_questions_passes(fixtures):
+    assert checked(fixtures, "watering-by-questions")[0] == []
+
+
 @pytest.mark.action("--list-candidates")
 @pytest.mark.reports
 @pytest.mark.reads("audit-constructs-decision-tables.md", "watering-need")
@@ -141,7 +147,7 @@ def test_priority_selects_the_higher_ranked_output_from_overlapping_rows(fixture
     pytest.param(key, expected, marks=pytest.mark.reads("audit-constructs-decision-tables.md", key))
     for key, expected in [("litres-sum", 5), ("litres-count", 2), ("litres-min", 2), ("litres-max", 3)]
 ])
-def test_aggregating_collect(fixtures, key, expected):
+def test_a_collect_table_aggregates_the_outcomes_of_the_rows_matched(fixtures, key, expected):
     values, rows, conditions = table_of(fixtures[key])
     assert constructs.evaluate(values, rows, conditions, ["litres"], {"soil": "clay", "season": "winter"}) == expected
 

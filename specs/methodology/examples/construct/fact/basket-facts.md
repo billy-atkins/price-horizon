@@ -7,7 +7,7 @@
 **Records:**
   - **Name:** basket-facts \
     **Purpose:** Example to follow \
-    **Expected Behavior:** The declarations distinguish a derived basket value, its initial values and optional data.
+    **Expected Behavior:** The declarations tell apart a derived basket total, a discount rate with an initial value and a coupon code that may be absent.
 
 #### Worked Example
 

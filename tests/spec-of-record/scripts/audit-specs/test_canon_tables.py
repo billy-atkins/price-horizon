@@ -12,7 +12,6 @@ def test_the_limits_of_a_share_are_read_by_their_key_and_their_value_column(fixt
     assert audit_run.limits(root) == (1000, 1.5, 4)
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
 @pytest.mark.reads("audit-tables.md", "stack-with-an-escaped-pipe")
 def test_an_escaped_pipe_in_the_stacks_table_parts_no_column(fixtures, work):
     table = code_checks.stack_table(project(work, fixtures, {"stack-with-an-escaped-pipe": code_checks.STACK}))

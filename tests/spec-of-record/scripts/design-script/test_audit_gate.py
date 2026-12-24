@@ -78,92 +78,218 @@ def test_preparation_and_a_report_alone_never_confirm_hand_back(fixtures, work, 
     assert expected.get(stage, "audit-requested-1 " + CODE_RUN + ": outcome unknown") in gate(root, monkeypatch, capsys, "code")
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
-@pytest.mark.action("--log-entry")
-@pytest.mark.passes("--log-entry", "unfinished-audit-has-the-users-choice")
-@pytest.mark.reports("--log-entry", "unfinished-audit-has-the-users-choice")
-@pytest.mark.reads("design-script-designs.md", APPLYING)
-@pytest.mark.reads("audit-case-evidence.md", READINGS)
-@LIMITS_READ
-def test_a_specs_audits_completion_is_logged_only_once_its_run_has_ended(fixtures, work, monkeypatch, capsys):
+def specs_run_started(work, fixtures, monkeypatch):
+    """-> (the project's root, the specs audit's run), its shares packed and no answer joined."""
     import audit_run
     root = both_owed(work, fixtures, monkeypatch)
     project(work, fixtures, {READINGS: dd.spec_text.READING_CHECKS, **LIMITS})
     logged(root, monkeypatch, BYPASS_CODE, SPECS)
-    audit_run.start(root, SPECS_RUN, ["documentation"])  # its shares packed, and no answer joined
+    audit_run.start(root, SPECS_RUN, ["documentation"])
+    return root, audit_run.Run(root, root / SPECS_RUN)
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", APPLYING)
+@pytest.mark.reads("audit-case-evidence.md", READINGS)
+@LIMITS_READ
+def test_a_specs_audits_completion_is_refused_while_its_run_goes_on(fixtures, work, monkeypatch, capsys):
+    root, _ = specs_run_started(work, fixtures, monkeypatch)
+    before = held(root)
     assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-completed")) == 1
-    assert "the audit's run has not ended" in capsys.readouterr().out
-    assert audit_run.Run(root, root / SPECS_RUN).join() == []  # nothing left to read, so the run ends
-    logged(root, monkeypatch, audit_response("audit-completed"))
+    assert "the audit's run has not ended" in capsys.readouterr().out and held(root) == before
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", APPLYING)
+@pytest.mark.reads("audit-case-evidence.md", READINGS)
+@LIMITS_READ
+def test_a_specs_audits_completion_is_logged_once_its_run_has_ended(fixtures, work, monkeypatch):
+    root, run = specs_run_started(work, fixtures, monkeypatch)
+    assert run.join() == []  # nothing left to read, so the run ends
+    assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-completed")) == 0
     assert "**Unanswered:** 0" in (root / DESIGN).read_text(encoding="utf-8")
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+ACCEPTED = [DESIGN, "audit-unfinished-call", "Request=audit-requested-1", "Audit Choice=accept"]
+
+
+def handed_back_unfinished(work, fixtures, monkeypatch, *entries):
+    """-> the root of a project whose specs audit is handed back with one judgment unanswered, each entry given then
+    logged."""
+    root = both_owed(work, fixtures, monkeypatch)
+    project(work, fixtures, {"ferry-targeted-catalog": dd.spec_text.READING_CHECKS, **LIMITS})
+    logged(root, monkeypatch, BYPASS_CODE, SPECS)
+    reader_run(root, SPECS_RUN, left=1)
+    logged(root, monkeypatch, audit_response("audit-completed"), *entries)
+    return root
+
+
+def triage_stamped(work, fixtures, monkeypatch, root):
+    project(work, fixtures, {"audit-report-finding-nothing": TRIAGE})
+    if acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE):
+        pytest.fail("cannot stamp the triage's report")
+
+
+@pytest.mark.action("--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", APPLYING)
+@pytest.mark.reads("audit-targeted-assignment.md", "ferry-targeted-catalog")
+@LIMITS_READ
+def test_completed_audits_entry_counts_the_judgments_left_unanswered(fixtures, work, monkeypatch):
+    root = handed_back_unfinished(work, fixtures, monkeypatch)
+    assert "**Unanswered:** 1" in (root / DESIGN).read_text(encoding="utf-8")
+
+
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
-@pytest.mark.action("--check-audits", "--log-entry", "--stamp-settled-report")
-@pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
 @pytest.mark.reports("--log-entry", "unfinished-audit-has-the-users-choice")
-@pytest.mark.passes("--check-audits", "audits-run-or-bypassed")
-@pytest.mark.passes("unfinished-audit-has-the-users-choice")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
 @pytest.mark.reads("audit-targeted-assignment.md", "ferry-targeted-catalog")
 @pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
 @LIMITS_READ
-def test_an_audit_handed_back_with_judgments_unanswered_is_triaged_only_once_the_user_accepts_it(fixtures, work, monkeypatch, capsys):
-    root = both_owed(work, fixtures, monkeypatch)
-    project(work, fixtures, {"ferry-targeted-catalog": dd.spec_text.READING_CHECKS, **LIMITS, "audit-report-finding-nothing": TRIAGE})
-    logged(root, monkeypatch, BYPASS_CODE, SPECS)
-    reader_run(root, SPECS_RUN, left=1)
-    logged(root, monkeypatch, audit_response("audit-completed"))
-    assert "**Unanswered:** 1" in (root / DESIGN).read_text(encoding="utf-8")
-    assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
-    capsys.readouterr()
+def test_triage_of_an_unfinished_audit_the_user_has_not_accepted_is_refused(fixtures, work, monkeypatch, capsys):
+    root = handed_back_unfinished(work, fixtures, monkeypatch)
+    triage_stamped(work, fixtures, monkeypatch, root)
+    before = held(root)
     assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-triaged")) == 1
-    assert "with no audit-unfinished-call entry holding the Audit Choice accept" in capsys.readouterr().out
-    assert SPECS_RUN + ": audit-completed, awaiting triage" in gate(root, monkeypatch, capsys, "specs")
-    logged(root, monkeypatch, [DESIGN, "audit-unfinished-call", "Request=audit-requested-1", "Audit Choice=accept"],
-           audit_response("audit-triaged"))
+    assert "with no audit-unfinished-call entry holding the Audit Choice accept" in capsys.readouterr().out and held(root) == before
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--log-entry", "unfinished-audit-has-the-users-choice")
+@pytest.mark.reads("design-script-designs.md", APPLYING)
+@pytest.mark.reads("audit-targeted-assignment.md", "ferry-targeted-catalog")
+@pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
+@LIMITS_READ
+def test_triage_of_an_unfinished_audit_the_user_accepted_is_logged(fixtures, work, monkeypatch):
+    root = handed_back_unfinished(work, fixtures, monkeypatch, ACCEPTED)
+    triage_stamped(work, fixtures, monkeypatch, root)
+    assert acted(monkeypatch, root, dd.log_entry, audit_response("audit-triaged")) == 0
+    assert "**Entry:** audit-triaged-1" in (root / DESIGN).read_text(encoding="utf-8")
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits", "--log-entry")
+@pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
+@pytest.mark.reads("design-script-designs.md", APPLYING)
+@pytest.mark.reads("audit-targeted-assignment.md", "ferry-targeted-catalog")
+@LIMITS_READ
+@pytest.mark.parametrize("entries, awaited", [
+    ([], "returned unfinished with 1 judgments unanswered, awaiting the user's choice"),
+    ([ACCEPTED], "audit-completed, awaiting triage"),
+], ids=["not-accepted", "accepted"])
+def test_unfinished_audit_awaits_the_users_choice_and_then_its_triage(fixtures, work, monkeypatch, capsys, entries, awaited):
+    root = handed_back_unfinished(work, fixtures, monkeypatch, *entries)
+    assert SPECS_RUN + ": " + awaited in gate(root, monkeypatch, capsys, "specs")
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits", "--log-entry", "--stamp-settled-report")
+@pytest.mark.passes("--check-audits", "audits-run-or-bypassed")
+@pytest.mark.reads("design-script-designs.md", APPLYING)
+@pytest.mark.reads("audit-targeted-assignment.md", "ferry-targeted-catalog")
+@pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
+@LIMITS_READ
+def test_accepted_unfinished_audit_earns_its_credit_once_triaged(fixtures, work, monkeypatch, capsys):
+    root = handed_back_unfinished(work, fixtures, monkeypatch, ACCEPTED)
+    triage_stamped(work, fixtures, monkeypatch, root)
+    logged(root, monkeypatch, audit_response("audit-triaged"))
     # what the user accepted accounts for the judgment left, and the full audit's answers for the rest of the change
     assert "0 problems" in gate(root, monkeypatch, capsys)
 
 
+ENDINGS = pytest.mark.parametrize("outcome", ["audit-interrupted", "audit-failed"])
+
+
+def both_ended(work, fixtures, monkeypatch, outcome):
+    """-> the root of a project whose code audit ended with the outcome given and whose specs audit failed."""
+    root = both_owed(work, fixtures, monkeypatch)
+    logged(root, monkeypatch, CODE, SPECS, audit_response(outcome), audit_response("audit-failed", 2))
+    return root
+
+
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
-@pytest.mark.reads("design-script-designs.md", APPLYING)
-@pytest.mark.parametrize("peer_fails", [False, True])
-@pytest.mark.parametrize("outcome", ["audit-interrupted", "audit-failed"])
-@pytest.mark.passes("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
-def test_bypass_while_waiting_for_retry_rechecks_each_peer(fixtures, work, monkeypatch, capsys, outcome, peer_fails):
-    root = both_owed(work, fixtures, monkeypatch)
-    logged(root, monkeypatch, CODE, SPECS, audit_response(outcome))
-    logged(root, monkeypatch, audit_response("audit-failed" if peer_fails else "audit-interrupted", 2))
-    if not peer_fails:
-        logged(root, monkeypatch, BYPASS_SPECS)
-    before = gate(root, monkeypatch, capsys, "code", "specs") if peer_fails else gate(root, monkeypatch, capsys, "code")
-    assert CODE_RUN + ": " + outcome + ", awaiting a retry decision" in before
+@pytest.mark.reads("design-script-designs.md", APPLYING)
+@ENDINGS
+def test_audit_ended_without_a_report_awaits_a_retry_decision(fixtures, work, monkeypatch, capsys, outcome):
+    pending = gate(both_ended(work, fixtures, monkeypatch, outcome), monkeypatch, capsys, "code", "specs")
+    assert CODE_RUN + ": " + outcome + ", awaiting a retry decision" in pending
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits", "--log-entry")
+@pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
+@pytest.mark.reads("design-script-designs.md", APPLYING)
+@ENDINGS
+def test_bypass_of_one_audit_leaves_its_peers_retry_decision_due(fixtures, work, monkeypatch, capsys, outcome):
+    root = both_ended(work, fixtures, monkeypatch, outcome)
     logged(root, monkeypatch, BYPASS_CODE)
-    if peer_fails:
-        assert SPECS_RUN + ": audit-failed, awaiting a retry decision" in gate(root, monkeypatch, capsys, "specs")
-        logged(root, monkeypatch, BYPASS_SPECS)
+    assert SPECS_RUN + ": audit-failed, awaiting a retry decision" in gate(root, monkeypatch, capsys, "specs")
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits", "--log-entry")
+@pytest.mark.passes("--check-audits", "audits-run-or-bypassed")
+@pytest.mark.reads("design-script-designs.md", APPLYING)
+@ENDINGS
+def test_bypass_of_each_audit_answers_its_retry_decision(fixtures, work, monkeypatch, capsys, outcome):
+    root = both_ended(work, fixtures, monkeypatch, outcome)
+    logged(root, monkeypatch, BYPASS_CODE, BYPASS_SPECS)
     assert "0 problems" in gate(root, monkeypatch, capsys)
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
-@pytest.mark.passes("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
 @pytest.mark.reads("design-script-settled.md", RUN)
-def test_standalone_report_cannot_supply_credit_or_answer_a_request_after_bypass(fixtures, work, monkeypatch, capsys):
+@pytest.mark.parametrize("entries, said", [
+    ([], "neither run nor bypassed"),
+    ([BYPASS_SPECS, SPECS], SPECS_RUN + ": outcome unknown"),
+], ids=["no-request", "request-after-a-bypass"])
+def test_standalone_report_supplies_no_credit_and_answers_no_request(fixtures, work, monkeypatch, capsys, entries, said):
     root = both_owed(work, fixtures, monkeypatch)
     project(work, fixtures, {RUN: FERRY})
-    logged(root, monkeypatch, BYPASS_CODE)
-    assert "neither run nor bypassed" in gate(root, monkeypatch, capsys, "specs")
-    logged(root, monkeypatch, BYPASS_SPECS)
+    logged(root, monkeypatch, BYPASS_CODE, *entries)
+    assert said in gate(root, monkeypatch, capsys, "specs")
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits", "--log-entry")
+@pytest.mark.passes("--check-audits", "audits-run-or-bypassed")
+@pytest.mark.reads("design-script-designs.md", APPLYING)
+def test_audits_never_requested_are_answered_by_their_bypass(fixtures, work, monkeypatch, capsys):
+    root = both_owed(work, fixtures, monkeypatch)
+    logged(root, monkeypatch, BYPASS_CODE, BYPASS_SPECS)
     assert "0 problems" in gate(root, monkeypatch, capsys)
-    logged(root, monkeypatch, SPECS)
-    assert SPECS_RUN + ": outcome unknown" in gate(root, monkeypatch, capsys, "specs")
+
+
+def code_failed_after_specs(work, fixtures, monkeypatch):
+    """-> the root of a project whose specs audit is handed back and whose code audit then failed."""
+    root = both_owed(work, fixtures, monkeypatch)
+    logged(root, monkeypatch, CODE, SPECS)
+    project(work, fixtures, {READINGS: dd.spec_text.READING_CHECKS, **LIMITS})
+    reader_run(root, SPECS_RUN)
+    logged(root, monkeypatch, audit_response("audit-completed", 2), audit_response("audit-failed"))
+    return root
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits", "--log-entry")
+@pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
+@pytest.mark.reads("design-script-designs.md", APPLYING)
+@pytest.mark.reads("audit-case-evidence.md", READINGS)
+@LIMITS_READ
+def test_last_failure_does_not_hide_a_report_awaiting_triage(fixtures, work, monkeypatch, capsys):
+    pending = gate(code_failed_after_specs(work, fixtures, monkeypatch), monkeypatch, capsys, "specs", "code")
+    assert "audit-completed, awaiting triage" in pending and "audit-failed, awaiting a retry decision" in pending
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
@@ -173,19 +299,41 @@ def test_standalone_report_cannot_supply_credit_or_answer_a_request_after_bypass
 @pytest.mark.reads("audit-case-evidence.md", READINGS)
 @pytest.mark.reads("design-script-reports.md", "audit-report-finding-nothing")
 @LIMITS_READ
-def test_last_failure_does_not_hide_a_report_awaiting_triage(fixtures, work, monkeypatch, capsys):
-    root = both_owed(work, fixtures, monkeypatch)
-    logged(root, monkeypatch, CODE, SPECS)
-    project(work, fixtures, {READINGS: dd.spec_text.READING_CHECKS, **LIMITS, "audit-report-finding-nothing": TRIAGE})
-    reader_run(root, SPECS_RUN)
-    logged(root, monkeypatch, audit_response("audit-completed", 2), audit_response("audit-failed"))
-    assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
-    pending = gate(root, monkeypatch, capsys, "specs", "code")
-    assert "audit-completed, awaiting triage" in pending and "audit-failed, awaiting a retry decision" in pending
+def test_triage_of_one_audit_leaves_its_peers_failure_alone_due(fixtures, work, monkeypatch, capsys):
+    root = code_failed_after_specs(work, fixtures, monkeypatch)
+    triage_stamped(work, fixtures, monkeypatch, root)
     logged(root, monkeypatch, audit_response("audit-triaged", 2))
     # the specs audit's answers account for the change, whichever kind of audit gave them, so the code audit alone is due
-    settled = gate(root, monkeypatch, capsys, "code")
-    assert "awaiting triage" not in settled
+    assert "awaiting triage" not in gate(root, monkeypatch, capsys, "code")
+
+
+def full_code_audit_triaged(work, fixtures, monkeypatch):
+    """-> the root of a project whose full code audit is triaged and whose specs audit is bypassed."""
+    root = both_owed(work, fixtures, monkeypatch)
+    project(work, fixtures, {READINGS: dd.spec_text.READING_CHECKS, "project-code-checks": "specs/methodology/code-reading-checks.md"})
+    logged(root, monkeypatch, CODE)
+    run = root / CODE_RUN
+    if dd.prepare_audit_assignment(root, run):
+        pytest.fail("cannot prepare the code audit's assignment")
+    run.write_text(fixtures["heron-code-report-complete"].replace("REVISION", dd.evidence_revision(root)), encoding="utf-8")
+    logged(root, monkeypatch, audit_response("audit-completed"))
+    project(work, fixtures, {"heron-code-triage": TRIAGE})
+    if acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE):
+        pytest.fail("cannot stamp the triage's report")
+    logged(root, monkeypatch, audit_response("audit-triaged"), BYPASS_SPECS)
+    return root
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits", "--log-entry", "--stamp-settled-report")
+@pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
+@pytest.mark.reads("design-script-designs.md", APPLYING)
+@pytest.mark.reads("audit-whole-project.md", "project-code-checks")
+@pytest.mark.reads("audit-case-evidence.md", READINGS)
+@pytest.mark.reads("design-script-reports.md", "heron-code-triage", "heron-code-report-complete")
+def test_full_code_audit_triaged_gives_no_credit_for_the_targeted_audit(fixtures, work, monkeypatch, capsys):
+    root = full_code_audit_triaged(work, fixtures, monkeypatch)
+    assert "targeted audit neither run nor bypassed" in gate(root, monkeypatch, capsys, "code")
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
@@ -201,23 +349,8 @@ def test_last_failure_does_not_hide_a_report_awaiting_triage(fixtures, work, mon
     pytest.param("bird-citing-product-target", "code/bird.py", ("independent assignment belongs to another scope or revision",),
                  marks=pytest.mark.reads("search-corpus-code.md", "bird-citing-product-target"), id="stale-revision"),
 ])
-def test_full_code_triage_checks_currency_without_targeted_credit(fixtures, work, monkeypatch, capsys, replacement, path, problems):
-    root = both_owed(work, fixtures, monkeypatch)
-    project(work, fixtures, {READINGS: dd.spec_text.READING_CHECKS, "project-code-checks": "specs/methodology/code-reading-checks.md"})
-    logged(root, monkeypatch, CODE)
-    run = root / CODE_RUN
-    assert dd.prepare_audit_assignment(root, run) == 0
-    revision = dd.evidence_revision(root)
-    run.write_text(fixtures["heron-code-report-complete"].replace("REVISION", revision), encoding="utf-8")
-    logged(root, monkeypatch, audit_response("audit-completed"))
-    project(work, fixtures, {"heron-code-triage": TRIAGE})
-    assert acted(monkeypatch, root, dd.stamp_settled_report, TRIAGE) == 0
-    assert CODE_RUN + ": audit-completed, awaiting triage" in gate(root, monkeypatch, capsys, "code", "specs")
-    logged(root, monkeypatch, audit_response("audit-triaged"))
-    assert "neither run nor bypassed" in gate(root, monkeypatch, capsys, "specs", "code")
-    logged(root, monkeypatch, BYPASS_SPECS)
-    assert "targeted audit neither run nor bypassed" in gate(root, monkeypatch, capsys, "code")
-
+def test_triaged_code_audit_no_longer_current_is_reported(fixtures, work, monkeypatch, capsys, replacement, path, problems):
+    root = full_code_audit_triaged(work, fixtures, monkeypatch)
     project(work, fixtures, {replacement: path})
     stale = gate(root, monkeypatch, capsys, "code")
     for problem in problems:
@@ -225,38 +358,52 @@ def test_full_code_triage_checks_currency_without_targeted_credit(fixtures, work
     assert "retry decision" not in stale
 
 
-def complete_specs(work, fixtures, monkeypatch):
+def code_retry_failed(work, fixtures, monkeypatch, *entries):
+    """-> the root of a project whose specs audit is triaged, whose code audit failed and whose retry of it failed too,
+    each entry given then logged."""
     root = both_owed(work, fixtures, monkeypatch, SETTLED)
     project(work, fixtures, {READINGS: dd.spec_text.READING_CHECKS, **LIMITS, "ferry-coverage-triage": TRIAGE})
     reader_run(root, FERRY)
+    logged(root, monkeypatch, CODE, audit_response("audit-failed", 2), request_audit("code", NEXT_CODE),
+           audit_response("audit-failed", 3), *entries)
     return root
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
-@pytest.mark.passes("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", SETTLED)
 @pytest.mark.reads("design-script-reports.md", "ferry-coverage-triage")
 @pytest.mark.reads("audit-case-evidence.md", READINGS)
 @LIMITS_READ
-@pytest.mark.parametrize("change, problem", [
-    # a correction of code touches no text an answer was given on, so the full audit's answers still account for the change
-    pytest.param("correction", "0 problems", marks=pytest.mark.reads("search-corpus-code.md", "bird-citing-product-target")),
-    ("scope", FERRY + " audit-completed, audit-triaged-1: missing required sub-scope: core-canon"),
-])
-def test_failed_code_retry_preserves_specs_through_a_code_correction_and_until_the_scope_changes(fixtures, work, monkeypatch, capsys, change, problem):
-    root = complete_specs(work, fixtures, monkeypatch)
-    logged(root, monkeypatch, CODE, audit_response("audit-failed", 2))
-    assert CODE_RUN + ": audit-failed" in gate(root, monkeypatch, capsys, "code")
-    logged(root, monkeypatch, request_audit("code", NEXT_CODE), audit_response("audit-failed", 3))
-    retry = gate(root, monkeypatch, capsys, "code")
+def test_failed_retry_stands_in_place_of_the_failure_it_answers(fixtures, work, monkeypatch, capsys):
+    retry = gate(code_retry_failed(work, fixtures, monkeypatch), monkeypatch, capsys, "code")
     assert NEXT_CODE + ": audit-failed" in retry and CODE_RUN not in retry
-    logged(root, monkeypatch, BYPASS_CODE)
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits", "--log-entry")
+@pytest.mark.passes("--check-audits", "audits-run-or-bypassed")
+@pytest.mark.reads("design-script-designs.md", SETTLED)
+@pytest.mark.reads("design-script-reports.md", "ferry-coverage-triage")
+@pytest.mark.reads("audit-case-evidence.md", READINGS)
+@LIMITS_READ
+@pytest.mark.reads("search-corpus-code.md", "bird-citing-product-target")
+def test_specs_audit_keeps_its_credit_through_a_correction_of_code(fixtures, work, monkeypatch, capsys):
+    root = code_retry_failed(work, fixtures, monkeypatch, BYPASS_CODE)
+    # a correction of code touches no text an answer was given on, so the full audit's answers still account for the change
+    project(work, fixtures, {"bird-citing-product-target": "code/bird.py"})
     assert "0 problems" in gate(root, monkeypatch, capsys)
-    if change == "correction":
-        project(work, fixtures, {"bird-citing-product-target": "code/bird.py"})
-    else:
-        logged(root, monkeypatch, [DESIGN, "user-edit", "Places=specs/index.md"])
-    after = gate(root, monkeypatch, capsys, *(["specs"] if change == "scope" else []))
-    assert problem in after and "retry decision" not in after
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits", "--log-entry")
+@pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
+@pytest.mark.reads("design-script-designs.md", SETTLED)
+@pytest.mark.reads("design-script-reports.md", "ferry-coverage-triage")
+@pytest.mark.reads("audit-case-evidence.md", READINGS)
+@LIMITS_READ
+def test_specs_audit_loses_its_credit_where_the_scope_grows(fixtures, work, monkeypatch, capsys):
+    root = code_retry_failed(work, fixtures, monkeypatch, BYPASS_CODE, [DESIGN, "user-edit", "Places=specs/index.md"])
+    after = gate(root, monkeypatch, capsys, "specs")
+    assert FERRY + " audit-completed, audit-triaged-1: missing required sub-scope: core-canon" in after and "retry decision" not in after

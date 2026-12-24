@@ -11,7 +11,7 @@
 
 #### Worked Example
 
-An installment of a loan from due to paid or written off, written whole as a file would hold it, each kind of time trigger moving it. It falls overdue at an absolute instant, the close of its due date in New York. It goes to collection once 30 days pass in overdue, relative time. It is written off once 60 business days pass in collection, a condition on the business date, a clock other than the wall clock, counted from the business date the move to collection records. It is paid once its balance reaches zero, a condition:
+An installment of a loan runs from due to paid or written off, and each kind of time trigger moves it. It falls overdue at an absolute instant, the close of its due date in New York. It goes to collection by relative time, once 30 days pass in overdue. It is written off once 60 business days pass in collection. That trigger is a condition on the business date, a clock other than the wall clock. The 60 days are counted from the business date the move to collection records. The installment is paid once its balance reaches zero, a condition too. The example is written whole, as a file would hold it:
 
 ```markdown
 ## Installment
@@ -76,7 +76,7 @@ The business date an installment goes to collection, recorded as it goes.
 
   - **Name:** trading calendar \
     **Type:** context<weekend: list<number>, holidays: list<date>> \
-    **Means:** the lender's business days, its weekend Saturday and Sunday and its holidays the bank holidays it keeps
+    **Means:** the lender's business days. The weekend is Saturday and Sunday. The holidays are the bank holidays the lender keeps
 
   - **Name:** collection began \
     **Type:** date \
@@ -84,4 +84,4 @@ The business date an installment goes to collection, recorded as it goes.
     **Means:** the business date the installment went to collection
 ```
 
-The fall overdue reads the wall clock at 17:00 in New York, a date and time in that zone, where the due date alone would stand for its midnight UTC. The 30 days are counted from entering overdue. The write-off counts business days from entering collection, so the move to collection records its business date by its effect, and the write-off is a condition on the business date, taken the moment that clock reaches the 60th business day after it. A payment clearing the balance pays the installment from any state it is owed in.
+The fall overdue reads the wall clock at 17:00 in New York, a date and time in that zone. The due date alone would stand for its midnight UTC. The 30 days are counted from entering overdue. The write-off counts business days from entering collection, so the effect of the move to collection records the business date of that move. The write-off is taken the moment the business date reaches the 60th business day after the recorded date. A payment clearing the balance pays the installment from any state it is owed in.

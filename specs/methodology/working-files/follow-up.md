@@ -2,14 +2,20 @@
 
 A follow-up is a to-do that may stay open indefinitely. Anyone can ask to check or change the list with or without a design in progress. A design may hand off work to it. Each entry gives a reader enough context to decide whether to take up the work.
 
-The user sees and approves the exact new or amended text before it is written. Only an explicit request to delete a named item discards it. Deletion says nothing about completion. No backup, archive or other recoverable copy of a deleted entry survives in the working files. A record of the handoff can still identify the decision and the destination.
+The user sees and approves the exact new or amended text before it is written. Deletion says nothing about completion. No backup, archive or other recoverable copy of a deleted entry survives in the working files. A design's log keeps only what identifies the decision and the destination of a handoff. It never copies a follow-up's entry, whether the entry still stands or is deleted.
 
-The first heading of `.ai/follow-ups.md` is `# Follow-ups`. A short introduction names the list and cites this section. The remaining headings group the entries by priority. Each priority may appear once, in this order:
-- `## High`, the work to consider first
-- `## Medium`, work that can wait for High
-- `## Low`, work that can wait for both
+The first heading of `.ai/follow-ups.md` is `# Follow-ups`. A short introduction names the list and cites this section. The remaining headings group the entries by priority. Each priority heading appears at most once. The priorities, in the order their headings stand:
 
-Names are unique across the list. Each entry has these nonempty parts in order:
+**Reference Key:** Priority Heading \
+**Required:** Means
+
+| Priority Heading | Means |
+|---|---|
+| `## High` | the work to consider first |
+| `## Medium` | work that can wait for High |
+| `## Low` | work that can wait for both |
+
+Names are unique across the list. The parts of each entry, each nonempty, in order:
 
 **Reference Key:** Part \
 **Required:** Form, Required, Holds
@@ -30,7 +36,7 @@ Names are unique across the list. Each entry has these nonempty parts in order:
 | not-started | recorded, and not yet taken up | true | false |
 | in-progress | taken up, usually as a design document | false | false |
 | done | resolved and removed | false | true |
-| deleted | discarded at the user’s request and removed | false | true |
+| deleted | discarded at the user's request and removed | false | true |
 
 **Table Name:** Transitions
 

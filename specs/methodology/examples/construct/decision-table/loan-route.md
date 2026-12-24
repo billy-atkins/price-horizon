@@ -27,4 +27,4 @@ Where a loan application is sent: by its amount, then a credit check, then the a
 | > 10000 | true | false | an approval |
 ```
 
-No credit check is asked of an application of 10000 or less. The applicant's history is asked only of one that passed its credit check, as the tree would ask them. Each row writes out the answers before it. A change to one route then leaves the others as they stood. Each leaf is a row, an application over 10000 that passed its credit check with no prior default among them, so the check finds a case a change leaves no row matching.
+The table is a tree of questions, written as [`specs/methodology/modeling-constructs.md § Constructs § Decision Table § A Tree of Questions`](/specs/methodology/modeling-constructs.md#a-tree-of-questions) has one. No credit check is asked of an application of 10000 or less. The applicant's history is asked only of one that passed its credit check. An application over 10000 that passed its credit check with no prior default is a leaf with a row of its own, left to no Default Output.

@@ -116,7 +116,7 @@
       ```
 
   - **Fixture:** review-taken-up-and-settled-reading-a-section-the-guide-lacks \
-    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up and settled, as review-taken-up-and-settled holds it but for its Settling Reads, which name the section The Winter Timetable of docs/guide.md beside The Ferry, a section the guide does not hold \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up and settled, its Settling Reads naming the guide's section The Ferry and a section The Winter Timetable \
     **Snippet:**
 
       ```markdown
@@ -346,7 +346,7 @@
       ```
 
   - **Fixture:** ferry-design-drafted-after-its-first-round \
-    **Holds:** an earlier ferry design with a first adversarial review and no separate drafting history \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, a log of four entries: entered, goals-agreed, plan-change and an adversarial-review counting one implementation flaw \
     **Snippet:**
 
       ```markdown
@@ -3347,7 +3347,7 @@
       ```
 
   - **Fixture:** review-settling-the-winter-judgment \
-    **Holds:** the settled review whose primary change also settles the winter judgment's finding \
+    **Holds:** an adversarial review's report taken up and settled, the place its Cause's step fix changes settling its own Finding and winter-crossing, a finding it does not hold \
     **Snippet:**
 
       ```markdown
@@ -3462,7 +3462,7 @@
       ```
 
   - **Fixture:** winter-judgment-adversarial-cause \
-    **Holds:** the winter crossing's marked Settlement citing the Cause in adversarial-review round 1 \
+    **Holds:** a handed-off judgment's report holding its Settlement alone, one settlement of the finding winter-crossing as an implementation flaw, its Cause cited in the first adversarial review's report \
     **Snippet:**
 
       ```markdown
@@ -3483,7 +3483,7 @@
       ```
 
   - **Fixture:** winter-judgment-post-apply-cause \
-    **Holds:** the winter crossing's marked Settlement citing the Cause in post-apply-review round 1 \
+    **Holds:** a handed-off judgment's report holding its Settlement alone, one settlement of the finding winter-crossing as an implementation flaw, its Cause cited in the first post-apply review's report \
     **Snippet:**
 
       ```markdown
@@ -3504,7 +3504,7 @@
       ```
 
   - **Fixture:** winter-judgment-another-rounds-cause \
-    **Holds:** the winter crossing's marked Settlement citing the Cause in adversarial-review round 2 \
+    **Holds:** a handed-off judgment's report holding its Settlement alone, one settlement of the finding winter-crossing as an implementation flaw, its Cause cited in the second adversarial review's report \
     **Snippet:**
 
       ```markdown
@@ -3525,7 +3525,7 @@
       ```
 
   - **Fixture:** winter-judgment-no-cause \
-    **Holds:** the winter crossing's marked Settlement without a Cause citation \
+    **Holds:** a handed-off judgment's report holding its Settlement alone, one settlement of the finding winter-crossing as an implementation flaw, naming no Cause \
     **Snippet:**
 
       ```markdown
@@ -3545,7 +3545,7 @@
       ```
 
   - **Fixture:** winter-judgment-later-no-cause \
-    **Holds:** the winter crossing's marked Settlement without a Cause citation in a later judgment \
+    **Holds:** the second handed-off judgment's report holding its Settlement alone, one settlement of the finding winter-crossing as an implementation flaw, naming no Cause \
     **Snippet:**
 
       ```markdown
@@ -3565,7 +3565,7 @@
       ```
 
   - **Fixture:** adversarial-round-before-independent-judgment \
-    **Holds:** an earlier-form adversarial round followed by a separately logged winter judgment \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1, a log of five entries ending in an adversarial-review and then a handed-off-judgment, each counting one implementation flaw \
     **Snippet:**
 
       ```markdown
@@ -3689,7 +3689,7 @@
       ```
 
   - **Fixture:** post-apply-round-before-independent-judgment \
-    **Holds:** an earlier-form post-apply round followed by a separately logged winter judgment \
+    **Holds:** the design ferry-times-in-the-guide applying at version 1.0.1, its one step naming the guide and docs/notes.md, its log ending in a post-apply-review and then a handed-off-judgment, each counting one implementation flaw \
     **Snippet:**
 
       ```markdown
@@ -3822,7 +3822,7 @@
       ```
 
   - **Fixture:** review-holding-misses-for-the-judgments-cause \
-    **Holds:** the round with Misses on a Cause that only a handed-off judgment justified \
+    **Holds:** an adversarial review's report taken up and settled, holding a second Cause, night-crossing, of a Decision and a Miss, with no Proposed Change, which no Settlement names \
     **Snippet:**
 
       ```markdown
@@ -3945,7 +3945,7 @@
       ```
 
   - **Fixture:** review-changing-the-guide-for-the-judgment-alone \
-    **Holds:** a round with no Findings or Settlements of its own whose primary changed place settles the winter judgment alone \
+    **Holds:** an adversarial review's report holding no Findings and no Settlements, the place its Cause's step fix changes settling winter-crossing, a finding it does not hold \
     **Snippet:**
 
       ```markdown
@@ -4122,7 +4122,7 @@
       ```
 
   - **Fixture:** review-taken-up-approving-its-fix-under-its-goal-required-by-nothing \
-    **Holds:** the first adversarial review's report on the design ferry-times-in-the-guide, taken up, its Settlement times-by-season-kept holding User Decision approved under its goal while its Required By is nothing, naming no goal \
+    **Holds:** the first adversarial review's report on the design ferry-times-in-the-guide, taken up and stamped, its Settlement times-by-season-kept holding User Decision approved under its goal while its Required By is nothing, naming no goal \
     **Snippet:**
 
       ```markdown
@@ -4936,14 +4936,102 @@
           **Kept As:**
             - cafe-hours-stale
 
-          **How Settled:** Kept in the design's Observations, its triage the user's.
+          **How Settled:** Kept in the design's Kept Observations, its triage the user's.
       ```
 
-  - **Fixture:** settlement-passing-the-observation-over \
-    **Holds:** the Settlement part of a review's report holding a review observation of the quay cafe's hours: the flaw kept on the builder's authority, and the review observation sifted passed over, holding no Kept As and no Fix Authority \
+  - **Fixture:** review-taken-up-passing-the-observation-over \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, holding a flaw and a review observation of the quay cafe's hours, the flaw kept on the builder's authority and the review observation sifted passed over, holding no Kept As and no Fix Authority \
     **Snippet:**
 
       ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-last-crossing-in-winter \
+          **Verdict:** implementation flaw \
+          **Decision:** the times the section gives \
+          **Affected Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The step's Objective gives one first and one last crossing, and the ferry keeps other hours in winter. \
+          **Evidence:**
+            - **Description:** The section names one quay and no season. \
+              **Places:**
+                - `docs/guide.md § The Ferry`
+
+          **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
+          **Possible Fix:**
+            - **Kind:** step fix \
+              **Delivers:** An Objective giving the first and the last crossing of each season.
+
+        - **Finding:** reviewer-1-quay-cafe-hours \
+          **Verdict:** review observation \
+          **Description:** The guide gives the quay cafe's hours in a section the design does not touch, and they read as last summer's. \
+          **Rationale:** A visitor waiting for the last crossing may find the cafe shut.
+
+      ## Searches
+
+      **Records:**
+        - **Search:** reviewer-1-winter-hours \
+          **For:** every place giving the hours the ferry keeps in winter \
+          **Goals:**
+            - none
+
+          **Kind:** meaning \
+          **Query:** In winter the ferry makes fewer crossings than in summer. \
+          **Ranking Part:** 1 to 20 \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+      ## Hand-back
+
+      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
+      - Findings: 4756913d97ce2d9a986a7143067140db5fa17d74787a4572f2a5b723b54d4cdd
+      - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
+
+      ## Causes
+
+      **Records:**
+        - **Cause:** times-by-season \
+          **Decision:** the times the section gives \
+          **Misses:**
+            - **Miss:** winter-hours-not-read \
+              **Kind:** place not read \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Reads:**
+                - `docs/guide.md § The Ferry`
+
+          **Proposed Change:**
+            - **Kind:** step fix \
+              **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
+              **Places:**
+                - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
+                  **Order:** primary \
+                  **Settles:**
+                    - reviewer-1-last-crossing-in-winter
+
       ## Settlement
 
       **Ending:** its own settling \
@@ -4981,11 +5069,99 @@
           **How Settled:** Passed over, written nowhere.
       ```
 
-  - **Fixture:** settlement-sifting-no-observation \
-    **Holds:** the Settlement part of a review's report holding a review observation of the quay cafe's hours: the flaw kept on the builder's authority, and the review observation settled holding no Sift \
+  - **Fixture:** review-taken-up-sifting-no-observation \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, holding a flaw and a review observation of the quay cafe's hours, the Settlement of the review observation holding no Sift \
     **Snippet:**
 
       ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-last-crossing-in-winter \
+          **Verdict:** implementation flaw \
+          **Decision:** the times the section gives \
+          **Affected Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The step's Objective gives one first and one last crossing, and the ferry keeps other hours in winter. \
+          **Evidence:**
+            - **Description:** The section names one quay and no season. \
+              **Places:**
+                - `docs/guide.md § The Ferry`
+
+          **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
+          **Possible Fix:**
+            - **Kind:** step fix \
+              **Delivers:** An Objective giving the first and the last crossing of each season.
+
+        - **Finding:** reviewer-1-quay-cafe-hours \
+          **Verdict:** review observation \
+          **Description:** The guide gives the quay cafe's hours in a section the design does not touch, and they read as last summer's. \
+          **Rationale:** A visitor waiting for the last crossing may find the cafe shut.
+
+      ## Searches
+
+      **Records:**
+        - **Search:** reviewer-1-winter-hours \
+          **For:** every place giving the hours the ferry keeps in winter \
+          **Goals:**
+            - none
+
+          **Kind:** meaning \
+          **Query:** In winter the ferry makes fewer crossings than in summer. \
+          **Ranking Part:** 1 to 20 \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+      ## Hand-back
+
+      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
+      - Findings: 4756913d97ce2d9a986a7143067140db5fa17d74787a4572f2a5b723b54d4cdd
+      - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
+
+      ## Causes
+
+      **Records:**
+        - **Cause:** times-by-season \
+          **Decision:** the times the section gives \
+          **Misses:**
+            - **Miss:** winter-hours-not-read \
+              **Kind:** place not read \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Reads:**
+                - `docs/guide.md § The Ferry`
+
+          **Proposed Change:**
+            - **Kind:** step fix \
+              **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
+              **Places:**
+                - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
+                  **Order:** primary \
+                  **Settles:**
+                    - reviewer-1-last-crossing-in-winter
+
       ## Settlement
 
       **Ending:** its own settling \
@@ -5022,11 +5198,99 @@
           **How Settled:** Left with the report.
       ```
 
-  - **Fixture:** settlement-sifting-the-observation-on-an-authority \
-    **Holds:** the Settlement part of a review's report holding a review observation of the quay cafe's hours: the flaw kept on the builder's authority, and the review observation sifted passed over, holding a Fix Authority though no Finding it settles bears its writer's mark \
+  - **Fixture:** review-taken-up-sifting-the-observation-on-an-authority \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, holding a flaw and a review observation of the quay cafe's hours, the Settlement of the review observation holding a Fix Authority \
     **Snippet:**
 
       ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-last-crossing-in-winter \
+          **Verdict:** implementation flaw \
+          **Decision:** the times the section gives \
+          **Affected Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The step's Objective gives one first and one last crossing, and the ferry keeps other hours in winter. \
+          **Evidence:**
+            - **Description:** The section names one quay and no season. \
+              **Places:**
+                - `docs/guide.md § The Ferry`
+
+          **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
+          **Possible Fix:**
+            - **Kind:** step fix \
+              **Delivers:** An Objective giving the first and the last crossing of each season.
+
+        - **Finding:** reviewer-1-quay-cafe-hours \
+          **Verdict:** review observation \
+          **Description:** The guide gives the quay cafe's hours in a section the design does not touch, and they read as last summer's. \
+          **Rationale:** A visitor waiting for the last crossing may find the cafe shut.
+
+      ## Searches
+
+      **Records:**
+        - **Search:** reviewer-1-winter-hours \
+          **For:** every place giving the hours the ferry keeps in winter \
+          **Goals:**
+            - none
+
+          **Kind:** meaning \
+          **Query:** In winter the ferry makes fewer crossings than in summer. \
+          **Ranking Part:** 1 to 20 \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+      ## Hand-back
+
+      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
+      - Findings: 4756913d97ce2d9a986a7143067140db5fa17d74787a4572f2a5b723b54d4cdd
+      - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
+
+      ## Causes
+
+      **Records:**
+        - **Cause:** times-by-season \
+          **Decision:** the times the section gives \
+          **Misses:**
+            - **Miss:** winter-hours-not-read \
+              **Kind:** place not read \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Reads:**
+                - `docs/guide.md § The Ferry`
+
+          **Proposed Change:**
+            - **Kind:** step fix \
+              **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
+              **Places:**
+                - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
+                  **Order:** primary \
+                  **Settles:**
+                    - reviewer-1-last-crossing-in-winter
+
       ## Settlement
 
       **Ending:** its own settling \
@@ -5065,11 +5329,99 @@
           **How Settled:** Passed over, written nowhere.
       ```
 
-  - **Fixture:** settlement-keeping-the-observation-as-no-record \
-    **Holds:** the Settlement part of a review's report holding a review observation of the quay cafe's hours: the flaw kept on the builder's authority, and the review observation sifted kept, its Kept As naming cafe-hours-unnoted, a record the design's Observations do not hold \
+  - **Fixture:** review-taken-up-keeping-the-observation-as-no-record \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, holding a flaw and a review observation of the quay cafe's hours, the Settlement of the review observation naming in its Kept As the observation cafe-hours-unnoted \
     **Snippet:**
 
       ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-last-crossing-in-winter \
+          **Verdict:** implementation flaw \
+          **Decision:** the times the section gives \
+          **Affected Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The step's Objective gives one first and one last crossing, and the ferry keeps other hours in winter. \
+          **Evidence:**
+            - **Description:** The section names one quay and no season. \
+              **Places:**
+                - `docs/guide.md § The Ferry`
+
+          **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
+          **Possible Fix:**
+            - **Kind:** step fix \
+              **Delivers:** An Objective giving the first and the last crossing of each season.
+
+        - **Finding:** reviewer-1-quay-cafe-hours \
+          **Verdict:** review observation \
+          **Description:** The guide gives the quay cafe's hours in a section the design does not touch, and they read as last summer's. \
+          **Rationale:** A visitor waiting for the last crossing may find the cafe shut.
+
+      ## Searches
+
+      **Records:**
+        - **Search:** reviewer-1-winter-hours \
+          **For:** every place giving the hours the ferry keeps in winter \
+          **Goals:**
+            - none
+
+          **Kind:** meaning \
+          **Query:** In winter the ferry makes fewer crossings than in summer. \
+          **Ranking Part:** 1 to 20 \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+      ## Hand-back
+
+      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
+      - Findings: 4756913d97ce2d9a986a7143067140db5fa17d74787a4572f2a5b723b54d4cdd
+      - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
+
+      ## Causes
+
+      **Records:**
+        - **Cause:** times-by-season \
+          **Decision:** the times the section gives \
+          **Misses:**
+            - **Miss:** winter-hours-not-read \
+              **Kind:** place not read \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Reads:**
+                - `docs/guide.md § The Ferry`
+
+          **Proposed Change:**
+            - **Kind:** step fix \
+              **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
+              **Places:**
+                - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
+                  **Order:** primary \
+                  **Settles:**
+                    - reviewer-1-last-crossing-in-winter
+
       ## Settlement
 
       **Ending:** its own settling \
@@ -5107,14 +5459,102 @@
           **Kept As:**
             - cafe-hours-unnoted
 
-          **How Settled:** Kept in the design's Observations, its triage the user's.
+          **How Settled:** Kept in the design's Kept Observations, its triage the user's.
       ```
 
-  - **Fixture:** settlement-departing-to-an-observation-on-the-builders-authority \
-    **Holds:** the Settlement part of a review's report holding a review observation of the quay cafe's hours: the flaw its writer marked an implementation flaw settled as a review observation, its departure reasoned, sifted passed over on the builder's authority, and the review observation sifted passed over \
+  - **Fixture:** review-taken-up-departing-to-an-observation-on-the-builders-authority \
+    **Holds:** an adversarial review's report on the design ferry-times-in-the-guide taken up, holding a flaw and a review observation of the quay cafe's hours, the flaw settled as a review observation on the builder's authority \
     **Snippet:**
 
       ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-1
+
+      ## Reading
+
+      **Design Version:** 1.0.1 \
+      **Reviewer Readings:**
+        - **Reviewer:** reviewer-1 \
+          **Collecting Reads:**
+            - `.ai/plans/design-specs/ferry-times-in-the-guide.md`
+            - `docs/guide.md`
+
+          **Earlier Reports:**
+            - none
+
+          **Weighing Reads:**
+            - `docs/guide.md § The Ferry`
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** reviewer-1-last-crossing-in-winter \
+          **Verdict:** implementation flaw \
+          **Decision:** the times the section gives \
+          **Affected Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** The step's Objective gives one first and one last crossing, and the ferry keeps other hours in winter. \
+          **Evidence:**
+            - **Description:** The section names one quay and no season. \
+              **Places:**
+                - `docs/guide.md § The Ferry`
+
+          **Rationale:** A visitor in winter plans a crossing the ferry does not make. \
+          **Possible Fix:**
+            - **Kind:** step fix \
+              **Delivers:** An Objective giving the first and the last crossing of each season.
+
+        - **Finding:** reviewer-1-quay-cafe-hours \
+          **Verdict:** review observation \
+          **Description:** The guide gives the quay cafe's hours in a section the design does not touch, and they read as last summer's. \
+          **Rationale:** A visitor waiting for the last crossing may find the cafe shut.
+
+      ## Searches
+
+      **Records:**
+        - **Search:** reviewer-1-winter-hours \
+          **For:** every place giving the hours the ferry keeps in winter \
+          **Goals:**
+            - none
+
+          **Kind:** meaning \
+          **Query:** In winter the ferry makes fewer crossings than in summer. \
+          **Ranking Part:** 1 to 20 \
+          **Snapshot:** 0123456789abcdef \
+          **Places:**
+            - `docs/guide.md § The Ferry`
+
+      ## Hand-back
+
+      - Title: 995211494468f397e04f1afc8673dc0b73832bdfee063eae0b341f25ef92381e
+      - Reading: b3717fe41e62ad79543a93fdbdf93b42650fdb0f7fc56982b7e8eafd7fc54c2f
+      - Findings: 4756913d97ce2d9a986a7143067140db5fa17d74787a4572f2a5b723b54d4cdd
+      - Searches: f65373ca24a6137d34ca60e8f006d7b17385ff594e8437e93baf4190dffa4068, 14 lines
+
+      ## Causes
+
+      **Records:**
+        - **Cause:** times-by-season \
+          **Decision:** the times the section gives \
+          **Misses:**
+            - **Miss:** winter-hours-not-read \
+              **Kind:** place not read \
+              **Place:** `docs/guide.md § The Ferry` \
+              **Reads:**
+                - `docs/guide.md § The Ferry`
+
+          **Proposed Change:**
+            - **Kind:** step fix \
+              **Decision Rewritten:** The Objective gives the first and the last crossing of each season. \
+              **Places:**
+                - **Place:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Plan Steps [Name: ferry-times-stated]` \
+                  **Order:** primary \
+                  **Settles:**
+                    - reviewer-1-last-crossing-in-winter
+
       ## Settlement
 
       **Ending:** its own settling \
@@ -5150,11 +5590,279 @@
           **How Settled:** Passed over, written nowhere.
       ```
 
-  - **Fixture:** observations-keeping-the-cafe-hours \
-    **Holds:** the Observations section of the design ferry-times-in-the-guide: cafe-hours-stale, kept from the review observation reviewer-1-quay-cafe-hours of its first adversarial review, its triage open; and fares-unlisted, noticed outside a check as its plan-change entry stood last, which the user ignored \
+  - **Fixture:** post-apply-review-revising-a-step \
+    **Holds:** the parts of a post-apply review's report naming what its round changed: one Finding, an implementation flaw, and two Causes, one of them holding a step fix and the other no Proposed Change \
     **Snippet:**
 
       ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** post-apply-review-1
+
+      ## Findings
+
+      **Records:**
+        - **Finding:** last-crossing \
+          **Verdict:** implementation flaw
+
+      ## Causes
+
+      **Records:**
+        - **Cause:** winter \
+          **Proposed Change:**
+            - **Kind:** step fix \
+              **Decision Rewritten:** The Objective gives the last crossing of each season.
+
+        - **Cause:** fares-unread \
+          **Decision:** the fares stay out of the design
+      ```
+
+  - **Fixture:** second-adversarial-review-making-a-tactical-fix \
+    **Holds:** the parts of a second adversarial review's report naming what its round changed: no Finding, and one Cause holding a tactical fix \
+    **Snippet:**
+
+      ```markdown
+      # Check's Report
+
+      **Design:** ferry-times-in-the-guide \
+      **Entry:** adversarial-review-2
+
+      ## Findings
+
+      **Records:** none
+
+      ## Causes
+
+      **Records:**
+        - **Cause:** spelling \
+          **Proposed Change:**
+            - **Kind:** tactical fix \
+              **Fix:** The seasonal rule is correct. Restore the winter time copied as 16:50 to 16:05. Summer stays at 18:00.
+      ```
+
+  - **Fixture:** ferry-design-drafted-keeping-the-cafe-hours \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1 with two Kept Observations, one on the cafe's hours with no Triage and one on the fares triaged ignored in the user's words \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor uses the guide to plan a crossing.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor can find the current ferry times in the guide.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor can choose an available crossing using the guide alone.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+
+      ## Kept Observations
+
+      **Records:**
+        - **Name:** cafe-hours-stale \
+          **Source:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/adversarial-review/1.md § Findings [Finding: reviewer-1-quay-cafe-hours]` \
+          **Description:** The guide's section on the quay cafe gives last summer's hours, and this design changes only the ferry's. \
+          **Recommended Triage:** handed on \
+          **Recommendation Reason:** It is a change of its own outside the ferry's times, so a follow-up carries it.
+
+        - **Name:** fares-unlisted \
+          **Source:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Log Entries [Entry: plan-change-1]` \
+          **Description:** The guide gives no fare for the crossing. \
+          **Recommended Triage:** ignored \
+          **Recommendation Reason:** The ferry's office posts the fares, and the guide never gave them. \
+          **Triage:** ignored \
+          **User Words:** "Leave the fares out."
+      ```
+
+  - **Fixture:** ferry-design-drafted-keeping-observations-under-former-names \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1 with a section Observations of two records, one on the cafe's hours with no Triage and one on the fares triaged ignored, its words in a field User's Words \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor uses the guide to plan a crossing.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor can find the current ferry times in the guide.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor can choose an available crossing using the guide alone.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+
       ## Observations
 
       **Records:**
@@ -5173,12 +5881,222 @@
           **User's Words:** "Leave the fares out."
       ```
 
-  - **Fixture:** observations-out-of-their-form \
-    **Holds:** the Observations section of the design ferry-times-in-the-guide holding four records out of their form: one holding no Recommendation Reason, one handed on with neither its Route nor the user's words, one whose Recommended Triage is no triage, and one whose Source names a Finding no report in the design's folder holds \
+  - **Fixture:** ferry-design-drafted-keeping-observations-under-former-names-out-of-form \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1 with a section Observations of one record, triaged ignored with no words of the user \
     **Snippet:**
 
       ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor uses the guide to plan a crossing.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor can find the current ferry times in the guide.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor can choose an available crossing using the guide alone.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+
       ## Observations
+
+      **Records:**
+        - **Name:** fares-unlisted \
+          **Source:** `.ai/plans/design-specs/ferry-times-in-the-guide.md § Design Log Entries [Entry: plan-change-1]` \
+          **Description:** The guide gives no fare for the crossing. \
+          **Recommended Triage:** ignored \
+          **Recommendation Reason:** The ferry's office posts the fares, and the guide never gave them. \
+          **Triage:** ignored
+      ```
+
+  - **Fixture:** ferry-design-drafted-keeping-observations-out-of-form \
+    **Holds:** the design ferry-times-in-the-guide in progress at version 1.0.1 with four Kept Observations: one holding no Recommendation Reason, one triaged handed on with no Route and no words of the user, one whose Recommended Triage is fixed at once, and one whose Source names the Finding reviewer-1-gulls \
+    **Snippet:**
+
+      ```markdown
+      # Design Document
+
+      **Name:** ferry-times-in-the-guide \
+      **Version:** 1.0.1 \
+      **Status:** in-progress \
+      **Source:** "The guide never says when the ferry runs." \
+      **Scope:** documentation \
+      **Spawned By:** none \
+      **Depends On Designs:** none \
+      **Validated:** none
+
+      ## The Problem
+
+      The guide tells a visitor how to reach the island, and `docs/guide.md § The Ferry` names the ferry without saying when it runs.
+
+      ## Design Goals
+
+      **Records:**
+        - **Name:** guide-says-when-the-ferry-runs \
+          **Description:** The guide says when the ferry runs.
+
+      ## The Design Frame
+
+      ### Scope
+
+      **Cases:**
+        - **Name:** visitor-planning-a-crossing \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor uses the guide to plan a crossing.
+
+      The sweep read the guide whole.
+
+      ### Assessed Areas
+
+      **Records:**
+        - **Area:** `docs/guide.md § The Ferry` \
+          **Impact:**
+            - changes
+
+          **Assessment:** `.ai/tmp/design-specs/ferry-times-in-the-guide/reports/handed-off-judgment/1.md`
+
+      ### Approach
+
+      **Principles:**
+        - **Name:** times-stated-where-the-ferry-is-named \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor can find the current ferry times in the guide.
+
+      ### Frame Outcomes
+
+      **Records:**
+        - **Name:** crossing-planned-from-the-guide \
+          **Goals:**
+            - guide-says-when-the-ferry-runs
+
+          **Description:** A visitor can choose an available crossing using the guide alone.
+
+      ## Design Plan Steps
+
+      **Records:**
+        - **Name:** ferry-times-stated \
+          **What:** `docs/guide.md § The Ferry` \
+          **Why:** The section names the ferry and gives no time. \
+          **Depends On Steps:** none \
+          **Objectives:**
+            - **Name:** section-gives-the-first-and-last-crossing \
+              **Goals:**
+                - guide-says-when-the-ferry-runs
+
+              **Upholds Frame Outcomes:**
+                - crossing-planned-from-the-guide
+
+              **State:** The section naming the ferry gives the time of the first crossing and of the last.
+
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** entered-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Reason:** taken up
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z \
+          **Design Version:** 1.0.0
+
+        - **Entry:** plan-change-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z \
+          **Design Version:** 1.0.1
+
+      ## Out of Scope
+
+      Nothing the research found is left out.
+
+      ## Kept Observations
 
       **Records:**
         - **Name:** cafe-hours-stale \

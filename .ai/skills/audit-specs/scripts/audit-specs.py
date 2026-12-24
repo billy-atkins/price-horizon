@@ -82,7 +82,6 @@ def list_candidates(args, root, keep, _):
     return 0
 
 
-# @canon-spec specs/methodology/design-workflow/audit-assignment.md § An Audit Assignment § An Audit's Run
 def pack_shares(args, root, keep, report):
     """List the run's judgments over the selected sub-scopes and pack those owed an answer into the first pass's
     shares: a targeted run's, reading the change since the revision --base gives, or a full audit's."""
@@ -99,7 +98,8 @@ def join_answers(args, root, keep, report):
 
 
 def told(run, shares):
-    """Print the shares to read, or, the run ended, the report and what it leaves unanswered -> the exit status."""
+    """Print the shares to read, or, the run ended, the report, what it leaves unanswered, each check with no test case
+    and each invalid declaration of an offline eval case -> the exit status."""
     total, left = len(run.data["judgments"]), len(run.owed())
     for share in shares:
         print("%s -> %s  (%d judgments)" % (share["share"], share["answers"], len(share["judgments"])))
@@ -109,7 +109,10 @@ def told(run, shares):
     if not run.data.get("ended"):
         run.join()
     print("%s: %d judgments unanswered of %d" % (run.report.as_posix(), len(run.data["unanswered"]), total))
-    return int(bool(run.data["unanswered"]))
+    without, invalid = run.without_cases()
+    for line in without + invalid:
+        print(line)
+    return int(bool(run.data["unanswered"] or invalid))
 
 
 def write_view(args, root, keep, _):
@@ -125,7 +128,8 @@ FLAGS = (
      "given --base, a targeted run's, reading the change since it; otherwise a full audit's"),
     ("--join-answers", "REPORT", join_answers,
      "take in the answers the readers of REPORT's shares wrote, then pack the next pass's shares, or write REPORT once "
-     "no judgment is owed an answer or a pass adds none; exits 1 where the report leaves a judgment unanswered"),
+     "no judgment is owed an answer or a pass adds none, printing each check with no test case; exits 1 where the report "
+     "leaves a judgment unanswered or an offline eval case's declaration is invalid"),
     ("--write-checks-view", None, write_view,
      "write the skill's view of its checks, in its section on the audits, from the tables that are its sources; exits 1 "
      "where the skill holds no such section"),

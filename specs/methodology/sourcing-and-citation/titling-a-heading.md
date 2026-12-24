@@ -4,7 +4,7 @@ A heading's title is a stable slug for whatever the section covers, not prose to
 
 A numbered heading, or one counting its children, is the heading case of [`specs/methodology/spec-style/ordinals-and-counts.md § Ordinals and Counts`](/specs/methodology/spec-style/ordinals-and-counts.md#ordinals-and-counts). A heading pays for a number twice. Its title is also the text of every citation naming it. Renumbering sections, or retitling one whose count went stale, changes those citations as well.
 
-**Bold lead-ins are not headings.** A paragraph that is, or needs to be, a citation's target is authored as a child heading. A bold lead-in ([`specs/methodology/spec-style/markdown.md § Bold Lead-ins`](/specs/methodology/spec-style/markdown.md#bold-lead-ins)) has none of the guarantees a heading carries, starting with enforced uniqueness. It has no citation form either ([`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation)). The child heading gets every rule this section sets, and needs no workaround. Entries that exist to be cited are records instead ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)).
+**When a paragraph becomes a heading.** A paragraph that is, or needs to be, a citation's target is authored as a child heading. A bold lead-in ([`specs/methodology/spec-style/markdown.md § Bold Lead-ins`](/specs/methodology/spec-style/markdown.md#bold-lead-ins)) has none of the guarantees a heading carries, starting with enforced uniqueness. It has no citation form either ([`specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation`](/specs/methodology/sourcing-and-citation/writing-a-citation.md#writing-a-citation)). The child heading gets every rule this section sets, and needs no workaround. Entries that exist to be cited are records instead ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)).
 
 Each rule a title meets, with its form:
 
@@ -43,7 +43,7 @@ The proposed heading is `## § Vision`.
 
 #### Specimen
 
-The section heading is ## Vision.
+The section heading is `## Vision`.
 
 ### Example of a reserved part selector in a heading
 
@@ -71,4 +71,4 @@ The proposed heading is `## Session Timeout [draft]`.
 
 #### Specimen
 
-The section heading is ## Session Timeout.
+The section heading is `## Session Timeout`.

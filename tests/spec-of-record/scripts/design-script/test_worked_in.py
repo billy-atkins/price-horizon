@@ -88,22 +88,36 @@ def test_standing_file_under_a_directory_created_under_that_no_step_names_is_rep
     assert "docs/tides/spring.md\n  changed outside the steps' bound, and no entry of the log names it" in capsys.readouterr().out
 
 
+def steps_naming_two_files_of_a_folder(work, fixtures):
+    """-> the root of a committed project whose design's steps change the guide and the notes in one folder and state
+    them nowhere else, both since changed; the fares beside them no step names."""
+    root = committed(project(work, fixtures, {**GUIDE, "walkers-notes": "docs/notes.md", "fares-fares": "docs/fares.md",
+                                              "ferry-design-applying-to-the-guide-and-the-notes": DESIGN}))
+    return project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md", "notes-citing-nothing": "docs/notes.md"})
+
+
 @pytest.mark.action("--check-changed-files")
 @pytest.mark.passes
+@pytest.mark.reads("design-script-searched.md", "ferry-design-applying-to-the-guide-and-the-notes")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "walkers-notes", "notes-citing-nothing")
+@pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry")
+@pytest.mark.reads("design-script-fares.md", "fares-fares")
+def test_each_file_of_a_folder_the_steps_name_is_within_their_bound(fixtures, work, monkeypatch, capsys):
+    root = steps_naming_two_files_of_a_folder(work, fixtures)
+    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 0
+    assert "== check-changed-files %s\n0 problems" % NAME in capsys.readouterr().out
+
+
+@pytest.mark.action("--check-changed-files")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-searched.md", "ferry-design-applying-to-the-guide-and-the-notes")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-pages.md", "walkers-notes", "notes-citing-nothing")
 @pytest.mark.reads("design-script-pages-changed.md", "guide-giving-the-first-ferry")
 @pytest.mark.reads("design-script-fares.md", "fares-fares", "fares-crossing")
-def test_steps_changing_standing_files_in_one_folder_read_each_within_and_another_outside(fixtures, work, monkeypatch, capsys):
-    # the shape a design stating its files twice left: its steps change the guide and the notes in one folder and
-    # state them nowhere else, and the fares beside them in that folder no step names
-    root = committed(project(work, fixtures, {**GUIDE, "walkers-notes": "docs/notes.md", "fares-fares": "docs/fares.md",
-                                              "ferry-design-applying-to-the-guide-and-the-notes": DESIGN}))
-    project(work, fixtures, {"guide-giving-the-first-ferry": "docs/guide.md", "notes-citing-nothing": "docs/notes.md"})
-    assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 0
-    assert "== check-changed-files %s\n0 problems" % NAME in capsys.readouterr().out
+def test_a_file_beside_those_the_steps_name_is_outside_their_bound(fixtures, work, monkeypatch, capsys):
+    root = steps_naming_two_files_of_a_folder(work, fixtures)
     project(work, fixtures, {"fares-crossing": "docs/fares.md"})
     assert acted(monkeypatch, root, dd.check_changed_files, DESIGN) == 1
     out = capsys.readouterr().out
@@ -192,6 +206,7 @@ for case in (test_a_full_run_whose_answers_are_good_accounts_for_the_change,
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits")
 @pytest.mark.reads("design-script-test-runs.md", "test-report-of-two-tests")
 @pytest.mark.parametrize("revision, expected", [
     pytest.param("pytest", ["execution evidence disagrees or is missing"], marks=[pytest.mark.reports, pytest.mark.reads("audit-case-evidence.md", "quay-assignment-pytest", "quay-results-pytest-xml")]),
@@ -209,6 +224,7 @@ def test_audit_requires_execution_proof_even_for_xml_naming_the_audited_revision
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits")
 @pytest.mark.parametrize("assigned, expected", [
     pytest.param({"arrival": ["ferry"], "departure": ["ferry"]}, [], marks=pytest.mark.passes),
     pytest.param({"arrival": ["ferry"], "fares": ["ferry"]},
@@ -219,6 +235,7 @@ def test_each_check_receives_the_script_case_that_exercises_it(assigned, expecte
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits")
 @pytest.mark.reports
 @pytest.mark.reads("audit-case-evidence.md", "quay-passing-grade", "quay-assignment-pytest", "quay-results-pytest-json")
 def test_a_collected_script_case_requires_the_pytest_result(work, fixtures):
@@ -231,6 +248,8 @@ def test_a_collected_script_case_requires_the_pytest_result(work, fixtures):
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits")
+@pytest.mark.reports
 @pytest.mark.reads("design-script-test-runs.md", "test-report-of-two-tests")
 @pytest.mark.reads("audit-case-evidence.md", "quay-assignment-pytest", "quay-results-pytest-xml")
 def test_declared_eval_requires_its_grade_even_when_a_runner_case_has_the_same_name(work, fixtures):
@@ -243,24 +262,28 @@ def test_declared_eval_requires_its_grade_even_when_a_runner_case_has_the_same_n
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits")
+@pytest.mark.parametrize("units, gaps", [
+    pytest.param(set(), [], id="none", marks=pytest.mark.passes),
+    pytest.param({"guide"}, ["schedule: inventory missing guide"], id="one", marks=pytest.mark.reports),
+])
 @pytest.mark.reads("audit-case-evidence.md", "ferry-empty-schedule-reading")
-def test_empty_reading_needs_independent_evidence_that_the_method_has_no_units(work, fixtures):
+def test_empty_reading_needs_independent_evidence_that_the_method_has_no_units(work, fixtures, units, gaps):
     report = fixtures["ferry-empty-schedule-reading"].replace("REVISION", dd.evidence_revision(work))
-    assert dd.evidence_gaps(work, report, {"documentation"}, {"schedule": set()}, {"schedule"}) == []
-    assert "schedule: inventory missing guide" in dd.evidence_gaps(work, report, {"documentation"}, {"schedule": {"guide"}})
+    found = dd.evidence_gaps(work, report, {"documentation"}, {"schedule": units}, set() if units else {"schedule"})
+    assert set(gaps) <= set(found) and bool(found) == bool(gaps)
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
-@pytest.mark.reads("audit-indexes.md", "index-of-a-harbor-guide", "index-of-the-harbor-fees", "harbor-moorings", "harbor-nightly-fees")
+@pytest.mark.reads("audit-indexes.md", "index-of-a-harbor-guide", "index-of-the-harbor-fees", "harbor-nightly-fees")
+@pytest.mark.reads("audit-whole-project.md", "project-moorings")
 def test_a_changed_source_owes_its_index_comparison(work, fixtures):
     import search
     root = project(work, fixtures, {"index-of-a-harbor-guide": "specs/index.md",
                                     "index-of-the-harbor-fees": "specs/fees/index.md",
-                                    "harbor-moorings": "specs/moorings.md", "harbor-nightly-fees": "specs/fees/nightly.md"})
+                                    "project-moorings": "specs/moorings.md", "harbor-nightly-fees": "specs/fees/nightly.md"})
     assert search.summary_reading_units(root, {"specs/moorings.md"}) == {"specs/index.md -> specs/moorings.md"}
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.reads("audit-indexes.md", "index-of-a-harbor-guide", "index-of-the-harbor-fees")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.reads("design-script-reports.md", "ferry-route-diagram")
@@ -273,7 +296,6 @@ def test_diagram_currency_follows_a_changed_source_back_to_the_diagram(work, fix
         "specs/moorings.md § Crossing", "specs/moorings.md § Crossing -> specs/fees/nightly.md § The Ferry"}
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.reads("audit-indexes.md", "index-of-a-harbor-guide")
 @pytest.mark.reads("audit-canon-spec-annotations.md", "loaves-spec-of-a-script-check")
 def test_skill_form_reads_the_section_that_owns_a_check(work, fixtures):
@@ -283,7 +305,6 @@ def test_skill_form_reads_the_section_that_owns_a_check(work, fixtures):
     assert search.skill_form_units(root, set(), set(), True) == {"specs/moorings.md § Proving"}
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.reads("audit-indexes.md", "index-including-the-bread-workflow")
 @pytest.mark.reads("audit-canon-spec-annotations.md", "bread-workflow-check-roles")
 @pytest.mark.parametrize("full_run", [False, True])
@@ -385,46 +406,71 @@ def test_link_a_citation_lacks_is_written(fixtures, work, monkeypatch, capsys):
     assert "[`docs/guide.md § The Ferry`](/docs/guide.md#the-ferry)" in (root / "docs/notes.md").read_text(encoding="utf-8")
 
 
-@pytest.mark.action("--refresh-links")
-@pytest.mark.reports
-@pytest.mark.parametrize("track_host", [False, True])
-@pytest.mark.reads("design-script-ferry.md", "island-guide")
-@pytest.mark.reads("design-script-pages.md", "notes-citing-the-ferry")
-def test_link_requires_a_tracked_target(fixtures, work, monkeypatch, track_host):
+def linking_under_version_control(work, fixtures, *tracked):
+    """-> the root of a project under version control whose notes cite the ferry with no link, the files given
+    tracked."""
     root = project(work, fixtures, {**GUIDE, "notes-citing-the-ferry": "docs/notes.md"})
     git(root, "init", "-q")
-    if track_host:
-        git(root, "add", "docs/notes.md")
-    notes = root / "docs/notes.md"
-    original = notes.read_bytes()
-    assert acted(monkeypatch, root, dd.refresh_links, str(root)) == 0
-    assert notes.read_bytes() == original
+    for path in tracked:
+        git(root, "add", path)
+    return root
 
-    git(root, "add", "docs/guide.md")
+
+@pytest.mark.action("--refresh-links")
+@pytest.mark.passes
+@pytest.mark.parametrize("tracked", [[], ["docs/notes.md"]], ids=["host-untracked", "host-tracked"])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "notes-citing-the-ferry")
+def test_citation_of_an_untracked_target_is_given_no_link(fixtures, work, monkeypatch, tracked):
+    root = linking_under_version_control(work, fixtures, *tracked)
+    before = (root / "docs/notes.md").read_bytes()
     assert acted(monkeypatch, root, dd.refresh_links, str(root)) == 0
-    assert "[`docs/guide.md § The Ferry`](/docs/guide.md#the-ferry)" in notes.read_text(encoding="utf-8")
+    assert (root / "docs/notes.md").read_bytes() == before
+
+
+@pytest.mark.action("--refresh-links")
+@pytest.mark.reports
+@pytest.mark.parametrize("tracked", [["docs/guide.md"], ["docs/notes.md", "docs/guide.md"]], ids=["host-untracked", "host-tracked"])
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-pages.md", "notes-citing-the-ferry")
+def test_citation_of_a_tracked_target_is_given_its_link(fixtures, work, monkeypatch, tracked):
+    root = linking_under_version_control(work, fixtures, *tracked)
+    assert acted(monkeypatch, root, dd.refresh_links, str(root)) == 0
+    assert "[`docs/guide.md § The Ferry`](/docs/guide.md#the-ferry)" in (root / "docs/notes.md").read_text(encoding="utf-8")
+
+
+PILOT, SIGNALS = ".ai/skills/pilot/references/guide.md", "specs/methodology/pilotage/signals.md"
+
+
+def citing_two_directories(work, fixtures):
+    """-> the root of a project whose committed notes cite two directories, the file each holds untracked."""
+    root = committed(project(work, fixtures, {"notes-citing-the-pilot-skill": "docs/notes.md"}))
+    project(work, fixtures, {"island-guide": PILOT})
+    project(work, fixtures, {"island-guide": SIGNALS})
+    return root
+
+
+@pytest.mark.action("--refresh-links")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-pages.md", "notes-citing-the-pilot-skill")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+def test_citation_of_a_directory_holding_no_tracked_file_is_given_no_link(fixtures, work, monkeypatch):
+    root = citing_two_directories(work, fixtures)
+    before = (root / "docs/notes.md").read_bytes()
+    assert acted(monkeypatch, root, dd.refresh_links, str(root)) == 0
+    assert (root / "docs/notes.md").read_bytes() == before
 
 
 @pytest.mark.action("--refresh-links")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-pages.md", "notes-citing-the-pilot-skill")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
-def test_directory_link_requires_a_tracked_descendant(fixtures, work, monkeypatch):
-    root = committed(project(work, fixtures, {"notes-citing-the-pilot-skill": "docs/notes.md"}))
-    guide = ".ai/skills/pilot/references/guide.md"
-    project(work, fixtures, {"island-guide": guide})
-    document = "specs/methodology/pilotage/signals.md"
-    project(work, fixtures, {"island-guide": document})
-    notes = root / "docs/notes.md"
-    original = notes.read_bytes()
+def test_citation_of_a_directory_holding_a_tracked_file_is_given_its_link(fixtures, work, monkeypatch):
+    root = citing_two_directories(work, fixtures)
+    git(root, "add", PILOT, SIGNALS)
     assert acted(monkeypatch, root, dd.refresh_links, str(root)) == 0
-    assert notes.read_bytes() == original
-
-    git(root, "add", guide, document)
-    assert acted(monkeypatch, root, dd.refresh_links, str(root)) == 0
-    linked = notes.read_text(encoding="utf-8")
-    assert "[`.ai/skills/pilot/`](/.ai/skills/pilot)" in linked
-    assert "[`specs/methodology/`](/specs/methodology)" in linked
+    linked = (root / "docs/notes.md").read_text(encoding="utf-8")
+    assert "[`.ai/skills/pilot/`](/.ai/skills/pilot)" in linked and "[`specs/methodology/`](/specs/methodology)" in linked
     assert "include `specs/methodology/pilotage/`." in linked
 
 
@@ -486,7 +532,6 @@ def test_design_document_is_refused_by_the_construct_checks(fixtures, work, monk
     assert "no file in scope; a design's Drafts are checked by --check-design" in capsys.readouterr().err
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.reads("audit-indexes.md", "index-of-a-harbor-guide", "index-of-the-harbor-fees", "harbor-nightly-fees")
 def test_placement_reads_the_index_beside_the_affected_file(work, fixtures):
     import search
@@ -497,7 +542,6 @@ def test_placement_reads_the_index_beside_the_affected_file(work, fixtures):
         "specs/fees/ -> specs/fees/index.md", "specs/fees/ -> specs/fees/nightly.md"}
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.reads("search-corpus-code.md", "ledger-python")
 def test_code_assignment_preserves_each_annotation_target(work, fixtures):
     import search
@@ -508,7 +552,6 @@ def test_code_assignment_preserves_each_annotation_target(work, fixtures):
     assert targets == {"specs/target.md § Target", "specs/target.md § Target § Child"}
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.reads("audit-technical-specs.md", "moorings-naming-two-technical-files", "berth-ledger", "chain-survey")
 def test_counterpart_assignment_includes_an_unpaired_technical_file(work, fixtures):
     import search
@@ -521,7 +564,6 @@ def test_counterpart_assignment_includes_an_unpaired_technical_file(work, fixtur
     assert product + " -> " + tech + "berth-ledger.md" in pairs
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.reads("audit-case-evidence.md", "crossing-classes-with-the-same-method-name")
 def test_collected_methods_with_the_same_name_keep_their_own_checks(work, fixtures, request):
     import importlib.util
@@ -539,7 +581,6 @@ def test_collected_methods_with_the_same_name_keep_their_own_checks(work, fixtur
         assert hooks.script_checks(item) == [expected]
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 def test_unsupported_pytest_cannot_assign_runner_identities(work, monkeypatch):
     import importlib.metadata
     monkeypatch.setattr(importlib.metadata, "version", lambda name: "8.4.0")
@@ -548,8 +589,6 @@ def test_unsupported_pytest_cannot_assign_runner_identities(work, monkeypatch):
     assert "cannot establish runner identities: found pytest 8.4.0" in issue
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
-@pytest.mark.passes
 @pytest.mark.reads("audit-case-evidence.md", "ferry-case-reporting-one-of-two-cited-checks")
 def test_assignment_credits_the_check_and_action_demonstrated_by_the_individual_parameter(fixtures, work, monkeypatch):
     import json
@@ -561,7 +600,6 @@ def test_assignment_credits_the_check_and_action_demonstrated_by_the_individual_
         "arrival-time", "tests/spec-of-record/scripts/ferry/test_times.py --check-time"}}
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.reads("search-restated-sentence.md", "stocktake-rule-and-counts", "warehouse-notes")
 def test_rule_comparisons_remain_due_across_separately_assigned_files(work, fixtures):
     import search
@@ -652,39 +690,46 @@ def test_the_answers_of_two_targeted_runs_of_the_whole_change_account_for_it_at_
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-two-targeted-audit-runs")
 @pytest.mark.reads(*TARGETED_READS)
 @LIMITS_READ
-@pytest.mark.parametrize("case, said", [
-    ("incomplete", "no good answer as the files stand: "),
-    pytest.param("stale", "no good answer as the files stand: Finished style | docs/notes.md",
-                 marks=pytest.mark.reads("audit-targeted-assignment.md", "ferry-notes-revised")),
+@pytest.mark.parametrize("complete, since, said", [
+    pytest.param(False, {}, "no good answer as the files stand: ", id="runs-leaving-a-judgment-unanswered"),
+    pytest.param(True, {"ferry-notes-revised": "docs/notes.md"}, "no good answer as the files stand: Finished style | docs/notes.md",
+                 id="files-changed-after-the-last-run", marks=pytest.mark.reads("audit-targeted-assignment.md", "ferry-notes-revised")),
 ])
-def test_a_judgment_of_the_change_no_answer_accounts_for_is_refused(fixtures, work, monkeypatch, capsys, case, said):
-    # the runs leaving a judgment unanswered, or the files changed after the last run
+def test_a_judgment_of_the_change_no_answer_accounts_for_is_refused(fixtures, work, monkeypatch, capsys, complete, since, said):
     root = targeted_project(work, fixtures, "ferry-design-applying-its-two-targeted-audit-runs")
     changed_guide(root, fixtures, "ferry-guide-morning-changed")
-    targeted_run(root, fixtures, 1, dd.last_commit(root), complete=case != "incomplete")
+    targeted_run(root, fixtures, 1, dd.last_commit(root), complete=complete)
     changed_guide(root, fixtures, "ferry-guide-both-changed")
-    targeted_run(root, fixtures, 2, dd.last_commit(root), complete=case != "incomplete")
-    if case == "stale":
-        (root / "docs/notes.md").write_text(fixtures["ferry-notes-revised"], encoding="utf-8", newline="\n")
+    targeted_run(root, fixtures, 2, dd.last_commit(root), complete=complete)
+    project(work, fixtures, since)
     assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 1
     assert "the specs audit, .ai/skills/audit-specs/: " + said in capsys.readouterr().out
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits")
-@pytest.mark.passes
 @pytest.mark.reports
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-full-audit-run")
 @pytest.mark.reads(*TARGETED_READS[:4], "ferry-notes")
 @LIMITS_READ
-def test_a_full_audit_accounts_for_the_commit_by_the_answers_it_was_given(fixtures, work, monkeypatch, capsys):
+def test_a_change_the_logs_full_audit_left_unanswered_is_owed_by_each_judgment_it_raises(fixtures, work, monkeypatch, capsys):
     root = targeted_project(work, fixtures, "ferry-design-applying-its-full-audit-run")
     changed_guide(root, fixtures, "ferry-guide-morning-changed")
-    # the log's full audit left no answer on the changed text, so each judgment the change raises is owed, by its name
     assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 1
     out = capsys.readouterr().out
     assert "no good answer as the files stand: " in out and "targeted audit neither run nor bypassed" not in out
-    # a full audit's answers on the text as it stands account for the change, with no targeted audit beside it
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
+@pytest.mark.action("--check-audits")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", "ferry-design-applying-its-full-audit-run")
+@pytest.mark.reads(*TARGETED_READS[:4], "ferry-notes")
+@LIMITS_READ
+def test_a_full_audit_accounts_for_the_commit_by_the_answers_it_was_given(fixtures, work, monkeypatch):
+    # its answers on the text as it stands account for the change, with no targeted audit beside it
+    root = targeted_project(work, fixtures, "ferry-design-applying-its-full-audit-run")
+    changed_guide(root, fixtures, "ferry-guide-morning-changed")
     reader_run(root, ".ai/tmp/audit-specs/full.md")
     assert acted(monkeypatch, root, dd.check_audits, DESIGN) == 0
 

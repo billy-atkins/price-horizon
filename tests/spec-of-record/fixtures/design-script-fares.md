@@ -10,8 +10,6 @@
 
       ## Ferry Crossing
 
-      A crossing of the island's ferry, from moored at the north quay to arrived.
-
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § State Machine` \
       **Recorded In:** crossing status: `§ Facts [Name: crossing status]` \
       **Table Name:** States
@@ -51,8 +49,6 @@
 
       ## Fare Stamp
 
-      The moment a crossing's fares are taken, recorded as the ferry casts off.
-
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
       **Inputs:** none \
       **Output:**
@@ -66,8 +62,6 @@
       | 2 | End |
 
       ## Fares
-
-      What a passenger pays to cross, by their age.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
       **Conditions:** age band \
@@ -83,7 +77,6 @@
       **Records:**
         - **Name:** sold at \
           **Type:** date and time \
-          **May Be Absent:** true \
           **Means:** when the crossing's fares were taken
 
         - **Name:** age band \

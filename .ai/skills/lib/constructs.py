@@ -23,6 +23,8 @@ CONFIGURED = f"{RULE} § Configured Construct"
 KEYED = f"{RULE} § Keyed Construct"
 # the file holding the definitions, so a Construct field written there cites one without its path
 HOME = "specs/methodology/modeling-constructs.md"
+# the file holding the table of a diagram's fields
+DIAGRAMS_HOME = "specs/methodology/diagrams.md"
 PART_IDENTIFIER = f"{KEYED} § Part Identifier"
 
 DEFINING = "modeling-constructs.md § Defining Constructs"
@@ -139,12 +141,16 @@ FIELD_TABLES = {
         ("Diagrams", "false", "none", "text"),
         ("Records", "true", "", "text"),
     ),
-    # @canon-spec specs/methodology/modeling-constructs.md § Diagrams
+    # @canon-spec specs/methodology/diagrams.md § Diagrams
     "Diagrams": (
         ("Caption", "true", "", "text"),
         ("Sources", "true", "", "text"),
     ),
 }
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Configured Construct
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Declared Construct
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Ordered Construct
 # who gives each interface's members, in its table's order: Definition, Instance, or Definition Or Instance
 SPECIFIED_BY = {
     "Constructs § Declared Construct": ("Instance", "Instance"),
@@ -166,6 +172,16 @@ _conventions = {}
 
 def answers(role):
     return _conventions.get(role, INSTALLED[role])
+
+
+def table_home(title):
+    """-> the file holding the table of fields FIELD_TABLES keeps by `title`."""
+    return DIAGRAMS_HOME if title == "Diagrams" else HOME
+
+
+def table_rule(title):
+    """-> the section holding the table of fields FIELD_TABLES keeps by `title`, as a finding names it."""
+    return table_home(title).rpartition("/")[2] + " § " + title
 
 
 def _derive():
@@ -193,7 +209,7 @@ def _derive():
                   + tuple(f for f, fc, _, _ in FIELD_TABLE if fc == c and f not in ROOT_FIELDS) + ROOT_FIELDS for c in NAMES}
     REQUIRED = {c: tuple(f for f, fc, req, _ in FIELD_TABLE if fc == c and req == answers("Field.Required")[0]) for c in NAMES}
     # each field with the section defining it, and with its Values cell
-    FIELD_RULE = {f: "modeling-constructs.md § " + title.split(" #")[0] for title, rows in FIELD_TABLES.items() for f, _, _, _ in rows}
+    FIELD_RULE = {f: table_rule(title.split(" #")[0]) for title, rows in FIELD_TABLES.items() for f, _, _, _ in rows}
     FIELD_VALUES = {f: v for rows in FIELD_TABLES.values() for f, _, _, v in rows}
     DEFAULTS = {f: d for f, _, _, d in FIELD_TABLE if d}
 
@@ -205,7 +221,7 @@ def field_rule(name, key):
     """The section defining a construct's field: the construct's own where it declares the field, else the shared."""
     for title, rows in FIELD_TABLES.items():
         if title.endswith("§ " + name) and any(f == key for f, _, _, _ in rows):
-            return "modeling-constructs.md § " + title
+            return table_rule(title)
     return FIELD_RULE[key]
 
 
@@ -218,6 +234,7 @@ def field_values(name, key):
                     return v
     return FIELD_VALUES.get(key, "text")
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Configured Construct
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
 # the fields whose value is a list, each item beneath the field's key, an Algorithm's Inputs and Output taking none
 # on the key's line; a Default Output is one where its table has several outcome columns
@@ -259,19 +276,17 @@ NONE_COLUMNS = {("State Machine", "Trigger"), ("State Machine", "Guard"), ("Stat
 # a transition's trigger or guard of none, as a row writes it: the one copy
 NONE_CELL = "none"
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
-# the columns a construct's table may add after its form's own, any of them, in this order: a State Machine's
-# Transitions table's Guard, its Effect, or both; an Algorithm's Terminates
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § DAG
-# the Guard, the Timeout and the Tolerated columns, in that order
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# the columns a construct's table, by its place among the construct's tables, may add after its form's own: any of
+# them, in this order
 OPTIONAL_COLUMNS = {("State Machine", 1): ["Guard", "Effect"], ("Algorithm", 0): ["Terminates"], ("DAG", 0): ["Guard", "Timeout", "Tolerated"]}
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct § Part Identifier
 # the tables a Name column may open: a Transitions table, a Decision Table, a Constraint table
 NAMEABLE = {"State Machine": {1}, "Decision Table": {0}, "Constraint": {0}}
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
-# the column closing a table of any tabular construct but a Decision Table, whose own is an annotation, its cells blank
-# where no why is owed; a State Machine's Trigger Classes table is none of the tables construct_findings reads against
-# FORMS, and its own check, CLASS_COLUMNS, standing, takes no Why column
+# the column that may close a tabular construct's table, its cells blank where no why is owed. A Decision Table's is
+# one of its annotations. A State Machine's Trigger Classes table takes none
 WHY_COLUMN = "Why"
 
 # @canon-spec specs/methodology/modeling-constructs.md § Fields
@@ -396,6 +411,7 @@ def jumps(text):
     return [(m.group(0), m.group(1), m.start(), m.end()) for m in JUMP.finditer(text)]
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
 def _jump_form(rule, r, ln, text, raw, found):
     """A jump whose letters are not those of `Go to step`, or that names no step by its number, as `Go to step nine`;
     a jump naming no step has no place to end at, and is reported for its form alone. `text` is the form read, `raw`
@@ -456,7 +472,7 @@ QUOTED_LIST = re.compile(r'\s*' + QUOTED + r'\s*')
 NULL = None
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Record Form
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct § Values
 def quoted_values(cell):
     """The values a Values cell lists, where it is a quoted list, or None."""
     return re.findall(r'"([^"]*)"', cell) if QUOTED_LIST.fullmatch(cell) else None
@@ -828,7 +844,15 @@ def paths(name, fields, tables):
     return []
 
 
-# @canon-spec specs/methodology/modeling-constructs.md § Constructs
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Declared Construct
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct § Part Identifier
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Modifiers
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § References and Names
 def construct_findings(r, body, found, sections):
     """Each declared construct checked for what its form lets a script decide. `body` is the file's live text, its fences stripped."""
     beneath = []
@@ -913,8 +937,8 @@ def construct_findings(r, body, found, sections):
                               + (f" and then any of {extra}, in order" if extra else "")))
             named = header[:1] == ["Name"] and k in NAMEABLE.get(name, set())
             cols = header[1:] if named else header
-            # a configured instance's Why column passes here too; held_in_findings, standing, reports one its data's
-            # context does not hold, as it reports any column the context lacks
+            # a configured instance's Why column passes here too: held_in_findings reports any column its data's
+            # context does not hold
             why = name != "Decision Table" and cols[-1:] == [WHY_COLUMN]
             cols = cols[:-1] if why else cols
             # a Decision Table's annotation headed Why is the column the Tabular Construct has close a table
@@ -1059,6 +1083,7 @@ def _paragraphs(r, lines, line, fields, found):
             found.append((DECLARING, r, ln, "a Default Output written beneath its key with fewer than two items"))
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Construct
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
 # @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct
@@ -1096,6 +1121,7 @@ def _fields(r, line, name, fields, found):
 
 # ---------------------------------------------------------------- State Machine
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
 def _machine(r, line, name, fields, tables, found, facts=None):
     rule = f"{RULE} § {name}"
     states, transitions = tables
@@ -1174,6 +1200,7 @@ def _reach(start, edges):
     return seen
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
 def _forks_and_joins(r, rule, forks, joins, edges, found):
     """Every fork is closed by one join from states its branches reach, and a join closes one fork:
     a pairing of forks and joins sought whole, so an outer fork never takes an inner fork's join."""
@@ -1272,6 +1299,7 @@ def _conjunct(part):
     return None
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
 def guard(text):
     """An exclusive choice's guard, a FEEL boolean expression -> {fact: cell} where it is a conjunction of tests of
     facts, each fact tested once, {GENERAL: a test set aside} for any other FEEL boolean, or None for one in no form
@@ -1313,6 +1341,7 @@ def _disjunctive(text):
     return False
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
 def kept_word_facts(text):
     """The facts a guard's conjuncts test whose names hold a word FEEL keeps."""
     out = []
@@ -1344,6 +1373,7 @@ def _choice_groups(transitions, off):
     return groups
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
 def _choices(r, rule, transitions, off, found):
     """An exclusive choice: two or more transitions from one state on one trigger, or on none,
     whose guards, read as a Unique Decision Table over their facts where each is a conjunction of tests of facts,
@@ -1546,6 +1576,9 @@ def _kinds(facts):
     return {n: kind_of_type(re.sub(r'\s+', " ", d[0])) if d else None for n, d in facts.items()}
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine § What It Means
+# @canon-spec specs/methodology/modeling-constructs.md § Time
 def _trigger_problems(trigger, kinds):
     """A trigger written in FEEL -> [problem]: its expression in no form FEEL has, or giving no value of its kind."""
     opening = next((o for o in EXPRESSION_TRIGGERS if trigger.startswith(o)), None)
@@ -1563,6 +1596,7 @@ def _trigger_problems(trigger, kinds):
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine § What It Means
 # @canon-spec specs/methodology/modeling-constructs.md § Time
 def occurrence_findings(text_of, found, sections, strip_fences, citation, resolve):
     """Each trigger written in FEEL in its form, judged with the facts in scope,
@@ -1849,6 +1883,7 @@ def kind_of_type(name):
         return None
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Decision Table
 def multi_hit(policy):
     """Whether a hit policy takes the outcome of every row a case matches: Rule order, Output order, a Collect."""
     return policy in ("Rule order", "Output order") or policy.startswith("Collect")
@@ -1863,7 +1898,7 @@ def computing(header):
 
 
 class Undecided(Exception):
-    """A case a Decision Table taking one row decides no outcome for: no row matching it and no Default Output."""
+    """Raised in place of null for a case no row matches, in a Decision Table taking one row with no Default Output."""
 
 
 class Overlapping(Exception):
@@ -1961,9 +1996,9 @@ def evaluate(values, rows, conditions, outputs, given, absent=frozenset()):
     condition, as absent_of works it out. Each hit policy gives the outcome the canon's table of hit policies gives
     it: one row under Unique, Any, Priority and First; every matched row under Rule order, in the table's order, and
     under Output order, in the order of the Output Values; every matched row under Collect, or its aggregate under
-    `Collect sum`, `Collect count`, `Collect min` or `Collect max`. A case no row matches takes the Default Output;
-    with none, it gives null, no row applying, under a hit policy taking every matching row, and is Undecided under
-    one taking a single row."""
+    `Collect sum`, `Collect count`, `Collect min` or `Collect max`. A case no row matches takes the Default Output,
+    and with none it takes null. Under a hit policy taking a single row the evaluator raises Undecided for that null,
+    and Overlapping where rows match that the policy forbids, so a caller can report the table."""
     given = {name: as_read(x) for name, x in given.items()}
     policy = values.get("Hit Policy", "Unique").strip() or "Unique"
     hit = [row for row in rows
@@ -2169,6 +2204,7 @@ def _plain(cell):
     return _tests(cell.strip()) == [("is", cell.strip(), "word")]
 
 
+# @canon-spec specs/methodology/expressions.md § Expressions § FEEL § Unary Tests
 def _value_list_problems(text, what):
     """A value list, a Facts record's Values or an Input Values item, as FEEL's unary tests read by FEEL's grammar
     alone, its context holding no fact -> [message], each problem once: a form they do not have, a name, or a call,
@@ -2499,7 +2535,7 @@ def _dag(r, line, name, fields, tables, found, facts=None):
         found.append((rule, r, table["line"], "two tasks sharing a name"))
     di = header.index("Depends On")
     known = {f: kind_of_type(t) for f, (t, _, _) in (facts or {}).items()}
-    # a Guard, a Timeout or a Tolerated column is written only where some cell of it is not none, or No
+    # each of these columns is written only where some cell of it holds something other than its blank
     for col, blank in (("Guard", "none"), ("Timeout", "none"), ("Tolerated", answers("Task.Tolerated")[1])):
         if col in header:
             i = header.index(col)
@@ -2916,6 +2952,7 @@ def _for_each(text, names=None):
     return None
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
 def _expression(rule, r, ln, text, known, found, bound=None):
     """A FEEL expression a step writes, judged with the facts the step may name in scope -> its kind."""
     names = dict(known)
@@ -2976,7 +3013,8 @@ def table_ready(table):
     """Whether an Algorithm's table is one its steps can be read from: headed Step and Action, each row as wide as its
     header; any other is reported by the checks of its form, each file's own."""
     header = table["header"]
-    return header[:2] == ["Step", "Action"] and all(len(row) == len(header) for _, row in table["rows"])
+    form = FORMS["Algorithm"][0]
+    return header[:len(form)] == form and all(len(row) == len(header) for _, row in table["rows"])
 
 
 def steps_of(table):
@@ -3005,8 +3043,9 @@ def io_items(values, key):
 
 
 def _step_sets(form, done, bind, names=None):
-    """What one step sets -> [(fact, kind, how)]: a computation's fact, its path None where it sets the whole fact; a
-    run's given facts; a loop's gathered list. The one reading of setting the checks share."""
+    """What one step sets -> [(fact, kind, how)], the one reading of setting the checks share. `how` is "computed" for
+    a computation setting a whole fact, "part" for one setting a part of it, "given" for a fact a run gives and
+    "gathered" for the list a loop gathers. The kind is known for a given fact alone, and None for any other."""
     out = []
     loop = _for_each(form.strip().rstrip("."), names)
     if loop and loop["into"]:
@@ -3042,9 +3081,53 @@ def _known_names(values, steps, facts, bind):
     return known
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
+def _unset_at_ends(steps, loops, wanted, bind, known):
+    """-> [(line, step, the facts of `wanted` a path to an End of that step sets nowhere)]. What each step is surely
+    reached with is what every way to it sets; a loop's body may take no pass, so what only it sets is never sure
+    after the loop, but the list the loop gathers is. A computation setting a part replaces that part of the value a
+    fact already holds, so it sets no fact whole."""
+    reached, left, waiting = {1: set()}, {}, [1]
+
+    def go(target, held):
+        if not 1 <= target <= len(steps):
+            return
+        was = reached.get(target)
+        now = held if was is None else was & held
+        if now != was:
+            reached[target] = now
+            waiting.append(target)
+    bodies = dict(loops)
+    while waiting:
+        step = waiting.pop()
+        ln, _, form, _, _, done = steps[step - 1]
+        left.pop(step, None)
+        held = reached[step]
+        within = max((lp["n"] for lp in bodies.values() if lp["n"] <= step <= lp["m"]), default=0)
+        last = next((lp["m"] for lp in bodies.values() if lp["n"] == within), len(steps))
+        if step in bodies:
+            after = held | ({bodies[step]["into"]} if bodies[step]["into"] else set())
+            go(step + 1, held)
+            if bodies[step]["m"] < last or not within:
+                go(bodies[step]["m"] + 1, after)
+            continue
+        for branch in done:
+            after = held | {fact for fact, _, how in _step_sets(form, [branch], bind, known) if how != "part"}
+            end = branch[3]
+            if end[0] == "end":
+                if wanted - after:
+                    left[step] = (ln, step, left.get(step, (0, 0, set()))[2] | wanted - after)
+            elif end[0] == "jump":
+                go(int(end[1]) if end[1].isdigit() else 0, after)
+            elif step < last:  # a body's last step takes the next pass, which reaches nothing with more than its first
+                go(step + 1, after)
+    return [left[step] for step in sorted(left)]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
 def _algorithm(rule, r, line, values, table, steps, facts, bind, found):
     """An Algorithm's own checks, its runs bound by `bind` (a run as written -> its target and bindings, or None)
-    -> {step: whether it goes back}."""
+    -> ({step: whether it goes back}, the unit giving a step the names in scope there with their kinds)."""
     rows = table["rows"]
     for key in ("Inputs", "Output"):
         for item, n in io_items(values, key):
@@ -3060,6 +3143,9 @@ def _algorithm(rule, r, line, values, table, steps, facts, bind, found):
             found.append((rule, r, line, f"an Output fact nothing sets: {item}"))
     loops = [(step, _for_each(form.strip().rstrip("."), known)) for _, step, form, _, _, _ in steps]
     loops = [(step, lp) for step, lp in loops if lp]
+    wanted = {n for _, n in io_items(values, "Output")} & made - inputs
+    for ln, step, facts_left in _unset_at_ends(steps, loops, wanted, bind, known):
+        found += [(rule, r, ln, f"an End reached with an Output fact unset: {fact}, step {step}") for fact in sorted(facts_left)]
     # each loop's body: the steps after it, to its last, inside any loop holding it, never the table's last step
     for step, lp in loops:
         if lp["n"] != step + 1 or lp["m"] < lp["n"] or lp["m"] >= len(rows):
@@ -3160,6 +3246,7 @@ def _algorithm(rule, r, line, values, table, steps, facts, bind, found):
     return back_at, scope_at
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
 def _action(rule, r, ln, step, body, raw, known, bind, found):
     """A branch's or a step's action: a computation, a run, work in words, or nothing; a value written to a fact, a
     part or an Input of the kind it holds."""
@@ -3498,11 +3585,12 @@ RECORDS_FIELD = "**Records:**"
 
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Constraint
 def constraint_findings(text_of, found, warned, sections, strip_fences, citation, resolve):
-    """Each Constraint checked once, across files, its citations resolved: each rule a FEEL
-    boolean judged with the facts in scope, its file's, those its Reads cites, each Reads item in its form, and, after or before an Algorithm, or a transition whose effect
-    runs one, that Algorithm's; an Applies To in one of its forms, citing an operation whole; and an Enforced By that
-    is citations joined by `and`, or `nothing:` and words, the latter appended to `warned`, never to `found`.
-    `citation` and `resolve` are the citation check's own."""
+    """Each Constraint checked once, across files, its citations resolved: each Reads item in its form; each rule a
+    FEEL boolean judged with the facts in scope; an Applies To in one of its forms, citing an operation whole; and an
+    Enforced By that is citations joined by `and`, or `nothing:` and words, the latter appended to `warned`, never to
+    `found`. The facts in scope are the file's own, those its Reads cites and those of what the rule holds after or
+    before: an Algorithm, the one a transition's effect runs, or a DAG. `citation` and `resolve` are the citation
+    check's own."""
     rule = f"{RULE} § Constraint"
     decls, facts_in, record_secs = {}, {}, set()
     for r, body in text_of.items():
@@ -3889,6 +3977,9 @@ def column_table_findings(text, sections):
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Inheritance
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Interfaces and Members
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Modifiers
 def definition_findings(text, sections):
     """Each construct's definition, its Modifier, Extends and Implements read from its own
     section, against DEFINITIONS, this script's copy of them; each Extends citing a definition before it, one alone but an
@@ -4030,6 +4121,7 @@ def definition_findings(text, sections):
     return out
 
 
+# @canon-spec specs/methodology/diagrams.md § Diagrams
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Algorithm
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Configured Construct
@@ -4045,14 +4137,15 @@ def definition_findings(text, sections):
 # @canon-spec specs/methodology/modeling-constructs.md § Constructs § Tabular Construct
 # @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs
 # @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Interfaces and Members
-# @canon-spec specs/methodology/modeling-constructs.md § Diagrams
-def field_table_findings(text, sections):
-    """FIELD_TABLES, this script's copy of each table of the fields a construct declares, against that table in
-    `text`, the canon's file of constructs as it stands, whose sections are `sections`: each row's Field, Required,
-    Default Value and Values, in its order, an interface's members' Specified By, and each Values cell in one of the
-    forms the Construct definition gives it. -> [(rule, line, message)]."""
+def field_table_findings(text, sections, path=HOME):
+    """FIELD_TABLES, this script's copy of each table of the fields a construct or a diagram declares, for each
+    table the canon's file at `path` holds, against that table in `text`, the file as it stands, whose sections are
+    `sections`: each row's Field, Required, Default Value and Values, in its order, an interface's members' Specified
+    By, and each Values cell in one of the forms the Construct definition gives it. -> [(rule, line, message)]."""
     lines, found = text.split("\n"), []
     for title, copy in FIELD_TABLES.items():
+        if table_home(title) != path:
+            continue
         # "#2" names a section's second table of fields
         section, _, nth = title.partition(" #")
         start, end = sections.get(section, (0, 0))
@@ -4060,19 +4153,19 @@ def field_table_findings(text, sections):
         heads = _field_table_heads(own)
         h = heads[int(nth or 1) - 1] if len(heads) >= int(nth or 1) else None
         if h is None:
-            found.append(("modeling-constructs.md § " + title, start + 1, f"no table of the fields § {title} defines"))
+            found.append((table_rule(title), start + 1, f"no table of the fields § {title} defines"))
             continue
         members = own[h].startswith("| Field | Specified By |")
         read, who = _field_rows(own, h)
         rows = [(start + i + 1, row) for i, row in read]
-        found += [("modeling-constructs.md § " + title, ln, f"the fields table's row {row} differs from the script's copy {c}")
+        found += [(table_rule(title), ln, f"the fields table's row {row} differs from the script's copy {c}")
                   for (ln, row), c in zip(rows, copy) if row != c]
         if members and tuple(who) != SPECIFIED_BY.get(title):
             found.append((INTERFACES, start + h + 1, f"the members of § {title} Specified By {tuple(who)}, the script's copy {SPECIFIED_BY.get(title)}"))
         found += [(CONSTRUCT, ln, f"a Values cell in none of its forms: {row[3]}")
                   for ln, row in rows if len(row) > 3 and not values_form(row[3])]
         if len(rows) != len(copy):
-            found.append(("modeling-constructs.md § " + title, start + h + 1,
+            found.append((table_rule(title), start + h + 1,
                           f"the fields table of § {title} holds {len(rows)} fields, the script's copy {len(copy)}"))
     return found
 
@@ -4134,11 +4227,15 @@ def column_tables_of(text):
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @contextlib.contextmanager
 def drafted_copy(drafted, conventions=None):
-    """The script's copy of the definitions as `drafted` leaves them, {a definition's key in FIELD_TABLES: {"fields", "columns"}}:
-    FIELD_TABLES and every constant derived from it, OWN_FIELDS, REQUIRED, FIELD_RULE, FIELD_VALUES and DEFAULTS,
-    record_types' FIELD_KEYS and FORM_FIELD_KEYS among them, and FORMS, a drafted table of columns taking the place of
-    the form it stands for, a Name column and the copy's optional columns left out of it as OPTIONAL_COLUMNS holds them,
-    each worked out again from the joined copy, and restored on leaving."""
+    """The script's copy of the definitions as a design's Drafts leave them, restored on leaving.
+
+    `drafted` is {a definition's key in FIELD_TABLES: {"fields", "columns"}}. Its fields take the place of that
+    definition's in FIELD_TABLES, and every constant derived from it is worked out again, record_types' FIELD_KEYS and
+    FORM_FIELD_KEYS among them. Its columns take the place of the form in FORMS they stand for, without a Name column
+    and without the columns OPTIONAL_COLUMNS holds.
+
+    `conventions` is {a role: (its word for yes, its word for no)}, read by every check through `answers`. A role it
+    leaves out takes INSTALLED's words. With neither parameter given the copy stands as the script holds it."""
     import record_types
     global _conventions
     previous = _conventions
@@ -4180,6 +4277,8 @@ def drafted_copy(drafted, conventions=None):
 DRAFT_CHECK = "working-files/design-document/design-documents-checks.md § A Design Document's Checks [Check: Drafts]"
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § A Changed Decision Convention
 def draft_conventions(home):
     """Read only the Role table owned by Fields in the projected definitions."""
     import record_types
@@ -4208,6 +4307,9 @@ def draft_conventions(home):
     return bindings, errors
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § State Machine
+# @canon-spec specs/methodology/modeling-constructs.md § Defining Constructs § Declaring a Construct § Fact
+# @canon-spec specs/methodology/modeling-constructs.md § Fields
 def field_role(path, owner, field):
     """Only these two declarations give a binary decision its Values and default."""
     if path == HOME:
@@ -4219,6 +4321,7 @@ def field_role(path, owner, field):
 
 
 # @canon-spec specs/methodology/modeling-constructs.md § Fields
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § A Changed Decision Convention
 def valid_presence(marker):
     """Ordinary conditions use prose. Only a changed presence convention limits their openings."""
     pair = answers("Field.Required")
@@ -4234,6 +4337,8 @@ def presence_error(marker):
     return f"invalid Required marker: {marker}, expected {pair} or a condition"
 
 
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks § A Changed Decision Convention
 def check_decisions(path, body, found):
     """Check the presence column of declarations, distinct from a table's Required list."""
     from spec_text import sections, strip_fences
@@ -4357,11 +4462,14 @@ def _run_checks(text_of, citations=False, draft=False):
     occurrence_findings(text_of, found, sections, strip_fences, CITATION, resolve)
     # each copy the checks hold of a table in the specs, held to its home: the constructs' fields, columns and
     # definitions, and FEEL's functions, its kept words and the canon's functions
-    path = "specs/methodology/modeling-constructs.md"
-    if path in text_of:
-        text = text_of[path]
-        for check in (field_table_findings, column_table_findings, definition_findings):
-            found += [(rule, path, line or 1, msg) for rule, line, msg in check(text, sections(text))]
+    for path in (HOME, DIAGRAMS_HOME):
+        if path in text_of:
+            text = text_of[path]
+            found += [(rule, path, line or 1, msg) for rule, line, msg in field_table_findings(text, sections(text), path)]
+    if HOME in text_of:
+        text = text_of[HOME]
+        for check in (column_table_findings, definition_findings):
+            found += [(rule, HOME, line or 1, msg) for rule, line, msg in check(text, sections(text))]
     path = "specs/methodology/expressions.md"
     if path in text_of:
         text = text_of[path]

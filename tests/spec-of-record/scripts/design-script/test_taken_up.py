@@ -30,7 +30,7 @@ def test_finding_stands_though_the_part_it_names_is_gone_from_the_design(fixture
     assert "== check-settled-report %s\n0 problems" % REVIEW in capsys.readouterr().out and held(root) == before
 
 
-@pytest.mark.action("--log-entry")
+@pytest.mark.action("--log-entry", "--stamp-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-taken-up.md", "ferry-design-drafted-its-goal-renamed", "review-taken-up-its-goal-renamed-by-the-builder")
 def test_entry_of_a_report_whose_finding_names_a_renamed_goal_is_appended_once_stamped(fixtures, work, monkeypatch, capsys):
@@ -57,7 +57,8 @@ def test_builders_fault_stays_with_the_builder(fixtures, work, monkeypatch, caps
     assert "goes back to its cold agent" not in out and held(root) == before
 
 
-@pytest.mark.action("--log-entry")
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
+@pytest.mark.action("--log-entry", "--check-design-form", "--check-settled-report", "--stamp-settled-report")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-once-mishandled.md", "harbor-dredged-complete")
 @pytest.mark.reads("design-script-taken-up.md", "ferry-design-freed-of-a-complete-design", "review-taken-up-cut-short-by-a-freeing")

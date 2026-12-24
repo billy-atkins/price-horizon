@@ -1,6 +1,17 @@
 ## Evidence Owed for Goals
 
-An entered report retains its original evidence. For new reports the stage is the decision under review when the check began, even if the design changes while the report is outstanding. Both the builder and the independent reviewer give the evidence below. Only a reading of steps can stop at the structure under [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Adversarial Review`](/specs/methodology/design-workflow/design-refactor-refine.md#the-adversarial-review). The findings at that stop identify the failed checks and the affected Objectives or outcomes.
+A review made before the plan's approval gives evidence of how it judged the design's goals and frame. The builder's self-review and the independent review that follows it owe the same evidence. An entered report keeps the evidence its form required when it was entered.
+
+The findings of a review that stops at the structure explain the stop. They identify the failed checks and the step Objectives or Frame Outcomes affected.
+
+A report's title holds these fields where the evidence calls for them:
+- **Stopped At.** It holds `the structure` where the review stopped there, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Adversarial Review`](/specs/methodology/design-workflow/design-refactor-refine.md#the-adversarial-review) has it stop.
+- **Goal Comparison.** It holds the comparison basis [`specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment`](/specs/methodology/working-files/checks-report/goal-judgment.md#goal-judgment) gives the goals.
+- **Frame Comparison.** It holds the comparison basis [`specs/methodology/working-files/checks-report/goal-judgment.md § Goal Judgment`](/specs/methodology/working-files/checks-report/goal-judgment.md#goal-judgment) gives the frame parts.
+
+Which evidence a review owes is decided by its answers to the questions:
+- **Review of.** What the review judged for the decision under review when the check began, even where the design changes while its report is outstanding. A check that is no review before the plan's approval is `other`.
+- **Stopped at the structure?** Whether the review of the steps stopped at the structure.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Decision Table` \
 **Conditions:** Review of, Stopped at the structure? \
@@ -9,7 +20,7 @@ An entered report retains its original evidence. For new reports the stage is th
 
 | Review of | Stopped at the structure? | Evidence owed |
 |---|---|---|
-| "proposal" | - | both comparisons and judgments of every goal and frame part against the problem, directions and research. A structural stop is invalid |
-| "steps" | true | Stopped At holding `the structure` and the findings explaining the stop |
-| "steps" | false | both comparisons and judgments showing how the steps together meet each goal and frame part, identifying gaps and excess commitments |
-| "other" | - | no judgments of goals or frame and no comparison or structural stop |
+| "proposal" | - | Goal Comparison, Frame Comparison, and judgments of every goal and frame part against the problem, directions and research. A structural stop is invalid |
+| "steps" | true | Stopped At, and the findings explaining the stop |
+| "steps" | false | Goal Comparison, Frame Comparison, and judgments showing how the steps together meet each goal and frame part, identifying gaps and excess commitments |
+| "other" | - | no judgments of goals or frame, no comparison and no structural stop |

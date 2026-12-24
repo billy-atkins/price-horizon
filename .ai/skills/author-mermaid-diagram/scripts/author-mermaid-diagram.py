@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Render a Mermaid diagram to PNG so it can actually be looked at.
-
-Hand-tracing Mermaid grammar catches parse errors and nothing else. Layout and
-semantic defects survive it intact and only show up on render. This renders a
-diagram to an image file, which an agent can then read back.
+"""Render a Mermaid diagram to a PNG file, which an agent can then read back.
 
 Rendering requires the local mmdc executable from @mermaid-js/mermaid-cli on PATH.
 
@@ -43,6 +39,7 @@ import reading  # noqa: E402  the one reading of a text's fenced blocks and head
 DEFAULT_OUT_DIR = Path(".ai/tmp/author-mermaid-diagram")
 PATH_SEP = "_"      # between folder segments; slug() never produces it
 SEP = "--"          # between the path and each heading; slug() never produces it
+QUOTES = "\"'\u201d\u2019"  # a closing quotation mark, which glued to a fence keeps it from closing its block
 MAX_NAME = 150      # under the 255-byte name limit on Linux and macOS, and keeps the
                     # full output path under Windows' 260-character limit
 
@@ -58,6 +55,10 @@ def extract_blocks(text: str) -> list[tuple[list[str], str]]:
     for block in reading.blocks(text):
         if block.info.strip().lower() != "mermaid":
             continue
+        for number, line in enumerate(block.held, block.opens + 1):
+            bare = line.strip().rstrip(QUOTES)
+            if bare != line.strip() and reading.closes_fence(bare, block.char, block.length):
+                sys.stderr.write(f"warning: a quotation mark on line {number} keeps the fence there from closing the mermaid block\n")
         if not block.closed:
             sys.stderr.write("warning: unterminated mermaid block; rendering it anyway\n")
         found.append((list(stands[block.opens - 1].lineage), block.content.rstrip()))

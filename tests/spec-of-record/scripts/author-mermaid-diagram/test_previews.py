@@ -49,22 +49,20 @@ def reported_paths(capsys):
 @pytest.mark.action("--render-diagrams")
 @pytest.mark.passes
 @pytest.mark.reads("mermaid-previews.md", "raw-flow")
-def test_render_diagrams(renderer, work, monkeypatch, capsys, fixtures):
+def test_a_second_render_is_numbered_after_the_first_and_leaves_it(renderer, work, monkeypatch, capsys, fixtures):
     source = work / "flow.mmd"
     source.write_text(fixtures["raw-flow"])
     invoke(monkeypatch, "--render-diagrams", source, "--output-directory", work)
-    for suffix in (1, 2):
-        assert renderer.main() == 0
-        output = Path(capsys.readouterr().out.splitlines()[-1].strip())
-        assert output.name.endswith(f"-{suffix}.png")
-        assert output.read_text() == fixtures["raw-flow"]
-    assert len(list(work.glob("*.png"))) == 2
+    assert [renderer.main(), renderer.main()] == [0, 0]
+    first, second = reported_paths(capsys)
+    assert first.name.endswith("-1.png") and second.name.endswith("-2.png")
+    assert first.read_text() == second.read_text() == fixtures["raw-flow"]
 
 
 @pytest.mark.action("--render-diagrams")
 @pytest.mark.passes
 @pytest.mark.reads("mermaid-previews.md", "raw-flow")
-def test_concurrent_requests(renderer, work, fixtures):
+def test_renders_made_at_once_each_keep_a_preview_of_their_own(renderer, work, fixtures):
     source = work / "flow.mmd"
     source.write_text(fixtures["raw-flow"])
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -78,19 +76,33 @@ def test_concurrent_requests(renderer, work, fixtures):
 @pytest.mark.action("--list-diagrams")
 @pytest.mark.passes
 @pytest.mark.reads("mermaid-previews.md", "mixed-blocks")
-def test_list_diagrams(renderer, work, monkeypatch, capsys, fixtures):
+def test_the_list_gives_each_block_and_renders_none(renderer, work, monkeypatch, capsys, fixtures):
     monkeypatch.setattr(renderer.shutil, "which", lambda name: None)
     source = work / "flow.md"
     source.write_text(fixtures["mixed-blocks"])
     invoke(monkeypatch, "--list-diagrams", source)
     assert renderer.main() == 0
-    assert "2:" in capsys.readouterr().out
+    listed = capsys.readouterr()
+    assert [line.split(":")[0] for line in listed.out.splitlines()] == ["1", "2"] and not listed.err
     assert not list(work.glob("*.png"))
+
+
+@pytest.mark.action("--list-diagrams")
+@pytest.mark.reports
+@pytest.mark.reads("mermaid-previews.md", "fence-closed-with-a-quotation-mark")
+def test_list_diagrams_warns_of_a_quotation_mark_glued_to_a_fence(renderer, work, monkeypatch, capsys, fixtures):
+    source = work / "flow.md"
+    source.write_text(fixtures["fence-closed-with-a-quotation-mark"])
+    invoke(monkeypatch, "--list-diagrams", source)
+    assert renderer.main() == 0
+    assert capsys.readouterr().err.splitlines() == [
+        "warning: a quotation mark on line 3 keeps the fence there from closing the mermaid block"]
+
 
 @pytest.mark.action("--render-diagrams")
 @pytest.mark.passes
 @pytest.mark.reads("mermaid-previews.md", "mixed-blocks")
-def test_select_block(renderer, work, monkeypatch, capsys, fixtures):
+def test_a_block_named_is_the_only_one_rendered(renderer, work, monkeypatch, capsys, fixtures):
     source = work / "flow.md"
     source.write_text(fixtures["mixed-blocks"])
     invoke(monkeypatch, "--render-diagrams", source, "--block", 2, "--output-directory", work)
@@ -102,13 +114,14 @@ def test_select_block(renderer, work, monkeypatch, capsys, fixtures):
 @pytest.mark.action("--render-diagrams")
 @pytest.mark.reports
 @pytest.mark.reads("mermaid-previews.md", "mixed-blocks")
-def test_batch_reports_successful_sibling(renderer, work, monkeypatch, capsys, fixtures):
+def test_a_block_that_fails_is_named_and_its_sibling_is_still_rendered(renderer, work, monkeypatch, capsys, fixtures):
     source = work / "flow.md"
     source.write_text(fixtures["mixed-blocks"])
     invoke(monkeypatch, "--render-diagrams", source, "--output-directory", work)
     assert renderer.main() == 1
-    output, = reported_paths(capsys)
-    assert [output] == list(work.glob("*.png"))
+    said = capsys.readouterr()
+    assert "block 1: invalid" in said.err and "rendered block 2" in said.out
+    output, = work.glob("*.png")
     assert output.read_text() == "good"
 
 
@@ -116,7 +129,7 @@ def test_batch_reports_successful_sibling(renderer, work, monkeypatch, capsys, f
 @pytest.mark.passes
 @pytest.mark.reads("mermaid-previews.md", "batch-blocks")
 @pytest.mark.reads("mermaid-previews.md", "empty-markdown")
-def test_empty_markdown_retains_previews(renderer, work, monkeypatch, capsys, fixtures):
+def test_a_file_holding_no_diagram_renders_none_and_leaves_earlier_previews(renderer, work, monkeypatch, capsys, fixtures):
     source = work / "flow.md"
     source.write_text(fixtures["batch-blocks"])
     invoke(monkeypatch, "--render-diagrams", source, "--output-directory", work)
@@ -131,15 +144,16 @@ def test_empty_markdown_retains_previews(renderer, work, monkeypatch, capsys, fi
 
 @pytest.mark.action("--list-diagrams")
 @pytest.mark.reports
-def test_list_missing_file(renderer, work, monkeypatch):
+def test_listing_a_file_that_is_missing_names_it(renderer, work, monkeypatch, capsys):
     invoke(monkeypatch, "--list-diagrams", work / "absent.md")
     assert renderer.main() == 2
+    assert "absent.md" in capsys.readouterr().err
 
 
 @pytest.mark.action("--render-diagrams")
 @pytest.mark.reports
 @pytest.mark.reads("mermaid-previews.md", "batch-blocks")
-def test_publication_failure(renderer, work, monkeypatch, capsys, fixtures):
+def test_a_preview_that_cannot_be_written_leaves_no_part_and_spares_its_sibling(renderer, work, monkeypatch, capsys, fixtures):
     source = work / "flow.md"
     source.write_text(fixtures["batch-blocks"])
     copy = renderer.shutil.copyfileobj
@@ -159,22 +173,32 @@ def test_publication_failure(renderer, work, monkeypatch, capsys, fixtures):
 
 @pytest.mark.action("--render-diagrams")
 @pytest.mark.passes
-@pytest.mark.reads("mermaid-previews.md", "long-heading")
-def test_colliding_and_long_citations(renderer, work, fixtures):
-    for name in ("a_b.md", "a-b.md"):
+@pytest.mark.reads("mermaid-previews.md", "raw-flow")
+def test_two_sources_whose_names_read_alike_share_no_preview(renderer, work, capsys, fixtures):
+    for name in ("a_b.mmd", "a-b.mmd"):
         source = work / name
-        source.write_text(fixtures["long-heading"])
+        source.write_text(fixtures["raw-flow"])
         assert renderer.render_diagrams(str(source), None, work) == 0
-    files = list(work.glob("*.png"))
-    assert len(files) == 2 and all(p.read_text() == "good" for p in files)
-    assert all(p.name.endswith("-1.png") and len(p.name) <= renderer.MAX_NAME for p in files)
+    first, second = reported_paths(capsys)
+    assert first != second and first.name.endswith("-1.png") and second.name.endswith("-1.png")
+
+
+@pytest.mark.action("--render-diagrams")
+@pytest.mark.passes
+@pytest.mark.reads("mermaid-previews.md", "long-heading")
+def test_a_long_heading_gives_a_preview_name_within_the_limit(renderer, work, capsys, fixtures):
+    source = work / "flow.md"
+    source.write_text(fixtures["long-heading"])
+    assert renderer.render_diagrams(str(source), None, work) == 0
+    output, = reported_paths(capsys)
+    assert len(output.name) <= renderer.MAX_NAME and output.read_text() == "good"
 
 
 @pytest.mark.parametrize("name", ["source", "source.mermaid"])
 @pytest.mark.action("--render-diagrams")
 @pytest.mark.passes
 @pytest.mark.reads("mermaid-previews.md", "raw-flow")
-def test_raw_source_names(renderer, work, name, capsys, fixtures):
+def test_a_file_not_in_markdown_is_rendered_whole(renderer, work, name, capsys, fixtures):
     source = work / name
     source.write_text(fixtures["raw-flow"])
     assert renderer.render_diagrams(str(source), None, work) == 0

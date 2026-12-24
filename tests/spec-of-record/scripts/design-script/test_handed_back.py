@@ -71,6 +71,7 @@ def test_cold_part_in_its_form_passes(fixtures, work, monkeypatch, capsys, repor
         ("review-handed-back-its-parts-out-of-order", "the report gives its parts out of order: its form gives them as Reading, Goal Judgments, Frame Judgments, Findings, Searches"),
         ("review-handed-back-holding-a-part-of-no-form", "a part the form does not give: Afterthoughts"),
         ("review-handed-back-its-marked-finding-holding-no-decision", "Finding %s holds no Decision, which its form requires where its Verdict is a mark" % FINDING),
+        ("review-handed-back-leaving-out-its-design-version", "Design Version"),
         ("review-handed-back-its-verdict-out-of-its-values", "the Verdict field holds a value its closed set does not: a worry"),
     ]
 ])
@@ -96,7 +97,7 @@ def test_cold_part_holding_a_part_the_builder_writes_is_reported(fixtures, work,
     pytest.param(report, said, marks=pytest.mark.reads("design-script-handed-back.md", report))
     for report, said in [
         ("review-handed-back-its-finding-naming-a-goal-not-held", "Finding %s's Affected Goals names guide-says-what-the-ferry-costs, which the design ferry-times-in-the-guide does not hold" % FINDING),
-        ("review-handed-back-its-marked-finding-naming-nothing", "Finding %s, marked a implementation flaw, names no goal, Frame Outcome or step Objective it bears on and cites no rule it breaks" % FINDING),
+        ("review-handed-back-its-marked-finding-naming-nothing", "Finding %s, marked an implementation flaw, names no goal, Frame Outcome or step Objective it bears on and cites no rule it breaks" % FINDING),
     ]
 ])
 @pytest.mark.reads("design-script-designs.md", "ferry-design-drafted")
@@ -292,15 +293,22 @@ def test_historical_finding_identifies_only_its_reviewed_outcome(fixtures, work,
     assert "Affected Frame Outcomes names " + outcome in out
 
 
-# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
 @pytest.mark.action("--check-handed-back")
+@pytest.mark.passes
 @pytest.mark.reads("design-script-log.md", "ferry-proposal")
-@pytest.mark.parametrize("report, status", [
-    pytest.param("ferry-proposal-reading", 0, marks=[pytest.mark.passes,
-                 pytest.mark.reads("design-script-handed-back.md", "ferry-proposal-reading")]),
-    pytest.param("ferry-proposal-missing-outcome", 1, marks=[pytest.mark.reports,
-                 pytest.mark.reads("design-script-handed-back.md", "ferry-proposal-missing-outcome")]),
-])
-def test_proposal_needs_the_whole_frame_without_steps(fixtures, work, monkeypatch, report, status):
-    root = handed_back(work, fixtures, report, design="ferry-proposal")
-    assert acted(monkeypatch, root, dd.check_handed_back, REVIEW) == status
+@pytest.mark.reads("design-script-handed-back.md", "ferry-proposal-reading")
+def test_reading_of_a_proposal_judging_its_whole_frame_and_no_step_passes(fixtures, work, monkeypatch, capsys):
+    root = handed_back(work, fixtures, "ferry-proposal-reading", design="ferry-proposal")
+    assert acted(monkeypatch, root, dd.check_handed_back, REVIEW) == 0
+    assert "0 problems" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: report-in-its-form]
+@pytest.mark.reports
+@pytest.mark.parametrize("action, heading", MET)
+@pytest.mark.reads("design-script-log.md", "ferry-proposal")
+@pytest.mark.reads("design-script-handed-back.md", "ferry-proposal-missing-outcome")
+def test_reading_of_a_proposal_leaving_out_a_frame_part_is_reported(fixtures, work, monkeypatch, capsys, action, heading):
+    out = refused(work, fixtures, monkeypatch, capsys, action, heading, "ferry-proposal-missing-outcome", "ferry-proposal")
+    assert "missing frame judgment" in out

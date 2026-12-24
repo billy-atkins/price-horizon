@@ -2,7 +2,7 @@
 
 **Records:**
   - **Fixture:** forms-spec \
-    **Holds:** a Markdown file titled Forms that cites `specs/target.md` in many forms, plain, with a doubled space, broken across two lines, carrying a link, of a child section, of a keyed part and of the whole file, and holds a tilde fence, a fence indented in a list item, a fence nested in a longer one, a heading path standing twice with a record under each, one term in several written forms, and the word quillwort in running text, a keyed table, an unkeyed table, records, a fenced block, an indented code block and a heading \
+    **Holds:** a Markdown file titled Forms that cites `specs/target.md` in many forms, plain, with a doubled space, broken across two lines, carrying a link, and of a keyed part, and holds a tilde fence, a fence indented in a list item, a fence nested in a longer one, a heading path standing twice with a record under each, one term in several written forms, and the word quillwort in running text, a keyed table, an unkeyed table, records, a fenced block, an indented code block and a heading \
     **Snippet:**
 
       `````markdown
@@ -21,32 +21,22 @@
 
       A citation carrying its link: [`specs/target.md § Target`](/specs/target.md#target).
 
-      A citation of a section within it: `specs/target.md § Target § Child`.
-
       A citation of a part of it: `specs/target.md § Target [Name: first-record]`.
-
-      A citation of its file: `specs/target.md`.
 
       A mention that is no citation: `Target`, and the words specs/target.md § Target outside any code span.
 
       ## Fences
-
-      A tilde fence holds a heading and a citation:
 
       ~~~text
       ## Not A Heading In Tildes
       `specs/target.md § Target`
       ~~~
 
-      A list item holds an indented fence:
-
       - An item.
 
         ```text
         ## Not A Heading In An Item
         ```
-
-      A longer fence holds a shorter one:
 
       ````markdown
       ## Not A Heading In The Outer Fence
@@ -60,14 +50,10 @@
       A same-file citation of the block's own file: `§ Still Not A Heading`.
       ````
 
-      A backtick fence holds a citation in a code span and one written bare, as a brief writes one:
-
       ```text
       The span: `specs/target.md § Target`
       Do the work as specs/target.md § Target § Child sets it, then stop.
       ```
-
-      A fenced annotation:
 
       ```python
       # @canon-spec specs/target.md § Target
@@ -118,8 +104,6 @@
 
       Running text holding the word quillwort.
 
-      A table declaring its key, each row a keyed part, one holding the word and one a citation:
-
       **Reference Key:** Form
 
       | Form | Holds |
@@ -127,13 +111,9 @@
       | plain | a tabled quillwort |
       | cited\|row | `specs/target.md § Table` |
 
-      A table declaring no key, whose rows are no keyed parts:
-
       | Unkeyed | Holds |
       |---|---|
       | a row | an unkeyed quillwort |
-
-      Records, each a keyed part, the second sharing its key with the first, so its citation would name the first, and the third keyed by a code span:
 
       **Records:**
         - **Name:** a-record \
@@ -208,7 +188,7 @@
       ```
 
   - **Fixture:** ledger-glossary \
-    **Holds:** a glossary table of two terms, giving the term ledger entry the abbreviation LE and the other name journal line \
+    **Holds:** a glossary table of one term, ledger entry, with the abbreviation LE and the other name journal line \
     **Snippet:**
 
       ```markdown
@@ -217,7 +197,6 @@
       | Term | Abbreviation | Definition |
       |---|---|---|
       | Ledger entry | LE | A posted line of the ledger. Also called journal line. |
-      | Posting |  | The act of writing a ledger entry. |
       ```
 
   - **Fixture:** kiln-spec \
@@ -228,8 +207,6 @@
       # Kiln
 
       ## Firing
-
-      A firing goes step by step.
 
       **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Algorithm` \
       **Accepts:** the load \

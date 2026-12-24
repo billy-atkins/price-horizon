@@ -20,7 +20,7 @@
       ```
 
   - **Fixture:** visiting-boats-table-with-a-lowercase-header \
-    **Holds:** a Markdown file on boats of one section, Visiting Boats, holding a table opened by a Reference Key of Boat and a Required of Length, its columns Boat, Length and home port, and two rows, Curlew and Tern \
+    **Holds:** a Markdown file on boats of one section, Visiting Boats, holding a table opened by a Reference Key of Boat and a Required of Length, its columns Boat, Length and home port, and one row, Curlew \
     **Snippet:**
 
       ```markdown
@@ -34,11 +34,10 @@
       | Boat | Length | home port |
       |---|---|---|
       | Curlew | 9 m | Wells |
-      | Tern | 7 m | Blakeney |
       ```
 
   - **Fixture:** visiting-boats-table-keyed-by-name \
-    **Holds:** a Markdown file on boats of one section, Visiting Boats, holding a table opened by a Reference Key of Name and a Required of Length, its columns Boat and Length, and two rows, Curlew and Tern \
+    **Holds:** a Markdown file on boats of one section, Visiting Boats, holding a table opened by a Reference Key of Name and a Required of Length, its columns Boat and Length, and one row, Curlew \
     **Snippet:**
 
       ```markdown
@@ -52,7 +51,6 @@
       | Boat | Length |
       |---|---|
       | Curlew | 9 m |
-      | Tern | 7 m |
       ```
 
   - **Fixture:** visiting-boats-table-naming-curlew-twice \
@@ -224,4 +222,18 @@
       | Language | Use | Code Roots | Excluded |
       |---|---|---|---|
       | Python | scripts \| tools | `code` | `code/old` |
+      ```
+
+  - **Fixture:** visiting-boats-table-in-a-list-with-a-lowercase-header \
+    **Holds:** a Markdown file on visiting boats: a list item holding, on line 5, a table headed Boat and home port \
+    **Snippet:**
+
+      ```markdown
+      # Visiting Boats
+
+      - The boats in this week:
+
+        | Boat | home port |
+        |---|---|
+        | Curlew | Whitby |
       ```

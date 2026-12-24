@@ -25,6 +25,8 @@ def test_a_glossary_in_its_form_passes(fixtures):
         "bakery-glossary-unsorted")),
     pytest.param("bakery-glossary-citing", [(5, "the glossary cites nothing")], marks=pytest.mark.reads("audit-glossary.md",
         "bakery-glossary-citing")),
+    pytest.param("bakery-glossary-citing-a-folder", [(5, "the glossary cites nothing")], marks=pytest.mark.reads("audit-glossary.md",
+        "bakery-glossary-citing-a-folder")),
     pytest.param("bakery-glossary-under-another-header", [(0, "the table's header is not | Term | Abbreviation | Definition |")],
         marks=pytest.mark.reads("audit-glossary.md", "bakery-glossary-under-another-header")),
     pytest.param("bakery-glossary-of-two-tables", [(0, "the glossary does not hold exactly one table"), (0,
@@ -43,3 +45,11 @@ def test_a_glossary_in_its_form_passes(fixtures):
 def test_a_glossary_out_of_its_form_is_reported(fixtures, key, found):
     placed = {key: GLOSSARY} if key else {}
     assert [(f[2], f[3]) for f in spec_checks.glossary_findings(scope(fixtures, placed))] == found
+
+
+# @canon-spec specs/methodology/glossary/writing-an-entry.md § Writing an Entry
+@pytest.mark.action("--check-scope")
+@pytest.mark.passes
+@pytest.mark.reads("audit-glossary.md", "bakery-glossary-with-a-slash-in-a-code-span")
+def test_a_slash_in_a_code_span_is_no_citation(fixtures):
+    assert spec_checks.glossary_findings(scope(fixtures, {"bakery-glossary-with-a-slash-in-a-code-span": GLOSSARY})) == []

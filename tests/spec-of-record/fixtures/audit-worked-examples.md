@@ -77,7 +77,7 @@
       ```
 
   - **Fixture:** starter-fed \
-    **Holds:** one introduced and cited case \
+    **Holds:** a file on bread whose section Starter holds one example, of feeding a starter, introduced and holding a Specimen, and a citation of that example \
     **Snippet:**
 
       ```markdown
@@ -102,7 +102,7 @@
       ```
 
   - **Fixture:** starter-two-feedings \
-    **Holds:** the same citation after adding a sibling \
+    **Holds:** a file on bread whose section Starter holds two examples, of feeding a starter and of forgetting the flour, each introduced and holding a Specimen, and a citation of the first \
     **Snippet:**
 
       ```markdown
@@ -142,7 +142,7 @@
       ```
 
   - **Fixture:** starter-unintroduced-correction \
-    **Holds:** two cases with only one introduction \
+    **Holds:** a file on bread whose section Starter holds two examples: of forgetting the flour, introduced as an issue, and of feeding a starter, holding one sentence and no introduction \
     **Snippet:**
 
       ```markdown
@@ -171,7 +171,7 @@
       ```
 
   - **Fixture:** starter-late-introduction \
-    **Holds:** prose before the introduction \
+    **Holds:** a file on bread whose section Starter holds one example, of feeding a starter, a sentence standing before its introduction \
     **Snippet:**
 
       ```markdown
@@ -196,7 +196,7 @@
       ```
 
   - **Fixture:** starter-missing-consequence \
-    **Holds:** an issue without its consequence \
+    **Holds:** a file on bread whose section Starter holds one example, of forgetting the flour, introduced as an issue with a Warning Sign and no Consequence \
     **Snippet:**
 
       ```markdown
@@ -220,7 +220,7 @@
       ```
 
   - **Fixture:** starter-misclassified-warning \
-    **Holds:** diagnostic fields on a positive model \
+    **Holds:** a file on bread whose section Starter holds one example, of forgetting the flour, introduced as an example to follow with a Warning Sign and a Consequence \
     **Snippet:**
 
       ```markdown
@@ -245,7 +245,7 @@
       ```
 
   - **Fixture:** starter-unknown-purpose \
-    **Holds:** an unknown purpose \
+    **Holds:** a file on bread whose section Starter holds one example, of feeding a starter, its introduction giving the Purpose `Feeding` \
     **Snippet:**
 
       ```markdown
@@ -268,7 +268,7 @@
       ```
 
   - **Fixture:** starter-missing-expectation \
-    **Holds:** a case without its expectation \
+    **Holds:** a file on bread whose section Starter holds one example, of feeding a starter, its introduction holding no Expected Behavior \
     **Snippet:**
 
       ```markdown
@@ -290,7 +290,7 @@
       ```
 
   - **Fixture:** starter-repeated-title \
-    **Holds:** two cases carrying the same heading \
+    **Holds:** a file on bread whose section Starter holds two examples under one heading, Example of feeding a starter, the second introduced as forgetting the flour \
     **Snippet:**
 
       ```markdown
@@ -328,7 +328,7 @@
       ```
 
   - **Fixture:** starter-citing-topic \
-    **Holds:** a citation ending at the topic \
+    **Holds:** a file on bread whose section Starter holds one example, of feeding a starter, introduced and holding a Specimen, and a citation of the section Starter \
     **Snippet:**
 
       ```markdown
@@ -353,7 +353,7 @@
       ```
 
   - **Fixture:** starter-citing-file \
-    **Holds:** a citation ending at the file \
+    **Holds:** a file on bread whose section Starter holds one example, of feeding a starter, introduced and holding a Specimen, and a citation of the file `specs/methodology/loaves.md` \
     **Snippet:**
 
       ```markdown
@@ -378,7 +378,7 @@
       ```
 
   - **Fixture:** starter-citing-specimen \
-    **Holds:** a citation ending at the specimen \
+    **Holds:** a file on bread whose section Starter holds one example, of feeding a starter, introduced and holding a Specimen, and a citation of that example's Specimen \
     **Snippet:**
 
       ```markdown
@@ -402,8 +402,8 @@
       Mix 50 grams of flour with 50 grams of water.
       ```
 
-  - **Fixture:** starter-with-name \
-    **Holds:** a feeding example introduced by its purpose and expected behavior \
+  - **Fixture:** starter-introduced-with-no-name \
+    **Holds:** a file on bread whose section Starter holds one example, of feeding a starter, its introduction holding no Name \
     **Snippet:**
 
       ```markdown
@@ -426,8 +426,8 @@
       Mix 50 grams of flour with 50 grams of water.
       ```
 
-  - **Fixture:** starter-with-purpose \
-    **Holds:** a feeding example introduced by its name and expected behavior \
+  - **Fixture:** starter-introduced-with-no-purpose \
+    **Holds:** a file on bread whose section Starter holds one example, of feeding a starter, its introduction holding no Purpose \
     **Snippet:**
 
       ```markdown
@@ -450,8 +450,8 @@
       Mix 50 grams of flour with 50 grams of water.
       ```
 
-  - **Fixture:** starter-with-warning \
-    **Holds:** a feeding example and a water-only example whose introduction lists its name, purpose, expected behavior and consequence \
+  - **Fixture:** starter-issue-with-no-warning-sign \
+    **Holds:** a file on bread whose section Starter holds two examples, of feeding a starter and of forgetting the flour, the second introduced as an issue with a Consequence and no Warning Sign \
     **Snippet:**
 
       ```markdown
@@ -490,7 +490,7 @@
       ```
 
   - **Fixture:** starter-with-fence-first \
-    **Holds:** a fenced introduction heading before the feeding example's introduction \
+    **Holds:** a file on bread whose section Starter holds one example, of feeding a starter, a fenced block showing the heading Example Introductions standing before its introduction \
     **Snippet:**
 
       ~~~markdown
@@ -519,7 +519,7 @@
       ~~~
 
   - **Fixture:** starter-with-no-heading \
-    **Holds:** a Starter section containing one sentence about a loaf rising \
+    **Holds:** a file on bread whose section Starter holds one sentence and no example \
     **Snippet:**
 
       ```markdown
@@ -531,7 +531,7 @@
       ```
 
   - **Fixture:** starter-with-file-heading \
-    **Holds:** a feeding example directly under the Bread heading \
+    **Holds:** a file on bread holding one example, of feeding a starter, directly under its title \
     **Snippet:**
 
       ```markdown
@@ -554,7 +554,7 @@
       ```
 
   - **Fixture:** starter-with-two-records \
-    **Holds:** a feeding example whose introduction names two records \
+    **Holds:** a file on bread whose section Starter holds one example, of feeding a starter, its introduction holding two records \
     **Snippet:**
 
       ```markdown
@@ -583,7 +583,7 @@
       ```
 
   - **Fixture:** starter-unintroduced-first-case \
-    **Holds:** a missing first introduction on a page whose second case has its introduction \
+    **Holds:** a file on bread whose section Starter holds two examples, of feeding a starter and of forgetting the flour, the first holding no introduction \
     **Snippet:**
 
       ```markdown
@@ -616,7 +616,7 @@
       ```
 
   - **Fixture:** starter-nested-instead-of-specimen \
-    **Holds:** an introduced starter case whose only other child is a second case, with that nested case holding the sole specimen \
+    **Holds:** a file on bread whose section Starter holds one example, of feeding a starter, introduced and holding no Specimen, and beneath it a second example, of forgetting the flour, introduced and holding one \
     **Snippet:**
 
       ```markdown

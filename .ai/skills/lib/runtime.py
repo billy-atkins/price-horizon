@@ -52,7 +52,7 @@ def environment(folder):
            if not k.startswith(("PYTHON", "UV_")) and k not in ("VIRTUAL_ENV", "CONDA_PREFIX")}
     env.update(PYTHONNOUSERSITE="1", PYTHONDONTWRITEBYTECODE="1", UV_NO_CONFIG="1",
                UV_PYTHON_INSTALL_DIR=str(home() / "python"), UV_CACHE_DIR=str(home() / "cache"),
-               SOR_GENERATION=str(folder), PATH=str(executable(folder).parent) + os.pathsep + env.get("PATH", ""))
+               SPEC_OF_RECORD_GENERATION=str(folder), PATH=str(executable(folder).parent) + os.pathsep + env.get("PATH", ""))
     return env
 
 

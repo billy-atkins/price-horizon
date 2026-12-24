@@ -28,7 +28,7 @@ def test_bold_opening_lines_passes(fixtures):
         ("bold-in-underscores", "bold italic or underscore bold"),
     ]
 ])
-def test_emphasis_diagnostic(fixtures, key, message):
+def test_bold_within_a_line_bold_italic_and_underscore_bold_are_each_reported(fixtures, key, message):
     assert spec_checks.bold_span_findings("specs/bakery.md", fixtures[key]) == [
         (spec_checks.EMPHASIS, 3, message)
     ]
@@ -38,7 +38,7 @@ def test_emphasis_diagnostic(fixtures, key, message):
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-bold-spans.md", "bold-field-after-an-asterisk-marker")
-def test_fields_diagnostic(fixtures):
+def test_a_field_after_an_asterisk_list_marker_is_reported(fixtures):
     message = "a field not in its form, its key in bold, then a space, any list marker a hyphen: **Oven:** Deck"
     assert spec_checks.bold_span_findings("specs/bakery.md", fixtures["bold-field-after-an-asterisk-marker"]) == [
         (spec_checks.FIELDS, 3, message)
@@ -49,7 +49,7 @@ def test_fields_diagnostic(fixtures):
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-bold-spans.md", "bold-opening-closing-on-a-word")
-def test_bold_lead_ins_diagnostic(fixtures):
+def test_bold_opening_a_line_and_closing_on_a_word_is_reported(fixtures):
     message = "bold opening a line must close on a colon, period or question mark: **Fresh bread**"
     assert spec_checks.bold_span_findings("specs/bakery.md", fixtures["bold-opening-closing-on-a-word"]) == [
         (spec_checks.BOLD_LEAD_INS, 3, message)
@@ -60,7 +60,7 @@ def test_bold_lead_ins_diagnostic(fixtures):
 @pytest.mark.action("--check-scope")
 @pytest.mark.reports
 @pytest.mark.reads("audit-bold-spans.md", "bold-prose-with-an-em-dash")
-def test_clear_prose_diagnostic(fixtures):
+def test_an_em_dash_in_a_sentence_is_reported(fixtures):
     message = "an em dash or an en dash, where a sentence takes a period, a comma, a colon or parentheses"
     assert spec_checks.bold_span_findings("specs/bakery.md", fixtures["bold-prose-with-an-em-dash"]) == [
         (spec_checks.CLEAR_PROSE, 3, message)

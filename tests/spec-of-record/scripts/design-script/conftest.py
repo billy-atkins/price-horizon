@@ -20,60 +20,43 @@ import pytest
 # from as it runs, the checks of the specs and of the code it runs over a design's work among them. A path ending in a
 # slash names each file beneath it.
 SCRIPT_FILES = (".ai/skills/lib/", ".ai/skills/design-specs/scripts/", ".ai/skills/implement-specs/scripts/")
-FORM_FILES = (".ai/skills/audit-specs/SKILL.md", ".ai/skills/search-spec-of-record-scope/SKILL.md", "specs/AGENTS.md",
-              "specs/methodology/acceptance-scenarios.md", "specs/methodology/checks.md",
-              "specs/methodology/design-workflow/design-refactor-refine.md", "specs/methodology/design-workflow/designs-reviews.md",
+FORM_FILES = (".ai/skills/search-spec-of-record-scope/SKILL.md",
+              "specs/methodology/checks.md",
+              "specs/methodology/design-workflow/design-refactor-refine.md",
+              "specs/methodology/design-workflow/designs-reviews.md",
               "specs/methodology/design-workflow/order-of-a-designs-work.md",
-              "specs/methodology/design-workflow/reviews-effort.md", "specs/methodology/expressions.md",
+              "specs/methodology/external-references.md",
               "specs/methodology/modeling-constructs.md",
-              "specs/methodology/scope/rules-and-skills.md", "specs/methodology/skills/authoring-a-skill.md",
+              "specs/methodology/scope/rules-and-skills.md",
+              "specs/methodology/scope/what-spec-of-record-governs.md",
+              "specs/methodology/skills/authoring-a-skill.md",
               "specs/methodology/sourcing-and-citation/external-reference.md",
-              "specs/methodology/sourcing-and-citation/which-citations-are-allowed.md",
-              "specs/methodology/sourcing-and-citation/writing-a-citation.md", "specs/methodology/spec-placement/environments.md",
-              "specs/methodology/spec-placement/index-architecture-detail.md",
-              "specs/methodology/spec-placement/naming-a-capability-domain.md", "specs/methodology/spec-placement/open-question.md",
-              "specs/methodology/spec-placement/product-or-technical.md", "specs/methodology/spec-placement/where-a-file-goes.md",
-              "specs/methodology/spec-style/clear-prose.md", "specs/methodology/spec-style/markdown.md",
-              "specs/methodology/semantic-check-methods/reading-units.md",
-              "specs/methodology/semantic-check-methods/specification-reading-checks.md", "specs/methodology/working-files/check-evidence.md",
+              "specs/methodology/spec-placement/design-decision.md",
+              "specs/methodology/spec-placement/open-question.md",
+              "specs/methodology/spec-style/clear-prose.md",
+              "specs/methodology/spec-style/markdown.md",
+              "specs/methodology/working-files/check-evidence.md",
               "specs/methodology/working-files/checks-report/builder-check.md",
               "specs/methodology/working-files/checks-report/cause.md",
-              "specs/methodology/working-files/checks-report/check-ending.md",
               "specs/methodology/working-files/checks-report/delivery-record.md",
-              "specs/methodology/working-files/checks-report/evidence-owed-for-goals.md",
               "specs/methodology/working-files/checks-report/finding.md",
               "specs/methodology/working-files/checks-report/frame-judgment.md",
               "specs/methodology/working-files/checks-report/goal-judgment.md",
               "specs/methodology/working-files/checks-report/over-applied-work-and-a-phases-record.md",
               "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md",
               "specs/methodology/working-files/checks-report/read-assessment.md",
-              "specs/methodology/working-files/checks-report/reports-stamp.md",
               "specs/methodology/working-files/checks-report/reviewer-reading.md",
               "specs/methodology/working-files/checks-report/search.md",
               "specs/methodology/working-files/checks-report/settlement.md",
               "specs/methodology/working-files/checks-report/trace.md",
-              "specs/methodology/working-files/checks-report/what-the-design-script-checks.md",
-              "specs/methodology/working-files/checks-report/who-writes-each-part.md",
               "specs/methodology/working-files/design-document/assessed-area.md",
-              "specs/methodology/working-files/design-document/change-needing-both-kinds.md",
-              "specs/methodology/working-files/design-document/changes-after-approval.md",
-              "specs/methodology/working-files/design-document/design-changing-code.md",
-              "specs/methodology/working-files/design-document/design-documents-checks.md",
-              "specs/methodology/working-files/design-document/designs-version.md",
               "specs/methodology/working-files/design-document/frame-part.md",
-              "specs/methodology/working-files/design-document/parts-of-a-design-document.md",
               "specs/methodology/working-files/design-document/scope-a-design-declares.md",
-              "specs/methodology/working-files/design-document/spawning-a-change-of-its-own.md",
-              "specs/methodology/working-files/design-document/states-a-design-moves-through.md",
-              "specs/methodology/working-files/design-document/uncommitted-changes.md",
-              "specs/methodology/working-files/design-document/what-blocks-what.md",
               "specs/methodology/working-files/design-goal.md",
               "specs/methodology/working-files/design-log-entry.md",
               "specs/methodology/working-files/design-plan-step.md",
               "specs/methodology/working-files/diagnosis.md",
-              "specs/methodology/working-files/follow-up.md",
               "specs/methodology/working-files/kept-observation.md",
-              "specs/methodology/working-files/kinds-of-working-file.md",
               "specs/methodology/working-files/retired-phrase.md",
               "specs/methodology/working-files/steering-decision.md")
 ACTIONS_IN = ".ai/skills/lib/design_documents.py"
@@ -95,8 +78,8 @@ SPECS_RUN = ".ai/tmp/audit-specs/ferry-guide-2026-01-01.md"
 CODE_RUN = ".ai/tmp/audit-spec-implementation/run.md"
 
 
-def request_audit(audit="specs", path=SPECS_RUN, scope="documentation"):
-    fields = [DESIGN, "audit-requested", "Audit=" + audit, "Audit Report=" + path]
+def request_audit(audit="specs", path=SPECS_RUN, scope="documentation", kind="full"):
+    fields = [DESIGN, "audit-requested", "Audit=" + audit, "Audit Report=" + path, "Audit Kind=" + kind]
     if audit == "specs":
         fields.append("Settled Sub-scopes=" + scope)
     return fields
@@ -176,6 +159,12 @@ def held(root, under="."):
     """-> {path: bytes} of each file under a folder of a project, to compare before and after an action."""
     base = Path(root) / under
     return {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(base.rglob("*")) if p.is_file()}
+
+
+def kept(root):
+    """-> {path: bytes} of each file of a project but the index the search keeps of it, to compare before and after
+    an action that searches."""
+    return {p: b for p, b in held(root).items() if not p.startswith(".ai/tmp/search-spec-of-record-scope/")}
 
 
 def plans_linked(root):

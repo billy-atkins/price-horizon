@@ -27,7 +27,9 @@ import pytest
 SCRIPT_FILES = (".ai/skills/lib/search.py", ".ai/skills/lib/design_documents.py", ".ai/skills/lib/reading.py", ".ai/skills/lib/spec_text.py", ".ai/skills/lib/citation_links.py",
                 ".ai/skills/lib/code_checks.py", ".ai/skills/lib/constructs.py", ".ai/skills/lib/expressions.py",
                 ".ai/skills/lib/external_references.py", ".ai/skills/lib/runtime.py", ".ai/skills/lib/languages.py", ".ai/skills/search-spec-of-record-scope/scripts/")
-FORM_FILES = ("specs/methodology/external-references.md",)
+FORM_FILES = ("specs/methodology/external-references.md",
+              "specs/methodology/modeling-constructs.md",
+              "specs/methodology/scope/what-spec-of-record-governs.md")
 ACTIONS_IN = ".ai/skills/lib/search.py"
 
 PROJECT_FILES = Path(__file__).resolve().parents[4]
@@ -410,17 +412,26 @@ def suspend(pid):
 sys.modules["search_set"] = sys.modules[__name__]
 
 
-def reader_blocked(variant):
-    """Check the private provider independently of the index and its cached verdict."""
+def reader_missing(variant):
+    """-> why a language's reader cannot be had on this machine, asked of the private provider itself and never of the
+    index or its cached verdict, or None where it can."""
     import tree_sitter_language_pack as pack
-    import warnings
 
     try:
         search.languages.pack().language_cache_only(search.languages.canonical(variant))
     except (pack.CacheMissError, pack.DynamicLoadError, pack.UntrustedLibraryError, OSError) as error:
+        return error
+    return None
+
+
+def reader_blocked(variant):
+    """-> whether a language's reader cannot be had, with a warning that its examples are then unverified."""
+    import warnings
+
+    error = reader_missing(variant)
+    if error:
         warnings.warn(f"{variant} structural examples unverified: {error}")
-        return True
-    return False
+    return bool(error)
 
 
 @pytest.fixture

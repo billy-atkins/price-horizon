@@ -13,6 +13,7 @@ GUIDE = {"island-guide": "docs/guide.md"}
 
 
 # the old Depends On field once read silently as a design's Depends On Designs
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design-form")
 @pytest.mark.reports
 @pytest.mark.reads("design-script-once-mishandled.md", "ferry-design-holding-the-old-depends-on-field")
@@ -50,6 +51,7 @@ def test_freeing_writes_the_design_it_frees_alone(fixtures, work, monkeypatch, c
 
 
 # the research of a design approved once read against the files, which its apply comes to change
+# @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 @pytest.mark.action("--check-design")
 @pytest.mark.passes
 @pytest.mark.reads("design-script-designs.md", "ferry-design-approved-researched")

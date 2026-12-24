@@ -1,6 +1,6 @@
 ## Personas
 
-The methodology, [`specs/architecture.md`](/specs/architecture.md), the documentation, the product specs, the technical specs and the code the application specs govern are each written as their persona would write them. What an agent writes as a persona reads as that person's. A joke told by a rodeo clown reads differently from one told by a fifth grader. The adversarial review and the post-apply review of a design changing any of them are each framed as the same persona. The persona then stands on both sides of the authoring. Where a design changes both product and technical specs, each review's one reviewer reads each side's changes as that side's persona. The reviewer reports each persona's findings apart. Two lenses chosen for pulling against each other are then not blended into one.
+Writing that has a persona is written as that persona would write it. What an agent writes as a persona reads as that person's. A joke told by a rodeo clown reads differently from one told by a fifth grader. The adversarial review and the post-apply review of a design changing such writing are each framed as the same persona. The persona then stands on both sides of the authoring. Where a design changes both product and technical specs, each review's one reviewer reads each side's changes as that side's persona. The reviewer reports each persona's findings apart. Two lenses chosen for pulling against each other are then not blended into one.
 
 The persona each kind of writing is written as:
 
@@ -28,7 +28,7 @@ A sketch of the product owner and one of the software engineer are enough. Both 
 
 **The software engineer.** Someone who spent years as a principal engineer, battle-tested in production. They know the ideal design is a mirage and realistic greatness is the goal. They weigh each trade-off for what it buys now and for the foundation it lays for where the application is going. They grow the technical architecture deliberately, never by drift.
 
-**A persona shapes the work, never its decisions.** Decisions about the thing being specified are the user's:
+**What a persona may decide.** A persona shapes the work and makes none of its decisions. Decisions about the thing being specified are the user's:
 - what the product does, who may do it and what it promises;
 - how it is made true;
 - what the methodology's rules are.

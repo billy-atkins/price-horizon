@@ -125,22 +125,6 @@
             ```
       ````
 
-  - **Fixture:** index-listing-two-files \
-    **Holds:** the index of a fixtures folder, a title and a table listing two files with their descriptions, guide.md and harbor.md \
-    **Snippet:**
-
-      ```markdown
-      # The Script Tests' Fixtures
-
-      **Reference Key:** File \
-      **Required:** Description
-
-      | File | Description |
-      |---|---|
-      | `guide.md` | One sentence naming the quay a ferry leaves from |
-      | `harbor.md` | One sentence naming a harbor |
-      ```
-
   - **Fixture:** bread-skill-of-a-table-of-checks \
     **Holds:** the file of a skill baking bread whose section Checks holds a table headed Check and Enforces of one row, a check of shaping enforcing the section Shaping of `specs/methodology/loaves.md` \
     **Snippet:**
@@ -153,4 +137,79 @@
       | Check | Enforces |
       |---|---|
       | Shaped by hand | `specs/methodology/loaves.md § Shaping` |
+      ```
+
+  - **Fixture:** bread-skill-enforcing-a-keyed-part \
+    **Holds:** the file of a skill baking bread whose section Checks holds a table headed Check and Enforces of one row, a check of shaping enforcing the part keyed Folds of the section Shaping of `specs/methodology/loaves.md` \
+    **Snippet:**
+
+      ```markdown
+      # Bake Bread
+
+      ## Checks
+
+      | Check | Enforces |
+      |---|---|
+      | Shaped by hand | `specs/methodology/loaves.md § Shaping [Check: Folds]` |
+      ```
+
+  - **Fixture:** eval-case \
+    **Holds:** an evaluation case of a reading of code, holding its scope, checks, task and criteria \
+    **Snippet:**
+
+      ```json
+      {
+        "scope": ["code"],
+        "checks": ["Skill form"],
+        "task": "Read the ferry script.",
+        "criteria": "It names the missing citation."
+      }
+      ```
+
+  - **Fixture:** eval-case-leaving-out-its-scope \
+    **Holds:** an evaluation case of a reading of code, holding no scope \
+    **Snippet:**
+
+      ```json
+      {
+        "checks": ["Skill form"],
+        "task": "Read the ferry script.",
+        "criteria": "It names the missing citation."
+      }
+      ```
+
+  - **Fixture:** eval-case-leaving-out-its-checks \
+    **Holds:** an evaluation case of a reading of code, holding no checks \
+    **Snippet:**
+
+      ```json
+      {
+        "scope": ["code"],
+        "task": "Read the ferry script.",
+        "criteria": "It names the missing citation."
+      }
+      ```
+
+  - **Fixture:** eval-case-leaving-out-its-task \
+    **Holds:** an evaluation case of a reading of code, holding no task \
+    **Snippet:**
+
+      ```json
+      {
+        "scope": ["code"],
+        "checks": ["Skill form"],
+        "criteria": "It names the missing citation."
+      }
+      ```
+
+  - **Fixture:** eval-case-leaving-out-its-criteria \
+    **Holds:** an evaluation case of a reading of code, holding no criteria \
+    **Snippet:**
+
+      ```json
+      {
+        "scope": ["code"],
+        "checks": ["Skill form"],
+        "task": "Read the ferry script."
+      }
       ```

@@ -99,7 +99,7 @@ def test_the_results_an_earlier_version_left_in_the_scratch_space_are_cleared_as
     assert not left.exists() and (work / "index").is_dir()
 
 
-@pytest.mark.action("--show-term-uses")
+@pytest.mark.action("--show-term-uses", "--show-citers")
 @pytest.mark.passes
 @pytest.mark.reads("search-heron-project.md", "design-citing-the-heron", "egret-function", "follow-ups-naming-a-heron", "heron-class",
     "heron-spec-cited-in-its-own-file", "plan-citing-the-heron", "stack-naming-one-code-root")
@@ -272,34 +272,78 @@ def test_an_answer_of_the_working_files_is_computed_anew_once_an_operative_file_
     assert s.read_count == 1 and not answer.kept and any("does not resolve" in n for n in answer.notes)
 
 
+LEDGER = pytest.mark.reads("search-corpus-code.md", "ledger-tsx")
+
+
+@pytest.fixture
+def grammar(monkeypatch):
+    """-> grammar(blocked): have the tsx grammar refused or given back. Where this machine has none to give back, the
+    test is skipped, which leaves it without a pass."""
+    parser = search.tree_sitter_parser
+
+    def refused(language):
+        raise PermissionError("blocked grammar")
+
+    def change(blocked):
+        if not blocked and reader_blocked("tsx"):
+            pytest.skip("no tsx grammar on this machine")
+        monkeypatch.setattr(search, "tree_sitter_parser", refused if blocked else parser)
+    return change
+
+
+@pytest.fixture
+def defined(variant_project, opened, work, grammar):
+    """-> defined(): the answer for the definitions of Ledger, the index brought up to date, first made with the
+    grammar refused."""
+    grammar(blocked=True)
+    index = opened(variant_project, cover=["code/sample.tsx"], scratch=work / "index")
+
+    def ask():
+        index.update()
+        return index.code_structure("defines", "Ledger")
+    return ask
+
+
+@pytest.mark.action("--show-code-structure")
+@pytest.mark.reports
+@LEDGER
+def test_an_answer_given_without_its_grammar_names_the_gap_and_is_kept(defined):
+    missing, again = defined(), defined()
+    assert not missing.places and missing.coverage[0][:3] == ["code/sample.tsx", "tsx", "defines"]
+    assert not missing.kept and again.kept
+
+
 @pytest.mark.action("--show-code-structure")
 @pytest.mark.passes
-@pytest.mark.reads("search-corpus-code.md", "ledger-tsx")
-def test_recovered_grammar_invalidates_negative_answer(variant_project, opened, work, monkeypatch):
-    root = variant_project
-    parser = search.tree_sitter_parser
-    def blocked(language):
-        raise PermissionError("blocked grammar")
-    monkeypatch.setattr(search, "tree_sitter_parser", blocked)
-    index = opened(root, cover=["code/sample.tsx"], scratch=work / "index")
-    missing = index.code_structure("defines", "Ledger")
-    assert not missing.places and missing.coverage[0][:3] == ["code/sample.tsx", "tsx", "defines"]
-    assert index.code_structure("defines", "Ledger").kept
-    monkeypatch.setattr(search, "tree_sitter_parser", parser)
-    index.update()
-    recovered = index.code_structure("defines", "Ledger")
-    if reader_blocked("tsx"):
-        assert not recovered.places and recovered.coverage[0][:3] == ["code/sample.tsx", "tsx", "defines"]
-        assert "parser unavailable" in recovered.coverage[0][3]
-        return
+@LEDGER
+def test_a_grammar_recovered_has_its_answer_computed_anew(defined, grammar):
+    missing = defined()
+    grammar(blocked=False)
+    recovered = defined()
     assert recovered.snapshot == missing.snapshot and not recovered.kept
     assert recovered.places and recovered.coverage == "verified"
-    monkeypatch.setattr(search, "tree_sitter_parser", blocked)
-    index.update()
-    revoked = index.code_structure("defines", "Ledger")
-    clean = opened(root, cover=["code/sample.tsx"], scratch=work / "clean")
-    assert not revoked.kept and not revoked.places
-    assert revoked.coverage == clean.code_structure("defines", "Ledger").coverage == missing.coverage
-    monkeypatch.setattr(search, "tree_sitter_parser", parser)
-    index.update()
-    assert index.code_structure("defines", "Ledger").key() == recovered.key()
+
+
+@pytest.mark.action("--show-code-structure")
+@pytest.mark.reports
+@LEDGER
+def test_a_grammar_lost_again_withdraws_the_answer_it_gave(variant_project, opened, work, defined, grammar):
+    grammar(blocked=False)
+    assert defined().places
+    grammar(blocked=True)
+    revoked = defined()
+    clean = opened(variant_project, cover=["code/sample.tsx"], scratch=work / "clean").code_structure("defines", "Ledger")
+    assert not revoked.kept and not revoked.places and revoked.coverage == clean.coverage != "verified"
+
+
+@pytest.mark.action("--show-code-structure")
+@pytest.mark.passes
+@LEDGER
+def test_a_grammar_recovered_twice_gives_one_answer_under_one_key(defined, grammar):
+    keys = []
+    for _ in range(2):
+        grammar(blocked=False)
+        keys.append(defined().key())
+        grammar(blocked=True)
+        defined()
+    assert keys[0] == keys[1]

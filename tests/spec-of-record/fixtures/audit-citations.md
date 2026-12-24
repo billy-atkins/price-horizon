@@ -156,7 +156,7 @@
       ```
 
   - **Fixture:** bakery-citing-a-column-headed-in-backticks \
-    **Holds:** a Markdown file titled Bakery whose section Doughs holds a table whose Reference Key is `rise`, headed in backticks, of the rows `slow` and `fast`, and whose section Baking cites the row `slow` and a row `never` the table does not hold \
+    **Holds:** a Markdown file titled Bakery whose section Doughs holds a table whose Reference Key is `rise`, headed in backticks, of one row, `slow`, and whose section Baking cites the row `slow` and a row `never` the table does not hold \
     **Snippet:**
 
       ```markdown
@@ -169,7 +169,6 @@
       | `rise` | Hours |
       |---|---|
       | `slow` | 12 |
-      | `fast` | 2 |
 
       ## Baking
 

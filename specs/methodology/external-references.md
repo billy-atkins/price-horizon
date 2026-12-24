@@ -2,7 +2,7 @@
 
 **Records:**
   - **Name:** @mermaid-js/mermaid-cli \
-    **Title:** the Mermaid command-line interface \
+    **Title:** the Mermaid command-line interface, the Mermaid project \
     **Version:** 12.0 \
     **URL:** `https://github.com/mermaid-js/mermaid-cli/releases/tag/12.0.0` \
     **Access:** free \
@@ -18,15 +18,23 @@
     **Covers:** generating embeddings for offline search
 
   - **Name:** markdown-it-py \
-    **Title:** markdown-it-py \
+    **Title:** markdown-it-py, the Executable Books Project \
     **Version:** 4.3 \
     **URL:** `https://pypi.org/project/markdown-it-py/4.3.0/` \
     **Access:** free \
     **Relation:** adopts \
     **Covers:** parsing Markdown for text search
 
+  - **Name:** numpy \
+    **Title:** NumPy, the NumPy project \
+    **Version:** 2.4 \
+    **URL:** `https://pypi.org/project/numpy/2.4.6/` \
+    **Access:** free \
+    **Relation:** adopts \
+    **Covers:** scoring a passage's vector against the vectors of every passage searched
+
   - **Name:** sqlite-vec \
-    **Title:** sqlite-vec \
+    **Title:** sqlite-vec, Alex Garcia \
     **Version:** 0.1 \
     **URL:** `https://pypi.org/project/sqlite-vec/0.1.9/` \
     **Access:** free \
@@ -34,7 +42,7 @@
     **Covers:** nearest-vector queries in SQLite
 
   - **Name:** tree-sitter \
-    **Title:** the Tree-sitter Python bindings \
+    **Title:** the Tree-sitter Python bindings, the Tree-sitter project \
     **Version:** 0.26 \
     **URL:** `https://pypi.org/project/tree-sitter/0.26.1/` \
     **Access:** free \
@@ -58,7 +66,7 @@
     **Covers:** provisioning the private Python installation and its environments
 
   - **Name:** uniseg \
-    **Title:** uniseg \
+    **Title:** uniseg, Masaaki Shibata \
     **Version:** 0.10 \
     **URL:** `https://pypi.org/project/uniseg/0.10.1/` \
     **Access:** free \
@@ -95,7 +103,7 @@
     **URL:** `https://www.omg.org/spec/DMN/1.5/` \
     **Access:** free \
     **Relation:** adopts \
-    **Covers:** the decision table and its hit policies; information requirements, as a decision table reads another's outcome; FEEL, its expression language, whole, as [`specs/methodology/expressions.md § Expressions § FEEL`](/specs/methodology/expressions.md#feel) states it; and item definitions, with FEEL's names for their types; and the business knowledge model, the form of the canon's own functions, and a decision's knowledge requirement
+    **Covers:** the decision table and its hit policies, the information requirement, the knowledge requirement, the business knowledge model, the item definition and FEEL, its expression language. A decision table reads another's outcome by an information requirement. The canon's own functions take the form of the business knowledge model. An item definition's type takes FEEL's name for it. FEEL is covered whole, as [`specs/methodology/expressions.md § Expressions § FEEL`](/specs/methodology/expressions.md#feel) states it
 
   - **Name:** FpML \
     **Title:** Financial products Markup Language, the International Swaps and Derivatives Association \
@@ -103,7 +111,7 @@
     **URL:** `https://www.fpml.org/spec/fpml-5-13-7-rec-1/html/confirmation/schemaDocumentation/index.html` \
     **Access:** free \
     **Relation:** adopts \
-    **Covers:** the business day conventions of its BusinessDayConventionEnum FOLLOWING, MODFOLLOWING, PRECEDING, MODPRECEDING and NONE, each taken by name by a function of the canon's own ([`specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions`](/specs/methodology/expressions.md#the-canons-functions))
+    **Covers:** the business day conventions of its BusinessDayConventionEnum, `FOLLOWING`, `MODFOLLOWING`, `PRECEDING`, `MODPRECEDING` and `NONE`, each taken by name by a function of the canon's own ([`specs/methodology/expressions.md § Expressions § FEEL § The Canon's Functions`](/specs/methodology/expressions.md#the-canons-functions))
 
   - **Name:** GFM \
     **Title:** GitHub Flavored Markdown Spec, GitHub \
@@ -127,7 +135,7 @@
     **URL:** `https://doi.org/10.1109/IEEESTD.2008.4610935` \
     **Access:** paid \
     **Relation:** adopts \
-    **Covers:** a decimal format's precision, the significant digits each operation's result is rounded to, which an Algorithm's Precision generalizes to fewer digits than decimal128's 34; and the rounding modes, resting on DMN's rounding functions
+    **Covers:** a decimal format's precision and the rounding modes. The precision is the number of significant digits each operation's result is rounded to. An Algorithm's Precision generalizes it to fewer digits than decimal128's 34. The rounding modes rest on DMN's rounding functions
 
   - **Name:** ISO 4217 \
     **Title:** Codes for the representation of currencies, the International Organization for Standardization \
@@ -180,7 +188,7 @@
   - **Name:** pytest \
     **Title:** pytest, the pytest-dev team \
     **Version:** 9.2 \
-    **URL:** `https://docs.pytest.org/en/9.2.x/` \
+    **URL:** `https://github.com/pytest-dev/pytest/tree/9.2.0/doc/en` \
     **Access:** free \
     **Relation:** adopts \
     **Covers:** how a test is found, named, marked, selected, given what it needs and run, what runs before and after a test and a run, where a run writes, and the writing of a run's report
@@ -223,7 +231,7 @@
     **URL:** `https://www.omg.org/spec/UML/2.5.1/` \
     **Access:** free \
     **Relation:** adopts \
-    **Covers:** the state machine, its protocol state machine, its submachine state and its effect Behaviors, and the events its triggers name; the activity, its actions, control nodes, edges, expansion regions and interruptible regions, a guarded edge from a fork, a wait time action and a time event among them; and the Constraint, a Behavior's preconditions and postconditions, and a Property's derivation and default value
+    **Covers:** the state machine, the activity, the Constraint, a Behavior's preconditions and postconditions, and a Property's derivation and default value. Of the state machine, the canon relies on the protocol state machine, the submachine state, effect Behaviors and the events that triggers name. Of the activity, it relies on actions, control nodes, edges, expansion regions and interruptible regions. A guarded edge from a fork, a wait time action and a time event are among those
 
   - **Name:** YAML \
     **Title:** YAML Ain't Markup Language, the YAML Language Development Team \

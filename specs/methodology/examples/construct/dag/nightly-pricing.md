@@ -7,7 +7,7 @@
 **Records:**
   - **Name:** nightly-pricing \
     **Purpose:** Example to follow \
-    **Expected Behavior:** A run either loads margins backed by a cost or reports why no load count is available.
+    **Expected Behavior:** A run either loads margins backed by a cost and reports how many, or reports that no load count is available.
 
 #### Worked Example
 
@@ -30,7 +30,7 @@ The nightly pricing run: prices and costs extracted, margins checked and reviewe
 | load | `§ Margin Load` | check margins, review flagged | none | none | false |
 | report | `§ Report Run` | load ended | none | none | true |
 
-Review flagged is the pricing analyst's: the analyst resolves every missing or ambiguous cost and leaves exactly one numeric margin in each reviewed row before marking the review complete. The analyst completes the review only after resolving every flagged row. If the two-hour review window expires first, the review fails and the load is unreached.
+The review of flagged margins is the pricing analyst's. The analyst resolves a flagged row by settling its missing or ambiguous cost, where it has one, and leaving exactly one numeric margin in the row. The review is complete once every flagged row is resolved. If the review's timeout passes first, the review fails and the load is unreached.
 
 ## Price Extraction
 
@@ -123,7 +123,7 @@ The run's report of what it loaded for the business date.
 
 | Step | Action |
 |---|---|
-| 1 | Set report to if loaded = null then {result: "no load count", for: business date} else {result: string(loaded), for: business date} |
+| 1 | Set report to if loaded = null then {result: "no load count", priced date: business date} else {result: string(loaded), priced date: business date} |
 | 2 | End |
 
 ## Facts
@@ -163,8 +163,8 @@ The run's report of what it loaded for the business date.
     **Means:** how many margins this run wrote, initially absent and set only by a completed load
 
   - **Name:** report \
-    **Type:** context<result: string, for: date> \
+    **Type:** context<result: string, priced date: date> \
     **Means:** the run's report, what it loaded and the business date it priced
 ```
 
-With one price and no matching cost, the empty margin list flags the row for review. The analyst can supply the missing value, before the deadline. Otherwise the review times out, the load is unreached and its count stays absent. A completed load of zero margins reports zero. A failed load has no count.
+With one price and no matching cost, the empty margin list flags the row for review. The analyst can supply the missing value before the review's timeout. Otherwise the review times out, the load is unreached and its count stays absent. A completed load of zero margins reports zero. A failed load has no count.
