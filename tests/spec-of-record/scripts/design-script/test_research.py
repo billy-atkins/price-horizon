@@ -638,15 +638,88 @@ def test_first_already_covered_caller_invalidates_only_the_answer_using_absence(
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
 @pytest.mark.action("--check-design")
+@pytest.mark.parametrize("path, target", [
+    ("docs/notes.md", dd.CURRENT_FILES),
+    ("tests/spec-of-record/fixtures/guide.md", dd.CURRENT_FIXTURES),
+    ("tests/spec-of-record/fixtures/index.md", dd.CURRENT_FIXTURES),
+])
+@pytest.mark.reports
+def test_citer_lookup_uses_the_target_holding_the_changed_file(monkeypatch, path, target):
+    area = dd.place_of(f"`{path}`")
+    citer = dd.place_of(LIGHTHOUSE)
+
+    def lookup(search, ctx):
+        assert search == {"Kind": "citers", "Query": path, "Target": target}
+        return [citer], [], None, False
+
+    monkeypatch.setattr(dd, "run_search", lookup)
+    evidence = {(area, "goal"): ({"changes"}, "first")}
+    assert list(dd.citer_gaps(evidence, {"design_rel": DESIGN}, lambda p: True)) == [
+        f"citer {LIGHTHOUSE} of `{path}` needs coverage for goal"]
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--check-design")
 @pytest.mark.reports
 def test_citer_gap_and_cycle_are_checked_once(monkeypatch):
     a, b = dd.place_of(FERRY), dd.place_of(LIGHTHOUSE)
     edges = {FERRY.strip("`"): b, LIGHTHOUSE.strip("`"): a}
     monkeypatch.setattr(dd, "run_search", lambda s, ctx: ([edges[s["Query"]]], [], None, False))
     data = {(a, "goal"): ({"changes"}, "first")}
-    assert len(list(dd.citer_gaps(data, {"design_rel": DESIGN}))) == 1
+    assert len(list(dd.citer_gaps(data, {"design_rel": DESIGN}, lambda path: True))) == 1
     data[b, "goal"] = ({"changes"}, "second")
-    assert not list(dd.citer_gaps(data, {"design_rel": DESIGN}))
+    assert not list(dd.citer_gaps(data, {"design_rel": DESIGN}, lambda path: True))
+
+
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
+CITER_SWEEP_CASES = [
+    pytest.param("ferry-canon-design-choosing-no-research", "specs/application/ferry.md", False,
+                 marks=[pytest.mark.passes, pytest.mark.reads("design-script-researched.md", "ferry-canon-design-choosing-no-research")]),
+    pytest.param("ferry-canon-design-choosing-no-research", "specs/methodology/ferry.md", True,
+                 marks=[pytest.mark.reports, pytest.mark.reads("design-script-researched.md", "ferry-canon-design-choosing-no-research")]),
+    pytest.param("ferry-canon-design-researching-the-application", "specs/application/ferry.md", True,
+                 marks=[pytest.mark.reports, pytest.mark.reads("design-script-researched.md", "ferry-canon-design-researching-the-application")]),
+]
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--check-design")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "direct-original-ferry-verdict")
+@pytest.mark.parametrize("design, citer, expected", CITER_SWEEP_CASES)
+def test_citer_coverage_follows_the_sweep_bound(fixtures, work, monkeypatch, design, citer, expected):
+    root = researched(work, fixtures, design, **{"direct-original-ferry-verdict": RESEARCH})
+    # Hold the verdict current so only the scope of its citers varies.
+    monkeypatch.setattr(dd, "check_answer", lambda *_: None)
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    goal = dd.read_plan(text)["goals"][0]
+
+    def lookup(search, ctx):
+        places = [(citer, None, None)] if search["Kind"] == "citers" else [dd.place_of(FERRY)]
+        return places, [], None, False
+
+    monkeypatch.setattr(dd, "run_search", lookup)
+    gaps = dd.union_coverage_problems(root, root / DESIGN, text, [(dd.JUDGMENT, 1, {})],
+                                      ctx={"design_rel": DESIGN, "root": root}, among=[0])
+    message = f"citer `{citer}` of {FERRY} needs coverage for {goal}"
+    assert gaps == ([(dd.RESEARCH_COVERS_RULE, message)] if expected else [])
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+@pytest.mark.action("--check-design")
+@pytest.mark.passes
+def test_citer_search_uses_the_changed_files_scope(monkeypatch):
+    searches = {}
+
+    def search(request, ctx):
+        searches[request["Query"]] = request["Target"]
+        return [], [], None, False
+
+    monkeypatch.setattr(dd, "run_search", search)
+    index = "tests/spec-of-record/fixtures/index.md"
+    data = {(dd.place_of(place), "goal"): ({"changes"}, "first") for place in (FERRY, f"`{index}`")}
+    assert not list(dd.citer_gaps(data, {"design_rel": DESIGN}, lambda path: True))
+    assert searches == {FERRY.strip("`"): dd.CURRENT_FILES, index: dd.CURRENT_FIXTURES}
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]

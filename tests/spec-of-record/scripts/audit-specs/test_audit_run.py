@@ -718,3 +718,18 @@ def test_a_check_reading_a_change_against_what_it_replaced_lists_that_reading_ap
     assert sorted(run.data["judgments"]) == sorted([KEY + NEAP, replaced])
     # each is read as the unit alone and holds a fingerprint of its own, so an answer to one never stands for the other
     assert run.fp(KEY + NEAP) != run.fp(replaced) and run.texts.place(NEAP, audit_run.role_of(run.data["judgments"][replaced][2])) == run.texts.place(NEAP, "alone")
+
+
+# @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Script Checks [Name: audit-report-accounts-for-every-judgment]
+@pytest.mark.action("--join-answers")
+@pytest.mark.passes
+@pytest.mark.reads(*READS)
+@pytest.mark.reads("audit-reader-answers.md", "tide-answers-satisfied")
+def test_the_report_counts_all_three_satisfied_judgments_and_leaves_none_unanswered(work, fixtures):
+    root = tides(work, fixtures)
+    run = ended(root, fixtures)
+    assert sorted(run.data["judgments"]) == sorted(KEY + unit for unit in (RULE, NEAP, SPRING))
+    assert run.data["unanswered"] == {}
+    report = (root / REPORT).read_text(encoding="utf-8")
+    assert "- Judgments on the list: 3" in report.splitlines()
+    assert audit_run.unanswered(root / REPORT) == 0

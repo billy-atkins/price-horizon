@@ -80,6 +80,7 @@ def test_preparation_and_a_report_alone_never_confirm_hand_back(fixtures, work, 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: unfinished-audit-has-the-users-choice]
 @pytest.mark.action("--log-entry")
+@pytest.mark.passes("--log-entry", "unfinished-audit-has-the-users-choice")
 @pytest.mark.reports("--log-entry", "unfinished-audit-has-the-users-choice")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
 @pytest.mark.reads("audit-case-evidence.md", READINGS)

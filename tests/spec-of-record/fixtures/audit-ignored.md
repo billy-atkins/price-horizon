@@ -81,3 +81,48 @@
       !.bakery/oven-log.md
       .bakery/oven-log.md
       ```
+
+  - **Fixture:** bakery-working-files-under-a-table-of-ovens \
+    **Holds:** a Markdown file titled Working Files whose section Kinds of Working File holds a table of ovens, then a table whose Reference Key is File, its File column written last, of two rows naming the folder `.bakery/drafts/` and the file `.bakery/oven-log.md`, the first row holding an escaped pipe \
+    **Snippet:**
+
+      ```markdown
+      # Working Files
+
+      ## Kinds of Working File
+
+      | Oven | Heat |
+      |---|---|
+      | East | high |
+
+      **Reference Key:** File
+
+      | Holds | File |
+      |---|---|
+      | recipes for a loaf \| a roll | `.bakery/drafts/` |
+      | each bake's temperatures | `.bakery/oven-log.md` |
+      ```
+
+  - **Fixture:** bakery-working-files-naming-no-path \
+    **Holds:** a Markdown file titled Working Files whose section Kinds of Working File holds a table of one row, its File cell the words the drafts \
+    **Snippet:**
+
+      ```markdown
+      # Working Files
+
+      ## Kinds of Working File
+
+      | File | Holds |
+      |---|---|
+      | the drafts | recipes being tried |
+      ```
+
+  - **Fixture:** ignore-the-log-after-a-blank-line \
+    **Holds:** an ignore file of a comment line, a blank line and a line naming the file `.bakery/oven-log.md` \
+    **Snippet:**
+
+      ```gitignore
+      # what the bakery keeps out of version control
+
+      .bakery/oven-log.md
+      ```

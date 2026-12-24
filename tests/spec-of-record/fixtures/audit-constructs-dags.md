@@ -161,3 +161,31 @@
           **Type:** number \
           **Means:** the dough mixed for the morning
       ```
+
+  - **Fixture:** morning-bake-task-names \
+    **Holds:** independent tasks covering each combination of a comma, the word and between spaces and the ending ended, plus names outside those boundaries \
+    **Snippet:**
+
+      ```markdown
+      ## Morning Bake
+
+      The bakery prepares its first batch.
+
+      **Construct:** `specs/methodology/modeling-constructs.md § Constructs § DAG` \
+      **Runs When:** the bakery opens
+
+      | Task | Work | Depends On |
+      |---|---|---|
+      | mix, stir | none | none |
+      | mix and stir | none | none |
+      | bake ended | none | none |
+      | mix, stir and bake | none | none |
+      | mix, bake ended | none | none |
+      | mix and bake ended | none | none |
+      | mix, stir and bake ended | none | none |
+      | and | none | none |
+      | ended | none | none |
+      | and bake | none | none |
+      | bake and | none | none |
+      | hand knead | none | none |
+      ```

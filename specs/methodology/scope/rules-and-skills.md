@@ -1396,9 +1396,9 @@ A Skipped Step is one failure a step carrying out an operating rule leaves when 
       - [`specs/methodology/working-files/follow-up.md § A Follow-up`](/specs/methodology/working-files/follow-up.md#a-follow-up)
 
     **Rule:** [`specs/methodology/working-files/follow-up.md § A Follow-up`](/specs/methodology/working-files/follow-up.md#a-follow-up) \
-    **Leaves:** the entry in the follow-up file \
+    **Leaves:** an invalid list or entry \
     **Caught By:**
-      - the user
+      - [`specs/methodology/working-files/follow-up.md § A Follow-up § Script Checks [Name: follow-up-file-valid]`](/specs/methodology/working-files/follow-up.md#script-checks)
 
   - **Failure:** a citation naming a heading that does not exist \
     **Sections:**

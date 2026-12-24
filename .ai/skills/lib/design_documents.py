@@ -49,6 +49,7 @@ import citation_links
 import constructs
 import layout
 import reading
+import follow_ups
 import record_types
 import spec_text
 from spec_text import OWNED_CHECK_TABLES, section_at_level, REGISTRY, canon_texts, lineages, parse_citation, md_files, read, registry, scope_paths, sections, skill_dirs, spec_texts
@@ -194,7 +195,7 @@ def declared_type(home, plural, key="Name"):
     for l in lines[head + 2:] if head is not None else []:
         if not l.startswith("|"):
             break
-        rows.append([c.strip() for c in l.strip("|").split("|")])
+        rows.append(constructs._cells(l))
     if not rows and not base:
         problems.append("the %s type gives no table of its record fields" % title)
     return base + rows, base_problems + [(path, p) for p in problems]
@@ -494,6 +495,7 @@ def report_fields(fields):
     return "Model" in fields and "Design Flaws" in fields
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def log_type():
     """The Design Log Entry type as its declaration gives it -> ({field: its quoted values, or () for any text},
     {field: whether it holds a count}, {kind: its fields beside Entry and Timestamp, in the kinds table's order}, problems
@@ -501,12 +503,11 @@ def log_type():
     rows, problems = declared_type(LOG_HOME, LOG, key="Entry")
     values = {row[0]: tuple(re.findall(r'"([^"]+)"', row[4])) for row in rows if len(row) > 5}
     counts = {row[0]: row[5].startswith("the count") for row in rows if len(row) > 5}
-    body = declaration(LOG_HOME)[0] or ""
-    kinds, table = {}, body.split("**Reference Key:** Kind", 1)
-    for line in (table[1].split("\n") if len(table) > 1 else []):
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if line.startswith("| `") and len(cells) == 4:
-            given = [] if cells[1] == "none" else [f.strip() for f in cells[1].split(",")]
+    kinds, table = {}, record_types.table_holding(declaration(LOG_HOME)[0] or "", "Kind")
+    at = table[0].index("Fields") if table and "Fields" in table[0] else None
+    for cells in table[1] if at is not None else []:
+        if len(cells) == len(table[0]):
+            given = [] if cells[at] == "none" else [f.strip() for f in cells[at].split(",")]
             kind = cells[0].strip("`")
             problems.extend((LOG_HOME[0], f"{kind} names an undeclared log field: {key}") for key in given if key not in values)
             kinds[kind] = tuple(given)
@@ -556,17 +557,13 @@ def plan_type(plural):
     return tuple(row[0] for row in rows), tuple(row[0] for row in rows if len(row) > 2 and row[2] == "true"), problems
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def impact_members():
     """-> the members of a Read Assessment's Impacts as the canon declares them, the rows of its table keyed by Impact,
     in order, and problems with the declaration."""
     body, path = declaration(IMPACTS_HOME)
-    lines = (body or "").split("\n")
-    head = next((i for i, l in enumerate(lines) if l.startswith("| Impact |")), None)
-    members = []
-    for l in lines[head + 2:] if head is not None else []:
-        if not l.startswith("|"):
-            break
-        members.append(l.strip().strip("|").split("|")[0].strip().strip("`"))
+    table = record_types.table_holding(body or "", "Impact")
+    members = [row[0].strip("`") for row in table[1]] if table else []
     return tuple(members), [] if members else [(path, "no table gives the members of Read Assessment Impacts")]
 
 
@@ -1050,17 +1047,22 @@ OBSERVATION_RULE = "specs/methodology/working-files/kept-observation.md § Kept 
 ROUTED, OPEN_TRIAGE = ("folded in", "handed on"), "open"
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+def canon_table(home, *columns):
+    """-> (header, rows) of the table keyed by the first column in a section of the canon beside the script, the key
+    first; raises CanonTableError where no table there holds every column asked for."""
+    body, path = declaration(home)
+    table = record_types.table_holding(body or "", columns[0])
+    if table is None or any(c not in table[0] for c in columns):
+        raise CanonTableError("%s § %s holds no table of %s" % (path, home[1], ", ".join(columns)))
+    return table
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def triages():
-    """-> the Triages the canon declares beneath the Kept Observation type, the first column of its table."""
-    body, _ = declaration(TRIAGES_HOME)
-    lines = [l.strip() for l in (body or "").split("\n")]
-    head = next((i for i, l in enumerate(lines) if l.startswith("| Triage |")), None)
-    out = []
-    for l in lines[head + 2:] if head is not None else []:
-        if not l.startswith("|"):
-            break
-        out.append(l.strip("|").split("|")[0].strip())
-    return tuple(out)
+    """-> the Triages the canon declares beneath the Kept Observation type, its table's key."""
+    return tuple(row[0] for row in canon_table(TRIAGES_HOME, "Triage")[1])
 
 
 def observation_records(text):
@@ -1409,8 +1411,12 @@ def check_frame_records(plural, body, field="Records", label=None):
             continue
         for source in (record_types.value_of(values["Assessments"]) if "Assessments" in values else []):
             rec = as_record(source) if isinstance(source, list) else {}
-            if list(rec)[1:] != ["Goal", "Report"] or not place_of(rec.get("Report", "")):
-                problems.append("assessed area %s needs a goal and its original report in each Assessment" % key)
+            keys = list(rec)[1:]
+            # an older source names its one Report
+            held = [l for l in str(rec.get(keys[-1], "")).split("\n") if l.strip()] if keys else []
+            if (keys not in (["Goal", "Reports"], ["Goal", "Report"]) or not held or len(place_list("\n".join(held))) != len(held)
+                    or keys[-1] == "Report" and len(held) != 1):
+                problems.append("assessed area %s needs a goal and its original reports in each Assessment" % key)
         for k in (("Area", "Assessment") if legacy_area else ("Area",)):
             if not place_of(str(record_types.value_of(values[k]))):
                 problems.append("assessed area %s's %s is no one place cited with its path" % (key, k))
@@ -2908,9 +2914,7 @@ def draft_problems(design, text, root):
 def declared_scopes():
     """-> the scopes a design may declare, each Scope the table of its home gives, in its order, read from the canon
     beside the script."""
-    body = section_at_level(canon_texts().get(DECLARED_HOME[0], ""), DECLARED_HOME[1]) or ""
-    table = re.search(r"^\| *Scope *\|[^\n]*\n\|[-| ]+\|\n((?:\|[^\n]*\n?)+)", body, re.M)
-    return re.findall(r"^\|\s*`([^`]+)`", table.group(1), re.M) if table else []
+    return [m.group(1) for row in canon_table(DECLARED_HOME, "Scope")[1] for m in [re.match(r"`([^`]+)`", row[0])] if m]
 
 
 def scope_list(scopes):
@@ -3392,8 +3396,7 @@ def lineage_problems(design, text, plan=None):
                  % (len(a), "" if len(a) == 1 else "s", "s" if len(a) == 1 else "", path) for path, a in unread.items()]
     held = {place_key(p) for p, _, _, _ in areas if p}
     items = (section(text, "Out of Scope") or "") + "\n" + (section(text, IMPACT) or "")
-    left_out = {place_key(p) for p in (place_of("`%s`" % m) for m in re.findall(
-        r"^\s*- \*\*[^\n]+?\*\*\s*`([^`]+)`", items, re.M)) if p}
+    left_out = {place_key(p) for p in (place_of(m.group(1)) for m in LEAD_IN_PLACE.finditer(items)) if p}
     for key, (path, impact, place) in latest.items():
         if impact and impact != ["none"] and key not in held and not ("changes" in impact and key in left_out):
             problems.append("%s, assessed %s in %s, is neither an Assessed Area nor, its Impact holding changes, named right "
@@ -3647,7 +3650,7 @@ def show_research(value):
     design = design_file(filename)
     if design is None:
         return 2
-    area = place_of("`%s`" % citation.strip("`"))
+    area = place_of(reading.code_span(citation.strip("`")))
     _, fields, _, text = read_design(design)
     entries, plan, root = log_entries(text), read_plan(text), repo_root()
     if not area or goal not in plan["goals"]:
@@ -3949,7 +3952,7 @@ def verdict_lineage(design, text, plan, reports):
         if sources != {g: report_set(path) for g, (_, path) in expected.items()}:
             problems.append("Assessments must identify every contributing goal and original report for " + cite(place))
     items = (section(text, "Out of Scope") or "") + "\n" + (section(text, IMPACT) or "")
-    left = {place_of("`%s`" % m) for m in re.findall(r"^\s*- \*\*[^\n]+?\*\*\s*`([^`]+)`", items, re.M)}
+    left = {place_of(m.group(1)) for m in LEAD_IN_PLACE.finditer(items)}
     for place in locations:
         impact = set().union(*(v[0] for v in own_at(evidence, place).values())) - {"none"}
         if impact and place not in frame and not ("changes" in impact and place in left):
@@ -4246,6 +4249,8 @@ def review_evidence(design, entries, changes):
     return errors, agreement, settled
 
 
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
 def destination_records(design, destination):
     """Read only the named record, using the source design's naming convention."""
     parent = design.parent
@@ -4258,13 +4263,13 @@ def destination_records(design, destination):
                 found["design-spawned"] = read(path)
     follow = parent.parent.parent / "follow-ups.md"
     if follow.is_file():
-        for item in re.split(r"^### ", read(follow), flags=re.M)[1:]:
-            title, _, body = item.partition("\n")
-            if title.strip() == destination:
-                found["follow-up-logged"] = body
+        matches = [item for item in follow_ups.read_items(follow) if item.name == destination]
+        if len(matches) == 1:
+            found["follow-up-logged"] = follow_ups.item_revision(matches[0])
     return found
 
 
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 def linked_activities(design):
     """Stable identities for existing linked records, including archived children."""
     links = set()
@@ -4276,16 +4281,17 @@ def linked_activities(design):
             for path in catalog.glob("*.md"):
                 if path == design:
                     continue
-                header = read(path).split("\n## ", 1)[0]
+                source_text = read(path)
+                end = next((h.line - 1 for h in reading.headings(source_text) if h.level == 2), None)
+                header = "\n".join(source_text.splitlines()[:end])
                 source = re.search(r"^\*\*Spawned By:\*\*\s*([^\s\\]+)", header, re.M)
                 if source and rename(source[1], folder.name, parent.name) == design.stem:
                     links.add("design-spawned:" + rename(path.stem, folder.name, parent.name))
     follow = parent.parent.parent / "follow-ups.md"
     if follow.is_file():
-        for item in re.split(r"^### ", read(follow), flags=re.M)[1:]:
-            title, _, body = item.partition("\n")
-            if re.search(r"(?<![\w-])" + re.escape(design.stem) + r"(?![\w-])", body):
-                links.add("follow-up-logged:" + title.strip())
+        for item in follow_ups.read_items(follow):
+            if follow_ups.mentions(item, design.stem):
+                links.add("follow-up-logged:" + item.name)
     for kind in REVIEWS:
         for path in (design_folder(design) / "reports" / kind).glob("*.md"):
             if path.stem.isdigit():
@@ -4673,18 +4679,45 @@ def activity_problems(design, text, *, external=True, appending=None, for_review
                 before = json.loads(read(baseline))
                 after = destination_records(design, data["value"])
                 work = data["subject"]
-                if any(k in before and body.count(work) > before[k].count(work) for k, body in after.items()):
+                if (before.get("approved") and before["approved"] == after.get("follow-up-logged")
+                        or any(k == "design-spawned" and k in before and body.count(work) > before[k].count(work)
+                               for k, body in after.items())):
                     problems.append("missing handoff update for " + decision)
         for decision, (entry, work, destination) in placements.items():
             if not isinstance(destination, str):
                 continue
             occurrence = entry.rsplit("-", 1)[0] + ":" + destination
+            receipt = design_folder(design) / "scratch" / "placements" / (decision + ".json")
             if entry.startswith("handoff-updated-"):
-                receipt = design_folder(design) / "scratch" / "placements" / (decision + ".json")
-                if not receipt.is_file() and not any(work in body for body in destination_records(design, destination).values()):
+                baseline = design_folder(design) / "scratch" / "destinations" / (decision + ".json")
+                if baseline.is_file() and "approved" in json.loads(read(baseline)):
+                    expected.add("follow-up-logged:" + destination)
+                if receipt.is_file():
+                    continue
+                records = destination_records(design, destination)
+                if appending == "handoff-updated" and entry == entries[-1][2]["Entry"] and "follow-up-logged" in records:
+                    # log_entry verifies the approved revision before writing this new receipt.
+                    continue
+                if work not in records.get("design-spawned", ""):
                     problems.append(f"{entry}: missing destination work")
+            elif entry.startswith("follow-up-logged-") and receipt.is_file():
+                continue
             elif occurrence not in actual:
                 problems.append(f"{entry}: missing linked destination {destination}")
+        # A later rename leaves the original placement receipt intact. Match only
+        # a unique remaining entry carrying both that design and its work.
+        if any(link.startswith("follow-up-logged:") for link in actual - expected):
+            follow = design.parents[2] / "follow-ups.md"
+            items = follow_ups.read_items(follow)
+            for decision, (entry, work, destination) in placements.items():
+                if "follow-up-logged:" + destination not in expected:
+                    continue
+                receipt = design_folder(design) / "scratch" / "placements" / (decision + ".json")
+                if not receipt.is_file():
+                    continue
+                matches = [i.name for i in items if follow_ups.mentions(i, design.stem) and follow_ups.mentions(i, work)]
+                if len(matches) == 1:
+                    expected.add("follow-up-logged:" + matches[0])
         for occurrence in sorted(actual - expected):
             problems.append("missing activity for " + occurrence)
         status = dict(read_design(design)[1]).get("Status")
@@ -5396,6 +5429,7 @@ def autopilot_problems(entries, kind):
 
 # @canon-spec specs/methodology/working-files/design-document/what-blocks-what.md § What Blocks What
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: counts-taken-from-the-report]
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § When an Entry Is Appended
 def log_entry(value):
@@ -5683,8 +5717,14 @@ def log_entry(value):
         baseline = design_folder(design.resolve()) / "scratch" / "destinations" / (decision + ".json")
         before = json.loads(read(baseline)) if baseline.is_file() else {}
         after = destination_records(design.resolve(), execution["value"])
-        if kind == "handoff-updated":
-            witnessed = any(k in before and body.count(work) > before[k].count(work) for k, body in after.items())
+        if kind == "follow-up-logged" or kind == "handoff-updated" and "approved" in before:
+            witnessed = (("follow-up-logged" in before) == (kind == "handoff-updated")
+                         and after.get("follow-up-logged") is not None
+                         and after["follow-up-logged"] == before.get("approved")
+                         and after["follow-up-logged"] != before.get("follow-up-logged"))
+        elif kind == "handoff-updated":
+            witnessed = any(k == "design-spawned" and k in before and body.count(work) > before[k].count(work)
+                            for k, body in after.items())
         else:
             witnessed = (kind not in before and kind in after
                          and kind + ":" + execution["value"] in linked_activities(design.resolve()))
@@ -5838,22 +5878,20 @@ def rel_to(path, root):
     return Path(path).as_posix()
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def report_parts():
     """-> [(part, heading, required, the rules its Holds cites)] from the table of parts the canon gives a check's
     report, in order."""
-    body, path = declaration(REPORT_HOME)
-    lines = (body or "").split("\n")
-    head = next((i for i, l in enumerate(lines) if l.startswith("| Part | Heading |")), None)
+    path = REPORT_HOME[0]
+    header, rows = canon_table(REPORT_HOME, "Part", "Heading", "Required", "Holds")
     out = []
-    for l in lines[head + 2:] if head is not None else []:
-        if not l.startswith("|"):
-            break
-        cells = [c.strip() for c in l.strip().strip("|").split("|")]
-        if len(cells) < 4:
+    for row in rows:
+        cells = dict(zip(header, row))
+        if len(row) < len(header):
             continue
-        heading = re.match(r"`([^`]+)`", cells[1])
-        rules = [path + " " + c if c.startswith("§") else c for c in re.findall(r"`([^`]+)`", cells[3])]
-        out.append((cells[0], heading.group(1) if heading else "", cells[2], rules))
+        heading = re.match(r"`([^`]+)`", cells["Heading"])
+        rules = [path + " " + c if c.startswith("§") else c for c in re.findall(r"`([^`]+)`", cells["Holds"])]
+        out.append((cells["Part"], heading.group(1) if heading else "", cells["Required"], rules))
     return out
 
 
@@ -5949,16 +5987,22 @@ def report_version(rep):
     return parse_version(value.strip().strip("`"))
 
 
+# a citation right after the bold lead-in of a list item, in its code span
+LEAD_IN_PLACE = re.compile(r"^\s*- \*\*[^\n]+?\*\*\s*((?P<ticks>`+)(?!`)[^\n]+?(?<!`)(?P=ticks)(?!`))", re.M)
+
+
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
 def place_of(text):
     """-> (path, lineage or None, selector or None) for one citation with its path, written as the canon writes a
     citation, alone in its text; else None."""
-    m = re.fullmatch(r"\s*`([^`]+)`\s*", text or "")
-    if not m or m.group(1).strip().startswith("§"):
+    text = (text or "").strip()
+    m = reading.SPAN.match(text)
+    if not m or m.end() != len(text) or m.group(2).strip().startswith("§"):
         return None
-    path, target, selector = parse_citation(m.group(1), None)
+    path, target, selector = parse_citation(m.group(2), None)
     if not path or " " in path:
         return None
-    return path, target or None, re.sub(r"\s*:\s*", ": ", selector.strip()) if selector else None
+    return path, target or None, re.sub(r"(^|;)([^:;]*?)\s*:\s*", r"\1\2: ", selector.strip()) if selector else None
 
 
 def place_list(value):
@@ -5969,7 +6013,7 @@ def place_list(value):
 
 def cited_places(text):
     """-> each place a text cites with its path, wherever in the text it stands."""
-    return [p for p in (place_of("`%s`" % s) for s in re.findall(r"`([^`]+)`", text or "")) if p]
+    return [p for p in (place_of(m.group(0)) for m in reading.SPAN.finditer(text or "")) if p]
 
 
 def place_key(place):
@@ -5978,7 +6022,7 @@ def place_key(place):
 
 def cite(place):
     path, lineage, selector = place
-    return "`%s%s%s`" % (path, " § " + lineage if lineage else "", " [%s]" % selector if selector else "")
+    return reading.code_span("%s%s%s" % (path, " § " + lineage if lineage else "", " [%s]" % selector if selector else ""))
 
 
 # @canon-spec specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places
@@ -7420,12 +7464,12 @@ def scoped_evidence_sources(root, scope):
     if answer.completeness != "complete":
         raise ValueError("the project search did not complete the citation inventory")
     for place in answer.places:
-        source, _, target = str(place).partition(" cites ")
-        match = search.PLACE.fullmatch(source)
-        if not match or not target:
+        match = search.PLACE.fullmatch(str(place))
+        target = reading.code_span(match["target"]) if match and match["target"] else None
+        if not target:
             raise ValueError("unreadable citation search result: " + str(place))
-        host = match[1].split(" § ")[0].split(" [")[0]
-        line = int(match[2] or match[3])
+        host = match["cited"].split(" § ")[0].split(" [")[0]
+        line = int(match["line"] or match["first"])
         destination, title, key = place_of(target)
         if not title and not (root / destination).is_file() and destination not in files:
             # Directory and example path literals carry no source text. A whole-file attribution can carry a claim.
@@ -8126,7 +8170,7 @@ def rule_comparisons(root, edits, prescribed, code):
                 elif parent.line <= n < parent.ends:
                     line = lines[n - 1].strip()
                     if line.startswith("|"):
-                        if line.split("|")[1].strip() == method:
+                        if method in constructs._cells(line):
                             hits[method, path + " [row]"][side].add(n)
                     elif code:
                         hits[method, path + " [instructions]"][side].add(n)
@@ -8734,7 +8778,10 @@ def logic_constructs():
     from spec_text import own_files
     home = own_files() / "specs/methodology/modeling-constructs.md"
     table = spec_checks.first_table(read(home), "Logic Constructs", "Construct", level=3) if home.is_file() else None
-    return {m.group(1).strip() for cells in (table[1] if table else []) for m in [re.search(r"§ Constructs § ([^`\]]+)", cells[0])] if m}
+    names = {m.group(1).strip() for cells in (table[1] if table else []) for m in [re.search(r"§ Constructs § ([^`\]]+)", cells[0])] if m}
+    if not names:
+        raise CanonTableError("specs/methodology/modeling-constructs.md § When to Use Which § Logic Constructs holds no table naming the logic constructs")
+    return names
 
 
 # a section's declaration of the construct it holds
@@ -9126,9 +9173,10 @@ MEANING = "meaning"
 SEARCH_KINDS = ("citers", "cited sections", "lines", "terms", "code structure", MEANING, "pattern")
 CURRENT_FILES, COMMITTED_FILES, WORKING_FILES_TARGET = "current-operative-files", "committed-operative-files", "working-files"
 CURRENT_FIXTURES, COMMITTED_FIXTURES = "current-fixture-files", "committed-fixture-files"
-EARLIER_NAMES = re.compile(r"^\|\s*Earlier Name\s*\|\s*Read As\s*\|\s*$")
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def earlier_targets(root):
     """-> {a name a target held before: the target it is read as}, read from the table of earlier names standing
     beside the Search record type in the canon the root holds, so no code holds such a name; {} where the canon holds no
@@ -9136,15 +9184,10 @@ def earlier_targets(root):
     held = earlier_targets.held
     key = str(root)
     if key not in held:
-        out, path = {}, Path(root) / "specs/methodology/working-files/checks-report/search.md"
-        lines = read(path).replace("\r\n", "\n").split("\n") if path.is_file() else []
-        at = next((i for i, l in enumerate(lines) if EARLIER_NAMES.match(l)), None)
-        for line in lines[at + 2:] if at is not None else []:
-            cells = [unquoted(c.strip()) for c in line.strip().strip("|").split("|")]
-            if not line.startswith("|") or len(cells) != 2:
-                break
-            out[cells[0]] = cells[1]
-        held[key] = out
+        path = Path(root) / "specs/methodology/working-files/checks-report/search.md"
+        table = record_types.table_holding(read(path), "Earlier Name") if path.is_file() else None
+        at = table[0].index("Read As") if table and "Read As" in table[0] else None
+        held[key] = {unquoted(row[0]): unquoted(row[at]) for row in table[1] if at < len(row)} if at is not None else {}
     return held[key]
 
 
@@ -9219,7 +9262,7 @@ def search_fact(operation, places, start=1):
     if operation == "members":
         return frozenset(places)
     if operation.startswith("contains "):
-        place = place_of("`%s`" % operation[9:].strip("`"))
+        place = place_of(reading.code_span(operation[9:].strip("`")))
         return place in places if place else None
     rank = re.fullmatch(r"rank ([1-9][0-9]{0,8})", operation)
     if rank and start <= int(rank[1]) < start + len(places):
@@ -9330,8 +9373,8 @@ def search_form_problems(s, where):
 
 def search_place(place):
     """-> a place the search gave as a place a report cites, (path, lineage or None, selector or None), or None."""
-    m = re.match(r"`([^`]+)`", str(place))
-    return place_of("`%s`" % m.group(1)) if m else None
+    m = reading.SPAN.match(str(place))
+    return place_of(m.group(0)) if m else None
 
 
 # @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks
@@ -9882,7 +9925,7 @@ def required_checks(ctx, reads=None):
         out += [(CARRIED, carried)] if carried else []
     last = max((i for i, e in enumerate(entries) if e[0] == "self-review"), default=-1)
     # an edit's place read as a citation, a part a keyed instance holds among them
-    out += [(USER_EDIT, [p for p in (place_of("`%s`" % " § ".join(x for x in ps if x)) for ps in places(f.get("Places", ""))) if p])
+    out += [(USER_EDIT, [p for p in (place_of(reading.code_span(" § ".join(x for x in ps if x))) for ps in places(f.get("Places", ""))) if p])
             for k, _, f in entries[last + 1:] if k == "user-edit"]
     # one item for each question a Miss of the phase names, in every self-review
     asked = [(p, "Causes", "Cause: " + c.get("Cause", "")) for p, r in ctx["record"] for c in r["records"]["Causes"]
@@ -10460,7 +10503,7 @@ def cause_problems(rep, ctx, design, entries, named):
                 return None
             return ("names %s, a set %s could have weighed: its entry stands before that report's, and its version is not "
                     "past the version that report read" % (cause, epath))
-        place = place_of("`%s`" % cause.strip("`"))
+        place = place_of(reading.code_span(cause.strip("`")))
         if not place or place[1] != "Findings" or not (place[2] or "").startswith("Finding: "):
             return "names %s, neither a set's steer entry nor a finding cited as a place" % cause
         fpath, key = place[0], place[2][len("Finding: "):]
@@ -10568,7 +10611,8 @@ def union_coverage_problems(root, design, design_text, entries, ctx=None, among=
                     out.append((RESEARCH_COVERS_RULE, "Search %s of %s %s %s, which no binding research report's "
                                 "Read Assessment's Area covers for %s" % (s.get("Search", ""), path, verb, cite(p), goal)))
     if any(modern_research(rep) for _, rep in reports) or "**Links:**" in frame_parts(design_text).get("Research Carried Forward", ""):
-        out.extend((RESEARCH_COVERS_RULE, issue) for issue in citer_gaps(evidence, ctx))
+        includes = sweep_includes(root, design_text)
+        out.extend((RESEARCH_COVERS_RULE, issue) for issue in citer_gaps(evidence, ctx, includes))
     return out
 
 
@@ -10577,20 +10621,26 @@ def modern_research(rep):
     return any(f["key"] == "Assignments" for f in rep["blocks"].get("Reading", []))
 
 
-def citer_gaps(evidence, ctx):
-    """Every changed area is a seed, including assessments from later corrections."""
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
+# @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+def citer_gaps(evidence, ctx, includes):
+    """Require coverage of each in-scope citer of every changed area, including later corrections."""
     seen = set()
     for (area, goal), (impact, _) in evidence.items():
         if "changes" not in impact:
             continue
-        search = {"Kind": "citers", "Query": cite(area).strip("`"), "Target": CURRENT_FILES}
+        target = CURRENT_FIXTURES if durable_kind(area[0]) == FIXTURE else CURRENT_FILES
+        search = {"Kind": "citers", "Query": cite(area).strip("`"), "Target": target}
         places, nothing, why, _ = run_search(search, ctx)
         if why or nothing:
             yield "cannot check citers of %s: %s" % (cite(area), why or nothing)
             continue
         for place in places:
-            if (place, goal) not in seen and place[0] != ctx["design_rel"] and goal not in at_place(evidence, place):
-                seen.add((place, goal))
+            if place[0] == ctx["design_rel"] or not includes(place[0]) or (place, goal) in seen:
+                continue
+            seen.add((place, goal))
+            if goal not in at_place(evidence, place):
                 yield "citer %s of %s needs coverage for %s" % (cite(place), cite(area), goal)
 
 
@@ -10652,6 +10702,17 @@ def sweep_bound(design_text):
     raise ValueError(f"{SWEEP_BOUND_HOME} § The Sweep's Bound: missing Decision Table")
 
 
+# @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § The Goals and the Frame § The Sweep's Bound
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: research-covers-its-matches]
+def sweep_includes(root, design_text):
+    """Return the same file predicate for goal searches and incoming citation coverage."""
+    if sweep_bound(design_text) != BOUND_LEAVING_THE_APPLICATION:
+        return lambda path: True
+    tree = scope_tree(root)
+    return lambda path: tree.scope_naming(path) not in APPLICATION_SCOPES
+
+
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: goals-searched-over-the-sweeps-bound]
 def covering_files(root):
     """-> the operative files a design's research is asked to have searched: those the last commit holds, or those
@@ -10682,7 +10743,6 @@ def goals_searched_problems(root, design, design_text, entries, among=None, file
     _, renewed, _ = admitted_research(design, design_text, plan)
     if not reports and not renewed and (not major_starts(entries) or not agreed_before(entries, len(entries))):
         return []
-    leaves_the_application = sweep_bound(design_text) == BOUND_LEAVING_THE_APPLICATION
     asked = {}
     for rep, searches in [(r, r["records"]["Searches"]) for r in reports] + [(None, [s]) for _, s in renewed]:
         for s in searches:
@@ -10709,9 +10769,8 @@ def goals_searched_problems(root, design, design_text, entries, among=None, file
                     held = covering_files(root) if files is None else list(files)
                 except Exception as exc:  # the search's own account of why the committed files cannot be listed
                     return out + [(GOALS_SEARCHED_RULE, "the operative files the last commit holds cannot be listed: %s" % exc)]
-                if leaves_the_application:
-                    tree = scope_tree(root)
-                    held = [f for f in held if tree.scope_naming(f) not in APPLICATION_SCOPES]
+                includes = sweep_includes(root, design_text)
+                held = [f for f in held if includes(f)]
             paths = [n for narrowed in narrowings for n in narrowed]
             left = [f for f in held if not any(f == n or f.startswith(n + "/") for n in paths)]
             if left:
@@ -10856,7 +10915,7 @@ ENFORCING_COLUMNS = ("Section", "Enforces")
 # @canon-spec specs/methodology/skills/authoring-a-skill.md § Authoring a Skill
 def table_enforced(root, files, missing=None):
     """-> the sections the tables of checks enforce of each registered skill whose entry script is among a script's
-    files: each citation in a Section or an Enforces column of a table headed first by Check in the skill's
+    files: each citation in a Section or an Enforces column of a table holding a Check column in the skill's
     assigned methodology table or its own file."""
     out = set()
     for skill in skill_dirs(Path(root)):
@@ -10872,12 +10931,12 @@ def table_enforced(root, files, missing=None):
         lines = (body or "").splitlines()
         has_rows = False
         for i, line in enumerate(lines):
-            cells = [c.strip() for c in line.strip().strip("|").split("|")] if line.startswith("| Check |") else []
-            columns = [k for k, c in enumerate(cells) if c in ENFORCING_COLUMNS]
+            cells = constructs._cells(line) if line.startswith("|") and not (i and lines[i - 1].startswith("|")) else []
+            columns = [k for k, c in enumerate(cells) if c in ENFORCING_COLUMNS] if "Check" in cells else []
             for row in lines[i + 2:] if columns else []:
                 if not row.startswith("|"):
                     break
-                values = [c.strip() for c in row.strip().strip("|").split("|")]
+                values = constructs._cells(row)
                 has_rows = True
                 for k in columns:
                     for citation in re.findall(r"`([^`]+)`", values[k] if k < len(values) else ""):
@@ -11905,7 +11964,7 @@ def fingerprint(lines):
     return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
 
 
-EVIDENCE_MARK = re.compile(r"^- Evidence for (`[^`]+`): ([0-9a-f]{64})$")
+EVIDENCE_MARK = re.compile(r"^- Evidence for (`.+`): ([0-9a-f]{64})$")
 
 
 def evidence_marks(rep):
@@ -12855,11 +12914,11 @@ def citing_places(root):
         engine.close()
     out = []
     for place in given:
-        m = re.match(r"`([^`]+)` lines? (\d+).* cites `([^`]+)`$", str(place))
-        if not m:
-            continue
-        cited, _, lineage = re.sub(r" \[[^\]]*\]$", "", m.group(3)).partition(" § ")
-        out.append((m.group(1).split(" § ")[0], int(m.group(2)), cited, lineage))
+        at = searching.PLACE.fullmatch(str(place))
+        if not at or not at["target"]:
+            raise ValueError("unreadable citation search result: " + str(place))
+        cited, _, lineage = re.sub(r" \[[^\]]*\]$", "", at["target"]).partition(" § ")
+        out.append((at["cited"].split(" § ")[0], int(at["line"] or at["first"]), cited, lineage))
     return out
 
 

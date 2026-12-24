@@ -529,12 +529,13 @@ def scope_rows(text):
     start = next((i for i in range(at, len(lines)) if lines[i].startswith("|")), None)
     if start is None:
         return [], None
-    header = [c.strip() for c in lines[start].strip().strip("|").split("|")]
+    import constructs
+    header = constructs._cells(lines[start])
     rows = []
     for line in lines[start + 2:]:
         if not line.startswith("|"):
             break
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        cells = constructs._cells(line)
         cell = lambda name: cells[header.index(name)] if name in header and header.index(name) < len(cells) else ""
         parent = cell("Parent").strip("`")
         rows.append((cell("Scope").strip("`"), None if parent in ("", "none") else parent, cell("Named By")))
@@ -614,12 +615,14 @@ SCRATCH_SPACE = ".ai/tmp/"
 WORKING_FILE_PATHS = (".ai/plans/", ".ai/follow-ups.md", SCRATCH_SPACE)
 
 
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Basic Table
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
 def working_files_table(text):
     """-> the paths the table of working files names in the text of its home, a directory's ending in a slash, or
     None where the home holds no such table."""
-    text = section_at_level(text, WORKING_FILES_SECTION) or ""
-    table = re.search(r"^\| *%s *\|[^\n]*\n\|[-| ]+\|\n((?:\|[^\n]*\n?)+)" % WORKING_FILES_COLUMN, text, re.M)
-    return re.findall(r"^\|\s*`([^`]+)`", table.group(1), re.M) if table else None
+    import record_types
+    table = record_types.table_holding(section_at_level(text, WORKING_FILES_SECTION) or "", WORKING_FILES_COLUMN)
+    return [m.group(1) for row in table[1] if row for m in [re.match(r"`([^`]+)`", row[0])] if m] if table else None
 
 
 def is_working_file(path):

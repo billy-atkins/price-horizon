@@ -83,3 +83,14 @@ def test_wrapped_citations_resolve_at_the_opening_line(fixtures, key, line, mess
     path = "specs/moorings.md"
     held = scope(fixtures, {"project-specs-index": "specs/index.md", key: path})
     assert spec_checks.citation_findings(path, held.text_of[path], held) == [(spec_checks.WRITING_A_CITATION, line, message)]
+
+
+# @canon-spec specs/methodology/modeling-constructs.md § Constructs § Keyed Construct
+# @canon-spec specs/methodology/sourcing-and-citation/writing-a-citation.md § Writing a Citation
+@pytest.mark.action("--check-scope")
+@pytest.mark.reports
+@pytest.mark.reads("audit-citations.md", "bakery-citing-a-column-headed-in-backticks", "bakery-ovens", "index-of-a-bakery-guide")
+def test_a_key_headed_in_backticks_reaches_its_row_and_no_other(fixtures):
+    held = bakery(fixtures, "bakery-citing-a-column-headed-in-backticks")
+    assert messages(spec_checks.citation_findings(BAKERY, held.text_of[BAKERY], held)) == [
+        "a row citation matches 0 rows: § Doughs [`rise`: `never`]"]

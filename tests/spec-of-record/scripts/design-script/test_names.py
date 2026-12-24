@@ -585,3 +585,81 @@ def test_handoff_detects_rollback_of_second_update(work, fixtures, monkeypatch, 
     (root / DESIGN).write_bytes(previous)
     assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 1
     assert "missing or changed handoff for handoff-chosen-2" in capsys.readouterr().out
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities", "--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", PARENT)
+def test_follow_up_receipt_survives_deletion(work, fixtures, monkeypatch):
+    import follow_ups as todos
+
+    root = project(work, fixtures, {PARENT: DESIGN})
+    choose_handoff(root, monkeypatch, 1)
+    args = ["--add-follow-up", "child", "--revision", "missing", "--priority", "Medium",
+            "--category", "guide", "--location", "docs/guide.md", "--handoff", DESIGN, "handoff-chosen-1"]
+    assert todos.main(args + ["--body", f"{NAME} needs work-1."]) == 0
+    assert acted(monkeypatch, root, dd.log_entry,
+                 [DESIGN, "follow-up-logged", "Subject=handoff-chosen-1", "Value=child"]) == 0
+    choose_handoff(root, monkeypatch, 2)
+    baseline = dd.design_folder(root / DESIGN) / "scratch/destinations/handoff-chosen-2.json"
+    assert "needs work-1" not in baseline.read_text()
+    assert todos.main(["--update-follow-up", "child", "--revision", todos.revision(todos.load()),
+                       "--body", f"{NAME} needs work-1 and work-2.", "--handoff", DESIGN, "handoff-chosen-2"]) == 0
+    assert place_handoff(root, monkeypatch, 2) == 0
+    assert todos.main(["--update-follow-up", "child", "--rename", "renamed",
+                       "--revision", todos.revision(todos.load())]) == 0
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
+    assert todos.main(["--add-follow-up", "child", "--revision", todos.revision(todos.load()), "--priority", "Low",
+                       "--category", "guide", "--location", "docs/guide.md", "--body", "Check tides."]) == 0
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
+    assert todos.main(["--delete-follow-up", "renamed", "--revision", todos.revision(todos.load())]) == 0
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--check-activities", "--log-entry")
+@pytest.mark.passes
+@pytest.mark.reads("design-script-designs.md", PARENT)
+def test_follow_up_can_predate_its_first_design(work, fixtures, monkeypatch):
+    import follow_ups as todos
+
+    root = project(work, fixtures, {PARENT: DESIGN})
+    monkeypatch.chdir(root)
+    assert todos.main(["--add-follow-up", "child", "--revision", "missing", "--priority", "Low",
+                       "--category", "guide", "--location", "docs/guide.md", "--body", "Check tides."]) == 0
+    todos.PATH.write_bytes(todos.load().replace(b"\n", b"\r\n"))
+    choose_handoff(root, monkeypatch, 1)
+    args = ["--update-follow-up", "child", "--revision", todos.revision(todos.load()),
+            "--handoff", DESIGN, "handoff-chosen-1", "--body"]
+    assert todos.main(args + [f"{NAME} needs work-10."]) == 1
+    assert todos.main(args + [f"Check tides.\n\n```\n{NAME} needs work-1.\n```"]) == 1
+    assert todos.main(args + [f"{NAME} needs work-1. See [`docs/guide.md`](/docs/guide.md)."]) == 0
+    assert place_handoff(root, monkeypatch, 1) == 0
+    assert acted(monkeypatch, root, dd.check_activities, DESIGN) == 0
+
+
+# @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: activity-evidence-complete]
+@pytest.mark.action("--log-entry")
+@pytest.mark.reports
+@pytest.mark.reads("design-script-designs.md", PARENT)
+def test_two_follow_up_decisions_need_distinct_writes(work, fixtures, monkeypatch):
+    import follow_ups as todos
+
+    root = project(work, fixtures, {PARENT: DESIGN})
+    monkeypatch.chdir(root)
+    assert todos.main(["--add-follow-up", "child", "--revision", "missing", "--priority", "Low",
+                       "--category", "guide", "--location", "docs/guide.md", "--body", "Check tides."]) == 0
+    choose_handoff(root, monkeypatch, 1)
+    choose_handoff(root, monkeypatch, 2)
+    args = ["--update-follow-up", "child", "--body", f"{NAME} needs work-1 and work-2."]
+    def fail_save(data, expected):
+        raise PermissionError("denied")
+
+    with monkeypatch.context() as failing:
+        failing.setattr(todos, "save", fail_save)
+        assert todos.main(args + ["--revision", todos.revision(todos.load()), "--handoff", DESIGN, "handoff-chosen-2"]) == 1
+    assert todos.main(args + ["--revision", todos.revision(todos.load()), "--handoff", DESIGN, "handoff-chosen-1"]) == 0
+    assert place_handoff(root, monkeypatch, 1) == 0
+    assert todos.main(args + ["--revision", todos.revision(todos.load()), "--handoff", DESIGN, "handoff-chosen-2"]) == 1
+    assert place_handoff(root, monkeypatch, 2) == 1
