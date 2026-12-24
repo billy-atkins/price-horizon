@@ -298,7 +298,7 @@ def test_a_run_is_given_the_leaves_but_code_and_the_working_files():
 
 
 # the targeted audit is shown first, recommended, reading the change since the last commit, and the full audit beside
-# it, its options in the canon's form
+# it, then the sub-scopes either audit of the specs is given, the options in the canon's form
 @pytest.mark.reads("design-script-designs.md", "ferry-design-applying")
 @pytest.mark.reads("design-script-ferry.md", "island-guide")
 @pytest.mark.action("--show-audit-choice")
@@ -309,7 +309,7 @@ def test_audit_choice_recommends_the_targeted_audit(fixtures, work, monkeypatch,
     assert acted(monkeypatch, root, dd.show_audit_choice, [DESIGN]) == 0
     out = capsys.readouterr().out
     assert ("== show-audit-choice %s\nTargeted specs audit (Recommended): the change since %s, the last commit\n"
-            "Full audit, beside it:\nChanged:" % (NAME, dd.last_commit(root))) in out
+            "Full audit, beside it.\nThe sub-scopes of an audit of the specs, targeted or full:\nChanged:" % (NAME, dd.last_commit(root))) in out
     assert "- A. Required only (Default)" in out and held(root) == before
 
 
@@ -319,7 +319,7 @@ def test_audit_choice_recommends_the_targeted_audit(fixtures, work, monkeypatch,
 @pytest.mark.passes
 def test_audit_choice_places_an_overview_an_application_design_names_in_the_application_specs(fixtures, work, monkeypatch, capsys):
     out = audit_choice_shown(work, fixtures, monkeypatch, capsys, "application-design-targeting-the-architecture")
-    assert ("Full audit, beside it:\nChanged:\n- application-specs: 1 file\nRequired: application-specs\nOptions:\n"
+    assert ("Full audit, beside it.\nThe sub-scopes of an audit of the specs, targeted or full:\nChanged:\n- application-specs: 1 file\nRequired: application-specs\nOptions:\n"
             "- A. Required only (Default)\n") in out and "core-canon" not in out
 
 
@@ -329,7 +329,7 @@ def test_audit_choice_places_an_overview_an_application_design_names_in_the_appl
 @pytest.mark.passes
 def test_audit_choice_places_an_overview_a_canon_design_names_in_the_core_canon(fixtures, work, monkeypatch, capsys):
     out = audit_choice_shown(work, fixtures, monkeypatch, capsys, "canon-design-targeting-the-index")
-    assert ("Full audit, beside it:\nChanged:\n- core-canon: 1 file\nRequired: core-canon\nOptions:\n"
+    assert ("Full audit, beside it.\nThe sub-scopes of an audit of the specs, targeted or full:\nChanged:\n- core-canon: 1 file\nRequired: core-canon\nOptions:\n"
             "- A. Required only (Default)\n") in out
 
 
@@ -357,7 +357,7 @@ def test_audit_choice_adds_the_core_canon_once_the_users_edit_changes_an_overvie
     assert acted(monkeypatch, root, dd.log_entry, [DESIGN, "user-edit", "Places=specs/index.md"]) == 0
     capsys.readouterr()
     assert acted(monkeypatch, root, dd.show_audit_choice, [DESIGN]) == 0
-    assert ("Full audit, beside it:\nChanged:\n- core-canon: 1 file\n- documentation: 1 file\nRequired: core-canon, documentation\n"
+    assert ("Full audit, beside it.\nThe sub-scopes of an audit of the specs, targeted or full:\nChanged:\n- core-canon: 1 file\n- documentation: 1 file\nRequired: core-canon, documentation\n"
             "Options:\n- A. Required only (Default)\n") in capsys.readouterr().out
 
 

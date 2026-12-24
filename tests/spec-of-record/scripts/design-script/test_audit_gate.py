@@ -35,12 +35,16 @@ def both_owed(work, fixtures, monkeypatch, design=APPLYING):
 
 
 def gate(root, monkeypatch, capsys, *due):
-    """A gate reports precisely the outstanding types and leaves every input unchanged."""
-    before = held(root)
+    """A gate reports precisely the outstanding types and leaves every input unchanged. The list it keeps of the
+    judgments the change raises is its own, no input."""
+    def inputs():
+        return {path: data for path, data in held(root).items() if not path.endswith("/commit-list.assignment.json")}
+    before = inputs()
     capsys.readouterr()
-    assert acted(monkeypatch, root, dd.check_audits, DESIGN) == int(bool(due))
+    status = acted(monkeypatch, root, dd.check_audits, DESIGN)
     out = capsys.readouterr().out
-    assert held(root) == before
+    assert status == int(bool(due)), out
+    assert inputs() == before
     for audit in ("code", "specs"):
         assert (f"the {audit} audit," in out) == (audit in due), out
     return out
@@ -98,6 +102,7 @@ def test_a_specs_audits_completion_is_logged_only_once_its_run_has_ended(fixture
 @pytest.mark.action("--check-audits", "--log-entry", "--stamp-settled-report")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reports("--log-entry", "unfinished-audit-has-the-users-choice")
+@pytest.mark.passes("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.passes("unfinished-audit-has-the-users-choice")
 @pytest.mark.reads("design-script-designs.md", APPLYING)
 @pytest.mark.reads("audit-targeted-assignment.md", "ferry-targeted-catalog")
@@ -117,8 +122,8 @@ def test_an_audit_handed_back_with_judgments_unanswered_is_triaged_only_once_the
     assert SPECS_RUN + ": audit-completed, awaiting triage" in gate(root, monkeypatch, capsys, "specs")
     logged(root, monkeypatch, [DESIGN, "audit-unfinished-call", "Request=audit-requested-1", "Audit Choice=accept"],
            audit_response("audit-triaged"))
-    # what the user accepted stands for the audit, so the targeted audit alone is owed
-    assert "targeted audit neither run nor bypassed" in gate(root, monkeypatch, capsys, "specs")
+    # what the user accepted accounts for the judgment left, and the full audit's answers for the rest of the change
+    assert "0 problems" in gate(root, monkeypatch, capsys)
 
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
@@ -177,8 +182,8 @@ def test_last_failure_does_not_hide_a_report_awaiting_triage(fixtures, work, mon
     pending = gate(root, monkeypatch, capsys, "specs", "code")
     assert "audit-completed, awaiting triage" in pending and "audit-failed, awaiting a retry decision" in pending
     logged(root, monkeypatch, audit_response("audit-triaged", 2))
-    settled = gate(root, monkeypatch, capsys, "specs", "code")
-    assert "targeted audit neither run nor bypassed since the last apply entry: the specs audit" in settled
+    # the specs audit's answers account for the change, whichever kind of audit gave them, so the code audit alone is due
+    settled = gate(root, monkeypatch, capsys, "code")
     assert "awaiting triage" not in settled
 
 
@@ -228,28 +233,29 @@ def complete_specs(work, fixtures, monkeypatch):
 
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audits-run-or-bypassed]
 @pytest.mark.action("--check-audits", "--log-entry")
+@pytest.mark.passes("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reports("--check-audits", "audits-run-or-bypassed")
 @pytest.mark.reads("design-script-designs.md", SETTLED)
 @pytest.mark.reads("design-script-reports.md", "ferry-coverage-triage")
 @pytest.mark.reads("audit-case-evidence.md", READINGS)
 @LIMITS_READ
 @pytest.mark.parametrize("change, problem", [
-    # a correction of code touches no text an answer was given on, so the run stands and the targeted audit alone is owed
-    pytest.param("correction", "targeted audit neither run nor bypassed", marks=pytest.mark.reads("search-corpus-code.md", "bird-citing-product-target")),
+    # a correction of code touches no text an answer was given on, so the full audit's answers still account for the change
+    pytest.param("correction", "0 problems", marks=pytest.mark.reads("search-corpus-code.md", "bird-citing-product-target")),
     ("scope", FERRY + " audit-completed, audit-triaged-1: missing required sub-scope: core-canon"),
 ])
-def test_failed_code_retry_preserves_specs_until_scope_or_evidence_changes(fixtures, work, monkeypatch, capsys, change, problem):
+def test_failed_code_retry_preserves_specs_through_a_code_correction_and_until_the_scope_changes(fixtures, work, monkeypatch, capsys, change, problem):
     root = complete_specs(work, fixtures, monkeypatch)
     logged(root, monkeypatch, CODE, audit_response("audit-failed", 2))
-    assert CODE_RUN + ": audit-failed" in gate(root, monkeypatch, capsys, "code", "specs")
+    assert CODE_RUN + ": audit-failed" in gate(root, monkeypatch, capsys, "code")
     logged(root, monkeypatch, request_audit("code", NEXT_CODE), audit_response("audit-failed", 3))
-    retry = gate(root, monkeypatch, capsys, "code", "specs")
+    retry = gate(root, monkeypatch, capsys, "code")
     assert NEXT_CODE + ": audit-failed" in retry and CODE_RUN not in retry
     logged(root, monkeypatch, BYPASS_CODE)
-    assert "targeted audit neither run nor bypassed" in gate(root, monkeypatch, capsys, "specs")
+    assert "0 problems" in gate(root, monkeypatch, capsys)
     if change == "correction":
         project(work, fixtures, {"bird-citing-product-target": "code/bird.py"})
     else:
         logged(root, monkeypatch, [DESIGN, "user-edit", "Places=specs/index.md"])
-    after = gate(root, monkeypatch, capsys, "specs")
+    after = gate(root, monkeypatch, capsys, *(["specs"] if change == "scope" else []))
     assert problem in after and "retry decision" not in after

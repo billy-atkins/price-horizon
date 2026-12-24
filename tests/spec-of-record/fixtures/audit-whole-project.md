@@ -418,15 +418,15 @@
       ```
 
   - **Fixture:** project-code-checks \
-    **Holds:** the verification table for the harbor project, its row declaring the reach `local` \
+    **Holds:** the verification table for the harbor project, of one check made by reading \
     **Snippet:**
 
       ```markdown
       ## Code Reading Checks
 
-      | Check | Reach | Enforces |
+      | Check | How | Enforces |
       |---|---|---|
-      | Terms defined | `local` | [`specs/methodology/glossary/glossary.md § Glossary`](/specs/methodology/glossary/glossary.md#glossary) |
+      | Terms defined | reading | [`specs/methodology/glossary/glossary.md § Glossary`](/specs/methodology/glossary/glossary.md#glossary) |
 
       ```
 

@@ -1,6 +1,6 @@
 ## Reading Units
 
-An audit of the specs answers judgments ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). Each row of the table gives a reading audit the unit one judgment is about, what is read with the unit and what finds it. A unit makes one judgment by itself, or one with each place Read With names, as its check's method has it judged. The audit skill's script finds each such place by what Found By names.
+An audit of the specs answers judgments ([`specs/methodology/glossary/glossary.md`](/specs/methodology/glossary/glossary.md)). Each row of the table gives a reading audit the unit one judgment is about, what is read with the unit and what finds it. A unit makes one judgment by itself, or one with each place Read With names, as its check's method has it judged. The audit skill's script finds each such place by what Found By names. Which of the rows' judgments an audit answers, full or targeted, is as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read`](/specs/methodology/design-workflow/design-refactor-refine.md#how-an-audits-checks-read) has each kind read.
 
 Where a row gives its unit as a unit of a file, the file is divided as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § A Unit`](/specs/methodology/design-workflow/design-refactor-refine.md#a-unit) divides a file.
 

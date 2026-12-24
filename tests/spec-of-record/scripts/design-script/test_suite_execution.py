@@ -516,12 +516,16 @@ def test_a_run_started_while_another_of_its_root_runs_says_so_and_waits_for_it(f
     root = make_test_set(work, fixtures)
     other = spec_text.take_run_turn(root / TEST_RUN)
     waiting = Running(lambda: dd.tests_run(root, ["docs/guide.md"]))
-    time.sleep(2)
+    said, until = "", time.monotonic() + 120
+    # the turn is freed only once the run says it waits: a loaded machine may take the run long to reach its turn
+    while "waiting for it to end" not in said and waiting.is_alive() and time.monotonic() < until:
+        time.sleep(0.2)
+        said += capsys.readouterr().out
     assert waiting.is_alive() and not (root / TEST_RUN / "report.xml").exists()
     other.free()
     waiting.join(300)
     assert waiting.result[1] == [] and (root / TEST_RUN / "report.xml").is_file()
-    assert "another run of this project's tests is going on; waiting for it to end" in capsys.readouterr().out
+    assert "another run of this project's tests is going on; waiting for it to end" in said + capsys.readouterr().out
 
 
 @pytest.mark.action("--check-tests")
@@ -544,12 +548,16 @@ def test_a_run_waits_for_a_run_an_earlier_run_started_that_still_writes(fixtures
     root = make_test_set(work, fixtures)
     mark = spec_text.take_run_turn(root / TEST_RUN / "run-0", named=True)
     waiting = Running(lambda: dd.tests_run(root, ["docs/guide.md"]))
-    time.sleep(2)
+    said, until = "", time.monotonic() + 120
+    # the mark is freed only once the run says it waits, as a loaded machine may take the run long to reach it
+    while "is still going on" not in said and waiting.is_alive() and time.monotonic() < until:
+        time.sleep(0.2)
+        said += capsys.readouterr().out
     assert waiting.is_alive() and (root / TEST_RUN / "run-0").is_dir()
     mark.free()
     waiting.join(300)
     assert waiting.result[1] == [] and (root / TEST_RUN / "report.xml").is_file()
-    assert "a run an earlier run of this project's tests started is still going on" in capsys.readouterr().out
+    assert "a run an earlier run of this project's tests started is still going on" in said + capsys.readouterr().out
 
 
 @pytest.mark.action("--check-tests")

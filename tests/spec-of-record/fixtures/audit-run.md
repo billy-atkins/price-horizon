@@ -155,6 +155,24 @@
       | Times | `docs/style.md § Tide Style` |
       ```
 
+  - **Fixture:** tide-notes-citing-lower \
+    **Holds:** the harbor notes citing the rule of style, their paragraph standing two lines lower under a comment line \
+    **Snippet:**
+
+      ```markdown
+      <!-- kept by the harbor office -->
+
+      ## Notes
+
+      Each time is the harbor's own, as `docs/style.md § Tide Style` has it. A neap tide follows each quarter moon, as `docs/tides.md` has it, and the work left stands in `.ai/follow-ups.md`.
+
+      ## Checks
+
+      | Check | Enforces |
+      |---|---|
+      | Times | `docs/style.md § Tide Style` |
+      ```
+
   - **Fixture:** tide-follow-ups \
     **Holds:** a follow-ups file holding no follow-up \
     **Snippet:**
@@ -283,4 +301,58 @@
       |---|---|
       | `architecture.md` | The overview of the harbor |
       | `posting.md` | Where the harbor posts its tides |
+      ```
+
+  - **Fixture:** tide-harbor-folder-index-posting-row-rewritten \
+    **Holds:** the same index with the row of its file `posting.md` rewritten, now naming the moorings too \
+    **Snippet:**
+
+      ```markdown
+      # The Harbor
+
+      **Reference Key:** File \
+      **Required:** Description
+
+      | File | Description |
+      |---|---|
+      | `architecture.md` | The overview of the harbor |
+      | `posting.md` | Where the harbor posts its tides, and who may leave the moorings |
+      ```
+
+  - **Fixture:** tide-product-harbor-of-two-sections \
+    **Holds:** a file of the specs' harbor folder, of two sections, Harbor and Moorings \
+    **Snippet:**
+
+      ```markdown
+      ## Harbor
+
+      The harbor office posts the tides on the board beside the slipway.
+
+      ## Moorings
+
+      A boat on the inner moorings leaves at any state of the tide.
+      ```
+
+  - **Fixture:** tide-product-harbor-moorings-changed \
+    **Holds:** the same file of two sections with the one line of its Moorings section changed, now naming the bar \
+    **Snippet:**
+
+      ```markdown
+      ## Harbor
+
+      The harbor office posts the tides on the board beside the slipway.
+
+      ## Moorings
+
+      A boat on the inner moorings leaves at any state of the tide and clears the bar.
+      ```
+
+  - **Fixture:** tide-style-method-reading-a-change \
+    **Holds:** the method of the check Finished style with a second sentence having a targeted run read each change against what it replaced \
+    **Snippet:**
+
+      ```markdown
+      ## Finished Style
+
+      Read each unit for a sentence that reads as a draft. A targeted run reads each change against what it replaced.
       ```
