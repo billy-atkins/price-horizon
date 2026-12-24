@@ -57,7 +57,10 @@
 
     **Description:** {the finding, or the observation ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding))} \
     **Evidence:**
-      - **Description:** {kept where its Verdict is not a review observation: the evidence, the words quoted among it ([`specs/methodology/working-files/checks-report/finding.md § Report Evidence`](/specs/methodology/working-files/checks-report/finding.md#report-evidence))} \
+      - **Description:** {kept where its Verdict is not a review observation: the evidence, in its writer's words ([`specs/methodology/working-files/checks-report/finding.md § Report Evidence`](/specs/methodology/working-files/checks-report/finding.md#report-evidence))} \
+        **Quoted Words:**
+          - {left out where the evidence quotes no file: the words quoted, one unbroken run to an item, in double quotation marks and as its Places hold it ([`specs/methodology/working-files/checks-report/finding.md § Report Evidence`](/specs/methodology/working-files/checks-report/finding.md#report-evidence))}
+
         **Places:**
           - {the places it is drawn from, one to an item ([`specs/methodology/working-files/checks-report/finding.md § Report Evidence`](/specs/methodology/working-files/checks-report/finding.md#report-evidence))}
 
@@ -124,6 +127,7 @@
 **Records:**
   - **Check:** {its key ([`specs/methodology/working-files/checks-report/builder-check.md § Builder Check`](/specs/methodology/working-files/checks-report/builder-check.md#builder-check))} \
     **Kind:** {which check it is ([`specs/methodology/working-files/checks-report/builder-check.md § Builder Check`](/specs/methodology/working-files/checks-report/builder-check.md#builder-check))} \
+    **Construct:** {kept where its Kind is `construct choice`: the construct each section its Places Checked cites holds, or `none` where they hold another form (`specs/methodology/working-files/checks-report/builder-check.md § Builder Check`)} \
     **Places Checked:**
       - {a place the check was made of, one to an item, the item it is required for among them where [`specs/methodology/working-files/checks-report/builder-check.md § Kinds of Builder Check`](/specs/methodology/working-files/checks-report/builder-check.md#kinds-of-builder-check) requires a check for each}
 

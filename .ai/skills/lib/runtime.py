@@ -1,4 +1,4 @@
-"""Launch a checked, immutable Spec of Record environment. Only --update publishes one."""
+"""Launch a checked, immutable Spec of Record environment. Only an update publishes one."""
 import importlib.metadata
 import json
 import os
@@ -58,7 +58,7 @@ def environment(folder):
 
 def verify(folder):
     python = executable(folder)
-    output = subprocess.check_output([python, "-E", "-s", "-B", __file__, "--inventory"],
+    output = subprocess.check_output([python, "-E", "-s", "-B", __file__, "--show-package-versions"],
                                      env=environment(folder), text=True)
     errors = list(refs.mismatches(json.loads(output)))
     if errors:
@@ -95,23 +95,30 @@ def update(uv):
             (base / "updating").unlink()
 
 
-def main(args):
-    if args == ["--inventory"]:
-        print(json.dumps(inventory()))
-        return 0
+def attempt(action, *args):
+    """-> the exit status of an action on the private environment, what stopped it said with its repair."""
     try:
-        if len(args) == 2 and args[0] == "--update":
-            update(args[1])
-            return 0
-        folder = active()
-        verify(folder)
-        if not args:
-            print(executable(folder))
-            return 0
-        return subprocess.call([executable(folder), "-E", "-s", "-B", *args], env=environment(folder))
+        return action(*args) or 0
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f"Private runtime: {error}. Run setup-spec-of-record to check or update it.", file=sys.stderr)
         return 1
+
+
+def launch(args):
+    """Check the private environment, then run a command in it, or print its interpreter where none is given."""
+    folder = active()
+    verify(folder)
+    if args:
+        return subprocess.call([executable(folder), "-E", "-s", "-B", *args], env=environment(folder))
+    print(executable(folder))
+
+
+def main(args):
+    if args == ["--show-package-versions"]:
+        print(json.dumps(inventory()))
+        return 0
+    print("Usage: runtime.py --show-package-versions")
+    return 2
 
 
 if __name__ == "__main__":

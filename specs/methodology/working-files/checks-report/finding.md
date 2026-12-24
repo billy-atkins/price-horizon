@@ -34,6 +34,7 @@ The records sit in a report's Findings:
 | Rationale | false | true | | text | what goes wrong in the work if it is left, or why it was dropped, set aside, set apart or found not caused |
 | Possible Fix | false | where its Verdict is a mark | | [`§ Possible Fix`](#possible-fix) | its possible fix, in the form [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Weighing a Review's Findings`](/specs/methodology/design-workflow/design-refactor-refine.md#weighing-a-reviews-findings) gives it |
 | Lies In | false | where its Verdict is a mark and the report lies over applied work | | [`§ Where a Finding Lies`](#where-a-finding-lies) | where it lies, as [`specs/methodology/design-workflow/flaws-and-fixes.md § Flaws and Fixes § Where a Finding Lies After the Apply`](/specs/methodology/design-workflow/flaws-and-fixes.md#where-a-finding-lies-after-the-apply) places a finding |
+| Audit Findings | false | where the report is an audit's triage and its Verdict is not a review observation | | text | the findings of the audit run's report it stands for, a list, each named as [`specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report`](/specs/methodology/working-files/checks-report/parts-of-a-checks-report.md#an-audit-runs-own-report) has a run's finding named |
 | Lands On | false | false | none | text | the earlier change of the design's current major version it lands on, as its writer traces it, cited as [`specs/methodology/working-files/checks-report/settlement.md § Settlement`](/specs/methodology/working-files/checks-report/settlement.md#settlement) has a Lands On cite one |
 
 ## Report Evidence
@@ -46,7 +47,8 @@ A piece of a finding's evidence. The records sit in a Finding's Evidence:
 
 | Field | Unique | Required | Default Value | Values | Holds |
 |---|---|---|---|---|---|
-| Description | true | true | | text | the evidence, the words quoted among it |
+| Description | true | true | | text | the evidence, in its writer's words |
+| Quoted Words | false | where the evidence quotes a file | | text | the words quoted, a list, one unbroken run of words to an item, each in double quotation marks and as its Places hold it, markup and all. The design script finds them there, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Finding's Quoted Words`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-a-findings-quoted-words) has them found |
 | Places | false | true | | text | the places it is drawn from, a list as [`specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/checks-report/value-holding-places.md#a-value-holding-places) has a value holding places written |
 
 ## Possible Fix

@@ -4,15 +4,51 @@ A finished spec describes a destination. The conversation that produced it stays
 
 Content that only makes sense to someone present for the discussion that produced it does not belong in a spec. That holds however useful the content was to sort out at the time.
 
-**Reference Key:** Pattern \
-**Required:** Example, Instead
+[`§ What a Finished Spec Reads Like § Drafting Residue Patterns`](#drafting-residue-patterns) gives the patterns such content takes.
 
-| Pattern | Example | Instead |
-|---|---|---|
-| Meta-commentary about the act of writing | "worth stating plainly,", "worth being explicit about,", "a principle worth stating rather than leaving implicit" | state the principle, without narrating the decision to state it. See example [`§ What a Finished Spec Reads Like § Example of announcing that a principle is worth stating`](#example-of-announcing-that-a-principle-is-worth-stating). |
-| Arguing against an alternative the document never proposed | none | state what was chosen and why it is right, on its own terms. See example [`§ Trade-offs Are Not Journey Language § Example of rejecting an unmentioned technology`](#example-of-rejecting-an-unmentioned-technology). |
-| Referencing the document's own revision history | "as discussed,", "this corrects an earlier version,", "now formalized,", "the same way the current one did" | state the spec's current state alone. See example [`§ What a Finished Spec Reads Like § Example of referring to a drafting discussion`](#example-of-referring-to-a-drafting-discussion). |
-| Hedged framing left over from drafting | "for now,", "at this point," | state a final decision as final. Record an open one as an open question ([`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question)) instead of hedging it inside settled prose. See example [`§ What a Finished Spec Reads Like § Example of hedging a settled decision`](#example-of-hedging-a-settled-decision). |
+### Drafting Residue Pattern
+
+A Drafting Residue Pattern is one way a draft or its discussion shows in a finished spec. It is a record type ([`specs/methodology/modeling-constructs.md § Constructs § Record Form`](/specs/methodology/modeling-constructs.md#record-form)), its records standing in [`§ What a Finished Spec Reads Like § Drafting Residue Patterns`](#drafting-residue-patterns):
+
+**Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
+**Plural Name:** Drafting Residue Patterns \
+**Reference Key:** Pattern
+
+| Field | Unique | Required | Default Value | Values | Holds |
+|---|---|---|---|---|---|
+| Pattern | true | true | | text | what the text does, in a few words |
+| Phrases | false | false | none | text | phrases that show the pattern, as a list, each in double quotes |
+| Instead | false | true | | text | what the text does in its place |
+
+### Drafting Residue Patterns
+
+**Records:**
+  - **Pattern:** Meta-commentary about the act of writing \
+    **Phrases:**
+      - "worth stating plainly,"
+      - "worth being explicit about,"
+      - "a principle worth stating rather than leaving implicit"
+
+    **Instead:** state the principle, without narrating the decision to state it. See example [`§ What a Finished Spec Reads Like § Example of announcing that a principle is worth stating`](#example-of-announcing-that-a-principle-is-worth-stating).
+
+  - **Pattern:** Arguing against an alternative the document never proposed \
+    **Instead:** state what was chosen and why it is right, on its own terms. See example [`§ Trade-offs Are Not Journey Language § Example of rejecting an unmentioned technology`](#example-of-rejecting-an-unmentioned-technology).
+
+  - **Pattern:** Referencing the document's own revision history \
+    **Phrases:**
+      - "as discussed,"
+      - "this corrects an earlier version,"
+      - "now formalized,"
+      - "the same way the current one did"
+
+    **Instead:** state the spec's current state alone. See example [`§ What a Finished Spec Reads Like § Example of referring to a drafting discussion`](#example-of-referring-to-a-drafting-discussion).
+
+  - **Pattern:** Hedged framing left over from drafting \
+    **Phrases:**
+      - "for now,"
+      - "at this point,"
+
+    **Instead:** state a final decision as final. Record an open one as an open question ([`specs/methodology/spec-placement/open-question.md § Open Question`](/specs/methodology/spec-placement/open-question.md#open-question)) instead of hedging it inside settled prose. See example [`§ What a Finished Spec Reads Like § Example of hedging a settled decision`](#example-of-hedging-a-settled-decision).
 
 ### Example of announcing that a principle is worth stating
 

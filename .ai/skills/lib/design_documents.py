@@ -116,6 +116,9 @@ UNTIL_FINISHED = ("Design Goals",)
 # approved or further holds; two of them record sections
 FRAME = ("Scope", "Assessed Areas", "Approach", "Frame Outcomes")
 AREAS, OUTCOMES = "Assessed Areas", "Frame Outcomes"
+# @canon-spec specs/methodology/working-files/design-document/parts-of-a-design-document.md § Parts of a Design Document
+# the part a frame carrying earlier research holds after its Assessed Areas: its title, and the one an older design holds
+CARRIED_FORWARD = ("Question Links", "Research Carried Forward")
 # @canon-spec specs/methodology/working-files/design-document/frame-part.md § Approach Principle
 # @canon-spec specs/methodology/working-files/design-document/frame-part.md § Scope Case
 # the frame's Scope's cases and the Approach's principles, each by its frame part, its field, its label and its own type's
@@ -899,14 +902,15 @@ def stamped_entry_lines(lines):
 
 
 # @canon-spec specs/methodology/working-files/stamp.md § A Stamp
-def content_hash(text, leave_out=UNSTAMPED, leave_out_sections=UNSTAMPED_SECTIONS, others=()):
+def content_hash(text, leave_out=UNSTAMPED, leave_out_sections=UNSTAMPED_SECTIONS, others=(), labelled_results=False):
     """SHA-256 of the text as UTF-8, line endings a line feed, the lines holding the left-out fields dropped, and each
     left-out section, its heading through the next heading of its level, but for each log entry naming a report the
-    validation review reads. Where the log is left out, as for a design's stamp, the hash runs on over the search
-    results saved at the approval, and takes in, beside others, each original research report the design's Research
-    Carried Forward rests on. Each other file, (path, bytes or None), follows in its paths' order, its path on a line
-    of its own and its bytes after it, line endings a line feed, a file gone its path alone. -> its first 16
-    hexadecimal characters."""
+    validation review reads. Where the log is left out, as for a design's stamp, the hash takes in, beside others, the
+    search results saved at the approval and each original research report the design's Question Links rest on. Each
+    other file, (path, bytes or None), follows in its paths' order, its path on a line of its own and its bytes after
+    it, line endings a line feed, a file gone its path alone. labelled_results gives the hash as stamps were once made:
+    the saved results before every other file, under one label in place of their paths, their bytes as they stand.
+    -> its first 16 hexadecimal characters."""
     keys = "|".join(re.escape(k) for k in leave_out)
     raw = text.replace("\r\n", "\n").split("\n")
     kept = stamped_entry_lines(raw) if LOG in leave_out_sections else set()
@@ -918,12 +922,15 @@ def content_hash(text, leave_out=UNSTAMPED, leave_out_sections=UNSTAMPED_SECTION
         if (not dropping or n in kept) and not re.match(r"\*\*(?:%s):\*\*" % keys, l):
             lines.append(l)
     digest = hashlib.sha256("\n".join(lines).encode("utf-8"))
+    others = list(others)
     if LOG in leave_out_sections:
         # The route receipt is original approval evidence. An inspection view is disposable.
         for path in receipt_paths(text):
-            if path.is_file():
+            if path.is_file() and labelled_results:
                 digest.update(b"\nresearch-routes\n" + path.read_bytes())
-    body = frame_parts(text).get("Research Carried Forward") if LOG in leave_out_sections else None
+            elif path.is_file():
+                others.append((path.relative_to(repo_root()).as_posix(), path.read_bytes()))
+    body = carried_forward(frame_parts(text)) if LOG in leave_out_sections else None
     if body is not None:
         sources = set()
         if records_read(body, "Links"):
@@ -946,12 +953,19 @@ def content_hash(text, leave_out=UNSTAMPED, leave_out_sections=UNSTAMPED_SECTION
                 if place and re.fullmatch(r"\.ai/tmp/(?:design|implement)-specs/[a-z0-9-]+/reports/handed-off-judgment/[1-9][0-9]*\.md", place[0]):
                     sources.add(place[0])
         root = repo_root()
-        others = list(others) + [(p, (root / p).read_bytes() if (root / p).is_file() else None) for p in sources]
+        others += [(p, (root / p).read_bytes() if (root / p).is_file() else None) for p in sources]
     for path, data in sorted(others, key=lambda o: o[0]):
         digest.update(b"\n" + path.encode("utf-8"))
         if data is not None:
             digest.update(b"\n" + data.replace(b"\r\n", b"\n"))
     return "sha256:" + digest.hexdigest()[:16]
+
+
+# @canon-spec specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File
+def hash_as_stamped(text, stamped):
+    """-> a design's content hash as it stands, taken the way its stamped hash was: the stamped hash itself where the
+    text matches it by the way stamps were once made, else the hash the form in force gives."""
+    return stamped if stamped == content_hash(text, labelled_results=True) else content_hash(text)
 
 
 def stamp(text):
@@ -963,10 +977,11 @@ def stamp(text):
 def validation(text, fields):
     """-> (state, stamped hash, current hash): whether a design's Validated stamp matches
     it as it stands, read rather than recorded: none, validated or stale."""
-    value, current = dict(fields).get("Validated", ""), content_hash(text)
+    value = dict(fields).get("Validated", "")
     if not STAMP.match(value):
-        return "none", None, current
+        return "none", None, content_hash(text)
     stamped = value.split(" ")[1]
+    current = hash_as_stamped(text, stamped)
     return ("validated" if stamped == current else "stale"), stamped, current
 
 
@@ -1045,6 +1060,11 @@ def scope_holding_sub_scopes_alone(b):
 def frame_parts(text):
     """The design frame's parts, each heading with what it holds."""
     return {title: body.strip() for title, body in level_three(section(text, "The Design Frame") or "")}
+
+
+def carried_forward(parts):
+    """-> what a frame's parts, by their titles, hold of the research it carries forward, under either title, or None."""
+    return next((parts[title] for title in CARRIED_FORWARD if title in parts), None)
 
 
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
@@ -2054,7 +2074,7 @@ def header_problems(design, fields, text):
         problems.append("Validated is neither none nor a stamp: %s" % validated)
     elif values.get("Status") == "approved" and not STAMP.match(validated):
         problems.append("approved, but no validation review has stamped it")
-    elif values.get("Status") == "approved" and validated.split(" ")[1] != content_hash(text):
+    elif values.get("Status") == "approved" and validation(text, fields)[0] != "validated":
         problems.append("approved, but edited since its validation review stamped it")
     elif values.get("Status") in ("applying", "complete") and not STAMP.match(validated):
         problems.append(values["Status"] + ", but no validation review stamped it")
@@ -2126,8 +2146,7 @@ def check_form(design):
     frame = frame_parts(text)
     heads = [title for title, _ in level_three(section(text, "The Design Frame") or "")]
     expected_heads = list(FRAME)
-    if "Research Carried Forward" in heads:
-        expected_heads.insert(2, "Research Carried Forward")
+    expected_heads[2:2] = [title for title in CARRIED_FORWARD if title in heads][:1]
     if "The Design Frame" in sections and heads != expected_heads:
         problems.append(constructs.block_refusal("its design frame", heads, expected_heads, expected_heads, noun="heading", owner="its form"))
     if values.get("Status") in ("approved", "applying", "complete"):
@@ -3414,6 +3433,14 @@ def reaches(a, b):
             or b[0].endswith("/") and a[0].startswith(b[0]))
 
 
+def research_reports(design, text):
+    """-> [(path, report)] of the handed-off judgments the design's log names, in its order, but those read_entries
+    leaves out."""
+    entries = log_entries(text)
+    return [(rel_to(report_file(design, entries[i][0], entries[i][1]), repo_root()),
+             load_report(design, entries[i][0], entries[i][1])) for i in read_entries(entries, steer_changes(text), design)]
+
+
 # @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def lineage_problems(design, text, plan=None):
@@ -3432,12 +3459,11 @@ def lineage_problems(design, text, plan=None):
     plan = plan or read_plan(text)
     root = repo_root()
     entries = log_entries(text)
-    reports = [(rel_to(report_file(design, entries[i][0], entries[i][1]), root),
-                load_report(design, entries[i][0], entries[i][1])) for i in read_entries(entries, steer_changes(text), design)]
+    reports = research_reports(design, text)
     frozen = dict(read_design(design)[1]).get("Status") in ("approved", "applying", "complete")
     needs_attribution = not frozen and any(len(names_of_text(a.get("Goals"))) > 1 for _, rep in reports
                                           for a in rep["records"]["Read Assessments"])
-    if ("Research Carried Forward" in frame_parts(text) or any("Assessments" in values_of(it) for it in records_read(body))
+    if (carried_forward(frame_parts(text)) is not None or any("Assessments" in values_of(it) for it in records_read(body))
             or needs_attribution
             or any("Verdicts" in a for _, rep in reports for a in rep["records"]["Read Assessments"])):
         return verdict_lineage(design, text, plan, reports)
@@ -3753,7 +3779,7 @@ def show_research(value):
             print("Missing or changed approval evidence")
             return 1
         ctx["approved"] = approval_routes(design, text)
-    body = frame_parts(text).get("Research Carried Forward")
+    body = carried_forward(frame_parts(text))
     details, issues = [], []
     if body and "**Links:**" in body:
         _, _, issues = linked_research(design, text, plan, question_links(body), details=details, ctx=ctx)
@@ -3784,13 +3810,13 @@ def show_research(value):
 def admitted_research(design, text, plan):
     """Verify each admission against the original report. Renewed search coverage is independent of verdicts."""
     evidence, searches, problems = {}, [], []
-    body = frame_parts(text).get("Research Carried Forward")
+    body = carried_forward(frame_parts(text))
     if body is None:
         return evidence, searches, problems
     if "**Links:**" in body:
         links = question_links(body)
         if not links or "**Verdicts:**" in body or "**Searches:**" in body:
-            return {}, [], ["Research Carried Forward needs question links alone"]
+            return {}, [], ["Question Links needs question links alone"]
         return linked_research(design, text, plan, links)
     entries = log_entries(text)
     major = current_major(entries)
@@ -3923,10 +3949,10 @@ def admitted_research(design, text, plan):
 
 
 def with_admissions(text, part):
-    """-> a design's text with its frame's Research Carried Forward written as given, in place of the one it holds or,
-    where it holds none, right after its Assessed Areas; None where the frame holds neither."""
+    """-> a design's text with its frame's Question Links written as given, in place of the research it carries forward
+    under either title or, where it carries none, right after its Assessed Areas; None where the frame holds neither."""
     heads = {h.title: h for h in reading.headings(text) if h.level == 3 and h.lineage[0] == "The Design Frame"}
-    held, areas = heads.get("Research Carried Forward"), heads.get("Assessed Areas")
+    held, areas = carried_forward(heads), heads.get("Assessed Areas")
     if not held and not areas:
         return None
     start, end = (held.line, held.subtree_ends) if held else (areas.subtree_ends, areas.subtree_ends)
@@ -3957,7 +3983,7 @@ def draft_admissions(value):
         print("Cannot change a frozen design")
         return 2
     sources, _, _ = earlier_research(design, text, plan, entries, root)
-    links, lines = [], ["### Research Carried Forward", "", "**Links:**"]
+    links, lines = [], ["### " + CARRIED_FORWARD[0], "", "**Links:**"]
     for old, goal in dict.fromkeys(mapping):
         versions = [entry_version(entries[i])[0] for i, _, rep in sources.values()
                     if entry_version(entries[i])[0] < major and
@@ -4016,6 +4042,86 @@ def own_at(evidence, place):
     return {goal: verdict for (area, goal), verdict in evidence.items() if area == place}
 
 
+def contributions(evidence, place):
+    """-> {goal: verdict} of the verdicts the place holds of its own whose impact is other than `none`."""
+    return {goal: verdict for goal, verdict in own_at(evidence, place).items() if verdict[0] - {"none"}}
+
+
+def combined_impact(verdicts):
+    """-> the impacts, other than `none`, of the verdicts a place holds by goal."""
+    return set().union(*(impact for impact, _ in verdicts.values())) - {"none"}
+
+
+def declined_places(text):
+    """-> the places an item of the Out of Scope, or of the Impact on the Application Specs, names after its lead-in."""
+    items = (section(text, "Out of Scope") or "") + "\n" + (section(text, IMPACT) or "")
+    return {place_of(m.group(1)) for m in LEAD_IN_PLACE.finditer(items)}
+
+
+def beside_records(lines):
+    """-> (the lines before, the lines after) the Records field a section's lines hold, the builder's own prose, blank
+    lines at their ends aside; a section holding none is prose whole, but for `Not yet stated.`."""
+    start = next((n for n, l in enumerate(lines) if l.startswith("**Records:**")), None)
+    if start is None:
+        before, after = [l for l in lines if l.strip() != NOT_YET_STATED], []
+    else:
+        end = next((n for n in range(start + 1, len(lines)) if lines[n].strip() and not re.match(r"\s|- \*\*Area:\*\*", lines[n])),
+                   len(lines))
+        before, after = lines[:start], lines[end:]
+    return tuple("\n".join(part).strip("\n").split("\n") + [""] if any(l.strip() for l in part) else [] for part in (before, after))
+
+
+# @canon-spec specs/methodology/working-files/design-document/assessed-area.md § Assessed Area
+def write_assessed_areas(value):
+    """--write-assessed-areas DESIGN: the frame's Assessed Areas written from the design's research, the prose beside
+    them kept; `Not yet stated.` where every area is declined or no verdict contributes, and nothing written where the
+    research gives no verdict; -> 0, 1 where a question it carries forward is still open or no area is written, 2 where
+    the design takes no such writing."""
+    design = design_file(value)
+    if design is None:
+        return 2
+    raw = design.read_bytes().decode("utf-8")
+    text = raw.replace("\r\n", "\n")
+    if dict(read_design(design)[1]).get("Status") != "in-progress":
+        print("Cannot change a frozen design")
+        return 2
+    held = next((h for h in reading.headings(text) if tuple(h.lineage) == ("The Design Frame", AREAS)), None)
+    if held is None:
+        print("The design's frame holds no Assessed Areas to write")
+        return 2
+    plan = read_plan(text)
+    evidence, _, gaps = admitted_research(design, text, plan)
+    fold_verdicts(plan, research_reports(design, text), evidence)
+    declined, lines, count, left = declined_places(text), ["**Records:**"], 0, 0
+    for place in sorted({area for area, _ in evidence}, key=cite):
+        given = contributions(evidence, place)
+        impact = combined_impact(given)
+        if not given:
+            continue
+        if "changes" in impact and place in declined:
+            left += 1
+            continue
+        count += 1
+        lines += ["  - **Area:** %s \\" % cite(place), "    **Impact:**"] + ["      - " + i for i in sorted(impact)]
+        lines += ["", "    **Assessments:**"]
+        for goal, (_, paths) in sorted(given.items()):
+            lines += ["      - **Goal:** %s \\" % goal, "        **Reports:**"]
+            lines += ["          - " + cite((path, None, None)) for path in sorted(report_set(paths))] + [""]
+    if evidence:
+        whole = text.split("\n")
+        before, after = beside_records(whole[held.line:held.subtree_ends - 1])
+        body = lines if count else [NOT_YET_STATED, ""]
+        write_design(design, raw, "\n".join(whole[:held.line] + [""] + before + body + after + whole[held.subtree_ends - 1:]))
+    print("== write-assessed-areas " + design.stem)
+    for why in sorted(gaps):
+        print("  for research: " + why)
+    why = ("" if count else ": each area that would change is declined" if left else
+           ": no verdict of the design's research contributes" if evidence else
+           ": the design's research gives no verdict, and its frame stands as it was")
+    print("%d assessed area%s written%s\n" % (count, "" if count == 1 else "s", why))
+    return 0 if count and not gaps else 1
+
+
 # @canon-spec specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks
 def verdict_lineage(design, text, plan, reports):
     evidence, _, problems = admitted_research(design, text, plan)
@@ -4040,17 +4146,16 @@ def verdict_lineage(design, text, plan, reports):
                     or len(set(paths)) != len(paths) or ("Reports" in source) == ("Report" in source)):
                 problems.append("duplicate or invalid Assessment Source for %s in %s" % (goal, cite(place)))
             sources[goal] = {p[0] for p in paths}
-        expected = {g: v for g, v in own_at(evidence, place).items() if v[0] - {"none"}}
+        expected = contributions(evidence, place)
         if place not in locations or not expected:
             problems.append("no contributing verdict for assessed area " + cite(place))
-        if frame[place] != set().union(*(impact for impact, _ in expected.values())):
+        if frame[place] != combined_impact(expected):
             problems.append("combined Impact disagrees with the effective verdicts for " + cite(place))
         if sources != {g: report_set(path) for g, (_, path) in expected.items()}:
             problems.append("Assessments must identify every contributing goal and original report for " + cite(place))
-    items = (section(text, "Out of Scope") or "") + "\n" + (section(text, IMPACT) or "")
-    left = {place_of(m.group(1)) for m in LEAD_IN_PLACE.finditer(items)}
+    left = declined_places(text)
     for place in locations:
-        impact = set().union(*(v[0] for v in own_at(evidence, place).values())) - {"none"}
+        impact = combined_impact(own_at(evidence, place))
         if impact and place not in frame and not ("changes" in impact and place in left):
             problems.append("effective verdict for %s needs a frame entry or a supported scope decision" % cite(place))
     reached = set()
@@ -4584,7 +4689,7 @@ def activity_problems(design, text, *, external=True, appending=None, for_review
     accepted, pending, launches, placements = False, set(), {}, {}
     lapses, acknowledgements = set(), {}
     repeat = set()
-    step_back = answer = None
+    step_back = answer = chosen = None
     kinds = log_type()[2]
     for index, entry in enumerate(entries[start + 1:], start + 1):
         kind, _, fields = entry
@@ -4619,7 +4724,10 @@ def activity_problems(design, text, *, external=True, appending=None, for_review
             if subject != step_back:
                 problems.append(f"{key}: choice for a different step back")
             else:
-                answer = value
+                answer, chosen = value, key
+        elif kind == "goals-agreed" and answer == "design reassessment":
+            # the entry holds the diagnosis, which is recorded before the rebuild's goals are agreed
+            problems.append(f"{key}: no design-reassessment entry since {chosen} chose one")
         elif kind == DESIGN_REASSESSMENT and fields.get(CAUSE, "").startswith(STEP_BACK + ":"):
             if answer != "design reassessment":
                 problems.append(f"{key}: missing reassessment choice for {step_back}")
@@ -4862,7 +4970,7 @@ def reconcile_attempt(design, path):
         if outcome == "passed" and "basis" in item:
             fields.append((BASIS, item["basis"]))
         text, _ = with_entry(text, kind, fields)
-    if item.get("stamp") and content_hash(text) == item["stamp"].split()[-1]:
+    if item.get("stamp") and hash_as_stamped(text, item["stamp"].split()[-1]) == item["stamp"].split()[-1]:
         text = re.sub(r"^\*\*Validated:\*\*.*$", lambda m: "**Validated:** " + item["stamp"]
                       + (" \\" if m.group(0).rstrip().endswith("\\") else ""), text, count=1, flags=re.M)
     if raw.replace("\r\n", "\n") != text:
@@ -5371,7 +5479,7 @@ def stamp_validation(value):
         return report("stamp-validation, not stamped", [(design.stem, status_unread(dict(fields).get("Status", "")))])
     if any(k == HISTORY for k, _, _ in log_entries(text)):
         return run_validation(design.resolve(), "approval")
-    if validation(text, fields)[0] == "validated" and "Research Carried Forward" not in frame_parts(text):
+    if validation(text, fields)[0] == "validated" and carried_forward(frame_parts(text)) is None:
         print("== stamp-validation\nalready validated, the stamp current: %s\n" % dict(fields)["Validated"])
         return 0
     # every check but the stamp's own absence, which this is about to write; the design's place in the workstack is
@@ -6048,6 +6156,8 @@ DIAGNOSIS_ANSWERED = "diagnosis answered"
 PROBLEM_RE_EVALUATION = "problem re-evaluation"
 # the check no self-review now requires, read for the mechanisms it identifies in a report that holds one
 CONSTRUCT_CHOICE = "construct choice"
+# the field naming the construct such a check gives the sections it cites, and the constructs whose paths a Trace follows
+CONSTRUCT, TRACED_CONSTRUCTS = "Construct", ("Decision Table", "State Machine")
 SCRIPTS = (".py", ".ps1", ".sh")
 
 
@@ -6306,19 +6416,17 @@ def search_commits(rep):
             if search_target(s)[1]}
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+def a_design(path):
+    """-> whether a path is a design document's, a working file in a plans folder."""
+    return path.endswith(".md") and is_working_file(path) and "/plans/" in "/" + path
+
+
 # @canon-spec specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places
-def unresolved_places(root, design_text, places, search_commits):
-    """Each place of a report's values holding places that resolves in no version its check could read: its
-    file, then the section its lineage names, then the part its key names within that section, looked up in the files as they
-    stand at root, as the last commit held them and, for a Search's places, as the commit search_commits
-    gives that Search; a place citing a step's Draft is looked up in design_text. A part of a design document is
-    not looked up, since no version a check read of a design, a working file, is kept for a script to read once a
-    steer has changed it. Returns a problem line for each such place, naming the first of its file, section or part
-    that is missing. The actions handing
-    back, taking up, checking and stamping a report call it for the parts they read, and none calls it for
-    a report cut short."""
-    root, trees, out, seen = Path(root), {}, [], set()
+def versions_read(root, design_text, search_commits=()):
+    """-> a reading, given a path and the key of the Search citing it or None, of the file's text in each version its
+    check could read: as it stands at root, as the last commit held it and as the commit search_commits gives that
+    Search held it, None standing for a directory, and design_text first for a design document."""
+    root, trees = Path(root), {}
 
     def tree(commit):
         if commit not in trees:
@@ -6328,11 +6436,7 @@ def unresolved_places(root, design_text, places, search_commits):
                 trees[commit] = None
         return trees[commit]
 
-    def a_design(path):
-        return path.endswith(".md") and is_working_file(path) and "/plans/" in "/" + path
-
-    def texts(path, search):
-        # the file's text in each version its check could read, the design document's own text among them
+    def texts(path, search=None):
         held = [design_text] if a_design(path) else []
         for base in [root] + [t for t in (tree("HEAD"), tree(search_commits[search]) if search in search_commits else None) if t]:
             try:
@@ -6345,6 +6449,22 @@ def unresolved_places(root, design_text, places, search_commits):
                 continue
         return held
 
+    return texts
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
+# @canon-spec specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places
+def unresolved_places(root, design_text, places, search_commits):
+    """Each place of a report's values holding places that resolves in no version its check could read: its
+    file, then the section its lineage names, then the part its key names within that section, looked up in the files as they
+    stand at root, as the last commit held them and, for a Search's places, as the commit search_commits
+    gives that Search; a place citing a step's Draft is looked up in design_text. A part of a design document is
+    not looked up, since no version a check read of a design, a working file, is kept for a script to read once a
+    steer has changed it. Returns a problem line for each such place, naming the first of its file, section or part
+    that is missing. The actions handing
+    back, taking up, checking and stamping a report call it for the parts they read, and none calls it for
+    a report cut short."""
+    texts, out, seen = versions_read(root, design_text, search_commits), [], set()
     for place, search in places:
         if (place, search) in seen:
             continue
@@ -6374,6 +6494,55 @@ def holds_part(text, lineage, key):
     bare = key.replace("`", "")
     return any(k.replace("`", "") == bare and (not lineage or title == lineage)
                for title, k, _, _ in search.markdown_parts([r[0] for r in rows], [r[1] for r in rows], search.markdown_headings(rows)))
+
+
+def words_at(text, lineage, key):
+    """-> what a file's text holds at a place, each run of its white space one space: the whole of it, the section a
+    lineage names with every section within it, or the keyed part a key names, the section where it holds no such
+    part; None where it holds no such section."""
+    import search
+    lines, secs = text.split("\n"), sections(text)
+    if lineage and lineage not in secs:
+        return None
+    at = sorted(whole_section(secs, lineage)) if lineage else range(len(lines))
+    if key:
+        rows, bare = search.markdown_lines(text), reading.squeeze(key).replace("`", "")
+        parts = search.markdown_parts([r[0] for r in rows], [r[1] for r in rows], search.markdown_headings(rows))
+        at = next((range(first - 1, last) for title, k, first, last in parts
+                   if k.replace("`", "") == bare and (not lineage or title == lineage)), at)
+    return " ".join(" ".join(lines[n] for n in at if n < len(lines)).split())
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]
+# @canon-spec specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Finding's Quoted Words
+def quoted_problems(root, design_text, rep):
+    """-> [(rule, message)]: each item of a Finding's Quoted Words out of its double quotation marks, or standing at
+    none of the Places beside it in any version its check could read. Evidence citing a design whose Version, 0.1.0
+    where its header leaves it out, is no longer the one the report read is passed over."""
+    texts, out = versions_read(root, design_text), []
+    version = dict(opening_fields(header_text(design_text))).get("Version")
+    moved_on = (FIRST_VERSION if version is None else parse_version(version)) != report_version(rep)
+    for finding in rep["records"]["Findings"]:
+        for evidence in finding.get("Evidence") or []:
+            quoted = evidence.get("Quoted Words", "") if isinstance(evidence, dict) else ""
+            places = place_list(evidence.get("Places", "")) if quoted else []
+            if moved_on and any(a_design(p) for p, _, _ in places):
+                continue
+            read_ = [(place, t) for place in places for t in texts(place[0])]
+            held = [words_at(t, place[1], place[2]) for place, t in read_ if t is not None]
+            folders = [cite(place) for place in places if (place, None) in read_]
+            for item in filter(None, (line.strip() for line in quoted.split("\n"))):
+                words = re.fullmatch(r'"(.+)"', item)
+                if not words:
+                    said = "holds a Quoted Words item outside double quotation marks"
+                elif any(" ".join(words[1].split()) in h for h in held if h):
+                    continue
+                else:
+                    said = "quotes words that stand at none of its Places"
+                    if folders:
+                        said += ", and %s is a directory, which holds no words, so its Places must name the file" % folders[0]
+                out.append((QUOTED_RULE, "Finding %s %s: %s" % (finding.get("Finding", ""), said, item)))
+    return out
 
 
 def settled_findings(settlement):
@@ -6692,6 +6861,9 @@ def form_problems(rep, ctx, types, parts):
             require(cond, where, f, key, mark, "where its Verdict is a mark")
         require(cond, where, f, "Evidence", f.get("Verdict") != "review observation", "where its Verdict is not a review observation")
         require(cond, where, f, "Lies In", mark and ctx["applied"], "where its Verdict is a mark and the report lies over applied work")
+        if not (ctx.get("standing") and AUDIT_FINDINGS not in f):  # a triage settled before a Finding named them
+            require(cond, where, f, AUDIT_FINDINGS, kind in AUDITS and f.get("Verdict") != "review observation",
+                    "where the report is an audit's triage and its Verdict is not a review observation")
         for fix in f.get("Possible Fix") or []:
             if isinstance(fix, dict):
                 require(cond, where + "'s Possible Fix", fix, "Fix", fix.get("Kind") == "tactical fix", "where its Kind is tactical fix")
@@ -6739,6 +6911,12 @@ def form_problems(rep, ctx, types, parts):
         require(cond, "line %d, Trace %s" % (t["_line"] + 1, t.get("Trace", "")), t, "Paths", ctx["applied"],
                 "where the report lies over applied work")
     out += [(rule("Traces"), c) for c in cond]
+    cond = []
+    for check in own["Builder Checks"]:
+        if not (ctx.get("standing") and CONSTRUCT not in check):  # a check settled before the field
+            require(cond, "line %d, Builder Check %s" % (check["_line"] + 1, check.get("Check", "")), check, CONSTRUCT,
+                    check.get("Kind") == CONSTRUCT_CHOICE, "where its Kind is construct choice")
+    out += [(rule("Builder Checks"), c) for c in cond]
     # the parts the builder writes, which a report handed back does not hold yet
     if reviewer:
         return out
@@ -6819,17 +6997,30 @@ def settled_problems(rep, ctx):
     return out
 
 
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
 def audit_carried_problems(rep, ctx):
-    """-> [(rule, message)]: a triage of an audit leaving out its run's report or a review observation it holds,
-    checked as it is appended, a triage the log holds having been checked so then."""
+    """-> [(rule, message)]: a triage of an audit leaving out its run's report, a review observation or a finding it
+    holds, checked as it is appended, a triage the log holds having been checked so then."""
     if ctx["kind"] not in AUDITS or ctx.get("logged"):
         return []
-    return [(ctx["rule"]("Findings"), p) for p in audit_observation_problems(rep, ctx)]
+    try:
+        audit, run, text = triaged_run(rep, ctx)
+    except (OSError, ValueError, RuntimeError) as error:
+        return [(ctx["rule"]("Findings"), str(error))]
+    problems = audit_observation_problems(rep, run, text)
+    if not (ctx["standing"] and not any(AUDIT_FINDINGS in f for f in rep["records"]["Findings"])):
+        problems += audit_finding_problems(rep, audit, run, text)
+    return [(ctx["rule"]("Findings"), p) for p in problems]
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § An Audit Run's Own Report
 RUN_OBSERVATIONS = "Review Observations"
+AUDIT_FINDINGS = "Audit Findings"
+# a finding as the report of an audit of the specs writes it: a judgment in bold, or, among its Script Checks, a place and
+# a rule, a colon within the rule's own keyed part no end of it
+JUDGED_FINDING = re.compile(r"^- \*\*(.+?)\.\*\* ", re.M)
+SCRIPT_FINDING = re.compile(r"^- (`[^`]+` (?:\[[^\]]*\]|[^\[\n])*?): ", re.M)
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
@@ -6859,25 +7050,46 @@ def triaged_report(root, rep, run):
     return audit_destination(root, skill, path)
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
 # @canon-spec specs/methodology/working-files/design-log-entry.md § Design Log Entry § Script Checks [Name: audit-events-identify-one-run]
-def audit_observation_problems(rep, ctx):
-    """Match the next shared triage by its Reads before the builder supplies the request at append."""
+def triaged_run(rep, ctx):
+    """Match the next shared triage by its Reads before the builder supplies the request at append.
+    -> (the audit, the path of the report it settles, that report's text); raises ValueError where it settles none."""
     if ctx["kind"] in HISTORICAL_TRIAGES:
-        return ["a historical audit triage is read only"]
+        raise ValueError("a historical audit triage is read only")
     entries = ctx["entries"]
-    try:
-        run = triage_read(rep)
-        _, latest = audit_history(entries)
-        if ctx["entry"] != f"{TRIAGE}-{1 + sum(k == TRIAGE for k, _, _ in entries)}":
-            return ["the report must name the next audit-triaged entry"]
-        attempt = next((r for r in latest.values() if isinstance(r, Attempt) and r.path == run), None)
-        if not attempt or not attempt.pending or attempt.outcome != "audit-completed":
-            return ["the triage must read the exact Audit Report of a completed request awaiting triage: " + run]
-        path = audit_destination(ctx["root"], AUDIT_SKILLS[attempt.audit], run)
-        body = section(read(path).replace("\r\n", "\n"), RUN_OBSERVATIONS)
-    except (OSError, ValueError, RuntimeError) as error:
-        return [str(error)]
+    run = triage_read(rep)
+    _, latest = audit_history(entries)
+    if ctx["entry"] != f"{TRIAGE}-{1 + sum(k == TRIAGE for k, _, _ in entries)}":
+        raise ValueError("the report must name the next audit-triaged entry")
+    attempt = next((r for r in latest.values() if isinstance(r, Attempt) and r.path == run), None)
+    if not attempt or not attempt.pending or attempt.outcome != "audit-completed":
+        raise ValueError("the triage must read the exact Audit Report of a completed request awaiting triage: " + run)
+    path = audit_destination(ctx["root"], AUDIT_SKILLS[attempt.audit], run)
+    return attempt.audit, run, read(path).replace("\r\n", "\n")
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-findings-carried]
+def audit_finding_problems(rep, audit, run, text):
+    """-> [message]: a finding of an audit run's report no Finding of its triage names among its Audit Findings, and
+    a name there that no finding of the run bears. The code audit's findings are its Check Evidence Records' alone,
+    whatever else its report writes; an audit of the specs lists its own among its Findings and its Script Checks."""
+    bare = lambda name: " ".join(name.replace("`", "").split())
+    if audit == "code":
+        names = [r["Judgment"] for r in map(dict, records(section(text, "Check Evidence Records") or "") or []) if r.get("Result") == "finding"]
+    else:
+        names = JUDGED_FINDING.findall(section(text, "Findings") or "") + SCRIPT_FINDING.findall(
+            (section(text, "Script Checks") or "").split("\n### ")[0])
+    names = {bare(n): n for n in names}
+    given = {bare(n): f.get("Finding", "") for f in rep["records"]["Findings"] for n in names_of_text(f.get(AUDIT_FINDINGS))}
+    return ["the triage names in no Finding's %s the finding %s of %s" % (AUDIT_FINDINGS, names[n], run) for n in names if n not in given] + [
+        "Finding %s names in its %s a finding %s does not hold: %s" % (given[n], AUDIT_FINDINGS, run, n) for n in given if n not in names]
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: audit-observations-carried]
+def audit_observation_problems(rep, run, text):
+    """-> [message]: an audit run's report holding no Review Observations part, or one out of its form, and a review
+    observation of it that its triage holds as no Finding under its key."""
+    body = section(text, RUN_OBSERVATIONS)
     if body is None:
         return ["%s holds no %s part, which every audit run's report holds, `none` where it noticed none"
                 % (run, RUN_OBSERVATIONS)]
@@ -6959,20 +7171,18 @@ def users_call(s, rep, report_rel, kind):
     return None
 
 
+def settlement_line(s):
+    """-> a Settlement as a problem names it, by its line and its key."""
+    return "line %d, Settlement %s" % (s["_line"] + 1, s.get("Settlement", ""))
+
+
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]
 def justified_problems(rep, ctx):
     """-> [(rule, message)]: a Settlement holding Justifying Goals or Justifying Rules other than its Required By names,
-    or naming in its Justifying Goals a goal the design does not hold; one holding its Fix Authority the builder's where
-    the report shows the call the user's; one holding a User Decision where its Fix Authority is not the user's, or
-    none where it is; at whatever order it stands, one approving its fix under its goal whose Required By names no goal,
-    and one approving its fix as one no goal requires whose Required By names the goals; and, for a review
-    observation, one holding no Sift, a Fix Authority though no Finding it settles bears its writer's mark, a design
-    flaw whose other verdict its Confirmed By's research confirmed aside, or a kept Sift whose Kept As names no record
-    of the design's Kept Observations whose Source names each Finding it settles."""
+    or naming in its Justifying Goals a goal the design does not hold."""
     out, rule, cond = [], ctx["rule"]("Settlement"), []
     for s in rep["settlements"]:
-        where = "line %d, Settlement %s" % (s["_line"] + 1, s.get("Settlement", ""))
-        named = REQUIRED_BY.get(s.get("Required By"))
+        where, named = settlement_line(s), REQUIRED_BY.get(s.get("Required By"))
         if named is not None:
             for key in ("Justifying Goals", "Justifying Rules"):
                 require(cond, where, s, key, key in named, "where its Required By names the %s" % key.split()[1].lower())
@@ -6984,6 +7194,18 @@ def justified_problems(rep, ctx):
         out += [(rule, "%s's Justifying Goals name %s, which is no design goal's Name at settlement" % (where, g))
                 for g in names_of_text(s.get("Justifying Goals", ""))
                 if not resolve_report_name(plan, "goal", g, settled_at)]
+    return out + [(rule, c) for c in cond]
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: fixes-on-their-authority]
+def authority_problems(rep, ctx):
+    """-> [(rule, message)]: a Settlement holding its Fix Authority the builder's where the report shows the call the
+    user's, or a Fix Authority where its findings take no fix; one holding a User Decision where its Fix Authority is
+    not the user's, or none where it is; and, at whatever order it stands, one approving its fix under its goal whose
+    Required By names no goal, and one approving its fix as one no goal requires whose Required By names the goals."""
+    out, rule, cond = [], ctx["rule"]("Settlement"), []
+    for s in rep["settlements"]:
+        where = settlement_line(s)
         # @canon-spec specs/methodology/working-files/checks-report/settlement.md § Settlement § Sifts
         # a review observation takes the builder's sift and no fix, but where the Settlement departs from a finding its
         # writer marked, which stays the user's call, a writer's design flaw whose verdict research confirmed aside; a
@@ -6991,11 +7213,6 @@ def justified_problems(rep, ctx):
         observation = s.get("Verdict") == "review observation" and not ctx.get("settled_before_sifts")
         departs = observation and any(f.get("Verdict") in MARKS and not (f.get("Verdict") == MARKS[0] and CONFIRMED_BY in s)
                                       for f in findings_of(rep, s))
-        if not ctx.get("settled_before_sifts"):
-            require(cond, where, s, "Sift", observation, "where its Verdict is a review observation")
-            require(cond, where, s, "Kept As", s.get("Sift") == SIFTS[0], "where its Sift is kept")
-            if s.get("Sift") == SIFTS[0]:
-                out += [(rule, p) for p in kept_as_problems(s, rep, ctx, where)]
         # a Fix Authority held only where the finding is kept, a dropped finding having no fix
         require(cond, where, s, "Fix Authority", s.get("Verdict") != "dropped" and (not observation or departs),
                 "where its Verdict is other than dropped or a review observation, or is a review observation departing "
@@ -7011,7 +7228,7 @@ def justified_problems(rep, ctx):
         # each fix the user approves says whether a goal requires it, at whatever order it stands: one approved under its
         # goal is made under a goal its Justifying Goals name, held to the design's goals above, and one a goal
         # requires is approved under that goal and never as a fix no goal requires
-        goals = "Justifying Goals" in (named or ())
+        goals = "Justifying Goals" in REQUIRED_BY.get(s.get("Required By"), ())
         if s.get("User Decision") == UNDER_ITS_GOAL and not goals:
             out.append((rule, "%s holds User Decision %s, where its Required By names no goal to make the fix under"
                         % (where, UNDER_ITS_GOAL)))
@@ -7025,7 +7242,22 @@ def justified_problems(rep, ctx):
 SIFTS = ("kept", "passed over")
 
 
-# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: settlements-justified]
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: observations-sifted]
+def sift_problems(rep, ctx):
+    """-> [(rule, message)]: a Settlement of a review observation holding no Sift, any other holding one, a kept Sift
+    holding no Kept As, any other holding one, and a kept Sift whose Kept As kept_as_problems refuses. A report settled
+    before the sift is held to none of it."""
+    out, rule, cond = [], ctx["rule"]("Settlement"), []
+    for s in [] if ctx.get("settled_before_sifts") else rep["settlements"]:
+        where, kept = settlement_line(s), s.get("Sift") == SIFTS[0]
+        require(cond, where, s, "Sift", s.get("Verdict") == "review observation", "where its Verdict is a review observation")
+        require(cond, where, s, "Kept As", kept, "where its Sift is kept")
+        if kept:
+            out += [(rule, p) for p in kept_as_problems(s, rep, ctx, where)]
+    return out + [(rule, c) for c in cond]
+
+
+# @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: observations-sifted]
 def kept_as_problems(s, rep, ctx, where):
     """-> [message]: a kept Sift naming in its Kept As no record of the design's Kept Observations, or, for a Finding it
     settles, no record whose Source names that Finding by the report and its key."""
@@ -8471,23 +8703,25 @@ def targeted_readings(root, base, code=False, judged=None):
     return paths, required, judgments
 
 
+# @canon-spec specs/methodology/code-reading-checks.md § Code Reading Checks
 # @canon-spec specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over § How an Audit's Checks Read
+# @canon-spec specs/methodology/semantic-check-methods/reading-units.md § Reading Units
 def change_reading_checks(root, code):
-    """-> the reading checks that read a change against what it replaced: those whose row of their table says so,
-    for the code's checks, or whose method's file says so."""
+    """-> the reading checks that read a change against what it replaced: those whose row holds `true` in the Reads
+    Changes column, of the code's checks or of the reading units. A commit made before the column is read by what it
+    said in its place: the words of a code check's row, or of the file of a specs check's method."""
     import spec_checks
     import spec_text
-    said = "against what it replaced"
-    if code:
-        home = root / spec_text.CODE_READING_CHECKS
-        table = spec_checks.first_table(read(home), "Code Reading Checks", "Check", 2) if home.is_file() else None
-        return {row[0] for row in (table[1] if table else []) if any(said in cell for cell in row[1:])}
-    out = set()
-    for check in prescribed_readings(root, run_sub_scopes()):
-        method = root / ("specs/methodology/semantic-check-methods/%s.md" % re.sub(r"[^a-z0-9]+", "-", check.lower()).strip("-"))
-        if method.is_file() and said in read(method):
-            out.add(check)
-    return out
+    path, title, key = ((spec_text.CODE_READING_CHECKS, "Code Reading Checks", "Check") if code else
+                        ("specs/methodology/semantic-check-methods/reading-units.md", "Reading Units", "Audit"))
+    table = spec_checks.first_table(read(root / path), title, key, 2) if (root / path).is_file() else None
+    header, rows = table or ([], [])
+    if "Reads Changes" not in header and type(root) is spec_text.CommitTree:
+        said = "against what it replaced"
+        method = lambda name: root / ("specs/methodology/semantic-check-methods/%s.md" % re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"))
+        return {row[0] for row in rows if (any(said in cell for cell in row[1:]) if code else
+                                           method(row[0]).is_file() and said in read(method(row[0])))}
+    return {row[0] for row in rows if dict(zip(header, row)).get("Reads Changes") == "true"}
 
 
 # @canon-spec specs/methodology/working-files/check-evidence.md § Check Evidence § Check Inventory
@@ -10207,50 +10441,9 @@ def trace_output(ctx, selected):
     return TRACE_HEADER + json.dumps(evidence, ensure_ascii=False) + "\n"
 
 
-# Earlier applied reports state the construct choice in prose. Recognize complete
-# affirmative assignments; a mention of a table, a quotation or an ambiguous
-# assignment to one of several places does not locate a required mechanism.
-CONSTRUCT_TERM = r"(?:(?:first|unique|collect|priority|any|rule order|output order) )?(decision table|state machine)s?"
-COLLECTIVE_CHOICE = re.compile(
-    r"(both|each|all|these two|the two|this)(?: (?:of the )?(?:cited |changed )?(?:sections?|places?|choices?))?"
-    r" (?:now )?(?:have|has|use|uses|contain|contains|hold|holds) (?:an? |its own )?" + CONSTRUCT_TERM
-    + r"(?: with ([\w ,'-]+))?", re.I)
-SINGLE_CHOICE = re.compile(
-    r"(?:the|this) (?:new|changed|revised) " + CONSTRUCT_TERM
-    + r" (?:distinguishes .+ from .+|(?:distinguishes|records|decides|sets|defines|covers|gives) (?:an?|the|each|every|both) .+)",
-    re.I)
-QUOTED_RESULT = re.compile(
-    r'"[^"]*(?:"|$)|“[^”]*(?:”|$)|‘[^’]*(?:’|$)'
-    r"|(?<!\w)'[^']*(?:'|$)|(`+).*?(?:\1|$)", re.S)
-QUALIFIED_CHOICE = re.compile(
-    r"\b(?:if|unless|no|not|never|neither|nor|except|would|could|might|elsewhere|outside|one of|only one|example|quoted?)\b",
-    re.I)
-
-
-def assigned_construct(result, count):
-    """Read a direct affirmative assignment in the check's own result. Leave qualifications to the reader."""
-    kinds = set()
-    unquoted = QUOTED_RESULT.sub(" [quotation] ", " ".join(result.split()))
-    for sentence in re.split(r"(?<=[.!?])\s+", unquoted):
-        if "?" in sentence or "[quotation]" in sentence:
-            continue
-        sentence = sentence.rstrip(".!")
-        match = COLLECTIVE_CHOICE.fullmatch(sentence)
-        if match:
-            subject, kind, description = match.groups()
-            if description and re.search(r"\b(?:if|unless|except|would|could|might)\b", description, re.I):
-                continue
-            required = {"both": 2, "the two": 2, "these two": 2, "this": 1}.get(subject.lower())
-            if required is None or required == count:
-                kinds.add(kind.title())
-        elif count == 1 and not QUALIFIED_CHOICE.search(sentence):
-            single = SINGLE_CHOICE.fullmatch(sentence)
-            if single:
-                kinds.add(single[1].title())
-    return kinds.pop() if len(kinds) == 1 else None
-
-
 def earlier_trace_requirements(rep, ctx):
+    """-> [([place], construct, [])]: each mechanism a construct-choice Builder Check over applied work establishes, by the
+    Construct it names at each section it cites. One naming none, or logged before the field, establishes nothing."""
     if not ctx["applied"]:
         return []
     selected = {}
@@ -10261,8 +10454,8 @@ def earlier_trace_requirements(rep, ctx):
         places = [place_of(line) for line in raw]
         if not places or any(not p or not p[1] or p[2] for p in places) or len(set(places)) != len(places):
             continue
-        kind = assigned_construct(check.get("Result", ""), len(places))
-        if kind is None:
+        kind = check.get(CONSTRUCT)
+        if kind not in TRACED_CONSTRUCTS:
             continue
         for place in places:
             if not ctx.get("proving") or covered(own_reads(rep), place):
@@ -10315,7 +10508,7 @@ def recorded_trace_requirements(rep, ctx):
             continue
         raw, kind, paths = item.get("place"), item.get("kind"), item.get("paths")
         place = place_of("`" + raw + "`") if isinstance(raw, str) else None
-        if (not place or not place[1] or place[2] or kind not in ("Decision Table", "State Machine")
+        if (not place or not place[1] or place[2] or kind not in TRACED_CONSTRUCTS
                 or not isinstance(paths, list) or not all(isinstance(p, str) and p.strip() for p in paths)
                 or (not ctx["applied"] and paths)):
             errors.append(problem)
@@ -10613,6 +10806,9 @@ def entry_report_problems(root, design, design_text, kind, n, report_text=None, 
             judgments = round_judgments(design, entries, full[own][2] if own is not None else None)
         ctx["judgment_settlements"] = judgments.settlements
     ctx["logged"] = own is not None
+    # a report the log holds, or one its current stamp says was found whole, is read under the form it was written with
+    ctx["standing"] = own is not None or (report_text is None and report_stamp(raw_report) is not None
+                                          and not stamp_problems(root, design_text, kind, entries, path, judgments))
     if script_output is not None:
         selected = current_trace_requirements(rep, ctx)
         ctx["trace_selection"] = selected
@@ -10644,7 +10840,7 @@ def entry_report_problems(root, design, design_text, kind, n, report_text=None, 
         if not ctx["settled_before_orders"]:
             problems += order_problems(rep, ctx, named)
         if not ctx["settled_before_indicators"]:
-            problems += justified_problems(rep, ctx)
+            problems += justified_problems(rep, ctx) + authority_problems(rep, ctx) + sift_problems(rep, ctx)
         problems += departure_problems(rep, ctx)
         # the checks run only as an entry is appended: a cold agent's parts against their fingerprints, and the
         # coverage of the binding research where the entry is the one it sits at
@@ -10805,7 +11001,7 @@ def union_coverage_problems(root, design, design_text, entries, ctx=None, among=
         ctx = {"ground": search_ground(root, rel_to(design, root), design_text, sorted(step_places(design_text)), kept),
                "kept": bool(kept), "root": root,
                "steps": step_lines(design_text), "design_rel": rel_to(design, root)}
-    body = frame_parts(design_text).get("Research Carried Forward", "")
+    body = carried_forward(frame_parts(design_text)) or ""
     if "**Links:**" in body:
         evidence, renewed, issues = linked_research(design, design_text, plan, question_links(body), ctx=ctx)
     else:
@@ -10849,7 +11045,7 @@ def union_coverage_problems(root, design, design_text, entries, ctx=None, among=
                     seen.add((place_key(p), goal))
                     out.append((RESEARCH_COVERS_RULE, "Search %s of %s %s %s, which no binding research report's "
                                 "Read Assessment's Area covers for %s" % (s.get("Search", ""), path, verb, cite(p), goal)))
-    if any(modern_research(rep) for _, rep in reports) or "**Links:**" in frame_parts(design_text).get("Research Carried Forward", ""):
+    if any(modern_research(rep) for _, rep in reports) or "**Links:**" in body:
         includes = sweep_includes(root, design_text)
         out.extend((RESEARCH_COVERS_RULE, issue) for issue in citer_gaps(evidence, ctx, includes))
     return out
@@ -12164,6 +12360,7 @@ def handed_back_problems(root, design, kind, n, value):
         problems += layout_problems(rep, root) + places_problems(rep, report_types()) + search_problems(rep, ctx)
         if report_ending(rep) != CUT_SHORT:
             problems += [(PLACES_RULE, p) for p in unresolved_places(root, design_text, report_places(rep), search_commits(rep))]
+            problems += quoted_problems(root, design_text, rep)
         named = named_reports(design, ctx["entries"], root)
         problems += reads_assessed_problems(rep, ctx) + anchor_problems(rep, ctx)
         problems += key_problems(rep, ctx, named, handed_back=True)
@@ -12174,6 +12371,7 @@ def handed_back_problems(root, design, kind, n, value):
 
 
 PLACES_RULE = "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]"
+QUOTED_RULE = "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: quoted-words-stand-at-their-places]"
 COLD_PARTS_KEPT = "specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: cold-parts-kept]"
 
 
@@ -13374,6 +13572,8 @@ FLAGS = (
      "validate a check's settled report at its path in a design's folder: every check --check-settled-report makes of it, and, for a self-review over applied work, --check-tests run over the design's changes, its output written into the report's Script Output with the script checks'; where nothing is reported, write the report's stamp into its Settlement's Validated field, taking in, for such a self-review, the text of each file the design's changes hold; where anything is, write no stamp and clear one the report held; takes no report whose entry the log holds; the builder runs it once a check's settling ends, before it appends the entry through --log-entry"),
     ("--draft-admissions", "DESIGN OLD=NEW ...", draft_admissions,
      "draft question links in a rebuilt design and list gaps for research"),
+    ("--write-assessed-areas", "DESIGN", write_assessed_areas,
+     "write the Assessed Areas of a design's frame from the reports of its research and the earlier research it carries forward, in place of those the frame holds, the prose beside them kept: each area with a contributing verdict of its own, its combined Impact, and each contributing goal with its reports; leave out an area holding changes that an item of the Out of Scope or of the Impact on the Application Specs names; write `Not yet stated.` where no area is left; list each carried question still wanting research; refuses a design that is not in-progress; the builder runs it at framing, once its research is taken up"),
     ("--show-research", "DESIGN GOAL PLACE", show_research,
      "rebuild and display the original evidence behind one judgment"),
     ("--show-reach", "DESIGN", show_reach,

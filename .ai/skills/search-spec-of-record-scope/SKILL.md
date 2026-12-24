@@ -78,10 +78,10 @@ A search of the working files answers over the paths it is given, and is refused
 
 **Run the script from the project root, or from a copy of the project's files to search the copy.** Give the citation, the term, the passage or the expression in quotes. See example `§ Workflow § Example of selecting a search operation`. Name with `--output` the file the search writes its answer to, which every search of places requires. Its places then never enter your context until you read them. `specs/methodology/working-files/kinds-of-working-file.md § Kinds of Working File § A Design's Folder` says where to put that file. `§ Where its output goes` says what the search does with it.
 
-To stop the project's serving process, run the script with `--dispose`, from the project root:
+To stop the project's serving process, run the script with `--dispose-serving-process`, from the project root:
 
 ```text
-python <skill-dir>/scripts/search-spec-of-record-scope.py --dispose
+python <skill-dir>/scripts/search-spec-of-record-scope.py --dispose-serving-process
 ```
 
 What a dispose does is as `§ Where its output goes § The serving process` has it. Once the command returns, no process the search started stands in the project's serving folder, so the folder can be removed at once.
@@ -279,7 +279,7 @@ A search a test asks for once the test's process has ended starts no serving pro
 
 The process serves only the code the files hold. A search asked of it once the search's own code has changed is answered by the next process, which runs the code as it then stands.
 
-A dispose, run by `--dispose`, has the process stand down and waits for it to end. Each search the process held is still answered. The process finishes the search it is running where that search finishes within a minute. Where it does not, the dispose ends the process outright, and the next process answers that search. The next process also answers every search queued behind it, and the next search starts that process.
+A dispose, run by `--dispose-serving-process`, has the process stand down and waits for it to end. Each search the process held is still answered. The process finishes the search it is running where that search finishes within a minute. Where it does not, the dispose ends the process outright, and the next process answers that search. The next process also answers every search queued behind it, and the next search starts that process.
 
 A watcher, a small process started beside the serving process, ends the serving process outright on its own account. It does so even while the running search keeps the serving process from answering anything. When the watcher does so:
 - **A search has run for more than an hour.** It takes that search as one that never ends.

@@ -65,7 +65,10 @@
 
     **Description:** {the finding, or the observation ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding))} \
     **Evidence:**
-      - **Description:** {kept where its Verdict is not a review observation: the evidence, the words quoted among it ([`specs/methodology/working-files/checks-report/finding.md § Report Evidence`](/specs/methodology/working-files/checks-report/finding.md#report-evidence))} \
+      - **Description:** {kept where its Verdict is not a review observation: the evidence, in its writer's words ([`specs/methodology/working-files/checks-report/finding.md § Report Evidence`](/specs/methodology/working-files/checks-report/finding.md#report-evidence))} \
+        **Quoted Words:**
+          - {left out where the evidence quotes no file: the words quoted, one unbroken run to an item, in double quotation marks and as its Places hold it ([`specs/methodology/working-files/checks-report/finding.md § Report Evidence`](/specs/methodology/working-files/checks-report/finding.md#report-evidence))}
+
         **Places:**
           - {the places it is drawn from, one to an item ([`specs/methodology/working-files/checks-report/finding.md § Report Evidence`](/specs/methodology/working-files/checks-report/finding.md#report-evidence))}
 

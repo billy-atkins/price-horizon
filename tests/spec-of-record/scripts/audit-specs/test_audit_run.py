@@ -801,7 +801,7 @@ def test_an_unanswered_judgment_the_user_accepted_is_still_found_after_its_passa
 
 def replaced_read(work, fixtures):
     """-> (a run whose check reads a change against what it replaced, that reading's judgment)."""
-    root = tides(work, fixtures, tide_style_method_reading_a_change=METHOD)
+    root = tides(work, fixtures, tide_reading_units_reading_a_change=audit_run.READING_UNITS)
     base = committed(root)
     (root / GUIDE).write_text(fixtures["tide-guide-neaps-changed"], encoding="utf-8", newline="\n")
     run, _ = started(root, base)
@@ -810,7 +810,7 @@ def replaced_read(work, fixtures):
 
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
-@pytest.mark.reads("audit-run.md", "tide-reading-checks-style-alone", "tide-style-method-reading-a-change", "tide-limits", "tide-style",
+@pytest.mark.reads("audit-run.md", "tide-reading-checks-style-alone", "tide-style-method", "tide-reading-units-reading-a-change", "tide-limits", "tide-style",
                    "tide-guide", "tide-guide-neaps-changed")
 def test_a_check_reading_a_change_against_what_it_replaced_lists_that_reading_apart(work, fixtures):
     run, replaced = replaced_read(work, fixtures)
@@ -819,7 +819,7 @@ def test_a_check_reading_a_change_against_what_it_replaced_lists_that_reading_ap
 
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
-@pytest.mark.reads("audit-run.md", "tide-reading-checks-style-alone", "tide-style-method-reading-a-change", "tide-limits", "tide-style",
+@pytest.mark.reads("audit-run.md", "tide-reading-checks-style-alone", "tide-style-method", "tide-reading-units-reading-a-change", "tide-limits", "tide-style",
                    "tide-guide", "tide-guide-neaps-changed")
 def test_a_reading_against_the_text_replaced_reads_the_unit_alone(work, fixtures):
     run, replaced = replaced_read(work, fixtures)
@@ -829,7 +829,7 @@ def test_a_reading_against_the_text_replaced_reads_the_unit_alone(work, fixtures
 
 @pytest.mark.action("--pack-shares")
 @pytest.mark.passes
-@pytest.mark.reads("audit-run.md", "tide-reading-checks-style-alone", "tide-style-method-reading-a-change", "tide-limits", "tide-style",
+@pytest.mark.reads("audit-run.md", "tide-reading-checks-style-alone", "tide-style-method", "tide-reading-units-reading-a-change", "tide-limits", "tide-style",
                    "tide-guide", "tide-guide-neaps-changed")
 def test_a_reading_against_the_text_replaced_holds_a_fingerprint_of_its_own(work, fixtures):
     run, replaced = replaced_read(work, fixtures)

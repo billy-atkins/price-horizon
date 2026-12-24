@@ -861,3 +861,80 @@ def test_answers_whose_premises_stand_are_not_reopened(fixtures, work, monkeypat
 @pytest.mark.reads("design-script-researched.md", "lighthouse-answer-resting-on-no-search")
 def test_only_answers_whose_premises_moved_are_reopened(fixtures, work, monkeypatch, moved, areas):
     assert reopened(work, fixtures, monkeypatch, **moved) == areas
+
+
+def framed(work, fixtures, design="ferry-design-agreed-researched"):
+    """-> the root of a project whose design's one research report gives the ferry a changes verdict for its goal."""
+    return researched(work, fixtures, design, **{"direct-original-ferry-verdict": RESEARCH})
+
+
+@pytest.mark.action("--write-assessed-areas")
+@pytest.mark.passes("--write-assessed-areas")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched", "direct-original-ferry-verdict")
+def test_areas_written_from_the_research_are_those_its_lineage_wants(work, fixtures, monkeypatch, capsys):
+    root = framed(work, fixtures)
+    assert acted(monkeypatch, root, dd.write_assessed_areas, DESIGN) == 0
+    assert "1 assessed area written" in capsys.readouterr().out
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    assert ("### Assessed Areas\n\n**Records:**\n  - **Area:** %s \\\n    **Impact:**\n      - changes\n\n    **Assessments:**\n"
+            "      - **Goal:** %s \\\n        **Reports:**\n          - `%s`\n\n### Approach\n" % (FERRY, GOAL, RESEARCH)) in text
+    assert dd.check_form(root / DESIGN) == [] and dd.lineage_problems(root / DESIGN, text) == []
+    before = kept(root)
+    assert acted(monkeypatch, root, dd.write_assessed_areas, DESIGN) == 0 and kept(root) == before
+
+
+@pytest.mark.action("--write-assessed-areas")
+@pytest.mark.reports("--write-assessed-areas")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched", "direct-original-ferry-verdict")
+@pytest.mark.parametrize("old, new, code, said", [
+    ("**Entry:** handed-off-judgment-1", "**Entry:** steered-1", 1, "the design's research gives no verdict, and its frame stands as it was"),
+    ("**Status:** in-progress", "**Status:** approved", 2, "Cannot change a frozen design"),
+    ("### Assessed Areas", "### Areas", 2, "holds no Assessed Areas to write"),
+])
+def test_areas_a_design_does_not_take_are_not_written(work, fixtures, monkeypatch, capsys, old, new, code, said):
+    root = framed(work, fixtures)
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    assert old in text
+    (root / DESIGN).write_text(text.replace(old, new), encoding="utf-8", newline="\n")
+    unchanged(root, monkeypatch, dd.write_assessed_areas, DESIGN, code)
+    assert said in capsys.readouterr().out
+
+
+@pytest.mark.action("--write-assessed-areas")
+@pytest.mark.reports("--write-assessed-areas")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched", "direct-original-ferry-verdict")
+@pytest.mark.parametrize("at, old, new, said", [
+    (DESIGN, "Nothing the research found is left out.", "- **The ferry's times.** %s stays as it is." % FERRY, "each area that would change is declined"),
+    (RESEARCH, "- changes", "- none", "no verdict of the design's research contributes"),
+])
+def test_area_no_verdict_keeps_is_cleared(work, fixtures, monkeypatch, capsys, at, old, new, said):
+    root = framed(work, fixtures)
+    text = (root / at).read_text(encoding="utf-8")
+    assert old in text
+    (root / at).write_text(text.replace(old, new), encoding="utf-8", newline="\n")
+    assert acted(monkeypatch, root, dd.write_assessed_areas, DESIGN) == 1
+    assert "0 assessed areas written: " + said in capsys.readouterr().out
+    text = (root / DESIGN).read_text(encoding="utf-8")
+    assert "### Assessed Areas\n\n%s\n\n### Approach\n" % dd.NOT_YET_STATED in text
+    assert dd.lineage_problems(root / DESIGN, text) == []
+
+
+@pytest.mark.action("--write-assessed-areas")
+@pytest.mark.passes("--write-assessed-areas")
+@pytest.mark.reads("design-script-ferry.md", "island-guide")
+@pytest.mark.reads("design-script-researched.md", "ferry-design-agreed-researched", "direct-original-ferry-verdict")
+def test_prose_beside_the_areas_is_kept(work, fixtures, monkeypatch):
+    root = framed(work, fixtures)
+    text = (root / DESIGN).read_text(encoding="utf-8").replace(
+        "### Assessed Areas\n\n", "### Assessed Areas\n\nThe lighthouse was read too.\n\n").replace(
+        "### Approach\n", "The harbor was not.\n\n### Approach\n")
+    (root / DESIGN).write_text(text, encoding="utf-8", newline="\n")
+    for _ in range(2):
+        assert acted(monkeypatch, root, dd.write_assessed_areas, DESIGN) == 0
+        now = (root / DESIGN).read_text(encoding="utf-8")
+        assert "### Assessed Areas\n\nThe lighthouse was read too.\n\n**Records:**\n  - **Area:** " in now
+        assert "`%s`\n\nThe harbor was not.\n\n### Approach\n" % RESEARCH in now
+        assert dd.lineage_problems(root / DESIGN, now) == []

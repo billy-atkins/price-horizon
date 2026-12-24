@@ -261,17 +261,17 @@ Where routing sends nothing back, the work goes to the state next state names ([
   - **Name:** design flaw run length \
     **Type:** number \
     **Initial Value:** 3 \
-    **Means:** the length of the run of design flaws, at which [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) has the builder stop and bring the user the step back. No state's work, effect or occurrence sets it
+    **Means:** the length of the run of design flaws, at which [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) has the builder stop and bring the user the step back. The length is a rule of thumb, with the why that section gives. No state's work, effect or occurrence sets it
 
   - **Name:** implementation flaw run length \
     **Type:** number \
     **Initial Value:** 5 \
-    **Means:** the length of the run of implementation flaws, at which [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) has the builder stop and bring the user the step back. No state's work, effect or occurrence sets it
+    **Means:** the length of the run of implementation flaws, at which [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) has the builder stop and bring the user the step back. The length is a rule of thumb, with the why that section gives. No state's work, effect or occurrence sets it
 
   - **Name:** send-back run length \
     **Type:** number \
     **Initial Value:** 3 \
-    **Means:** the length of the run of send-backs, at which [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) has the builder stop and bring the user the step back. No state's work, effect or occurrence sets it
+    **Means:** the length of the run of send-backs, at which [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) has the builder stop and bring the user the step back. The length is a rule of thumb, with the why that section gives. No state's work, effect or occurrence sets it
 
   - **Name:** design reassessment \
     **Type:** string \
@@ -377,7 +377,7 @@ Where routing sends nothing back, the work goes to the state next state names ([
   - **Name:** pass run length \
     **Type:** number \
     **Initial Value:** 3 \
-    **Means:** the length of the run of passes, at which [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) has the user choose how the work goes on. No state's work, effect or occurrence sets it
+    **Means:** the length of the run of passes, at which [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Converging, or Not § The Runs`](/specs/methodology/design-workflow/design-refactor-refine.md#the-runs) has the user choose how the work goes on. The length is a rule of thumb, with the why that section gives. No state's work, effect or occurrence sets it
 
   - **Name:** audit triage pending? \
     **Type:** boolean \

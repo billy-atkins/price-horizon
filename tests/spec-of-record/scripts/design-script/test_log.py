@@ -441,9 +441,10 @@ def check_history(fixtures, work, key, expected, path=DESIGN):
 @pytest.mark.parametrize("key, expected", [
     history_case("log-reassessment-unanswered", "missing reassessment choice"),
     history_case("log-reassessment-declined", "missing reassessment choice"),
+    history_case("log-goals-agreed-before-the-reassessment-chosen", "no design-reassessment entry since step-back-choice-1 chose one"),
     history_case("log-reassessment-chosen"),
 ])
-def test_reassessment_requires_its_step_back_choice(fixtures, work, builder, key, expected):
+def test_reassessment_and_its_step_back_choice_require_each_other(fixtures, work, builder, key, expected):
     path = DESIGN.replace("design-specs", builder)
     check_history(fixtures, work, key, expected, path)
 

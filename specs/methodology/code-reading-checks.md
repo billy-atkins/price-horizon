@@ -1,15 +1,15 @@
 ## Code Reading Checks
 
-These checks identify the rules enforced when examining an implementation.
+These checks identify the rules enforced when examining an implementation. Where Reads Changes is `true`, a run reading a change also reads each unit the change wrote against the text it replaced.
 
 **Reference Key:** Check \
-**Required:** How, Enforces
+**Required:** How, Reads Changes, Enforces
 
-| Check | How | Enforces |
-|---|---|---|
-| Annotations | `--check-annotations`, then reading | [`specs/methodology/code.md § Citing the Specs From Code`](/specs/methodology/code.md#citing-the-specs-from-code) |
-| Governed code and wiring | reading, from `--list-candidates` | [`specs/methodology/code.md § Governed Code and Wiring Code`](/specs/methodology/code.md#governed-code-and-wiring-code) |
-| Tests | reading | [`specs/methodology/code.md § Tests`](/specs/methodology/code.md#tests) |
-| American English in code | reading | [`specs/methodology/code.md § Changing Code`](/specs/methodology/code.md#changing-code) |
-| Revise, Never Patch | reading, by [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: unit-reads-as-written]`](/specs/AGENTS.md#semantic-checks), and, where the run reads a change, by [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: change-revised-whole]`](/specs/AGENTS.md#semantic-checks) and [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: case-decided-whole]`](/specs/AGENTS.md#semantic-checks), each change read against what it replaced | [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch`](/specs/AGENTS.md#revise-never-patch) |
-| The technical overview's account of the code | reading | [`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views`](/specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md#materialized-views) |
+| Check | How | Reads Changes | Enforces |
+|---|---|---|---|
+| Annotations | `--check-annotations`, then reading | false | [`specs/methodology/code.md § Citing the Specs From Code`](/specs/methodology/code.md#citing-the-specs-from-code) |
+| Governed code and wiring | reading, from `--list-candidates` | false | [`specs/methodology/code.md § Governed Code and Wiring Code`](/specs/methodology/code.md#governed-code-and-wiring-code) |
+| Tests | reading | false | [`specs/methodology/code.md § Tests`](/specs/methodology/code.md#tests) |
+| American English in code | reading | false | [`specs/methodology/code.md § Changing Code`](/specs/methodology/code.md#changing-code) |
+| Revise, Never Patch | reading, by [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: unit-reads-as-written]`](/specs/AGENTS.md#semantic-checks), and, where the run reads a change, by [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: change-revised-whole]`](/specs/AGENTS.md#semantic-checks) and [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch § Semantic Checks [Name: case-decided-whole]`](/specs/AGENTS.md#semantic-checks), each change read against what it replaced | true | [`specs/AGENTS.md § Constitutional Principles § Revise, Never Patch`](/specs/AGENTS.md#revise-never-patch) |
+| The technical overview's account of the code | reading | false | [`specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md § Keeping Specs in Sync § Materialized Views`](/specs/methodology/sourcing-and-citation/keeping-specs-in-sync.md#materialized-views) |

@@ -1,6 +1,6 @@
 ## Assessed Area
 
-An Assessed Area holds the verdicts the design's research gave of one area. The builder writes the frame's Assessed Areas from the reports of its research. The design script derives what each should hold from the same reports, and refuses a frame that differs, as [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks [Check: Lineage]`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks) has it checked.
+An Assessed Area holds the verdicts the design's research gave of one area. The builder has the design script write the frame's Assessed Areas from the reports of its research. The builder decides only which changes to decline, and the script leaves out an area whose change is declined, or handed on to a design of the application's. Where that leaves no area, it writes `Not yet stated.` It keeps any prose the builder wrote beside the areas. At validation the script derives the areas again from the same reports, and refuses a frame that differs, as [`specs/methodology/working-files/design-document/design-documents-checks.md § A Design Document's Checks [Check: Lineage]`](/specs/methodology/working-files/design-document/design-documents-checks.md#a-design-documents-checks) has it checked.
 
 **Which verdicts take effect.** Eligible verdicts are read in log order. Only a later verdict for the same exact area and the same goal replaces an earlier one. At any place, the most specific verdict is taken for each goal separately, before the goals' verdicts are combined. An explicit `none` is such a verdict, so it masks a broader one for that goal. It is kept in the evidence even where the area has no contribution to list.
 
@@ -45,7 +45,7 @@ The original report keeps its historical reading. Older plans with Verdicts and 
 
 #### Question Link
 
-A question that one agreed goal carries from an earlier major version. Its records sit in the Links field of the design's Research Carried Forward.
+A question that one agreed goal carries from an earlier major version. Its records sit in the Links field of the Question Links of a design's frame. An older design titles that part Research Carried Forward, and is read under that title.
 
 **Construct:** `specs/methodology/modeling-constructs.md § Constructs § Record Form` \
 **Plural Name:** Question Links \

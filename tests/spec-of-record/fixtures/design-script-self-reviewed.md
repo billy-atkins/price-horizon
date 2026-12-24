@@ -164,7 +164,7 @@
       ````
 
   - **Fixture:** applied-ferry-review-owing-the-season-table \
-    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: four Builder Checks, one a construct choice naming the ferry section's new decision table, and no judgments, Traces or Script Output \
+    **Holds:** a self-review's report on the design ferry-times-in-the-guide, read at version 1.0.1: four Builder Checks, one a construct choice naming a Decision Table at the ferry's section, and no judgments, Traces or Script Output \
     **Snippet:**
 
       ```markdown
@@ -206,6 +206,7 @@
 
         - **Check:** hours-table \
           **Kind:** construct choice \
+          **Construct:** Decision Table \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -440,6 +441,7 @@
 
         - **Check:** hours-table \
           **Kind:** construct choice \
+          **Construct:** Decision Table \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
 
@@ -481,131 +483,6 @@
 
       ```markdown
       **Weighs Again:** the ferry evidence
-      ```
-
-  - **Fixture:** old-guide-review-with-disjoint-table-rows \
-    **Holds:** the Traces and Builder Checks of a self-review, its construct choice saying both of two cited sections contain a Decision Table with no overlapping rows, and its one Trace the ferry's \
-    **Snippet:**
-
-      ```markdown
-      ## Reading
-
-      **Reads:**
-        - `docs/guide.md § The Ferry`
-        - `docs/guide.md § The Lighthouse`
-
-      ## Traces
-
-      **Records:**
-        - **Trace:** ferry-hours \
-          **Mechanism:** `docs/guide.md § The Ferry` \
-          **Paths:**
-            - **Path:** true \
-              **Result:** The guide gives the weekday time.
-
-      ## Builder Checks
-
-      **Records:**
-        - **Check:** choices-in-the-guide \
-          **Kind:** construct choice \
-          **Places Checked:**
-            - `docs/guide.md § The Ferry`
-            - `docs/guide.md § The Lighthouse`
-
-          **Result:** Both sections contain a Decision Table with no overlapping rows.
-      ```
-
-  - **Fixture:** old-guide-review-with-independent-row-comment \
-    **Holds:** the Traces and Builder Checks of a self-review, its construct choice saying in one sentence that both of two cited sections contain a Decision Table and in another that the rows do not overlap, and its one Trace the ferry's \
-    **Snippet:**
-
-      ```markdown
-      ## Reading
-
-      **Reads:**
-        - `docs/guide.md § The Ferry`
-        - `docs/guide.md § The Lighthouse`
-
-      ## Traces
-
-      **Records:**
-        - **Trace:** ferry-hours \
-          **Mechanism:** `docs/guide.md § The Ferry` \
-          **Paths:**
-            - **Path:** true \
-              **Result:** The guide gives the weekday time.
-
-      ## Builder Checks
-
-      **Records:**
-        - **Check:** choices-in-the-guide \
-          **Kind:** construct choice \
-          **Places Checked:**
-            - `docs/guide.md § The Ferry`
-            - `docs/guide.md § The Lighthouse`
-
-          **Result:** Both sections contain a Decision Table. The rows do not overlap.
-      ```
-
-  - **Fixture:** old-guide-review-mentioning-another-table \
-    **Holds:** the Builder Checks of a self-review with no Traces, its construct choice citing the ferry's section and saying the new Decision Table covers neither that section nor its rules \
-    **Snippet:**
-
-      ```markdown
-      ## Reading
-
-      **Reads:**
-        - `docs/guide.md § The Ferry`
-
-      ## Builder Checks
-
-      **Records:**
-        - **Check:** choices-in-the-guide \
-          **Kind:** construct choice \
-          **Places Checked:**
-            - `docs/guide.md § The Ferry`
-
-          **Result:** The new Decision Table covers neither the cited section nor its rules.
-      ```
-
-  - **Fixture:** old-guide-review-quoting-a-multisentence-choice \
-    **Holds:** the Traces and Builder Checks of a self-review, its construct choice quoting an earlier reviewer's three sentences, the second saying both sections contain a Decision Table, and its one Trace the ferry's \
-    **Snippet:**
-
-      ```markdown
-      ## Reading
-
-      **Reads:**
-        - `docs/guide.md § The Ferry`
-        - `docs/guide.md § The Lighthouse`
-
-      ## Traces
-
-      **Records:**
-        - **Trace:** ferry-hours \
-          **Mechanism:** `docs/guide.md § The Ferry` \
-          **Paths:**
-            - **Path:** true \
-              **Result:** The guide gives the weekday time.
-
-      ## Builder Checks
-
-      **Records:**
-        - **Check:** choices-in-the-guide \
-          **Kind:** construct choice \
-          **Places Checked:**
-            - `docs/guide.md § The Ferry`
-            - `docs/guide.md § The Lighthouse`
-
-          **Result:** The earlier reviewer wrote “Two places changed. Both sections contain a Decision Table. The rows overlap.”
-      ```
-
-  - **Fixture:** two-sections-have-tables \
-    **Holds:** one sentence saying both sections now have a First decision table \
-    **Snippet:**
-
-      ```markdown
-      Both sections now have a First decision table.
       ```
 
   - **Fixture:** self-review-holding-no-check-of-linked-work \
@@ -678,7 +555,7 @@
       ```
 
   - **Fixture:** old-guide-review-tracing-both-tables \
-    **Holds:** the Traces and Builder Checks of a self-review, its construct choice saying both of two cited sections now have a First decision table, and its two Traces of those sections \
+    **Holds:** the Traces and Builder Checks of a self-review, its construct choice naming a Decision Table at both of two cited sections, and its two Traces of those sections \
     **Snippet:**
 
       ```markdown
@@ -708,6 +585,7 @@
       **Records:**
         - **Check:** choices-in-the-guide \
           **Kind:** construct choice \
+          **Construct:** Decision Table \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
             - `docs/guide.md § The Lighthouse`
@@ -716,7 +594,7 @@
       ```
 
   - **Fixture:** old-guide-review-missing-one-table \
-    **Holds:** the Traces and Builder Checks of a self-review, its construct choice saying both of two cited sections now have a First decision table, and its one Trace the ferry's \
+    **Holds:** the Traces and Builder Checks of a self-review, its construct choice naming a Decision Table at both of two cited sections, and its one Trace the ferry's \
     **Snippet:**
 
       ```markdown
@@ -740,6 +618,7 @@
       **Records:**
         - **Check:** choices-in-the-guide \
           **Kind:** construct choice \
+          **Construct:** Decision Table \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
             - `docs/guide.md § The Lighthouse`
@@ -748,7 +627,7 @@
       ```
 
   - **Fixture:** old-guide-review-reading-the-ferry-alone \
-    **Holds:** the Traces and Builder Checks of a self-review, its Reads and its one Trace the ferry's alone, its construct choice saying both of two cited sections now have a First decision table \
+    **Holds:** the Traces and Builder Checks of a self-review, its Reads and its one Trace the ferry's alone, its construct choice naming a Decision Table at both of two cited sections \
     **Snippet:**
 
       ```markdown
@@ -771,6 +650,7 @@
       **Records:**
         - **Check:** choices-in-the-guide \
           **Kind:** construct choice \
+          **Construct:** Decision Table \
           **Places Checked:**
             - `docs/guide.md § The Ferry`
             - `docs/guide.md § The Lighthouse`
@@ -778,8 +658,8 @@
           **Result:** The two choices each depend on more than one fact. Both now have a First decision table with an explicit result for each combination of facts.
       ```
 
-  - **Fixture:** old-guide-review-with-an-unassigned-table \
-    **Holds:** the Traces and Builder Checks of a self-review, its construct choice citing two sections and saying one of the two places has a decision table, and its one Trace the ferry's \
+  - **Fixture:** old-guide-review-naming-no-construct \
+    **Holds:** the Traces and Builder Checks of a self-review, its construct choice citing two sections, holding no Construct and saying both sections hold a decision table, and its one Trace the ferry's \
     **Snippet:**
 
       ```markdown
@@ -807,7 +687,7 @@
             - `docs/guide.md § The Ferry`
             - `docs/guide.md § The Lighthouse`
 
-          **Result:** One of the two places now has a decision table. The other uses prose.
+          **Result:** Both sections contain a decision table.
       ```
 
   - **Fixture:** guide-review-with-an-owed-ferry-path \

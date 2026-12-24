@@ -60,7 +60,10 @@ Whether a report holds the Causes part is decided by its answers to the question
 
 An audit run's own report keeps its own skill's form and folder. Whatever that form, the report holds its review observations under a `## Review Observations` part. Each observation is written as a review's report holds a Finding ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding)), its Verdict a review observation. The part holds `none` where the run noticed none.
 
-The builder's triage of the run names the run's report in the triage's Reads. The triage holds each of the run's review observations as a Finding of its own, under the key the run's report gives it.
+The builder's triage of the run names the run's report in the triage's Reads. The triage holds each of the run's review observations as a Finding of its own, under the key the run's report gives it. Each finding of the run stands in the Audit Findings of at least one of the triage's Findings ([`specs/methodology/working-files/checks-report/finding.md § Finding`](/specs/methodology/working-files/checks-report/finding.md#finding)), under the name the run's report gives it:
+- a finding among the Findings of an audit of the specs, by the judgment the report writes in bold;
+- a finding of that report's Script Checks part, by its place and its rule, the words before its message;
+- a finding of the code audit, by the Judgment of its Check Evidence Record, whose Result is `finding`.
 
 ### Script Checks
 
@@ -140,8 +143,35 @@ The builder's triage of the run names the run's report in the triage's Reads. Th
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
 
+  - **Name:** audit-findings-carried \
+    **Tests:** each finding of the audit report an audit's triage settles stands in the Audit Findings of a Finding of that triage, and those Audit Findings name only findings that report holds, as [`§ Parts of a Check's Report § An Audit Run's Own Report`](#an-audit-runs-own-report) has them named, while that report stands \
+    **Reads:**
+      - `working-files`
+
+    **Carried Out By:**
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
+
   - **Name:** settlements-justified \
-    **Tests:** each Settlement of a report a check's entry names holds what requires its findings, whose authority their fix is and its sift of a review observation, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of Each Settlement`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-each-settlement) has each held \
+    **Tests:** each Settlement of a report a check's entry names holds the Justifying Goals and the Justifying Rules its Required By names, and each goal is one the design holds, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of Each Settlement`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-each-settlement) has them checked \
+    **Reads:**
+      - `working-files`
+
+    **Carried Out By:**
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
+
+  - **Name:** fixes-on-their-authority \
+    **Tests:** each Settlement of a report a check's entry names holds the user's Fix Authority wherever [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of Each Settlement § When a Report Shows the Call the User's`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#when-a-report-shows-the-call-the-users) has the call shown to be the user's. Its Fix Authority and its User Decision stand only as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of Each Settlement`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-each-settlement) has each stand \
+    **Reads:**
+      - `working-files`
+
+    **Carried Out By:**
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
+
+  - **Name:** observations-sifted \
+    **Tests:** each Settlement of a review observation, in a report a check's entry names, holds its Sift. Each kept Sift names the records keeping its findings, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of Each Settlement`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-each-settlement) has them named \
     **Reads:**
       - `working-files`
 
@@ -297,6 +327,19 @@ The builder's triage of the run names the run's report in the triage's Reads. Th
     **Carried Out By:**
       - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-settled-report`
       - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-settled-report`
+
+  - **Name:** quoted-words-stand-at-their-places \
+    **Tests:** each item of a Finding's Quoted Words stands at one of the Places beside it, as [`specs/methodology/working-files/checks-report/what-the-design-script-checks.md § What the Design Script Checks § Of a Finding's Quoted Words`](/specs/methodology/working-files/checks-report/what-the-design-script-checks.md#of-a-findings-quoted-words) has it found \
+    **Reads:**
+      - `spec-of-record`
+      - `fixture-files`
+      - `working-files`
+
+    **Carried Out By:**
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--check-handed-back`
+      - [`.ai/skills/design-specs/`](/.ai/skills/design-specs) `--take-up-report`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--check-handed-back`
+      - [`.ai/skills/implement-specs/`](/.ai/skills/implement-specs) `--take-up-report`
 
   - **Name:** places-in-their-form \
     **Tests:** each value holding places in a report a check's entry names is written, and each place in it resolves, as [`specs/methodology/working-files/checks-report/value-holding-places.md § A Value Holding Places`](/specs/methodology/working-files/checks-report/value-holding-places.md#a-value-holding-places) has them written and resolved, a report cut short aside \

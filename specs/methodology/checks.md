@@ -21,7 +21,7 @@ Check is an abstract record type ([`specs/methodology/modeling-constructs.md § 
 |---|---|---|---|---|---|
 | Name | true | true | | text | the check's name, by which a citation names its record |
 | Tests | false | true | | text | what holds where the check passes, in a sentence, saying which of its section's rules it holds to |
-| Reads | false | true | | text | the scopes the check reads, as a list. An item is a scope the Scopes table of [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs`](/specs/methodology/scope/what-spec-of-record-governs.md#what-spec-of-record-governs) names, or `fixture-files`, for the fixture files of the tests |
+| Reads | false | true | | text | the scopes the check reads, as a list. An item is a scope [`specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs § Scopes`](/specs/methodology/scope/what-spec-of-record-governs.md#scopes) names, or `fixture-files`, for the fixture files of the tests |
 | Carried Out By | false | true | | text | the skills carrying the check out over their own units, as a list. An item is the skill's directory, then its script's flag, or the step or the reading of the skill that does so. A design script's `--check-work` is never one, since it runs the checks over a design's work, as [`specs/methodology/design-workflow/design-refactor-refine.md § Design, Refactor, Refine § Who Checks What and Why § The Scope a Check Runs Over`](/specs/methodology/design-workflow/design-refactor-refine.md#the-scope-a-check-runs-over) has them run |
 
 ## Script Check

@@ -367,13 +367,14 @@ def lineages(text):
 
 
 # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
-# the home of the tree of scopes: scope_tree reads its Scopes table and the table placing a file that serves several
+# the home of the tree of scopes: scope_tree reads its Scopes records and the table placing a file that serves several
 # sub-scopes, so a scope's paths are read from there
 SCOPE_HOME = "scope/what-spec-of-record-governs.md § What Spec of Record Governs"
 SCOPE_TREE_HOME = "specs/methodology/scope/what-spec-of-record-governs.md"
 SCOPES_TITLE = "What Spec of Record Governs"
+SCOPES_SECTION = SCOPES_TITLE + " § Scopes"
 # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
-# the script's copy of the tree's scopes, each with its parent, in the table's order, held to the Scopes table by the
+# the script's copy of the tree's scopes, each with its parent, in the records' order, held to the Scopes records by the
 # audit's check so a difference is reported for the user to review; the names the scripts take a scope by
 SCOPES = (("spec-of-record", None), ("specs", "spec-of-record"), ("canon-specs", "specs"), ("core-canon", "canon-specs"),
           ("skills", "canon-specs"), ("application-specs", "specs"), ("code", "spec-of-record"),
@@ -399,35 +400,41 @@ REGISTRY = "specs/methodology/skills/registered-skills.md"
 
 
 REGISTRY_RULE = "skills/registered-skills.md § Registered Skills"
+REGISTRATIONS = "Registered Skills § Skill Registrations"
+
+
+def section_records(text, lineage):
+    """-> [({field: value}, 1-based line)] of the records a record section of a file's text holds, in their order, or
+    None where the text holds no section of that lineage."""
+    import record_types
+    if lineage not in sections(text):
+        return None
+    records, _ = record_types.parse_records(text, lineage)
+    return [({k: v for k, v, _ in rec}, rec[0][2] + 1) for rec in records]
 
 
 # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 # @canon-spec specs/methodology/skills/registered-skills.md § Registered Skills
 def registry(root):
-    """-> (skill names, problems): the skills the skills registry registers.
+    """-> (skill names, problems): the skills the skills registry registers, read from its registrations.
 
-    A missing registry, a table naming no skill, or a row not naming one in backticks is a
-    problem, so a broken registry is reported rather than read as an empty scope.
+    A missing registry, one registering no skill, or a registration not naming one is a problem, so a broken registry
+    is reported rather than read as an empty scope. A commit made before the registry held records is read by the
+    table it held.
     """
     p = root / REGISTRY
     if not p.exists():
         return [], [(SCOPE_HOME, REGISTRY, 0, "the skills registry is missing, so the scope cannot be read")]
-    names, problems, inside = [], [], False
-    for n, line in enumerate(read(p).split("\n"), 1):
-        if line.startswith("| Skill |"):
-            inside = True
-            continue
-        if not inside or line.startswith("|---"):
-            continue
-        if not line.startswith("|"):
-            if names or problems:
-                break
-            continue
-        m = re.match(r'\|\s*`([a-z0-9-]+)`\s*\|', line)
-        if m:
-            names.append(m.group(1))
+    text, names, problems = read(p), [], []
+    registered = section_records(text, REGISTRATIONS)
+    if registered is None and type(root) is CommitTree:
+        names = re.findall(r"^\|\s*`([a-z0-9-]+)`\s*\|", section_at_level(text, "Registered Skills") or "", re.M)
+    for values, line in registered or []:
+        name = values.get("Skill", "")
+        if isinstance(name, str) and re.fullmatch(r"[a-z0-9-]+", name):
+            names.append(name)
         else:
-            problems.append((REGISTRY_RULE, REGISTRY, n, "a registry row does not name a skill in backticks"))
+            problems.append((REGISTRY_RULE, REGISTRY, line, "a skill registration does not name a skill"))
     if not names:
         problems.append((SCOPE_HOME, REGISTRY, 0, "the skills registry names no skill, so the scope cannot be read"))
     return names, problems
@@ -516,36 +523,18 @@ TEST_SETS, TEST_DECLARES, SET_FILE_NAMES, READS_MARKER = TESTS + "/scripts", "co
 WORKING_FILES_HOME, WORKING_FILES_SECTION, WORKING_FILES_COLUMN = "specs/methodology/working-files/kinds-of-working-file.md", "Kinds of Working File", "File"
 
 
-def scope_rows(text):
-    """-> ([(scope, parent or None, Named By cell)] of the Scopes table a scope home's text holds, links stripped, in
-    its order; the table's header, or None where its section holds no table named Scopes)."""
-    body = section_at_level(text, SCOPES_TITLE) or ""
-    lines = body.split("\n")
-    at = next((i for i, l in enumerate(lines) if re.match(r"\*\*Table Name:\*\* Scopes(?: \\)?$", l.strip())), None)
-    if at is None:
-        return [], None
-    start = next((i for i in range(at, len(lines)) if lines[i].startswith("|")), None)
-    if start is None:
-        return [], None
-    import constructs
-    header = constructs._cells(lines[start])
-    rows = []
-    for line in lines[start + 2:]:
-        if not line.startswith("|"):
-            break
-        cells = constructs._cells(line)
-        cell = lambda name: cells[header.index(name)] if name in header and header.index(name) < len(cells) else ""
-        parent = cell("Parent").strip("`")
-        rows.append((cell("Scope").strip("`"), None if parent in ("", "none") else parent, cell("Named By")))
-    return rows, header
+def scope_records(text):
+    """-> [(scope, parent or None, its Named By items, one to a line)] of the Scopes records a scope home's text holds,
+    in their order, or None where it holds no section of them."""
+    held = section_records(text, SCOPES_SECTION)
+    return None if held is None else [(v.get("Name", ""), v.get("Parent"), v.get("Named By", "")) for v, _ in held]
 
 
-def named_by(cell):
-    """-> ([path], [home]) a Named By cell names: each path it writes in backticks, a directory's ending in a slash,
-    and each citation of a section, the home naming
-    the paths it stands for."""
+def named_by(items):
+    """-> ([path], [home]) a scope's Named By items name: each path they write in backticks, a directory's ending in a
+    slash, and each citation of a section, the home naming the paths it stands for."""
     paths, homes = [], []
-    for m in re.finditer(r"`([^`]+)`", cell):
+    for m in re.finditer(r"`([^`]+)`", items):
         span = m.group(1).strip()
         if " § " in span:
             homes.append(span)
@@ -556,7 +545,7 @@ def named_by(cell):
 
 # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def scope_tree(root):
-    """Reads the Scopes table and the table placing a file that serves several sub-scopes from the canon beside
+    """Reads the Scopes records and the table placing a file that serves several sub-scopes from the canon beside
     the script, and from the project at root its registered skills, its code roots and each test set's
     conftest and its tests' reads markers. Returns a ScopeTree. Every script placing a file in a scope or a
     sub-scope asks this tree, and none holds a scope's path."""
@@ -564,16 +553,16 @@ def scope_tree(root):
 
 
 def canon_scope_home():
-    """-> (rows, the serving table, problems) of the tree's home in the canon beside the script, read once."""
+    """-> (its scopes, the serving table, problems) of the tree's home in the canon beside the script, read once."""
     base = own_files()
     if base not in canon_scope_home.held:
         home = base / SCOPE_TREE_HOME
         problems = []
         text = read(home) if home.is_file() else ""
-        rows, _ = scope_rows(text)
-        if not rows:
-            problems.append("the tree's home holds no Scopes table: " + SCOPE_TREE_HOME)
-        canon_scope_home.held[base] = (rows, serving_table(text, problems), problems)
+        scopes = scope_records(text) or []
+        if not scopes:
+            problems.append("the tree's home holds no Scopes records: " + SCOPE_TREE_HOME)
+        canon_scope_home.held[base] = (scopes, serving_table(text, problems), problems)
     return canon_scope_home.held[base]
 
 
@@ -582,21 +571,21 @@ canon_scope_home.held = {}
 
 # @canon-spec specs/methodology/scope/what-spec-of-record-governs.md § What Spec of Record Governs
 def scope_folder(scope):
-    """-> the one folder the canon's Scopes table names on a scope, written with its closing slash, read from the tree's
+    """-> the one folder the canon's Scopes records name on a scope, written with its closing slash, read from the tree's
     home beside the script, so a check reading whether a file lies in that folder holds no scope's path; a scope the
-    table names no one folder on is a fault of the script's caller."""
-    rows, _, _ = canon_scope_home()
-    folders = [p for s, _, cell in rows if s == scope for p in named_by(cell)[0] if p.endswith("/")]
+    records name no one folder on is a fault of the script's caller."""
+    scopes, _, _ = canon_scope_home()
+    folders = [p for s, _, items in scopes if s == scope for p in named_by(items)[0] if p.endswith("/")]
     if len(folders) != 1:
-        raise ValueError("the Scopes table names no one folder on %s: %s" % (scope, folders))
+        raise ValueError("the Scopes records name no one folder on %s: %s" % (scope, folders))
     return folders[0]
 
 
 def canon_leaves():
-    """-> the leaves of the tree of scopes the canon beside the script names, the sub-scopes, in the table's order."""
-    rows = canon_scope_home()[0]
-    parents = {p for _, p, _ in rows}
-    return [s for s, _, _ in rows if s not in parents]
+    """-> the leaves of the tree of scopes the canon beside the script names, the sub-scopes, in the records' order."""
+    scopes = canon_scope_home()[0]
+    parents = {p for _, p, _ in scopes}
+    return [s for s, _, _ in scopes if s not in parents]
 
 
 # @canon-spec specs/methodology/design-workflow/designs-reviews.md § A Design's Reviews
@@ -661,18 +650,18 @@ class ScopeTree:
 
     def __init__(self, root, home):
         self.root = root
-        rows, self.serving, problems = home
+        scopes, self.serving, problems = home
         self.problems = list(problems)
-        self.names = [s for s, _, _ in rows]
-        self.parent = {s: p for s, p, _ in rows}
+        self.names = [s for s, _, _ in scopes]
+        self.parent = {s: p for s, p, _ in scopes}
         self.named, self.excluded = {}, {}
-        for scope, _, cell in rows:
-            paths, homes = named_by(cell)
+        for scope, _, items in scopes:
+            paths, homes = named_by(items)
             excluded = []
             for h in homes:
                 found = self._home_paths(h)
                 if found is None:
-                    self.problems.append("the %s row names %s, a home the script does not read" % (scope, h))
+                    self.problems.append("the scope %s names %s, a home the script does not read" % (scope, h))
                     continue
                 paths += found[0]
                 excluded += found[1]
@@ -680,7 +669,7 @@ class ScopeTree:
         self._sets = None
 
     def _home_paths(self, home):
-        """-> ([path], [excluded path]) a home a Named By cell cites stands for, or None for a home not read here."""
+        """-> ([path], [excluded path]) a home a Named By item cites stands for, or None for a home not read here."""
         path = home.split(" § ")[0].strip()
         if path == REGISTRY:
             return [".ai/skills/%s/" % n for n in registry(self.root)[0]], []
@@ -699,7 +688,7 @@ class ScopeTree:
         return scope in self.parent and not self.children(scope)
 
     def leaves(self):
-        """-> the tree's leaves, the sub-scopes, in the table's order."""
+        """-> the tree's leaves, the sub-scopes, in the records' order."""
         return [s for s in self.names if self.is_leaf(s)]
 
     def above(self, scope):

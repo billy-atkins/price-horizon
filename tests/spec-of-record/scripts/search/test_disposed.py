@@ -54,7 +54,7 @@ def holding(root, searches):
     return search.read_address(root / search.PROCESS), [longer] + queued
 
 
-@pytest.mark.action("--dispose")
+@pytest.mark.action("--dispose-serving-process")
 @pytest.mark.passes
 @reads_spec
 @reads_pattern
@@ -69,7 +69,7 @@ def test_a_dispose_has_the_process_finish_its_running_search_and_end_and_each_se
     assert longer.served["process"] == first["pid"] and queued.served["process"] != first["pid"]
 
 
-@pytest.mark.action("--dispose")
+@pytest.mark.action("--dispose-serving-process")
 @pytest.mark.passes
 @reads_spec
 def test_a_disposed_process_frees_every_file_it_held(fixtures, work, served):
@@ -80,7 +80,7 @@ def test_a_disposed_process_frees_every_file_it_held(fixtures, work, served):
     assert not (root / ".ai").exists()
 
 
-@pytest.mark.action("--dispose")
+@pytest.mark.action("--dispose-serving-process")
 @pytest.mark.passes
 @reads_spec
 @reads_pattern
@@ -95,7 +95,7 @@ def test_a_running_search_not_finished_within_the_stand_bound_of_a_dispose_is_an
     assert not asked[0].error and all(a.served["process"] != first["pid"] for a in answers)
 
 
-@pytest.mark.action("--dispose")
+@pytest.mark.action("--dispose-serving-process")
 @pytest.mark.passes
 @reads_spec
 @reads_pattern
@@ -113,22 +113,22 @@ def test_a_dispose_of_a_process_silent_through_a_search_never_ending_ends_it_and
     assert behind.answer(120).served["process"] != first["pid"]
 
 
-@pytest.mark.action("--dispose")
+@pytest.mark.action("--dispose-serving-process")
 @pytest.mark.passes
 @reads_spec
 def test_the_dispose_action_disposes_of_the_process_serving_the_project(fixtures, work, served, capsys):
     root = written(work, fixtures)
     served(root).terms("heron")
     first = search.read_address(root / search.PROCESS)
-    assert ask(root, "--dispose") == 0 and gone(first)
+    assert ask(root, "--dispose-serving-process") == 0 and gone(first)
     assert "was disposed of; the next search starts another" in capsys.readouterr().out
 
 
-@pytest.mark.action("--dispose")
+@pytest.mark.action("--dispose-serving-process")
 @pytest.mark.reports
 def test_the_dispose_action_over_a_project_no_process_serves_says_none_was_disposed_of(work, capsys):
     root = empty_project(work)
-    assert ask(root, "--dispose") == 0
+    assert ask(root, "--dispose-serving-process") == 0
     assert "no process serves the searches of" in capsys.readouterr().out and not (root / search.PROCESS).exists()
 
 

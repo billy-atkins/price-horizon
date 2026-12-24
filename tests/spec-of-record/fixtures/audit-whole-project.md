@@ -72,18 +72,18 @@
       ```
 
   - **Fixture:** project-registry-of-one-skill \
-    **Holds:** a registry titled Registered Skills, a table headed Skill and The Rules It Serves of one row registering the skill `harbor-guide` \
+    **Holds:** a registry titled Registered Skills, a section Skill Registrations of one record registering the skill `harbor-guide` \
     **Snippet:**
 
       ```markdown
       ## Registered Skills
 
-      **Reference Key:** Skill \
-      **Required:** The Rules It Serves
+      ### Skill Registrations
 
-      | Skill | The Rules It Serves |
-      |---|---|
-      | `harbor-guide` | the guide's moorings |
+      **Records:**
+        - **Skill:** harbor-guide \
+          **The Rules It Serves:**
+            - the guide's moorings
       ```
 
   - **Fixture:** project-glossary-of-one-term \
@@ -156,7 +156,7 @@
       ```
 
   - **Fixture:** project-registry-of-three-skills \
-    **Holds:** a registry titled Registered Skills, a table headed Skill and The Rules It Serves of three rows registering the skills `harbor-guide`, `audit-specs` and `audit-spec-implementation` \
+    **Holds:** a registry titled Registered Skills, a section Skill Registrations of three records registering the skills `harbor-guide`, `audit-specs` and `audit-spec-implementation` \
     **Snippet:**
 
       ```markdown
@@ -164,14 +164,20 @@
 
       A skill is registered here.
 
-      **Reference Key:** Skill \
-      **Required:** The Rules It Serves
+      ### Skill Registrations
 
-      | Skill | The Rules It Serves |
-      |---|---|
-      | `harbor-guide` | the guide's moorings |
-      | `audit-specs` | each rule the guide's files alone decide |
-      | `audit-spec-implementation` | the harbor's code |
+      **Records:**
+        - **Skill:** harbor-guide \
+          **The Rules It Serves:**
+            - the guide's moorings
+
+        - **Skill:** audit-specs \
+          **The Rules It Serves:**
+            - each rule the guide's files alone decide
+
+        - **Skill:** audit-spec-implementation \
+          **The Rules It Serves:**
+            - the harbor's code
       ```
 
   - **Fixture:** project-scope-index \
@@ -285,7 +291,7 @@
       ```
 
   - **Fixture:** project-finished-style \
-    **Holds:** a Markdown file titled What a Finished Spec Reads Like whose section of that name holds one sentence and a table headed Pattern, Example and Instead of one row quoting "used to lie" \
+    **Holds:** a Markdown file titled What a Finished Spec Reads Like whose section of that name holds one sentence and a section Drafting Residue Patterns of one record quoting "used to lie" \
     **Snippet:**
 
       ```markdown
@@ -295,11 +301,14 @@
 
       A finished page says how the harbor stands.
 
-      **Reference Key:** Pattern
+      ### Drafting Residue Patterns
 
-      | Pattern | Example | Instead |
-      |---|---|---|
-      | A mooring's past | "used to lie" | where the mooring lies |
+      **Records:**
+        - **Pattern:** A mooring's past \
+          **Phrases:**
+            - "used to lie"
+
+          **Instead:** where the mooring lies
       ```
 
   - **Fixture:** project-register \

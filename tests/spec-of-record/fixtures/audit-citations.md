@@ -99,16 +99,22 @@
       ```
 
   - **Fixture:** registry-of-two-skills \
-    **Holds:** a registry of skills titled Registered Skills, a table of two rows naming the skills `bake-bread` and `read-tides` in backticks \
+    **Holds:** a registry of skills titled Registered Skills, a section Skill Registrations of two records registering the skills `bake-bread` and `read-tides` \
     **Snippet:**
 
       ```markdown
-      # Registered Skills
+      ## Registered Skills
 
-      | Skill | Does |
-      |---|---|
-      | `bake-bread` | Bakes the day's bread |
-      | `read-tides` | Reads the day's tides |
+      ### Skill Registrations
+
+      **Records:**
+        - **Skill:** bake-bread \
+          **The Rules It Serves:**
+            - Bakes the day's bread
+
+        - **Skill:** read-tides \
+          **The Rules It Serves:**
+            - Reads the day's tides
       ```
 
   - **Fixture:** bake-bread-citing-its-reference \

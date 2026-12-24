@@ -1060,7 +1060,7 @@
       ```
 
   - **Fixture:** log-reassessment-chosen \
-    **Holds:** a Design Log Entries section holding a step-back, a step-back-choice of `design reassessment` and then a design-reassessment \
+    **Holds:** a Design Log Entries section holding a step-back, a step-back-choice of `design reassessment` a design-reassessment and then a goals-agreed \
     **Snippet:**
 
       ```markdown
@@ -1092,6 +1092,41 @@
           **Cause:** step back: a run of flaws \
           **Decision:** a different approach \
           **Diagnosis:** .ai/tmp/design-specs/ferry-times-in-the-guide/diagnosis/1.md
+
+        - **Entry:** goals-agreed-2 \
+          **Timestamp:** 2026-01-01T00:00:07Z
+      ```
+
+  - **Fixture:** log-goals-agreed-before-the-reassessment-chosen \
+    **Holds:** a Design Log Entries section holding a step-back, a step-back-choice of `design reassessment` and then a goals-agreed, no design-reassessment between them \
+    **Snippet:**
+
+      ```markdown
+      ## Design Log Entries
+
+      **Records:**
+        - **Entry:** history-started-1 \
+          **Timestamp:** 2026-01-01T00:00:00Z \
+          **Activity:** {"subject":"none","value":["no","no","new design"]}
+
+        - **Entry:** goals-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:01Z
+
+        - **Entry:** frame-agreed-1 \
+          **Timestamp:** 2026-01-01T00:00:02Z
+
+        - **Entry:** drafting-finished-1 \
+          **Timestamp:** 2026-01-01T00:00:03Z
+
+        - **Entry:** step-back-1 \
+          **Timestamp:** 2026-01-01T00:00:04Z
+
+        - **Entry:** step-back-choice-1 \
+          **Timestamp:** 2026-01-01T00:00:05Z \
+          **Activity:** {"subject":"step-back-1","value":"design reassessment"}
+
+        - **Entry:** goals-agreed-2 \
+          **Timestamp:** 2026-01-01T00:00:06Z
       ```
 
   - **Fixture:** log-feedback-without-words \
