@@ -97,6 +97,27 @@
       The lighthouse stands at the western point, and its keeper trims the lamp at dusk.
       ```
 
+  - **Fixture:** island-guide-with-backticked-crossing \
+    **Holds:** the island guide with a ferry table whose one crossing is named `winter` in backticks \
+    **Snippet:**
+
+      ```markdown
+      # The Island Guide
+
+      A visitor reaches the island by water.
+
+      ## The Ferry
+
+      The ferry leaves from the north quay.
+
+      **Reference Key:** Name \
+      **Required:** Crossing
+
+      | Name | Crossing |
+      |---|---|
+      | `winter` | north quay |
+      ```
+
   - **Fixture:** island-guide-with-south-pier \
     **Holds:** the island guide with the ferry departing from the south pier, the same length as the original north quay \
     **Snippet:**

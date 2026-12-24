@@ -840,10 +840,12 @@ def test_settlement_citing_a_section_no_version_holds_is_reported(fixtures, work
 
 
 # @canon-spec specs/methodology/working-files/checks-report/parts-of-a-checks-report.md § Parts of a Check's Report § Script Checks [Name: places-in-their-form]
-@pytest.mark.reads("design-script-ferry.md", "island-guide", "ferry-diagnosis")
+@pytest.mark.reads("design-script-ferry.md", "island-guide", "ferry-diagnosis", "island-guide-with-backticked-crossing")
 @pytest.mark.parametrize("place, said", [
     (("docs/guide.md", "The Ferry", None), None),
     (("docs/diagnosis.md", "Root Causes", "Root Cause: one-season-assumed"), None),
+    # a citation holds none of the backticks a part's key is written in, so the key resolves without them
+    (("docs/crossings.md", "The Ferry", "Name: winter"), None),
     (("docs/timetable.md", None, None), "names a file that stands in no version its check could read: docs/timetable.md"),
     (("docs/guide.md", "The Winter Timetable", None), "names a section that stands in no version its check could read: The Winter Timetable"),
     # a part is a keyed instance's record or row, so words of the section's prose name none
@@ -853,9 +855,11 @@ def test_settlement_citing_a_section_no_version_holds_is_reported(fixtures, work
     # a part is looked up within the section the place names, not in another holding the same key
     (("docs/diagnosis.md", "Flaws", "Root Cause: one-season-assumed"),
      "names a part that stands in no version its check could read: Root Cause: one-season-assumed"),
-], ids=["section", "part", "file-missing", "section-missing", "part-named-in-prose", "part-key-a-fragment", "part-in-another-section"])
+], ids=["section", "part", "part-key-in-backticks", "file-missing", "section-missing", "part-named-in-prose", "part-key-a-fragment",
+        "part-in-another-section"])
 def test_place_resolves_where_its_file_its_section_and_its_part_stand(fixtures, work, place, said):
-    root = project(work, fixtures, {"island-guide": "docs/guide.md", "ferry-diagnosis": "docs/diagnosis.md"})
+    root = project(work, fixtures, {"island-guide": "docs/guide.md", "ferry-diagnosis": "docs/diagnosis.md",
+                                    "island-guide-with-backticked-crossing": "docs/crossings.md"})
     assert dd.unresolved_places(root, "", [(place, None)], {}) == ([] if said is None else ["%s %s" % (dd.cite(place), said)])
 
 
